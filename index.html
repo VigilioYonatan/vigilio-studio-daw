@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v126">
+<meta name="vigilio-release" content="v127">
+<script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
@@ -695,6 +696,16 @@ body[data-theme="light"] .vd-save-badge.is-error{color:#991B1B;border-color:#DC2
 /* Ableton Live Style ? Info View (bottom-left corner inside Sidebar — fixed height to prevent hover layout shift) */
 #vdInfoBox{flex:none;border-top:1px solid var(--vd-border);background:var(--vd-head-bg);padding:8px 10px;display:grid;gap:3px;height:140px;min-height:140px;max-height:140px;align-content:start;overflow:auto}
 #vdInfoBox.hidden{display:none!important}
+.vd-info-actions{display:inline-flex;gap:5px;align-items:center}
+#vdInfoBox [hidden]{display:none!important}
+.vd-info-value{font-size:10px;font-variant-numeric:tabular-nums;color:var(--vd-text);line-height:1.35}
+.vd-help-guide{display:inline-flex;align-items:center;justify-content:center;min-inline-size:23px;min-block-size:23px;flex:none;color:var(--vd-hl)}
+.vd-help-guide:focus-visible{outline:2px solid var(--vd-hl);outline-offset:2px}
+.vd-help-dialog .vd-ps-body{display:grid;gap:14px}
+.vd-help-content{display:grid;gap:14px}
+.vd-help-module-title{margin:0;font-size:15px}
+.vd-help-section h4{margin:0 0 4px;font-size:13px}
+.vd-help-section p{margin:0;line-height:1.5}
 .vd-info-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .vd-info-head strong{font-size:11px;color:var(--vd-hl);display:inline-flex;align-items:center;gap:5px}
 .vd-info-title{font-weight:700;color:var(--vd-text);font-size:12px}
@@ -4134,10 +4145,14 @@ function vdBindDeviceButton(button,onPress) {
    </div>
    <section id="vdInfoBox" aria-live="polite" data-help="infoBox">
     <div class="vd-info-head">
-     <strong>? INFO VIEW</strong>
-     <button id="vdInfoCloseBtn" type="button" class="vd-mini-btn" title="Ocultar Info View">✕</button>
+     <strong>INFO VIEW</strong>
+     <div class="vd-info-actions">
+      <button id="vdInfoGuideBtn" type="button" class="vd-mini-btn vd-help-guide" aria-label="Guía de Vigilio" data-vd-help-guide="transport" aria-haspopup="dialog">ⓘ</button>
+      <button id="vdInfoCloseBtn" type="button" class="vd-mini-btn" title="Ocultar Info View">✕</button>
+     </div>
     </div>
     <div id="vdInfoTitle" class="vd-info-title" data-i18n="info.defTitle">Pasa el ratón por cualquier control</div>
+    <div id="vdInfoValue" class="vd-info-value" aria-live="off" hidden></div>
     <div id="vdInfoBody" class="vd-info-body" data-i18n="info.defBody">El panel Info View estilo Ableton Live te explica al instante qué hace cada botón, perilla de Vigilio Synth, rejilla, fader o efecto.</div>
     <div class="row" style="justify-content:space-between">
      <span id="vdInfoShortcut" class="vd-info-key">Shift + ?</span>
@@ -4857,6 +4872,7 @@ function vdBindDeviceButton(button,onPress) {
  </dialog>
 
 <script id="vdAgentSkill" type="text/plain">
+**MCP con poco contexto.** Consulta una ficha con query_production y name help.lookup: args {"id":"vguitar"}. Para un parámetro usa args {"family":"synth","id":"F1cut"}. Devuelve una ficha o un solo parámetro, con descripción cuando está disponible. Para descubrir IDs usa args {"query":"piano"} o search_parameters con familia y limit 3. Lee knowledge.search con limit 2 para recetas y consulta solo la pista o dispositivo que vas a editar. Reutiliza IDs durante la sesión y refresca la revisión antes de aplicar un lote si cambió el proyecto.
 ## Agent Studio · Production API v1
 
 - Descubrimiento: usa get_capabilities y search_parameters, pasando familia, consulta y cursor next como offset.
@@ -4892,6 +4908,8 @@ description: Produce música original y proyectos editables en Vigilio DAW. Úsa
 ---
 
 # Producción musical en Vigilio DAW
+
+**MCP con poco contexto.** Consulta una ficha con query_production y name help.lookup: args {"id":"vguitar"}. Para un parámetro usa args {"family":"synth","id":"F1cut"}. Devuelve una ficha o un solo parámetro, con descripción cuando está disponible. Para descubrir IDs usa args {"query":"piano"} o search_parameters con familia y limit 3. Lee knowledge.search con limit 2 para recetas y consulta solo la pista o dispositivo que vas a editar. Reutiliza IDs durante la sesión y refresca la revisión antes de aplicar un lote si cambió el proyecto.
 
 Ayuda a convertir una idea musical en una sesión editable o en instrucciones que se puedan ejecutar en Vigilio. Prioriza el sonido, el groove, las decisiones de arreglo y la compatibilidad con la versión del DAW que el usuario tenga abierta. Usa las referencias para identificar energía, timbre, dinámica y estructura, y compón material propio.
 
@@ -18289,7 +18307,23 @@ const vdParameterChanges=(()=>{
   else if(meta.dev)device(tr,meta.dev,w.el,head);
   else if(tr.kind==='vinst')instrument(tr,w.bodyEl,head);
  }
- return {synth,drum,mountChain,mountFloating,reset,captureOperation,
+ function helpReference(node){
+  const root=node.closest('[data-vd-param-bound]');
+  const view=root&&views.get(root);
+  const control=view&&node.closest(view.selector);
+  const key=control&&view.key(control);
+  if(!key)return null;
+  const base=view.rec.base;
+  const eqField=view.rec.owner.type==='eq8'&&Object.keys(vdHelpEq).find(field=>control.dataset[field]!==undefined);
+  if(eqField&&eqIndex(key)>=0){
+   const property=vdHelpEq[eqField]==='enabled'?'on':vdHelpEq[eqField];
+   return {value:view.rec.owner.params?.bands?.[eqIndex(key)]?.[property],reference:base[key]?.[property]};
+  }
+  const value=view.rec.items.get(key)?.value??base[key];
+  if(value&&typeof value==='object')return null;
+  return {value,reference:Object.hasOwn(base,key)?base[key]:undefined};
+ }
+ return {synth,drum,mountChain,mountFloating,reset,captureOperation,helpReference,
   beginSynthEdit:tr=>synthRecord(tr),patchChanged:tr=>queue(synthRecord(tr))};
 })();
 
@@ -18350,10 +18384,13 @@ function renderDeviceChain(){
   const card=document.createElement('section');
   card.className=`vd-devcard ${folded?'folded':''} ${isFl&&!folded?'floating-stub':''} ${on?'':'bypassed'} ${_selectedDeviceId===id?'selected':''} ${armed?'focused kbd-armed':''}`;
   card.dataset.devid=id;
+  const helpFamily=isInst?vdHelpInstrument(tr):(devType||devs[idx]?.type||'');
+  if(helpFamily)card.dataset.vdHelpFamily=helpFamily;
   if(instType)card.dataset.insttype=instType;
   card.innerHTML=`<div class="vd-dev-hdr" data-devsel="${id}">
    <button type="button" class="vd-pwr ${on?'on':''}" data-devpwr="${id}" title="Activar / Desactivar (Bypass)" aria-label="Activar o desactivar ${esc(title)}">⏻</button>
    <span class="vd-dev-title">${esc(title)}</span>
+   ${vdHelpButton(helpFamily,title)}
    ${armed?`<span class="vd-qwerty-tag">QWERTY · ${esc(lbl)}</span>`:''}
    <button type="button" class="vd-mini-btn vd-wrench-btn ${showOpenTxt?'vd-viewinst-btn ':''}${isFl?'is-open':''}" data-devfloat="${id}" title="${isFl?'Cerrar / Enfocar ventana flotante (Ctrl+Alt+P)':'Abrir vista interactiva ampliada en ventana flotante (Ctrl+Alt+P)'}" aria-label="${esc(openTxt)} (${esc(title)})">${wrenchSvg}${showOpenTxt?`<span>${openTxt}</span>`:''}</button>
    ${isInst?'':`<button type="button" class="vd-mini-btn vd-ab-btn ${isB?'is-b':''}" data-devab="${id}" title="Comparar ajuste A / B instantáneo">${isB?'B':'A/B'}</button>`}
@@ -38244,39 +38281,181 @@ const VD_HELP={
  topMenuBar:['Barra de Menús del Estudio (Ableton Live 12 / FL / REAPER)','Menú completo Archivo, Edición, Crear, Reproducción, Ver, Navegar, Opciones y Ayuda. Permite guardar tu Set y vista actual como Predeterminado al iniciar Vigilio DAW.','','Todo cambio de vista, tema, BPM, rejilla y paneles se recuerda tras reiniciar el navegador.']
 };
 
-function explainElement(el){
- if(!UI.infoOn)return;
- const h=el.closest('[data-help]'), kEl=el.closest('[data-knob]'), fltSrc=el.closest('.s2-fltsrc'), tInfo=el.closest('[data-trackinfo]');
- let title=null, body=null, key='—', tip='';
- if(kEl){
-  const k=kEl.dataset.knob;
-  title=`Perilla Vigilio Synth: ${kEl.querySelector('.klabel')?.textContent||k}`;
-  body='Control en tiempo real del sintetizador Vigilio Synth. Arrastra verticalmente para ajustar, doble clic restablece y clic derecho o arrastre desde LFO/ENV asigna modulación.';
-  key='Arrastrar · Clic Der';
-  tip='Mira el gráfico del módulo arriba moverse al instante.';
- }else if(fltSrc){
-  const src=fltSrc.dataset.fltsrc, fid=fltSrc.dataset.fltid;
-  title=`Routing Filtro ${fid} · Fuente ${src}`;
-  body=`Envía o quita ${src==='S'?'Sub':src==='N'?'Noise':'OSC '+src} hacia el Filtro ${fid} de Vigilio Synth.`;
-  key='Clic';
- }else if(h){
-  const item=VD_HELP[h.dataset.help];
-  if(item)[title,body,key,tip]=item;
- }else if(tInfo){
-  const tr=P.tracks[+tInfo.dataset.trackinfo];
-  if(tr?.infoNote){
-   title=`Info Pista: ${tr.name}`; body=tr.infoNote; key='Clic Der → Editar Info'; tip='Clic derecho en la cabecera para opciones completas estilo Ableton.';
+const vdHelpPanels={
+ vdViewArr:'arrangement',vdViewSess:'session',vdViewMixer:'mixer',vdViewUtil:'master',
+ vdDevRoll:'pianoRoll',vdDevAudio:'audio',vdDevDrum:'drum',vdSerumHost:'synth',
+ vdExportModal:'export',vdLibList:'library',vdLibSearch:'library',vdRecBtn:'recording',
+ vdPlayBtn:'transport',vdTopPeakBadge:'master',vdLufsBadge:'master'
+};
+const vdHelpTopics={
+ pianoRoll:'pianoRoll',prNumInsp:'pianoRoll',prGrid:'pianoRoll',prPlay:'pianoRoll',
+ timeline:'arrangement',arrEditMenu:'arrangement',clipInsp:'arrangement',sessQuant:'session',
+ sessionGrid:'session',sessRec:'session',viewMixer:'mixer',viewSpan:'master',lufs:'master',
+ exportMenu:'export',autoTouch:'automation',recCfg:'recording',compTakes:'audio',
+ fadeCurve:'audio',zeroCross:'audio',bounce:'bounce',freeze:'freeze',drumPads:'drum',
+ play:'transport',stop:'transport',loop:'transport',tempo:'transport',snap:'arrangement'
+};
+const vdHelpEq={
+ eqf:'f',eqg:'g',eqq:'q',eqtype:'t',eqtg:'tg',eqdyn:'dynOn',
+ eqdthr:'dynThresh',eqdrng:'dynRange',eqbon:'enabled',eqms:'tg',eqag:'autoGain'
+};
+const vdHelpPad={
+ vdPadPitch:'pitch',vdPadDecay:'decay',vdPadLevel:'level',vdPadPan:'pan',vdPadAtk:'attack',
+ vdPadFadeOut:'release',vdPadTrimS:'trimStart',vdPadTrimE:'trimEnd',vdPadSendA:'send',
+ vdPadSendB:'send',vdPadChokeSel:'choke',vdPadPolySel:'poly',vdPadRevBtn:'reverse',
+ vdPadFxSatDrv:'drive',vdPadFxCompTh:'thresh'
+};
+const vdHelpLang=()=>document.documentElement.lang||'es';
+const vdHelpText=(es,en)=>vdHelpLang().toLowerCase().startsWith('es')?es:en;
+const vdHelpInteractive='button,input,select,textarea,canvas,[role=slider],[data-help],[data-knob],.vd-knob,[data-trackinfo]';
+const vdHelpRegions='[data-vd-help-family],#'+Object.keys(vdHelpPanels).join(',#');
+let vdHelpCurrent=null, vdHelpFrame=0;
+
+function vdHelpInstrument(tr){
+ return tr?.kind==='serum'?'synth':tr?.kind==='vinst'?tr.pluginId:
+  ['drum','audio'].includes(tr?.kind)?tr.kind:'';
+}
+function vdHelpButton(family,title){
+ if(!family)return '';
+ const label=esc(vdHelpText('Guía de ','Guide to ')+title);
+ return '<button type="button" class="vd-mini-btn vd-help-guide" data-vd-help-guide="'+esc(family)+'" title="'+label+'" aria-label="'+label+'" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></button>';
+}
+function vdHelpParameterKey(node,knob,synthKnob){
+ const d=node.dataset,k=knob?.dataset||{};
+ const device=d.devp||d.devps||d.devpsv||d.devpc||d.devtog||d.ampflow;
+ const eq=Object.keys(vdHelpEq).find(key=>d[key]!==undefined);
+ return synthKnob?.dataset.knob||d.param||d.s2mParam||k.param||d.vip||d.vipnum||d.visel||d.vitog||d.vszedit||
+  (d.vimod!==undefined?'model':null)||(d.devpsv?d.devpsv.split(':')[1]:device?.split(':').at(-1))||
+  (eq?vdHelpEq[eq]:null)||(d.devpwr||d.pwinPwr?'enabled':null)||d.rackch?.split(':').at(-1)||vdHelpPad[node.id];
+}
+function vdHelpAction(node,label){
+ const d=node.dataset;
+ if(d.stcell!==undefined)return 'step';
+ if(d.pad!==undefined)return 'pad';
+ if(d.vstab!==undefined)return ({map:'samplerMap',sound:'samplerSound',quick:'samplerQuick'})[d.vstab];
+ if(node.id.startsWith('vdEqCv_'))return 'eqCanvas';
+ if(/^(escuchar|preescuchar|audition|preview|probar sonido)\b/i.test(label))return 'audition';
+ if(/^(?:\+\s*)?(?:insertar midi|insert midi)\b/i.test(label))return 'insertMidi';
+ return node.id;
+}
+function vdHelpLabel(node,knob,synthKnob,key){
+ const labelledBy=node.getAttribute('aria-labelledby');
+ const label=synthKnob?.querySelector('.klabel')?.textContent||knob?.querySelector('.vd-knob-lbl')?.textContent||
+  node.getAttribute('aria-label')||(labelledBy&&document.getElementById(labelledBy)?.textContent)||
+  [...(node.labels||[])].map(el=>[...el.childNodes].map(child=>child.nodeType===3||child.tagName==='SPAN'?child.textContent:'').join(' ')).join(' ')||
+  node.placeholder||(node.matches('button,[role=tab]')?node.textContent:'')||key;
+ return (label||'').replace(/\s+/g,' ').trim().slice(0,90);
+}
+function vdHelpDisplay(value,unit=''){
+ if(typeof value==='boolean')return value?vdHelpText('Activo','On'):vdHelpText('Inactivo','Off');
+ if(typeof value==='number')return Number.isFinite(value)?String(Number(value.toFixed(4)))+(unit?' '+unit:''):'';
+ return typeof value==='string'?value.slice(0,90):'';
+}
+function vdHelpShowGuide(id){
+ const entry=window.VigilioHelp?.module(id,vdHelpLang());
+ if(!entry)return;
+ const catalog=window.VigilioHelp;
+ const panel=window.vdDialog.personal(vdHelpText('Guía de Vigilio','Vigilio guide'),{narrow:true});
+ panel.dialog.classList.add('vd-help-dialog');
+ const topics=psEl('select');
+ topics.setAttribute('aria-label',vdHelpText('Instrumento, efecto o herramienta','Instrument, effect, or tool'));
+ for(const topic of catalog.topics()){
+  const option=psEl('option',null,topic.title);
+  option.value=topic.id;topics.append(option);
+ }
+ const content=psEl('div','vd-help-content');
+ function render(topic){
+  const guide=catalog.module(topic,vdHelpLang());
+  content.replaceChildren(psEl('h3','vd-help-module-title',guide.title));
+  for(const [title,body] of [
+   [vdHelpText('Para qué sirve','What it does'),guide.summary],
+   [vdHelpText('Por dónde empezar','Where to start'),guide.start],
+   [vdHelpText('Qué escuchar','What to listen for'),guide.example]
+  ]){
+   const section=psEl('section','vd-help-section');
+   section.append(psEl('h4',null,title),psEl('p',null,body));
+   content.append(section);
   }
  }
- if(title){
-  if($('vdInfoTitle'))$('vdInfoTitle').textContent=title;
-  if($('vdInfoBody'))$('vdInfoBody').textContent=body;
-  if($('vdInfoShortcut'))$('vdInfoShortcut').textContent=key||'—';
-  if($('vdInfoTip'))$('vdInfoTip').textContent=tip||'Tip: F1 abre todos los atajos';
+ topics.value=id;
+ topics.addEventListener('change',()=>render(topics.value),{signal:panel.signal});
+ panel.body.append(topics,content);
+ render(id);
+ panel.foot.append(psIconButton('check',vdHelpText('Entendido','Done'),()=>panel.close(),'vd-ps-primary'));
+ panel.show();
+}
+function vdHelpValues(item){
+ const {node,knob,synthKnob,key}=item, box=$('vdInfoValue');
+ const known=vdParameterChanges.helpReference(node);
+ const input=node.matches('input,select')?node:knob?.querySelector('input');
+ const unit=knob?.dataset.unit;
+ const current=synthKnob?.querySelector('.kval')?.textContent||knob?.querySelector('.vd-knob-val')?.textContent||
+  (input?.tagName==='SELECT'?input.selectedOptions[0]?.label:input?.matches('[type=checkbox]')?vdHelpDisplay(input.checked):
+   input&&!input.matches('[type=text],[type=password],[type=file],[type=search],[type=url],[type=color]')?input.value:
+   node.hasAttribute('aria-pressed')?vdHelpDisplay(node.getAttribute('aria-pressed')==='true'):
+   node.hasAttribute('aria-checked')?vdHelpDisplay(node.getAttribute('aria-checked')==='true'):vdHelpDisplay(known?.value,unit));
+ const baseline=known?.reference??(key&&synthKnob?window.s3SerumApi?.D?.[key]?.val:undefined)??knob?.dataset.def;
+ const reference=vdHelpDisplay(baseline,unit);
+ const value=String(current??'').trim()?vdHelpText('Actual ','Current ')+String(current).trim():'';
+ const numbers=[value,reference?vdHelpText('Referencia ','Reference ')+reference:'',node.matches(':disabled,[aria-disabled=true]')?
+  vdHelpText('No disponible en este estado','Unavailable in this state'):''].filter(Boolean).join(' · ');
+ if(box.textContent!==numbers){box.textContent=numbers;box.hidden=!numbers;}
+}
+function vdHelpRefresh(event){
+ const item=vdHelpCurrent;
+ if(!item||!UI.infoOn||vdHelpFrame||!item.node.isConnected)return;
+ if(event.type==='pointermove'&&!event.buttons)return;
+ if(event.type!=='pointermove'&&!item.node.contains(event.target)&&!item.knob?.contains(event.target)&&
+    !item.synthKnob?.contains(event.target))return;
+ vdHelpFrame=requestAnimationFrame(()=>{
+  vdHelpFrame=0;
+  if(vdHelpCurrent===item&&item.node.isConnected&&UI.infoOn)vdHelpValues(item);
+ });
+}
+function explainElement(el){
+ if(!UI.infoOn||!(el instanceof Element)||el.closest('#vdInfoBox'))return;
+ const registry=window.VigilioHelp,lang=vdHelpLang();
+ const target=el.closest(vdHelpInteractive);
+ const node=target?.matches('.vd-knob')?(target.querySelector('input')||target):target;
+ if(!node||vdHelpCurrent?.node===node)return;
+ const direct=el.closest('[data-help]'), knob=el.closest('.vd-knob'), synthKnob=el.closest('[data-knob]');
+ const zone=el.closest(vdHelpRegions), topic=direct?.dataset.help;
+ const family=synthKnob||node.dataset.s2mParam?'synth':vdHelpTopics[topic]||zone?.dataset.vdHelpFamily||vdHelpPanels[zone?.id];
+ const summary=registry?.module(family,lang);
+ const key=vdHelpParameterKey(node,knob,synthKnob);
+ const nativeHelp=Object.hasOwn(VD_HELP,topic)?VD_HELP[topic]:null;
+ const label=vdHelpLabel(node,knob,synthKnob,key);
+ const specific=registry?.parameter(family,key,lang);
+ const visualHelp=registry?.control(vdHelpAction(node,label),lang);
+ const source=el.closest('.s2-fltsrc'), trackInfo=el.closest('[data-trackinfo]');
+ const track=trackInfo&&P.tracks[+trackInfo.dataset.trackinfo];
+ const title=specific||visualHelp?label||summary?.title||topic||node.id:nativeHelp?.[0]||label||summary?.title||track?.name;
+ let body=visualHelp||specific?.explanation||nativeHelp?.[1];
+ if(key&&family==='synth'&&/^F[12]cut$/.test(key)){
+  const floating=zone?.closest('.vd-pwin');
+  const trackId=floating?.dataset.pwinkey?.split('::')[0]||P.tracks[UI.selTrack]?.id;
+  const type=window.s3SerumApi?.productionControls()?.[key.slice(0,2)+'type']?.[P.serumStates[trackId]?.patch?.[key.slice(0,2)+'type']];
+  if(type&&body)body+=' '+vdHelpText('Filtro activo: ','Active filter: ')+type+'.';
  }
- if(h&&!h.getAttribute('title')&&title){
-  h.setAttribute('title',title+(key&&key!=='—'?' · '+key:''));
- }
+ const shortcut=nativeHelp?.[2]||(synthKnob?vdHelpText('Arrastra · Doble clic para restablecer','Drag · Double-click to reset'):'');
+ if(source)body=vdHelpText('Envía esta fuente al filtro ','Routes this source to filter ')+source.dataset.fltid+'.';
+ if(!body&&track?.infoNote)body=track.infoNote;
+ if(!body&&node.title&&node.title!==label)body=node.title;
+ if(!body&&key&&summary)body=vdHelpText('Ajusta este parámetro en ','Adjusts this parameter in ')+summary.title+'.';
+ if(!body&&summary)body=summary.summary;
+ if(!title||!body)return;
+ $('vdInfoTitle').textContent=title;
+ $('vdInfoBody').textContent=body;
+ $('vdInfoShortcut').textContent=shortcut;
+ $('vdInfoShortcut').hidden=!shortcut;
+ const tip=specific?.example||nativeHelp?.[3]||'';
+ $('vdInfoTip').textContent=tip;
+ $('vdInfoTip').hidden=!tip;
+ const guide=$('vdInfoGuideBtn');
+ guide.dataset.vdHelpGuide=summary?.id||'transport';
+ guide.setAttribute('aria-label',summary?vdHelpText('Abrir ficha de ','Open guide to ')+summary.title:vdHelpText('Guía de Vigilio','Vigilio guide'));
+ vdHelpCurrent={node,knob,synthKnob,key};
+ vdHelpValues(vdHelpCurrent);
 }
 
 function wireExtraContextMenus(){
@@ -40733,6 +40912,12 @@ function wireAllUI(){
  // Info View hover + Modals (Shortcuts & Manual)
  document.addEventListener('pointerover',e=>explainElement(e.target),true);
  document.addEventListener('focusin',e=>explainElement(e.target),true);
+ for(const type of ['input','change','keyup','click','pointermove'])document.addEventListener(type,vdHelpRefresh,{passive:true});
+ document.addEventListener('click',event=>{
+  const guide=event.target.closest('[data-vd-help-guide]');
+  if(!guide?.dataset.vdHelpGuide)return;
+  vdHelpShowGuide(guide.dataset.vdHelpGuide);
+ });
  document.querySelectorAll('[data-help]').forEach(el=>{
   const item=VD_HELP[el.dataset.help];
   if(item&&!el.getAttribute('title'))el.setAttribute('title',item[0]+(item[2]?' · '+item[2]:''));
@@ -42998,6 +43183,8 @@ function openFloatingPlugin(trackIdx, devId, opts={}){
  win.tabIndex=-1;
  win.dataset.pwinkey=key;
  win.dataset.pwindev=resolvedId;
+ const helpFamily=meta.isInst?vdHelpInstrument(tr):meta.devType;
+ if(helpFamily)win.dataset.vdHelpFamily=helpFamily;
  if(apEffective())apPluginTint(win,apFamily(meta.kind),resolvedId);
  else win.dataset.apFamily=apFamily(meta.kind);
  win.style.left=left+'px';
@@ -43010,6 +43197,7 @@ function openFloatingPlugin(trackIdx, devId, opts={}){
    <button type="button" class="vd-pwr ${meta.on?'on':''}" data-pwin-pwr="1" title="Activar / Bypass Plugin (⏻)">⏻</button>
    <span class="vd-pwin-trk">${ti+1} · ${esc(tr.name)}</span>
    <span class="vd-pwin-title">${esc(meta.title)}</span>
+   ${vdHelpButton(helpFamily,meta.title)}
    <div class="vd-pwin-ctrls">
     <button type="button" class="pin-on" data-pwin-pin="1" title="Fijar ventana (permanece visible al cambiar de pista)"><svg class="vd-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg></button>
     <button type="button" data-pwin-shade="1" title="Enrollar / Desenrollar barra de título">▬</button>
@@ -48470,6 +48658,7 @@ const vigilioProduction=(()=>{
   ['qa.integrity','analysis','Laboratorio local de integridad, sin grabar ni exportar.'],
   ['audio.transcription','analysis','Analizar un clip de audio en melodía o batería y consultar sus notas, sin transferir audio.'],
   ['master.analyze','analysis','Analizar hasta cuatro compases desde startBar a 48 kHz, sin transferir audio.'],
+  ['help.lookup','read','Ficha breve o parámetro exacto. Usa id y opcionalmente family y lang.'],
   ['knowledge.search','read','Buscar fragmentos de la Skill de producción.']
  ];
  function catalog(args={},allowed=scopes){
@@ -48501,12 +48690,27 @@ const vigilioProduction=(()=>{
     result=parameterRows(nativeEffectSchema(family),d.params,DEVICE_AUTOMATION[family]).map(({value,...info})=>({...info,defaultValue:value}));
    }else fail('Familia desconocida.');
   }
-  return {family,...page(result.filter(x=>!query||(x.id+' '+(x.label??'')).toLowerCase().includes(query)),args)};
+  return {family,...page(result.filter(x=>args.exactId?x.id===args.exactId:!query||(x.id+' '+(x.label??'')).toLowerCase().includes(query)),args)};
+ }
+ function lookupHelp(args={}){
+  keys(args,['id','family','query','lang']);
+  const help=window.VigilioHelp;
+  if(!help)return {available:false};
+  const lang=str(args.lang??'es',12);
+  if(args.query!==undefined)return {matches:help.find(str(args.query,64),lang)};
+  const id=str(args.id,90);
+  if(args.family===undefined)return help.module(id,lang)||{id,found:false};
+  const family=str(args.family,30),result=parameterSearch({family,exactId:id,limit:1}).items[0];
+  if(!result)return {id,family,found:false};
+  const {label,type,min,max,step,unit,defaultValue,automatable,modulatable,enum:values,choices}=result;
+  return {id,family,label,type,min,max,step,unit,defaultValue,automatable,modulatable,
+   ...((choices||values)?.length<=8?{choices:choices||values}:{}),...help.parameter(family,id,lang)};
  }
  const describeTrack=(t)=>({id:t.id,name:t.name,kind:t.kind,pluginId:t.pluginId,busId:t.busId??null,vol:t.vol,pan:t.pan,mute:!!t.mute,solo:!!t.solo});
  async function read(name,args={},allowed=scopes){
   const meta=reads.find(x=>x[0]===name); if(!meta)fail('Consulta no publicada.');
   cutScope(meta[1],allowed); object(args);
+  if(name==='help.lookup')return lookupHelp(args);
   const p=project();
 
   if(name==='audio.transcription'){
@@ -48791,10 +48995,11 @@ const vigilioProduction=(()=>{
   auditEvent(next?'connected':'disconnected',null);
   for(const [id,p] of stages)if(p.session&&p.session!==owner)stages.delete(id);
  }
- return {catalog,parameterSearch,read,prepare,commit,undoLast,setOwner,ownsProject:id=>id===owner&&ownerProject?.deref()===P,audit:()=>audit.slice(),cancel,planStatus,hasPending:ticket=>stages.has(ticket)};
+ return {catalog,parameterSearch,lookupHelp,read,prepare,commit,undoLast,setOwner,ownsProject:id=>id===owner&&ownerProject?.deref()===P,audit:()=>audit.slice(),cancel,planStatus,hasPending:ticket=>stages.has(ticket)};
 })();
 window.VigilioProduction=Object.freeze({
- search:(args)=>structuredClone(vigilioProduction.catalog(args)),searchParameters:(args)=>structuredClone(vigilioProduction.parameterSearch(args))
+ search:(args)=>structuredClone(vigilioProduction.catalog(args)),searchParameters:(args)=>structuredClone(vigilioProduction.parameterSearch(args)),
+ help:(args)=>structuredClone(vigilioProduction.lookupHelp(args))
 });
 
 

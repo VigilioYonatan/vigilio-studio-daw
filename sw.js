@@ -1,13 +1,14 @@
 /* Offline assets and user-approved updates for Vigilio DAW */
 const CACHE_PREFIX = 'vigilio-studio-';
-const VERSION = 126;
+const VERSION = 127;
 const CACHE_NAME = CACHE_PREFIX + 'v' + VERSION;
 const STATE_CACHE = CACHE_PREFIX + 'installation';
 const STATE_URL = new URL('./.vigilio-installation', self.registration.scope).href;
 const APP_URL = self.registration.scope;
 const INDEX_URL = new URL('./index.html', APP_URL).href;
+const HELP_URL = new URL("./vigilio-help.js", self.registration.scope).href;
 const CORE_ASSETS = [
-  APP_URL,
+  APP_URL, HELP_URL,
   ...['manifest.webmanifest','vigilio-produccion-musical.md',
       'assets/brand/logo-light.png','assets/brand/logo-dark.png',
       'assets/brand/favicon-light.png','assets/brand/favicon-dark.png',
@@ -25,6 +26,7 @@ async function matchesRelease(response, version) {
 async function verifyAsset(url, response, version) {
   if (!response?.ok) return false;
   if (url === APP_URL) return matchesRelease(response, version);
+  if (url === HELP_URL) return (await response.clone().text()).startsWith("/* Vigilio Help Catalog v"+version+" */");
   if (url.endsWith('.png')) {
     const bytes = new Uint8Array(await response.clone().arrayBuffer());
     return bytes.length > 24 && [137,80,78,71,13,10,26,10].every((value, i) => bytes[i] === value);
@@ -41,8 +43,9 @@ async function verifyAsset(url, response, version) {
 async function isComplete(name) {
   const version = Number(/^vigilio-studio-v(\d+)$/.exec(name || '')?.[1]);
   if (!Number.isInteger(version)) return false;
-  const responses = await Promise.all(CORE_ASSETS.map(url => caches.match(url,{cacheName:name})));
-  const valid = await Promise.all(responses.map((response,i) => verifyAsset(CORE_ASSETS[i],response,version)));
+  const assets = version < 127 ? CORE_ASSETS.filter(url => url !== HELP_URL) : CORE_ASSETS;
+  const responses = await Promise.all(assets.map(url => caches.match(url,{cacheName:name})));
+  const valid = await Promise.all(responses.map((response,i) => verifyAsset(assets[i],response,version)));
   return valid.every(Boolean);
 }
 

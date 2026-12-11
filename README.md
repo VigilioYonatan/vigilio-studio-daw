@@ -143,6 +143,10 @@ Nine built-in instruments you can play and edit from MIDI tracks. Click any scre
   </tr>
 </table>
 
+## In-App Help
+
+Hover over a control or reach it with the keyboard to read its purpose in **Info View**. Supported controls show their current and reference values. The **ⓘ** button in a device header opens its guide with a starting point and a listening exercise. Use the topic selector to browse the instruments, effects, and production tools.
+
 ## Run Locally
 
 You need a desktop browser and Python 3 to serve the app on localhost. The static app runs without a build step or package installation.
@@ -181,6 +185,16 @@ Give your agent the [music production skill](vigilio-produccion-musical.md) so i
 3. Use **Client configuration (Configuración del cliente)** to set up your MCP client, grant the permissions you need, and ask for a specific musical change.
 
 > Create an eight-bar drum and bass groove at 174 BPM. Use Drum Rack for the kick, snare, and hats, and Vigilio Synth for a Reese bass. Keep the patterns as MIDI and show me the plan before applying it.
+
+### Keep Agent Context Small
+
+Call `query_production` with the read-only `help.lookup` operation to fetch just one guide or parameter.
+
+    {"name":"help.lookup","args":{"id":"vguitar","lang":"en"}}
+    {"name":"help.lookup","args":{"family":"synth","id":"F1cut","lang":"en"}}
+    {"name":"help.lookup","args":{"query":"piano","lang":"en"}}
+
+Use `search_parameters` with a family, a specific query, and a small page limit when you need more IDs. Reuse the IDs during the session, inspect only the track or device you will edit, and refresh the project revision before applying a batch if the project changed. Re-pair older remembered connections if the gateway has not published `help.lookup` to the client yet.
 
 ### Connect the MCP Gateway
 

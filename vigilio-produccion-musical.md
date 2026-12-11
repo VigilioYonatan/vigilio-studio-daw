@@ -5,6 +5,8 @@ description: Produce música original y proyectos editables en Vigilio DAW. Úsa
 
 # Producción musical en Vigilio DAW
 
+**MCP con poco contexto.** Consulta una ficha con query_production y name help.lookup: args {"id":"vguitar"}. Para un parámetro usa args {"family":"synth","id":"F1cut"}. Devuelve una ficha o un solo parámetro, con descripción cuando está disponible. Para descubrir IDs usa args {"query":"piano"} o search_parameters con familia y limit 3. Lee knowledge.search con limit 2 para recetas y consulta solo la pista o dispositivo que vas a editar. Reutiliza IDs durante la sesión y refresca la revisión antes de aplicar un lote si cambió el proyecto.
+
 Ayuda a convertir una idea musical en una sesión editable o en instrucciones que se puedan ejecutar en Vigilio. Prioriza el sonido, el groove, las decisiones de arreglo y la compatibilidad con la versión del DAW que el usuario tenga abierta. Usa las referencias para identificar energía, timbre, dinámica y estructura, y compón material propio.
 
 Antes de elegir una receta, decide qué quieres oír y qué necesita seguir editable. Para una voz, empieza en el laboratorio de vocal chops. Para una sesión grande, usa la tabla de diagnóstico y las pruebas de reproducción. Consulta **Piano Roll · rejilla, escucha y expresión** para editar MIDI, **Diseño de instrumentos · de la fuente al arreglo** para elegir un sonido y **Taller reproducible · dos compases de batería y sub** para crear un patrón editable.

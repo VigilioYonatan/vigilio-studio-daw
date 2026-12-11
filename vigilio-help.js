@@ -1,0 +1,235 @@
+/* Vigilio Help Catalog v127 */
+(() => {
+ 'use strict';
+
+ // title, purpose, first adjustment, listening exercise (ES and EN).
+ const modules={
+  synth:['Vigilio Synth','Diseña bajos, leads y texturas con wavetable, FM, granular y espectral.','Empieza con OSC A, Filtro 1 y un LFO.','Sostén un Reese, sube Cutoff y escucha cómo aparecen armónicos.','Design basses, leads, and textures with wavetable, FM, granular, and spectral synthesis.','Start with OSC A, Filter 1, and one LFO.','Hold a Reese note and raise Cutoff to hear the harmonics.'],
+  drum:['Drum Rack','Toca y secuencia golpes sintetizados o muestras.','Elige kick, caja y hat. Revisa capas y velocity.','Añade una caja fantasma con velocity más baja y escucha el groove.','Play and sequence synthesized drums or samples.','Pick a kick, snare, and hat. Check layers and velocity.','Add a quieter ghost snare and listen to the groove.'],
+  vsampler:['V-Sampler','Toca WAV desde MIDI mediante zonas de nota y velocity.','Carga un WAV, comprueba la raíz y ajusta los límites del loop.','Toca la raíz y una octava arriba. Escucha el ataque y la unión del loop.','Play WAV files with MIDI note and velocity zones.','Load a WAV, confirm its root note, and set loop boundaries.','Play the root and an octave up. Listen to the attack and loop seam.'],
+  vguitar:['V-Chicha Guitar','Modela punteos y rasgueos con pastillas, ataque y articulaciones.','Elige pastilla, Pick Bright y Sustain.','Sube el brillo hasta que el punteo se distinga del güiro y la caja.','Model picked phrases and strums with pickups, attack, and articulations.','Choose a pickup, then adjust Pick Bright and Sustain.','Raise brightness until the phrase stands out from güiro and snare.'],
+  vwinds:['V-Andes Winds','Toca quena, zampoña y otros vientos andinos.','Elige el modelo y ajusta soplo, chiff y vibrato.','Deja una respiración antes de una nota larga y compara el ataque.','Play quena, panpipes, and other Andean winds.','Choose a model, then adjust breath, chiff, and vibrato.','Leave a breath before a long note and compare attacks.'],
+  vstrings:['V-Andes Strings','Toca charango de cuerdas dobles y arpa andina.','Elige el modelo y trabaja el rasgueo y el cuerpo.','Alterna un rasgueo y un apagado para dejar espacio.','Play double-course charango and Andean harp.','Choose the model, then shape strumming and body.','Alternate a strum and a muted stroke to leave space.'],
+  vkeys:['V-Cumbia Keys','Toca piano, órgano, acordeón, brass, lead villero y cuerdas.','Escoge el modelo y ajusta ataque y release.','Toca acordes cortos de órgano a contratiempo sobre un bajo.','Play piano, organ, accordion, brass, villera lead, and strings.','Choose a model and shape attack and release.','Try short organ chords on the offbeats over a bass line.'],
+  vbass:['V-Latin Bass','Diseña bajos de dedos, púa o sintéticos.','Elige el modelo y ajusta ataque, tono y refuerzo del sub.','Toca un tumbao con espacios. Compara dedo y púa con la percusión.','Design fingerstyle, picked, or synthetic bass sounds.','Choose a model and shape attack, tone, and sub.','Play a tumbao with rests and compare finger and pick attack against the percussion.'],
+  vperc:['V-Percussion','Toca timbales, güiro, congas, bombos y otras articulaciones.','Abre el mapa de notas y alterna articulaciones y velocities.','Intercala güiro largo y corto y deja el acento para el contratiempo.','Play timbales, güiro, congas, bombo, and other articulations.','Open the note map and alternate articulations and velocities.','Mix long and short güiro strokes and save the accent for the offbeat.'],
+  eq8:['EQ Eight','Moldea frecuencias con ocho bandas paramétricas.','Selecciona la banda y ajusta tipo, frecuencia, ganancia y Q.','Localiza una resonancia con una campana estrecha, recórtala y compara en bypass.','Shape frequencies with eight parametric bands.','Select a band and set type, frequency, gain, and Q.','Find a resonance with a narrow bell, cut it, then compare in bypass.'],
+  comp:['Glue Comp','Controla la dinámica de una pista o bus.','Ajusta Threshold y Ratio mirando la reducción de ganancia.','Prueba un ataque más lento en batería para dejar pasar el transitorio.','Control dynamics on a track or bus.','Adjust Threshold and Ratio while watching gain reduction.','Try a slower drum attack to let the transient through.'],
+  gate:['Gate / Expander','Reduce audio de bajo nivel entre golpes o frases.','Ajusta el umbral con la pista sonando y revisa el release.','Reduce el ruido entre cajas conservando sus colas.','Reduce low-level audio between hits or phrases.','Adjust threshold during playback and check release.','Reduce noise between snares while preserving their tails.'],
+  deesser:['De-Esser / Dyn EQ','Atenúa sibilancia o aspereza cuando supera el umbral.','Busca la frecuencia y ajusta el umbral con la voz sonando.','Reduce las eses conservando la claridad de las vocales.','Tame sibilance or harshness above a threshold.','Find the frequency and set threshold during a vocal passage.','Soften sharp esses while keeping the vowels clear.'],
+  sat:['Saturator','Añade armónicos mediante saturación y distorsión.','Escoge una curva, sube Drive y compensa el nivel de salida.','Añade textura a un bajo y compara a un volumen similar.','Add harmonics through saturation and distortion.','Choose a curve, raise Drive, and match output level.','Add bass texture and compare at similar loudness.'],
+  trans:['Transient Shaper','Cambia el ataque y el cuerpo de un sonido.','Ajusta Attack y Sustain mientras escuchas el golpe en contexto.','Da más pegada a una caja conservando su cuerpo.','Shape the attack and body of a sound.','Adjust Attack and Sustain while hearing the hit in context.','Give a snare more punch while preserving its body.'],
+  trackfx:['Track Delay & Space','Añade eco y reverberación a una pista.','Define tiempo, feedback y mezcla. Escucha el final de una frase.','Deja un eco corto tras un chop y comprueba que el siguiente se entienda.','Add echo and reverb to a track.','Set time, feedback, and mix. Listen at the end of a phrase.','Add a short echo to a chop and check that the next one stays clear.'],
+  mb:['Multiband 3B','Divide la señal en graves, medios y agudos.','Ajusta los cruces antes de procesar cada banda.','Conserva el sub limpio y satura solo los medios de un Reese.','Split the signal into lows, mids, and highs.','Set the crossovers before processing each band.','Keep the sub clean and saturate only the mids of a Reese.'],
+  shaper:['Shaper 3B','Dibuja curvas de volumen, filtro o panorama.','Elige destino, banda y sincronía antes de dibujar.','Aplica bombeo a los medios y deja estable el sub.','Draw volume, filter, or pan curves.','Choose the target, band, and sync before drawing.','Pump the mids while keeping the sub steady.'],
+  vocoder:['Vocoder Espectral','Aplica la envolvente espectral de otra pista a la portadora.','Selecciona la pista moduladora y reproduce ambas fuentes.','Modula un acorde sostenido con una voz.','Apply another track’s spectral envelope to the carrier.','Choose the modulator track and play both sources.','Modulate a sustained chord with a voice.'],
+  combfb:['Comb Feedback','Crea resonancias con un retardo realimentado y afinable.','Ajusta frecuencia, feedback, amortiguación y mezcla.','Afina la resonancia a la tonalidad y deja pasar el ataque seco.','Create tuned resonances with a feedback delay.','Set frequency, feedback, damping, and mix.','Tune the resonance to the key and let the dry attack through.'],
+  colour:['Colour Resonator','Refuerza armónicos del audio según una fuente MIDI.','Elige la pista MIDI y solapa sus notas con el audio.','Dale alturas definidas a un bajo texturizado con un acorde.','Reinforce audio harmonics using a MIDI source.','Choose the MIDI track and overlap its notes with the audio.','Give a textured bass defined pitches using a chord.'],
+  util:['Utility','Ajusta ganancia, anchura estéreo, mono y polaridad.','Ajusta el nivel y prueba la compatibilidad en mono.','Comprueba el bajo en mono antes de ampliar sus medios.','Adjust gain, stereo width, mono, and polarity.','Set level and check mono compatibility.','Check the bass in mono before widening its mids.'],
+  amp:['V-Amp & Pedalboard','Procesa guitarra con amplificador, gabinete y pedales.','Elige el amplificador y añade un pedal a la vez.','Prueba reverb de resorte para chicha y compara el ataque con la señal seca.','Process guitar through an amp, cabinet, and pedals.','Choose the amp and add one pedal at a time.','Try spring reverb on a chicha phrase and compare its attack to the dry path.'],
+  midifx:['MIDI Scale / Chord / Arp','Transforma notas MIDI antes de llegar al instrumento.','Elige escala, acorde o arpegio.','Sostén un acorde y cambia la división del arpegio contra el tempo.','Transform MIDI notes before the instrument.','Choose scale, chord, or arp.','Hold a chord and change the arp division against the tempo.'],
+  rack:['Parallel FX Rack','Procesa una entrada por varias cadenas y suma sus salidas.','Configura dos ramas y ajusta sus niveles.','Deja una rama seca y satura la otra para conservar el golpe.','Process an input through several chains and sum their outputs.','Set up two branches and balance their levels.','Keep a dry branch and saturate the other to preserve the hit.'],
+  arrangement:['Arrangement','Organiza clips y automatización en la línea de tiempo.','Selecciona una pista y arrastra un clip o marca un rango.','Duplica cuatro compases y cambia la respuesta.','Arrange clips and automation on the timeline.','Select a track and drag a clip or mark a range.','Duplicate four bars and vary the response.'],
+  session:['Session','Dispara clips y escenas con cuantización musical.','Configura la cuantización y prueba los clips de una escena.','Lanza el drop en el siguiente compás.','Launch clips and scenes with musical quantization.','Set quantization and try the clips in a scene.','Launch the drop on the next bar.'],
+  pianoRoll:['Piano Roll','Edita altura, duración, timing, velocity y expresión MIDI.','Selecciona el clip y elige rejilla, escala y preescucha.','Crea un acento y una nota fantasma cambiando velocity.','Edit MIDI pitch, duration, timing, velocity, and expression.','Select a clip and choose grid, scale, and note preview.','Create an accent and a ghost note by changing velocity.'],
+  mixer:['Mixer','Equilibra niveles, panorama, envíos y ruteo.','Ajusta los faders y revisa el nivel del master.','Envía caja y hats a un bus y escucha cuánto espacio queda para el bajo.','Balance levels, pan, sends, and routing.','Set the faders and check master level.','Route snare and hats to a bus and listen for space for the bass.'],
+  master:['Master / Metering','Mide y procesa la salida final.','Reproduce el tramo más fuerte y revisa dBTP, LUFS y fase.','Iguala los niveles de dos versiones antes de comparar sus transitorios.','Meter and process the final output.','Play the loudest passage and check dBTP, LUFS, and phase.','Level-match two versions before comparing transients.'],
+  automation:['Automatización','Cambia parámetros a lo largo del arreglo.','Elige un destino, dibuja puntos y escucha el recorrido.','Abre un filtro en el build y vuelve a cerrarlo al entrar el drop.','Change parameters over the arrangement.','Pick a target, draw points, and listen to the curve.','Open a filter in the build and close it again as the drop starts.'],
+  library:['Biblioteca','Busca instrumentos, presets, muestras y recursos reutilizables.','Escucha el recurso antes de arrastrarlo o insertarlo.','Compara dos kicks antes de enviar uno a un pad.','Find instruments, presets, samples, and reusable material.','Audition the item before dragging or inserting it.','Compare two kicks before sending one to a pad.'],
+  recording:['Grabación','Captura audio o MIDI en una pista armada.','Elige la entrada, arma la pista y comprueba el nivel.','Graba una toma y revisa su inicio antes de editarla.','Capture audio or MIDI on an armed track.','Choose the input, arm the track, and check input level.','Record a take and check its start before editing it.'],
+  audio:['Edición de audio','Edita recortes, fades, afinación, Warp y tomas.','Ajusta el recorte y los fades escuchando el ataque.','Prepara un vocal chop con un fade corto al inicio.','Edit trim, fades, pitch, warp, and takes.','Adjust trim and fades while listening to the attack.','Prepare a vocal chop with a short fade at the start.'],
+  export:['Exportación','Renderiza el master, premaster, pista, bus o stems.','Comprueba rango, formato, salida y colas.','Exporta el master a WAV y revisa el informe de picos y sonoridad.','Render a master, premaster, track, bus, or stems.','Check range, format, output, and tails.','Export a WAV master and review peak and loudness readings.'],
+  freeze:['Freeze','Renderiza una pista para aligerar la reproducción. Descongela para editar su instrumento.','Congela una pista pesada y revisa cola y posición.','Compara un bajo polifónico congelado con su salida original.','Render a track to reduce live processing. Unfreeze to edit the instrument again.','Freeze a heavy track and check its tail and alignment.','Compare a frozen polyphonic bass to its original output.'],
+  bounce:['Bounce','Renderiza el material elegido a un clip de audio.','Elige el rango y cuánto procesamiento incluir.','Imprime una frase para invertirla o cortarla como audio.','Render selected material to an audio clip.','Choose the range and how much processing to include.','Print a phrase and try reversing or chopping it as audio.'],
+  transport:['Transporte','Controla reproducción, posición, tempo, loop y metrónomo.','Marca un rango y activa el loop.','Repite cuatro compases mientras equilibras la batería.','Control playback, position, tempo, loop, and metronome.','Mark a range and turn on the loop.','Loop four bars while balancing the drums.']
+ };
+
+ const isEnglish=lang=>typeof lang==='string'&&!lang.toLowerCase().startsWith('es');
+ const own=(table,key)=>Object.hasOwn(table,key)?table[key]:undefined;
+ const phrase=(pair,lang)=>pair?.[Number(isEnglish(lang))];
+ function module(id,lang){
+  const row=own(modules,id);
+  if(!row)return null;
+  const offset=isEnglish(lang)?4:1;
+  return {id,title:row[0],summary:row[offset],start:row[offset+1],example:row[offset+2]};
+ }
+
+ const parameters={
+  pickBright:['Realza el brillo del ataque de púa.','Brightens the pick attack.'],
+  pickup:['Cambia la pastilla o mezcla de pastillas que captan la cuerda.','Changes the pickup or pickup blend that captures the string.'],
+  strumMs:['Separa en el tiempo las cuerdas de un rasgueo.','Sets the time between strings in a strum.'],
+  strumPattern:['Elige la dirección o secuencia de rasgueos.','Selects the strum direction or pattern.'],
+  tremolo:['Ajusta la modulación periódica del volumen.','Adjusts periodic volume modulation.'],
+  vibrato:['Ajusta la modulación periódica de la afinación.','Adjusts periodic pitch modulation.'],
+  stringNoise:['Ajusta el ruido del ataque y el roce de las cuerdas.','Adjusts pick and string friction noise.'],
+  pickSnap:['Enfatiza el clic inicial de la púa.','Accentuates the initial pick click.'],
+  breath:['Ajusta el componente de aire del viento.','Adjusts the breath component of the wind sound.'],
+  chiff:['Cambia el ruido breve de aire al comenzar una nota.','Changes the brief breath noise at note onset.'],
+  trill:['Activa la articulación de trino.','Enables the trill articulation.'],
+  hocket:['Activa el fraseo alternado de zampoña.','Enables alternating panpipe phrasing.'],
+  body:['Cambia el carácter resonante del cuerpo.','Adjusts the resonant character of the body.'],
+  bright:['Cambia el brillo del timbre.','Changes the brightness of the tone.'],
+  gliss:['Activa el deslizamiento según el modelo.','Enables slides for the selected model.'],
+  musette:['Ajusta cuánto se separa la afinación entre voces para crear batidos.','Sets the tuning spread between voices that creates beating.'],
+  subBoost:['Cambia qué tanto se refuerza la fundamental grave.','Changes how much the low fundamental is reinforced.'],
+  room:['Ajusta la cantidad de ambiente del golpe.','Adjusts the amount of room around the hit.'],
+  humanize:['Añade variación a la interpretación.','Adds variation to the performance.'],
+  punch:['Ajusta la pegada del ataque.','Adjusts attack punch.'],
+  rootMidi:['Nota que reproduce el WAV sin transposición.','Note that plays the WAV without transposition.'],
+  loKey:['Nota MIDI más baja que dispara esta zona.','Lowest MIDI note that triggers the zone.'],
+  hiKey:['Nota MIDI más alta que dispara esta zona.','Highest MIDI note that triggers the zone.'],
+  velLo:['Velocity mínima que dispara esta zona.','Minimum velocity that triggers the zone.'],
+  velHi:['Velocity máxima que dispara esta zona.','Maximum velocity that triggers the zone.'],
+  rr:['Identifica la variante que se alterna entre muestras compatibles.','Identifies the variation used when alternating matching samples.'],
+  rrMode:['Alterna variantes de muestras compatibles.','Alternates matching sample variations.'],
+  loopOn:['Repite la región de loop cuando está disponible.','Repeats the loop region when available.'],
+  loopXfadeMs:['Suaviza la unión entre el final y el inicio del loop.','Smooths the seam between the end and start of the loop.'],
+  loopStart:['Fija dónde comienza la región de loop.','Sets where the loop region begins.'],
+  loopEnd:['Fija dónde termina la región de loop.','Sets where the loop region ends.'],
+  attack:['Determina cuánto tarda en entrar la envolvente o en reaccionar la dinámica.','Sets how quickly an envelope rises or a dynamics processor reacts.'],
+  hold:['Mantiene el nivel o estado alcanzado antes de que continúe la envolvente.','Holds the reached level or state before the envelope continues.'],
+  decay:['Cambia la caída después del ataque.','Changes the decay after the attack.'],
+  sustain:['Ajusta cuánto dura o se mantiene el sonido después del ataque, según el dispositivo.','Adjusts how the sound sustains after its attack, depending on the device.'],
+  release:['Cambia cuánto tarda en extinguirse la nota o recuperarse la dinámica.','Changes how quickly the note fades or the dynamics processor recovers.'],
+  cutoff:['Define la frecuencia de corte. El efecto depende del tipo de filtro activo.','Sets cutoff frequency. Its effect depends on the active filter type.'],
+  resonance:['Realza la zona próxima a la frecuencia de corte.','Emphasizes the region near cutoff.'],
+  drive:['Aumenta el nivel que entra a la etapa no lineal y modifica los armónicos.','Increases the level into the nonlinear stage and changes the harmonics.'],
+  thresh:['Define el umbral a partir del que reacciona la dinámica.','Sets the threshold at which the dynamics processor reacts.'],
+  ratio:['Ajusta cuánto se reduce la dinámica una vez superado el umbral.','Sets how much dynamics are reduced above the threshold.'],
+  makeup:['Compensa el nivel de salida después de la reducción de ganancia.','Compensates output level after gain reduction.'],
+  knee:['Suaviza o endurece el comienzo de la compresión alrededor del umbral.','Softens or sharpens the onset of compression around the threshold.'],
+  mix:['Mezcla la señal directa con la procesada.','Blends the dry signal with the processed signal.'],
+  gain:['Ajusta la ganancia de esta etapa.','Adjusts gain at this stage.'],
+  pan:['Coloca la señal en el campo estéreo.','Places the signal in the stereo field.'],
+  width:['Ajusta la anchura de la señal estéreo.','Adjusts the stereo width.'],
+  send:['Ajusta cuánto audio se envía al retorno correspondiente.','Adjusts how much signal goes to the corresponding return.'],
+  level:['Cambia el nivel de esta fuente o salida.','Changes the level of this source or output.'],
+  pitch:['Desplaza la afinación del sonido.','Shifts the pitch of the sound.'],
+  velocity:['Intensidad MIDI de 1 a 127. Según el instrumento puede cambiar nivel, timbre o capas.','MIDI intensity from 1 to 127. It can change level, timbre, or layers depending on the instrument.'],
+  feedback:['Devuelve señal a la entrada y modifica la duración de repeticiones o resonancias.','Feeds signal back into the input and changes how long echoes or resonances last.'],
+  detune:['Separa la afinación de voces o cuerdas para producir batidos.','Offsets the tuning of voices or strings to create beating.'],
+  glide:['Define la transición de una altura a la siguiente.','Sets the pitch transition between successive notes.'],
+  oversample:['Aumenta la frecuencia interna de procesamiento de esta etapa.','Raises the internal processing sample rate of this stage.'],
+  trimStart:['Mueve el inicio de reproducción del audio.','Moves the audio playback start.'],
+  trimEnd:['Mueve el final de reproducción del audio.','Moves the audio playback end.'],
+  reverse:['Invierte el sentido de reproducción del audio.','Reverses the audio playback direction.'],
+  choke:['Hace que los pads del mismo grupo se corten entre sí.','Pads in the same choke group cut each other off.'],
+  poly:['Ajusta el número de voces simultáneas permitidas.','Sets the number of simultaneous voices allowed.'],
+  truePeak:['Estima el pico entre muestras en dBTP.','Estimates the inter-sample peak in dBTP.'],
+  lufs:['Mide sonoridad percibida. El integrado resume el tramo medido.','Measures perceived loudness. Integrated LUFS summarizes the measured passage.'],
+  rms:['Mide el nivel eficaz en el intervalo seleccionado.','Measures effective signal level over the selected interval.'],
+  correlation:['Mide similitud entre canales. Valores negativos pueden indicar cancelación al sumar a mono.','Shows similarity between channels. Negative values can indicate cancellation when summed to mono.'],
+  enabled:['Activa o desactiva el procesamiento de este bloque o dispositivo.','Enables or bypasses this block or device.'],
+  f:['Elige la frecuencia central o de corte de la banda.','Selects the center or cutoff frequency of the band.'],
+  g:['Ajusta cuánto realza o atenúa esta banda.','Adjusts how much this band boosts or cuts.'],
+  q:['Cambia el ancho de banda o el énfasis en torno al corte.','Changes bandwidth or emphasis around cutoff.'],
+  t:['Elige la forma del filtro activo.','Selects the active filter shape.'],
+  tg:['Elige qué canal recibe el efecto de la banda.','Selects which channel the band affects.'],
+  dynOn:['Activa la respuesta dinámica de la banda.','Enables the band’s dynamic response.'],
+  dynRange:['Limita la variación de ganancia que aplica esta banda dinámica.','Limits the gain change this dynamic band can apply.'],
+  autoGain:['Aplica la compensación de nivel disponible en el dispositivo.','Applies the device’s available gain compensation.'],
+  oscPosition:['Mueve la lectura entre formas de la wavetable.','Moves the read position through the wavetable.'],
+  unison:['Ajusta cuántas voces se apilan por nota.','Sets how many voices are stacked per note.'],
+  phase:['Elige el punto inicial del ciclo del oscilador.','Sets the starting point of the oscillator cycle.'],
+  rand:['Introduce variación de fase entre ataques.','Introduces phase variation between attacks.'],
+  warp:['Transforma la forma o fase del oscilador según el modo seleccionado.','Transforms oscillator shape or phase depending on the selected mode.'],
+  amount:['Ajusta la intensidad de la transformación o modulación seleccionada.','Adjusts strength of the selected transformation or modulation.'],
+  route:['Selecciona la fuente o destino del ruteo.','Selects the routing source or destination.'],
+  fat:['Añade saturación asimétrica a la entrada del filtro.','Adds asymmetric saturation at the filter input.'],
+  lfoRate:['Fija la velocidad del LFO en Hz o en una división musical.','Sets LFO speed in Hz or a musical division.'],
+  lfoShape:['Elige la forma del movimiento del LFO.','Selects the shape of LFO movement.'],
+  lfoDepth:['Ajusta cuánto varía la salida del LFO.','Adjusts how much the LFO output varies.'],
+  lfoSync:['Vincula la velocidad del LFO al tempo.','Links LFO speed to the tempo.'],
+  lfoPhase:['Fija la posición inicial del ciclo del LFO.','Sets the initial position of the LFO cycle.'],
+  model:['Elige un modelo y sus controles o articulaciones.','Selects a model and its available controls or articulations.']
+ };
+ Object.assign(parameters,{
+  blend:['Equilibra la voz central y las voces de unísono.','Balances the center voice and the unison voices.'],
+  mono:['Agrupa la señal o limita las voces a una según el dispositivo.','Sums the signal or limits it to one voice, depending on the device.'],
+  legato:['Ajusta cómo se enlazan las notas consecutivas o superpuestas.','Sets how consecutive or overlapping notes connect.'],
+  damping:['Atenúa las frecuencias altas en la señal realimentada.','Attenuates high frequencies in the feedback path.'],
+  speed:['Ajusta la velocidad del movimiento o de la respuesta del efecto.','Sets the speed of this effect’s motion or response.'],
+  probability:['Define la probabilidad de disparar la nota o golpe en cada evaluación.','Sets the chance that the note or hit will play each time it is evaluated.'],
+  distortionType:['Selecciona la curva que determina el carácter de la distorsión.','Chooses the curve that shapes the character of the distortion.'],
+  lowCrossover:['Separa los graves de la banda media.','Separates the lows from the mid band.'],
+  highCrossover:['Separa los medios de la banda aguda.','Separates the mids from the high band.'],
+  syncMode:['Elige si el tiempo se expresa como división musical o en unidades de tiempo.','Chooses whether time uses a musical division or time units.'],
+  trigMode:['Selecciona qué señal o evento inicia el ciclo.','Selects what signal or event starts the cycle.'],
+  articulation:['Selecciona la forma de tocar o disparar la nota.','Selects how the note is played or triggered.'],
+  warpMode:['Elige cómo se adapta el tiempo del clip al proyecto.','Chooses how the clip adapts to the project tempo.'],
+  phaseInvert:['Invierte la polaridad del canal. Escucha el resultado al sumar a mono.','Inverts channel polarity. Check the result in mono.'],
+  ceiling:['Fija el techo objetivo del limitador de salida.','Sets the output limiter’s target ceiling.']
+ });
+ const osc={on:'enabled',pos:'oscPosition',uni:'unison',phase:'phase',rand:'rand',warp:'warp',amount:'amount',route:'route',det:'detune',level:'level',pan:'pan',width:'width',pitch:'pitch',oct:'pitch',semi:'pitch',fine:'pitch',wave:'model',mode:'model'};
+ const filter={on:'enabled',cut:'cutoff',res:'resonance',drive:'drive',fat:'fat',mix:'mix',pan:'pan',level:'level',type:'t'};
+ const envelope={a:'attack',d:'decay',s:'sustain',r:'release',hold:'hold'};
+ const lfo={Rate:'lfoRate',Shape:'lfoShape',Depth:'lfoDepth',Sync:'lfoSync',Phase:'lfoPhase',Rise:'attack',Delay:'hold',Smooth:'release',Mode:'model'};
+ const families={
+  synth:{dist:'drive',driveOversampling:'oversample',subLevel:'level',noiseLevel:'level',subRoute:'route'},
+  eq8:{on:'enabled',dynThresh:'thresh'}, colour:{midiTrack:'route'}, vocoder:{audioKey:'route'},
+  drum:{attackMs:'attack',fadeOutMs:'release',sendA:'send',sendB:'send'},
+  vsampler:{filterCut:'cutoff',filterRes:'resonance'}, mixer:{vol:'level',sendA:'send',sendB:'send'},
+  master:{limRelease:'release',ceilDb:'ceiling'}, amp:{wahFreq:'cutoff',fuzzDrive:'drive',fuzzTone:'bright',springMix:'mix',delayMix:'mix',delayFb:'feedback'},
+  vbass:{pickAtk:'punch',tone:'bright'}
+ };
+ const shared={threshold:'thresh',volume:'level',fxMix:'mix',wet:'mix',det:'detune',tune:'pitch',cut:'cutoff',res:'resonance',on:'enabled',bypass:'enabled'};
+ const controls={
+  vdPrGrid:['Fija la rejilla del Piano Roll. Para mover notas a la rejilla, usa Cuantizar.','Sets the Piano Roll grid. Use Quantize to move existing notes onto the grid.'],
+  vdPrNumVel:parameters.velocity,
+  vdRollVel:['Edita la intensidad MIDI o la expresión del carril seleccionado.','Edits MIDI intensity or expression in the selected lane.'],
+  vdLibSearch:['Filtra recursos de la vista activa por nombre o metadatos.','Filters the current view by name or metadata.'],
+  vdTopPeakBadge:['Muestra el pico de salida.','Shows output peak.'],
+  vdLufsBadge:parameters.lufs,
+  vdExpRange:['Renderiza todo el proyecto, el loop o la selección, según el rango.','Renders the whole project, loop, or selection according to the range.'],
+  vdExpBits:['Selecciona el formato de muestras del WAV. 32 bits flotantes sirven para intercambio.','Selects the WAV sample format. 32-bit float is useful for interchange.'],
+  vdExpSr:['Elige la frecuencia de muestreo del archivo exportado.','Sets the exported file’s sample rate.'],
+  vdExpTail:['Añade tiempo al final para que decaigan los efectos.','Adds time at the end to let effects decay.'],
+  vdExpDownloadBtn:['Renderiza y descarga el archivo según el formato y el rango elegidos.','Renders and downloads the file using the chosen format and range.'],
+  vdExpAnalyzeBtn:['Renderiza para medir picos, sonoridad y clipping antes de descargar.','Renders to measure peaks, loudness, and clipping before download.'],
+  vdDrumModeSteps:['Abre la rejilla de pasos para programar golpes.','Opens the step grid for programming hits.'],
+  vdDrumModePads:['Abre la vista de pads y el editor del golpe seleccionado.','Opens the pads and settings for the selected hit.'],
+  vdPrPlayBtn:['Inicia o detiene el loop aislado del clip abierto.','Starts or stops the isolated loop for the open clip.'],
+  audition:['Preescucha el sonido o la receta.','Auditions the sound or recipe.'],
+  insertMidi:['Inserta notas MIDI editables en el proyecto.','Inserts editable MIDI notes into the project.'],
+  eqCanvas:['Arrastra una banda para cambiar frecuencia y, según el tipo, ganancia.','Drag a band to change frequency and, where supported, gain.'],
+  step:['En modo Activar, añade o quita el golpe de esa nota y paso. Los otros modos ajustan su expresión.','In Toggle mode, adds or removes the hit at that step. Other modes adjust its expression.'],
+  pad:['Selecciona y toca el pad. Arrastra audio al pad para cargar una muestra.','Selects and plays the pad. Drag audio onto the pad to load a sample.'],
+  samplerMap:['Muestra dónde se disparan las muestras según nota y velocity.','Shows where samples trigger by note and velocity.'],
+  samplerSound:['Abre la envolvente y el filtro del sampler.','Opens the sampler envelope and filter.'],
+  samplerQuick:['Abre la edición de ondas, zonas y preescucha.','Opens waveform, zone, and audition controls.']
+ };
+ Object.assign(controls,{
+  vdPrNumProb:parameters.probability,
+  vdExpMode:['Selecciona qué parte de la mezcla se renderiza, por ejemplo el master, una pista o stems.','Selects which part of the mix to render, such as master, a track, or stems.'],
+  vdSessQuantSel:['Alinea el próximo lanzamiento de clips con la división musical seleccionada.','Aligns the next clip launch to the selected musical division.'],
+  vdAeWarpBtn:['Adapta el audio del clip al tempo según el modo Warp.','Adapts clip audio to tempo using the active Warp mode.'],
+  vdRecMonBtn:['Selecciona cuándo se escucha la entrada de la pista.','Selects when you hear the track input.'],
+  vdInfoBtn:['Activa la ayuda en vivo para los controles con el ratón o el teclado.','Enables live help for controls on hover or keyboard focus.'],
+  vdAeExportBtn:['Renderiza el clip con sus ajustes de audio actuales.','Renders the clip with its current audio edits.'],
+  vdAeExportRawBtn:['Descarga el WAV fuente del clip.','Downloads the clip’s source WAV.']
+ });
+ function parameter(family,id,lang){
+  if(typeof id!=='string')return null;
+  let key=own(own(families,family)||{},id)||own(shared,id)||id;
+  if(family==='synth'){
+   const matches=[[/^[ABC](\w+)$/,osc],[/^F[12](\w+)$/,filter],[/^e[2-4]([adsr]|hold)$/,envelope],[/^lfo[2-6]?([A-Z]\w+)$/,lfo]];
+   for(const [pattern,fields] of matches){
+    const part=pattern.exec(id);
+    if(part&&own(fields,part[1])){key=fields[part[1]];break;}
+   }
+  }
+  const explanation=phrase(own(parameters,key),lang);
+  if(!explanation)return null;
+  const example=id==='pickBright'||family==='synth'&&/^F[12]cut$/.test(id)?module(family,lang)?.example:undefined;
+  return {explanation,example};
+ }
+ window.VigilioHelp=Object.freeze({
+  module,parameter,control:(id,lang)=>phrase(own(controls,id),lang)||null,
+  topics:()=>Object.entries(modules).map(([id,row])=>({id,title:row[0]})),
+  find(query,lang){
+   const q=query.toLowerCase();
+   return Object.keys(modules).filter(id=>id.toLowerCase().includes(q)||modules[id][0].toLowerCase().includes(q))
+    .slice(0,6).map(id=>({id,title:module(id,lang).title}));
+  }
+ });
+})();
