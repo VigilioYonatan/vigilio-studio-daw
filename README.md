@@ -14,6 +14,8 @@
   · <a href="vigilio-produccion-musical.md">Guía musical</a>
   · <a href="#inicio-local">Inicio local</a>
   · <a href="#demostraciones">Demostraciones</a>
+  · <a href="#instrumentos-nativos">Instrumentos</a>
+  · <a href="#crear-música-con-agentes">IA y MCP</a>
 </p>
 
 ![Vigilio Studio en Arrangement con la plantilla DnB, el transporte y el Piano Roll](media/arrangement.png)
@@ -73,7 +75,73 @@ Abre **EQ Eight** desde la cadena de dispositivos, alterna el bypass durante la 
 
 ## Tema oscuro y claro
 
-![Mixer de Vigilio Studio en tema claro con el Piano Roll abierto](media/mixer-claro.png)
+En la barra superior, abre **Más herramientas (⋮) → Temas**. Elige **Light Mode** para el tema claro o **Grafito Studio** para el oscuro. El cambio se aplica al instante y el encabezado y el favicon se adaptan al tema.
+
+<p align="center">
+  <a href="https://vigilioyonatan.github.io/vigilio-studio-daw/media/tutoriales/05-cambiar-tema.webm"><img src="media/tutoriales/05-cambiar-tema.gif" width="840" alt="Cambio del tema del DAW desde el menú Más herramientas"></a>
+  <br><a href="https://vigilioyonatan.github.io/vigilio-studio-daw/media/tutoriales/05-cambiar-tema.webm">Ver cómo cambiar de tema</a>
+</p>
+
+| Grafito Studio | Light Mode |
+| :---: | :---: |
+| [![Mixer y Piano Roll en Grafito Studio](media/temas/grafito-studio.png)](media/temas/grafito-studio.png) | [![El mismo Mixer y Piano Roll en Light Mode](media/temas/light-mode.png)](media/temas/light-mode.png) |
+
+## Instrumentos nativos
+
+Nueve instrumentos editables desde pistas MIDI. Pulsa una captura para abrirla a tamaño completo.
+
+<table>
+  <tr>
+    <td width="50%">
+      <a href="media/instrumentos/serum.png"><img src="media/instrumentos/serum.png" alt="Panel de Vigilio Synth con osciladores y modulación"></a>
+      <p align="center"><strong>Vigilio Synth</strong><br>Wavetable, FM, granular y espectral para bajos, leads y texturas.</p>
+    </td>
+    <td width="50%">
+      <a href="media/instrumentos/drum.png"><img src="media/instrumentos/drum.png" alt="Drum Rack con pads y secuenciador de pasos"></a>
+      <p align="center"><strong>Drum Rack</strong><br>16 pads con síntesis, muestras, capas y secuenciador por pasos.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <a href="media/instrumentos/vguitar.png"><img src="media/instrumentos/vguitar.png" alt="V-Chicha Guitar con controles de pastilla y rasgueo"></a>
+      <p align="center"><strong>V-Chicha Guitar</strong><br>Guitarras limpias, chicheras, psicodélicas, apagadas y españolas.</p>
+    </td>
+    <td width="50%">
+      <a href="media/instrumentos/vwinds.png"><img src="media/instrumentos/vwinds.png" alt="Panel de V-Andes Winds con el modelo de quena"></a>
+      <p align="center"><strong>V-Andes Winds</strong><br>Quena, zampoña, quenacho, antara y toyo.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <a href="media/instrumentos/vstrings.png"><img src="media/instrumentos/vstrings.png" alt="V-Andes Strings con el modelo de charango"></a>
+      <p align="center"><strong>V-Andes Strings</strong><br>Charango de cinco órdenes y arpa andina.</p>
+    </td>
+    <td width="50%">
+      <a href="media/instrumentos/vkeys.png"><img src="media/instrumentos/vkeys.png" alt="Panel de V-Cumbia Keys con controles de teclado"></a>
+      <p align="center"><strong>V-Cumbia Keys</strong><br>Piano, órgano, acordeón, brass, lead villero y cuerdas.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <a href="media/instrumentos/vbass.png"><img src="media/instrumentos/vbass.png" alt="V-Latin Bass con controles de pastillas y ataque"></a>
+      <p align="center"><strong>V-Latin Bass</strong><br>Bajo eléctrico de dedos, bajo de púa y bajo sintético.</p>
+    </td>
+    <td width="50%">
+      <a href="media/instrumentos/vperc.png"><img src="media/instrumentos/vperc.png" alt="V-Percussion con su mapa de articulaciones"></a>
+      <p align="center"><strong>V-Percussion</strong><br>Güiro, timbales, congas, bongó, campana, bombo y chajchas.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <a href="media/instrumentos/vsampler.png"><img src="media/instrumentos/vsampler.png" alt="V-Sampler con una muestra y su zona de notas"></a>
+      <p align="center"><strong>V-Sampler</strong><br>Multisamples WAV con zonas por nota y velocity, loops y round-robin.</p>
+    </td>
+    <td width="50%">
+      <a href="media/instrumentos/amp.png"><img src="media/instrumentos/amp.png" alt="V-Amp con amplificador, gabinete y cadena de pedales"></a>
+      <p align="center"><strong>V-Amp &amp; Pedalboard · Efecto</strong><br>Amplificador y pedales para trabajar el sonido de la guitarra.</p>
+    </td>
+  </tr>
+</table>
 
 ## Inicio local
 
@@ -89,6 +157,8 @@ Abre [la sesión local](http://127.0.0.1:8080/). Carga una plantilla, selecciona
 
 Vigilio usa HTML, CSS y JavaScript con Web Audio para el motor e IndexedDB para guardar datos en el navegador. El service worker guarda la aplicación y su guía para volver a abrirlas sin conexión tras la primera carga completa.
 
+El HTML principal ocupa unos **3,5 MB sin comprimir** y funciona sin instalar paquetes ni ejecutar un servidor de aplicación. En una medición de Vigilio v126 con Edge en Windows y el proyecto en reposo, el heap de JavaScript fue de **unos 4 MiB** y la suma de memoria residente de los procesos del navegador rondó **550 MiB**. Durante la reproducción, la memoria varía con los instrumentos, efectos y recursos de audio cargados.
+
 | Archivo | Qué contiene |
 | --- | --- |
 | [index.html](index.html) | Interfaz, secuenciador, motor e instrumentos nativos |
@@ -102,9 +172,19 @@ Vigilio usa HTML, CSS y JavaScript con Web Audio para el motor e IndexedDB para 
 
 Instala Vigilio desde el menú de aplicaciones de un navegador compatible. Una vez preparado el caché, puedes volver a abrir el estudio sin conexión. GitHub Pages, localhost y una copia abierta desde disco tienen almacenamiento independiente. Para llevar una sesión a otra ubicación, expórtala como `.vdawpack` e impórtala allí.
 
-## Agent Studio y MCP
+## Crear música con agentes
 
-El DAW funciona por sí solo. Si quieres usar Agent Studio con un cliente MCP, inicia el gateway personal con Node.js y autoriza el navegador y las operaciones de la sesión. En Windows, desde la copia local:
+Usa la [skill de producción musical](vigilio-produccion-musical.md) para que tu agente conozca los instrumentos, parámetros y operaciones de Vigilio. Con **Agent Studio** y el gateway local **MCP**, un cliente como Codex puede consultar la sesión y proponer cambios editables, como crear pistas, escribir notas, elegir instrumentos y ajustar efectos. Tú decides los permisos y revisas los planes que requieren confirmación.
+
+1. Abre **Skill musical** en la barra de Vigilio y copia la guía para tu agente.
+2. Inicia el gateway personal con Node.js y vincula el navegador desde **Agent Studio → Conexiones**.
+3. Configura el cliente desde **Configuración del cliente**, autoriza las operaciones musicales que necesites y pide un cambio concreto.
+
+> Crea un groove DnB de 8 compases a 174 BPM. Usa Drum Rack para kick, caja y hats, y Vigilio Synth para un bajo Reese. Deja los patrones en MIDI y presenta el plan antes de aplicarlo.
+
+### Conectar el gateway MCP
+
+En Windows, inicia el gateway desde la copia local:
 
     .\start-vigilio-mcp.ps1 -Origin 'https://vigilioyonatan.github.io' -CopyBrowserKey
 
@@ -127,7 +207,7 @@ Las credenciales se configuran en el dispositivo. El navegador puede pedir permi
 
 Para revisar la aplicación en el navegador, reproduce una plantilla, cambia entre Arrangement y Session, y confirma que el logo y el favicon siguen el tema del estudio. Para verificar la PWA, espera a que el service worker controle el sitio y recarga en modo sin conexión.
 
-Para regenerar los tutoriales, instala Playwright, Chromium y FFmpeg. El [script de captura](tools/record-demos.cjs) abre un perfil aislado, comprueba los cambios musicales y genera los vídeos y GIF en `media/tutoriales/`.
+Para regenerar los tutoriales y la galería, instala Playwright, Chromium y FFmpeg. El [script de captura](tools/record-demos.cjs) abre un perfil aislado, comprueba las acciones y genera el material en `media/`.
 
     npm install --no-save --package-lock=false playwright
     npx playwright install chromium

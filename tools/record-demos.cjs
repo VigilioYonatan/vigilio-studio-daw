@@ -9,6 +9,8 @@ const {chromium} = require(process.env.VD_PW || 'playwright');
 const root = path.join(__dirname, '..');
 const viewport = {width: 1440, height: 900};
 const output = path.join(root, 'media', 'tutoriales');
+const themes = path.join(root, 'media', 'temas');
+const instruments = path.join(root, 'media', 'instrumentos');
 const mime = {'.html':'text/html; charset=utf-8', '.png':'image/png', '.js':'text/javascript', '.webmanifest':'application/manifest+json'};
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url, 'http://127.0.0.1');
@@ -204,8 +206,98 @@ const demo = {
     assert.equal(wav.readUInt32LE(24),48000);
     assert.equal(wav.readUInt16LE(34),24);
     await step(page, 'Descarga verificada · WAV estéreo de 48 kHz y 24 bits');
+  },
+  '05-cambiar-tema': async page => {
+    const showMixer = () => page.locator('#vdViewMixBtn').click();
+    const openThemes = async () => {
+      await page.locator('#vdTopOverflowBtn').click();
+      await page.locator('#vdSettingsBtn').click();
+    };
+    const applyTheme = async (name, tone) => {
+      await page.locator('#vdThemeGrid [data-set-theme="' + name + '"]').click();
+      await page.waitForFunction(({name,tone}) =>
+        document.body.dataset.theme === name &&
+        document.getElementById('vdStudioFavicon').href.endsWith('favicon-' + tone + '.png'),
+        {name,tone});
+      await page.locator('#vdSettingsClose').click();
+      await page.locator('.vd-studio-mark-' + tone).waitFor({state:'visible'});
+    };
+    const captureMixer = async filename => {
+      await page.locator('#tutorial-caption').evaluate(el => { el.hidden = true; });
+      await page.mouse.move(1430,20);
+      await page.waitForTimeout(1500);
+      await page.screenshot({path:path.join(themes,filename),animations:'disabled'});
+      await page.locator('#tutorial-caption').evaluate(el => { el.hidden = false; });
+    };
+    await showMixer();
+    await captureMixer('grafito-studio.png');
+    await step(page, 'Abre Más herramientas y elige Temas');
+    await openThemes();
+    await step(page, 'Elige Light Mode para cambiar a claro');
+    await applyTheme('light','light');
+    await captureMixer('light-mode.png');
+    await step(page, 'Vuelve a Temas y elige Grafito Studio');
+    await openThemes();
+    await applyTheme('dark','dark');
+    await step(page, 'El logo y el favicon acompañan al tema del estudio');
+    await page.locator('#vdPlayBtn').click();
+    await page.waitForFunction(() => VigilioDAW.getPlaybackState().playing);
+    await page.waitForTimeout(2400);
+    await page.locator('#vdStopBtn').click();
   }
 };
+
+async function captureInstruments(browser, base) {
+  await fs.mkdir(instruments,{recursive:true});
+  const context=await browser.newContext({viewport, colorScheme:'dark', serviceWorkers:'block'});
+  const page=await context.newPage();
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  try {
+    await initialize(page,base);
+    const catalog=await page.evaluate(()=>VigilioDAW.VINST_CATALOG.map(({id,name})=>[id,name]));
+    assert.equal(catalog.length,7);
+    const panelHeights={vguitar:490,vwinds:320,vstrings:440,vkeys:345,vbass:420,vperc:465,vsampler:375};
+    const panels=[
+      ['serum','Vigilio Synth',1180,690],
+      ['drum','Drum Rack · 16 Pads',1000,650],
+      ...catalog.map(([id,name])=>[id,name,1000,panelHeights[id]||460]),
+      ['amp','V-Amp & Pedalboard',1000,650]
+    ];
+    for (const [id,name,width,height] of panels) {
+      const windowKey=await page.evaluate(async ({id,width,height})=>{
+        const studio=VigilioDAW;
+        studio.closeAllFloatingPlugins();
+        studio.loadTemplate('dnb');
+        const project=studio.getProject();
+        if (id==='amp') studio.addVInstTrack('vguitar',null,{starter:false});
+        else if (!['serum','drum'].includes(id)) studio.addVInstTrack(id,null,{starter:false});
+        const trackIndex=project.tracks.findIndex(track=>track.kind===id||track.pluginId===(id==='amp'?'vguitar':id));
+        const track=project.tracks[trackIndex];
+        if (!track) throw Error('Instrumento no encontrado: '+id);
+        if (id==='vsampler') {
+          const rate=48000, frames=rate/2;
+          const pcm=Float32Array.from({length:frames},(_,i)=>{
+            const seconds=i/rate;
+            return 0.65*Math.sin(2*Math.PI*261.6256*seconds)*Math.min(1,i/160)*Math.exp(-seconds*7);
+          });
+          await studio.loadFilesIntoVSampler(track,[new File([studio.encodeWavChannels([pcm,pcm],rate,16,{dither:false})],'Pulso_C4.wav',{type:'audio/wav'})]);
+          if (!track.pluginParams.zones.length) throw Error('No se pudo cargar la zona de demostración');
+        }
+        studio.selectTrack(trackIndex);
+        const device=id==='amp'?track.devices.find(item=>item.type==='amp').id:'inst_'+track.id;
+        return studio.openFloatingPlugin(trackIndex,device,{layout:{width,height,userResized:true}}).key;
+      },{id,width,height});
+      const panel=page.locator('[data-pwinkey="'+windowKey+'"]');
+      assert.equal(await panel.locator('.vd-pwin-title').textContent(),name);
+      await panel.screenshot({path:path.join(instruments,id+'.png'),animations:'disabled'});
+    }
+    assert.deepEqual(errors,[]);
+    console.log(panels.length+' paneles de instrumentos y efectos capturados');
+  } finally {
+    await context.close();
+  }
+}
 
 function ffmpeg(args) {
   return execFileSync('ffmpeg', ['-nostdin', '-hide_banner', ...args], {stdio:['ignore','pipe','pipe']});
@@ -251,6 +343,7 @@ async function record(browser, base, key, run, temp) {
 
 (async () => {
   await fs.mkdir(output,{recursive:true});
+  await fs.mkdir(themes,{recursive:true});
   const temp=await fs.mkdtemp(path.join(os.tmpdir(),'vigilio-tutoriales-'));
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   let browser;
@@ -258,6 +351,7 @@ async function record(browser, base, key, run, temp) {
     browser=await chromium.launch({executablePath:process.env.VD_CHROMIUM,args:['--autoplay-policy=no-user-gesture-required']});
     const base=process.env.VD_DEPLOY_URL || 'http://127.0.0.1:'+server.address().port;
     const keys=process.argv.slice(2);
+    if(!keys.length||keys.includes('--gallery'))await captureInstruments(browser,base);
     for(const [key,run] of Object.entries(demo)) if(!keys.length||keys.includes(key)) {
       await record(browser,base,key,run,temp);
     }
