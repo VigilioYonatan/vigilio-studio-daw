@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v132">
+<meta name="vigilio-release" content="v133">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -4500,11 +4500,12 @@ function vdBindDeviceButton(button,onPress) {
         <button id="vdPrOctUp" type="button" data-help="transpose">+8va</button>
         <button id="vdPrVelRampBtn" type="button" data-help="velRamp">Ramp Vel</button>
         <span class="row" style="gap:1px;position:relative">
-         <button id="vdPrHumanBtn" type="button" data-help="humanize" title="Humanizar Tiempo + Velocity (respeta selección)" data-i18n="pr.human">Humanizar</button>
+         <button id="vdPrHumanBtn" type="button" data-help="humanize" title="Humanizar tiempo y velocity (Alt+R en Piano Roll)" data-i18n="pr.human">Humanizar</button>
          <button id="vdPrHumanCfgBtn" type="button" title="Separar intensidad y alcance de Humanizar (Tiempo / Velocity)">▾</button>
         </span>
         <button id="vdPrChopBtn" type="button" data-help="prChop" title="Dividir notas seleccionadas en redoble (Alt+U)">Chop</button>
-        <button id="vdPrStrumBtn" type="button" data-help="prStrum" title="Rasgueo humano para acordes (Alt+S)">Strum</button>
+        <button id="vdPrStrumBtn" type="button" data-help="prStrum" title="Aplicar rasgueo a los acordes (Alt+S)">Strum</button>
+        <button id="vdPrStrumCfgBtn" type="button" aria-haspopup="dialog" aria-label="Ajustes de rasgueo" title="Ajustes de rasgueo">▾</button>
         <button id="vdPrMuteBtn" type="button" data-help="prMute" title="Silenciar / Activar notas seleccionadas (0)">Mute (0)</button>
         <select id="vdPrTransformSel" data-help="prTransform" title="Transformaciones MIDI (Ableton Live 12 / FL / REAPER)">
          <option value="" data-i18n="pr.trans">Transformar ▾</option>
@@ -4969,7 +4970,7 @@ Antes de elegir una receta, decide qué quieres oír y qué necesita seguir edit
 
 1. **Base.** Elige proyecto en blanco, inicio rápido o una plantilla pertinente. Hay plantillas de DnB, House, Halftime/Dubstep y sesiones regionales de chicha, cumbia y huayno. Ajusta el tempo y el compás antes de programar loops. Agrupa por función cuando haga falta, por ejemplo batería, bajos, música, voces y FX.
 2. **Idea principal.** Crea un motivo de uno a dos compases y un loop de cuatro u ocho. Dale una respuesta, un silencio o un remate. Haz que kick, bajo, percusión y melodía tengan roles claros. Comprueba el patrón a nivel musical antes de sumar capas.
-3. **Programa MIDI.** Usa Piano Roll para notas, velocity, duración, escala, Fold, notas fantasma, swing, cuantización, Legato, Chop y Strum cuando corresponda. El selector de escala orienta la edición. Usa Ajustar a escala para corregir alturas, Añadir intervalo para crear voces y Stretch % para transformar duración. Humaniza tiempo y velocity por separado y controla si afecta a la selección o al clip. Para una corrección durante la interpretación, usa el dispositivo MIDI Scale. Usa Capture MIDI o grabación MIDI para conservar una interpretación que ya funciona. En batería, programa patrones por compás y usa velocity, probabilidad y microtiming solo donde aporten al groove.
+3. **Programa MIDI.** Usa Piano Roll para notas, velocity, duración, escala, Fold, notas fantasma, swing, cuantización, Legato, Chop y Strum cuando corresponda. Alt+R aplica Humanizar con los ajustes actuales del Piano Roll. Usa Strum ▾ para elegir dirección y separación en milisegundos, o Alt+S para aplicar el ajuste actual. El selector de escala orienta la edición. Usa Ajustar a escala para corregir alturas, Añadir intervalo para crear voces y Stretch % para transformar duración. Humaniza tiempo y velocity por separado y controla si afecta a la selección o al clip. Para una corrección durante la interpretación, usa el dispositivo MIDI Scale. Usa Capture MIDI o grabación MIDI para conservar una interpretación que ya funciona. En batería, programa patrones por compás y usa velocity, probabilidad y microtiming solo donde aporten al groove.
 4. **Desarrolla el arreglo.** Usa Session para probar combinaciones y Arrangement para la estructura final. Crea marcadores para intro, A, B, drop, puente o final según el género. Define qué entra, sale o responde al final de cada frase. Confirma qué compases y pistas quedaron activos cuando pasas ideas de Session a Arrangement.
 5. **Diseña movimiento.** Automatiza los controles que la versión exponga, por ejemplo volumen, paneo, filtro, envíos y parámetros compatibles de efectos. Para movimientos de síntesis que no se puedan escribir como carril, usa modulación interna o imprime versiones distintas a audio. Conserva el MIDI fuente y rotula lo impreso.
 6. **Trabaja el audio.** Importa WAV o medios compatibles a una pista de audio. Usa marcadores Warp, Stretch o Re‑Pitch según el material, fades para bordes, Reverse para transiciones y Slice para enviar partes al Drum Rack. Usa Bounce, Freeze o resampling pre/post-FX, de bus o del Master cuando ayuden a editar o reducir carga. Si grabas, comprueba alineación y monitoreo; en comping, escucha cada unión.
@@ -38634,7 +38635,9 @@ function wireExtraContextMenus(){
    {label:'Legato (alargar hasta sig.)',key:'Ctrl+Shift+L',disabled:!hasClip,run:legatoSelectedNotes},
    {label:'Silenciar / Activar notas',key:'0',disabled:!hasClip,run:()=>{if(typeof toggleMuteSelectedNotes==='function')toggleMuteSelectedNotes();}},
    {label:'Chop / Redoble',key:'Alt+U',disabled:!hasClip,run:()=>{if(typeof chopSelectedNotes==='function')chopSelectedNotes();}},
-   {label:'Strum / Rasgueo',key:'Alt+S',disabled:!hasClip,run:()=>{if(typeof strumSelectedNotes==='function')strumSelectedNotes();}},
+   {label:'Strum / Rasgueo',key:'Alt+S',disabled:!hasClip,run:strumSelectedNotes},
+   {label:'Ajustes de rasgueo…',disabled:!hasClip,run:openPianoStrumSettings},
+   {label:'Humanizar notas',key:'Alt+R',disabled:!hasClip,run:()=>$('vdPrHumanBtn').click()},
    {label:'Invertir Tiempo (Reverse)',disabled:!hasClip,run:()=>{if(typeof transformSelectedNotes==='function')transformSelectedNotes('rev');}},
    {label:'Espejo Pitch (Invert)',disabled:!hasClip,run:()=>{if(typeof transformSelectedNotes==='function')transformSelectedNotes('inv');}},
    {sep:1},
@@ -38732,6 +38735,7 @@ function wireExtraContextMenus(){
    {label:tr.mute?'Desmutear Pista':'Mutear Pista',key:'M',run:()=>{pushHistory();tr.mute=!tr.mute;drawAll();}},
    {label:tr.solo?'Quitar Solo':'Solo Pista',key:'S',run:()=>{pushHistory();tr.solo=!tr.solo;drawAll();}},
    {sep:1},
+   {label:'Crear bus con esta pista',icon:'workspace',run:()=>createGroupFromSelectionOrTracks([ti])},
    {label:'Todas las opciones de Pista…',run:()=>openTrack?.(e,ti)}
   ]);
  };
@@ -38794,6 +38798,7 @@ const SHORTCUTS_DATA=[
   ['Silenciar / Reactivar notas','0 (Piano Roll)'],
   ['Cuantizar / Legato','Ctrl+U / Ctrl+Shift+L'],
   ['Chop (Redoble FL) / Strum (Rasgueo)','Alt + U / Alt + S'],
+  ['Humanizar tiempo y velocity','Alt + R (Piano Roll)'],
   ['Partir nota en 2 / Unir notas (Glue)','Ctrl+E / Ctrl+J (Roll)'],
   ['Transponer ±1 st / ±1 octava','↑↓ / Shift + ↑↓'],
   ['Mover notas (Nudge) / Duración ±1 paso','←→ / Shift + ←→'],
@@ -41387,6 +41392,7 @@ function wireAllUI(){
  $('vdPrHappyBtn')?.addEventListener('click',applyHappyAccident);
  $('vdPrChopBtn')?.addEventListener('click',chopSelectedNotes);
  $('vdPrStrumBtn')?.addEventListener('click',strumSelectedNotes);
+ $('vdPrStrumCfgBtn')?.addEventListener('click',openPianoStrumSettings);
  $('vdPrLaneToggle')?.addEventListener('change',e=>{
   setPrHud(0,0,'');
   setPianoRollLane(e.target.value);
@@ -41491,7 +41497,8 @@ function wireAllUI(){
   const inRoll=(UI.focusPane==='roll'&&UI.dockMode==='clip'&&UI.activeDev==='roll');
   if(e.altKey&&!mod&&k==='p'){e.preventDefault();if(typeof togglePianoRollClipPlay==='function')togglePianoRollClipPlay();return;}
   if(e.altKey&&!mod&&k==='u'){e.preventDefault();chopSelectedNotes();return;}
-  if(e.altKey&&!mod&&k==='s'){e.preventDefault();strumSelectedNotes();return;}
+  if(e.altKey&&!mod&&k==='s'){e.preventDefault();if(!e.repeat)strumSelectedNotes();return;}
+  if(inRoll&&e.altKey&&!mod&&!e.shiftKey&&k==='r'){e.preventDefault();if(!e.repeat)$('vdPrHumanBtn')?.click();return;}
   if(isRangeInput&&/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End|PageUp|PageDown)$/.test(e.code))return;
   if(e.key==='Home'){e.preventDefault();playbackState.posBar=0;updatePosReadout();drawAll();return;}
   if(!mod&&!e.altKey&&!musicalMode&&k==='f'){if(e.repeat)return;e.preventDefault();document.body.classList.toggle('zen-mode');toast(document.body.classList.contains('zen-mode')?'Modo Zen ON (F / Esc para salir)':'Modo Zen OFF');return;}
@@ -41768,16 +41775,26 @@ function applyFxChainPreset(name){
 
 // 19b. Ableton Capture MIDI (Circular Buffer of last 30s with real Note-On & Note-Off durations!)
 const _midiCaptureBuf=[];
+let _midiCaptureProject;
+function pruneMidiCapture(now){
+ if(_midiCaptureProject!==P){
+  _midiCaptureProject=P;
+  _midiCaptureBuf.length=0;
+ }
+ while(_midiCaptureBuf.length&&now-_midiCaptureBuf[0].t>30000)_midiCaptureBuf.shift();
+}
 function recordCaptureNote(midi,vel=104,keyId=null){
  const now=performance.now(), k=keyId?String(keyId):('p_'+midi);
+ pruneMidiCapture(now);
  _midiCaptureBuf.push({p:midi,v:vel,t:now,endT:null,keyId:k});
- while(_midiCaptureBuf.length>256||(now-_midiCaptureBuf[0].t)>30000)_midiCaptureBuf.shift();
+ if(_midiCaptureBuf.length>256)_midiCaptureBuf.shift();
  if(typeof playbackState!=='undefined'&&playbackState.recording&&Array.isArray(playbackState.recMidiBuf)){
   playbackState.recMidiBuf.push({p:midi,v:vel,startBar:playbackState.posBar||0,endBar:null,keyId:k});
  }
 }
 function recordCaptureNoteOff(keyIdOrMidi){
  const now=performance.now(), k=String(keyIdOrMidi);
+ pruneMidiCapture(now);
  for(let i=_midiCaptureBuf.length-1;i>=0;i--){
   const e=_midiCaptureBuf[i];
   if(e.endT===null&&(e.keyId===k||String(e.p)===k)){e.endT=now;break;}
@@ -41790,6 +41807,8 @@ function recordCaptureNoteOff(keyIdOrMidi){
  }
 }
 function captureMidiToClip(){
+ const now=performance.now();
+ pruneMidiCapture(now);
  if(!_midiCaptureBuf.length)return toast('Toca notas primero (QWERTY / Piano / MIDI) para capturar');
  let ti=UI.selTrack;
  if(!P.tracks[ti]||P.tracks[ti].kind==='audio'||P.tracks[ti].kind==='bus'){
@@ -41798,10 +41817,9 @@ function captureMidiToClip(){
  }
  const tm=typeof getTimeSigMetrics==='function'?getTimeSigMetrics(P):{secPerBar:240/P.bpm,stepsPerBar:16};
  const t0=_midiCaptureBuf[0].t, spb=tm.stepsPerBar, stepMs=(tm.secPerBar*1000)/spb;
- const now=performance.now();
  const notes=_midiCaptureBuf.map(e=>{
-  const rel=(e.endT!=null)?(e.endT-e.t):Math.min(400,Math.max(stepMs,now-e.t));
-  const dur=(e.endT!=null)?clamp(Math.round((rel/stepMs)*4)/4,0.25,spb*4):1;
+  const elapsed=(e.endT??now)-e.t;
+  const dur=e.endT==null&&e.keyId==='p_'+e.p?1:clamp(Math.round((elapsed/stepMs)*4)/4,.25,spb*4);
   return {p:e.p, s:Math.max(0,Math.round(((e.t-t0)/stepMs)*2)/2), d:dur, v:e.v||104, prob:100};
  });
  const maxStep=Math.max(spb,...notes.map(n=>n.s+n.d));
@@ -41878,20 +41896,56 @@ function chopSelectedNotes(){
  c.notes=out; UI.selNotes.clear(); drawAll();
  toast(`Chop aplicado (${c.notes.length} notas)`);
 }
+const pianoStrum={direction:'up',spacingMs:12};
+function openPianoStrumSettings(){
+ const clip=getPrimarySelectedClip();
+ if(clip?.kind!=='midi'||clip.notes.length<2)return toast('Selecciona un clip MIDI con acordes.');
+ const panel=window.vdDialog.personal('Ajustes de rasgueo',{narrow:true});
+ const spacing=psEl('input');spacing.type='number';spacing.min='0';spacing.max='80';spacing.step='1';
+ spacing.value=String(pianoStrum.spacingMs);spacing.required=true;
+ const direction=psSelect([['up','Grave a agudo'],['down','Agudo a grave'],['alternate','Alternar por acorde']],pianoStrum.direction,()=>{});
+ panel.body.append(psField('Dirección',direction),psField('Separación entre notas (ms)',spacing));
+ panel.foot.append(psButton('Cancelar',()=>panel.requestClose()),psIconButton('check','Aplicar rasgueo',()=>{
+  if(!spacing.reportValidity()||getPrimarySelectedClip()!==clip)return;
+  pianoStrum.spacingMs=spacing.valueAsNumber;
+  pianoStrum.direction=direction.value;
+  panel.requestClose();
+  strumSelectedNotes();
+ },'vd-ps-primary'));
+ panel.show();spacing.focus();
+}
 function strumSelectedNotes(){
- const c=getPrimarySelectedClip(); if(!c||c.kind!=='midi'||c.notes.length<2)return toast('Selecciona un acorde (2+ notas)');
- pushHistory();
- const target=UI.selNotes.size?[...UI.selNotes].map(i=>c.notes[i]).filter(Boolean):c.notes;
+ const clip=getPrimarySelectedClip();
+ if(clip?.kind!=='midi'||clip.notes.length<2)return toast('Selecciona un acorde (2+ notas)');
+ const target=UI.selNotes.size?[...UI.selNotes].map(i=>clip.notes[i]).filter(Boolean):clip.notes;
  const groups=new Map();
- target.forEach(n=>{const k=Math.round(n.s*4);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(n);});
- let moved=0;
- groups.forEach(arr=>{
-  if(arr.length<2)return;
-  arr.sort((a,b)=>a.p-b.p);
-  arr.forEach((n,idx)=>{if(idx>0){n.s=clamp(n.s+idx*0.14,0,c.len*16-0.25);moved++;}});
- });
+ for(const note of target){
+  if(note.muted)continue;
+  const bucket=Math.round(note.s*4);
+  if(!groups.has(bucket))groups.set(bucket,[]);
+  groups.get(bucket).push(note);
+ }
+ const {stepsPerBar,secPerBar}=getClipTimeSigMetrics(clip,P);
+ const offset=pianoStrum.spacingMs*stepsPerBar/(secPerBar*1000),limit=clip.len*stepsPerBar;
+ const changes=[];
+ let chordIndex=0;
+ for(const [,notes] of [...groups].sort(([a],[b])=>a-b)){
+  if(notes.length<2)continue;
+  const reverse=pianoStrum.direction==='down'||pianoStrum.direction==='alternate'&&chordIndex%2===1;
+  chordIndex++;
+  notes.sort((a,b)=>reverse?b.p-a.p:a.p-b.p);
+  const spacing=Math.min(offset,...notes.slice(1).map((note,i)=>Math.max(0,(limit-note.s-.001)/(i+1))));
+  notes.slice(1).forEach((note,i)=>{
+   if(spacing<=0)return;
+   const start=note.s+(i+1)*spacing;
+   changes.push({note,start,duration:Math.min(note.d,limit-start)});
+  });
+ }
+ if(!changes.length)return toast('Sin cambios de rasgueo. Revisa la selección y la separación.');
+ pushHistory();
+ for(const {note,start,duration} of changes){note.s=start;note.d=duration;}
  drawAll();
- toast(moved?`Strum humano aplicado a ${moved} nota(s)`:'Agrupa 2+ notas en el mismo tiempo para Strum');
+ toast(`Rasgueo aplicado · ${changes.length} notas`);
 }
 
 // 19d. 16-Pad Multi-Bar Drum Step Sequencer (Switch Pads | Steps — zero empty clip creation on view switch!)
@@ -52818,6 +52872,10 @@ function pdDefineCommands(){
  pdRegister('edit.capture','Capturar MIDI','Edición',captureMidiToClip,{key:'captureMidi'});
  pdRegister('track.freeze','Freeze / Unfreeze pista','Pista',()=>toggleFreezeTrack(UI.selTrack),{available:track,confirm:true});
  pdRegister('track.bounce','Bounce a WAV…','Pista',openBounceDialog,{available:track});
+ pdRegister('edit.humanize','Humanizar notas','Edición',click('vdPrHumanBtn'),{available:()=>getPrimarySelectedClip()?.kind==='midi'});
+ pdRegister('edit.strum','Ajustes de rasgueo…','Edición',openPianoStrumSettings,{available:()=>getPrimarySelectedClip()?.kind==='midi'});
+ pdRegister('track.consolidate','Consolidar clips en pista','Pista',consolidateSelectedClips,{available:()=>UI.selClips.size>0});
+ pdRegister('track.flatten','Volcar instrumento a audio','Pista',()=>flattenTrackInPlace(UI.selTrack),{available:()=>['drum','serum','vinst'].includes(pdTrack()?.kind)});
  pdRegister('view.roll','Abrir Piano Roll','Vista',()=>setDockMode('clip'),{macro:true,icon:'keys',cap:'interface'});
  pdRegister('view.devices','Abrir cadena de dispositivos','Vista',()=>setDockMode('chain'),{macro:true,cap:'interface'});
  pdRegister('view.browser','Mostrar u ocultar Browser','Vista',click('vdToggleSidebar'),{available:()=>!!$('vdToggleSidebar'),cap:'interface'});
