@@ -46,7 +46,7 @@ Antes de elegir una receta, decide qué quieres oír y qué necesita seguir edit
 
 | Herramienta | Uso dentro de la producción |
 | --- | --- |
-| Drum Rack | Kick, snare, hats, percusión, chops y one-shots. Usa el mapa MIDI del kit cargado, choke en hats y capas por velocity o round-robin cuando quieras golpes con carácter distinto. |
+| Drum Rack | Kick, snare, hats, percusión, chops y one-shots. Edita el kit en 16 Pads y programa el mismo clip MIDI en 16 Steps o Piano Roll. El Piano Roll muestra los nombres de los pads y Fold muestra las filas con golpes. Usa choke en hats y capas por velocity o round-robin para variar los golpes. |
 | Vigilio Synth | Reese S+, Sub Clean, Supersaw 7v, Pluck DnB, Warm Pad o INIT Saw. Diseña capas por registro y usa envolventes, LFO, filtro y macros internas. Separa el sub de la capa brillante cuando convenga. |
 | V-Chicha Guitar y V-Amp & Pedalboard | Punteos, rasgueos y guitarras limpias o psicodélicas. Usa pastilla, ataque, vibrato, trémolo y articulación para definir la ejecución. Añade resorte, tape delay, wah, fuzz o phaser según el arreglo. |
 | V-Cumbia Keys y V-Latin Bass | Órgano, piano, acordeón, brass, lead villero y bajos de dedos, púa o sintético. Programa contratiempos, tumbaos, duraciones y silencios en diálogo con la batería y la percusión. |

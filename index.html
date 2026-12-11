@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v127">
+<meta name="vigilio-release" content="v128">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1039,11 +1039,21 @@ input.vd-fader::-moz-range-thumb{width:11px;height:15px;border-radius:3px;backgr
 
 /* Drum Rack 10/10 Pro & Audio Clip Editor */
 .vd-drum-layout{display:grid;grid-template-columns:1.1fr 1.15fr;gap:8px;padding:7px;height:100%;overflow:auto;align-items:start}
-.vd-pwin-body #vdDevDrum.is-split{display:flex;flex-direction:column;gap:5px;overflow:auto}
-.vd-pwin-body #vdDevDrum.is-split .vd-step-head{order:1;flex:none}
-.vd-pwin-body #vdDevDrum.is-split .vd-drum-layout{order:2;height:auto;flex:none;overflow:visible;padding:5px 7px}
-.vd-pwin-body #vdDevDrum.is-split .vd-pad{min-height:40px;padding:4px 6px}
-.vd-pwin-body #vdDevDrum.is-split #vdDrumSteps{order:3;flex:none;width:100%;border-top:1px solid var(--vd-border);padding-top:6px;min-height:170px}
+#vdDevDrum.is-split{gap:6px;overflow:auto}
+#vdDevDrum.is-split .vd-drum-layout{height:auto;flex:none;overflow:visible;padding:5px 7px}
+#vdDevDrum.is-split .vd-pad{min-height:40px;padding:4px 6px}
+#vdDevDrum.is-split #vdDrumSteps{flex:none;width:100%;box-sizing:border-box;border-top:1px solid var(--vd-border);padding-top:6px}
+#vdDevDrum{--vd-kick:#38bdf8;--vd-snare:#f5a623;--vd-hat:#2dd4bf;--vd-perc:#a78bfa}
+#vdDevDrum [data-drum-family="kick"]{--vd-drum-tone:var(--vd-kick)}
+#vdDevDrum [data-drum-family="snare"]{--vd-drum-tone:var(--vd-snare)}
+#vdDevDrum [data-drum-family="hat"]{--vd-drum-tone:var(--vd-hat)}
+#vdDevDrum [data-drum-family="perc"]{--vd-drum-tone:var(--vd-perc)}
+#vdDevDrum .vd-pad b,#vdDevDrum .vd-step-lbl>span{display:flex;align-items:center;gap:5px;min-width:0}
+.vd-drum-dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--vd-drum-tone)}
+#vdDevDrum .vd-drum-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#vdDevRoll{--vd-roll-rail:57px}
+#vdDevRoll.is-drum-roll{--vd-roll-rail:124px}
+#vdDevRoll :is(.vd-pr-rulerstub,#vdRollKeys,.vd-pr-lane-rail){width:var(--vd-roll-rail)}
 .vd-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .vd-pad{position:relative;padding:6px 6px;flex-direction:column;align-items:flex-start;gap:2px;background:var(--vd-panel);border:1px solid var(--vd-border);border-radius:7px;text-align:left;min-height:50px}
 .vd-pad b{font-size:10.5px;color:var(--vd-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -1892,7 +1902,7 @@ body[data-theme="light"] *::-webkit-scrollbar-thumb:hover{background:rgba(15,23,
 .vd-cmd-cat{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--vd-cyan);padding:2px 6px;border-radius:4px;background:var(--vd-app);border:1px solid var(--vd-border)}
 
 /* FL Studio 16-Step Drum Sequencer (inside Drum Rack tab — zero extra bars!) */
-.vd-step-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;border-bottom:1px solid var(--vd-border);background:var(--vd-head-bg);flex:none}
+.vd-step-head{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:5px 8px;border-bottom:1px solid var(--vd-border);background:var(--vd-head-bg);flex:none}
 .vd-step-grid{display:grid;gap:3px;padding:6px 8px;overflow:auto;flex:1}
 .vd-step-row{display:grid;grid-template-columns:132px repeat(var(--step-cols,16),minmax(18px,1fr));gap:3px;align-items:center}
 .vd-step-lbl{font-size:10px;font-weight:600;color:var(--vd-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding:2px 4px;border-radius:4px;display:flex;align-items:center;justify-content:space-between;gap:4px}
@@ -1901,8 +1911,7 @@ body[data-theme="light"] *::-webkit-scrollbar-thumb:hover{background:rgba(15,23,
 .vd-step-lbl:hover{background:var(--vd-elev)}
 .vd-step-cell{height:22px;border-radius:4px;border:1px solid var(--vd-border);background:var(--vd-app);cursor:pointer;padding:0;min-width:16px;font-size:8.5px;font-weight:700;font-family:var(--vd-mono);color:var(--vd-muted);transition:background .06s;display:flex;align-items:center;justify-content:center}
 .vd-step-cell.beat-b{background:var(--vd-head-bg)}
-.vd-step-cell.on{background:var(--vd-cyan)!important;border-color:var(--vd-blue)!important;color:#04111D!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
-.vd-step-cell.beat-b.on{background:var(--vd-amber)!important;border-color:#D97706!important;color:#110A00!important}
+.vd-step-cell.on{background:var(--vd-drum-tone,var(--vd-cyan))!important;border-color:color-mix(in srgb,var(--vd-drum-tone,var(--vd-cyan)) 65%,#111827)!important;color:#111827!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.34)}
 .vd-step-cell.is-playcol{border-top:2px solid var(--vd-mint)!important;box-shadow:inset 0 2px 0 rgba(16,185,129,.65),0 0 6px rgba(16,185,129,.18)}
 .vd-step-cell:not(.on).is-playcol{background:rgba(16,185,129,.11)}
 
@@ -4629,8 +4638,8 @@ function vdBindDeviceButton(button,onPress) {
       <div id="vdDevDrum" class="vd-devpane hidden">
        <div class="vd-step-head" data-help="drumSteps">
         <div class="row">
-         <button id="vdDrumModePads" type="button" class="active">16 Pads</button>
-         <button id="vdDrumModeSteps" type="button">16 Steps (FL)</button>
+         <button id="vdDrumModePads" type="button" title="Tocar y editar los sonidos del kit" class="active">16 Pads</button>
+         <button id="vdDrumModeSteps" type="button" title="Programar el ritmo del clip MIDI">16 Steps</button>
          <button id="vdDrumModeSplit" type="button" title="Ver Pads a la izquierda, Muestra a la derecha y Pasos abajo a todo lo ancho">Pads + Pasos</button>
          <select id="vdDrumBankSel" title="Banco de 16 notas MIDI (0..127)">
           <option value="2" selected>Banco C1–D#2 (36–51)</option>
@@ -4654,7 +4663,6 @@ function vdBindDeviceButton(button,onPress) {
          <button id="vdStepToRollBtn" type="button" class="cyan" title="Abrir este clip directamente en Piano Roll">→ Piano Roll</button>
         </div>
        </div>
-       <div id="vdDrumSteps" class="vd-step-grid hidden"></div>
        <div id="vdDrumPadsWrap" class="vd-drum-layout">
         <div class="vd-pads" id="vdDrumPads" data-help="drumPads"></div>
         <div class="vd-side-card" style="align-content:start" data-help="drumInspector">
@@ -4741,6 +4749,7 @@ function vdBindDeviceButton(button,onPress) {
          </div>
         </div>
        </div>
+       <div id="vdDrumSteps" class="vd-step-grid hidden"></div>
       </div>
      </div>
     </div>
@@ -4950,7 +4959,7 @@ Antes de elegir una receta, decide qué quieres oír y qué necesita seguir edit
 
 | Herramienta | Uso dentro de la producción |
 | --- | --- |
-| Drum Rack | Kick, snare, hats, percusión, chops y one-shots. Usa el mapa MIDI del kit cargado, choke en hats y capas por velocity o round-robin cuando quieras golpes con carácter distinto. |
+| Drum Rack | Kick, snare, hats, percusión, chops y one-shots. Edita el kit en 16 Pads y programa el mismo clip MIDI en 16 Steps o Piano Roll. El Piano Roll muestra los nombres de los pads y Fold muestra las filas con golpes. Usa choke en hats y capas por velocity o round-robin para variar los golpes. |
 | Vigilio Synth | Reese S+, Sub Clean, Supersaw 7v, Pluck DnB, Warm Pad o INIT Saw. Diseña capas por registro y usa envolventes, LFO, filtro y macros internas. Separa el sub de la capa brillante cuando convenga. |
 | V-Chicha Guitar y V-Amp & Pedalboard | Punteos, rasgueos y guitarras limpias o psicodélicas. Usa pastilla, ataque, vibrato, trémolo y articulación para definir la ejecución. Añade resorte, tape delay, wah, fuzz o phaser según el arreglo. |
 | V-Cumbia Keys y V-Latin Bass | Órgano, piano, acordeón, brass, lead villero y bajos de dedos, púa o sintético. Programa contratiempos, tumbaos, duraciones y silencios en diálogo con la batería y la percusión. |
@@ -25045,7 +25054,7 @@ const UI={
  selTrack:1, selClips:new Set(), selNotes:new Set(), clipboard:[], noteClipboard:[],
  activeView:'arr', activeDev:'roll', autoField:'vol',
  dockMode:'clip', dockHigh:false, splitMix:false,
- prScale:'minor', prRoot:5, prFold:false, prHighlightScale:true, prHighlightColor:'violet', prGrid:0.0625, prGridAdaptive:false, prSwing:0, prGhost:-1, prLaneMode:'vel', prPreview:true,
+ prScale:'minor', prRoot:5, prFold:false, prDrumFold:false, prHighlightScale:true, prHighlightColor:'violet', prGrid:0.0625, prGridAdaptive:false, prSwing:0, prGhost:-1, prLaneMode:'vel', prPreview:true,
  prStepW:22, prRowH:14, prInsertStep:0, prInsertClip:null, arrRange:null,
  activePad:0, padTab:'main', drumDryPreview:false, mixPreMeter:false, recMonitor:'AUTO', stepBar:0, stepRes:0.25, stepEditMode:'toggle', stepPatMode:'replace',
  infoOn:true, qwertyOn:false, playRollTick:null,
@@ -35585,7 +35594,18 @@ function isInScale(midiNote){
  const sc=SCALES[UI.prScale]||SCALES.all;
  return sc.includes(((midiNote-UI.prRoot)%12+12)%12);
 }
-function getVisiblePitches(){
+function getPianoRollDrums(clip=getPrimarySelectedClip()){
+ const track=P.tracks[clip?.track??UI.selTrack];
+ if(track?.kind!=='drum')return null;
+ return P.drumRacks[track.id]||makeDefaultDrumRack();
+}
+function getVisiblePitches(clip=getPrimarySelectedClip(),drums=getPianoRollDrums(clip)){
+ if(drums){
+  if(_prDrag?.c===clip&&_prDrag?.pitches)return _prDrag.pitches;
+  const used=new Set((clip?.kind==='midi'?clip.notes:[]).map(note=>note.p));
+  const notes=new Set(UI.prDrumFold&&used.size?used:[...drums.map((pad,i)=>pad.note??36+i),...used]);
+  return [...notes].sort((a,b)=>b-a);
+ }
  const out=[];
  for(let m=96;m>=24;m--){
   if(!UI.prFold||isInScale(m))out.push(m);
@@ -35604,7 +35624,7 @@ function fitPianoRollZoomToNotes(){
  if(!sc)return;
  const tm=getClipTimeSigMetrics(c,P), spb=tm.stepsPerBar;
  const clipSteps=(c&&c.kind==='midi')?Math.max(spb,Math.round(c.len*spb)):(spb*2);
- const availW=Math.max(240,(sc.clientWidth||640)-68);
+ const availW=Math.max(240,(sc.clientWidth||640)-(getPianoRollDrums(c)?135:68));
  UI.prStepW=clamp(availW/Math.max(8,clipSteps),8,68);
  const pitches=getVisiblePitches();
  const availH=Math.max(120,(sc.clientHeight||240)-92);
@@ -35777,7 +35797,17 @@ function renderPianoRoll(opts={}){
   if($('vdPrScale'))$('vdPrScale').value=UI.prScale;
  }
  const tm=c?getClipTimeSigMetrics(c,P):getTimeSigMetrics(P), spb=tm.stepsPerBar, bpb=tm.beatsPerBar, sBeat=tm.stepPerBeat;
- const pitches=getVisiblePitches(), rowH=clamp(UI.prRowH||14,10,32), stepW=clamp(UI.prStepW||22,8,72), H=pitches.length*rowH;
+ const drums=getPianoRollDrums(c);
+ $('vdDevRoll')?.classList.toggle('is-drum-roll',!!drums);
+ const fold=$('vdPrFoldBtn');
+ if(fold){
+  const folded=drums?UI.prDrumFold:UI.prFold;
+  fold.classList.toggle('active',folded);
+  fold.setAttribute('aria-pressed',String(folded));
+  fold.title=drums?'Fold (H) · Mostrar solo filas con golpes en el clip':'Fold Escala (H) · Ocultar filas fuera de escala';
+  fold.dataset.help=drums?'drumFold':'fold';
+ }
+ const pitches=getVisiblePitches(c,drums), rowH=clamp(UI.prRowH||14,10,32), stepW=clamp(UI.prStepW||22,8,72), H=pitches.length*rowH;
  const clipSteps=c&&c.kind==='midi'?Math.max(spb,Math.round(c.len*spb)):(spb*2);
  const totalSteps=clipSteps+4, W=totalSteps*stepW, clipEndX=(c?.kind==='midi'?c.len*spb:clipSteps)*stepW;
  const grid=pianoRollGrid(tm,stepW);
@@ -35828,11 +35858,27 @@ function renderPianoRoll(opts={}){
  // Sticky Piano Keys (shows Latin/Andean articulation names when editing V-Percussion!)
  const activeTr=c?P.tracks[c.track]:P.tracks[UI.selTrack];
  const isVPerc=activeTr?.kind==='vinst'&&activeTr?.pluginId==='vperc'&&typeof VPERC_ARTICULATIONS!=='undefined';
- kg.fillStyle=pal.ruler; kg.fillRect(0,0,56,H);
+ const drumPads=drums?new Map(drums.map((pad,i)=>[pad.note??36+i,pad])):null;
+ kg.fillStyle=pal.ruler; kg.fillRect(0,0,hk.w,H);
  const keyFontPx=clamp(Math.floor(rowH-4),8,11);
  pitches.forEach((m,ri)=>{
   const y=ri*rowH, blk=[1,3,6,8,10].includes(m%12);
-  if(isVPerc&&m>=36&&m<=51){
+  if(drumPads){
+   const pad=drumPads.get(m);
+   kg.fillStyle=ri%2?pal.prBlack:pal.prWhite;
+   kg.fillRect(0,y,hk.w,rowH);
+   kg.font=`600 ${keyFontPx}px system-ui,sans-serif`;
+   kg.fillStyle=pal.textHi||pal.keyTxtW;
+   kg.save();
+   kg.beginPath();kg.rect(5,y,hk.w-34,rowH);kg.clip();
+   kg.fillText(pad?.name||noteName(m),6,y+rowH*.74);
+   kg.restore();
+   kg.font=`8px ui-monospace,monospace`;
+   kg.textAlign='right';
+   kg.fillStyle=pal.textLo;
+   kg.fillText(noteName(m),hk.w-5,y+rowH*.74);
+   kg.textAlign='start';
+  }else if(isVPerc&&m>=36&&m<=51){
    const art=VPERC_ARTICULATIONS[m-36];
    kg.fillStyle=ri%2===0?pal.keyWhite:pal.keyBlack; kg.fillRect(0,y+1,55,rowH-2);
    kg.fillStyle=ri%2===0?pal.keyTxtW:pal.keyTxtB; kg.font=`${Math.max(8,keyFontPx-1)}px ui-monospace,Consolas,monospace`;
@@ -35866,7 +35912,10 @@ function renderPianoRoll(opts={}){
  const hlHex=hlAccent?(pal.accent||'#38BDF8'):(PREFS.theme==='light'?'#7C3AED':'#A78BFA');
  pitches.forEach((m,ri)=>{
   const y=ri*rowH, inS=isInScale(m), isRt=((m-UI.prRoot)%12===0);
-  if(UI.prScale==='all'||(!hlActive&&!UI.prFold)){
+  if(drums){
+   rg.fillStyle=ri%2?pal.prBlack:pal.prWhite;
+   rg.fillRect(0,y,W,rowH);
+  }else if(UI.prScale==='all'||(!hlActive&&!UI.prFold)){
    rg.fillStyle=[1,3,6,8,10].includes(m%12)?pal.prBlack:pal.prWhite;
    rg.fillRect(0,y,W,rowH);
    if(UI.prScale!=='all'&&inS&&isRt){rg.fillStyle=pal.prRoot;rg.fillRect(0,y,W,rowH);}
@@ -36613,12 +36662,13 @@ function wirePianoRollEvents(){
   dragPointer=null;
   if(_prDrag.mode==='prrul'){finishPianoRuler(e,commit);return;}
   const wasM=_prDrag.mode==='marquee', wasExpression=_prDrag.expression===true;
+  const refreshFold=UI.prDrumFold&&_prDrag.mode==='mv'&&getPianoRollDrums(_prDrag.c);
   _prDrag.finish?.();
   _prDrag=null;
   if(wasExpression&&playbackState.playing)restartActivePlaybackPreservingState();
   setPrHud(0,0,'');
-  if(wasM)renderPianoRoll();
-  else{if(typeof saveWorkspacePrefs==='function')saveWorkspacePrefs();scheduleAutosave();}
+  if(wasM||refreshFold)renderPianoRoll();
+  if(!wasM){if(typeof saveWorkspacePrefs==='function')saveWorkspacePrefs();scheduleAutosave();}
  }
  window.addEventListener('pointerup',e=>finishPointer(e,true));
  window.addEventListener('pointercancel',e=>finishPointer(e,false));
@@ -37454,6 +37504,15 @@ function getPadBankBase(rack){
  const minN=Math.min(...rack.map((p,i)=>p?.note??(36+i)));
  if(minN<36)return 20; if(minN<52)return 36; if(minN<68)return 52; if(minN<84)return 68; return 84;
 }
+function drumPadFamily(pad){
+ const name=(pad.name||'').toLowerCase();
+ if(/\b(kick|bombo|sub)\b/.test(name))return 'kick';
+ if(/\b(snare|caja|rim|rimshot|clap)\b/.test(name))return 'snare';
+ if(/\b(hi[ -]?hat|hats?|ride|crash|cymbal|shaker|plato)\b/.test(name))return 'hat';
+ if(/\b(tom|perc|fx|impact|zap|conga|bongo)\b/.test(name))return 'perc';
+ const model=pad.synthModel||pad.type;
+ return model==='sub'?'kick':['kick','snare','hat'].includes(model)?model:'perc';
+}
 function renderDrumPads(){
  const host=$('vdDrumPads');
  const ownerTid=(typeof getSingletonFloatOwner==='function'?getSingletonFloatOwner('vdDevDrum'):null)||P.tracks[UI.selTrack]?.id;
@@ -37473,9 +37532,9 @@ function renderDrumPads(){
   if(lyrCnt)subParts.push(lyrCnt+'L');
   if(p.choke)subParts.push('Chk '+p.choke);
   if(p.fx?.eqOn||p.fx?.satOn||p.fx?.compOn)subParts.push('FX');
-  return `<button type="button" class="vd-pad ${UI.activePad===idx?'active':''} ${p.mute?'is-muted':''} ${p.solo?'is-solo':''}" data-pad="${idx}" title="Clic para disparar ${esc(p.name)} (${noteWithMidi(p.note??(36+idx))}) · Arrastra aquí un WAV para cargarlo">
+  return `<button type="button" class="vd-pad ${UI.activePad===idx?'active':''} ${p.mute?'is-muted':''} ${p.solo?'is-solo':''}" data-pad="${idx}" data-drum-family="${drumPadFamily(p)}" title="Clic para disparar ${esc(p.name)} (${noteWithMidi(p.note??(36+idx))}) · Arrastra aquí un WAV para cargarlo">
    <span class="vd-pad-mtr" id="vdPadMtr_${idx}"><i></i></span>
-   <b>${esc(p.name)}</b>
+   <b><i class="vd-drum-dot" aria-hidden="true"></i><span class="vd-drum-name">${esc(p.name)}</span></b>
    <small>${subParts.join(' · ')}</small>
   </button>`;
  }).join('');
@@ -38122,6 +38181,7 @@ const VD_HELP={
  trackHeads:['Cabeceras de Pista','Haz clic para abrir el instrumento inferior; doble clic para renombrar. Botones: Mute (M), Solo (S), Arm (●), Auto (A), Duplicar, Borrar.','M / S',''],
  timeline:['Línea de Tiempo (Arrangement)','Doble clic en hueco vacío crea clip MIDI. Arrastra por el fondo para selección Marquee. Arrastra WAVs de Windows directo aquí.','Ctrl+A · Del',''],
  scale:['Escala del Piano Roll','Resalta notas musicales pertenecientes a la tonalidad elegida (ej. Frigia para Neurofunk).','',''],
+ drumFold:['Fold Batería','Muestra las filas con golpes en este clip. Si el clip está vacío, muestra todos los pads del kit.','H',''],
  fold:['Fold Escala','Oculta filas fuera de escala para componer melodías rápidas sin notas falsas.','',''],
  quantize:['Cuantizar Notas','Alinea automáticamente las notas seleccionadas al paso de rejilla elegido.','Ctrl + U',''],
  legato:['Legato Automático','Extiende cada nota hasta el inicio de la siguiente para bajos y leads sin huecos.','Ctrl + Shift + L',''],
@@ -38241,7 +38301,7 @@ const VD_HELP={
  prChord:['Detector de Acordes en Vivo','Identifica en tiempo real el acorde formado por las notas seleccionadas en el Piano Roll.','',''],
  prLane:['Carril del Piano Roll','VEL muestra velocidad MIDI de 1 a 127. PROB muestra probabilidad en porcentaje. También puedes editar expresión MIDI.','Clic',''],
  miniMap:['Overview Mini-Map del Arreglo','Muestra toda tu canción en miniatura; haz clic o arrastra para saltar a cualquier sección al instante.','Clic / Arrastrar',''],
- drumSteps:['Drum Rack: 16 Pads ↔ 16 Steps (FL)','Alterna entre los 16 Pads clásicos y el secuenciador de 16 pasos estilo FL Studio para programar beats en segundos.','',''],
+ drumSteps:['Drum Rack: 16 Pads y 16 Steps','Edita el sonido en 16 Pads, programa el clip en 16 Steps o abre ambas vistas con Pads + Pasos.','',''],
  freeze:['Freeze / Unfreeze Pista','Congela la pista Serum o Instrumento Nativo a audio en memoria para ahorrar CPU y descongélala cuando quieras volver a editar MIDI.','',''],
  dev_amp:['Insertar V-Amp & Pedalboard','Añade Wah/Auto-Wah, Fuzz 60s, Phaser 4-Stage, Amp+Cab 2×12, Spring Reverb y Tape Echo a la cadena FX.','',''],
  ampPedalboard:['V-Amp & Pedalboard (Estilo Guitar Rig)','Rack modular de guitarra para Chicha Peruana, Cumbia Selvática (Niña Chay) y Trujillo Clean. Activa pedales y elige presets al instante.','',''],
@@ -38483,7 +38543,7 @@ function wireExtraContextMenus(){
    {label:'Invertir Tiempo (Reverse)',disabled:!hasClip,run:()=>{if(typeof transformSelectedNotes==='function')transformSelectedNotes('rev');}},
    {label:'Espejo Pitch (Invert)',disabled:!hasClip,run:()=>{if(typeof transformSelectedNotes==='function')transformSelectedNotes('inv');}},
    {sep:1},
-   {label:'Fold Escala ('+(UI.prFold?'ON':'OFF')+')',key:'H',run:()=>$('vdPrFoldBtn')?.click()},
+   {label:getPianoRollDrums(c)?'Fold Batería ('+(UI.prDrumFold?'ON':'OFF')+')':'Fold Escala ('+(UI.prFold?'ON':'OFF')+')',key:'H',run:()=>$('vdPrFoldBtn')?.click()},
    {label:'Modo Lápiz Draw ('+(UI.prDraw?'ON':'OFF')+')',key:'B',run:()=>$('vdPrDrawBtn')?.click()},
    {label:'Borrar notas',key:'Del',disabled:!hasClip||!hasSel,run:()=>$('vdPrDelBtn')?.click()}
   ]);
@@ -40467,7 +40527,13 @@ function wireAllUI(){
  // Piano Roll tools (Per-Clip Key/Scale + Resaltar Escala + Fit/Interval/Stretch + Time+Vel Humanize)
  $('vdPrRoot').onchange=e=>{UI.prRoot=+e.target.value;const c=getPrimarySelectedClip();if(c&&c.kind==='midi'){c.scaleRoot=UI.prRoot;c.scaleMode=c.scaleMode||UI.prScale;}renderPianoRoll();if(typeof saveWorkspacePrefs==='function')saveWorkspacePrefs();};
  $('vdPrScale').onchange=e=>{UI.prScale=e.target.value;const c=getPrimarySelectedClip();if(c&&c.kind==='midi'){c.scaleMode=UI.prScale;c.scaleRoot=c.scaleRoot??UI.prRoot;}renderPianoRoll();if(typeof saveWorkspacePrefs==='function')saveWorkspacePrefs();};
- $('vdPrFoldBtn').onclick=()=>{UI.prFold=!UI.prFold;$('vdPrFoldBtn').classList.toggle('active',UI.prFold);renderPianoRoll();if(typeof saveWorkspacePrefs==='function')saveWorkspacePrefs();};
+ $('vdPrFoldBtn').onclick=()=>{
+  const drums=getPianoRollDrums();
+  if(drums)UI.prDrumFold=!UI.prDrumFold;
+  else UI.prFold=!UI.prFold;
+  renderPianoRoll();
+  if(!drums&&typeof saveWorkspacePrefs==='function')saveWorkspacePrefs();
+ };
  $('vdPrHighlightBtn')?.addEventListener('click',()=>{
   UI.prHighlightScale=!UI.prHighlightScale;
   $('vdPrHighlightBtn').classList.toggle('active',UI.prHighlightScale);
@@ -41238,7 +41304,15 @@ function wireAllUI(){
  $('vdStepResSel')?.addEventListener('change',e=>{UI.stepRes=clamp(Number(e.target.value||0.25),0.125,0.5);renderStepSequencer();});
  $('vdStepEditMode')?.addEventListener('change',e=>{UI.stepEditMode=e.target.value||'toggle';renderStepSequencer();});
  $('vdStepPatMode')?.addEventListener('change',e=>{UI.stepPatMode=e.target.value||'replace';});
- $('vdStepToRollBtn')?.addEventListener('click',()=>{setDockMode('clip');setDevTab('roll');});
+ $('vdStepToRollBtn')?.addEventListener('click',()=>{
+  const owner=getSingletonFloatOwner('vdDevDrum');
+  const trackIndex=owner?P.tracks.findIndex(track=>track.id===owner):UI.selTrack;
+  if(P.tracks[trackIndex]?.kind!=='drum')return;
+  const clip=getActiveDrumClip(trackIndex);
+  if(!clip){toast('Crea un golpe para abrir el clip en el Piano Roll.');return;}
+  setDockMode('clip');
+  openClipInDetailView(clip);
+ });
  document.querySelectorAll('[data-steppat]').forEach(b=>b.addEventListener('click',()=>applyDrumStepPattern(b.dataset.steppat)));
  $('vdCmdBtn')?.addEventListener('click',openCmdPalette);
  $('vdCmdPaletteBack')?.addEventListener('click',e=>{if(e.target.id==='vdCmdPaletteBack')closeCmdPalette();});
@@ -41277,7 +41351,7 @@ function wireAllUI(){
   if(e.key==='?'||(e.shiftKey&&e.key==='/')){e.preventDefault();$('vdInfoBtn').click();return;}
   if(matchesKeybind(e,'toggleQwerty')){e.preventDefault();toggleQwerty();return;}
   if(matchesKeybind(e,'addMidiEmpty')){e.preventDefault();addTrack('midi');return;}
-  if((e.code==='Space'||e.key==='Enter')&&activeEl?.matches('button.vd-device-button'))return;
+  if((e.code==='Space'||e.key==='Enter')&&activeEl?.matches('button.vd-device-button,button.vd-step-cell'))return;
   if(e.code==='Space'&&elType==='checkbox')return;
   if(e.code==='Space'&&!e.shiftKey){e.preventDefault();playbackState.playing?pausePlayback():startPlayback(playbackState.posBar);return;}
   if(e.code==='Enter'||(e.code==='Space'&&e.shiftKey)){e.preventDefault();stopPlayback(true);return;}
@@ -41410,7 +41484,7 @@ function wireAllUI(){
   const tag=(activeEl?.tagName||'').toUpperCase();
   const elType=(activeEl?.type||'').toLowerCase();
   const isTextInput=/TEXTAREA|SELECT/.test(tag)||(tag==='INPUT'&&!/^(checkbox|radio|range|button|submit|reset)$/i.test(elType))||!!activeEl?.isContentEditable;
-  if(e.code==='Space'&&!isTextInput&&elType!=='checkbox'&&!activeEl?.matches('button.vd-device-button'))e.preventDefault();
+  if(e.code==='Space'&&!isTextInput&&elType!=='checkbox'&&!activeEl?.matches('button.vd-device-button,button.vd-step-cell'))e.preventDefault();
   if(heldQ.has(e.code))stopQwertyVoice(e.code);
  });
  window.addEventListener('blur',releaseAllQwertyVoices);
@@ -41773,9 +41847,9 @@ function renderStepSequencer(){
   const note=pad.note??(36+padIdx);
   const pName=pad.name||('Pad '+(padIdx+1));
   const nLbl=typeof noteName==='function'?noteName(note):String(note);
-  html+=`<div class="vd-step-row"><span class="vd-step-lbl ${pad.mute?'is-muted':''}" data-stprev="${note}" data-stpad="${padIdx}" title="${esc(pName)} (${nLbl}) · Clic preescucha · Doble clic selecciona Pad"><span>${esc(pName)}</span><small>${nLbl}</small></span>`;
+  html+=`<div class="vd-step-row" data-drum-family="${drumPadFamily(pad)}"><span class="vd-step-lbl ${pad.mute?'is-muted':''}" data-stprev="${note}" data-stpad="${padIdx}" title="${esc(pName)} (${nLbl}) · Clic preescucha · Doble clic selecciona Pad"><span><i class="vd-drum-dot" aria-hidden="true"></i><span class="vd-drum-name">${esc(pName)}</span></span><small>${nLbl}</small></span>`;
   for(let s=0;s<numCols;s++){
-   const grp=Math.floor((s*cellSpan)/4)%2===1?'beat-b':'';
+   const grp=Math.floor((s*cellSpan)/(tm.stepPerBeat||4))%2===1?'beat-b':'';
    const sAbs=barOff+s*cellSpan;
    const hits=findCellNotes(note,sAbs);
    const on=hits.length?'on':'';
@@ -41790,7 +41864,7 @@ function renderStepSequencer(){
     }
     else if(editMode==='ratchet'){lbl=hits.length>1?(hits.length+'x'):'1x';}
    }
-   html+=`<button type="button" class="vd-step-cell ${grp} ${on}" data-stcell="${note}:${s}" data-stepcol="${s}" title="${esc(pName)} · C${barIdx+1} Paso ${s+1}">${lbl}</button>`;
+   html+=`<button type="button" class="vd-step-cell ${grp} ${on}" data-stcell="${note}:${s}" data-stepcol="${s}" aria-pressed="${Boolean(on)}" title="${esc(pName)} · C${barIdx+1} Paso ${s+1}">${lbl}</button>`;
   }
   html+='</div>';
  });
@@ -41856,7 +41930,11 @@ function renderStepSequencer(){
    }
    renderStepSequencer(); drawArr(); renderPianoRoll();
   };
-  btn.onclick=()=>applyCell(null);
+  btn.onclick=event=>{
+   const fromKeyboard=event.detail===0;
+   applyCell(null);
+   if(fromKeyboard)host.querySelector(`[data-stcell="${note}:${col}"]`)?.focus({preventScroll:true});
+  };
   btn.oncontextmenu=e=>{e.preventDefault();applyCell(false);};
  });
 }
