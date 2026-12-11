@@ -1,13 +1,20 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.png">
-  <img src="assets/brand/logo-light.png" width="96" height="70" alt="Logotipo de Vigilio">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.png">
+    <img src="assets/brand/logo-light.png" width="96" height="70" alt="Logotipo de Vigilio">
+  </picture>
+</p>
 
-# Vigilio Studio
+<h1 align="center">Vigilio Studio</h1>
 
-Estación de producción musical en el navegador. Crea patrones MIDI, diseña sonidos, graba, organiza tus ideas en Arrangement y Session, mezcla y exporta desde el mismo estudio.
+<p align="center">Estación de producción musical en el navegador. Crea patrones MIDI, diseña sonidos, graba, organiza tus ideas en Arrangement y Session, mezcla y exporta desde el mismo estudio.</p>
 
-**[Abrir Vigilio Studio](https://vigilioyonatan.github.io/vigilio-studio-daw/)** · [Guía musical](vigilio-produccion-musical.md) · [Inicio local](#inicio-local) · [Demostraciones](#demostraciones)
+<p align="center">
+  <strong><a href="https://vigilioyonatan.github.io/vigilio-studio-daw/">Abrir Vigilio Studio</a></strong>
+  · <a href="vigilio-produccion-musical.md">Guía musical</a>
+  · <a href="#inicio-local">Inicio local</a>
+  · <a href="#demostraciones">Demostraciones</a>
+</p>
 
 ![Vigilio Studio en Arrangement con la plantilla DnB, el transporte y el Piano Roll](media/arrangement.png)
 
