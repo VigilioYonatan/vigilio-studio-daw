@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v128">
+<meta name="vigilio-release" content="v129">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -45026,10 +45026,16 @@ function vdLibraryMidiAudition(parsed,item,source,bpm,selection){
    vol:Math.min(picked?.vol??.55,.8),pan:picked?.pan??0,cutoff:picked?.cutoff??18000};
   vdLibraryTrackReferences(track,(state,key,empty)=>setTrackReference([],track,state,key,null,empty));
   if(kind==='drum')drumRacks[id]=rack.map(pad=>({...structuredClone(pad),outTarget:'track',sendA:0,sendB:0}));
-  if(kind==='serum')serumStates[id]=structuredClone(source.serumStates?.[picked?.id]??{
-   ...makeSerumPreset('sub'),fxChain:[],patch:{Aon:1,Amode:0,Awave:0,Apos:20,Auni:1,Alevel:72,
-    Bon:0,Con:0,F1on:0,F2on:0,subOn:0,noiseOn:0,attack:6,decay:210,sustain:75,release:100,master:75}
-  });
+  if(kind==='serum'){
+   const selectedState=source.serumStates?.[picked?.id];
+   serumStates[id]=selectedState?structuredClone(selectedState):{
+    routes:[],fxChain:[],patch:{
+     ...Object.fromEntries(Object.entries(window.s3SerumApi.D).map(([key,definition])=>[key,definition.val])),
+     Aon:1,Amode:0,Awave:0,Apos:20,Auni:1,Alevel:72,
+     Bon:0,Con:0,F1on:0,F2on:0,subOn:0,noiseOn:0,attack:6,decay:210,sustain:75,release:100,master:75
+    }
+   };
+  }
   const notes=input.notes.filter(note=>note.tick<parsed.ppq*16).slice(0,1024).map(note=>({
    p:note.p,s:note.tick*4/parsed.ppq,d:Math.max(.001,(note.endTick-note.tick)*4/parsed.ppq),v:note.v,channel:note.channel
   }));
