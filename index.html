@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v130">
+<meta name="vigilio-release" content="v131">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1059,8 +1059,11 @@ input.vd-fader::-moz-range-thumb{width:11px;height:15px;border-radius:3px;backgr
 .vd-pad b{font-size:10.5px;color:var(--vd-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .vd-pad small{font-size:9px;color:var(--vd-muted);font-family:var(--vd-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .vd-pad.active{border-color:var(--vd-hl);background:color-mix(in srgb,var(--vd-hl) 14%,var(--vd-panel))}
-.vd-pad.muted{opacity:.52}
-.vd-pad.soloed{border-color:var(--vd-amber);box-shadow:inset 0 0 0 1px var(--vd-amber)}
+.vd-pad.is-muted{opacity:.55}
+.vd-pad.is-solo{border-color:var(--vd-amber);box-shadow:inset 0 0 0 1px var(--vd-amber)}
+.vd-pad-state{position:absolute;inset-block-start:4px;inset-inline-end:5px;color:var(--vd-muted);font:700 9px var(--vd-mono)}
+.vd-pad.is-solo .vd-pad-state{color:var(--vd-amber)}
+.vd-pad:is(.is-muted,.is-solo) b{max-inline-size:calc(100% - 20px)}
 .vd-pad.hit{outline:2px solid rgba(16,185,129,var(--hit-vel,0.92))!important;outline-offset:-1px;box-shadow:inset 0 0 12px rgba(16,185,129,calc(var(--hit-vel,0.85) * 0.28)),0 0 8px rgba(16,185,129,calc(var(--hit-vel,0.85) * 0.22))}
 #vdSerumHost .s2-state-pill,.vd-s2m-badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:800;font-family:var(--vd-mono);padding:2px 7px;border-radius:999px;border:1px solid var(--vd-border-hi);background:var(--vd-elev);color:var(--vd-hl);white-space:nowrap}
 #vdSerumHost .s2-state-pill.is-subonly,.vd-s2m-badge.is-subonly{border-color:var(--vd-amber);color:var(--vd-amber);background:rgba(245,166,35,.14)}
@@ -1911,6 +1914,7 @@ body[data-theme="light"] *::-webkit-scrollbar-thumb:hover{background:rgba(15,23,
 .vd-step-lbl:hover{background:var(--vd-elev)}
 .vd-step-cell{height:22px;border-radius:4px;border:1px solid var(--vd-border);background:var(--vd-app);cursor:pointer;padding:0;min-width:16px;font-size:8.5px;font-weight:700;font-family:var(--vd-mono);color:var(--vd-muted);transition:background .06s;display:flex;align-items:center;justify-content:center}
 .vd-step-cell.beat-b{background:var(--vd-head-bg)}
+.vd-step-cell:disabled{opacity:.36;cursor:default}
 .vd-step-cell.on{background:var(--vd-drum-tone,var(--vd-cyan))!important;border-color:color-mix(in srgb,var(--vd-drum-tone,var(--vd-cyan)) 65%,#111827)!important;color:#111827!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.34)}
 .vd-step-cell.is-playcol{border-top:2px solid var(--vd-mint)!important;box-shadow:inset 0 2px 0 rgba(16,185,129,.65),0 0 6px rgba(16,185,129,.18)}
 .vd-step-cell:not(.on).is-playcol{background:rgba(16,185,129,.11)}
@@ -3461,7 +3465,9 @@ body[data-theme="light"]{--vd-param-mark:#006c58}
 .vd-lib-preview-info:empty {visibility:hidden}
 .vd-lib-preview-row {inline-size:23px;block-size:23px;flex:0 0 23px;display:grid;place-items:center;padding:0;color:var(--vd-cyan,#44c5ff)}
 .vd-lib-preview-row svg {inline-size:13px;block-size:13px;fill:currentColor}
-.vd-lib-preview-row[data-playing="true"] .vd-lib-row-play,.vd-lib-preview-row:not([data-playing="true"]) .vd-lib-row-stop {display:none}
+:is(.vd-lib-preview-row,.vd-workflow-pack-actions button)[data-playing="true"] .vd-lib-row-play,
+ :is(.vd-lib-preview-row,.vd-workflow-pack-actions button):not([data-playing="true"]) .vd-lib-row-stop {display:none}
+ .vd-workflow-pack-actions button[data-playing="true"]{border-color:var(--vd-hl);color:var(--vd-hl)}
 
 .vd-workflow-list{inline-size:100%;min-block-size:10rem;padding:6px}
 .vd-workflow-list option{padding:6px 8px}
@@ -7168,7 +7174,7 @@ Para una capa armónica distinta, escribe una respuesta de acordes con su propia
 
 ## Biblioteca local · MIDI, kits y grooves editables
 
-- **Drum Rack → clic derecho en un pad → Probar otra muestra.** Escucha cada candidato solo o con el groove, sin cambiar el pad hasta aplicar. Arrastra audio con **Alt** para añadir una variación round-robin. Al reemplazar una muestra ocupada, Vigilio muestra la anterior y la nueva.
+- **Drum Rack → clic derecho en un pad → Probar otra muestra.** Escucha cada candidato solo o con el groove, sin cambiar el pad hasta aplicar. Arrastra audio con **Alt** para alternar la variante con el sonido base. Las capas con rango de velocity mantienen su prioridad. Al reemplazar una muestra ocupada, Vigilio muestra la anterior y la nueva.
 - **Biblioteca:** busca varias palabras, aunque estén repartidas entre directorio y nombre. Con una fila enfocada, usa flechas para navegar, **Shift+Enter** para escuchar y **Enter** para insertar.
 - **Session:** arrastra un MIDI o groove a un slot de instrumento para cargar las notas con el sonido de la pista. Lanza la escena desde su botón o desde el menú contextual. **Detener pista** actúa sobre la columna elegida.
 
@@ -18471,7 +18477,11 @@ function renderDeviceChain(){
   const f=!!tr.instFolded, card=makeCardShell('inst_'+tr.id,'Drum Rack · 16 Pads','',!tr.mute,f,{isInst:true,instType:'drum'});
   if(!f){
    if(instFl)card.querySelector('.vd-dev-body').innerHTML=makeVstStubHtml('inst_'+tr.id,'Drum Rack · 16 Pads');
-   else if(drumEl){drumEl.classList.remove('hidden');card.querySelector('.vd-dev-body').appendChild(drumEl);renderDrumPads();}
+   else if(floatChk('vdDevDrum')){
+    const id=esc('inst_'+tr.id);
+    card.querySelector('.vd-dev-body').innerHTML=`<div class="vd-vst-wrap"><div class="vd-vst-desc">Hay otro kit abierto en la ventana flotante.</div>
+     <div class="vd-vst-btns"><button type="button" class="cyan" data-devfloat="${id}">Abrir este kit</button></div></div>`;
+   }else if(drumEl){drumEl.classList.remove('hidden');card.querySelector('.vd-dev-body').appendChild(drumEl);renderDrumPads();}
   }
   host.appendChild(card);
  }else if(tr.kind==='audio'){
@@ -24970,6 +24980,7 @@ function normalizeDrumPad(d={},idx=0){
   attackMs:clamp(Number(d.attackMs??0),0,80),
   fadeOutMs:clamp(Number(d.fadeOutMs??12),2,500),
   reverse:!!d.reverse,
+  ...(d.type==='tom'&&!d.synthModel?{synthModel:'tom'}:{}),
   playMode:d.playMode==='gate'?'gate':'oneshot',
   mute:!!d.mute,
   solo:!!d.solo,
@@ -28144,7 +28155,7 @@ function designedDrumPcm(pad,model){
  return pcm;
 }
 function synthPadPcm(pad){
- const model=pad.synthModel;
+ const model=pad.synthModel||(pad.type==='tom'?'tom':null);
  if(Object.hasOwn(DRUM_DESIGN,model)){
   const pcm=designedDrumPcm(pad,model);
   return pad.reverse?pcm.slice().reverse():pcm;
@@ -28160,12 +28171,19 @@ function makePadBuffer(ctx,pad,vel=105){
  let chans=null, sr=SR, layerGain=1, pitchOffset=0, assetObj=null;
  const layers=Array.isArray(pad.layers)?pad.layers:[];
  if(layers.length){
-  const hits=layers.filter(l=>vel>=(l.minVel??0)&&vel<=(l.maxVel??127));
+  const hits=layers.filter(layer=>{
+   const asset=media.get(layer.wavAssetId);
+   return vel>=(layer.minVel??0)&&vel<=(layer.maxVel??127)&&asset?.channels?.[0]?.length&&!asset.missing;
+  });
   if(hits.length){
-   const count=variations.get(pad)??0,rrIdx=count%hits.length;
+   const base=media.get(pad.wavAssetId);
+   const baseAvailable=pad.wavAssetId?!!base?.channels?.[0]?.length&&!base.missing:!!pad.roundRobinBase;
+   // Keep velocity-specific layers authoritative. A distinct base belongs to a full-range round robin.
+   const includeBase=baseAvailable&&hits.every(layer=>(layer.minVel??0)===0&&(layer.maxVel??127)===127&&layer.wavAssetId!==pad.wavAssetId);
+   const count=variations.get(pad)??0,index=count%(hits.length+Number(includeBase));
    variations.set(pad,count+1);
-   const pick=hits[rrIdx];
-   if(pick?.wavAssetId&&media.get(pick.wavAssetId)?.channels?.[0]?.length&&!media.get(pick.wavAssetId).missing){
+   const pick=hits[index-Number(includeBase)];
+   if(pick){
     assetObj=media.get(pick.wavAssetId);
     chans=getAssetChannels(assetObj,!!pad.reverse); sr=assetObj.sr||SR;
     layerGain=Math.pow(10,clamp(Number(pick.gainDb||0),-24,12)/20);
@@ -28216,7 +28234,22 @@ function padPcmBuffer(ctx,pad,asset,chans,sr,hasW,spec=padPcmSpec(pad,asset,hasW
 }
 
 const _padPeakMap=new Map();
-function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=null,dL=null,offline=false,sources=null,chokeMap=null,trackGated=false}={}){
+function fadeDrumVoice(voice,at,tail=.025){
+ if(!voice||voice.src._ended||at<voice.hitT||at>=voice.endTime)return;
+ voice.endTime=at;
+ try{
+  if(at===voice.hitT){
+   voice.g.gain.cancelScheduledValues(at);
+   voice.g.gain.setValueAtTime(0,at);
+  }else{
+   if(voice.g.gain.cancelAndHoldAtTime)voice.g.gain.cancelAndHoldAtTime(at);
+   else voice.g.gain.cancelScheduledValues(at);
+   voice.g.gain.setTargetAtTime(.0001,at,tail/6);
+  }
+  voice.src.stop(at+tail);
+ }catch{}
+}
+function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=null,dL=null,offline=false,sources=null,chokeMap=null,voices=null,trackGated=false}={}){
  if(!pad)return null;
  const anySolo=Array.isArray(rack)&&rack.some(p=>p.solo);
  if(pad.mute||(anySolo&&!pad.solo))return null;
@@ -28225,8 +28258,20 @@ function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=
   if(pad.choke)keys.push('chk:'+pad.choke);
   if(pad.poly==='mono')keys.push('mono:'+(pad.note??pad.name));
   for(const ck of keys){
-   const prev=chokeMap.get(ck);
-   if(prev&&hitT>=prev.hitT){try{prev.g.gain.setTargetAtTime(0.0001,hitT,0.004);prev.src.stop(hitT+0.025);}catch{}}
+   fadeDrumVoice(chokeMap.get(ck),hitT);
+  }
+ }
+ const voiceMap=voices??chokeMap;
+ const voiceKey='poly:'+(pad.note??pad.name);
+ const poly=voiceMap&&pad.poly!=='mono';
+ let active=null;
+ if(poly){
+  active=(voiceMap.get(voiceKey)||[]).filter(voice=>!voice.src._ended&&voice.endTime>hitT);
+  const started=active.filter(voice=>voice.hitT<=hitT);
+  if(started.length>=4){
+   const oldest=started.reduce((a,b)=>a.hitT<=b.hitT?a:b);
+   fadeDrumVoice(oldest,hitT,.012);
+   active.splice(active.indexOf(oldest),1);
   }
  }
  const built=makePadBuffer(ctx,pad,vel);
@@ -28282,16 +28327,30 @@ function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=
   cur.connect(send).connect(dL);
   owned?.push(send);
  }
+ let endTime=hitT+built.buffer.duration/src.playbackRate.value;
  if(pad.playMode==='gate'&&durSec>0&&Number.isFinite(durSec)){
   const rel=clamp((pad.fadeOutMs??12)/1000,0.005,0.25), stopAt=hitT+durSec;
   g.gain.setValueAtTime(Math.max(0.0001,gVal),stopAt);
   g.gain.exponentialRampToValueAtTime(0.0001,stopAt+rel);
   src.start(hitT); src.stop(stopAt+rel+0.01);
+  endTime=Math.min(endTime,stopAt+rel);
  }else{
   src.start(hitT);
  }
  trackAudioSource(sources,src);
  if(owned)src.addEventListener('ended',()=>{
+  if(poly){
+   const playing=voiceMap.get(voiceKey), index=playing?.findIndex(voice=>voice.src===src)??-1;
+   if(index>=0){
+    playing.splice(index,1);
+    if(!playing.length)voiceMap.delete(voiceKey);
+   }
+  }
+  if(chokeMap){
+   if(pad.choke&&chokeMap.get('chk:'+pad.choke)?.src===src)chokeMap.delete('chk:'+pad.choke);
+   const monoKey='mono:'+(pad.note??pad.name);
+   if(chokeMap.get(monoKey)?.src===src)chokeMap.delete(monoKey);
+  }
   // Let pad EQ and compressor tails decay before retiring the graph. Global returns own their own tails.
   endedDrumGraphs.add({ctx,nodes:owned,at:ctx.currentTime+.35});
   if(!liveAudioCleanupTimer)liveAudioCleanupTimer=setTimeout(sweepLiveAudioGraphs,100);
@@ -28299,9 +28358,14 @@ function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=
  if(!offline&&window.__vdRegisterLiveVoice){
   window.__vdRegisterLiveVoice(ctx,{gate:g,nodes:[src],trackId:tr?.id||null,stopAt:hitT+(durSec||4)});
  }
+ const voice={src,g,hitT,endTime};
+ if(poly){
+  active.push(voice);
+  voiceMap.set(voiceKey,active);
+ }
  if(chokeMap){
-  if(pad.choke)chokeMap.set('chk:'+pad.choke,{src,g,hitT});
-  if(pad.poly==='mono')chokeMap.set('mono:'+(pad.note??pad.name),{src,g,hitT});
+  if(pad.choke)chokeMap.set('chk:'+pad.choke,voice);
+  if(pad.poly==='mono')chokeMap.set('mono:'+(pad.note??pad.name),voice);
  }
  if(!offline)_padPeakMap.set(tr.id+':'+(pad.note??0),{val:clamp(gVal,0,1),ts:performance.now()});
  if(!offline && typeof window.vdMascotNotifyDrum==='function'){
@@ -29746,6 +29810,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
   const padMap=new Map();
   if(Array.isArray(rack))for(const pd of rack)if(pd&&pd.note!==undefined)padMap.set(pd.note|0,pd);
   const lastChokeVoice=new Map();
+  const drumVoices=deferred?(strip._drumVoices??=new Map()):lastChokeVoice;
   for(let i=0;i<sortedNotes.length;i++){
    const n=sortedNotes[i];
    if(n.muted)continue;
@@ -29787,7 +29852,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    else if(opts.onlyBusId!==null&&!targetBusMatch)continue;
    const rIn=opts.incremental&&pad.sendA>0?arrangementPadReturn(ctx,strip,opts.rIn):opts.rIn;
    const dL=opts.incremental&&pad.sendB>0?arrangementPadReturn(ctx,strip,opts.dL):opts.dL;
-   const dv=connectAndTriggerDrumPad(ctx,tr,rack,pad,n.v??105,durSec,hitT,padDest,{rIn,dL,offline,sources,chokeMap:lastChokeVoice,trackGated:opts.incremental});
+   const dv=connectAndTriggerDrumPad(ctx,tr,rack,pad,n.v??105,durSec,hitT,padDest,{rIn,dL,offline,sources,chokeMap:lastChokeVoice,voices:drumVoices,trackGated:opts.incremental});
    if(!offline&&dv){
     if(dv.src)_trackStripPushSrc(strip,dv.src);
     const pIdx=rack.indexOf(pad);
@@ -30492,6 +30557,7 @@ function stopArrangementTrackSources(ti, stopAt=null){
  for(const st of strips){
   st._muteEpoch=(st._muteEpoch||0)+1;
   st._eventsSkipped=true;
+  st._drumVoices?.clear();
   if(Array.isArray(st._trackSources)){
    for(const s of st._trackSources){
     try{s.stop(atT);}catch{}
@@ -37539,14 +37605,25 @@ function drumPadFamily(pad){
  const model=pad.synthModel||pad.type;
  return model==='sub'?'kick':['kick','snare','hat'].includes(model)?model:'perc';
 }
+function getDrumEditorTrack(){
+ const owner=getSingletonFloatOwner('vdDevDrum');
+ const track=owner?P.tracks.find(t=>t.id===owner):P.tracks[UI.selTrack];
+ return track?.kind==='drum'?track:null;
+}
+function getDrumEditorPad(){
+ const tr=getDrumEditorTrack();
+ if(!tr)return null;
+ const index=UI.activePad;
+ const rack=P.drumRacks[tr.id]??=makeDefaultDrumRack();
+ const pad=rack[index]??=normalizeDrumPad({},index);
+ return {tr,rack,pad,index};
+}
 function renderDrumPads(){
  const host=$('vdDrumPads');
- const ownerTid=(typeof getSingletonFloatOwner==='function'?getSingletonFloatOwner('vdDevDrum'):null)||P.tracks[UI.selTrack]?.id;
- const tr=ownerTid?P.tracks.find(t=>t.id===ownerTid):P.tracks[UI.selTrack];
+ const tr=getDrumEditorTrack();
  if(!host||!tr||tr.kind!=='drum')return;
- const rawRack=P.drumRacks[tr.id]||(P.drumRacks[tr.id]=makeDefaultDrumRack());
- const rack=rawRack.map((p,i)=>normalizeDrumPad(p,i));
- P.drumRacks[tr.id]=rack;
+ const rack=P.drumRacks[tr.id]??=makeDefaultDrumRack();
+ UI.activePad=clamp(UI.activePad,0,Math.max(0,rack.length-1));
  const bankBase=getPadBankBase(rack);
  if($('vdDrumBankSel')){
   const optMap={20:'1',36:'2',52:'3',68:'4',84:'5'};
@@ -37561,6 +37638,7 @@ function renderDrumPads(){
   return `<button type="button" class="vd-pad ${UI.activePad===idx?'active':''} ${p.mute?'is-muted':''} ${p.solo?'is-solo':''}" data-pad="${idx}" data-drum-family="${drumPadFamily(p)}" title="Clic para disparar ${esc(p.name)} (${noteWithMidi(p.note??(36+idx))}) · Arrastra aquí un WAV para cargarlo">
    <span class="vd-pad-mtr" id="vdPadMtr_${idx}"><i></i></span>
    <b><i class="vd-drum-dot" aria-hidden="true"></i><span class="vd-drum-name">${esc(p.name)}</span></b>
+   ${p.mute||p.solo?`<span class="vd-pad-state" aria-label="${p.mute?'Silenciado':''}${p.mute&&p.solo?' · ':''}${p.solo?'Solo':''}">${p.mute?'M':''}${p.solo?'S':''}</span>`:''}
    <small>${subParts.join(' · ')}</small>
   </button>`;
  }).join('');
@@ -37572,7 +37650,7 @@ function renderDrumPads(){
    host.querySelectorAll('[data-pad]').forEach(el=>el.classList.toggle('active',+el.dataset.pad===idx));
    b.classList.add('hit'); b.style.setProperty('--hit-vel','0.92');
    setTimeout(()=>{if(!playbackState.playing)b.classList.remove('hit');},160);
-   previewMidiNote(pad?.note??(36+UI.activePad),200);
+   previewMidiNote(pad?.note??(36+UI.activePad),200,{track:tr});
    syncDrumInspector();
   };
   b.ondragover=e=>{e.preventDefault();b.classList.add('drag-over','drop-target-ok');showDropHintPill(e.clientX,e.clientY,(e.altKey?'Añadir variación':rack[idx]?.wavAssetId?'Reemplazar muestra':'Cargar audio')+' · '+rack[idx]?.name,false);};
@@ -37597,9 +37675,9 @@ function renderDrumPads(){
 }
 
 function drawPadWaveCanvas(){
- const cv=$('vdPadWaveCanvas'), tr=P.tracks[UI.selTrack];
- if(!cv||!tr||tr.kind!=='drum')return;
- const pad=normalizeDrumPad((P.drumRacks[tr.id]||[])[UI.activePad]||{},UI.activePad);
+ const cv=$('vdPadWaveCanvas'), target=getDrumEditorPad();
+ if(!cv||!target)return;
+ const {pad}=target;
  const hd=window.vdSyncCanvasHD?window.vdSyncCanvasHD(cv):{g:cv.getContext('2d'),w:cv.width,h:cv.height};
  if(!hd)return;
  const {g,w,h}=hd, pal=window.vdThemePalette?window.vdThemePalette():{eqBg:'#0B0D12',eqGrid:'#252B39',accent:'#38BDF8',textLo:'#94A3B8'};
@@ -37653,10 +37731,9 @@ function renderDrumPadLayers(pad){
 }
 
 function syncDrumInspector(){
- const tr=P.tracks[UI.selTrack];if(!tr||tr.kind!=='drum')return;
- const raw=(P.drumRacks[tr.id]||[])[UI.activePad];if(!raw)return;
- const pad=normalizeDrumPad(raw,UI.activePad);
- P.drumRacks[tr.id][UI.activePad]=pad;
+ const target=getDrumEditorPad();
+ if(!target)return;
+ const {tr,pad,index}=target;
  const model=$('vdPadDesigner'),designer=$('vdPadDesignerParams');
  if(model&&designer){
   model.value=pad.synthModel||'';
@@ -37664,12 +37741,14 @@ function syncDrumInspector(){
   designer.innerHTML=model.disabled?'':(DRUM_DESIGN[model.value]||[]).map(([label,min,max,def,unit],i)=>
    `<label>${label} <input type="number" min="${min}" max="${max}" value="${clamp(pad.synthControls?.[i]??def,min,max)}" data-drum-design="${i}" style="width:55px"> ${unit}</label>`).join('');
   designer.querySelectorAll('[data-drum-design]').forEach(input=>input.onchange=()=>{
-   const current=P.drumRacks[tr.id][UI.activePad],spec=DRUM_DESIGN[current.synthModel],index=Number(input.dataset.drumDesign);
+   const current=P.drumRacks[tr.id]?.[index];
+   if(current!==pad)return;
+   const spec=DRUM_DESIGN[current.synthModel],controlIndex=Number(input.dataset.drumDesign);
    if(!spec)return;
    pushHistory();
-   const [,min,max,def]=spec[index];
+   const [,min,max,def]=spec[controlIndex];
    current.synthControls??=spec.map(row=>row[3]);
-   current.synthControls[index]=clamp(input.valueAsNumber||0,min,max);
+   current.synthControls[controlIndex]=clamp(Number.isFinite(input.valueAsNumber)?input.valueAsNumber:def,min,max);
    drawPadWaveCanvas();scheduleAutosave();
   });
  }
@@ -37693,8 +37772,9 @@ function syncDrumInspector(){
   outSel.innerHTML='<option value="track">Out: Pista</option><option value="master">Out: Master</option>'+busOpts;
   outSel.value=pad.outTarget||'track';
  }
- $('vdPadMuteBtn')?.classList.toggle('m-on',!!pad.mute);
- $('vdPadSoloBtn')?.classList.toggle('s-on',!!pad.solo);
+ const mute=$('vdPadMuteBtn'),solo=$('vdPadSoloBtn');
+ mute?.classList.toggle('m-on',!!pad.mute);mute?.setAttribute('aria-pressed',String(!!pad.mute));
+ solo?.classList.toggle('s-on',!!pad.solo);solo?.setAttribute('aria-pressed',String(!!pad.solo));
  $('vdPadRevBtn')?.classList.toggle('active',!!pad.reverse);
  if($('vdPadGateBtn')){$('vdPadGateBtn').textContent=pad.playMode==='gate'?'Gate':'1-Shot';$('vdPadGateBtn').classList.toggle('active',pad.playMode==='gate');}
  $('vdDrumDryPreviewBtn')?.classList.toggle('active',!!UI.drumDryPreview);
@@ -37714,8 +37794,8 @@ function syncDrumInspector(){
 }
 
 function extractPadToNewTrack(){
- const tr=P.tracks[UI.selTrack]; if(!tr||tr.kind!=='drum')return;
- const srcIdx=UI.selTrack, rack=P.drumRacks[tr.id]||makeDefaultDrumRack();
+ const tr=getDrumEditorTrack(); if(!tr||tr.kind!=='drum')return;
+ const srcIdx=P.tracks.indexOf(tr), rack=P.drumRacks[tr.id]||makeDefaultDrumRack();
  const pad=normalizeDrumPad(rack[UI.activePad]||{},UI.activePad), note=pad.note??(36+UI.activePad);
  pushHistory();
  const ni=P.tracks.length, nid='tr_'+uid();
@@ -37749,8 +37829,8 @@ function extractPadToNewTrack(){
 
 function exportDrumPadsStems(...args){return whileUpdateCritical(()=>exportDrumPadsStemsInternal(...args));}
 async function exportDrumPadsStemsInternal(){
- const tr=P.tracks[UI.selTrack], ti=UI.selTrack;
- if(!tr||tr.kind!=='drum')return toast('Selecciona una pista Drum Rack');
+ const tr=getDrumEditorTrack(), ti=P.tracks.indexOf(tr);
+ if(!tr)return toast('Selecciona una pista Drum Rack');
  const renderState=captureAudioRender();
  const rack=(P.drumRacks[tr.id]||makeDefaultDrumRack()).map((p,i)=>normalizeDrumPad(p,i));
  const usedNotes=new Set();
@@ -37774,7 +37854,7 @@ async function exportDrumPadsStemsInternal(){
 }
 
 async function saveDrumKitFile(){
- const tr=P.tracks[UI.selTrack]; if(!tr||tr.kind!=='drum')return toast('Selecciona una pista Drum Rack');
+ const tr=getDrumEditorTrack(); if(!tr||tr.kind!=='drum')return toast('Selecciona una pista Drum Rack');
  const rack=(P.drumRacks[tr.id]||makeDefaultDrumRack()).map((p,i)=>normalizeDrumPad(p,i));
  const assets={};
  const packId=async aid=>{
@@ -37792,19 +37872,21 @@ async function saveDrumKitFile(){
 }
 
 async function loadDrumKitFile(file){
- const tr=P.tracks[UI.selTrack]; if(!tr||tr.kind!=='drum')return;
+ const project=P,tr=getDrumEditorTrack(); if(!tr)return;
+ const original=project.drumRacks[tr.id];
  const obj=JSON.parse(await file.text());
  const pads=vdLibraryKitPads(obj);
- pushHistory();
- if(obj.assets){
-  for(const [id,meta] of Object.entries(obj.assets)){
-   if(meta?.wavB64)await decodeAndStoreAsset(b64ToArrBuf(meta.wavB64),meta.name,id,{origName:meta.name,origMime:'audio/wav'});
-  }
+ const decoded=[];
+ for(const [id,meta] of Object.entries(obj.assets||{})){
+  if(meta?.wavB64)decoded.push(await decodeMediaAsset(window.vdGetMasterCtx(),b64ToArrBuf(meta.wavB64),meta.name,id,{origName:meta.name,origMime:'audio/wav'}));
  }
+ if(P!==project||!project.tracks.includes(tr)||project.drumRacks[tr.id]!==original)return;
+ pushHistory();
+ for(const asset of decoded)MediaPool.set(asset.id,asset);
  vdParameterChanges.reset(tr,'pads');
  P.drumRacks[tr.id]=pads.map((p,i)=>normalizeDrumPad(p,i));
- scheduleAutosave();
- renderDrumPads(); renderPoolList(); drawAll();
+ renderPoolList(); drawAll(); scheduleAutosave();
+ if(playbackState.playing)void vdLibraryAction(()=>vdLibrarySyncPlayback({replaceRack:P.tracks.indexOf(tr)}));
  toast('Kit cargado: '+(obj.name||file.name));
 }
 
@@ -40610,7 +40692,7 @@ function wireAllUI(){
 
  // Drum Rack inspector & pad wav loader
  $('vdDrumKitSel')?.addEventListener('change',e=>{
-  const tr=P.tracks[UI.selTrack], cfg=DRUM_KITS[e.target.value];
+  const tr=getDrumEditorTrack(), cfg=DRUM_KITS[e.target.value];
   if(!tr||tr.kind!=='drum'||!cfg)return;
   pushHistory();
   vdParameterChanges.reset(tr,'pads');
@@ -40619,14 +40701,14 @@ function wireAllUI(){
   toast('Kit cargado: '+cfg.tag);
  });
  $('vdDrumBankSel')?.addEventListener('change',e=>{
-  const tr=P.tracks[UI.selTrack]; if(!tr||tr.kind!=='drum')return;
+  const tr=getDrumEditorTrack(); if(!tr)return;
   const bases={'1':20,'2':36,'3':52,'4':68,'5':84}, base=bases[e.target.value]??36;
   const rack=P.drumRacks[tr.id]||(P.drumRacks[tr.id]=makeDefaultDrumRack());
   const delta=base-getPadBankBase(rack);
   pushHistory();
   rack.forEach((p,i)=>{const cur=(p.note??DEFAULT_PAD_DEF[i]?.note??(36+i));p.note=clamp(cur+delta,0,127);});
-  renderDrumPads(); if(UI.drumView==='steps')renderStepSequencer();
-  drawArr(); toast(`Banco MIDI: ${noteName(base)}–${noteName(base+15)} (${base}–${base+15})`);
+  renderDrumPads(); if(UI.drumView!=='pads')renderStepSequencer();
+  drawArr(); renderPianoRoll(); toast(`Banco MIDI: ${noteName(base)}–${noteName(base+15)} (${base}–${base+15})`);
  });
  $('vdDrumDryPreviewBtn')?.addEventListener('click',()=>{
   UI.drumDryPreview=!UI.drumDryPreview; syncDrumInspector();
@@ -40640,7 +40722,7 @@ function wireAllUI(){
   $('vdPadTabFx')?.classList.toggle('hidden',UI.padTab!=='fx');
   $('vdPadTabLayers')?.classList.toggle('hidden',UI.padTab!=='layers');
  }));
- const _curPad=()=>{const tr=P.tracks[UI.selTrack];if(!tr||tr.kind!=='drum')return null;const r=P.drumRacks[tr.id]||(P.drumRacks[tr.id]=makeDefaultDrumRack());r[UI.activePad]=normalizeDrumPad(r[UI.activePad],UI.activePad);return {tr,rack:r,pad:r[UI.activePad]};};
+ const _curPad=getDrumEditorPad;
  $('vdPadMuteBtn')?.addEventListener('click',()=>{const ctx=_curPad();if(!ctx)return;pushHistory();ctx.pad.mute=!ctx.pad.mute;renderDrumPads();scheduleAutosave();});
  $('vdPadSoloBtn')?.addEventListener('click',()=>{const ctx=_curPad();if(!ctx)return;pushHistory();ctx.pad.solo=!ctx.pad.solo;renderDrumPads();scheduleAutosave();});
  $('vdPadRevBtn')?.addEventListener('click',()=>{const ctx=_curPad();if(!ctx)return;pushHistory();ctx.pad.reverse=!ctx.pad.reverse;syncDrumInspector();scheduleAutosave();});
@@ -40686,11 +40768,33 @@ function wireAllUI(){
   padWvCv.onpointerup=padWvCv.onpointercancel=()=>{if(dragSide){dragSide=null;scheduleAutosave();}};
  }
  $('vdDrumLoadWavBtn').onclick=()=>$('vdDrumPadFile').click();
- $('vdDrumPadFile').onchange=async e=>{
-  const f=e.target.files[0], tr=P.tracks[UI.selTrack];if(!f||!tr||tr.kind!=='drum')return;
-  const asset=await decodeAndStoreAsset(await f.arrayBuffer(),f.name,null,{origName:f.name,origMime:f.type||''});
-  pushHistory(); P.drumRacks[tr.id][UI.activePad].wavAssetId=asset.id; P.drumRacks[tr.id][UI.activePad].name=f.name.replace(/\.[^.]+$/,'').slice(0,14);
-  renderDrumPads(); e.target.value='';
+ async function loadPadFiles(files,asLayers){
+  const ctx=_curPad(),project=P;
+  if(!ctx||!files.length)return;
+  const {tr,rack,pad,index}=ctx;
+  if(asLayers&&pad.layers.length+files.length>16)throw Error('Un pad admite hasta 16 capas.');
+  const assets=[];
+  for(const f of files)assets.push(await decodeMediaAsset(window.vdGetMasterCtx(),await f.arrayBuffer(),f.name,null,{origName:f.name,origMime:f.type||''}));
+  if(P!==project||!project.tracks.includes(tr)||project.drumRacks[tr.id]!==rack||rack[index]!==pad)return;
+  if(asLayers&&pad.layers.length+assets.length>16)throw Error('Un pad admite hasta 16 capas.');
+  pushHistory();
+  for(const asset of assets)MediaPool.set(asset.id,asset);
+  if(asLayers){
+   for(const asset of assets)pad.layers.push({id:'lyr_'+uid(),wavAssetId:asset.id,name:asset.name.replace(/\.[^.]+$/,'').slice(0,16),minVel:0,maxVel:127,gainDb:0,pitch:0});
+   if(!pad.wavAssetId)pad.wavAssetId=assets[0].id;
+  }else{
+   pad.wavAssetId=assets[0].id;
+   pad.name=assets[0].name.replace(/\.[^.]+$/,'').slice(0,14);
+  }
+  renderDrumPads(); if(UI.drumView!=='pads')renderStepSequencer();
+  renderPoolList(); renderPianoRoll(); scheduleAutosave();
+  await vdLibrarySyncPlayback({replaceRack:P.tracks.indexOf(tr)});
+  if(asLayers)toast(`+${assets.length} capa(s) cargadas en ${pad.name}`);
+ }
+ $('vdDrumPadFile').onchange=e=>{
+  const files=[...(e.target.files||[])].slice(0,1);
+  e.target.value='';
+  void vdLibraryAction(()=>loadPadFiles(files,false));
  };
  $('vdPadDesigner').onchange=e=>{
   const target=_curPad();
@@ -40700,7 +40804,7 @@ function wireAllUI(){
   target.pad.synthControls=DRUM_DESIGN[e.target.value]?.map(row=>row[3]);
   renderDrumPads();scheduleAutosave();
  };
- $('vdDrumResetPadBtn').onclick=()=>{const tr=P.tracks[UI.selTrack];if(!tr||tr.kind!=='drum')return;pushHistory();P.drumRacks[tr.id][UI.activePad].wavAssetId=null;renderDrumPads();};
+ $('vdDrumResetPadBtn').onclick=()=>{const ctx=_curPad();if(!ctx)return;pushHistory();ctx.pad.wavAssetId=null;renderDrumPads();};
  const _bindPadInp=(id,fn,ev='input')=>{
   const el=$(id); if(!el)return;
   let armed=false;
@@ -40710,7 +40814,7 @@ function wireAllUI(){
    const ctx=_curPad(); if(!ctx)return;
    if(armed){armed=false;pushHistory();}
    fn(ctx.pad,e.target);
-   syncDrumInspector(); renderDrumPads(); scheduleAutosave();
+   renderDrumPads(); scheduleAutosave();
   });
  };
  [['vdPadPitch','pitch'],['vdPadDecay','decay'],['vdPadLevel','level'],['vdPadPan','pan'],['vdPadAtk','attackMs'],['vdPadFadeOut','fadeOutMs'],['vdPadTrimS','trimStart'],['vdPadTrimE','trimEnd'],['vdPadSendA','sendA'],['vdPadSendB','sendB']].forEach(([id,prop])=>{
@@ -40734,26 +40838,23 @@ function wireAllUI(){
   _bindPadInp(id,(pad,el)=>{pad.fx[k]=+el.value;});
  });
  $('vdPadAddLayerBtn')?.addEventListener('click',()=>$('vdPadLayerFile')?.click());
- $('vdPadLayerFile')?.addEventListener('change',async e=>{
-  const files=[...(e.target.files||[])], ctx=_curPad();
-  if(!files.length||!ctx)return;
-  pushHistory();
-  if(!Array.isArray(ctx.pad.layers))ctx.pad.layers=[];
-  for(const f of files){
-   const a=await decodeAndStoreAsset(await f.arrayBuffer(),f.name,null,{origName:f.name,origMime:f.type||''});
-   ctx.pad.layers.push({id:'lyr_'+uid(),wavAssetId:a.id,name:f.name.replace(/\.[^.]+$/,'').slice(0,16),minVel:0,maxVel:127,gainDb:0,pitch:0});
-   if(!ctx.pad.wavAssetId)ctx.pad.wavAssetId=a.id;
-  }
-  renderDrumPads(); e.target.value=''; toast(`+${files.length} capa(s) cargadas en ${ctx.pad.name}`);
+ $('vdPadLayerFile')?.addEventListener('change',e=>{
+  const files=[...(e.target.files||[])];
+  e.target.value='';
+  void vdLibraryAction(()=>loadPadFiles(files,true));
  });
  $('vdPadChokeSel')?.addEventListener('change',e=>{
-  const tr=P.tracks[UI.selTrack]; if(!tr||tr.kind!=='drum')return;
-  pushHistory(); P.drumRacks[tr.id][UI.activePad].choke=e.target.value||'';
+  const ctx=_curPad(); if(!ctx)return;
+  pushHistory(); ctx.pad.choke=e.target.value||'';
   renderDrumPads(); scheduleAutosave();
  });
  $('vdDrumSaveKitBtn')?.addEventListener('click',saveDrumKitFile);
  $('vdDrumLoadKitBtn')?.addEventListener('click',()=>$('vdDrumKitFile')?.click());
- $('vdDrumKitFile')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(f)await loadDrumKitFile(f);e.target.value='';});
+ $('vdDrumKitFile')?.addEventListener('change',e=>{
+  const file=e.target.files?.[0];
+  e.target.value='';
+  if(file)void vdLibraryAction(()=>loadDrumKitFile(file));
+ });
 
  // Audio Clip Editor
  [['vdAeOff','offset'],['vdAeLen','len'],['vdAeFi','fadeIn'],['vdAeFo','fadeOut'],['vdAeGain','gainDb'],['vdAeSemi','transpose']].forEach(([id,prop])=>{
@@ -41331,9 +41432,9 @@ function wireAllUI(){
  $('vdStepEditMode')?.addEventListener('change',e=>{UI.stepEditMode=e.target.value||'toggle';renderStepSequencer();});
  $('vdStepPatMode')?.addEventListener('change',e=>{UI.stepPatMode=e.target.value||'replace';});
  $('vdStepToRollBtn')?.addEventListener('click',()=>{
-  const owner=getSingletonFloatOwner('vdDevDrum');
-  const trackIndex=owner?P.tracks.findIndex(track=>track.id===owner):UI.selTrack;
-  if(P.tracks[trackIndex]?.kind!=='drum')return;
+  const track=getDrumEditorTrack();
+  if(!track)return;
+  const trackIndex=P.tracks.indexOf(track);
   const clip=getActiveDrumClip(trackIndex);
   if(!clip){toast('Crea un golpe para abrir el clip en el Piano Roll.');return;}
   setDockMode('clip');
@@ -41844,8 +41945,7 @@ function indexDrumStepCells(notes,span,barOffset){
 }
 function renderStepSequencer(){
  const host=$('vdDrumSteps'); if(!host)return;
- const ownerTid=(typeof getSingletonFloatOwner==='function'?getSingletonFloatOwner('vdDevDrum'):null)||P.tracks[UI.selTrack]?.id;
- const tr=ownerTid?P.tracks.find(t=>t.id===ownerTid):P.tracks[UI.selTrack];
+ const tr=getDrumEditorTrack();
  if(!tr||tr.kind!=='drum')return;
  const dTi=P.tracks.indexOf(tr);
  const rack=P.drumRacks[tr.id]||(P.drumRacks[tr.id]=makeDefaultDrumRack());
@@ -41863,8 +41963,8 @@ function renderStepSequencer(){
  const res=clamp(Number($('vdStepResSel')?.value||UI.stepRes||0.25),0.125,0.5); UI.stepRes=res;
  const editMode=($('vdStepEditMode')?.value||UI.stepEditMode||'toggle'); UI.stepEditMode=editMode;
  const cellSpan=res===0.5?2:(res===0.125?0.5:1);
- const numCols=Math.max(4,Math.round(spb/cellSpan));
- const barOff=barIdx*spb;
+ const numCols=Math.max(1,Math.ceil(spb/cellSpan));
+ const barOff=barIdx*spb,clipEnd=(clip?.len??1)*spb;
  host.style.setProperty('--step-cols',String(numCols));
  const displayedCells=indexDrumStepCells(clip?.notes,cellSpan,barOff);
  const findCellNotes=(note,sAbs)=>(displayedCells.get(note+':'+Math.round((sAbs-barOff)/cellSpan))||[]).map(i=>clip.notes[i]);
@@ -41877,7 +41977,8 @@ function renderStepSequencer(){
   for(let s=0;s<numCols;s++){
    const grp=Math.floor((s*cellSpan)/(tm.stepPerBeat||4))%2===1?'beat-b':'';
    const sAbs=barOff+s*cellSpan;
-   const hits=findCellNotes(note,sAbs);
+   const enabled=sAbs<clipEnd-1e-6;
+   const hits=enabled?findCellNotes(note,sAbs):[];
    const on=hits.length?'on':'';
    let lbl='';
    if(hits.length){
@@ -41890,7 +41991,7 @@ function renderStepSequencer(){
     }
     else if(editMode==='ratchet'){lbl=hits.length>1?(hits.length+'x'):'1x';}
    }
-   html+=`<button type="button" class="vd-step-cell ${grp} ${on}" data-stcell="${note}:${s}" data-stepcol="${s}" aria-pressed="${Boolean(on)}" title="${esc(pName)} · C${barIdx+1} Paso ${s+1}">${lbl}</button>`;
+   html+=`<button type="button" class="vd-step-cell ${grp} ${on}" data-stcell="${note}:${s}" data-stepcol="${s}" aria-pressed="${Boolean(on)}" ${enabled?'':'disabled'} title="${esc(pName)} · ${enabled?`C${barIdx+1} Paso ${s+1}`:'Fuera del clip'}">${lbl}</button>`;
   }
   html+='</div>';
  });
@@ -41898,7 +41999,7 @@ function renderStepSequencer(){
  host.querySelectorAll('[data-stprev]').forEach(el=>{
   el.onclick=()=>{
    if(el.dataset.stpad!==undefined)UI.activePad=+el.dataset.stpad;
-   previewMidiNote(+el.dataset.stprev,160);
+   previewMidiNote(+el.dataset.stprev,160,{track:tr});
   };
   el.ondblclick=()=>{
    if(el.dataset.stpad!==undefined){UI.activePad=+el.dataset.stpad;if(typeof renderDrumPads==='function')renderDrumPads();}
@@ -41908,17 +42009,20 @@ function renderStepSequencer(){
   const [note,col]=btn.dataset.stcell.split(':').map(Number);
   const sAbs=barOff+col*cellSpan;
   const applyCell=(forceVal=null)=>{
+   if(btn.disabled||getDrumEditorTrack()!==tr||getActiveDrumClip(dTi)!==clip)return;
+   const matchIdxs=displayedCells.get(note+':'+col)||[];
+   if(forceVal===false&&!matchIdxs.length)return;
    pushHistory();
-   const wClip=ensureWritableDrumClip(dTi,barIdx+1);
-   const matchIdxs=indexDrumStepCells(wClip.notes,cellSpan,barOff).get(note+':'+col)||[];
+   const wClip=clip||ensureWritableDrumClip(dTi,barIdx+1);
+   const span=Math.min(cellSpan,clipEnd-sAbs);
    if(forceVal===false){
     for(let k=matchIdxs.length-1;k>=0;k--)wClip.notes.splice(matchIdxs[k],1);
    }else if(editMode==='toggle'||!matchIdxs.length){
     const turnOn=forceVal!==null?forceVal:(matchIdxs.length===0);
     if(turnOn&&!matchIdxs.length){
-     const newN={p:note,s:Number(sAbs.toFixed(3)),d:Math.min(0.9,cellSpan*0.9),v:114,prob:editMode==='prob'?75:100,stepOffset:0,stepSpan:cellSpan};
+     const newN={p:note,s:Number(sAbs.toFixed(3)),d:Math.min(.9,span*.9),v:114,prob:editMode==='prob'?75:100,stepOffset:0,stepSpan:cellSpan};
      wClip.notes.push(newN);
-     previewMidiNote(note,130);
+     previewMidiNote(note,130,{track:tr});
     }else if(!turnOn&&matchIdxs.length){
      for(let k=matchIdxs.length-1;k>=0;k--)wClip.notes.splice(matchIdxs[k],1);
     }
@@ -41926,7 +42030,7 @@ function renderStepSequencer(){
     const cur=wClip.notes[matchIdxs[0]].v??114;
     const next=cur>=120?96:(cur>=88?68:(cur>=56?42:127));
     matchIdxs.forEach(mi=>{wClip.notes[mi].v=next;});
-    previewMidiNote(note,120,{vel:next});
+    previewMidiNote(note,120,{vel:next,track:tr});
    }else if(editMode==='prob'){
     const cur=wClip.notes[matchIdxs[0]].prob??100;
     const next=cur>=95?75:(cur>=65?50:(cur>=35?25:100));
@@ -41934,10 +42038,13 @@ function renderStepSequencer(){
    }else if(editMode==='micro'){
     const first=Math.min(...matchIdxs.map(i=>wClip.notes[i].s));
     const cur=first-sAbs, shift=cellSpan*0.15;
-    const next=Math.max(-sAbs,Math.abs(cur)<shift*.5?shift:cur>0?-shift:0);
+    const proposed=Math.abs(cur)<shift*.5?shift:cur>0?-shift:0;
+    const last=Math.max(...matchIdxs.map(i=>wClip.notes[i].s));
+    const next=clamp(proposed-cur,-first,Math.max(-first,clipEnd-last-.001));
     for(const i of matchIdxs){
      const n=wClip.notes[i];
-     n.s=Number((sAbs+next+n.s-first).toFixed(3));
+     n.s=Number((n.s+next).toFixed(3));
+     n.d=Math.min(n.d,clipEnd-n.s);
      n.stepOffset=n.s-sAbs;
      n.stepSpan=cellSpan;
     }
@@ -41947,14 +42054,17 @@ function renderStepSequencer(){
     const tpl={...wClip.notes[matchIdxs[0]]};
     const micro=clamp(Math.min(...matchIdxs.map(i=>wClip.notes[i].s))-sAbs,Math.max(-sAbs,-cellSpan*.15),cellSpan*.15);
     for(let k=matchIdxs.length-1;k>=0;k--)wClip.notes.splice(matchIdxs[k],1);
-    const subStep=cellSpan/nextRat;
+    const startAt=sAbs+Math.min(micro,span*.15);
+    const subStep=Math.min(cellSpan,clipEnd-startAt)/nextRat;
     for(let r=0;r<nextRat;r++){
-     const start=Number((sAbs+micro+r*subStep).toFixed(3));
-     wClip.notes.push({...tpl,s:start,d:Number(Math.max(0.12,subStep*0.85).toFixed(3)),stepOffset:start-sAbs,stepSpan:cellSpan});
+     const start=Number((startAt+r*subStep).toFixed(3));
+     const duration=Math.min(clipEnd-start,Math.max(.12,subStep*.85));
+     if(duration>0)wClip.notes.push({...tpl,s:start,d:duration,stepOffset:start-sAbs,stepSpan:cellSpan});
     }
-    previewMidiNote(note,120);
+    previewMidiNote(note,120,{track:tr});
    }
-   renderStepSequencer(); drawArr(); renderPianoRoll();
+   renderStepSequencer(); drawArr(); renderPianoRoll(); scheduleAutosave();
+   if(playbackState.playing)void vdLibraryAction(()=>vdLibrarySyncPlayback({clips:[wClip],replaceRack:dTi}));
   };
   btn.onclick=event=>{
    const fromKeyboard=event.detail===0;
@@ -41975,8 +42085,7 @@ window.vdClearDrumVisuals=function(){
 window.vdTickDrumVisuals=function(curBar, tm, nowCtx){
  const pane=$('vdDevDrum');
  if(!pane||pane.classList.contains('hidden')||pane.offsetParent===null||pane.closest('.vd-devcard.folded,.vd-pwin.minimized,.vd-pwin.shaded,.hidden'))return;
- const ownerTid=(typeof getSingletonFloatOwner==='function'?getSingletonFloatOwner('vdDevDrum'):null)||P.tracks[UI.selTrack]?.id;
- const tr=ownerTid?P.tracks.find(t=>t.id===ownerTid):P.tracks[UI.selTrack];
+ const tr=getDrumEditorTrack();
  if(!tr||tr.kind!=='drum'){window.vdClearDrumVisuals();return;}
  const ti=P.tracks.indexOf(tr);
  const tNow=nowCtx||(window.__vdCtx?.currentTime||0);
@@ -42031,52 +42140,62 @@ window.vdTickDrumVisuals=function(curBar, tm, nowCtx){
   if(activeCol!==_lastPlayStepCol){
    stepsHost.querySelectorAll('.vd-step-cell.is-playcol').forEach(el=>el.classList.remove('is-playcol'));
    if(activeCol>=0){
-    stepsHost.querySelectorAll(`.vd-step-cell[data-stepcol="${activeCol}"]`).forEach(el=>el.classList.add('is-playcol'));
+    stepsHost.querySelectorAll(`.vd-step-cell:not(:disabled)[data-stepcol="${activeCol}"]`).forEach(el=>el.classList.add('is-playcol'));
    }
    _lastPlayStepCol=activeCol;
   }
  }
 };
 function applyDrumStepPattern(kind){
- const tr=P.tracks[UI.selTrack]; if(!tr||tr.kind!=='drum')return;
- const rack=P.drumRacks[tr.id]||(P.drumRacks[tr.id]=makeDefaultDrumRack());
- const patMode=($('vdStepPatMode')?.value||UI.stepPatMode||'replace'); UI.stepPatMode=patMode;
- const tm=typeof getTimeSigMetrics==='function'?getTimeSigMetrics(P):{stepsPerBar:16};
- const spb=tm.stepsPerBar||16;
+ const tr=getDrumEditorTrack();
+ if(!tr)return;
+ const trackIndex=P.tracks.indexOf(tr),rack=P.drumRacks[tr.id]??=makeDefaultDrumRack();
+ const patMode=($('vdStepPatMode')?.value||UI.stepPatMode||'replace');UI.stepPatMode=patMode;
+ const current=getActiveDrumClip(trackIndex);
+ if(kind==='clear'&&!current)return;
+ const create=kind!=='clear'&&patMode==='new';
+ const barIdx=create?0:Math.max(0,UI.stepBar||0);
+ const spb=(current&&!create?getClipTimeSigMetrics(current,P):getTimeSigMetrics(P)).stepsPerBar||16;
  pushHistory();
  let clip;
- const barIdx=(patMode==='new')?0:Math.max(0,UI.stepBar||0);
- if(patMode==='new'){
-  const endBar=P.clips.filter(x=>x.track===UI.selTrack).reduce((m,c)=>Math.max(m,c.start+c.len),0);
-  clip={id:uid(),track:UI.selTrack,start:endBar,len:1,kind:'midi',name:(tr.name||'Drums')+' '+kind.toUpperCase(),notes:[]};
-  P.clips.push(clip); UI.selClips=new Set([clip.id]);
-  UI.stepBar=0;
+ if(create){
+  const endBar=P.clips.filter(x=>x.track===trackIndex&&!x.sessionOnly).reduce((m,c)=>Math.max(m,c.start+c.len),0);
+  clip={id:uid(),track:trackIndex,start:endBar,len:1,kind:'midi',name:(tr.name||'Drums')+' '+kind.toUpperCase(),notes:[]};
+  P.clips.push(clip); UI.selClips=new Set([clip.id]);UI.stepBar=0;
  }else{
-  clip=ensureWritableDrumClip(UI.selTrack,barIdx+1);
+  clip=current||ensureWritableDrumClip(trackIndex,barIdx+1);
  }
- const barOff=barIdx*spb;
- if(patMode==='replace'||kind==='clear'){
-  clip.notes=clip.notes.filter(n=>n.s<barOff-0.01||n.s>=barOff+spb-0.01);
- }
- const nAt=padIdx=>(rack[padIdx]?.note??(36+padIdx));
- const add=(padIdx,s,v=116)=>{
-  const p=nAt(padIdx), sAbs=barOff+s;
-  if(s>=spb)return;
-  if(patMode==='merge'&&clip.notes.some(n=>n.p===p&&Math.abs(n.s-sAbs)<0.35))return;
-  clip.notes.push({p,s:sAbs,d:0.9,v,prob:100});
+ const barOff=barIdx*spb,end=Math.min(barOff+spb,clip.len*spb);
+ if(patMode==='replace'||kind==='clear')clip.notes=clip.notes.filter(n=>n.s<barOff||n.s>=end);
+ const padFor=(pattern,type)=>rack.find(pad=>pattern.test(pad.name||''))||
+  (type?rack.find(pad=>pad.type===type):null);
+ const baseNote=getPadBankBase(rack);
+ const primary=(pattern,type,offset)=>rack.find(pad=>pad.note===baseNote+offset&&
+  (pad.type===type||pattern.test(pad.name||'')))||padFor(pattern,type);
+ const kick=primary(/kick|bombo/i,'kick',0),snare=primary(/snare|caja/i,'snare',2);
+ const clap=padFor(/clap|palma/i)||snare;
+ const hat=primary(/closed|cerrado|hat tight/i,'hat',6),openHat=padFor(/open.*hat|hat.*open|abierto/i)||hat;
+ const ghost=padFor(/ghost.*snare|snare.*ghost|ghost.*perc|perc.*ghost/i);
+ const add=(pad,s,v=116)=>{
+  const p=pad?.note,sAbs=barOff+s;
+  if(!Number.isFinite(p)||sAbs>=end)return;
+  if(patMode==='merge'&&clip.notes.some(n=>n.p===p&&Math.abs(n.s-sAbs)<.35))return;
+  clip.notes.push({p,s:sAbs,d:Math.min(.9,end-sAbs),v,prob:100});
  };
  if(kind==='dnb'){
-  [0,10].forEach(s=>add(0,s,122)); [4,12].forEach(s=>add(1,s,120));
-  for(let s=0;s<spb;s+=2)add(4,s,s%4===0?92:74);
-  add(11,7,68); add(11,9,64);
+  [0,10].forEach(s=>add(kick,s,122)); [4,12].forEach(s=>add(snare,s,120));
+  for(let s=0;s<spb;s+=2)add(hat,s,s%4===0?92:74);
+  add(ghost,7,68);add(ghost,9,64);
  }else if(kind==='house'){
-  [0,4,8,12].forEach(s=>add(0,s,122)); [4,12].forEach(s=>add(3,s,110));
-  [2,6,10,14].forEach(s=>add(5,s,94));
+  [0,4,8,12].forEach(s=>add(kick,s,122)); [4,12].forEach(s=>add(clap,s,110));
+  [2,6,10,14].forEach(s=>add(openHat,s,94));
  }else if(kind==='hats2'){
-  for(let s=0;s<spb;s+=2)add(4,s,86);
+  for(let s=0;s<spb;s+=2)add(hat,s,86);
  }
  P.bars=Math.max(P.bars,Math.ceil(clip.start+clip.len));
- renderStepSequencer(); drawAll(); toast('Patrón 16-Steps: '+kind.toUpperCase());
+ renderStepSequencer();drawAll();scheduleAutosave();
+ if(playbackState.playing)void vdLibraryAction(()=>vdLibrarySyncPlayback({clips:[clip],replaceRack:trackIndex}));
+ toast('Patrón 16-Steps: '+kind.toUpperCase());
 }
 
 // 19e. Auto-Crossfade (X-Fade) on overlapping Audio Clips + Section Duplication + Track Freeze/Unfreeze
@@ -43201,6 +43320,7 @@ function mountFloatingBody(w){
     window.s3SerumApi?.syncLiveVisuals?.();
     if(window.__vdPlaying)window.s3SerumApi?.wakeAnalyser?.();
    }else if(meta.kind==='drum'){
+    UI.drumView='split';
     el.classList.add('is-split');
     $('vdDrumModeSplit')?.classList.add('active');
     $('vdDrumModePads')?.classList.remove('active');
@@ -45018,8 +45138,18 @@ const vdLibraryMidiPreviewCache=new Map();
 function vdLibrarySetRowPreview(id=null){
  const before=vdLibraryPreviewRow;
  const found=id?$('vdLibList')?.querySelector('[data-lib-preview="'+CSS.escape(id)+'"]'):null;
- if(before&&before!==found){before.dataset.playing='false';before.setAttribute('aria-pressed','false');before.title='Preescuchar';}
- if(found){found.dataset.playing='true';found.setAttribute('aria-pressed','true');found.title='Detener preescucha';}
+ function paint(row,playing){
+  row.dataset.playing=String(playing);
+  row.setAttribute('aria-pressed',String(playing));
+  const label=playing?'Detener preescucha':(row.dataset.previewLabel||'Preescuchar');
+  const name=row.dataset.previewName;
+  row.title=label+(name?' '+name:'');
+  if(name)row.setAttribute('aria-label',row.title);
+  const caption=row.querySelector('.vd-action-label');
+  if(caption)caption.textContent=playing?'Detener':'Escuchar';
+ }
+ if(before&&before!==found)paint(before,false);
+ if(found)paint(found,true);
  vdLibraryPreviewRow=found;
 }
 function vdLibraryTogglePreview(item=null,choice=null){
@@ -45496,7 +45626,7 @@ function renderLibList(){
   return `<div class="vd-lib-item ${sel?'active':''}" draggable="true" data-libid="${esc(it.id)}">
    <button type="button" class="vd-fav-btn ${isFav?'on':''}" data-libfav="${esc(it.id)}" title="Favorito"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg></button>
    <div class="vd-lib-meta"><b title="${esc(it.name||it.id)}">${esc(it.name||it.id)}</b><small>${it.isUser?esc(it.fam||'Local'):esc(it.genre||'Local')+' · '+esc(it.fam||'Audio')+' · '+esc(it.note||'—')}</small></div>
-   ${it.kind==='midi'||it.kind==='groove'?`<button type="button" class="vd-lib-preview-row" data-lib-preview="${esc(it.id)}" aria-label="Preescuchar ${esc(it.name)}" aria-pressed="false" title="Preescuchar" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vd-lib-row-play" d="M7 4v16l13-8z"/><path class="vd-lib-row-stop" d="M6 6h12v12H6z"/></svg></button>`:''}
+   ${it.kind==='midi'||it.kind==='groove'?`<button type="button" class="vd-lib-preview-row" data-lib-preview="${esc(it.id)}" data-preview-name="${esc(it.name)}" aria-label="Preescuchar ${esc(it.name)}" aria-pressed="false" title="Preescuchar" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vd-lib-row-play" d="M7 4v16l13-8z"/><path class="vd-lib-row-stop" d="M6 6h12v12H6z"/></svg></button>`:''}
    <span class="vd-lib-tag ${it.motor==='serum'?'serum':(editable?'editable':it.isUser?'local':'dsp')}">${badge}</span>
    <button type="button" class="vd-lib-more" data-lib-more aria-haspopup="menu" aria-expanded="false" aria-label="Acciones de ${esc(it.name||it.id)}" title="Acciones" draggable="false"><svg class="vd-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
   </div>`;
@@ -46050,8 +46180,19 @@ function vdWorkflowBindPack(row,item){
     const actions=psEl('div','vd-workflow-pack-actions');
     if(choice.clipId){
      const preview=psIconButton('play','Escuchar',()=>void vdLibraryTogglePreview(entry,choice));
+     preview.dataset.libPreview=entry.id;
+     preview.dataset.previewName=name;
+     preview.dataset.previewLabel='Escuchar';
+     const play=preview.querySelector('svg');
+     play.classList.add('vd-lib-row-play');
+     const stop=play.cloneNode(false);
+     stop.classList.replace('vd-lib-row-play','vd-lib-row-stop');
+     const square=document.createElementNS('http://www.w3.org/2000/svg','rect');
+     for(const [key,value] of Object.entries({x:6,y:6,width:12,height:12,rx:1}))square.setAttribute(key,value);
+     stop.append(square);play.after(stop);
      preview.title='Escuchar '+name;
      preview.setAttribute('aria-label',preview.title);
+     preview.setAttribute('aria-pressed','false');
      actions.append(preview);
     }
     const load=psIconButton('download','Insertar',()=>void vdLibraryAction(()=>vdLibraryUseEditable(entry)));
@@ -46069,6 +46210,7 @@ function vdWorkflowBindPack(row,item){
      if(!group.open||contents.childElementCount)return;
      contents.append(makeRow('Pista completa',{track:i}));
      for(const clip of clips.get(i)||[])contents.append(makeRow(clip.name||'Clip',{track:i,clipId:clip.id}));
+     if(libPreviewItemId)vdLibrarySetRowPreview(libPreviewItemId);
     });
     return group;
    }));
@@ -46132,9 +46274,11 @@ async function vdWorkflowPlacePadSample(track,pad,item,{asset=null,addLayer=fals
  if(addLayer&&(pad.layers?.length||0)>=16)throw Error('El pad ya tiene 16 capas.');
  pushHistory();
  MediaPool.set(asset.id,asset);
- if(addLayer)(pad.layers??=[]).push({id:uid(),wavAssetId:asset.id,name:asset.name,minVel:0,maxVel:127,gainDb:0,pitch:0});
- else pad.wavAssetId=asset.id;
- UI.activePad=P.drumRacks[track.id].indexOf(pad);
+ if(addLayer){
+  (pad.layers??=[]).push({id:uid(),wavAssetId:asset.id,name:asset.name,minVel:0,maxVel:127,gainDb:0,pitch:0});
+  pad.roundRobinBase=true;
+ }else pad.wavAssetId=asset.id;
+ if(getDrumEditorTrack()===track)UI.activePad=P.drumRacks[track.id].indexOf(pad);
  renderDrumPads();renderPoolList();drawArr();scheduleAutosave();
  const trackIndex=P.tracks.indexOf(track);
  void vdLibraryAction(()=>vdLibrarySyncPlayback({replaceRack:trackIndex}));

@@ -2229,7 +2229,7 @@ Para una capa armónica distinta, escribe una respuesta de acordes con su propia
 
 ## Biblioteca local · MIDI, kits y grooves editables
 
-- **Drum Rack → clic derecho en un pad → Probar otra muestra.** Escucha cada candidato solo o con el groove, sin cambiar el pad hasta aplicar. Arrastra audio con **Alt** para añadir una variación round-robin. Al reemplazar una muestra ocupada, Vigilio muestra la anterior y la nueva.
+- **Drum Rack → clic derecho en un pad → Probar otra muestra.** Escucha cada candidato solo o con el groove, sin cambiar el pad hasta aplicar. Arrastra audio con **Alt** para alternar la variante con el sonido base. Las capas con rango de velocity mantienen su prioridad. Al reemplazar una muestra ocupada, Vigilio muestra la anterior y la nueva.
 - **Biblioteca:** busca varias palabras, aunque estén repartidas entre directorio y nombre. Con una fila enfocada, usa flechas para navegar, **Shift+Enter** para escuchar y **Enter** para insertar.
 - **Session:** arrastra un MIDI o groove a un slot de instrumento para cargar las notas con el sonido de la pista. Lanza la escena desde su botón o desde el menú contextual. **Detener pista** actúa sobre la columna elegida.
 
