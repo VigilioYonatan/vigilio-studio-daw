@@ -31,12 +31,47 @@
 
 ## Demostraciones
 
-Las capturas muestran la plantilla DnB incluida. Los vídeos documentan la interfaz y el flujo de trabajo.
+Los tutoriales usan la plantilla DnB incluida. Cada anticipo animado abre el vídeo completo con audio del DAW.
 
-| Demostración | Qué muestra |
-| --- | --- |
-| [Arrangement y Session](https://vigilioyonatan.github.io/vigilio-studio-daw/media/arrangement-session.webm) | Reproducción del arreglo y cambio a la cuadrícula de escenas |
-| [Piano Roll, Synth y Mixer](https://vigilioyonatan.github.io/vigilio-studio-daw/media/synth-y-mezcla.webm) | Edición de notas, panel del Synth y vista de mezcla |
+### 1. Editar MIDI en el Piano Roll
+
+Abre un clip, transpón la frase una octava y usa **Play Clip** para escuchar el cambio en bucle.
+
+<p align="center">
+  <a href="https://vigilioyonatan.github.io/vigilio-studio-daw/media/tutoriales/01-piano-roll.webm"><img src="media/tutoriales/01-piano-roll.gif" width="840" alt="Piano Roll de Vigilio Studio durante la transposición del clip"></a>
+  <br><a href="https://vigilioyonatan.github.io/vigilio-studio-daw/media/tutoriales/01-piano-roll.webm">Ver Piano Roll con audio</a>
+</p>
+
+### 2. Programar un golpe en Drum Rack
+
+Escucha los pads, abre **16 Steps**, activa un golpe y reproduce el arreglo para oírlo en contexto.
+
+<p align="center">
+  <a href="https://vigilioyonatan.github.io/vigilio-studio-daw/media/tutoriales/02-drum-rack.webm"><img src="media/tutoriales/02-drum-rack.gif" width="840" alt="Drum Rack con la rejilla de pasos y un golpe activado"></a>
+  <br><a href="https://vigilioyonatan.github.io/vigilio-studio-daw/media/tutoriales/02-drum-rack.webm">Ver Drum Rack con audio</a>
+</p>
+
+### 3. Abrir el filtro de un bajo Reese
+
+Abre **Vigilio Synth**, arrastra **Cutoff** y reproduce el proyecto para comprobar el timbre del preset.
+
+<p align="center">
+  <a href="https://vigilioyonatan.github.io/vigilio-studio-daw/media/tutoriales/03-synth-filtro.webm"><img src="media/tutoriales/03-synth-filtro.gif" width="840" alt="Vigilio Synth al ajustar el Cutoff del filtro del preset Reese"></a>
+  <br><a href="https://vigilioyonatan.github.io/vigilio-studio-daw/media/tutoriales/03-synth-filtro.webm">Ver Vigilio Synth con audio</a>
+</p>
+
+### 4. Comparar EQ Eight y exportar el master
+
+Abre **EQ Eight** desde la cadena de dispositivos, alterna el bypass durante la reproducción y descarga el master WAV en **48 kHz / 24 bits**.
+
+<p align="center">
+  <a href="https://vigilioyonatan.github.io/vigilio-studio-daw/media/tutoriales/04-eq-y-exportacion.webm"><img src="media/tutoriales/04-eq-y-exportacion.gif" width="840" alt="EQ Eight abierto durante una comparación por bypass"></a>
+  <br><a href="https://vigilioyonatan.github.io/vigilio-studio-daw/media/tutoriales/04-eq-y-exportacion.webm">Ver EQ Eight y exportación con audio</a>
+</p>
+
+[Vista rápida de Arrangement y Session](https://vigilioyonatan.github.io/vigilio-studio-daw/media/arrangement-session.webm) · [Recorrido de Piano Roll, Synth y Mixer](https://vigilioyonatan.github.io/vigilio-studio-daw/media/synth-y-mezcla.webm)
+
+## Tema oscuro y claro
 
 ![Mixer de Vigilio Studio en tema claro con el Piano Roll abierto](media/mixer-claro.png)
 
@@ -91,5 +126,11 @@ Las credenciales se configuran en el dispositivo. El navegador puede pedir permi
     node --check vigilio-personal-mcp.mjs
 
 Para revisar la aplicación en el navegador, reproduce una plantilla, cambia entre Arrangement y Session, y confirma que el logo y el favicon siguen el tema del estudio. Para verificar la PWA, espera a que el service worker controle el sitio y recarga en modo sin conexión.
+
+Para regenerar los tutoriales, instala Playwright, Chromium y FFmpeg. El [script de captura](tools/record-demos.cjs) abre un perfil aislado, comprueba los cambios musicales y genera los vídeos y GIF en `media/tutoriales/`.
+
+    npm install --no-save --package-lock=false playwright
+    npx playwright install chromium
+    node tools/record-demos.cjs
 
 GitHub Pages sirve la raíz de `main`. Mantén la versión de `sw.js` sincronizada con la etiqueta `vigilio-release` de `index.html` al publicar una nueva versión de la aplicación.
