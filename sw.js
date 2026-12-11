@@ -1,0 +1,136 @@
+/* Offline assets and user-approved updates for Vigilio DAW */
+const CACHE_PREFIX = 'vigilio-studio-';
+const VERSION = 125;
+const CACHE_NAME = CACHE_PREFIX + 'v' + VERSION;
+const STATE_CACHE = CACHE_PREFIX + 'installation';
+const STATE_URL = new URL('./.vigilio-installation', self.registration.scope).href;
+const APP_URL = self.registration.scope;
+const INDEX_URL = new URL('./index.html', APP_URL).href;
+const CORE_ASSETS = [
+  APP_URL,
+  ...['manifest.webmanifest','vigilio-produccion-musical.md',
+      'assets/brand/logo-light.png','assets/brand/logo-dark.png',
+      'assets/brand/favicon-light.png','assets/brand/favicon-dark.png',
+      'assets/brand/icon-any-192.png','assets/brand/icon-any-512.png',
+      'assets/brand/icon-maskable-192.png','assets/brand/icon-maskable-512.png']
+    .map(name => new URL('./' + name, self.registration.scope).href)
+];
+
+async function matchesRelease(response, version) {
+  if (!response?.ok) return false;
+  const marker = '<meta name="vigilio-release" content="v' + version + '">';
+  return (await response.clone().text()).includes(marker);
+}
+
+async function verifyAsset(url, response, version) {
+  if (!response?.ok) return false;
+  if (url === APP_URL) return matchesRelease(response, version);
+  if (url.endsWith('.png')) {
+    const bytes = new Uint8Array(await response.clone().arrayBuffer());
+    return bytes.length > 24 && [137,80,78,71,13,10,26,10].every((value, i) => bytes[i] === value);
+  }
+  if (url.endsWith('.md')) return /^# /m.test(await response.clone().text());
+  try {
+    const manifest = await response.clone().json();
+    return !!manifest.start_url && Array.isArray(manifest.icons) && manifest.icons.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+async function isComplete(name) {
+  const version = Number(/^vigilio-studio-v(\d+)$/.exec(name || '')?.[1]);
+  if (!Number.isInteger(version)) return false;
+  const responses = await Promise.all(CORE_ASSETS.map(url => caches.match(url,{cacheName:name})));
+  const valid = await Promise.all(responses.map((response,i) => verifyAsset(CORE_ASSETS[i],response,version)));
+  return valid.every(Boolean);
+}
+
+async function previousCache() {
+  const state = await caches.match(STATE_URL,{cacheName:STATE_CACHE});
+  const metadata = await state?.json().catch(() => null);
+  if (metadata?.active === CACHE_NAME && await isComplete(metadata.previous)) return metadata.previous;
+  if (metadata?.active !== CACHE_NAME && await isComplete(metadata?.active)) return metadata.active;
+  const candidates = (await caches.keys())
+    .map(name => ({name,version:Number(/^vigilio-studio-v(\d+)$/.exec(name)?.[1])}))
+    .filter(item => Number.isInteger(item.version) && item.version < VERSION)
+    .sort((a,b) => b.version-a.version);
+  for (const candidate of candidates) if (await isComplete(candidate.name)) return candidate.name;
+  return null;
+}
+
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
+  if (event.data?.type === 'GET_VERSION' && event.ports?.[0]) {
+    event.ports[0].postMessage({cache:CACHE_NAME});
+  }
+});
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const responses=[];
+    for(const url of CORE_ASSETS){
+      const response=await fetch(url,{cache:'reload'});
+      if(!await verifyAsset(url,response,VERSION))throw Error('Incomplete Vigilio asset: '+url);
+      responses.push(response);
+    }
+    const cache=await caches.open(CACHE_NAME);
+    for(let i=0;i<CORE_ASSETS.length;i++)await cache.put(CORE_ASSETS[i],responses[i]);
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const previous = await previousCache();
+    const state = await caches.open(STATE_CACHE);
+    await state.put(STATE_URL,new Response(JSON.stringify({active:CACHE_NAME,previous}),{
+      headers:{'Content-Type':'application/json'}
+    }));
+    // CacheStorage is shared by installations on one origin. Remove only this scope's assets.
+    for (const key of await caches.keys()) {
+      if (!/^vigilio-studio-v\d+$/.test(key)||key===CACHE_NAME||key===previous) continue;
+      const cache = await caches.open(key);
+      const ownApp = await cache.match(APP_URL);
+      if (!ownApp) continue;
+      await Promise.all(CORE_ASSETS.map(url => cache.delete(url)));
+      if (!(await cache.keys()).length) await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
+});
+
+const clientReleases = new Map();
+
+function rememberClient(id, release) {
+  if (!id || !release) return;
+  clientReleases.delete(id);
+  clientReleases.set(id,release);
+  if (clientReleases.size > 64) clientReleases.delete(clientReleases.keys().next().value);
+}
+
+async function selectRelease() {
+  const active = await Promise.all(CORE_ASSETS.map(url => caches.match(url,{cacheName:CACHE_NAME})));
+  if (active.every(response => response?.ok)) return CACHE_NAME;
+  return previousCache();
+}
+
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  const location = url.origin + url.pathname;
+  const key = location === INDEX_URL ? APP_URL : location;
+  if (!CORE_ASSETS.includes(key)) return;
+  event.respondWith((async () => {
+    const navigation = key === APP_URL;
+    const clientId = navigation ? (event.resultingClientId || event.clientId) : event.clientId;
+    const established = !navigation && clientReleases.get(clientId);
+    const release = established || await selectRelease();
+    if (release) {
+      rememberClient(clientId,release);
+      return (await caches.match(key,{cacheName:release})) || Response.error();
+    }
+    // With no complete cache, leave the server response uncached. Only install publishes a release.
+    try { return await fetch(event.request); }
+    catch { return Response.error(); }
+  })());
+});

@@ -1,0 +1,44 @@
+{
+  "id": "./",
+  "name": "Vigilio Studio",
+  "short_name": "Vigilio Studio",
+  "description": "Estación de producción musical para grabar, diseñar sonido, mezclar y exportar.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111824",
+  "theme_color": "#111824",
+  "categories": [
+    "music",
+    "audio",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./assets/brand/icon-any-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/brand/icon-any-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/brand/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/brand/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,2277 @@
+---
+name: vigilio-produccion-musical
+description: Produce música original y proyectos editables en Vigilio DAW. Úsalo para diseñar sesiones, componer patrones MIDI, grabar, crear vocal chops, diseñar instrumentos, arreglar, mezclar, resolver problemas de reproducción y exportar con las herramientas nativas de Vigilio.
+---
+
+# Producción musical en Vigilio DAW
+
+Ayuda a convertir una idea musical en una sesión editable o en instrucciones que se puedan ejecutar en Vigilio. Prioriza el sonido, el groove, las decisiones de arreglo y la compatibilidad con la versión del DAW que el usuario tenga abierta. Usa las referencias para identificar energía, timbre, dinámica y estructura, y compón material propio.
+
+Antes de elegir una receta, decide qué quieres oír y qué necesita seguir editable. Para una voz, empieza en el laboratorio de vocal chops. Para una sesión grande, usa la tabla de diagnóstico y las pruebas de reproducción. Consulta **Piano Roll · rejilla, escucha y expresión** para editar MIDI, **Diseño de instrumentos · de la fuente al arreglo** para elegir un sonido y **Taller reproducible · dos compases de batería y sub** para crear un patrón editable.
+
+**Regla de selección.** Usa solo las pistas, instrumentos, vistas y efectos que cumplen una función audible o resuelven una necesidad del encargo. Mantén el catálogo como un conjunto de opciones. Justifica cada capa por su papel y añade herramientas cuando el tema las necesite. Una canción sencilla puede pedir más trabajo de interpretación y menos dispositivos que un drop de DnB.
+
+**Proyecto editable con instrumentos de Vigilio.** Cuando el encargo sea componer o producir una canción original, escribe patrones, melodías, bajos o armonías en clips MIDI y asígnalos a instrumentos nativos según su función. Usa Vigilio Synth para diseñar las partes sintéticas que pida el género; V-Chicha Guitar, V-Cumbia Keys, V-Latin Bass u otros nativos cuando encajen; Drum Rack para tocar y secuenciar golpes y V-Sampler para tocar tus muestras como instrumento. Un WAV aporta material a un pad, una zona, un chop o una pista de audio según su función. La voz grabada, los stems de un remix y las texturas pueden quedar como audio. Si imprimes una capa a audio, conserva su pista MIDI y preset cuando el usuario quiera seguir editándolos. Antes de entregar un proyecto editable, confirma que las pistas MIDI contienen notas, que su instrumento está cargado y que sus medios se restauran al reabrir.
+
+**Respeta los valores del encargo.** Si el usuario indica BPM, compás, tonalidad, duración o instrumentos, aplícalos al proyecto y a su mapa de tempo. Detalla los ajustes que uses con su clave, valor y unidad.
+
+**Si entregas una canción como proyecto completo, la descarga principal es un solo `.vdawpack`.** Empaqueta la sesión y sus audios para abrirlos juntos desde Vigilio.
+
+## Audio a MIDI · melodías y golpes
+
+- Desde el editor de audio o con clic derecho en Arrangement, abre **Convertir audio a MIDI**. Para un bajo, una voz aislada o un lead, usa **Melodía monofónica**. Para un break, usa **Golpes de batería**. El análisis local admite hasta 60 segundos por clip.
+- Alterna **Escuchar audio** y **Escuchar MIDI**, verifica octavas o golpes ambiguos y omite eventos espurios. Conserva el timing original para grooves con swing. Cuantiza solo el inicio si quieres ajustar a 1/8, 1/16 o 1/32.
+- **Crear pista MIDI** añade una pista editable de Vigilio Synth o Drum Rack en la posición del audio. El clip fuente se conserva. Ejemplo de batería: mapea los golpes a kick MIDI 36, snare 38 y hat cerrado 42. Revisa los golpes asignados a 37 (otro).
+- La melodía estima una sola nota por vez. Para acordes o mezclas densas, aísla primero la voz de interés. Los golpes superpuestos pueden quedar representados por un único evento. Esto es distinto de **Slice a 16 Pads**, que conserva los cortes como audio.
+- En MCP, consulta `audio.transcription` con `{"clipId":"audio_01","mode":"melody","sensitivity":"normal"}` y revisa las páginas con `previewId`, `offset` y `limit`. Incluye `{"op":"audio.toMidi","args":{"previewId":"ID devuelto","trackId":"melody_from_audio","clipId":"transcribed_melody","grid":"original"}}` en un lote con la revisión actual del proyecto. Requiere permisos de análisis y Arrangement, y confirmación local en Agent Studio. Puedes corregir eventos con `edits` (índice, pitch y enabled) o transponer la melodía con `octave`. El audio se procesa en Vigilio.
+
+## Entiende el encargo
+
+- Identifica el género, BPM, compás, tonalidad, duración, referencias y entrega. Distingue si quieren un patrón, una receta, un remix, una pista terminada o archivos importables.
+- Si el usuario deja decisiones abiertas, elige valores musicales razonables y decláralos. Pregunta cuando falte un insumo indispensable, como la voz de un remix, una tonalidad impuesta o la sesión base que hay que conservar.
+- Si hay un proyecto abierto, conserva sus pistas, medios, automatizaciones y presets. Para experimentar o generar una versión alternativa, parte de una copia exportada. Si puedes operar el DAW, usa sus acciones reales y trabaja en el proyecto que el usuario designó.
+
+## Diseña la sesión
+
+1. **Base.** Elige proyecto en blanco, inicio rápido o una plantilla pertinente. Hay plantillas de DnB, House, Halftime/Dubstep y sesiones regionales de chicha, cumbia y huayno. Ajusta el tempo y el compás antes de programar loops. Agrupa por función cuando haga falta, por ejemplo batería, bajos, música, voces y FX.
+2. **Idea principal.** Crea un motivo de uno a dos compases y un loop de cuatro u ocho. Dale una respuesta, un silencio o un remate. Haz que kick, bajo, percusión y melodía tengan roles claros. Comprueba el patrón a nivel musical antes de sumar capas.
+3. **Programa MIDI.** Usa Piano Roll para notas, velocity, duración, escala, Fold, notas fantasma, swing, cuantización, Legato, Chop y Strum cuando corresponda. El selector de escala orienta la edición. Usa Ajustar a escala para corregir alturas, Añadir intervalo para crear voces y Stretch % para transformar duración. Humaniza tiempo y velocity por separado y controla si afecta a la selección o al clip. Para una corrección durante la interpretación, usa el dispositivo MIDI Scale. Usa Capture MIDI o grabación MIDI para conservar una interpretación que ya funciona. En batería, programa patrones por compás y usa velocity, probabilidad y microtiming solo donde aporten al groove.
+4. **Desarrolla el arreglo.** Usa Session para probar combinaciones y Arrangement para la estructura final. Crea marcadores para intro, A, B, drop, puente o final según el género. Define qué entra, sale o responde al final de cada frase. Confirma qué compases y pistas quedaron activos cuando pasas ideas de Session a Arrangement.
+5. **Diseña movimiento.** Automatiza los controles que la versión exponga, por ejemplo volumen, paneo, filtro, envíos y parámetros compatibles de efectos. Para movimientos de síntesis que no se puedan escribir como carril, usa modulación interna o imprime versiones distintas a audio. Conserva el MIDI fuente y rotula lo impreso.
+6. **Trabaja el audio.** Importa WAV o medios compatibles a una pista de audio. Usa marcadores Warp, Stretch o Re‑Pitch según el material, fades para bordes, Reverse para transiciones y Slice para enviar partes al Drum Rack. Usa Bounce, Freeze o resampling pre/post-FX, de bus o del Master cuando ayuden a editar o reducir carga. Si grabas, comprueba alineación y monitoreo; en comping, escucha cada unión.
+
+## Elige las herramientas por su función
+
+| Herramienta | Uso dentro de la producción |
+| --- | --- |
+| Drum Rack | Kick, snare, hats, percusión, chops y one-shots. Usa el mapa MIDI del kit cargado, choke en hats y capas por velocity o round-robin cuando quieras golpes con carácter distinto. |
+| Vigilio Synth | Reese S+, Sub Clean, Supersaw 7v, Pluck DnB, Warm Pad o INIT Saw. Diseña capas por registro y usa envolventes, LFO, filtro y macros internas. Separa el sub de la capa brillante cuando convenga. |
+| V-Chicha Guitar y V-Amp & Pedalboard | Punteos, rasgueos y guitarras limpias o psicodélicas. Usa pastilla, ataque, vibrato, trémolo y articulación para definir la ejecución. Añade resorte, tape delay, wah, fuzz o phaser según el arreglo. |
+| V-Cumbia Keys y V-Latin Bass | Órgano, piano, acordeón, brass, lead villero y bajos de dedos, púa o sintético. Programa contratiempos, tumbaos, duraciones y silencios en diálogo con la batería y la percusión. |
+| V-Andes Winds, V-Andes Strings y V-Percussion | Quena, zampoña y otros vientos; charango, arpa y percusión regional. Usa frases con respiración, rasgueos direccionales, golpes de aro, cáscara, slap y redobles según el instrumento. |
+| V-Sampler y Biblioteca | Usa Signature o Andes como punto de partida. Para muestras propias, crea zonas por nota y velocity, round-robin y loops cuando corresponda. Preescucha la muestra en el contexto del tema antes de cargarla o imprimirla. |
+| MIDI Scale / Chord / Arp | Procesa interpretación o bocetos MIDI antes del instrumento. Si necesitas un MIDI portable que conserve el resultado del efecto, verifica qué contiene el archivo exportado y escribe las notas resultantes cuando haga falta. |
+| Device Chain y Mixer | EQ Eight para balance; Glue Comp o Gate / Expander para dinámica; De-Esser / Dyn EQ para sibilancia; Saturator y Transient Shaper para textura y ataque; Multiband 3B y Utility para control por rango y estéreo; Track Delay & Space o envíos para espacio. Usa buses y sidechain con una intención audible. |
+
+## Recetas ajustables por género
+
+### DnB dancefloor o neurofunk
+
+- Inicio sugerido de 172–176 BPM en 4/4. En el kit, usa kick al comienzo, otro kick sincopado y snare como ancla. Un ejemplo de un compás en dieciseisavos usa kick en los pasos 1 y 11, snare en 5 y 13 y hats con acentos desiguales. Mueve o elimina golpes para que el break y la voz respiren.
+- Pon una capa de sub con Sub Clean y otra de medios con Reese S+. Alinea los ataques, comprueba el grave en mono y ajusta el sidechain frente al kick. Usa Chop, silencios y una respuesta de bajo al final de la frase.
+- Prueba una estructura de intro, build, drop, break y segundo drop. Haz que el segundo drop tenga una variación clara. Imprime frases pesadas a audio si necesitas cortar y reordenar sus colas.
+
+### Chicha, cumbia y fusiones andinas
+
+- Parte de una plantilla cercana y elige un tempo que permita tocar el groove. Como ejemplo, prueba chicha a 100 BPM en La menor con V-Chicha Guitar, V-Latin Bass, V-Cumbia Keys y V-Percussion. La plantilla es una referencia de instrumentación, no una regla para toda la cumbia.
+- Construye el pulso con güiro, timbal y conga. Alterna golpes largos, cortos, abiertos, apagados y de aro cuando estén disponibles. Dale a la guitarra un punteo reconocible y un espacio para que respondan órgano, brasses o voz. Usa notas cortas y anticipaciones deliberadas en el bajo.
+- Para chicha limeña, prueba Bridge y trémolo, con resorte y tape delay moderados. Para selvática, considera wah o phaser en frases concretas. En una fusión andina, usa quena, zampoña, charango o arpa con respiración y articulación. Elige variación de timbre y toque antes de agregar más distorsión.
+- Desarrolla intro, verso, coro, fuga o solo según la canción. Aplica swing y humanización por instrumento, conservando los apoyos y las síncopas que definen el estilo.
+
+### Dubstep y halftime
+
+- Prueba 140 BPM con caja en el tercer tiempo para un patrón de media velocidad, o adapta la plantilla Halftime al tempo pedido. Construye llamada y respuesta entre dos bajos de medios usando silencios, cutoff, LFO y distorsión. Mantén una pista de sub con un contorno claro.
+- Imprime un bajo a WAV, corta respuestas o colas y resamplea una versión procesada. Contrasta ruido, impactos y glitches con espacios cortos de silencio. Comprueba que los FX no oculten la caja ni el ataque del sub.
+
+### Otros géneros y material ya grabado
+
+- Define el pulso, la instrumentación, el centro tonal si aplica y la función de cada sección. Para house o techno, parte de un kick a negras y diferencia secciones con automatización y percusión. Para trap, explora halftime, rolls y contraste entre 808 y kick. Para pop, rock o acústico, prioriza estructura, afinación, interpretación, tomas y comping. Para ambient o música a imagen, usa evolución tímbrica, dinámica y marcadores.
+- En remixes, identifica BPM y tonalidad de los stems de origen. Alinea todos desde un origen común, corta únicamente lo necesario y prueba el Warp en solo antes de reintroducir el audio en la mezcla.
+
+## Mezcla, revisión y entrega
+
+- Haz un balance inicial antes del limitador. Ajusta kick y bajo juntos, revisa claridad de la voz o melodía y evita resolver acumulación de energía solo subiendo volumen. Compara con una referencia A/B a nivel similar, escucha en mono y revisa las transiciones.
+- Comprueba pico, True Peak, LUFS integrado y clipping con Master · Utility & SPAN y Exportar Pro. El objetivo depende del uso y la referencia. Deja margen para premáster, oye lo que cambia el limitador y conserva el premáster editable o exportable.
+- Entrega el proyecto editable como `.vdawpack` con sus medios. Para intercambio, usa `.mid` para notas y `.wav` para audio, con stems que compartan el mismo inicio temporal y colas adecuadas. Exporta los formatos que pida el usuario. WAV de 24-bit a 48 kHz es un punto de partida práctico; usa 32-bit float para un premáster si el flujo lo requiere y aplica dither solo al hacer una reducción final de bits que lo justifique.
+- Antes de declarar entrega, comprueba el comienzo y el final, que la automatización responde al reabrir, y que el WAV y los stems corresponden al rango elegido. Indica qué se escuchó o se probó y qué quedó por verificar.
+
+**Interpretación en Vigilio Synth.** Pitch Bend tiene rangos independientes arriba y abajo. Mod Wheel (CC1) puede controlar, por ejemplo, el cutoff desde la matriz. Para usar un WAV largo en Sample o Granular, impórtalo en el oscilador y comprueba al reabrir el paquete que el medio siga en el Pool.
+
+## Compatibilidad de archivos y producción asistida
+
+- Para entregar un proyecto real, parte de un `.vdaw.json` exportado por la versión instalada o créalo con la interfaz o la API disponible de Vigilio. La estructura actual usa `format: "vigilio-vdaw-2"` y `version: 2`. Conserva los demás campos del proyecto base y usa objetos reales de la versión para crear pistas y dispositivos.
+- Cada pista tiene un `id` único. `clips[].track` apunta al índice de la pista, empezando en cero. `start` y `len` están en compases. En MIDI, `p` es número de nota, `s` es tiempo desde el inicio del clip en pasos, `d` es duración en pasos y `v` es velocity MIDI. En 4/4 hay 16 pasos por compás. En otros compases usa la métrica del proyecto. Ejemplo en 4/4: `{"p":57,"s":4,"d":2,"v":100}` empieza en el segundo tiempo y dura dos dieciseisavos.
+- Tipos de pista actuales: `midi`, `serum`, `drum`, `audio`, `bus` y `vinst`. Los estados de Vigilio Synth y los kits se enlazan por ID de pista mediante `serumStates` y `drumRacks`. Los instrumentos regionales usan `pluginId` y `pluginParams`. Toma sus parámetros de un proyecto real o de las acciones de carga de Vigilio.
+- Un clip de audio enlaza un `assetId`. En un `.vdawpack`, el manifiesto vincula ese ID a un archivo real en `media/`. En el guardado JSON tradicional, la entrada equivalente puede estar en `assetsPacked` como `wavB64` u `origB64`. Verifica también las zonas del sampler, las capas del Drum Rack y las tomas.
+- Para traer trabajo de otro DAW, exporta stems alineados y MIDI desde el origen y recrea las cadenas necesarias en Vigilio. Un MIDI transporta notas y metadatos admitidos; el WAV transporta audio renderizado. Un proyecto nativo de otro DAW requiere ese flujo de intercambio.
+- Si solo puedes responder en texto, entrega un plan ejecutable con BPM, compás, tonalidad, pistas, patrón por compás, parámetros o rangos y secciones. Si puedes generar archivos, vuelve a abrir el proyecto en una sesión de prueba o valida el artefacto con las herramientas disponibles. Usa nombres de archivo claros y conserva el proyecto anterior.
+
+### Formatos de entrega de Vigilio
+
+- Usa **.vdaw.json** como formato de intercambio de datos, como base del proyecto o para una plantilla MIDI suelta si el usuario la pide. El JSON contiene pistas, notas, arreglo, estados de instrumentos, dispositivos y automatización. El guardado tradicional también admite audio embebido mediante `assetsPacked`.
+- Si el tema necesita samples, voces, breaks, tomas o zonas de un multisampler, reúne esos medios en el Pool de Vigilio. Usa **Archivo → Exportar proyecto con medios (.vdawpack)…** para generar un paquete ZIP de Vigilio con `project.json`, `manifest.json` y los archivos de audio referenciados.
+- Reabre el archivo en una sesión de prueba. Comprueba que cada pista MIDI tenga un instrumento que corresponda a su tipo, que el Drum Rack tenga pads configurados y que los clips de audio o zonas del sampler resuelvan sus medios. Si el asistente no tiene los archivos fuente, entrega el proyecto editable con instrumentos nativos y especifica qué medios hay que importar o relocalizar.
+
+## Entrega e importación de un proyecto portátil
+
+**Archivo principal cuando te piden un tema completo.** Entrega un solo archivo `.vdawpack`, un ZIP con la estructura de Vigilio. El usuario lo abre directamente con **Archivo → Abrir proyecto** (`Ctrl+O`). Ofrece un `.vdaw.json` suelto cuando te pidan expresamente una plantilla, un ejemplo de código o un archivo de datos. Un tema solicitado como proyecto completo se entrega como `.vdawpack` aunque todo el sonido sea nativo y el inventario de medios esté vacío.
+
+### Preparación de la sesión
+
+1. Respeta BPM, compás, mapa de tempo, tonalidad y duración del encargo. Guarda `project.json` en formato `vigilio-vdaw-2`, versión `2`, con pistas e instrumentos, clips, Arrangement, escenas que correspondan, buses, efectos, automatización y Master. Conserva el MIDI de las partes que se deban editar.
+2. Importa al Pool **todos los medios que realmente usa la sesión**, incluidos samples, one-shots, breaks, grabaciones, voces, tomas, stems, resampling y fuentes de clips. Incluye las capas de Drum Rack, zonas de V-Sampler y renders congelados que sigan referenciados. **WAV y MP3** pueden convivir en el mismo paquete si Vigilio puede decodificarlos en ese navegador. Mantén la extensión que corresponde a los bytes reales. Usa WAV para stems o impresiones nuevas destinadas a mezclar.
+3. Cuando el sonido venga de un plugin externo, imprime la parte a WAV e impórtala al arreglo, alineada a su posición. Conserva el MIDI de respaldo en una pista silenciada o separada. Si usas una versión impresa para la mezcla, verifica que no suene a la vez con la fuente. Evita depender de que la otra persona instale ese plugin.
+4. Genera el paquete desde **Archivo → Exportar proyecto con medios (.vdawpack)**. Si trabajas por API y existe en la versión abierta, usa `exportProjectPackage`. El exportador de Vigilio reúne los medios referenciados, crea el manifiesto y escribe el ZIP.
+
+### Estructura compatible si construyes el ZIP con otra herramienta
+
+```text
+PRISM_BREAK.vdawpack
+├── manifest.json
+├── project.json
+└── media/
+    ├── vocal_chops.mp3
+    ├── break.wav
+    └── reese_print.wav
+```
+
+- Pon `manifest.json` y `project.json` en la **raíz del ZIP**. Guarda los archivos de audio directamente bajo `media/`, con rutas relativas como `media/vocal_chops.mp3` y nombres únicos. Comprueba que el ZIP no tenga una carpeta que envuelva esos archivos. Entrega documentos, CSV y WAV de referencia aparte si te los piden.
+- Copia el contrato de un paquete de Vigilio exportado por la versión instalada. El manifiesto actual usa `format: "vigilio-vdawpack"`, `packageVersion: 1` y `projectFile: "project.json"`. `manifest.assets` enlaza cada ID de medio con su `path`. Usa el mismo ID que tiene el `assetId` del clip, el `wavAssetId` del pad o la referencia correspondiente en una zona, toma o congelación.
+- Por ejemplo, para `clips[].assetId: "vocal-01"`, registra `manifest.assets["vocal-01"].path` como `media/vocal_chops.mp3` e incluye ese MP3 real. En el paquete, los audios se guardan como archivos de `media/`. El campo `assetsPacked` en Base64 corresponde al guardado JSON tradicional.
+
+### Comprobación antes de entregar
+
+- Abre el `.vdawpack` que vas a enviar desde **Archivo → Abrir proyecto**, tal como lo recibirá el usuario. Comprueba que no pida relocalizar medios, que los clips aparezcan en su posición, que se puedan editar y que suenen los instrumentos, los pads y el audio. Prueba el primer golpe, un cambio de sección, las escenas que correspondan y el final.
+- Si incluyes stems ya impresos, verifica que estén colocados dentro del proyecto y alineados a su origen temporal. Un conjunto de ZIP de stems es material de intercambio. Para que abra directamente como proyecto, integra esos WAV en `media/`, el manifiesto y las pistas del `.vdawpack`.
+- Si faltan archivos fuente o no puedes generar el paquete, declara qué falta y qué quedó verificado. Usa el término **plantilla MIDI** o **entrega parcial** cuando corresponda. Pon el enlace al `.vdawpack` como primera descarga cuando realmente lo hayas generado. Deja el premáster, el MIDI y los stems separados como extras si el usuario los necesita.
+
+### Manifiesto .vdawpack y caso PRISM BREAK
+
+- `manifest.files` es un **array JSON** con un registro por archivo de audio único. Cada registro declara `path` como campo explícito. Usa el tamaño en bytes y el SHA-256 de los bytes reales del archivo. El exportador de Vigilio también registra metadatos como MIME y CRC32. `manifest.assets` es un **objeto indexado por ID de medio**. Varios IDs pueden apuntar al mismo archivo cuando se deduplican.
+- Comprueba que `Array.isArray(manifest.files)` devuelva `true`, que cada ID referenciado por un clip, pad, zona o toma tenga entrada en `assets`, y que su `path` coincida exactamente con un registro en `files` y con una entrada del ZIP. Verifica el tamaño y el SHA-256 antes de entregar. Para un proyecto que solo usa síntesis nativa y carece de archivos de audio, usa `"files": []` y `"assets": {}`.
+- Fragmento del manifiesto corregido de PRISM BREAK para un sample del Drum Rack cuyo `wavAssetId` es `prism-36`. En un proyecto nuevo, registra sus propios IDs, rutas y bytes.
+
+```json
+{
+  "format": "vigilio-vdawpack",
+  "packageVersion": 1,
+  "projectFile": "project.json",
+  "assets": {
+    "prism-36": { "path": "media/prism-36.wav", "mime": "audio/wav" }
+  },
+  "files": [
+    {
+      "path": "media/prism-36.wav",
+      "size": 31724,
+      "sha256": "c6b707076e5e1e9a1e5680a287399fc66f9ead0cda1a2c4475630739ba9b76b0"
+    }
+  ]
+}
+```
+
+- Los paquetes actuales guardan `manifest.files` como una lista. Vigilio también reconoce la estructura heredada con un objeto indexado por ruta y valida los medios al abrir con **Ctrl+O**.
+- En la prueba de importación, la copia corregida cargó 29 pistas, 131 clips MIDI, 12 clips de audio y 31 archivos vinculados, sin errores. Los 12 stems contenían señal y quedaron activos. Sirve como ejemplo de una sesión que conserva la edición en MIDI, con las pistas de Vigilio Synth y percusión MIDI silenciadas para que no se sumen a los stems durante la reproducción.
+
+## Arquitectura y buenas prácticas de producción
+
+### Construye la sesión alrededor de funciones
+
+- Define primero qué debe recordar la persona que escucha. Identifica motivo, voz o riff principal, quién sostiene el pulso y quién ocupa el grave. Empieza con las pistas que hacen falta y añade una capa cuando aporte registro, ataque, espacio, respuesta o contraste. Escucha la capa dentro de la mezcla y quítala si solo duplica el papel de otra.
+- Agrupa por función cuando el tamaño lo justifique. Por ejemplo, batería y percusión; sub y capas de bajo; armonía y melodías; voz y chops; transiciones y FX. Un tema pequeño puede ir con pistas al master y uno o dos retornos. Si usas un bus, define qué entra y a dónde sale. Si la señal va a un bus, evita duplicar por accidente su salida seca al Master.
+- Antes de sumar compresión, EQ dinámica o saturación, ajusta el sonido fuente, la octava, la duración de la nota y el fader. Usa un efecto por un motivo concreto. Compara el dispositivo activo y en bypass a volumen percibido parecido. Conserva el procesamiento cuando mejore la mezcla al escucharla completa.
+- Nombra pistas, clips, retornos y secciones con su función. Ejemplos: Sub limpio, Reese respuesta, Voz seca, Chops procesados, Reverb corta o Drop B. Conserva una pista fuente cuando imprimas MIDI a audio. Silénciala o congélala de forma deliberada y evita que suene junto con la copia impresa salvo que busques esa mezcla paralela.
+
+### Session para explorar y Arrangement para terminar
+
+- Usa Session cuando convenga probar escenas y combinaciones. Construye un estado por escena, con claro propósito musical. Por ejemplo, A con el pulso completo, B con menos graves y Drop con la respuesta del bajo. Alinea el cambio a la cuantización elegida. Al volcar la interpretación, revisa exactamente qué clip entró, cuándo paró y cuánto duró. Si el proyecto avanza bien de forma lineal, trabaja directamente en Arrangement.
+- En Arrangement crea marcadores y construye frases acordes al género. Para cada sección define qué ocupa el centro, qué entra en la respuesta y qué desaparece antes del cambio. Una transición puede funcionar con retirar el sub, cortar una cola, dejar una negra vacía o introducir una anticipación. Elige la acción que ayude a oír el cambio.
+- Al duplicar una sección, revisa clips, bucles, fades y automatizaciones asociados. Dedica al segundo drop, coro o fuga una variación audible de ritmo, timbre, registro o densidad. Antes de mezclar, comprueba si la canción se entiende escuchando solo ese esqueleto de arreglo.
+
+### Vocal chops con intención
+
+1. **Prepara la voz.** Importa el archivo original en una pista de audio. Duplica el fragmento para trabajar. Identifica tempo, frase y tonalidad si vas a usar los cortes como melodía. Escucha vocales, consonantes y respiraciones por separado; puedes elegir un fragmento percusivo aunque no tenga nota clara.
+2. **Corta y afina.** Separa los ataques que quieres mantener y coloca fades cortos donde un corte cause clic. Usa Warp con cuidado para encajar el tiempo; prueba Re-Pitch cuando quieras que el cambio de velocidad altere también el timbre. Afina por semitonos los chops melódicos si el arreglo lo pide. Para tocar los cortes como pads usa Drum Rack; para mapear alturas o capas de velocity usa V-Sampler.
+3. **Escribe la frase.** Combina un chop reconocible con una respuesta corta y silencio. Un ejemplo a 4/4 usa pasos 0, 6 y 10, con un golpe más suave en 14 como anacrusa. Prueba acortar ese fragmento si se pisa con la siguiente palabra. Mantén en pistas distintas la voz principal y los chops cuando necesiten procesamiento o espacios diferentes.
+4. **Mezcla el efecto.** Empieza con filtro o EQ solo si hay graves sobrantes o aspereza que compite, y usa De-Esser / Dyn EQ donde una sílaba lo pida. Prueba un delay corto o reverb mediante envío. Automatiza el envío de la última sílaba para dejar una cola. Escucha junto con caja y voz principal. Imprime una versión procesada si vas a invertir o cortar la cola y conserva el audio inicial.
+
+### Trucos con los plugins nativos
+
+| Si la pista necesita… | Prueba con las herramientas de Vigilio |
+| --- | --- |
+| Un bajo de DnB o dubstep con pegada | Separa Sub Clean de la textura del Reese si necesitan tratamientos distintos. Programa espacio entre el kick y el inicio del sub. Usa Utility para revisar el grave en mono, filtra en la capa de medios lo que esté duplicando al sub y automatiza timbre interno con LFO o macros según el patch. |
+| Batería expresiva o un timbal creíble | Varía la fuerza según los acentos y conserva los golpes de referencia. Usa choke donde corresponda, capas de velocity o round-robin para repetición. Si el bombo ya tiene ataque, deja el Transient Shaper fuera; úsalo cuando el ataque o la cola necesiten un cambio audible. |
+| Guitarra chichera que dialogue con la voz | Con V-Chicha Guitar, empieza por el ataque de púa, pastilla, duración y silencios. Prueba Bridge y trémolo en notas largas para una frase de chicha; usa V-Amp con resorte o tape delay moderados. En una frase selvática, prueba wah o phaser con un hueco para su movimiento. |
+| Tumbao claro entre órgano, bajo y percusión | Con V-Cumbia Keys, organiza acordes cortos en los contratiempos y usa otra inversión si la nota grave se pisa con V-Latin Bass. Haz que el bajo alterne apoyo, anticipación y descanso. Ajusta los acentos de güiro, aro o cáscara por separado en V-Percussion. |
+| Vientos o cuerdas andinas con fraseo | En V-Andes Winds distingue ataque de aire, pausa para respirar y final de frase. En V-Andes Strings, combina duración, dirección del rasgueo y apagados. Mantén variación con intención en lugar de aplicar el mismo Humanizar a todo. |
+| Un sample que encaje sin perder su ataque | En V-Sampler coloca inicio y fin con la escucha, revisa la nota raíz y preescucha el loop con crossfade si necesita sustain. Ajusta la afinación dentro de la mezcla y define si el sample funcionará como disparo, nota sostenida o textura. |
+| Una voz clara o una mezcla con espacio | En EQ Eight corrige solo las zonas que entorpecen la mezcla. Usa De-Esser cuando las eses destaquen, Glue Comp cuando necesites controlar dinámica y Track Delay & Space o un retorno cuando el efecto ayude a colocar la fuente. Aísla temporalmente qué efecto está difuminando la articulación. |
+
+### Mezcla y masterización con comprobaciones
+
+1. **Balance y margen.** Escucha a un nivel de monitoreo estable. Ajusta primero batería, sub, voz o motivo principal. Revisa picos por pista y por bus antes de ajustar el master. Si hay saturación involuntaria en una cadena, corrige la ganancia antes del procesador que la recibe. Guarda una referencia del premáster con margen y revisa los compases más densos.
+2. **Separación y traducción.** Comprueba kick y bajo juntos, inteligibilidad de la voz y estabilidad del grave en mono. Escucha qué desaparece a volumen bajo. Compara el tema con una referencia de estilo a sonoridad parecida y en una sección con energía comparable. Ajusta primero arreglo y faders cuando el problema sea una lucha por el mismo espacio.
+3. **Master con propósito.** Usa Master · Utility & SPAN y el análisis de Exportar Pro para comprobar pico, True Peak, LUFS integrado y clipping. Elige techo, margen y sonoridad según el destino y la dinámica que requiere el tema. Aplica EQ, compresión, saturación o limitación en el master solo cuando la mezcla lo pida. Haz A/B con ganancia compensada; escucha si el limitador está quitando el ataque o produciendo bombeo indeseado.
+4. **Entregables alineados.** Guarda el proyecto editable, un premáster si se necesita y el master con su procesamiento identificado. Los stems deben compartir origen, rango y frecuencia de muestreo; incluye colas acordadas. Explica si los retornos van separados y qué incluye cada bus. Usa dither solamente al hacer la reducción final de resolución pertinente.
+5. **Cierre real.** Reabre una copia del proyecto y escucha el arranque, la transición más difícil, el tramo más denso y el final del WAV. Reimporta stems en una prueba y comprueba alineación y fuentes faltantes. Explica al usuario las pruebas que llegaron a ejecutarse y las que requieren escucha o hardware.
+
+### Instrumentos nativos, samples y ruteo por función
+
+- **Produce el núcleo del tema en Vigilio.** Para una composición original, programa el pulso, el bajo, la armonía y el motivo en clips MIDI cuando esas partes se puedan tocar con herramientas nativas. Usa Drum Rack o V-Percussion para el ritmo, Vigilio Synth para síntesis y los instrumentos de chicha, cumbia o Andes donde encajen. Usa Piano Roll, el secuenciador y la automatización para darle movimiento. Trabaja los efectos con Device Chain, los buses y los retornos según la necesidad de cada pista.
+- **Usa audio externo cuando cumpla una función audible.** Puedes incorporar samples, loops, WAV, MP3 compatibles, grabaciones, voces y stems autorizados. Elige primero una fuente por función y agrega otra cuando aporte ataque, cuerpo, textura o interpretación que realmente se distinga en la mezcla. Para grooves, escucha la biblioteca de Vigilio antes de buscar más material. Usa el MP3 original si es la fuente disponible y Vigilio lo decodifica. Si también tienes el WAV original, elígelo para edición intensiva. Usa WAV para los nuevos bounces, stems y másteres.
+- **Haz editable el material que importe.** Carga golpes, chops y partes de breaks en Drum Rack o V-Sampler si necesitas volver a tocarlos, variar su ritmo o afinarlos. Coloca voces largas, tomas, ambientes y stems de remix como clips de audio. Ajusta fades, Warp o Re-Pitch según el caso. Elimina del arreglo las capas que duplican un papel sin una mejora audible. Cuando un resampling sustituya a su instrumento, conserva el MIDI y el preset y deja activa una sola versión. En un remix, usa la voz o los stems entregados como base cuando el encargo lo pida y crea con Vigilio las partes nuevas que correspondan.
+- **Agrupa por señal compartida.** Crea los buses que el arreglo necesite, por ejemplo **DRUMS**, **BASS**, **MUSIC**, **VOCALS** y **FX**. Asigna la salida de cada pista al bus que le corresponde y comprueba que llegue una sola vez al Master. Usa retornos para efectos compartidos cuando lo pida la mezcla. Desde Vigilio v45 puedes enviar subgrupos a un bus común. Para versiones anteriores, usa un nivel de buses. En Session arma escenas con los clips de las pistas miembro. En Arrangement revisa el orden y el plegado, y en Mixer prueba Solo, Mute y los envíos durante Play.
+- **Revisa y entrega lo que usa el tema.** Escucha el compás más cargado y prueba quitar cada capa externa de apoyo. Conserva las que tengan una función clara. Verifica que los clips MIDI disparen el instrumento nativo de su pista, que cada bus tenga señal y que cada medio referenciado se abra dentro del `.vdawpack`. En el resumen de entrega identifica por pista el instrumento o medio, el bus y el papel musical.
+
+| Encargo | Producción nativa y uso del audio | Grupos sugeridos |
+| --- | --- | --- |
+| DnB, neurofunk o dubstep | Programa el kit en Drum Rack y el sub y los bajos de respuesta en Vigilio Synth. Usa un break troceado si añade movimiento y un chop vocal si cumple la función de hook. Imprime la frase de bajo únicamente si necesitas editar el audio o reducir carga. | DRUMS, BASS, MUSIC y, cuando tengan material propio, VOCALS o FX. |
+| Chicha o cumbia | Programa punteo en V-Chicha Guitar, tumbao en V-Latin Bass, contratiempos en V-Cumbia Keys y acentos en V-Percussion. Incorpora una voz, un güiro o una toma de timbal real si aporta interpretación al arreglo. | PERCUSIÓN, BAJO, GUITARRAS, TECLAS y VOCES según el tamaño del tema. |
+| Remix vocal | Conserva la voz original como clip de audio y corta solo los fragmentos que vayas a volver a tocar. Crea el ritmo, la armonía y las respuestas con Drum Rack, Vigilio Synth o los instrumentos de Vigilio adecuados al género. | DRUMS, BASS, MUSIC y VOCALS. Mantén voz principal y chops en pistas distintas si necesitan tratamientos distintos. |
+
+### Rendimiento en proyectos grandes y exportación
+
+- **Usa una fuente por función musical.** Programa ritmo, bajo, armonía y motivo con los instrumentos nativos de Vigilio cuando se puedan editar en MIDI. Usa WAV, MP3, tomas, breaks y chops cuando aporten una interpretación o textura concreta. Evita duplicar por costumbre el arreglo completo en stems y MIDI a la vez.
+- **Reutiliza los medios.** Si repites un sample, toma o chop, usa el mismo `assetId` y cambia el corte, afinación, offset o envolvente del clip. Conserva las fuentes que usan pads, zonas, tomas, wavetables y pistas congeladas. Empaqueta los medios referenciados y guarda las referencias de escucha y versiones descartadas fuera de la entrega si el proyecto no las usa.
+- **Congela o imprime solo cuando aporte.** Si una pista con muchas voces o FX retrasa la reproducción, compara la carga de esa sección y usa Freeze o Bounce según lo que necesites editar. Conserva la pista MIDI, el preset, la automatización y los medios que permitan volver atrás. Si la versión impresa sustituye a la fuente, deja una sola activa y comprueba su alineación y sus colas.
+- **Agrupa por función y evita rutas duplicadas.** Usa buses de batería, bajos, música, voces o FX según la sesión. Reutiliza retornos para reverbs y delays compartidos cuando encajen. Comprueba que cada pista llegue al Master una sola vez por su ruta principal y que Solo, Mute y sidechain funcionen en la parte más cargada.
+- **Controla el peso sin recortar calidad por defecto.** Conserva los originales necesarios y evita incluir versiones repetidas del mismo audio. Para una impresión nueva destinada a mezcla, WAV de 24 bits a 48 kHz es un punto de partida si encaja con la entrega. Comprueba qué pesa más: duración de los medios, cantidad de stems activos, voces de unison o efectos. El peso del ZIP y el tamaño del JSON por sí solos no indican cuánta memoria ocupará la sesión.
+- **Entrega un `.vdawpack` completo y verifica la descarga.** Si Vigilio ofrece guardar directamente en disco, selecciona un destino y confirma que quedó el archivo. Si usa la descarga del navegador, comprueba que exista el `.vdawpack` y que la descarga haya terminado. Reabre esa copia con **Ctrl+O** y revisa los medios, buses y clips. Si incluyes el master o stems separados, identifica esos archivos como entregables adicionales.
+- **Prueba el proyecto como se usará.** Verifica primer Play después de abrir, segundo Play, salto al tramo más denso y Solo/Mute durante la reproducción. Si hay escenas, prueba un cambio de escena. Distingue si se atrasa el audio, se traba la interfaz o tarda la exportación. Indica qué comprobaste y qué quedó pendiente.
+
+**Ejemplo.** En un DnB grande, deja Drum Rack, sub y hook editables. Si un growl con mucho unison y efectos carga el drop, imprime solo esa frase, alinea el WAV con el MIDI y conserva el preset para retocarlo. En una chicha, reutiliza los golpes del mismo kit y deja el punteo, el tumbao y el órgano editables. Aplica Freeze solo a la pista que lo necesite.
+
+### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
+
+Usa las referencias de sound design para definir el resultado y verifica qué controles expone tu versión de Vigilio. Construye la sesión con presets, automatización y rutas nativas que puedas reabrir.
+
+| Función comprobada | Cómo usarla |
+| --- | --- |
+| **Vigilio Synth · wavetable y modulación** | En OSC, elige A, B o C. Usa el modo WT y `+ WAV` para importar un archivo con ciclos completos. Elige 256, 512, 1024 o 2048 muestras por ciclo según el WAV. El selector empieza en 2048. Ajusta WT POS. En una tabla propia puedes probar invertir, reversa, fold o brillo. Conserva esa variante en el Pool. En MATRIX asigna LFO, envolvente o macro, define la cantidad y ajusta la curva de cada ruta. Una macro con nombre funcional, por ejemplo **Movimiento**, puede coordinar varias perillas. |
+| **Vigilio Synth · SPECTRAL y B→A** | SPECTRAL genera una serie armónica o reconstruye un timbre de la posición elegida de un sample cargado. Usa posición y cantidad para dar carácter a una capa según el motor. Prueba B→A FM si quieres enriquecer los armónicos o RM si buscas un acento metálico. Ajusta una fuente por vez para reconocer su aporte antes de subir unison o saturación. |
+| **Saturator, Multiband 3B y Parallel Rack** | Para color prueba Asym Grit, Even Bias o Warm Diode. En Multiband 3B ajusta cruces, drive y mezcla por banda. Prueba los presets **Reese · Sub Limpio** y **Neuro Grit 3B**. En Device Chain, **+ Parallel Rack** combina cadenas con niveles, paneo, filtros y macros propios. Úsalo cuando quieras sumar una textura procesada conservando el ataque de la fuente. |
+| **Sidechain dibujable** | En el panel Sidechain elige la pista fuente y, si usas Drum Rack, filtra por kick o por el pad concreto. Activa **Curva ON** y ajusta duración, profundidad y velocity mínima. La curva controla la ganancia de la pista objetivo. Si solo quieres que bombee el bajo medio, pon esa capa en su propia pista. |
+
+**Datos para un proyecto editable.** Parte de un proyecto exportado por Vigilio y conserva sus parámetros. En `serumStates[trackId].routes`, coloca rutas como `["LFO1","Apos",12]` para mover WT POS de OSC A y `["ENV2","F1cut",20]` para modular el cutoff. Usa el ID real de la pista. Evita duplicar un par fuente y destino. Para LFO 1 a `1/4`, usa `lfoSync: 1`, `lfoRate: 4`, `lfoTrip: 0` y `lfoDot: 0` en el patch. Para oír el filtro, activa F1 y envía el oscilador a él. Para una wavetable importada, conserva su ID y el medio vinculado en el `.vdawpack`.
+
+**Ejemplo 1 · DnB a 174 BPM con Sub Clean y Reese de respuesta**
+
+1. Crea un MIDI de dos compases en la pista de sub mono y otro en una pista Reese. Si el tema está en Fa menor, MIDI 29 (Fa) sirve como punto de partida para el sub. Deja espacio alrededor del bombo y escribe una respuesta del Reese en la segunda mitad de la frase.
+2. En el Reese, parte de Harmonic Morph o una wavetable propia en OSC A. Arrastra LFO 1 a WT POS, deja la división en 1/4 y prueba cantidad 12 en MATRIX. Para el segundo compás, modula F1 Cutoff con ENV 2 o prueba un poco de B→A FM. Escoge la variación que se distinga con la batería.
+3. Pon Multiband 3B en la pista Reese y prueba **Reese · Sub Limpio**. Escucha los medios por separado y después suma todas las bandas y el sub. Iguala el nivel antes de comparar con bypass. En la pista Sub Clean, elige el kick como fuente del sidechain y prueba 25–35 % de profundidad. Ajusta su recuperación con el kick y el bajo juntos.
+
+**Ejemplo 2 · Dubstep con una respuesta metálica.** Haz una llamada en WT y una respuesta con otro patch en SPECTRAL o con B→A RM. Prueba el módulo BODE al final de la frase y compara a nivel parecido. Si necesitas cortar, invertir o reordenar ese efecto, imprime solo la respuesta. Conserva el MIDI y el preset. Deja activa la versión que debe oírse y comprueba la cola en el bus BASS.
+
+**Ejemplo 3 · Chicha o remix vocal.** Para chicha, toca el punteo en V-Chicha Guitar y el tumbao de órgano en V-Cumbia Keys. En una guitarra que deba conservar su ataque, prueba Parallel Rack con una rama directa y otra con drive moderado y filtro. En un remix, conserva la voz autorizada como clip y mapea en Drum Rack o V-Sampler los cortes que quieras volver a tocar. Ajusta la rama procesada con el grupo sonando.
+
+**Comprueba alcance y rendimiento.** Granular admite un WAV cargado y permite ajustar posición, densidad, tamaño y dispersión. SPECTRAL puede generar una serie armónica o reconstruir los armónicos de una muestra cargada. Para editar audio largo, usa clips de audio o V-Sampler según el trabajo. Para bend existe el carril que aparece como **Serum Pitch Bend (±12st)** en esta versión de la interfaz. La rueda Mod Wheel, OSC Mapping por nota y velocity y Shaper 3B están disponibles en esta versión. Los proyectos guardan las claves internas `serum` y `serumStates` por compatibilidad. Verifica primer y segundo Play, el tramo más exigente y la reapertura del paquete con presets, rutas y medios. Si una capa necesita Freeze o Bounce, conserva su fuente editable.
+
+#### Referencias de diseño sonoro y equivalencias en Vigilio
+
+| Referencia | Cómo aplicar esa idea con las herramientas nativas |
+| --- | --- |
+| **Vital** | Diseña en Vigilio Synth con wavetables WAV, posición, LFO dibujables, Matrix, remapeo y macros. Para la capa espectral usa el generador SPECTRAL de Vigilio. El morph armónico de wavetable incluye Tilt, Odd/Even, Shift y Formant. |
+| **Phase Plant** | Combina los osciladores A/B/C, Sub y Noise, el ruteo F1/F2/Main, la conexión B→A FM/RM y el Parallel Rack de Vigilio según lo que pida el patch. El ruteo libre entre generadores y las cadenas por voz quedan como mejoras pendientes. |
+| **Rift** | Busca carácter asimétrico con Saturator, color por banda con Multiband 3B y un acento metálico con BODE de Vigilio Synth cuando aporte. Activa Tuned Feedback para resonancia afinada y modo bipolar para separar las curvas de cada polaridad. |
+| **ShaperBox** | En Shaper 3B, elige banda y destino por instancia. Usa Transport para repetición, MIDI para disparar con hits y Signal Follower para seguir la envolvente. Prueba volumen sobre medios del Reese y conserva el sub en su propia ruta. |
+
+Estas referencias describen técnicas. En la sesión y en el JSON usa los nombres y los parámetros reales de los dispositivos nativos, sin requerir instalar los plugins citados.
+
+## Groove, subbass y estructura del tema
+
+Construye el groove a partir de apoyos claros, acentos secundarios, notas fantasma y silencios. Elige cuáles hacen falta para el tema. Empieza con un compás que funcione y escribe una respuesta en el segundo. Después decide cómo evoluciona al final de cada frase. Una batería con pocas notas bien colocadas puede sostener todo un drop.
+
+**En Vigilio, programa el groove como notas y conserva las capas editables.** Los golpes pueden usar samples en Drum Rack, pero crea el patrón en MIDI. Escribe el bajo con Vigilio Synth o V-Latin Bass según el estilo y agrega los instrumentos regionales o sintéticos que aporten al arreglo. Usa clips de audio para voces, tomas, efectos o resampling intencional. Si imprimes una frase sintética, guarda el MIDI fuente y el preset cuando la edición deba seguir abierta.
+
+### Interpretación, expresión y revisión de sesión
+
+- **Ventanas flotantes.** El navegador restaura posición, tamaño, orden, foco y estado de las ventanas que pertenecen a la última sesión local. Las ventanas minimizadas o enrolladas que se recuperan cargan su interfaz al volver a abrirse.
+- **QWERTY en instrumentos.** Haz clic en la ventana de Winds, Strings u otro instrumento y toca D/F/G/H. Si hay indicación de QWERTY pero no se oye, comprueba Mute, Solo, fader y bus. Verifica que el foco no esté en un campo de texto.
+- **Carriles MIDI.** En Piano Roll selecciona BEND, CC1, CC64, PRESS o CC74. Dibuja puntos sobre la rejilla y usa Alt+clic para quitarlos. Los puntos envían cambios MIDI discretos en el canal de la nota seleccionada, o el canal de la primera nota. Para un lead del Synth, dibuja Pitch Bend al final de una frase y vuelve al centro antes de la siguiente. En Matrix asigna Mod Wheel, presión o timbre al parámetro que quieres controlar. Sustain alarga las notas compatibles. En instrumentos regionales, verifica los destinos por instrumento antes de depender de un carril.
+- **Ratchets.** Programa un golpe, cambia a Repetición y cicla hasta cuatro golpes. Ajusta el grupo con Micro y usa una segunda celda como control para confirmar que los golpes vecinos siguen en su sitio. El indicador Micro muestra milisegundos según el tempo.
+- **MIDI Scale.** Los proyectos conservan el registro clásico. Activa MIDI completo (0–127) si la línea atraviesa octavas, y verifica antes de volcar Scale/Chord/Arp a notas.
+
+- **Sampler y teclas.** Con varias tomas de la misma nota, activa Round-Robin y RR por grupo de zonas si quieres alternar cada grupo de forma independiente. El visor avisa cuando la transposición solicitada rebasa ±24 semitonos. En V-Cumbia Keys, activa Usar Attack en Piano/Organ para modelar la entrada con esa perilla.
+
+### Programación precisa en Drum Rack y Piano Roll
+
+- Usa **Drum Rack → Pasos** para colocar los golpes por pad y compás. Ajusta **Vel**, **Prob** y **Micro** por celda cuando se necesite. Abre el **Piano Roll** para ajustar duración, editar grupos de notas y comprobar ataques simultáneos y posiciones con decimales. Usa **Chop** para redobles controlados. Usa un banco o pad que realmente responda al MIDI elegido.
+- Mantén una referencia de rejilla clara. En un clip de 4/4, los pasos internos van de 0 a 15 por compás; los tiempos fuertes de cada negra están en 0, 4, 8 y 12. La interfaz puede presentar pasos numerados del 1 al 16. Para un clip de varios compases, suma al índice local los pasos de los compases anteriores. Con otros compases adapta la rejilla. Separa clips en los límites donde cambia el compás y verifica su alineación. Un 6/8 tiene 12 pasos de dieciseisavo y se puede acentuar como 3+3 corcheas, con apoyos en 0 y 6.
+- Para proponer microtiming en milisegundos, conviértelo a la unidad real del proyecto. En 4/4, un paso dura 60000 dividido entre BPM y entre 4. A 174 BPM son unos 86,2 ms por paso y un retraso de 4 ms equivale a unos 0,046 pasos. En datos MIDI de Vigilio, modifica `s` con esta fracción. Empieza con unos pocos milisegundos cuando el estilo lo pida y ajusta por escucha. Evita sumar swing, cuantización con desplazamiento y humanización sin comprobar su efecto junto.
+- Deja los golpes que anclan el ritmo en una posición y nivel reconocibles. Varía notas secundarias antes de mover el backbeat. Reserva probabilidad para detalles prescindibles, como un hat secundario. Si el arreglo o el stem debe repetir a la perfección, imprime una toma de la variación aprobada o convierte los golpes importantes en eventos explícitos.
+
+### Ghost snares y ghost hi-hats
+
+- **Ghost snare.** Es un golpe de caja de apoyo, típicamente más suave y breve. Prueba valores MIDI de 28–55 para él, frente a 95–118 en la caja principal, ajustando al kit. Colócalo entre los acentos fuertes o como anticipación, y comprueba que no suene a flam por accidente. Usa el mismo Snare Punch con menos velocity, una capa suave o el pad Perc Ghost. En el banco de fábrica que empieza en MIDI 36, Snare Punch es 38 y Perc Ghost es 43. Asegúrate de usar las notas del banco activo.
+- **Ghost hi-hat.** Pon golpes cerrados de apoyo entre los hats que marcan el pulso. Por ejemplo, hats base con velocity 65–85 y algunos intermedios de 30–55. Acorta su duración o su cola y alterna la fuerza. Un hat abierto ocasional crea contraste; haz que un cerrado lo corte mediante un grupo choke cuando ese efecto sirva al groove. Deja fuera golpes que solo acumulan agudos o compiten con voz, güiro o shaker.
+- **Prueba sin mirar el editor.** Escucha dos pasadas con el mismo nivel y compara con las notas fantasma desactivadas. Deberías sentir continuidad o empuje y seguir reconociendo el backbeat. Baja su velocity o elimina algunas si cambian el acento principal. Para humanizar, aplica Tiempo y Velocity a la selección que lo necesita, dejando los golpes principales fuera cuando su estabilidad sea parte del estilo.
+
+### Ejemplo ejecutable de groove DnB a 174 BPM
+
+Usa 4/4 y el banco predeterminado del Drum Rack que empieza en 36. El kick es 36, la caja 38, el hat cerrado 42 y el abierto 46. Crea un clip de un compás en Drum Rack y coloca `drumNotes` como su lista `notes`. Crea otro clip en una pista Vigilio Synth con **Sub Clean** y usa `subNotes`. Este bloque contiene las notas de dos clips; para un archivo de proyecto completo ponlas en su pista y clip respectivos. Fa1 es MIDI 29; conserva ese valor aunque la convención de octavas de la interfaz muestre otro nombre.
+
+```json
+{
+  "drumNotes": [
+    {"p":36,"s":0,"d":0.85,"v":115},
+    {"p":36,"s":10,"d":0.85,"v":105},
+    {"p":38,"s":4,"d":0.9,"v":112},
+    {"p":38,"s":12,"d":0.9,"v":116},
+    {"p":38,"s":6.04,"d":0.4,"v":42},
+    {"p":38,"s":11.65,"d":0.36,"v":36},
+    {"p":42,"s":2,"d":0.38,"v":73},
+    {"p":42,"s":5.04,"d":0.26,"v":42},
+    {"p":42,"s":6,"d":0.38,"v":78},
+    {"p":42,"s":8.98,"d":0.26,"v":38},
+    {"p":42,"s":10,"d":0.38,"v":71},
+    {"p":46,"s":14,"d":0.85,"v":77},
+    {"p":42,"s":15.48,"d":0.3,"v":43}
+  ],
+  "subNotes": [
+    {"p":29,"s":0.5,"d":7,"v":102},
+    {"p":29,"s":10.6,"d":4.9,"v":95}
+  ]
+}
+```
+
+En el segundo compás, prueba variar el segundo kick del paso local 10 al 9 y quitar el ghost snare que precede a la segunda caja. Si los dos compases van en el mismo clip, todos los eventos del segundo comienzan a partir de `s:16`. Antes de fijar el bajo, escucha el kick nuevo y ajusta el inicio o la envolvente del sub. Termina una frase de cuatro u ocho compases variando un golpe, un remate o un silencio.
+
+### Subbass y relación con el bombo
+
+- Define qué pista proporciona el fundamental por frase. Usa **Sub Clean** para una base controlada cuando sirva y conserva una capa audible de medios solo si le aporta identidad. La parte de arriba puede saturarse o abrirse en estéreo; comprueba que su grave no esté duplicando al sub de forma inconsistente. Escucha juntas las capas antes de ecualizarlas.
+- Empieza con notas estables, duraciones que dejen huecos y una salida corta donde el bajo se corta. Comprueba al cambiar notas que el sub no rebote de volumen y que la longitud de la cola del bombo no tape el arranque del bajo. Ajusta ritmo, envolvente o longitud antes de añadir compresión. Si aún compiten, elige el kick como fuente de sidechain y ajusta profundidad y recuperación escuchando el groove.
+- Revisa en **Utility / Master** con mono o escucha de graves cuando sirva. Mide y escucha el kick, el sub y la suma. Usa un tono de sub que se traduzca en los sistemas de destino. Mantén la pista superior reconocible en altavoces pequeños sin subir el sub para compensar lo que esos altavoces no pueden reproducir.
+
+### Traslada la lógica del groove a otros géneros
+
+| Estilo | Apoyo, notas de paso y grave |
+| --- | --- |
+| Dubstep / halftime | Prueba caja fuerte en 8, hats de distintas fuerzas y un golpe fantasma antes del acento solo si mejora la anticipación. Deja huecos entre bajos de llamada y respuesta y haz que el sub siga las notas realmente necesarias. |
+| Chicha / cumbia | Usa el pulso, la síncopa y el fraseo que pida el estilo. El güiro corto, la cáscara de timbal y los golpes suaves de conga pueden hacer el papel de notas fantasma. Da a V-Latin Bass notas cortas o anticipaciones en diálogo con la percusión; usa sub sintético únicamente si la producción pide esa capa. |
+| House / techno | Mantén kick en 0, 4, 8 y 12 si usas cuatro a negras. Prueba hats abiertos en contratiempo y hats cerrados suaves en subdivisiones seleccionadas. Ajusta el bajo para que cada kick conserve el pulso en mono. |
+| Trap / rap / drill | Agrupa hats fuertes con notas débiles y usa Chop solo en finales o respuestas. La caja y el kick definen el peso. Alinea el 808 con el ritmo vocal y emplea glide cuando el patch y la frase lo requieran. |
+| Pop, rock, acústico o instrumental | Parte de la interpretación, el compás y el acompañamiento. Usa ghost notes cuando imiten un toque real. Deja silencios entre frases y usa el bajo que mejor traduzca el arreglo; no presupongas que necesita otra capa de sub. |
+
+### Semilla para una chicha en Vigilio
+
+Ejemplo original a 100 BPM en 4/4. En **V-Percussion** prueba bombo en 0, 4, 8 y 12, con menos fuerza en 4 y 12. Pon güiro largo en esos apoyos y dos cortos, por ejemplo en 2 y 3 o en 6 y 7. Agrega conga abierta en 3 y 11 y cáscara de timbal en algunos contratiempos. Activa solo los golpes de apoyo que hagan avanzar el patrón y confirma la articulación con el mapa de V-Percussion.
+
+En **V-Latin Bass**, sobre Am, prueba La2 (MIDI 45) en 0 y 7 y Mi2 (40) en 10, con notas cortas y un hueco antes del siguiente compás. Deja que el punteo de **V-Chicha Guitar** ocupe ese hueco y alterna una respuesta de **V-Cumbia Keys**. Antes de sumar hats o sub sintético, escucha si el güiro ya cubre la subdivisión y si el bajo ya sostiene el grave.
+
+### Forma de canción · define el papel de cada sección
+
+- **Intro.** Presenta la identidad con un motivo, atmósfera o groove parcial. Elige qué elementos queda por revelar. Si es música para DJ, puede convenir una intro mezclable. En una canción vocal, la entrada de la voz y el mensaje pueden ser la prioridad.
+- **Build / transición.** Aumenta expectativa mediante densidad, registro, aperturas de filtro, redoble, dirección del efecto o retirada momentánea de un elemento. Haz una o dos acciones claras. Una pausa justo antes de entrar puede generar más contraste que sumar otra capa de ruido.
+- **Drop / coro.** Entrega la idea que prometiste. Resuelve el peso del grave y el ataque inicial. Separa una llamada, una respuesta y un hueco. Repite suficiente para que se reconozca y cambia un final de frase, articulación o registro donde se oiga. En cumbia u otros géneros, usa el coro, la fuga o el solo con el carácter que le corresponde.
+- **Break, segundo punto fuerte y outro.** Reduce densidad o reencuadra el motivo. El segundo punto fuerte debe aportar una variación musical, rítmica o tímbrica. La salida puede dejar que respiren la voz, el loop o las colas. Usa marcadores de Arrangement y escucha cada límite de sección.
+- **Mapa de muestra en 64 compases de DnB.** 1–8 Intro · 9–16 Build · 17–32 Drop A · 33–40 Break · 41–44 Build corto · 45–60 Drop B con respuesta distinta · 61–64 Outro. Es una guía de estructura, adaptable al estilo y a la duración. Para un proyecto entregable, escribe los marcadores y el rango final real en lugar de aplicar una longitud fija.
+
+### Grupos, escenas y control antes de exportar
+
+Si el tamaño lo justifica, crea en el Mixer los grupos **Batería**, **Bajos**, **Música**, **Voces** y **FX**. El ruteo de ejemplo es **kick, caja y hats → Batería → Master** y **Sub Clean, Reese A y Reese B → Bajos → Master**. Envía a retornos o a un bus de FX lo que deba compartir ambiente. Si necesitas que el sub recorte contra el bombo, elige como fuente de sidechain una señal que responda al kick y comprueba cuándo actúa. Separa el kick del resto del kit si eso da una fuente más precisa y tu flujo lo permite.
+
+En Session, guarda variantes de groove por escena si eso facilita probar entradas y salidas. Cuando pases a Arrangement, confirma posición, duración y final de cada clip y de cada automatización. Antes de exportar, escucha en bucle el último compás del build con el primero del drop, el punto donde un ghost snare casi coincide con una caja fuerte, y las notas de sub que coinciden con kicks. Verifica stems con un origen común, colas acordadas y nombres de grupo claros. Informa qué quedó comprobado en el proyecto en lugar de asumir que todos los ruteos se oyen igual al exportar.
+
+## Patrones editables con Producción programable
+
+Abre **Menú → Ayuda → Producción programable** o busca **Producción programable** en la paleta. Activa **Cargar ejemplo** para preparar un patrón Drum Rack editable. Puedes pegar un lote o importar un archivo .vcommand.json. Selecciona **Previsualizar lote** y revisa los cambios antes de **Aplicar lote**. El historial agrupa todo el lote en un paso. Detén la reproducción o grabación antes de editar el proyecto. Prueba transport.play, transport.stop o session.launch de forma individual para controlar el transporte con confirmación y el scheduler del DAW.
+
+El formato local es {"version":1,"operations":[{"op":"project.tempo","args":{"bpm":174}}]}. Define IDs de pista, dispositivo y clip únicos. La posición de Arrangement parte del compás 0. Para notas usa {p,s,d,v}, con s y d en pasos nativos del clip. Usa midi.pattern para repetir un patrón sin transmitir nota por nota. En el panel, **Capacidades** lista las operaciones publicadas. **Parámetros** admite una consulta como **synth Apos**, **vwinds vibrato** o **sat wet**. **Consultar** admite **track.inspect ID**, **device.inspect ID_PISTA ID_EFECTO**, **session.scenes**, **project.media**, **knowledge.search neurofunk** y **master.analyze 2**.
+
+Para un Reese editable, crea la pista con track.create e instrumento serum, carga synth.preset con reese, modifica WT POS con synth.patch y usa synth.route para asignar LFO1 a Apos. Genera el riff con midi.pattern, añade Saturator y Shaper con effect.add y ajusta según los parámetros publicados. Para un huayno, crea pistas vwinds y vstrings, elige quena y charango con instrument.configure e intercala la melodía con rasgueos. Comprueba el arreglo en Arrangement y asigna variaciones a escenas si las vas a lanzar en Session.
+
+### Controles para crear un sonido editable
+
+- **Vigilio Synth.** Consulta la familia **synth** para obtener rangos y opciones de OSC A/B/C, filtros, envolventes, LFO, macros, salida y FX internos. Usa synth.curve para escribir los 17 puntos de un LFO o de velocity y nota. Usa synth.oscMap para rangos, synth.route para cantidad, mute y remapeo, y synth.wavetable para asignar un medio con ciclos completos. Para modulación reproducible, guarda la curva en el patch de la pista.
+- **Drum Rack y V-Sampler.** Consulta drum.models para ver rangos de los cuatro generadores. Usa drum.design, drum.layer, drum.padFx, sampler.zone y sampler.zoneEdit para ajustes editables. En un pad de kick, prueba 53 Hz, barrido 140 Hz y click 20 %. Para una zona, conserva ID del medio y valida que recorte y loop quepan en la fuente.
+- **Efectos y mezcla.** Descubre parámetros por familia, por ejemplo **amp springDecay** o **sat bias**. Usa effect.detector con un ID de pista para Glue o Shaper. Con rack.branch, rack.insert y rack.macro puedes armar una rama seca y otra procesada y mover una macro del rack. Consulta master.effects para ver qué parámetros admite la cadena del Master.
+- **Edición.** midi.notes devuelve notas y expresión por páginas. midi.transform ajusta transposición, velocity o cuantización. audio.warp configura modos y marcadores. workspace.clip abre el editor apropiado, y export.dialog abre el diálogo para que elijas el formato y confirmes la exportación local.
+
+## Comprobación de audio, envíos y automatización
+
+- **Null Test.** Abre la paleta de comandos y busca Null Test. Carga dos WAV del mismo rango, elige su frecuencia de muestreo y compara primero con desplazamiento manual en cero. Si conoces el desfase, indica las muestras que B lleva de retraso. La búsqueda automática cubre ±50 ms. Para evaluar un residual revisa por separado L/R, la cobertura del tramo común y el pico fuera del solapamiento.
+- **Envíos Pre / Post.** Desde Mixer, alterna A y B por canal. Pre toma la señal después de los efectos de pista y antes de fader y paneo. Post usa la salida de fader y paneo. Pre permite mantener una cola compartida mientras bajas el fader y Mute silencia ambas rutas. Prueba la mezcla y el stem del bus para verificar la contribución.
+- **Curvas en Arrangement.** Clic derecho en el tramo de un carril para escoger lineal, S suave, escalón, exponencial o logarítmica. El modo parte del punto anterior al clic. Prueba reproducir desde antes del cambio y desde el punto siguiente.
+- **Espacios de trabajo.** En Ver, Arrangement Focus y Mixer Focus dan más espacio al panel central. Sound Design Focus abre Device Chain y MIDI Focus muestra el Piano Roll. La disposición se guarda con las preferencias de la vista.
+- **DSP Lab.** La prueba de Saturator compara dos componentes de aliasing en una señal de 7 kHz a 48 kHz. Usa esta prueba para comprobar esa configuración. Para una canción confirma también el balance, los transitorios y la carga de CPU al elegir 4×.
+
+## Técnicas para pads, muestras y síntesis
+
+- **V-Sampler.** Selecciona una zona WAV en Rápida. Usa **Detectar raíz** con un recorte tonal estable y verifica contra la afinación de la sesión. Usa Zoom para editar Start, End y Loop. En vocal chops con consonantes o varias notas, usa el oído y el ajuste manual de raíz. **Escuchar zona** reproduce el recorte de esa muestra.
+- **Drum Rack.** Elige Kick, Snare, Hi-Hat o Tom / Perc en un pad sintetizado. Para un kick a 48 Hz, empieza con poco click y un barrido corto. Ajusta decay con el sub sonando. **Original del kit** vuelve al modelo anterior.
+- **Synth.** Formant, Comb y Dual Res están en F1 y F2. Para un Reese, prueba Formant con modulación leve de cutoff y compara a nivel semejante. En Global, **Matrix Adaptativa** sirve para movimientos rápidos. Comprueba la carga en el tramo más denso.
+- **Guitarra y bajo.** Afinación precisa activa la cuerda de retardo fraccional y Pick Snap. Cromático MIDI conserva la octava escrita en el bajo. Comprueba afinación antes de aplicar drive.
+- **Automatización.** describeTrackAutomation(indice) expone destinos conectados al DSP. Guarda v entre 0 y 1 en los puntos y consulta el rango físico y la escala en el registro. Usa el ID estable del efecto. Prueba el valor al iniciar en mitad de un carril.
+- **V-Amp.** Usa Salida para igualar el volumen de comparación. **DSP alineado** activa bypass directo de Wah, Fuzz 4× y mezcla compensada de Phaser.
+
+## Grupos y subgrupos en Arrangement, Session y Mixer
+
+### Crea una estructura que sirva a la música
+
+- Antes de escribir el JSON, define qué pistas necesitan compartir volumen, efectos, edición o exportación. Usa solo los grupos que aporten control. Un tema corto puede resolverse con Batería, Bajos y Música. Un arreglo grande puede tener voces, ambiente, transiciones y pistas impresas.
+- Para DnB, un mapa ampliable es **DRUMS** (Drum Core con kick, caja principal y capas, Breaks con Amen y ghost notes, y Tops con hats, ride y percusión), **BASS** (Sub Clean, Reese, Growl y Bass Resample), **MUSIC / HARMONY** (acordes, pads, arpegio), **LEADS / HOOKS**, **VOCALS**, **ATMOS / TEXTURES**, **FX / TRANSITIONS** y **RESAMPLING / PRINT**. Agrupa por función y usa instrumentos de Vigilio para las partes que se deban editar.
+- Para chicha o cumbia, un mapa inicial puede ser **Percusión** (güiro, timbal, congas), **Bajo**, **Guitarras** (punteo, rasgueo y dobles), **Teclas**, **Voces** y **FX**. Mantén separados los elementos que necesiten automatización, envíos o tratamiento distinto. Pasa una pista a audio cuando tenga sentido guardar una toma o fijar un procesamiento.
+
+### Entrega compatible con la versión instalada
+
+- Desde **v45** puedes usar buses anidados. Envía kick y caja a DRUMS, Reese y sub a BASS, DRUMS y BASS a MUSIC y MUSIC al Master. El ruteo circular se rechaza. Crea un canal con `kind: "bus"` e `id` único y asigna `busId` a cada pista miembro. Conserva el `kind`, el instrumento y los clips de cada pista. Usa `busId: null` para una salida a Master. Guarda `busFolded` como estado de plegado del bus en Arrangement.
+- Fija el orden final de `tracks` antes de escribir `clips[].track`, que usa el índice de pista desde cero. Escribe los slots de `scenes[].slotClips` con el ID de la pista y el ID de su clip. Si reorganizas listados, actualiza también los índices de fuentes de sidechain y verifica sus IDs, los slots y las automatizaciones al reabrir.
+- Arrangement pliega miembros directos. Session conserva el ruteo de audio y muestra las pistas en columnas; para dispararlas juntas, usa una escena con los slots correspondientes. Guarda clips de audio y notas en las pistas miembro. El bus actual es un canal de mezcla.
+- El Mixer permite conectar un bus a otro. Trátalo como ruteo avanzado que requiere revisión. Para imprimir un proyecto compatible, evita buses encadenados si se necesita Solo jerárquico, plegado recursivo o lanzamiento por grupo. En la versión actual, Solo en el bus padre puede dejar fuera a los nietos. Si el encargo pide **Drum Core, Breaks y Tops**, créalos como tres buses independientes o mantén **DRUMS** como un único bus y usa nombres de pista que identifiquen cada sección.
+
+### Conserva el balance, el groove y la capacidad de exportar
+
+- Ajusta primero los canales individuales. Usa el fader del bus para el balance general y automatízalo solo cuando todo el grupo necesite el mismo movimiento. Define puestos claros para kick y sub; revisa mono, fase y margen de picos al sumar capas. Usa el kick como fuente de sidechain si quieres que el sub responda a cada golpe del bombo.
+- Usa procesamiento de bus con un objetivo que puedas escuchar. Por ejemplo, comprime ligeramente Drum Core para unir las capas de caja y conserva los ataques. Si el break debe tener carácter propio, dale una cadena independiente. Iguala el nivel al comparar antes y después, y decide si un envío al retorno es compartido o específico de una pista.
+- Crea escenas con nombres del arreglo, como **Intro**, **Build**, **Drop A**, **Break** y **Drop B**. Verifica entradas y paradas al cambiar de escena y revisa el paso a Arrangement. Comprueba qué contiene cada bus antes de exportar. Para stems, fija origen, rango, frecuencia de muestreo, colas y tratamiento de retornos comunes. Una pista impresa debe reproducirse como alternativa a su fuente para evitar duplicarla.
+
+- **Comprueba los WAV agrupados.** Un stem de pista queda antes del bus padre. Activa la opción de incluir buses para imprimir sus descendientes con procesamiento compartido. Si sumas stems, representa el mismo material una sola vez.
+
+### Ejemplo JSON importable · bus de instrumentos en chicha
+
+Guarda este ejemplo como `chicha-bus-prueba.vdaw.json`. Las pistas de guitarra y bajo van al bus `banda`; ambos clips aparecen en la escena Tumbao. El ejemplo usa instrumentos nativos y el Pool puede quedar vacío. Amplíalo sobre un proyecto exportado real para agregar dispositivos, instrumentos o medios.
+
+```json
+{
+  "format": "vigilio-vdaw-2", "version": 2, "name": "Chicha · prueba de grupos",
+  "bpm": 100, "tsNum": 4, "tsDen": 4, "bars": 2, "loopOn": false,
+  "loopStart": 0, "loopEnd": 2, "snap": 0.25, "zoom": 72, "trackH": 64,
+  "tracks": [
+    {"id":"banda","kind":"bus","name":"01 · BANDA","color":"#219FB8","vol":0.78,"pan":0,"busId":null,"busFolded":false,"devices":[]},
+    {"id":"guitarra","kind":"vinst","pluginId":"vguitar","name":"Punteo","color":"#24A775","vol":0.38,"pan":0,"busId":"banda","devices":[]},
+    {"id":"bajo","kind":"vinst","pluginId":"vbass","name":"Bajo con púa","color":"#338CC7","vol":0.42,"pan":0,"busId":"banda","pluginParams":{"model":"pick"},"devices":[]}
+  ],
+  "clips": [
+    {"id":"punteo-a","track":1,"kind":"midi","name":"Punteo A","start":0,"len":2,"notes":[{"p":69,"s":0,"d":2,"v":95},{"p":72,"s":5,"d":2,"v":82},{"p":76,"s":10,"d":2,"v":92},{"p":72,"s":18,"d":2,"v":84},{"p":69,"s":25,"d":3,"v":90}]},
+    {"id":"bajo-a","track":2,"kind":"midi","name":"Tumbao A","start":0,"len":2,"notes":[{"p":45,"s":0,"d":3,"v":101},{"p":52,"s":6,"d":2,"v":91},{"p":43,"s":12,"d":3,"v":85},{"p":45,"s":16,"d":3,"v":100},{"p":52,"s":22,"d":2,"v":89},{"p":40,"s":28,"d":3,"v":92}]}
+  ],
+  "scenes": [{"name":"Tumbao","slotClips":{"guitarra":"punteo-a","bajo":"bajo-a"}}],
+  "locators": [{"bar":0,"name":"Tumbao"}],
+  "serumStates": {}, "drumRacks": {}, "assetsPacked": {}
+}
+```
+
+### Ejemplo JSON completo · DnB editable con buses a 174 BPM
+
+Guarda el bloque como `Vigilio_DnB_Grupos_Editable.vdaw.json` y ábrelo desde Archivo. Tiene 12 compases, tres escenas y tres buses de un nivel. Los patrones de ambos drops llevan kicks, caja principal, ghost snares, ghost hi-hats y una respuesta diferente del Reese en Drop B. Incluye una pista PRINT lista para resampling o para importar un vocal chop. La pista vacía se puede usar después de importar o grabar material.
+
+| Personalización | Campos del proyecto |
+|---|---|
+| Tempo, compás, loop, zoom y altura del arreglo | `bpm`, `tsNum`, `tsDen`, `tempoMap`, `loopOn`, `loopStart`, `loopEnd`, `snap`, `zoom`, `trackH` |
+| Instrumento, color, grupo y mezcla por pista | `tracks[].kind`, `pluginId` y `pluginParams` cuando corresponda, `color`, `busId`, `busFolded`, `vol`, `pan`, `mute`, `solo`, `sendA`, `sendB` |
+| Dispositivos, automatización y sidechain | `tracks[].devices`, `automation`, `autoLanes`, `scSourceId`, `scSource`, `scDepth`. En proyectos nuevos usa el ID real de la pista disparadora y conserva su índice para compatibilidad. En el ejemplo anterior `scSource: 1` apunta a la segunda pista. |
+| Notas, duración, groove y forma del tema | `clips`, `notes` con `p`, `s`, `d`, `v`, `loopClip`, `loopLen`, `locators`, `scenes[].slotClips`. Ajusta posiciones fraccionales de las notas para cambiar el groove. |
+| Sonido de los instrumentos y master | `serumStates` con `patch`, `routes` y `fxChain`, `drumRacks` con pads y notas asignadas, `master` con los retornos y la configuración final |
+| Audios y tomas | Para añadirlos, importa archivos a la pista PRINT o a una pista de audio nueva. Vigilio crea el clip y su `assetId`. Guarda los bytes en `assetsPacked` al guardar como JSON o exporta `.vdawpack` para compartir las fuentes. |
+
+Ajusta estos valores desde los controles del DAW o en una copia del JSON. Conserva los IDs que enlazan pistas, clips, escenas y dispositivos. Para incorporar instrumentos nuevos, toma el `pluginId`, el preset y el estado de un proyecto guardado por tu versión de Vigilio.
+
+```json
+{
+  "format": "vigilio-vdaw-2",
+  "version": 2,
+  "name": "Vigilio · DnB por grupos",
+  "bpm": 174,
+  "tsNum": 4,
+  "tsDen": 4,
+  "bars": 12,
+  "loopOn": false,
+  "loopStart": 4,
+  "loopEnd": 8,
+  "snap": 0.25,
+  "zoom": 72,
+  "trackH": 64,
+  "tempoMap": [
+    {
+      "bar": 0,
+      "bpm": 174,
+      "tsNum": 4,
+      "tsDen": 4
+    }
+  ],
+  "master": {
+    "gainDb": -2,
+    "width": 100,
+    "bassMono": true,
+    "bassHz": 115,
+    "mono": false,
+    "satMode": "soft",
+    "satDrive": 0,
+    "ceilDb": -1,
+    "revMix": 0.12,
+    "dlMix": 0.1,
+    "revOut": "master",
+    "dlOut": "master"
+  },
+  "locators": [
+    {
+      "bar": 0,
+      "name": "Intro"
+    },
+    {
+      "bar": 4,
+      "name": "Drop A"
+    },
+    {
+      "bar": 8,
+      "name": "Drop B"
+    }
+  ],
+  "assetsPacked": {},
+  "tracks": [
+    {"id":"drums","name":"01 · DRUMS BUS","color":"#F5A245","kind":"bus","busId":null,"busFolded":false,"vol":0.82,"pan":0,"mute":false,"solo":false,"sendA":0,"sendB":0,"devices":[{"id":"drums-glue","type":"comp","on":true,"folded":false,"params":{"threshold":-16,"ratio":2,"attack":18,"release":120,"makeup":0,"mix":70,"knee":6,"scTrack":-1,"scHpf":90}}],"automation":{}},
+    {"id":"kick","name":"Kick Punch","kind":"drum","color":"#F5A245","vol":0.56,"pan":0,"mute":false,"solo":false,"arm":false,"busId":"drums","sendA":0,"sendB":0,"cutoff":18000,"eqLow":1,"eqMid":0,"eqHigh":1.5,"scSource":null,"scDepth":0,"autoOpen":false,"automation":{},"devices":[],"instFolded":false},
+    {"id":"break","name":"Snare, Ghosts & Tops","kind":"drum","color":"#F5A245","vol":0.47,"pan":0,"mute":false,"solo":false,"arm":false,"busId":"drums","sendA":0.06,"sendB":0,"cutoff":18000,"eqLow":1,"eqMid":0,"eqHigh":1.5,"scSource":null,"scDepth":0,"autoOpen":false,"automation":{},"devices":[{"id":"eq-2-0","type":"eq8","on":true,"folded":false,"params":{"mode":"stereo","audition":false,"autoGain":false,"sel":0,"bands":[{"on":true,"t":"highpass","f":30,"g":0,"q":0.71,"tg":"M"},{"on":true,"t":"lowshelf","f":95,"g":0,"q":0.71,"tg":"M"},{"on":true,"t":"peaking","f":240,"g":0,"q":1.2,"tg":"M"},{"on":true,"t":"peaking","f":650,"g":0,"q":1.2,"tg":"M"},{"on":false,"t":"peaking","f":1800,"g":0,"q":1.2,"tg":"M"},{"on":false,"t":"peaking","f":4800,"g":0,"q":1.2,"tg":"M"},{"on":false,"t":"highshelf","f":9500,"g":0,"q":0.71,"tg":"S"},{"on":false,"t":"lowpass","f":18000,"g":0,"q":0.71,"tg":"M"}]}}],"instFolded":false},
+    {"id":"bass","name":"02 · BASS BUS","color":"#A787F4","kind":"bus","busId":null,"busFolded":false,"vol":0.86,"pan":0,"mute":false,"solo":false,"sendA":0,"sendB":0,"devices":[],"automation":{}},
+    {"id":"reese","name":"Reese · Serum","kind":"serum","color":"#A787F4","vol":0.42,"pan":0,"mute":false,"solo":false,"arm":false,"busId":"bass","sendA":0,"sendB":0,"cutoff":14000,"eqLow":0,"eqMid":1,"eqHigh":0,"scSource":1,"scDepth":0.24,"autoOpen":false,"automation":{"cutoff":[{"bar":4,"v":0.6},{"bar":8,"v":1},{"bar":11,"v":0.7}]},"devices":[{"id":"eq-4-0","type":"eq8","on":true,"folded":false,"params":{"mode":"stereo","audition":false,"autoGain":false,"sel":0,"bands":[{"on":true,"t":"highpass","f":30,"g":0,"q":0.71,"tg":"M"},{"on":true,"t":"lowshelf","f":95,"g":0,"q":0.71,"tg":"M"},{"on":true,"t":"peaking","f":240,"g":0,"q":1.2,"tg":"M"},{"on":true,"t":"peaking","f":650,"g":0,"q":1.2,"tg":"M"},{"on":false,"t":"peaking","f":1800,"g":0,"q":1.2,"tg":"M"},{"on":false,"t":"peaking","f":4800,"g":0,"q":1.2,"tg":"M"},{"on":false,"t":"highshelf","f":9500,"g":0,"q":0.71,"tg":"S"},{"on":false,"t":"lowpass","f":18000,"g":0,"q":0.71,"tg":"M"}]}}],"instFolded":false,"autoLanes":["cutoff"]},
+    {"id":"music","name":"03 · MUSIC / HOOK","color":"#37C6D6","kind":"bus","busId":null,"busFolded":false,"vol":0.8,"pan":0,"mute":false,"solo":false,"sendA":0,"sendB":0,"devices":[],"automation":{}},
+    {"id":"hook","name":"Saw Hook · Serum","kind":"serum","color":"#37C6D6","vol":0.32,"pan":0.08,"mute":false,"solo":false,"arm":false,"busId":"music","sendA":0.16,"sendB":0.08,"cutoff":16000,"eqLow":-2,"eqMid":0,"eqHigh":1.5,"scSource":null,"scDepth":0,"autoOpen":false,"automation":{"vol":[{"bar":0,"v":0.25},{"bar":4,"v":0.34},{"bar":8,"v":0.25},{"bar":9,"v":0.36}],"sendA":[{"bar":0,"v":0.24},{"bar":4,"v":0.1},{"bar":11,"v":0.26}]},"devices":[{"id":"eq-6-0","type":"eq8","on":true,"folded":false,"params":{"mode":"stereo","audition":false,"autoGain":false,"sel":0,"bands":[{"on":true,"t":"highpass","f":30,"g":0,"q":0.71,"tg":"M"},{"on":true,"t":"lowshelf","f":95,"g":0,"q":0.71,"tg":"M"},{"on":true,"t":"peaking","f":240,"g":0,"q":1.2,"tg":"M"},{"on":true,"t":"peaking","f":650,"g":0,"q":1.2,"tg":"M"},{"on":false,"t":"peaking","f":1800,"g":0,"q":1.2,"tg":"M"},{"on":false,"t":"peaking","f":4800,"g":0,"q":1.2,"tg":"M"},{"on":false,"t":"highshelf","f":9500,"g":0,"q":0.71,"tg":"S"},{"on":false,"t":"lowpass","f":18000,"g":0,"q":0.71,"tg":"M"}]}}],"instFolded":false,"autoLanes":["vol","sendA"]},
+    {"id":"print","name":"PRINT · importa o resamplea aquí","kind":"audio","color":"#7B9ABC","vol":0.75,"pan":0,"mute":false,"solo":false,"arm":false,"busId":null,"sendA":0,"sendB":0,"cutoff":18000,"eqLow":0,"eqMid":0,"eqHigh":0,"scSource":null,"scDepth":0,"autoOpen":false,"automation":{},"devices":[],"instFolded":false}
+  ],
+  "clips": [
+    {"id":"c-break-0","name":"Hats de entrada","track":2,"kind":"midi","start":0,"len":4,"loopClip":true,"loopLen":1,"notes":[{"p":42,"s":0,"d":0.5,"v":81},{"p":42,"s":2.1,"d":0.45,"v":59},{"p":42,"s":6,"d":0.5,"v":76},{"p":42,"s":9.7,"d":0.4,"v":49},{"p":46,"s":14,"d":0.65,"v":65}]},
+    {"id":"c-hook-0","name":"Presenta el hook","track":6,"kind":"midi","start":0,"len":4,"loopClip":true,"loopLen":2,"notes":[{"p":65,"s":0,"d":1.5,"v":94},{"p":68,"s":3,"d":1.3,"v":89},{"p":72,"s":6,"d":2.5,"v":98},{"p":70,"s":11,"d":1.5,"v":83},{"p":65,"s":16,"d":1.8,"v":88},{"p":68,"s":19,"d":1.65,"v":90},{"p":75,"s":22,"d":3,"v":102},{"p":72,"s":28,"d":2,"v":88}]},
+    {"id":"c-kick-4","name":"Kick A","track":1,"kind":"midi","start":4,"len":4,"loopClip":true,"loopLen":2,"notes":[{"p":36,"s":0,"d":1,"v":117},{"p":36,"s":10,"d":1,"v":109},{"p":36,"s":16,"d":1,"v":116},{"p":36,"s":27,"d":1,"v":107}]},
+    {"id":"c-break-4","name":"Backbeat y ghosts A","track":2,"kind":"midi","start":4,"len":4,"loopClip":true,"loopLen":2,"notes":[{"p":38,"s":4,"d":1,"v":112},{"p":38,"s":12,"d":1,"v":114},{"p":38,"s":20,"d":1,"v":114},{"p":38,"s":28,"d":1,"v":119},{"p":38,"s":14.35,"d":0.35,"v":51},{"p":38,"s":26.7,"d":0.35,"v":47},{"p":42,"s":0,"d":0.5,"v":81},{"p":42,"s":2.1,"d":0.45,"v":59},{"p":42,"s":6,"d":0.5,"v":76},{"p":42,"s":9.7,"d":0.4,"v":49},{"p":46,"s":14,"d":0.65,"v":65},{"p":42,"s":16,"d":0.5,"v":83},{"p":42,"s":18.12,"d":0.45,"v":61},{"p":42,"s":22,"d":0.5,"v":77},{"p":42,"s":25.8,"d":0.4,"v":49},{"p":46,"s":30,"d":0.65,"v":68}]},
+    {"id":"c-reese-4","name":"Respuesta Reese A","track":4,"kind":"midi","start":4,"len":4,"loopClip":true,"loopLen":2,"notes":[{"p":41,"s":0.55,"d":5,"v":107},{"p":41,"s":8.25,"d":4,"v":101},{"p":44,"s":16.65,"d":4.8,"v":107},{"p":43,"s":23.5,"d":4,"v":92},{"p":39,"s":29,"d":2,"v":101}]},
+    {"id":"c-hook-4","name":"Hook A","track":6,"kind":"midi","start":4,"len":4,"loopClip":true,"loopLen":2,"notes":[{"p":65,"s":0,"d":1.5,"v":94},{"p":68,"s":3,"d":1.3,"v":89},{"p":72,"s":6,"d":2.5,"v":98},{"p":70,"s":11,"d":1.5,"v":83},{"p":65,"s":16,"d":1.8,"v":88},{"p":68,"s":19,"d":1.65,"v":90},{"p":75,"s":22,"d":3,"v":102},{"p":72,"s":28,"d":2,"v":88}]},
+    {"id":"c-kick-8","name":"Kick B","track":1,"kind":"midi","start":8,"len":4,"loopClip":true,"loopLen":2,"notes":[{"p":36,"s":0,"d":1,"v":119},{"p":36,"s":9,"d":1,"v":103},{"p":36,"s":16,"d":1,"v":116},{"p":36,"s":24,"d":1,"v":111},{"p":36,"s":29,"d":1,"v":96}]},
+    {"id":"c-break-8","name":"Backbeat y ghosts B","track":2,"kind":"midi","start":8,"len":4,"loopClip":true,"loopLen":2,"notes":[{"p":38,"s":4,"d":1,"v":112},{"p":38,"s":12,"d":1,"v":114},{"p":38,"s":20,"d":1,"v":114},{"p":38,"s":28,"d":1,"v":119},{"p":38,"s":14.35,"d":0.35,"v":51},{"p":38,"s":26.7,"d":0.35,"v":47},{"p":42,"s":0,"d":0.5,"v":81},{"p":42,"s":2.1,"d":0.45,"v":59},{"p":42,"s":6,"d":0.5,"v":76},{"p":42,"s":9.7,"d":0.4,"v":49},{"p":46,"s":14,"d":0.65,"v":65},{"p":42,"s":16,"d":0.5,"v":83},{"p":42,"s":18.12,"d":0.45,"v":61},{"p":42,"s":22,"d":0.5,"v":77},{"p":42,"s":25.8,"d":0.4,"v":49},{"p":46,"s":30,"d":0.65,"v":68},{"p":38,"s":30.4,"d":0.32,"v":55}]},
+    {"id":"c-reese-8","name":"Respuesta Reese B","track":4,"kind":"midi","start":8,"len":4,"loopClip":true,"loopLen":2,"notes":[{"p":41,"s":0.65,"d":6.5,"v":113},{"p":48,"s":8.7,"d":2.5,"v":96},{"p":44,"s":16.65,"d":4.5,"v":101},{"p":39,"s":24.55,"d":3,"v":98},{"p":41,"s":30,"d":1.5,"v":94}]},
+    {"id":"c-hook-8","name":"Hook B","track":6,"kind":"midi","start":8,"len":4,"loopClip":true,"loopLen":2,"notes":[{"p":65,"s":0,"d":1.5,"v":94},{"p":68,"s":3,"d":1.3,"v":89},{"p":72,"s":6,"d":2.5,"v":98},{"p":70,"s":11,"d":1.5,"v":83},{"p":65,"s":16,"d":1.8,"v":88},{"p":68,"s":19,"d":1.65,"v":90},{"p":77,"s":22,"d":3,"v":102},{"p":72,"s":28,"d":2,"v":88}]}
+  ],
+  "scenes": [
+    {"name":"Intro","slotClips":{"break":"c-break-0","hook":"c-hook-0"}},
+    {"name":"Drop A","slotClips":{"kick":"c-kick-4","break":"c-break-4","reese":"c-reese-4","hook":"c-hook-4"}},
+    {"name":"Drop B","slotClips":{"kick":"c-kick-8","break":"c-break-8","reese":"c-reese-8","hook":"c-hook-8"}}
+  ],
+  "serumStates": {
+    "reese": {"patch":{"Aon":1,"Amode":0,"Awave":1,"Aoct":0,"Asemi":0,"Afine":0,"Apos":68,"Auni":3,"Awidth":28,"Adet":30,"Ablend":72,"Apan":0,"Alevel":65,"Aphase":0,"Arand":0,"Awarp":0,"Aamount":0,"Aroute":1,"Bon":0,"Bmode":0,"Bwave":0,"Boct":0,"Bsemi":0,"Bfine":0,"Bpos":0,"Buni":1,"Bwidth":80,"Bdet":18,"Bblend":70,"Bpan":0,"Blevel":65,"Bphase":0,"Brand":0,"Bwarp":0,"Bamount":0,"Broute":1,"Con":0,"Cmode":0,"Cwave":0,"Coct":0,"Csemi":0,"Cfine":0,"Cpos":0,"Cuni":1,"Cwidth":80,"Cdet":18,"Cblend":70,"Cpan":0,"Clevel":65,"Cphase":0,"Crand":0,"Cwarp":0,"Camount":0,"Croute":1,"F1on":1,"F1type":0,"F1cut":42,"F1res":38,"F1drive":26,"F1fat":32,"F1pan":0,"F1mix":100,"F1level":100,"F2on":0,"F2type":0,"F2cut":75,"F2res":10,"F2drive":0,"F2fat":0,"F2pan":0,"F2mix":100,"F2level":100,"subOn":1,"subDirect":0,"subWave":0,"subOct":-1,"subLevel":48,"subRoute":0,"noiseOn":0,"noiseLevel":10,"noiseColor":70,"noiseRoute":0,"attack":5,"hold":0,"decay":250,"sustain":80,"release":110,"e2a":5,"e2hold":0,"e2d":300,"e2s":0,"e2r":100,"e3a":10,"e3hold":0,"e3d":450,"e3s":35,"e3r":180,"e4a":15,"e4hold":0,"e4d":600,"e4s":50,"e4r":240,"lfoRate":2,"lfoShape":0,"lfoDepth":50,"lfoMode":0,"lfoSync":0,"lfoTrip":0,"lfoDot":0,"lfoRise":0,"lfoDelay":0,"lfoSmooth":0,"lfoPhase":0,"lfoMono":0,"lfo2Sync":0,"lfo2Trip":0,"lfo2Dot":0,"lfo3Sync":0,"lfo3Trip":0,"lfo3Dot":0,"lfo4Sync":0,"lfo4Trip":0,"lfo4Dot":0,"lfo5Sync":0,"lfo5Trip":0,"lfo5Dot":0,"lfo6Sync":0,"lfo6Trip":0,"lfo6Dot":0,"lfo2Rate":4,"lfo2Shape":1,"lfo2Depth":50,"lfo2Mode":0,"lfo2Rise":0,"lfo2Delay":0,"lfo2Smooth":0,"lfo2Phase":0,"lfo3Rate":1,"lfo3Shape":3,"lfo3Depth":50,"lfo3Mode":0,"lfo3Rise":0,"lfo3Delay":0,"lfo3Smooth":0,"lfo3Phase":0,"lfo4Rate":0.5,"lfo4Shape":0,"lfo4Depth":50,"lfo4Mode":0,"lfo4Rise":0,"lfo4Delay":0,"lfo4Smooth":0,"lfo4Phase":0,"lfo5Rate":6,"lfo5Shape":2,"lfo5Depth":50,"lfo5Mode":0,"lfo5Rise":0,"lfo5Delay":0,"lfo5Smooth":0,"lfo5Phase":0,"lfo6Rate":3,"lfo6Shape":1,"lfo6Depth":50,"lfo6Mode":0,"lfo6Rise":0,"lfo6Delay":0,"lfo6Smooth":0,"lfo6Phase":0,"macro1":0,"macro2":0,"macro3":0,"macro4":0,"macro5":0,"macro6":0,"macro7":0,"macro8":0,"fxDistOn":1,"dist":24,"distType":0,"distStack":1,"distFilterMode":0,"distFreq":425,"distQ":1.9,"distMix":100,"fxBodeOn":0,"bodeMono":0,"bodeShift":28,"bodeRange":1,"bodeDelay":12,"bodeFeed":18,"bodeBlur":15,"bodeMix":0,"fxDelayOn":1,"delayMode":1,"delay":0,"delayTime":220,"delayR":245,"delayLink":1,"delaySync":0,"feedback":25,"delayFreq":2400,"delayQ":1.2,"fxConvOn":1,"convType":0,"convAttack":0,"convDamp":6800,"reverb":0,"fxChorusOn":1,"chorus":0,"fxEqOn":1,"eqLow":0,"eqMidFreq":850,"eqMidGain":0,"eq":0,"fxCompOn":1,"comp":0,"compMB":0,"compGain":0,"fxFiltOn":0,"fxFiltType":0,"fxFiltCut":1800,"fxFiltRes":1.5,"fxFiltMix":100,"master":88,"mono":0,"legato":0,"poly":6,"glide":0},"routes":[["LFO","F1cut",32]],"fxChain":["DISTORTION","EQ","COMPRESSOR"]},
+    "hook": {"patch":{"Aon":1,"Amode":0,"Awave":0,"Aoct":0,"Asemi":0,"Afine":0,"Apos":72,"Auni":3,"Awidth":96,"Adet":32,"Ablend":82,"Apan":0,"Alevel":65,"Aphase":0,"Arand":0,"Awarp":0,"Aamount":0,"Aroute":1,"Bon":0,"Bmode":0,"Bwave":0,"Boct":0,"Bsemi":0,"Bfine":0,"Bpos":0,"Buni":1,"Bwidth":80,"Bdet":18,"Bblend":70,"Bpan":0,"Blevel":65,"Bphase":0,"Brand":0,"Bwarp":0,"Bamount":0,"Broute":1,"Con":0,"Cmode":0,"Cwave":0,"Coct":0,"Csemi":0,"Cfine":0,"Cpos":0,"Cuni":1,"Cwidth":80,"Cdet":18,"Cblend":70,"Cpan":0,"Clevel":65,"Cphase":0,"Crand":0,"Cwarp":0,"Camount":0,"Croute":1,"F1on":1,"F1type":0,"F1cut":84,"F1res":16,"F1drive":0,"F1fat":0,"F1pan":0,"F1mix":100,"F1level":100,"F2on":0,"F2type":0,"F2cut":75,"F2res":10,"F2drive":0,"F2fat":0,"F2pan":0,"F2mix":100,"F2level":100,"subOn":0,"subDirect":0,"subWave":0,"subOct":-1,"subLevel":50,"subRoute":0,"noiseOn":0,"noiseLevel":10,"noiseColor":70,"noiseRoute":0,"attack":7,"hold":0,"decay":220,"sustain":70,"release":155,"e2a":5,"e2hold":0,"e2d":300,"e2s":0,"e2r":100,"e3a":10,"e3hold":0,"e3d":450,"e3s":35,"e3r":180,"e4a":15,"e4hold":0,"e4d":600,"e4s":50,"e4r":240,"lfoRate":2,"lfoShape":0,"lfoDepth":50,"lfoMode":0,"lfoSync":0,"lfoTrip":0,"lfoDot":0,"lfoRise":0,"lfoDelay":0,"lfoSmooth":0,"lfoPhase":0,"lfoMono":0,"lfo2Sync":0,"lfo2Trip":0,"lfo2Dot":0,"lfo3Sync":0,"lfo3Trip":0,"lfo3Dot":0,"lfo4Sync":0,"lfo4Trip":0,"lfo4Dot":0,"lfo5Sync":0,"lfo5Trip":0,"lfo5Dot":0,"lfo6Sync":0,"lfo6Trip":0,"lfo6Dot":0,"lfo2Rate":4,"lfo2Shape":1,"lfo2Depth":50,"lfo2Mode":0,"lfo2Rise":0,"lfo2Delay":0,"lfo2Smooth":0,"lfo2Phase":0,"lfo3Rate":1,"lfo3Shape":3,"lfo3Depth":50,"lfo3Mode":0,"lfo3Rise":0,"lfo3Delay":0,"lfo3Smooth":0,"lfo3Phase":0,"lfo4Rate":0.5,"lfo4Shape":0,"lfo4Depth":50,"lfo4Mode":0,"lfo4Rise":0,"lfo4Delay":0,"lfo4Smooth":0,"lfo4Phase":0,"lfo5Rate":6,"lfo5Shape":2,"lfo5Depth":50,"lfo5Mode":0,"lfo5Rise":0,"lfo5Delay":0,"lfo5Smooth":0,"lfo5Phase":0,"lfo6Rate":3,"lfo6Shape":1,"lfo6Depth":50,"lfo6Mode":0,"lfo6Rise":0,"lfo6Delay":0,"lfo6Smooth":0,"lfo6Phase":0,"macro1":0,"macro2":0,"macro3":0,"macro4":0,"macro5":0,"macro6":0,"macro7":0,"macro8":0,"fxDistOn":1,"dist":0,"distType":0,"distStack":1,"distFilterMode":0,"distFreq":425,"distQ":1.9,"distMix":100,"fxBodeOn":0,"bodeMono":0,"bodeShift":28,"bodeRange":1,"bodeDelay":12,"bodeFeed":18,"bodeBlur":15,"bodeMix":0,"fxDelayOn":1,"delayMode":1,"delay":12,"delayTime":220,"delayR":245,"delayLink":1,"delaySync":0,"feedback":25,"delayFreq":2400,"delayQ":1.2,"fxConvOn":1,"convType":0,"convAttack":0,"convDamp":6800,"reverb":15,"fxChorusOn":1,"chorus":0,"fxEqOn":1,"eqLow":0,"eqMidFreq":850,"eqMidGain":0,"eq":0,"fxCompOn":1,"comp":0,"compMB":0,"compGain":0,"fxFiltOn":0,"fxFiltType":0,"fxFiltCut":1800,"fxFiltRes":1.5,"fxFiltMix":100,"master":88,"mono":0,"legato":0,"poly":6,"glide":0},"routes":[],"fxChain":["DELAY","CONVOLVE","EQ"]}
+  },
+  "drumRacks": {
+    "kick": [{"name":"Kick Sub","type":"kick","pitch":0,"decay":220,"level":100,"pan":0,"note":36,"choke":"","outTarget":"track"}],
+    "break": [{"name":"Snare Punch","type":"snare","pitch":0,"decay":190,"level":95,"pan":0,"note":38,"choke":"","outTarget":"track"},{"name":"Closed Hat","type":"hat","pitch":0,"decay":75,"level":78,"pan":18,"note":42,"choke":"A","outTarget":"track"},{"name":"Open Hat","type":"hat","pitch":-2,"decay":260,"level":75,"pan":-20,"note":46,"choke":"A","outTarget":"track"}]
+  }
+}
+```
+
+### Criterios para la jerarquía completa cuando esté disponible
+
+- **Modelo y compatibilidad.** Usa IDs estables, una sola jerarquía compartida por Arrangement, Session y Mixer, y valida que las rutas terminen sin ciclos. Conserva las asignaciones `busId` de los proyectos existentes. Reordenar, mover a otro grupo o desagrupar debe conservar clips, slots, dispositivos y automatización. Prueba Undo y la reapertura del proyecto.
+- **Arrangement.** Identifica padre, subgrupo y pista por sangría y color. El padre plegado muestra dónde hay material. Plegar cambia la visibilidad de los descendientes y el transporte mantiene el audio. Al seleccionar varias pistas, permite agruparlas o moverlas juntas.
+- **Session.** Un slot de grupo puede lanzar los clips de sus descendientes en una frontera común de cuantización y mostrar si están en cola, sonando o parados. Define cómo actúan los slots vacíos y el Stop de grupo. Prueba un disparo de **BASS** durante Drop A mientras batería y voces siguen tocando.
+- **Mixer y exportación.** Solo en un padre debe alcanzar sus descendientes respetando el Mute de las pistas. Solo en un hijo debe mantener su ruta al Master. Prueba Mute de padre, retornos y cambios durante Play. Permite imprimir bus padre, subgrupo o pistas con el mismo rango y con una política de retornos explícita. Verifica señal y latencia antes de certificar la exportación.
+- **Prueba de aceptación DnB.** Carga Kick y Snare en Drum Core, Amen en Breaks y Hats en Tops. Conecta los tres a DRUMS. Comprueba plegado hasta el último nivel, Solo en Breaks, Solo en DRUMS, regreso al mix, lanzamiento del próximo drop desde Session y exportación de DRUMS y Breaks con el mismo origen. Declara cada función como disponible solo cuando se haya ejercitado en la versión instalada.
+
+## Personalización de perillas y mezcla limpia en Vigilio
+
+### Empieza por el encargo y fija sus parámetros
+
+- Si el usuario da BPM, compás, tonalidad, duración o estructura, usa esos valores en el proyecto. Los 174 BPM del ejemplo DnB y los 100 BPM del ejemplo de chicha son puntos de partida cuando corresponden al encargo. Al cambiar tempo, actualiza `bpm`, el evento inicial de `tempoMap`, locators, loops y clips afectados. Si quieres conservar un archivo de audio a su tempo original, conserva el BPM de origen del clip y configura Warp según el material. Comprueba la transición de cada cambio de tempo y la duración exportada.
+- Si faltan datos, declara un punto de partida razonable para el género. Especifica compás, tonalidad, duración y niveles de densidad. Elige pistas y plugins por función. Puedes usar Vigilio Synth, Drum Rack, instrumentos regionales, V-Sampler y clips de audio según lo que pida el tema.
+- Para cada perilla que ajustes, entrega **pista y dispositivo, nombre visible, clave del JSON, valor y unidad, intención audible y cómo comprobarla**. Si haces una automatización, indica cuándo entra, cuánto dura y cómo vuelve al valor base. Usa la UI o un estado exportado para determinar escalas, opciones y límites. Conserva los demás parámetros del preset. Si no puedes leer una perilla en la versión instalada, deja su ajuste como instrucción de UI y explica cómo comprobarlo.
+- Respeta las escalas de Vigilio. `tracks[].vol` es ganancia lineal y `pan` se representa de −1 a +1. Los envíos de pista se guardan como fracciones y varios controles de dispositivo usan porcentajes completos. Un valor de frecuencia o tiempo puede ser Hz, ms o una escala de control según el dispositivo. Lee los rangos reales antes de escribirlos. Los nombres de dispositivos y presets pueden variar con el idioma. Usa sus identificadores en el archivo.
+
+### Transport, edición, resampling y exportación
+
+| Herramienta | Cómo personalizarla y comprobarla |
+|---|---|
+| Transporte, metrónomo y arreglo | Define BPM, compás, mapa de tempo, loop, snap, locators y longitud real. Escribe la intro, build y drop con una función clara dentro de la canción. Escucha los límites y comprueba que el conteo y el loop caigan a tiempo. |
+| Piano Roll y Drum Steps | Edita pitch, posición, longitud, velocidad, probabilidad y mute de cada nota cuando haga falta. Cuantiza el esqueleto, conserva variaciones intencionales y deja aire para el pulso principal. Revisa los acentos de kick, snare y hats en un loop de dos compases. |
+| Clips de audio y vocal chops | Importa la toma al Pool. Ajusta offset, Warp, transposición, nivel y fades. Edita alrededor de la respiración y consonantes. Prueba el resultado en mezcla y escucha las uniones. Usa send de delay o reverb para colas puntuales, ajusta de-esser solo si aparece dureza. |
+| Session, Arrangement y automatización | Guarda variaciones útiles por escena. Pasa la toma definitiva al arreglo y verifica transiciones. Para ganancia, panorámica, cutoff o envíos, dibuja puntos alineados con la frase y comprueba su valor al arrancar desde mitad del tema. Automatiza un parámetro de dispositivo solo si aparece como destino real en la versión instalada. |
+| Freeze, bounce, resampling y referencia | Conserva una pista MIDI editable. Congela o imprime cuando quieras fijar el timbre, documenta si la impresión lleva efectos y evita tocar la fuente y la copia a la vez. Usa REF A/B con niveles parecidos para comparar centro, subgrave, dinámica y arreglo. |
+| Master, Utility y SPAN | Revisa nivel, anchura, correlación, mono, polaridad, bass mono, saturación, techo y picos. Ajusta anchura escuchando qué elementos pierden presencia al pasar a mono. Haz bypass con volumen parecido. El analizador confirma lo que oyes. |
+| Exportación | Selecciona rango, colas, frecuencia y bits según el uso real. Comprueba la versión y entrega WAV, MIDI, stems o proyecto con medios según el encargo. Reabre el archivo editable y revisa la señal de cada stem, el primer golpe, el último release y el origen común. |
+
+### Ajuste musical de instrumentos nativos
+
+| Instrumento | Qué ajustar y qué escuchar |
+|---|---|
+| Vigilio Synth | Elige forma, wavetable o modo, posición, afinación y ruta del oscilador. Añade unison, detune, ancho y mezcla solo hasta separar el bajo medio. Ajusta ataque, hold, decay, sustain y release con la duración real de notas. Modula cutoff o wavetable con LFO, envolvente o macro y revisa que los extremos de la modulación sean utilizables. Mantén centrado el sub. En FX, empieza por los módulos que tengan una función clara. |
+| V-Chicha Guitar | Elige modelo y pastilla. Equilibra Pick Bright y Sustain con la caja y el güiro. Ajusta Strum para el rasgueo y usa trémolo, vibrato y ruido de cuerda con intención. En un punteo, comprueba que el ataque se distinga sin ocupar todo el click del kick. Si el patch trae amp, equilibra su salida, gabinete y efectos escuchando el conjunto. |
+| V-Andes Winds | Ajusta aire, chiff, vibrato y glide según articulación. Da variación a notas largas y deja respirar frases. El trino y el hocket sirven si la frase los necesita. |
+| V-Andes Strings | Elige charango o arpa. Ajusta doble cuerda, cuerpo, brillo, nivel y patrón de rasgueo o gliss según el modelo. Si ya hay guitarra brillante, compara ambos en mezcla antes de subir brillo. |
+| V-Cumbia Keys | Selecciona modelo. Ajusta cutoff, musette, chorus, ataque, release y nivel. Un órgano de tumbao debe dejar hueco entre contratiempos. Usa el ataque y release con la duración de las notas. |
+| V-Latin Bass | Ajusta tipo de ataque, pastilla, tono LPF, decay y Sub Lock. Escucha afinación y articulación en mono con kick. El sub del bajo y el sub de un Vigilio Synth deben tener papeles definidos cuando comparten registro. |
+| V-Percussion Engine | Selecciona groove y articulaciones, ajusta afinación, punch y Humanize/Round-Robin. En chicha, deja espacio al güiro y separa cáscara, rim y golpe fuerte con velocidad y posición. |
+| V-Sampler | Elige banco o importa WAV reales. Configura nota raíz, Keyzones, velocity layers, Round-Robin y loop. Ajusta ADSR, cutoff, resonancia, nivel y crossfade tras comprobar graves, medios, agudos y transiciones entre zonas. Guarda o empaqueta los medios asociados. |
+| Drum Rack | Asigna la nota y el sample o fuente procedimental, afinación, inicio y fin de sample, reverse, envolvente, ganancia, panorama, choke, capas, salidas y envíos donde correspondan. Usa choke para hats que deben cortarse. Separa acentos y ghost notes con velocity y comprueba si cambiar el pad afecta a todos los clips previstos. |
+
+### Ajuste de efectos y cadenas de mezcla
+
+| Dispositivo o familia | Ajusta y verifica |
+|---|---|
+| EQ Eight | Elige tipo de filtro, frecuencia, ganancia, Q y Mid/Side cuando corresponda. Limpia el cruce con el sub de forma musical y compara nivel antes de decidir. Usa el analizador para localizar una resonancia y verifica el corte al volver a la mezcla. |
+| Glue Comp | Ajusta threshold, ratio, ataque, release, knee, makeup y mezcla. En bus de batería conserva la pegada y deja que el release vuelva entre acentos. Haz A/B a nivel parecido. |
+| Gate / Expander y De-Esser | Umbral, floor, ataque, release y filtrado del detector en Gate. Frecuencia, umbral, cantidad y escucha de banda en De-Esser. Conserva colas y consonantes necesarias. |
+| Saturator y Transient Shaper | En Saturator elige modo, drive, wet, nivel de salida y ganancia automática si ayuda. En Transient ajusta ataque, sustain, frecuencia y mezcla siguiendo el material. Comprueba picos y claridad en comparación A/B. |
+| Track Delay & Space, retornos y Amp | Marca tiempo, feedback, cantidad y filtrado del delay/reverb. En la guitarra, comprueba nivel por etapa de wah, fuzz, phaser, amp, cab, spring y delay. Filtra colas que ocupen la zona del kick o del sub. |
+| Multiband 3B | Elige cruces, ganancias y drive por banda. Escucha las bandas para localizar el problema y valida siempre el resultado sumado. |
+| Utility | Ajusta ganancia, ancho, mono, polaridad y frecuencia de bass mono según la fuente. Con kick y sub comprueba el centro y los cambios al pasar a mono. |
+| MIDI FX y rack paralelo | En MIDI FX revisa escala, raíz, acorde y arpegio antes de procesar audio. En un rack paralelo define la función de cada cadena, niveles, paneo, filtros y macros con rangos audibles. Verifica ambos extremos de cada macro. |
+
+### Orden de trabajo para una mezcla limpia
+
+1. Empieza con el arreglo y el balance. Deja margen en el Master durante la mezcla y decide el techo final al exportar. Ajusta niveles por la función de cada pista, escucha en contexto y verifica en mono.
+2. Prueba el cruce de kick y sub. Si coinciden, revisa registro, longitud, fase, envolvente y la fuente de sidechain antes de subir compresión. En este ejemplo `scSource: 1` apunta al kick y `scDepth: 0.24` es un punto de partida auditable.
+3. Compara bajos, hook y percusión al mismo nivel percibido. Reduce procesamiento redundante. Haz que las colas y transiciones sirvan a la sección. Escucha una referencia a nivel comparable y conserva la dinámica que pide el género.
+4. Al terminar, escucha intro, último compás antes del drop, dos vueltas de loop y final de la cola. Revisa picos, correlación y exportaciones. Marca como probado únicamente lo reproducido o medido en Vigilio.
+
+### Ejemplos de decisiones sobre perillas
+
+- **DnB a 174 BPM del proyecto incluido.** En Reese, `Auni: 3` sostiene el ancho del bajo medio y `subLevel: 48` fija una referencia para el sub de ese patch. Ajusta `release: 110` ms con notas y kick en contexto. Si el grave queda tapado, reduce duración o cambia el ataque del Reese antes de empujar el master. Cambia `bpm` y `tempoMap[0].bpm` si el encargo pide otro tempo y vuelve a revisar colas, sidechain y cambios de sección.
+- **Punteo de chicha.** En V-Chicha Guitar, empieza desde el preset Chicha. Elige pastilla Bridge en la UI, prueba `pickBright` alrededor de 65–75 y `strumMs` según la articulación. Usa sustain y vibrato para fraseo. Empieza por el envío de la pista cuando necesites brillo de ambiente. Comprueba que el patrón se lea junto al timbal y al bajo.
+- **Vocal chops de remix.** Crea varias variantes del mismo motivo. Ajusta clip gain y fades primero. Usa De-Esser `freq`, `threshold` y `amount` si el chop repite una sibilante. Añade una cola de delay en el final de frase con `dlTime`, `dlFb` y `dlMix` cuando deje espacio al siguiente ataque. Revisa la versión seca antes de imprimir.
+
+### Referencia de claves y rangos verificados
+
+Las líneas de Vigilio Synth indican `clave · etiqueta · mínimo…máximo · valor inicial · paso` según la definición de esta versión. Los números de modos son códigos del control y los formatos sincronizados pueden usar índices. Conserva la opción de un preset exportado o elige el valor visible en la interfaz. Un valor inicial describe el control y se modifica según el encargo.
+
+**Vigilio Synth**
+
+```text
+Aon · ON · 0…1 · 1 · 1
+Amode · MOTOR · 0…3 · 0 · 1
+Awave · WT · 0…5 · 0 · 1
+Aoct · OCT · -3…3 · 0 · 1
+Asemi · SEM · -12…12 · 0 · 1
+Afine · FIN · -100…100 · 0 · 1
+Apos · WT POS · 0…100 · 0 · 1
+Auni · UNISON · 1…16 · 1 · 1
+Awidth · WIDTH · 0…100 · 80 · 1
+Adet · DETUNE · 0…100 · 18 · 1
+Ablend · BLEND · 0…100 · 70 · 1
+Apan · PAN · -100…100 · 0 · 1
+Alevel · LEVEL · 0…100 · 65 · 1
+Aphase · PHASE · 0…360 · 0 · 1
+Arand · RAND · 0…100 · 0 · 1
+Awarp · WARP · 0…4 · 0 · 1
+Aamount · AMOUNT · 0…100 · 0 · 1
+Aroute · ROUTE · 0…2 · 1 · 1
+Bon · ON · 0…1 · 0 · 1
+Bmode · MOTOR · 0…3 · 0 · 1
+Bwave · WT · 0…5 · 0 · 1
+Boct · OCT · -3…3 · 0 · 1
+Bsemi · SEM · -12…12 · 0 · 1
+Bfine · FIN · -100…100 · 0 · 1
+Bpos · WT POS · 0…100 · 0 · 1
+Buni · UNISON · 1…16 · 1 · 1
+Bwidth · WIDTH · 0…100 · 80 · 1
+Bdet · DETUNE · 0…100 · 18 · 1
+Bblend · BLEND · 0…100 · 70 · 1
+Bpan · PAN · -100…100 · 0 · 1
+Blevel · LEVEL · 0…100 · 65 · 1
+Bphase · PHASE · 0…360 · 0 · 1
+Brand · RAND · 0…100 · 0 · 1
+Bwarp · WARP · 0…4 · 0 · 1
+Bamount · AMOUNT · 0…100 · 0 · 1
+Broute · ROUTE · 0…2 · 1 · 1
+Con · ON · 0…1 · 0 · 1
+Cmode · MOTOR · 0…3 · 0 · 1
+Cwave · WT · 0…5 · 0 · 1
+Coct · OCT · -3…3 · 0 · 1
+Csemi · SEM · -12…12 · 0 · 1
+Cfine · FIN · -100…100 · 0 · 1
+Cpos · WT POS · 0…100 · 0 · 1
+Cuni · UNISON · 1…16 · 1 · 1
+Cwidth · WIDTH · 0…100 · 80 · 1
+Cdet · DETUNE · 0…100 · 18 · 1
+Cblend · BLEND · 0…100 · 70 · 1
+Cpan · PAN · -100…100 · 0 · 1
+Clevel · LEVEL · 0…100 · 65 · 1
+Cphase · PHASE · 0…360 · 0 · 1
+Crand · RAND · 0…100 · 0 · 1
+Cwarp · WARP · 0…4 · 0 · 1
+Camount · AMOUNT · 0…100 · 0 · 1
+Croute · ROUTE · 0…2 · 1 · 1
+F1on · ON · 0…1 · 0 · 1
+F1type · TYPE · 0…6 · 0 · 1
+F1cut · CUTOFF · 0…100 · 75 · 1
+F1res · RES · 0…100 · 10 · 1
+F1drive · DRIVE · 0…100 · 0 · 1
+F1fat · FAT · 0…100 · 0 · 1
+F1pan · PAN · -100…100 · 0 · 1
+F1mix · MIX · 0…100 · 100 · 1
+F1level · LEVEL · 0…100 · 100 · 1
+F2on · ON · 0…1 · 0 · 1
+F2type · TYPE · 0…6 · 0 · 1
+F2cut · CUTOFF · 0…100 · 75 · 1
+F2res · RES · 0…100 · 10 · 1
+F2drive · DRIVE · 0…100 · 0 · 1
+F2fat · FAT · 0…100 · 0 · 1
+F2pan · PAN · -100…100 · 0 · 1
+F2mix · MIX · 0…100 · 100 · 1
+F2level · LEVEL · 0…100 · 100 · 1
+subOn · ON · 0…1 · 0 · 1
+subDirect · DIRECT OUT · 0…1 · 0 · 1
+subWave · SHAPE · 0…2 · 0 · 1
+subOct · OCT · -3…0 · -1 · 1
+subLevel · LEVEL · 0…100 · 50 · 1
+subRoute · ROUTE · 0…2 · 0 · 1
+noiseOn · ON · 0…1 · 0 · 1
+noiseLevel · LEVEL · 0…100 · 10 · 1
+noiseColor · COLOR · 0…100 · 70 · 1
+noiseRoute · ROUTE · 0…2 · 0 · 1
+attack · ATK · 0…2000 · 5 · 1
+hold · HOLD · 0…2000 · 0 · 1
+decay · DEC · 10…3000 · 250 · 1
+sustain · SUS · 0…100 · 80 · 1
+release · REL · 5…3000 · 150 · 1
+e2a · ATK · 0…2000 · 5 · 1
+e2hold · HOLD · 0…2000 · 0 · 1
+e2d · DEC · 10…3000 · 300 · 1
+e2s · SUS · 0…100 · 0 · 1
+e2r · REL · 5…3000 · 100 · 1
+e3a · ATK · 0…2000 · 10 · 1
+e3hold · HOLD · 0…2000 · 0 · 1
+e3d · DEC · 10…3000 · 450 · 1
+e3s · SUS · 0…100 · 35 · 1
+e3r · REL · 5…3000 · 180 · 1
+e4a · ATK · 0…2000 · 15 · 1
+e4hold · HOLD · 0…2000 · 0 · 1
+e4d · DEC · 10…3000 · 600 · 1
+e4s · SUS · 0…100 · 50 · 1
+e4r · REL · 5…3000 · 240 · 1
+lfoRate · RATE · 0.1…20 · 2 · 0.1
+lfoShape · SHAPE · 0…4 · 0 · 1
+lfoDepth · DEPTH · 0…100 · 50 · 1
+lfoMode · MODE · 0…3 · 0 · 1
+lfoSync · BPM · 0…1 · 0 · 1
+lfoTrip · TRIP · 0…1 · 0 · 1
+lfoDot · DOT · 0…1 · 0 · 1
+lfoRise · RISE · 0…2000 · 0 · 1
+lfoDelay · DELAY · 0…2000 · 0 · 1
+lfoSmooth · SMOOTH · 0…100 · 0 · 1
+lfoPhase · PHASE · 0…360 · 0 · 1
+lfoMono · MONO · 0…1 · 0 · 1
+lfo2Sync · BPM · 0…1 · 0 · 1
+lfo2Trip · TRIP · 0…1 · 0 · 1
+lfo2Dot · DOT · 0…1 · 0 · 1
+lfo3Sync · BPM · 0…1 · 0 · 1
+lfo3Trip · TRIP · 0…1 · 0 · 1
+lfo3Dot · DOT · 0…1 · 0 · 1
+lfo4Sync · BPM · 0…1 · 0 · 1
+lfo4Trip · TRIP · 0…1 · 0 · 1
+lfo4Dot · DOT · 0…1 · 0 · 1
+lfo5Sync · BPM · 0…1 · 0 · 1
+lfo5Trip · TRIP · 0…1 · 0 · 1
+lfo5Dot · DOT · 0…1 · 0 · 1
+lfo6Sync · BPM · 0…1 · 0 · 1
+lfo6Trip · TRIP · 0…1 · 0 · 1
+lfo6Dot · DOT · 0…1 · 0 · 1
+lfo2Rate · RATE · 0.1…20 · 4 · 0.1
+lfo2Shape · SHAPE · 0…4 · 1 · 1
+lfo2Depth · DEPTH · 0…100 · 50 · 1
+lfo2Mode · MODE · 0…3 · 0 · 1
+lfo2Rise · RISE · 0…2000 · 0 · 1
+lfo2Delay · DELAY · 0…2000 · 0 · 1
+lfo2Smooth · SMOOTH · 0…100 · 0 · 1
+lfo2Phase · PHASE · 0…360 · 0 · 1
+lfo3Rate · RATE · 0.1…20 · 1 · 0.1
+lfo3Shape · SHAPE · 0…4 · 3 · 1
+lfo3Depth · DEPTH · 0…100 · 50 · 1
+lfo3Mode · MODE · 0…3 · 0 · 1
+lfo3Rise · RISE · 0…2000 · 0 · 1
+lfo3Delay · DELAY · 0…2000 · 0 · 1
+lfo3Smooth · SMOOTH · 0…100 · 0 · 1
+lfo3Phase · PHASE · 0…360 · 0 · 1
+lfo4Rate · RATE · 0.1…20 · 0.5 · 0.1
+lfo4Shape · SHAPE · 0…4 · 0 · 1
+lfo4Depth · DEPTH · 0…100 · 50 · 1
+lfo4Mode · MODE · 0…3 · 0 · 1
+lfo4Rise · RISE · 0…2000 · 0 · 1
+lfo4Delay · DELAY · 0…2000 · 0 · 1
+lfo4Smooth · SMOOTH · 0…100 · 0 · 1
+lfo4Phase · PHASE · 0…360 · 0 · 1
+lfo5Rate · RATE · 0.1…20 · 6 · 0.1
+lfo5Shape · SHAPE · 0…4 · 2 · 1
+lfo5Depth · DEPTH · 0…100 · 50 · 1
+lfo5Mode · MODE · 0…3 · 0 · 1
+lfo5Rise · RISE · 0…2000 · 0 · 1
+lfo5Delay · DELAY · 0…2000 · 0 · 1
+lfo5Smooth · SMOOTH · 0…100 · 0 · 1
+lfo5Phase · PHASE · 0…360 · 0 · 1
+lfo6Rate · RATE · 0.1…20 · 3 · 0.1
+lfo6Shape · SHAPE · 0…4 · 1 · 1
+lfo6Depth · DEPTH · 0…100 · 50 · 1
+lfo6Mode · MODE · 0…3 · 0 · 1
+lfo6Rise · RISE · 0…2000 · 0 · 1
+lfo6Delay · DELAY · 0…2000 · 0 · 1
+lfo6Smooth · SMOOTH · 0…100 · 0 · 1
+lfo6Phase · PHASE · 0…360 · 0 · 1
+macro1 · M1 FILT · 0…100 · 0 · 1
+macro2 · M2 RATE · 0…100 · 0 · 1
+macro3 · M3 TIGHT · 0…100 · 0 · 1
+macro4 · M4 NOISE · 0…100 · 0 · 1
+macro5 · M5 BODE · 0…100 · 0 · 1
+macro6 · M6 DELAY · 0…100 · 0 · 1
+macro7 · M7 REV · 0…100 · 0 · 1
+macro8 · M8 DRIVE · 0…100 · 0 · 1
+fxDistOn · ON · 0…1 · 1 · 1
+dist · DRIVE · 0…100 · 0 · 1
+distType · TYPE · 0…6 · 0 · 1
+distStack · STACK · 1…4 · 1 · 1
+distFilterMode · FILT MODE · 0…2 · 0 · 1
+distFreq · FREQ · 40…16000 · 425 · 1
+distQ · Q · 0.5…12 · 1.9 · 0.1
+distMix · MIX · 0…100 · 100 · 1
+fxBodeOn · ON · 0…1 · 0 · 1
+bodeMono · MONO IN · 0…1 · 0 · 1
+bodeShift · SHIFT · -500…500 · 28 · 1
+bodeRange · RANGE · 1…4 · 1 · 1
+bodeDelay · DELAY · 0…200 · 12 · 1
+bodeFeed · FEED · 0…85 · 18 · 1
+bodeBlur · BLUR · 0…100 · 15 · 1
+bodeMix · MIX · 0…100 · 0 · 1
+fxDelayOn · ON · 0…1 · 1 · 1
+delayMode · MODE · 0…1 · 1 · 1
+delay · MIX · 0…100 · 0 · 1
+delayTime · L TIME · 20…1000 · 220 · 1
+delayR · R TIME · 20…1000 · 245 · 1
+delayLink · LINK · 0…1 · 1 · 1
+delaySync · BPM · 0…1 · 0 · 1
+feedback · FEEDBACK · 0…80 · 25 · 1
+delayFreq · FREQ · 100…16000 · 2400 · 1
+delayQ · Q · 0.5…10 · 1.2 · 0.1
+fxConvOn · ON · 0…1 · 1 · 1
+convType · IR · 0…3 · 0 · 1
+convAttack · ATTACK · 0…100 · 0 · 1
+convDamp · DAMP · 400…16000 · 6800 · 1
+reverb · MIX · 0…100 · 0 · 1
+fxChorusOn · ON · 0…1 · 1 · 1
+chorus · MIX · 0…100 · 0 · 1
+fxEqOn · ON · 0…1 · 1 · 1
+eqLow · EQ LOW · -12…12 · 0 · 1
+eqMidFreq · MID FREQ · 120…8000 · 850 · 1
+eqMidGain · MID GAIN · -12…12 · 0 · 1
+eq · EQ HIGH · -12…12 · 0 · 1
+fxCompOn · ON · 0…1 · 1 · 1
+comp · COMP · 0…100 · 0 · 1
+compMB · OTT MB · 0…1 · 0 · 1
+compGain · GAIN · -6…12 · 0 · 1
+fxFiltOn · ON · 0…1 · 0 · 1
+fxFiltType · TYPE · 0…3 · 0 · 1
+fxFiltCut · CUTOFF · 20…16000 · 1800 · 1
+fxFiltRes · RES · 0.5…14 · 1.5 · 0.1
+fxFiltMix · MIX · 0…100 · 100 · 1
+master · MAIN · 0…100 · 88 · 1
+mono · MONO · 0…1 · 0 · 1
+legato · LEGATO · 0…1 · 0 · 1
+poly · POLY · 1…16 · 6 · 1
+glide · PORTA · 0…500 · 0 · 1
+```
+
+**Perillas de instrumentos regionales y V-Sampler**
+
+| Instrumento | Controles, rangos de UI y pasos |
+|---|---|
+| V-Chicha Guitar | Pick Bright (pickBright) 10 a 100 % · paso 1 · Sustain (sustain) 15 a 100 % · paso 1 · Strum (strumMs) 0 a 32 ms · paso 1 · Trémolo (tremolo) 0 a 100 % · paso 1 · Vibrato (vibrato) 0 a 100 % · paso 1 |
+| V-Andes Winds | Aire (Breath) (breath) 0 a 100 % · paso 1 · Chiff (Caña) (chiff) 0 a 100 % · paso 1 · Vibrato (vibrato) 0 a 100 % · paso 1 · Glide Andino (glide) 0 a 100 % · paso 1 |
+| V-Andes Strings | Doble Cuerda (detune) 0 a 100 % · paso 1 · Caja Madera (body) 0 a 100 % · paso 1 · Brillo Uña (bright) 15 a 100 % · paso 1 · Nivel (gain) 20 a 120 % · paso 1 |
+| V-Cumbia Keys | Cutoff (cutoff) 400 a 14500 Hz · paso 100 · Musette (musette) 0 a 100 % · paso 1 · Chorus (chorus) 0 a 100 % · paso 1 · Attack (attack) 2 a 400 ms · paso 1 · Release (release) 40 a 1500 ms · paso 10 · Nivel (gain) 20 a 120 % · paso 1 |
+| V-Latin Bass | Pickup (pickup) 0 a 100 % · paso 1 · Pick Atk (pickAtk) 0 a 100 % · paso 1 · Tone LPF (tone) 300 a 6500 Hz · paso 50 · Decay (decay) 150 a 1500 ms · paso 20 · Sub Lock (subBoost) 0 a 100 % · paso 1 · Nivel (gain) 20 a 120 % · paso 1 |
+| V-Percussion | Afinación (tune) -7 a 7 st · paso 1 · Humanize RR (humanize) 0 a 100 % · paso 1 · Punch (punch) 0 a 100 % · paso 1 |
+| V-Sampler | Attack (attack) 2 a 500 ms · paso 1 · Decay (decay) 20 a 2000 ms · paso 10 · Sustain (sustain) 5 a 100 % · paso 1 · Release (release) 30 a 1800 ms · paso 10 · Filter LPF (filterCut) 250 a 17500 Hz · paso 100 · Resonance (filterRes) 0.5 a 10 q · paso 0.2 |
+
+**Efectos de pista**
+
+En el JSON, guarda cada control en `devices[].params` del dispositivo correspondiente. Conserva `devices[].id` si una automatización apunta al dispositivo. Usa los rangos del panel o de un preset exportado por Vigilio.
+
+| Dispositivo | Claves verificadas en el estado |
+|---|---|
+| EQ Eight (eq8) | `mode, audition, autoGain, bands[].on/t/f/g/q/tg` |
+| Glue Comp (comp) | `threshold, ratio, attack, release, makeup, mix, knee, scTrack, scHpf` |
+| Gate (gate) | `threshold, floorDb, attack, release, hpf` |
+| De-Esser (deesser) | `freq, threshold, amount, listen` |
+| Saturator (sat) | `mode, drive, wet, outDb, autoGain, matchLive, previewHq` |
+| Transient Shaper (trans) | `attack, sustain, freq, mix` |
+| Track Delay & Space (trackfx) | `dlTime, dlFb, dlMix, revMix, hiCut` |
+| Multiband 3B (mb) | `xLow, xHigh, lowG/midG/highG, lowD/midD/highD, solo` |
+| Utility (util) | `gainDb, width, mono, invL, invR, bassMono, bassHz` |
+| MIDI FX (midifx) | `scale, root, chord, arp, arpRate, arpOct, arpGate` |
+| Rack paralelo (rack) | `mix, chains[].vol/pan/drive/hpf/lpf/mute/solo, macros[].val y targets con sus rangos` |
+| V-Amp (amp) | `preset, wahOn/wahFreq/wahQ/wahRate, fuzzOn/fuzzDrive/fuzzTone, phaserOn/phaserRate/phaserDepth, ampModel/ampBright/cabOn/gainMatch, airAmt/cabRoom/stringNoise, springMix/springDecay, delayMix/delayTime/delayFb` |
+
+**Drum Rack y sampleo**
+
+En cada pad, comprueba `note, pitch, decay, level, pan, wavAssetId, trimStart, trimEnd, attackMs, fadeOutMs, reverse, playMode, poly, choke, mute, solo, layers, outTarget, sendA, sendB, fx`. Los envíos del pad van de 0 a 100. Al editar capas o zonas, verifica los IDs y el mapeo a oído. Los controles de selección e interfaz global se ajustan desde sus paneles de Vigilio.
+
+## Ejemplos de proyectos completos
+
+Úsalos como encargos resueltos. Adapta los plazos, la instrumentación y los rangos a lo que pida el usuario. Los compases mostrados al músico empiezan en 1; las posiciones `start` del archivo empiezan en 0. En los ejemplos de batería, los índices de paso también empiezan en 0.
+
+### DnB dancefloor · proyecto original con dos drops
+
+> Crea un DnB dancefloor a 174 BPM en Fa menor con 64 compases, bajos contestándose y una voz recortada. Quiero sesión editable y stems.
+
+- **Pistas y ruteo.** Drum Rack para kick, caja y hats; pista de break para el audio troceado; Sub Clean para el sub; dos pistas Vigilio Synth con Reese y respuesta filtrada; Pluck DnB para el motivo; pista de voz; risers y retornos. Agrupa batería y bajos por separado. Si no entregaron una voz, prepara una pista vacía marcada «Voz pendiente» y haz el tema reproducible desde el inicio.
+- **Patrón.** En 4/4, kick en 0 y 10, caja en 4 y 12. Hats en 2, 6, 8, 11 y 14 con los golpes de 6 y 14 más suaves. En el sub, empieza con Fa1 (MIDI 29); usa La♭1 (32) como respuesta breve y corta la nota antes del segundo kick. Diseña una respuesta distinta en los compases 4 y 8 de cada drop.
+- **Arreglo.** 1–8 intro con motivo y ambiente; 9–16 build con subida de filtro; 17–32 drop A; 33–40 break; 41–56 drop B con un patrón de respuesta nuevo; 57–64 outro. Si congelas una capa, deja su MIDI y automatización recuperables. Si imprimes el bajo con Bounce, etiqueta la pista como «Audio impreso».
+- **Comprobación.** Reproduce el cruce entre kick y sub en mono. A/B con una referencia a volumen parecido. Exporta master, premáster si se pidió y stems alineados con los buses o retornos que correspondan.
+
+### Chicha · punteo, tumbao y fuga
+
+> Crea una chicha peruana a 100 BPM con guitarra al frente, órgano que responde y una fuga final. Quiero que la interpretación tenga acentos naturales.
+
+- **Pistas.** V-Percussion para güiro, conga y timbal; V-Latin Bass con púa; V-Chicha Guitar con Bridge y V-Amp; V-Cumbia Keys en Organ. Si hay voz, reserva una pista de audio y espacio para sus frases.
+- **Armonía y toque.** Usa Am, G, F y E7, un acorde por compás. El Sol del acorde G es natural; el Sol♯ pertenece al E7. Ajusta la escala a cada pasaje o escribe esas notas explícitamente en el Piano Roll. Motivo de guitarra de ejemplo sobre Am: La4, Do5, Si4 y La4; en el siguiente compás, deja espacio para que el órgano conteste con golpes cortos. Programa raíces y contratiempos en el bajo. Alterna un güiro largo con dos cortos y usa cáscara o aro donde el kit los ofrezca.
+- **Arreglo.** 1–8 intro con punteo; 9–24 verso y primera respuesta; 25–32 coro; 33–40 solo de guitarra; 41–48 fuga con más percusión. Usa trémolo en frases sostenidas, no en cada golpe. Prueba resorte en la guitarra y una cola breve en el órgano para que el ritmo conserve definición.
+- **Comprobación.** Escucha guitarra y timbal juntos a tempo. Verifica que los adornos entren en los huecos y que la fuga tenga una variación de armonía, motivo o energía. Deja notas fantasma, articulaciones y recetas disponibles para editar.
+
+### Dubstep · bajo de llamada y respuesta
+
+> Diseña un drop agresivo de 16 compases a 140 BPM en Fa menor con dos bajos distintos y sub. Quiero los bajos por separado en MIDI y WAV.
+
+- **Pistas.** Drum Rack para kick, caja y hats; Sub Clean para el sub; dos Vigilio Synth para Bajo A y Bajo B; una pista de audio para resampling. Usa Saturator y filtros en los medios; mantén separados los FX largos y el sub.
+- **Patrón.** En 4/4 a media velocidad, caja en el tercer tiempo (paso 8). Prueba kick en 0 y en 11 como variación y deja silencios al final de las frases. Bajo A ocupa los compases impares. Bajo B responde en los pares con diferente duración y movimiento de filtro. El sub sigue las raíces armónicas y deja huecos para los ataques de batería.
+- **Arreglo.** En ocho compases, 1–2 presentan el motivo, 3–4 lo contestan, 5–6 varían el ritmo y 7–8 preparan el remate. Repite con una diferencia audible para formar los 16. Imprime A y B a WAV conservando las pistas MIDI. Corta una cola con Reverse o resampling y comprueba que el final no se trunca en los stems.
+
+### House · groove y evolución de filtro
+
+> Arma un house melódico a 124 BPM en Re menor. Quiero un arreglo largo que cambie por capas y permita mezclarlo con otro tema.
+
+- **Base.** Prueba kick a negras en 0, 4, 8 y 12; clap en 4 y 12; hat abierto en contratiempos. Escribe un bajo que ceda espacio al kick y un motivo corto en Vigilio Synth. Usa V-Sampler para un golpe vocal propio o deja esa capa marcada si no hay material.
+- **Arreglo.** Intro y outro con batería suficiente para mezclar. En el centro, desarrolla el motivo con el filtro, transiciones y cambios de densidad. Usa Track Delay & Space o retornos y activa cada efecto por frase. Evita subir la intensidad del limitador para simular la entrada de nuevas capas.
+
+### Remix vocal · reconstruye el contexto antes de procesar
+
+> Quiero una versión DnB de una cumbia existente. Tengo vocal seco, guitarra y percusión por separado.
+
+- **Preparación.** Importa cada stem desde el mismo origen. Conserva las fuentes y crea copias para Warp y cortes. Determina el BPM y la tonalidad por escucha y por el material disponible; si no están confirmados, registra lo que estimaste.
+- **Edición.** Ancla vocal y guitarra a frases completas, con una escucha del verso y de la transición al nuevo tempo. Programa batería DnB en Drum Rack y decide qué parte de la percusión original queda como contrapunto. Crea una versión corta con el estribillo primero para validar el encaje. Añade marcadores en Arrangement y corta colas con fades.
+- **Entrega.** Guarda el proyecto con las fuentes. Exporta master y un paquete de stems alineados y con retornos identificados si se pidieron. La voz seca y el stem procesado son entregables distintos; etiqueta el procesamiento.
+
+### Decisiones según otros géneros
+
+| Encargo | Qué priorizar y qué usar |
+| --- | --- |
+| Trap o drill | Kick y 808 con espacio, rolls con Chop y variaciones de hats en Drum Rack. Usa glide si el instrumento lo permite. Ajusta la duración de graves al patrón y comprueba la melodía contra la voz. |
+| Rock, pop o acústico | Metrónomo, grabación, monitorización, tomas y comping. Mantén tempo o mapa según la interpretación. Usa V-Amp para guitarra, De-Esser para voz y EQ para liberar espacio entre arreglo e interpretación. |
+| Huayno o fusión andina | Pregunta o deduce el pulso regional antes de fijar el compás. Usa bombo y chajchas, charango o arpa y vientos que contesten. Conserva la entrada de aire y las diferencias entre raspados, rasgueos o golpes. |
+| Ambient o música para imagen | Usa V-Sampler, Warm Pad y recursos propios con cambios de textura, profundidad y silencio. Marca puntos de escena en Arrangement. Renderiza colas cuando tengan una función narrativa. |
+| Compases de tres o alternos | Ajusta la rejilla y los acentos a cada compás. Aplica el mapa de tempo del proyecto donde corresponda. Comprueba que patrones, automatizaciones y stems se alineen aunque el número de pasos cambie. |
+
+### Ejemplo real de estructura JSON · cuatro compases sin medios externos
+
+Este proyecto pequeño usa un órgano y bajo nativos. Puedes guardarlo como `tumbao-de-prueba.vdaw.json` y abrirlo en una sesión de prueba. Sirve para validar pista, tipo de instrumento, índice de pista, notas y duración. Para proyectos más grandes parte de una sesión exportada real y conserva los campos que necesitas.
+
+```json
+{
+  "format": "vigilio-vdaw-2", "version": 2, "name": "Tumbao de prueba",
+  "bpm": 100, "tsNum": 4, "tsDen": 4, "bars": 4,
+  "loopOn": true, "loopStart": 0, "loopEnd": 4, "snap": 0.25, "zoom": 72, "trackH": 64,
+  "tracks": [
+    {"id":"demo-organ","kind":"vinst","pluginId":"vkeys","name":"Órgano tumbao","color":"#24A775","vol":0.36,"pan":0,"sendA":0.08,"sendB":0,"cutoff":18000,"devices":[],"pluginParams":{"model":"organ"}},
+    {"id":"demo-bass","kind":"vinst","pluginId":"vbass","name":"Bajo con púa","color":"#338CC7","vol":0.42,"pan":0,"sendA":0,"sendB":0,"cutoff":18000,"devices":[],"pluginParams":{"model":"pick"}}
+  ],
+  "clips": [
+    {"id":"demo-chords","track":0,"kind":"midi","name":"Am · G · F · E7","start":0,"len":4,"notes":[
+      {"p":57,"s":2,"d":2,"v":93},{"p":60,"s":2,"d":2,"v":89},{"p":64,"s":2,"d":2,"v":86},
+      {"p":55,"s":18,"d":2,"v":93},{"p":59,"s":18,"d":2,"v":89},{"p":62,"s":18,"d":2,"v":86},
+      {"p":53,"s":34,"d":2,"v":93},{"p":57,"s":34,"d":2,"v":89},{"p":60,"s":34,"d":2,"v":86},
+      {"p":52,"s":50,"d":2,"v":99},{"p":56,"s":50,"d":2,"v":94},{"p":62,"s":50,"d":2,"v":90}
+    ]},
+    {"id":"demo-bassline","track":1,"kind":"midi","name":"Raíces y contratiempos","start":0,"len":4,"notes":[
+      {"p":45,"s":0,"d":3,"v":108},{"p":45,"s":10,"d":2,"v":83},
+      {"p":43,"s":16,"d":3,"v":108},{"p":43,"s":26,"d":2,"v":83},
+      {"p":41,"s":32,"d":3,"v":108},{"p":41,"s":42,"d":2,"v":83},
+      {"p":40,"s":48,"d":3,"v":108},{"p":44,"s":62,"d":1,"v":87}
+    ]}
+  ],
+  "locators": [{"bar":0,"name":"Tumbao de cuatro compases"}],
+  "scenes": [{"name":"Idea","slots":{}}],
+  "serumStates": {}, "drumRacks": {}, "assetsPacked": {}
+}
+```
+
+### Formato que debe tener la respuesta final de la IA
+
+1. **Primero, decisiones musicales.** BPM, compás, tonalidad, duración objetivo y carácter del tema.
+2. **Luego, proyecto ejecutable.** Tabla o lista de pistas con instrumento nativo, preset o fuente, ruteo, secciones y un motivo o patrón con posiciones inequívocas.
+3. **Si se pidió un proyecto completo, entrega primero el `.vdawpack` real que abre en Vigilio con sus medios.** Añade MIDI, WAV o stems como descargas opcionales si se pidieron. Indica el origen temporal de cada stem separado e informa de cualquier recurso pendiente.
+4. **Verificación.** Informa qué archivos abriste, qué rango renderizaste y qué se escuchó. Si la sesión depende de una grabación o comprobación pendiente, dilo explícitamente.
+
+## Laboratorio de vocal chops, grabación y remix
+
+### Construye una toma que se pueda editar
+
+1. **Fuente y sesión.** Importa una voz propia o con permiso de uso. Guarda la toma completa como `Voz fuente`. Trabaja sobre una copia. Anota tempo de origen, tonalidad si se conoce y dónde cae el primer acento en el tiempo musical. En un remix con varios stems, colócalos desde el mismo origen antes de mover frases.
+2. **Si vas a grabar.** Elige la entrada estéreo o el canal mono que realmente recibe el micrófono. Usa una sola ruta de monitoreo al cantar y auriculares cerrados si hay retorno de la base. Busca margen durante la prueba de nivel. Picos aproximados de −18 a −8 dBFS son un punto de partida cómodo para una toma dinámica. Verifica también que la interfaz y la entrada del navegador estén limpias. Una forma de onda baja se puede subir; una toma saturada en la entrada requiere repetir esa parte.
+3. **Alineación.** Ajusta cuenta previa y prueba una palmada o consonante marcada sobre el metrónomo. La compensación de Vigilio estima la latencia desde el navegador. Si tienes dos rutas de monitoreo, prueba cada una por separado. Comprueba la ubicación de la forma de onda y mide el desfase repetido antes de corregir la compensación.
+4. **Comping.** Cuando el clip contiene varias tomas, selecciona la toma por cada uno de sus cuatro tramos. Evalúa fraseo, nota y consonante. Escucha cada unión con y sin la base. Arranca con un crossfade corto, por ejemplo 15–35 ms si las dos partes tienen suficiente margen. Si la frontera fija divide una palabra o una respiración importante, duplica y edita los clips en Arrangement para controlar ese corte.
+5. **Preparación del remix.** Alinea primero el downbeat y luego el acento de las palabras. Corrige deriva con pocos marcadores Warp. Prueba Tones o Complex según la voz; compara ambos y la señal sin Stretch en palabras sostenidas y sibilantes. Si la reinterpretación pide cambiar juntos tiempo y tono, prueba Re-Pitch. Guarda la grabación sin procesar y una referencia de la versión que elegiste.
+
+### Elige una de tres rutas para cortar y tocar
+
+| Ruta | Cuándo conviene | Procedimiento y control |
+|---|---|---|
+| **Clips de audio en Arrangement** | Quieres un montaje preciso, una respuesta única o una consonante con su respiración | Divide en el ataque, conserva el contexto que le da sentido y usa **Snap Cero** y fades si quedan clics. Para un corte percusivo, prueba un fade de entrada de 2–5 ms y salida de 5–15 ms ajustando a oído. Comprueba que el fade conserve la consonante. En vocales sostenidas, compara una unión más larga. |
+| **Drum Rack** | Quieres tocar varios cortes percusivos con pads o secuenciador | Usa **Detectar Transientes**, corrige los marcadores por oído y prueba **Slice a 16 Pads**. Revisa cada pad y su número MIDI real, ajusta inicio, fin, nivel, afinación y choke cuando necesites que un corte termine al disparar otro. Los transientes son sugerencias. Una consonante y su vocal pueden pertenecer al mismo corte. |
+| **V-Sampler o Sample del Synth** | Quieres convertir una vocal afinada en instrumento o hacer un motivo melódico | Prepara una vocal estable y documenta su nota raíz. En **V-Sampler** usa una zona y comprueba su rango. En **Vigilio Synth → OSC → SAMPLE** carga el corte con **+ Sample**, asigna la raíz y usa disparo único para ataques. Prueba Loop en una vocal sostenida revisando la unión a oído. Con una sola muestra, conserva un rango pequeño antes de ampliar a otras octavas. |
+
+Para una melodía, verifica primero la afinación de la parte estable. Una muestra de La4 se puede mapear con raíz MIDI **69** y tocar en La4, Do5 y Mi5 con **69, 72 y 76**. Si al subir notas el corte se acorta demasiado o cambia de carácter, prepara más raíces o usa la edición de clip con Stretch para ese pasaje. Una respiración o una consonante funciona por ritmo aunque carezca de nota estable.
+
+### Ejemplo reproducible de dos compases a 100 BPM
+
+Usa 4/4, La menor y un corte estable grabado en La4. Crea un MIDI de dos compases en V-Sampler o en Vigilio Synth en modo Sample. Cada paso es un dieciseisavo, `s` empieza en cero y `d` mide pasos. A 100 BPM una negra dura 600 ms y un paso dura 150 ms. El patrón deja espacio a la voz principal e introduce una anacrusa suave. La envolvente, la duración del WAV y el modo del instrumento determinan la longitud audible de cada disparo.
+
+~~~json
+[
+  {"p":69,"s":0,"d":3,"v":105},
+  {"p":72,"s":6,"d":2,"v":90},
+  {"p":76,"s":10,"d":2,"v":98},
+  {"p":72,"s":14,"d":1,"v":72},
+  {"p":69,"s":16,"d":3,"v":106},
+  {"p":76,"s":22,"d":2,"v":94},
+  {"p":72,"s":26,"d":2,"v":89},
+  {"p":69,"s":30,"d":1,"v":76}
+]
+~~~
+
+Los golpes de `s: 0` y `s: 16` son el motivo. Baja la velocidad de 14 y 30 si compiten con la entrada del siguiente compás. Para convertirlo en una receta de pads, reasigna `p` al mapa real del kit y usa la afinación de cada pad. Reserva el delay del último golpe de cada frase para automatizarlo. Si hay una letra, escucha que el chop no oculte las palabras importantes.
+
+### Mezcla de voz principal, dobles y chops
+
+- **Voz principal.** Edita respiraciones, toma y nivel por frases. Si el grave añade ruido, usa EQ Eight y sube su paso alto mientras escuchas el cuerpo de la voz en mezcla. En una toma con ruido real entre frases, prueba Gate / Expander con apertura rápida y floor moderado. Si abre y cierra en mitad de sílaba, baja el umbral, ajusta el detector o automatiza el nivel del clip.
+- **Control de dureza.** En De-Esser / Dyn EQ escucha la banda para encontrar la zona real de la ese. Como búsqueda inicial, recorre aproximadamente 4–9 kHz. Ajusta cantidad para controlar la consonante más problemática conservando dicción. Prueba antes de Glue Comp si la ese activa demasiado el compresor o después si aparece al recuperar nivel.
+- **Dinámica.** Para una voz clara, prueba en Glue Comp un ataque de 10–25 ms, release de 70–160 ms y ratio de 2:1 a 3:1. Baja el umbral hasta suavizar los picos que distraen. Compensa salida y escucha con bypass. Si todas las palabras parecen igual de intensas, vuelve al clip gain.
+- **Espacio y profundidad.** Mantén la voz principal estable en el centro. Usa dobles o chops en respuesta y aplica reverb corta compartida cuando pertenezcan al mismo espacio. Automatiza un envío de delay solo en la última sílaba. En 4/4 a 100 BPM, una corchea equivale a 300 ms y una corchea con puntillo a 450 ms si configuras tiempo en milisegundos. Escucha el feedback hasta que la cola termine antes de la siguiente palabra importante.
+- **Colas creativas.** Imprime la respuesta con Resample post-FX para invertir únicamente la cola. Conserva la fuente y verifica que la copia no duplique el seco. Si usas una impresión del Master para una transición, etiqueta qué otras pistas quedaron mezcladas dentro.
+
+**Comprobación antes de aprobar.** Escucha la voz seca y procesada al mismo nivel percibido, la mezcla en mono, el primer chop y la última cola. Prueba con la caja o el güiro activos. En un proyecto portable, vuelve a abrir el `.vdawpack` y revisa la referencia a la toma original, los pads o las zonas que empleaste.
+
+## Uso práctico de vistas, edición e instrumentos
+
+### De la idea a un arreglo reproducible
+
+| Área | Ejercicio y decisión |
+|---|---|
+| **Transporte y Arrangement** | Escribe una frase de cuatro compases con una respuesta al final. Activa el loop sobre ese rango, sitúa localizadores en el comienzo y el remate y prueba desde antes y desde la mitad. En 4/4 a 174 BPM con tempo constante, ocho compases duran aproximadamente 11,03 s. Si hay cambios de tempo o compás, usa las posiciones de Vigilio para calcular el rango. |
+| **Session View** | Crea escenas `A Pulso`, `B Respuesta` y `C Descanso`. Usa una cuantización de lanzamiento de un compás como inicio y comprueba qué slots continúan o paran cuando cambias de escena. Graba una vuelta A–B–A–C y vuélcala en Arrangement. Oye el primer golpe y la cola de cada cambio y revisa la posición de inserción. |
+| **Piano Roll** | Programa primero los anclajes a tiempo y después los golpes secundarios. Usa notas fantasma para ver qué deja libre otra capa. Ajusta velocity en hats y compases de respuesta. Aplica Chop únicamente a la nota del redoble. Usa Strum en una copia de un acorde, compara con el original y conserva el gesto que siga el pulso. |
+| **MIDI, Capture y MIDI Learn** | Graba la frase con metrónomo o recupérala con Capture MIDI inmediatamente después de tocar. Revisa inicio, Note-Off y overdub. Vincula un control físico a la última perilla tocada y prueba su recorrido. Elige cuantización de grabación cuando el género lo pida y usa ajuste posterior si necesitas conservar acentos fuera de rejilla. |
+| **Automatización** | Dibuja un movimiento de cutoff o envío en el último compás y un punto de retorno al valor base. Reproduce desde antes del movimiento y desde dentro. Usa un destino visible para esa pista y documenta si la modulación vive en el clip, la pista o la matriz del Synth. |
+| **Audio y Media Pool** | Compara un break estirado en Beats con el original, un pad en Texture o Complex y una respuesta en Re-Pitch. Revisa transientes, colas y estéreo. Reutiliza el mismo medio cuando solo cambien trim y fades del clip. Recorta las copias de trabajo pesadas si la sesión lo necesita y conserva los originales que permitan volver atrás. |
+| **Biblioteca y plantillas** | Prueba Signature o Andes en contexto. Usa un kit o plantilla para acelerar el comienzo. Cambia los patrones, el motivo y el arreglo para que cumplan el encargo. En una carpeta local grande, preescucha y añade al proyecto únicamente los archivos que se usan. |
+| **Mixer, Browser y ventanas** | Usa Split Mixer para ajustar niveles mirando el arreglo. Abre el Synth o un medidor solo cuando lo necesites y comprueba qué pista estás editando. Desde Device Chain reordena o haz bypass de un efecto y compara a nivel parecido. Usa Info View o la paleta para localizar la acción. |
+
+### Una prueba útil por instrumento
+
+| Instrumento | Prueba musical y comprobación |
+|---|---|
+| **Vigilio Synth** | Dibuja dos compases de bajo con una nota sostenida y dos respuestas cortas. Empieza en WT con una voz. Ajusta envolvente al patrón antes de añadir unísono o morph. Comprueba afinación, release y centro estéreo en tres registros. |
+| **Drum Rack** | Haz una vuelta de kick, caja y dos hats. Mapea el choke de los hats si el cerrado debe apagar al abierto. Añade dos capas de caja con rangos de velocity útiles y prueba golpes a 45, 85 y 120 para oír la transición. Cambia el volumen del pad antes del bus cuando el problema sea solo un golpe. |
+| **V-Chicha Guitar** | En La menor, puntea La–Do–Mi y responde Sol–Mi. Da un poco más de duración a la primera llegada y deja una corchea libre al final de frase. Compara puente y mástil sobre el mismo MIDI. Prueba spring y tape delay con el güiro sonando. |
+| **V-Andes Winds** | Prueba quena con La–Do–Re–Mi y un silencio al final de cada frase. Ajusta chiff para que el ataque se lea sin perforar el oído y retrasa vibrato en una nota larga si el modelo lo permite. En zampoña prueba alternancia Ira/Arca en una respuesta corta y escucha que no rompa el pulso. |
+| **V-Andes Strings** | En charango, contrapón un rasgueo corto a un repique final. En arpa, separa bajo y respuesta aguda en registros que no tapen a la quena. Usa un glissando breve con hueco para que la cola se entienda. |
+| **V-Cumbia Keys** | Programa acordes de órgano en contratiempos y prueba release corto. Duplica la frase para una respuesta de brass o acordeón en el coro. Ajusta musette o chorus con el punteo. Si se confunden, separa registro y duración antes de subir brillo. |
+| **V-Latin Bass** | Escribe La con respuesta Mi y una anticipación Sol♯–La cuando vuelva la tónica. Métricamente, escucha cada final con kick y percusión. Compara Finger y Pick con la misma frase y ajusta cuánto ataque o nota sostenida necesita la canción. |
+| **V-Percussion Engine** | En cumbia a 100 BPM, alterna una pasada larga de güiro con cortes, cáscara de timbal a nivel secundario y conga abierta que responda al bajo. Escoge las articulaciones del instrumento y confirma su mapa para no trasladar accidentalmente las notas de un Drum Rack. |
+| **V-Sampler** | Mapea tres muestras reales con raíz grave, media y aguda. Añade una segunda capa a una zona si hay dos intensidades genuinas. Toca una escala lenta y tres velocidades alrededor de los límites de zona. Ajusta nota raíz, envolvente, nivel y transiciones antes de exportar el paquete. |
+
+Verifica que cada instrumento cumpla una función. Una parte rítmica gana definición si las notas tienen buenas duraciones y descansos, aunque use un preset sencillo. Para instrumentación regional, preserva el carácter del patrón y escucha cómo se articulan guitarra, bajo, vientos y percusión antes de humanizar toda la sesión.
+
+## Vigilio Synth y dispositivos en una cadena real
+
+### Diseña primero la voz del instrumento
+
+1. **Oscilador y frase.** Empieza con un INIT o copia del preset. Programa una frase con notas cortas y largas. Elige un oscilador y ajusta nivel, octava, fase y envolvente. Añade B, C, Sub o Noise si aportan ataque, cuerpo, registro o textura. En **OSC Mapping** puedes reservar una fuente a un rango de nota o velocity. El ruteo por fuente elige Main, F1 o F2. Si usas Sub Direct Out, comprueba el sub al cambiar la cadena de FX y en el fader de pista.
+2. **Elige el motor según el WAV.** Usa **WT + WAV** para recorrer una tabla, **Sample + Sample** para tocar la grabación con raíz y límites de loop, y **Granular + Sample** para dispersar granos. Usa **Spectral + Sample → Resíntesis de audio** cuando busques extraer un timbre tonal de una posición. La resíntesis usa los armónicos de una ventana alrededor de esa posición y suena como oscilador. Para conservar frase, respiración y transientes del WAV, usa un clip o Sample.
+3. **Ajusta y compara los motores.** En **Global → Motor de osciladores**, usa Clásico para reproducir el carácter de un patch existente. Prueba Alta resolución cuando necesites más armónicos en graves o una distorsión interna con sobremuestreo 4×. El máximo es de 128 parciales y baja con la frecuencia de la nota. Compara un grave, un agudo y un acorde de varias voces a nivel similar. Si el set se vuelve pesado, limita el unísono y prueba la misma frase antes de decidir qué pista imprimir.
+4. **Modulación con propósito.** Prueba una envolvente en cutoff para el ataque, un LFO sincronizado en WT POS para el movimiento y una macro para la variación de arreglo. En MATRIX ajusta cantidad y curva de remapeo por ruta. Comprueba los dos extremos de cada macro. Usa los seis LFO, cuatro envolventes y ocho macros según el patch lo necesite. Mod Wheel (CC1) y Pitch Bend permiten interpretación. Para guardar un gesto, comprueba si corresponde a automatización, a la interpretación MIDI admitida o a una modulación interna.
+5. **Color por etapas.** En Morph prueba Tilt para el balance armónico, Odd/Even para pares frente a impares, Shift para mover contenido y Formant para carácter vocal. Activa FM B→A con poca profundidad y escucha el pitch de la nota al aumentar. Para acentos metálicos prueba RM o Bode en una respuesta. Con dos filtros, asigna cada fuente a su ruta y compara qué señal pasa. Añade los FX internos que cumplan un papel audible. Distorsión y Filter FX definen color, EQ y compresor ajustan contorno, y delay, convolución y chorus aportan espacio o ancho.
+
+### Ajustes de patch que puedes copiar a un estado existente
+
+| Control | Clave y caso verificable |
+|---|---|
+| Motor de osciladores | `oscQuality: 0` clásico y `oscQuality: 1` alta resolución. Conserva el valor previo en patches existentes hasta decidir con una comparación. |
+| Modo A | `Amode: 0` WT, `1` Sample, `2` Granular, `3` Spectral. B y C usan su propia letra. Un WAV de tabla y un sample son medios distintos en el patch. |
+| Sample A | `AsamplePlay: 0` loop y `1` disparo único. `AsampleRoot` es MIDI 0–127, con 60 como raíz por defecto. `AsampleLoopStart` y `AsampleLoopEnd` son porcentajes con inicio anterior al final. `AsmpPos` controla posición de lectura o análisis según el motor. |
+| Spectral A | `AspectralSource: 0` síntesis armónica y `1` resíntesis de audio. Para la segunda conserva `AsmpId` y su medio en el paquete. Verifica la nota raíz y escucha dos posiciones con contenido diferente. |
+| Modulación | `["LFO1","Apos",12]` es un punto de partida para WT POS en un patch que use A. `["ENV2","F1cut",20]` necesita un oscilador ruteado a F1 y F1 activo. Conserva el estado del LFO, la envolvente y demás campos del patch de partida. |
+
+Las claves `serumStates` y el tipo de pista `serum` se conservan en el formato del proyecto. En instrucciones y nombres de pistas usa **Vigilio Synth**. Antes de exportar, reabre una copia y prueba la raíz, una nota aguda, las posiciones de tabla y las macros utilizadas.
+
+### Prácticas de síntesis con un resultado musical
+
+- **Reese de dos capas, Fa menor a 174 BPM.** En sub, prueba las notas MIDI 29 y 36 con envolvente corta al soltar. Comprueba la octava real del patch y escucha el peso de las dos notas en mono. En medios, prueba una wavetable con dos o tres voces, LFO a WT POS y Formant moderado. En la segunda respuesta, añade FM B→A o cambia a RM para un acento de una nota. Usa Multiband 3B o un filtro para dejar el grave al sub, y Shaper 3B en medios para el contorno rítmico. Alterna seco y procesado a nivel parecido y verifica kick más sub en mono antes de imprimir la respuesta.
+- **Gesto granular de entrada.** Importa una vocal o una nota de arpa breve. Prueba granos de 70–120 ms y densidad moderada. Ajusta posición para tomar cuerpo y dispersión baja para empezar. Automatiza un envío de reverb en el remate o edita una impresión post-FX. Si la capa se vuelve borrosa, reduce densidad o duración. Conserva una versión seca y verifica que la textura no se convierta en ruido sobre la voz.
+- **Respuesta espectral de un mismo archivo.** Importa una vocal que cambie de sonido entre dos zonas. Prueba `AsmpPos` alrededor de 25 y 75, raíz MIDI correcta y una nota igual en las dos versiones. Mantén la envolvente constante. Si las dos zonas suenan parecidas, abre el archivo para elegir ventanas con armónicos diferentes. Usa la variante más brillante como respuesta o capa de transición y empaqueta la muestra original.
+
+### Aplicación de cada dispositivo con un criterio de salida
+
+Los valores de abajo son puntos de partida. El umbral depende del nivel que entra. Usa Solo para localizar detalles y haz la decisión final con las otras pistas sonando. Iguala el nivel al hacer bypass.
+
+| Dispositivo | Ejercicio y ajuste de partida | Señal de que funciona |
+|---|---|---|
+| **MIDI Scale / Chord / Arp** | En La menor, prueba una idea de una nota con y sin acorde y usa arpegio a corcheas para una variación. Ajusta octavas y gate a la duración de armonía. | Los cambios de acorde coinciden con el arreglo y las notas se pueden reconstruir si necesitas un MIDI con el arpegio escrito. |
+| **EQ Eight** | En un synth brillante que comparte mezcla con la voz, escucha bandas hasta localizar la acumulación. Prueba un recorte ancho de 1–3 dB cerca del conflicto y un paso alto si la pista carece de una función de grave. Usa M/S solo cuando el problema se concentra en centro o lados. | La voz se entiende y el instrumento conserva su carácter. Revisa el centro en mono y vuelve a comparar con el EQ desactivado. |
+| **Glue Comp** | En bus de batería, empieza con ratio 2:1, ataque de 15–30 ms, release según el groove y umbral para 1–3 dB de reducción en golpes fuertes. Prueba mezcla parcial si quieres más ataque seco. | El bus conserva los ataques y la reducción se recupera entre golpes. La ganancia recuperada permite evaluar el cambio de dinámica. |
+| **Gate / Expander** | En toma ruidosa, ajusta el umbral escuchando sílabas suaves, floor moderado y release que permita terminar la frase. Filtra el detector si el ruido de graves lo activa. | Se controla el fondo entre frases y la respiración y las terminaciones siguen siendo naturales. |
+| **De-Esser / Dyn EQ** | Usa la escucha de banda para localizar una ese, platillo duro o consonante en un chop. Empieza con reducción pequeña en los picos. | La consonante sigue clara. Al comparar a nivel parecido, cae la dureza y se mantiene el brillo general. |
+| **Saturator** | En bajo de medios, prueba 2–5 dB de drive, mezcla parcial y ajuste de salida. Escucha modo bipolar para un color asimétrico. Para Tuned Feedback, parte de la nota del riff y sube mezcla lentamente. Compara render y escucha en vivo si sus opciones de sobremuestreo difieren. | Gana lectura en altavoces pequeños, el tono sigue reconocible y el feedback se apaga a tiempo. Los picos del render quedan dentro del margen del bus. |
+| **Transient Shaper** | En caja con demasiada cola, baja Sustain en pasos pequeños. Si falta pegada, sube Attack con mezcla parcial y vuelve a mirar el pico. | El golpe se distingue de los hats y la cola libera espacio para el siguiente evento. |
+| **Track Delay & Space** | Prueba eco filtrado en una sola respuesta, con feedback de 15–30 % como arranque. Si necesitas el mismo ambiente en varias pistas, compara usar un retorno. Automatiza el envío para un final de frase. | Las repeticiones quedan detrás del ataque y dejan libre la voz siguiente. El render incluye la cola elegida. |
+| **Multiband 3B** | En Reese, escucha cada banda. Ajusta los cruces de acuerdo con la zona del sub y realza la lectura de medios con drive moderado. Empieza con poca mezcla de la banda procesada. | En la suma total mejora el carácter y se conserva el sub. Vuelve a escuchar en mono y con el kick antes de aprobar. |
+| **Shaper 3B** | En medios de bajo, elige Volume y una curva sincronizada a transporte. Redondea esquinas para evitar clics. Prueba MIDI para disparar con un golpe y Signal Follower para una fuente de dinámica variable. Usa una instancia de pan o filtro si esa función tiene un papel claro. | El movimiento empieza donde lo esperas y mantiene la intención al repetir el loop, saltar de posición y exportar una selección. |
+| **Utility** | Compensa nivel después de color. Comprueba polaridad L/R y prueba Bass Mono según la zona útil del bajo. Evalúa el ancho junto con la reverb y otros instrumentos. | El peso y el motivo siguen presentes en mono, con estéreo útil en los lados al volver al modo normal. |
+| **V-Amp & Pedalboard** | Para chicha, parte del sonido limpio, filtra o ajusta el brillo de amp/cab y añade spring. En una fuga selvática, prueba wah o phaser como un gesto automatizado, y ajusta la salida después del fuzz. | Se oye la púa y el punteo conserva afinación y ataque entre güiro y timbal. Las colas de spring y tape caen con el groove. |
+| **Parallel Rack & Macros** | En una guitarra o Reese, usa una cadena directa y una con drive y filtro. Ajusta niveles de ramas, controla color y mezcla con una macro y define extremos útiles. Repite con dos ramas antes de añadir las demás. | En A/B a nivel parecido, la rama procesada suma color sin doble ataque ni pérdida del centro. Prueba el extremo de la macro y escucha la suma en mono. |
+
+### Mezcla y control antes del master
+
+1. Arma una mezcla estática a volumen de escucha cómodo. Empieza por voz o motivo, kick y bajo. Separa por registro, duración o arreglo las capas que compiten. Revisa SOLO y MUTE en cada grupo. Cuando escuches dos rutas secas, verifica que el bus sea la única salida principal de sus pistas.
+2. Para sidechain rítmico, elige la pista o pad de kick que debe disparar el ducking. Ajusta profundidad y recuperación para que el bajo regrese a tiempo. En una pista con sub independiente, decide si hace falta ducking en el sub, en medios o en ambos. Dibuja un contorno de ganancia y compruébalo en el golpe aislado, el groove completo y un arranque desde el medio del clip.
+3. Usa **REF A/B** para comparar tono, dinámica y profundidad a volumen similar. En Master Utility & SPAN revisa picos, correlación, ancho y mono. Escucha fragmentos cortos que tengan densidad parecida. Si el estéreo desaparece en mono, busca la pista o retorno que causa el cambio. Ajusta allí antes de cerrar el master.
+4. Deja un margen de mezcla adecuado y analiza el master antes de descargar. Una comparación útil es escuchar un coro con el limitador activo y en premaster a nivel parecido. Si el limitador tiene que empujar todos los golpes, vuelve a la mezcla, identifica los picos y ajusta su fuente. Usa LUFS para documentar la versión de entrega, y confirma que el destino y la intención del tema admitan ese nivel.
+
+## Rendimiento, sincronización y diagnóstico de sesión
+
+### Empieza por una prueba controlada
+
+Guarda una copia con medios. Anota versión del DAW, navegador, equipo, interfaz, frecuencia de reproducción, tempo, tramo, pistas activas, voces de unísono y efectos relevantes. Usa el mismo loop y el mismo inicio para cada comparación. Cambia una cosa a la vez. Distingue una subida de costo al preparar el material, un problema al reproducir y un tiempo de render largo.
+
+| Qué observas | Primeras comprobaciones | Intervención y prueba |
+|---|---|---|
+| **El cursor o el medidor se mueve a saltos, pero el audio sigue** | Cierra ventanas flotantes, scopes o paneles no usados, y repite el tramo. Comprueba si seguir el cursor mientras haces zoom o scroll cambia lo que observas. | Compara Arrangement, Session y ventanas visibles. Reporta “interfaz” si el audio mantiene señal. Conserva la posibilidad de abrir el Synth y ver la modulación cuando la necesites. |
+| **Cortes o chasquidos durante el drop** | Compara desde el mismo inicio con un SYNTH de una voz y luego con el unísono, granular o FX de esa pista. Prueba también el mismo tramo con el Synth flotante cerrado. | Reduce primero voces, densidad o colas que aporten poco. Comparte retornos si representan el mismo ambiente. Congela Synth o instrumentos nativos con MIDI, o imprime un tramo a WAV para conservar su sonido con menos cálculo en vivo. Revisa picos y alineación tras la sustitución. |
+| **El sonido se pierde al mover el cursor** | Mira si el transporte sigue activo y si avanza la posición. Al soltar el cursor, comprueba que el inicio corresponde al compás elegido. Revisa Mute, Solo, encaminamiento, clips desactivados, loop, pistas o slots de Session que hayan tomado el control, clips faltantes, automatización y medidor Master. | Reproduce desde un compás anterior y luego salta directamente a la misma zona. Comprueba segundos y compases. Si el problema se repite, prueba el rango en render offline para distinguir una condición de reproducción de una edición o fuente que ya sale en silencio. |
+| **Solo hay silencio al exportar** | Revisa modo, rango, buses, inclusión de retornos, pistas silenciadas y audio faltante. La cola puede quedar fuera del rango. Una exportación de selección imprime ese tramo del Arrangement. | Exporta primero unos compases con señal, reimporta el archivo a una sesión limpia y verifica el primer golpe, la cola y la salida del bus. Si exportas lo tocado en Session, confirma que la actuación se volcó al Arrangement. |
+| **El primer Play tarda y el segundo funciona mejor** | Prueba desde un proyecto recién abierto y a continuación repite el mismo tramo. Mira clips con Warp, medios largos, buffers de batería y saltos directos a una sección lejana. | Espera a que carguen los medios antes de probar. Usa una impresión editada de una zona que se reproduce constantemente si la preparación se repite. Documenta Play en frío y en caliente como pruebas distintas. |
+| **La memoria sube al importar audio** | Observa duración y canales antes que el tamaño del ZIP. Un minuto de audio estéreo a 48 kHz en Float32 ocupa aproximadamente **23 MB** solo en muestras decodificadas. El navegador puede mantener además el original, picos, copias invertidas, caches de Warp y buffers de reproducción. | Reutiliza el mismo medio y guarda versiones en copias de proyecto. Preescucha en la carpeta local e importa lo que se usa. Conserva la frecuencia y fuente que necesites para entregar. Si vas a usar **Liberar cachés RAM / Audio**, hazlo detenido y vuelve a medir el primer Play. |
+| **El render tarda mucho o se queda sin memoria** | Comprueba duración, frecuencia, retornos, colas, número de stems y voces. Calcula cuántos segundos estás renderizando, incluyendo silencio antes o después. | Ensaya con un rango corto a la misma resolución que la entrega. Desactiva retornos solo cuando sea parte del entregable y escoge el rango explícitamente. Usa 96 kHz cuando lo pida el flujo. Para un diagnóstico, separa tiempo de render de tiempo de escritura o descarga. |
+
+### Qué conservar al optimizar
+
+- **Calidad de origen.** Conserva grabaciones, wavetables y muestras originales en el paquete o respaldo. La RAM de reproducción representa audio decodificado. Cambiar el formato de un archivo original por uno comprimido puede reducir el disco y dejar prácticamente igual la memoria decodificada. En un render para mezclar, comprueba la resolución de destino y la ganancia.
+- **Edición y comparación.** Conserva MIDI, preset, automatización, mapeos y ruta de la pista que hagas Freeze, Bounce o resampling. Usa pre-FX si quieres mantener abierta la decisión de mezcla, post-FX si quieres conservar el timbre procesado, y Master solo para un fragmento integral. Verifica qué salió por los retornos y si hay cola que deba mantenerse. Después de imprimir, elige qué versión suena.
+- **Sincronización.** En cambios de tempo o compás, compara la duración de la impresión y sus bordes con la rejilla. Para entrega formal, usa **Exportar Pro** y revisa el origen común. Revisa automatización y afinación después de recurrir a Freeze o Bounce. Evita asumir que una impresión incluye exactamente las mismas rutas o compensación que un master.
+- **Capacidad real.** Vigilio prepara audio con anticipación, reutiliza cachés y reduce trabajo visual oculto. La frecuencia de render es una opción de exportación. Para cuantificar CPU, RAM o latencia, repite el mismo proyecto y tramo en el mismo hardware y distingue las métricas del proceso del navegador de una medición del audio. Anota si el control de latencia usa datos del navegador o una prueba física de ida y vuelta.
+
+**Prueba mínima para una sesión exigente.** Ejecuta primer Play y segundo Play. Salta antes y después del punto problemático, reproduce el mismo tramo con y sin el Synth abierto, cambia una escena con la rejilla elegida, acciona Solo/Mute y comprueba Master. Exporta el tramo denso y reabre el paquete. Si se repite el fallo, conserva el tiempo exacto, tipo de pista y acción que lo activa. Si no se reproduce en la prueba, indica el intervalo y las condiciones comprobadas.
+
+## Talleres de producción y entregas de ingeniería
+
+### Pop o remix vocal a 100 BPM, 4/4, La menor
+
+**Objetivo.** Voz principal inteligible y una respuesta que puedas reconocer al segundo pase. En una maqueta de **48 compases** a tempo fijo, coloca intro 1–4, verso 5–12, pre 13–16, coro 17–24, break 25–28, segundo verso 29–36, coro final 37–44 y salida 45–48. Los números son compases visibles desde 1. El cuerpo dura **1:55,2** antes de colas, a 100 BPM.
+
+- **Verso.** Comp de voz con ratos de respiración, percusión contenida, bajo de una sola función y armonía La menor–Fa–Do–Sol como punto de partida. Si una nota vocal sostenida choca con un acorde, cambia el voicing o el acorde antes de forzar afinación.
+- **Coro.** Reserva los chops para responder a las últimas palabras. Usa el motivo de dos compases de este manual. Agrega una segunda voz o capa solo si mejora la lectura. Prueba una reverb corta compartida y una cola de delay en el cierre.
+- **Variación.** En el último coro, quita el bajo o los hats durante un tiempo antes de que vuelva el motivo. Edita la cola del chop si se come ese silencio. Ajusta clip gain y compresión con la voz más fuerte del tema.
+- **Entrega.** Guarda un paquete con takes, samples y presets. Exporta master y, si se piden, stems **Lead Vocal**, **Doubles**, **Chops**, **Music**, **Bass**, **Drums** y **FX** desde el mismo origen. Una versión instrumental debe verificarse desde las rutas de voz y retornos para conservar solo lo que el encargo considere instrumental.
+
+### DnB o neurofunk a 174 BPM, 4/4, Fa menor
+
+**Objetivo.** Grave definido y frase de llamada y respuesta que conserve la caja. En una maqueta de **64 compases**, coloca intro 1–8, build 9–16, drop A 17–32, break 33–40, build corto 41–48 y drop B 49–64. El cuerpo dura aproximadamente **1:28,3**, antes de colas.
+
+- Usa el kit para kick y snare principales y otro clip o pista para un break si añade textura. Contrasta la caja fuerte con ghost notes suaves en huecos. Compón el sub en MIDI con Sub Clean y crea un patrón complementario en Reese. Escucha qué ocurre si quitas el segundo kick, y conserva la versión que deja la mejor respuesta de bajo.
+- En el drop A, usa un motivo de dos compases. Al final del cuarto compás, libera parte del grave para un chop o un silencio. Para el drop B, cambia el ritmo de la respuesta o su articulación. Prueba resonancia o FM y conserva el bajo central. Si haces una impresión post-FX, corta esa respuesta sin truncar la cola de la siguiente.
+- En **DRUMS** compara Glue Comp suave con los faders sin procesar. En **BASS** prueba el mono, alinea el sub con el kick y modula solo la capa de medios si el sub ya respira. En master confirma qué hace el limitador en la caja y escucha la referencia a nivel comparable.
+
+### Chicha y cumbia fusión a 100 BPM, 4/4, La menor
+
+**Objetivo.** Un punteo que dialogue con voz, órgano y percusión. Para ocho compases, usa 1–2 llamada de guitarra, 3–4 respuesta de órgano y voz, 5–6 guitarra con güiro más abierto y 7–8 cierre con timbal, silencio o pickup. Repite con una fuga que cambie registro o instrumento.
+
+- Elige V-Chicha Guitar y V-Amp con spring moderado. Deja que V-Latin Bass marque el tumbao y conserva la relación entre final de nota y golpe de bombo. Usa V-Percussion para articulaciones claras. El órgano puede reforzar el contratiempo, y una quena o un charango puede tomar la respuesta en una sección.
+- Prueba los dos últimos compases de la fuga solos y dentro de la canción. Usa EQ Eight para el cruce entre voz, guitarra y órgano, y controla colas desde el retorno. Si el timbal satura el bus, ajusta el instrumento o el fader de pista, y escucha al mismo nivel antes de mover el techo del Master.
+- Guarda un set con MIDI y una pista de audio únicamente para una voz, toma o capa impresa que se necesite. Reabre el paquete y comprueba las muestras de percusión cuando el kit use medios externos.
+
+### House, ambient y música a imagen
+
+- **House.** A 128 BPM en 4/4, programa kick en los pasos 0, 4, 8 y 12; clap en 4 y 12; hat abierto en 2, 6, 10 y 14. Deja respirar el bajo con gate de nota y un sidechain moderado. Prepara escena de groove y escena de break. Haz que el cambio de energía se oiga con automatización de filtro, salida de una capa y un cambio de frase.
+- **Ambient.** Alarga las envolventes y deja una capa estable, una textura granular y una voz melódica con silencios. Usa cambios pequeños de macro en lugar de acumular generadores. Escucha el final del render y la resonancia de cada cola. Para loops, exporta una versión exacta y comprueba la unión al repetirla.
+- **Música a imagen.** Marca entradas, cambios y final en localizadores con la posición que te pidan. Revisa duración exacta, espacio para voz y versión sin motivo si la solicitan. Si el destino pide 48 kHz, confirma frecuencia y fecha de la versión de referencia. Exporta orígenes comunes, añade colas como entregable aparte si la edición necesita un final exacto.
+
+### Protocolo de entrega y aceptación
+
+| Qué pidieron | Qué entregar y cómo comprobar |
+|---|---|
+| **Sesión editable** | `.vdawpack` con pistas fuente, medios y sus identificadores. Ábrelo como una sesión aparte, compara el número de pistas y valida medios, kits, zonas, tomas, buses, automatización y comienzo de dos o tres secciones. Un paquete con faltantes necesita que indiques qué medios recuperar. |
+| **Master final** | WAV a bits y frecuencia solicitados. Como punto de partida para intercambio de audio, 24-bit/48 kHz. Elige rango y colas. Identifica cuál archivo lleva limitador. Comprueba true peak, LUFS integrado, clipping, centro mono, primer ataque y última cola. El techo depende del destino y de la intención del tema. |
+| **Premaster y stems** | Premaster y stems con origen común y las rutas acordadas. Para transferencia con margen y ganancia de origen, usa la opción de 32-bit float crudo cuando corresponda. Decide si los retornos van separados o incluidos. Sumarlos puede diferir de un master procesado por compresión o limitación de bus. Si la suma exacta es requisito, reimporta y verifica antes de entregar. |
+| **Edición, intercambio o loop** | Usa MIDI para notas, WAV para el sonido impreso y la fuente cuando alguien continuará el montaje. Si hay un loop exacto, elige cola de 0 s, comprueba sus bordes y prueba varias vueltas. Si hace falta conservar la cola, entrégala en una versión separada. |
+| **Versión A/B** | Identifica qué cambió y usa el mismo fragmento para comparar, con niveles parecidos. Indica las mediciones y el criterio de escucha real. Distingue una receta documentada de un archivo que hayas renderizado y abierto. |
+
+Al cerrar, registra nombre de archivo, BPM, compás, tonalidad, rango, frecuencia, bits, tratamiento de retornos, punto de origen y lo que verificaste. Cuando falta escuchar en la interfaz real, probar otra máquina o abrir una sesión con sus medios, identifica esa prueba pendiente con precisión. El objetivo es que otra persona pueda reproducir la entrega y seguir editando con confianza.
+
+## Flujo de producción con ediciones reversibles
+
+1. **Sesión y ruteo.** Define BPM, compás, tonalidad, duración y versión del encargo. Nombra pistas por función. Empieza con buses de percusión, bajo, música y voces según el arreglo. Haz un balance con faders y comprueba en mono. Usa retornos para espacio común y guarda la fuente seca cuando se vaya a editar.
+2. **Fuentes.** Una producción puede combinar instrumentos nativos con voces grabadas, one-shots, loops, Foley, risers y FX. Usa archivos propios o con permiso de uso, documenta la procedencia cuando toque y conserva las tomas originales. Para instrumentos tonales comprueba la nota raíz al oído o con un afinador. Si el sample es estéreo, comprueba que el contenido importante sobreviva en mono antes de abrirlo más.
+3. **Edición.** Guarda una revisión antes de recortar tomas, afinar, cambiar el tempo o imprimir efectos. Comping elige las mejores frases entre tomas. Coloca el cruce en un punto donde la continuidad de voz, fondo y fase suene natural. Para un golpe rápido prueba un fade breve y escucha que el ataque siga presente. Escucha en solo, con el beat y sobre el límite del loop.
+4. **Sidechain.** Selecciona el disparador en el Mixer y verifica el nombre. Para comprimir en función de la amplitud real, elige Sidechain de audio en Glue, escoge una pista fuente y ajusta SC HPF. El detector recibe la señal de la pista antes de sus efectos y fader. La curva del Mixer sigue disponible y se puede poner a cero si quieres evaluar solo el detector de Glue. Vigilio conserva el vínculo por ID cuando lo configuras o reorganizas las pistas. Si borras el disparador, vuelve a elegir uno. En proyectos o ejemplos anteriores, el índice `scSource` cuenta desde cero. Para una entrega editable valida también el vínculo de Shaper 3B si usa una pista MIDI o un seguidor externo.
+
+| Herramienta | Qué imprimir y cómo usarlo |
+| --- | --- |
+| **Consolidar** | Une en Arrangement clips de la misma pista y tipo. Los clips de audio conservan su ganancia, fades, reversa y Warp en el archivo generado. El fader, los envíos y los efectos externos siguen en la pista. Los clips asignados a una escena se conservan para Session. |
+| **Bounce Instrumento** | Imprime instrumento y efectos internos a una pista de audio. Úsalo como material para cortar, afinar, invertir o pasar a V-Sampler. |
+| **Bounce Post-FX / Post-Fader** | Post-FX imprime cadena y ducking antes de volumen y paneo. Post-Fader imprime también volumen y paneo. En este último puedes incluir retornos globales. En el diálogo elige 44.1, 48 o 96 kHz, Float32 y hasta 4 s de cola. El MIDI de Arrangement se conserva y se silencia por defecto. Activa **Mantener MIDI activo en Arrangement** si vas a mezclar ambas capas y compensa su nivel. |
+| **Freeze** | Usa Freeze por clips para liberar procesamiento y Unfreeze para editar. **Freeze continuo de Arrangement** conserva colas internas entre clips en un render de hasta 180 s. Su valor habitual es 2 s de cola. Los efectos externos siguen en vivo. Para comparar capas en Parallel Rack, usa FX 1 y FX 2 de cada rama y revisa la latencia que indica el Rack. Verifica el pasaje más denso después de congelar y vuelve a congelar si editas el instrumento o los clips. |
+| **Flatten** | Convierte el instrumento a audio en la misma pista, conserva su cadena de efectos externos y pide confirmación. Exporta primero una revisión editable si depende de ese patch o de expresión MIDI. |
+| **Resampling** | Usa la fuente de grabación apropiada para pista, bus o master. Desarma el print durante su reproducción y evita enrutarlo de vuelta al bus que estás imprimiendo. Etiqueta el punto de captura y conserva la fuente pre-FX para revisar el procesamiento. |
+| **Warp y MIDI** | Usa Beats en percusión, Tones como punto de partida en material monofónico, Texture para efectos, Complex para material mixto y Re-Pitch si quieres que el tono siga a la velocidad. Activa **Rango ampliado** por clip si necesitas hasta 0.25×–4×. Los extremos pueden dejar artefactos. Para material polifónico, compara Complex Phase con Complex usando el mismo clip, en estéreo y en mono. Complex Phase usa un vocoder de fase y puede exigir más preparación. La importación conserva eventos de canal y velocidad de liberación. En Arrangement y Session, Vigilio Synth reproduce Pitch Bend, CC1 y Sustain de los nuevos MIDI importados. Los instrumentos regionales y V-Sampler usan la duración del pedal de sustain. En clips antiguos, activa la expresión desde su menú contextual. En la Matrix del Synth, AT y CC74 permiten asignar presión de canal, presión por nota y timbre importados. Prueba AT → Level o CC74 → Cutoff con un destino de voz. En Piano Roll usa BEND, CC1, CC64, PRESS o CC74 para editar los puntos del canal del clip. |
+
+## Ejercicios de producción limpia y entrega
+
+### Vocal chop de dos compases · 100 BPM · La menor
+
+- Graba o importa una frase con vocales sostenidas. Duplica la toma fuente o archívala en el Pool. Recorta cuatro porciones con sentido fonético. Colócalas en Drum Rack para disparos o en V-Sampler si la línea necesita tocarse a diferentes alturas. Para invertir una sílaba con precisión, trabaja una copia de audio en Arrangement.
+- En una rejilla de 16 pasos por compás, usa A en 0, B en 6, C en 10 y D en 14. En el segundo compás cambia B al paso 4, deja vacío el 10 y responde con C en 12. Empieza con velocidades 100, 84, 94 y 72. Sigue afinando al oír el acorde. Usa fades cortos para controlar clics y conserva las consonantes que ayuden a entender la voz.
+- En el bus de voces prueba EQ Eight para quitar lo que realmente invade al bajo, De-Esser si sobresalen las eses y un envío de delay al final de frase. Compara con nivel igualado. Entrega el hook seco, un print con el efecto si se pide y el proyecto con tomas y medios.
+
+### DnB neurofunk · 174 BPM · Fa menor
+
+- Crea una capa sub centrada y un Reese con medios estéreo. Usa **Clásico** en un preset anterior hasta comparar el sonido y la carga. Prueba **Alta resolución** en una copia del patch, con la misma nota, nivel y automatización. Haz una frase de dos compases en F–Ab–Eb antes de añadir capas.
+- Envía Kick a sidechain del bajo y acorta la curva hasta que el primer golpe recupere espacio sin hueco excesivo. Usa Multiband 3B para controlar graves y Saturator en medios. Imprime con Bounce Post-FX y confirma si quieres conservar o silenciar el MIDI activo. Corta el audio en respuestas de 1/4 y 1/8 en la pista nueva. Reproduce el arreglo desde antes del drop y con un salto directo al segundo drop. Escucha centro, ataques y colas.
+- Si la sesión pesa, congela primero el Reese y comprueba el mismo tramo otra vez. Mantén sub, MIDI, preset y print por separado hasta cerrar la mezcla.
+
+### Chicha o cumbia · 100 BPM · La menor
+
+- Toca una frase Am–G–F–E7 con V-Chicha Guitar y responde con V-Andes Winds o charango de V-Andes Strings. Refuerza el movimiento con V-Latin Bass y percusión nativa o samples. Deja huecos para que punteo, canto y percusión se contesten. Agrupa guitarra y teclas, y envía un poco de espacio común.
+- Guarda una toma seca y otra procesada del punteo si el tono va a cambiar. Rebota con **Instrumento** cuando quieras elegir los efectos externos más tarde. Compara el recorrido del bajo y el bombo en mono. Si hay cancelación en el medio, baja la mezcla paralela y revisa el ruteo antes de compensarlo con EQ.
+
+### Optimización y master con una referencia reproducible
+
+1. Anota versión, navegador y tramo de prueba. En un proyecto pesado compara la reproducción normal con **Stable playback**, después de cerrar el Synth flotante o desactivar Follow. Registra si cambia el sonido, la animación o los eventos tardíos. El panel estima carga de interfaz y cachés propias. Para CPU y RAM totales consulta el sistema. Usa **Liberar cachés RAM / Audio** con el transporte parado si acumulaste temporales. El próximo Play puede volver a preparar audio.
+2. Antes del master, compara a volumen parecido con **REF A/B**, revisa mono y panel de correlación, y busca clipping de pistas o buses. Corrige el balance y los transitorios en sus fuentes. En el Master escucha cuánto reduce el limitador en el estribillo y si cambia la pegada. Anota LUFS integrado y True Peak del archivo entregado y usa el techo que pida el destino. Estima margen de premaster con la cadena final documentada.
+3. Exporta el master en el formato pedido. Por ejemplo, WAV 24-bit/48 kHz para intercambio, Float32 para un premaster que seguirá procesándose. Aplica dither solo al convertir a una resolución entera si corresponde, una vez al final. Reimporta el WAV y escucha el inicio, el drop y la última cola. Para stems, fija origen común y documenta dónde van retornos y procesamiento de bus.
+4. Empaqueta el proyecto como `.vdawpack` con sus medios. Reábrelo en una sesión aparte, verifica los samples, dos escenas, el sidechain, el render y un salto que antes fallaba. Describe qué comprobaste y dónde se hizo la prueba. Reporta como pendiente cualquier paridad, latencia o calidad extrema que aún no hayas medido.
+
+## Piano Roll · rejilla, escucha y expresión
+
+### Decide si estás editando el clip o el sonido
+
+| Abre | Úsalo para |
+| --- | --- |
+| **Clip View** | Editar el clip seleccionado. Los clips MIDI abren el Piano Roll y los de audio abren el editor de audio. |
+| **Piano Roll** | Escribir altura, posición, duración, velocidad y articulación de las notas. |
+| **Device Chain** | Ajustar el orden del instrumento y de los dispositivos MIDI y de audio de una pista. |
+| **Vigilio Synth** | Abrir el sintetizador de la pista y ajustar su patch, modulación, voicing y efectos internos. |
+
+En Selección, haz clic en un espacio vacío para colocar el cursor de edición. Haz doble clic para crear una nota o quitar una existente. En Lápiz (**B** cuando el teclado está en modo edición), haz clic o arrastra para pintar. La línea azul de la regla marca el final del clip. Arrastra su borde para dejar sitio antes de escribir más notas. Conserva una copia del motivo cuando quieras probar otra versión con Chop, Legato, Strum o Transformar.
+
+La preescucha utiliza el instrumento de la pista a la que pertenece el clip. Pulsa el teclado lateral para oír una altura. El botón de auriculares controla la preescucha al editar notas. Elige una pista con Vigilio Synth, Drum Rack o un instrumento nativo si quieres oír el MIDI. En Drum Rack, verifica que la nota corresponda a un pad cargado. Si solo falla la interpretación con D/F/G/H, activa **QWERTY** y da foco al instrumento que quieres tocar. Si el movimiento de una nota se ve y falta audio, revisa el instrumento, Mute, Solo, el fader y el bus.
+
+### Usa una división musical reproducible
+
+| Rejilla | Aplicación |
+| --- | --- |
+| **1/4** | Empieza con golpes principales, raíces largas o puntos de referencia para el arreglo. |
+| **1/8** | Escribe un ostinato, un acompañamiento de corcheas o respuestas con más aire. |
+| **1/16** | Programa hats, contratiempos, síncopas del bajo y ediciones de vocal chops. |
+| **1/32–1/64** | Dibuja redobles, anticipaciones y adornos finos. Acércate con zoom para distinguir todas las líneas. |
+| **1/4 T, 1/8 T y 1/16 T** | Divide el pulso con tresillos. Elige la figura que corresponda a la frase que estás oyendo. |
+| **Auto** | Ajusta la división al zoom. Lee la figura que muestra el selector antes de insertar o cuantizar. |
+| **OFF** | Coloca o mueve notas libremente con el puntero. Sirve para afinar una interpretación o un arrastre muy pequeño. |
+
+El cambio de rejilla se refleja en el dibujo y en la longitud de las notas nuevas del lápiz. Usa una división fija para compartir una receta o reproducir posiciones exactas. Los atajos Ctrl/Cmd+1 a +4 seleccionan 1/4, 1/8, 1/16 y 1/32 en Vigilio. Ctrl/Cmd+5 selecciona 1/8 T. Usa el desplegable para Auto, OFF y las otras figuras. Ctrl/Cmd + rueda controla el zoom horizontal del editor.
+
+En un compás de **4/4**, 1/16 tiene 16 celdas, 1/8 tiene 8 y 1/32 tiene 32. Los pasos internos de 1/16 se cuentan desde cero. En **3/4** hay 12 semicorcheas, con apoyos en los pasos 0, 4 y 8. En **6/8** hay 12 semicorcheas y puedes frasear como dos grupos de tres corcheas, con apoyos en 0 y 6. Para una receta con tresillos de corchea usa seis subdivisiones por compás en 2/4 y doce en 4/4. Si cambia el compás, revisa el clip y la regla antes de copiar sus pasos.
+
+### Edita acento y expresión en pasadas distintas
+
+1. Escucha el patrón de notas y duraciones. Corrige con **Cuantizar** a la división elegida cuando quieras fijar los ataques. Usa el porcentaje de cuantización y Swing con moderación si necesitas preservar la interpretación.
+2. En el carril **VEL**, da más peso a los apoyos y deja los detalles con menos fuerza. En **PROB**, reserva la variación para elementos que pueden faltar durante una pasada. Conserva el ancla del ritmo en cada repetición.
+3. Usa **BEND** para un deslizamiento al final de la frase, **CC1** para modulación, **CC64** para sustain, **PRESS** para presión de canal y **CC74** para timbre. En Vigilio Synth, asigna Mod Wheel, presión o timbre en Matrix cuando busques una respuesta audible en un destino específico. Recuerda volver el bend al centro y soltar el sustain antes de la siguiente frase si el arreglo lo pide.
+4. Comprueba el canal de las notas y el destino del dispositivo. Escribe los puntos en el carril correspondiente y quítalos con Alt+clic. Escucha desde antes del movimiento y al entrar directamente en el segundo compás. En un clip MIDI importado verifica qué datos trae y qué responde al reproducirlo.
+5. Para una armonía, usa notas fantasma como referencia y edita el clip activo. Si el acompañamiento tiene notas largas y el bajo es corto, prueba el mismo patrón con y sin el pedal antes de ajustar el release del instrumento.
+
+## Diseño de instrumentos · de la fuente al arreglo
+
+### Vigilio Synth, Drum Rack y V-Sampler
+
+- **Vigilio Synth.** Empieza por el registro y la envolvente de amplitud. Usa OSC A/B/C y mezcla las fuentes según el papel del sonido. Un sub puede empezar con una voz centrada y simple. Para un Reese, reserva la anchura para los medios con diferencias pequeñas de fase, afinación o posición de wavetable. Escucha en mono antes de subir unison o distorsión.
+- **Filtros y Matrix.** Haz una asignación por intención. Usa una ENV para dar forma al ataque del filtro y un LFO al tempo para mover el timbre del bajo. Para un macro de transición, asigna recorridos pequeños a cutoff, posición de wavetable o mezcla del efecto y prueba los extremos. Conserva una posición inicial que sirva a la estrofa y una apertura que sirva al drop.
+- **FX internos del Synth.** BODE añade desplazamiento de frecuencia, útil para deformar la textura del Reese. Pruébalo en los medios y compara con el sub por separado. La compresión multibanda del Synth puede levantar detalle y ruido entre golpes. Iguala nivel al comparar DISTORTION, COMPRESSOR u OTT y ajusta el efecto con toda la mezcla sonando.
+- **Drum Rack.** Empieza con kick, snare y hats. En cada pad elige sample o generador nativo, recorta al ataque y ajusta la cola con el resto del kit. Usa capas por velocidad para cambiar de timbre con la fuerza y round-robin para evitar repeticiones idénticas. Usa choke para cerrar un hat abierto. Para redobles con Ratchet, comprueba los cuatro golpes y vuelve a escuchar el patrón al editar o borrar la celda.
+- **V-Sampler.** Carga WAV y verifica raíz, zona de nota y de velocity, recorte y loop. Detecta la raíz sobre una porción estable y afina al oído con el acorde. En una textura extendida, prueba un loop corto y escucha su unión. Usa round-robin por grupo cuando tengas tomas alternativas de la misma nota. Para un chop de voz, escucha primero el inicio y el final de la zona para que la consonante siga entrando a tiempo.
+
+### Instrumentos regionales con intención musical
+
+| Instrumento | Prueba en una frase de dos compases |
+| --- | --- |
+| **V-Chicha Guitar** | Escribe un punteo breve y reserva el siguiente apoyo para la voz o el órgano. Prueba pastilla Bridge, trémolo y un toque de Spring o Tape en V-Amp. Para comparar dos ajustes toma como referencia el mismo punteo con igual nivel. |
+| **V-Andes Winds** | Usa Quena para una melodía con respiración y Zampoña para respuestas cortas. Prueba Chiff en la entrada y deja silencios entre frases. Para Zampoña, comprueba cómo reparte los ataques Ira/Arca antes de mezclar el estéreo. |
+| **V-Andes Strings** | Usa Charango para el rasgueo y Arpa Andina para un arpegio de respuesta. Reduce el solapamiento de ambas partes cuando la melodía esté en el mismo registro. |
+| **V-Cumbia Keys** | Coloca órgano o piano a contratiempo. Usa brass o lead para contestar al punteo. Si quieres variar el ataque de Piano u Organ, revisa el modo que habilita esa perilla. |
+| **V-Latin Bass** | Alterna una raíz corta en el apoyo con una anticipación hacia la siguiente armonía. Prueba Finger para una línea redonda, Pick para ataque y Synth Bass para una base más regular. |
+| **V-Percussion Engine** | Usa un golpe de referencia y dos articulaciones de respuesta. Por ejemplo, empieza con timbal macho 38, cáscara 40 y güiro largo 42 en el mapa de fábrica. Comprueba el nombre del golpe en Piano Roll y deja la variación de velocity para la percusión secundaria. |
+| **V-Amp & Pedalboard** | Úsalo en guitarra o material que deba asumir su color. Filtra o modula la frase con Wah o Phaser cuando aporte movimiento. Añade Tape o Spring para profundidad y calibra **Salida** al comparar. |
+
+Usa preescucha y confirma el instrumento cargado antes de programar. Si el DAW muestra el nombre de la articulación, úsalo junto al número MIDI para evitar confundir una octava de etiqueta con otra nota.
+
+## Mezcla por función · decisiones sobre la cadena
+
+| Lo que oyes | Prueba primero | Escucha para decidir |
+| --- | --- | --- |
+| Kick y bajo se tapan | Baja la cola que invade. Revisa polaridad y tiempo. Configura sidechain en Glue o una curva en Shaper 3B cuando haga falta. | El ataque del kick debe distinguirse y el bajo debe volver a tiempo para la nota siguiente. |
+| Reese áspero o poco definido | Aísla bandas con Multiband 3B. Aplica Saturator en la capa que aporta armónicos. Usa Utility para comprobar centro, anchura y graves en mono. | Compara la misma frase con y sin proceso a nivel similar. Busca definición en altavoces pequeños y estabilidad en mono. |
+| Caja demasiado plana o platillos agresivos | Prueba Transient Shaper para ataque o cola. Usa EQ Eight o De-Esser / Dyn EQ si el problema está en una zona concreta. | La caja sigue clara a nivel bajo y las eses o platos dejan espacio al resto de la mezcla. |
+| Voz y guitarra comparten demasiado espacio | Ajusta primero arreglo y niveles. Usa un envío común para cohesión y Track Delay & Space en la pista cuando quieras un efecto propio. | La voz conserva palabras y consonantes. El delay aparece en los huecos del arreglo. |
+| Falta cuerpo al bus de percusión | Empieza con Glue Comp a poca reducción. Si necesitas conservar la pegada seca, prueba Dry/Wet o una rama seca y otra procesada en Parallel FX Rack. | Compara con nivel igualado. Si el bus se vuelve más fuerte pero borra ataques, reduce la compresión o la mezcla. |
+
+En Arrangement, automatiza un gesto audible, como abrir el envío de delay al final de la frase o bajar el filtro del Reese durante la introducción. Reproduce desde antes de la curva y desde dentro de ella. Conserva el punch del drop ajustando primero mezcla y dinámicas de pista. Antes de exportar, usa **REF A/B**, mono y medidores del Master. Compara el render y documenta True Peak y LUFS del rango entregado.
+
+## Taller reproducible · dos compases de batería y sub
+
+Abre una sesión de prueba en **4/4**. Este lote local crea dos pistas editables a **174 BPM** desde el primer compás. Trabaja en una copia si ya hay una canción con otro tempo. En **Producción programable → Planes**, pega el bloque, pulsa **Previsualizar lote** y revisa la creación de dos pistas y dos clips antes de **Aplicar lote**.
+
+~~~json
+{
+  "version": 1,
+  "operations": [
+    {"op":"project.tempo","args":{"bpm":174}},
+    {"op":"track.create","args":{"id":"taller-drums","name":"Batería · motivo A","instrument":"drum"}},
+    {"op":"clip.create","args":{"id":"taller-beat","trackId":"taller-drums","name":"Batería · 2 compases","start":0,"bars":2}},
+    {"op":"midi.pattern","args":{"clipId":"taller-beat","pitch":36,"steps":16,"hits":[0,10],"bars":2,"velocity":102,"accents":[0],"accentVelocity":116}},
+    {"op":"midi.pattern","args":{"clipId":"taller-beat","pitch":38,"steps":16,"hits":[4,12],"bars":2,"velocity":105,"accents":[12],"accentVelocity":114}},
+    {"op":"midi.pattern","args":{"clipId":"taller-beat","pitch":42,"steps":16,"hits":[2,6,9,14],"bars":2,"velocity":62,"accents":[6,14],"accentVelocity":79}},
+    {"op":"track.create","args":{"id":"taller-sub","name":"Sub · Fa y Mib","instrument":"serum"}},
+    {"op":"synth.preset","args":{"trackId":"taller-sub","preset":"sub"}},
+    {"op":"clip.create","args":{"id":"taller-sub-midi","trackId":"taller-sub","name":"Sub · llamada y respuesta","start":0,"bars":2}},
+    {"op":"midi.add","args":{"clipId":"taller-sub-midi","notes":[{"p":29,"s":0,"d":3,"v":100},{"p":29,"s":7,"d":2,"v":92},{"p":32,"s":12,"d":2,"v":96},{"p":29,"s":16,"d":3,"v":100},{"p":27,"s":22,"d":3,"v":91},{"p":29,"s":28,"d":2,"v":97}]}}
+  ]
+}
+~~~
+
+1. Verifica que el kick, la caja y el hat del kit correspondan a MIDI 36, 38 y 42. Si tu kit usa otro mapa, cambia las tres alturas.
+2. En el segundo compás, retira el último hat para dejar aire o cámbialo a una respuesta de 1/32. Ajusta su duración con la nueva rejilla y escucha antes de cuantizar el resto.
+3. Escucha el sub en mono. Prueba acortar la primera nota si el ataque del kick pierde definición. Luego decide si vale la pena añadir sidechain. Para desarrollar el drop, duplica la idea y crea una capa Reese con registro medio y más movimiento.
+4. En Session separa una escena base, una variación y una salida. En Arrangement usa la variación para cerrar una frase y deja una pausa antes de volver al motivo. Revisa el primer golpe tras cada transición.
+5. Si vas a entregar el taller, guarda el proyecto editable y exporta un WAV de referencia. Para stems, usa un origen común y decide si el espacio compartido se entrega como retorno o queda incluido según el modo de exportación.
+
+## Control de calidad antes de entregar
+
+| Comprueba | Prueba breve |
+| --- | --- |
+| Edición | Abre dos clips MIDI, verifica instrumento, rejilla, duración de las notas nuevas y respuesta de los carriles. |
+| Reproducción | Arranca antes de la transición, desde mitad del drop y desde una escena. Escucha ataques, colas, articulaciones y modulación. |
+| Fuentes y decisiones reversibles | Reabre los presets, zonas y samples usados. Etiqueta el MIDI fuente y los prints pre/post-FX. Guarda una revisión editable previa a Flatten. |
+| Mixer y referencias | Escucha la mezcla y el grave en mono. Iguala nivel al comparar con REF A/B y revisa buses, detector de sidechain, A/B de envíos y colas. |
+| WAV y stems | Reimporta el render. Comprueba origen, rango, sample rate, bit depth, picos y final de las colas. Distingue entre un stem de pista, un stem de bus, un premaster y el master final. |
+| Proyecto portable | Exporta .vdawpack con sus medios y reábrelo aparte. Comprueba zonas, sidechain, dos clips representativos y un render corto. |
+
+Si una prueba falla, localiza primero si afecta al patrón, al instrumento, al ruteo o al archivo renderizado. Cambia una variable por vez y vuelve a escuchar el mismo tramo.
+
+## Producción limpia · de la orden musical a la entrega
+
+- **Antes de construir.** Define género, BPM, métrica, tonalidad o centro tonal, duración, papel de la voz y qué pistas deben quedar editables. Escoge un motivo, una respuesta y una transición. Empieza con fuentes nativas cuando se puedan diseñar. Usa muestras para materiales que realmente las necesitan, como una interpretación vocal o un break licenciado. Si el encargo pide usar la voz del usuario, deja al menos una frase completa e inteligible y usa otra pista para sus chops.
+- **Cuando tengas MCP.** Lee `get_project_summary` y busca solo la capacidad necesaria con `get_capabilities` o `search_parameters`. Obtén IDs con `query_production` sobre `project.tracks`, `project.clips`, `project.media`, `track.inspect` o `device.inspect`. Usa los rangos y permisos de la sesión. Ejecuta cada bloque musical como un lote de `execute_batch`. Si queda en vista previa, revisa el diff y espera la confirmación de Vigilio antes de darlo por aplicado. Usa Code Mode para componer las mismas operaciones publicadas. Si MCP no está conectado, usa **Producción programable → Planes** y el mismo JSON.
+- **Escucha y edición.** Con permiso de workspace, `workspace.clip` abre el clip real en Piano Roll o el editor de audio. Con permiso de transporte, `transport.play` reproduce desde un compás contado desde cero. En un lote con `after`, abre primero el clip y deja Play al final. El estado de transporte confirma que comenzó la reproducción. Para afirmar que una mezcla se escuchó hace falta acceder al audio.
+- **Diferencia toma de variación.** Para seis grooves, construye seis clips con kick, caja, ghosts, hats y percusión editables. Cambia la síncopa del kick, la longitud de los silencios, la respuesta de caja y los acentos. Conserva un pulso reconocible. Desarrolla uno en Arrangement y escucha las demás versiones en Session. Asegúrate de que el nombre del clip, su posición y su pista identifican cada groove.
+- **Vigilio instalado y compilaciones experimentales.** Verifica capacidades antes de aplicar una receta que dependa de semilla global, Synth Hi-Fi Lab o Internal FX Platinum Lab. Las compilaciones de prueba pueden ofrecer operaciones diferentes. En la instalación habitual, si debes entregar la misma interpretación de un elemento aleatorio, imprime el audio con Bounce, conserva el MIDI fuente y compara los dos en el mismo rango.
+
+### Decisiones de instrumento que cambian el resultado
+
+| Fuente | Primer movimiento y prueba auditiva |
+| --- | --- |
+| Vigilio Synth | En un Reese, dedica una capa al sub centrado y otra al registro medio. Prueba una ruta LFO → posición de wavetable o cutoff. Congela o haz Bounce a una copia editable para comparar una variación concreta. |
+| Drum Rack | En el kick, elige primero el cuerpo y su caída. En la caja separa ataque, cuerpo y textura cuando aporten algo audible. Alinea el inicio de las capas. Prueba en mono y revisa choke en los hats. Con un pad ruteado a otro bus, verifica qué recibe el return y hace falta exportar. |
+| V-Sampler | Para un chop usa una zona con nota raíz, límite y modo de reproducción deliberados. Para un instrumento reparte notas y capas por velocity. Comprueba ambos extremos del loop, las transiciones entre zonas y los saltos del Round Robin. |
+| V-Chicha Guitar y V-Andes Strings | Da al punteo una respuesta y espacio para la cola. En charango distingue los rasgueos de los ataques individuales. Usa V-Amp cuando ayude a definir la púa y compáralo a volumen similar. |
+| V-Andes Winds y V-Cumbia Keys | Da aire entre frases de quena. Reserva vibrato o articulación fuerte para notas largas. Usa el órgano o acordeón para responder a la voz y prueba el registro antes de ecualizar. |
+| V-Latin Bass y V-Percussion | Escribe el tumbao y la percusión alrededor de la misma clave rítmica. Elige articulaciones y acentos que se distingan en el groove. Comprueba que bajo, bombo y percusión grave no compitan. |
+
+### Volver de una decisión de mezcla
+
+El **lápiz con número** resume los cambios desde la referencia del instrumento o dispositivo. En **EQ Eight**, la vista de cambios identifica las bandas en la cadena y en la ventana flotante. **Ver** enfoca la banda. **Restaurar** recupera solo esa banda. Ejemplo: si cambiaste Banda 1 de 80 a 115 Hz y Banda 4 de 0 a −1,5 dB, prueba restaurar únicamente Banda 4 mientras escuchas el mismo pasaje. El contador mide diferencias de configuración, no calidad sonora.
+
+## Taller reproducible · chicha instrumental con bus y automatización
+
+Sesión de prueba en **4/4**, **102 BPM**, La menor. Cuatro compases sobre Am, F, C y G, con **V-Chicha Guitar**, **V-Cumbia Keys** y **V-Latin Bass**. El punteo y el órgano comparten un bus. El bajo va al Master. La Banda 1 de EQ Eight delimita el punteo y la Banda 4 introduce un recorte suave. La automatización da una respuesta al órgano al final de la frase. El lote usa fuentes nativas y se puede ejecutar en un proyecto vacío.
+
+~~~json
+{
+  "version": 1,
+  "operations": [
+    {"op":"project.tempo","args":{"bpm":102}},
+    {"op":"track.create","args":{"id":"guia-regionales","name":"BUS · Regionales","instrument":"bus"}},
+    {"op":"track.create","args":{"id":"guia-punteo","name":"Punteo · V-Chicha Guitar","instrument":"vguitar"}},
+    {"op":"track.create","args":{"id":"guia-organo","name":"Contratiempo · V-Cumbia Keys","instrument":"vkeys"}},
+    {"op":"track.create","args":{"id":"guia-tumbao","name":"Tumbao · V-Latin Bass","instrument":"vbass"}},
+    {"op":"instrument.configure","args":{"trackId":"guia-punteo","values":{"model":"chicha","pickBright":64,"vibrato":15,"stringNoise":12}}},
+    {"op":"instrument.configure","args":{"trackId":"guia-organo","values":{"model":"organ","cutoff":4800,"release":130,"gain":62}}},
+    {"op":"instrument.configure","args":{"trackId":"guia-tumbao","values":{"model":"finger","tone":1600,"decay":290,"subBoost":10}}},
+    {"op":"track.mix","args":{"trackId":"guia-punteo","busId":"guia-regionales","values":{"vol":0.42,"pan":-0.12}}},
+    {"op":"track.mix","args":{"trackId":"guia-organo","busId":"guia-regionales","values":{"vol":0.24,"pan":0.15}}},
+    {"op":"track.mix","args":{"trackId":"guia-tumbao","values":{"vol":0.43,"pan":0}}},
+    {"op":"effect.add","args":{"trackId":"guia-punteo","id":"guia-punteo-eq","type":"eq8"}},
+    {"op":"effect.eqBand","args":{"trackId":"guia-punteo","deviceId":"guia-punteo-eq","band":1,"values":{"on":true,"t":"highpass","f":115,"q":0.71}}},
+    {"op":"effect.eqBand","args":{"trackId":"guia-punteo","deviceId":"guia-punteo-eq","band":4,"values":{"on":true,"t":"peaking","f":2750,"g":-1.5,"q":1.1}}},
+    {"op":"clip.create","args":{"id":"guia-clip-punteo","trackId":"guia-punteo","name":"Punteo · Am F C G","start":0,"bars":4}},
+    {"op":"midi.add","args":{"clipId":"guia-clip-punteo","notes":[{"p":69,"s":0,"d":1.75,"v":105},{"p":72,"s":3,"d":1,"v":86},{"p":76,"s":6,"d":2,"v":105},{"p":74,"s":9,"d":1.6,"v":91},{"p":72,"s":13,"d":1,"v":79},{"p":69,"s":16,"d":2,"v":96},{"p":72,"s":20,"d":1,"v":86},{"p":77,"s":23,"d":2.5,"v":106},{"p":76,"s":27,"d":1,"v":90},{"p":72,"s":30,"d":1.5,"v":82},{"p":67,"s":32,"d":1.6,"v":91},{"p":72,"s":35,"d":1,"v":86},{"p":76,"s":38,"d":2,"v":103},{"p":79,"s":42,"d":1.5,"v":105},{"p":76,"s":46,"d":1,"v":83},{"p":74,"s":48,"d":1.5,"v":97},{"p":71,"s":51,"d":1.2,"v":91},{"p":67,"s":54,"d":1.5,"v":94},{"p":69,"s":60,"d":2,"v":104}]}},
+    {"op":"clip.create","args":{"id":"guia-clip-organo","trackId":"guia-organo","name":"Órgano · contratiempos","start":0,"bars":4}},
+    {"op":"midi.add","args":{"clipId":"guia-clip-organo","notes":[{"p":57,"s":4,"d":1.25,"v":67},{"p":60,"s":4.12,"d":1.25,"v":69},{"p":64,"s":4.24,"d":1.25,"v":71},{"p":57,"s":12,"d":1.25,"v":76},{"p":60,"s":12.12,"d":1.25,"v":78},{"p":64,"s":12.24,"d":1.25,"v":80},{"p":57,"s":20,"d":1.25,"v":67},{"p":60,"s":20.12,"d":1.25,"v":69},{"p":65,"s":20.24,"d":1.25,"v":71},{"p":57,"s":28,"d":1.25,"v":76},{"p":60,"s":28.12,"d":1.25,"v":78},{"p":65,"s":28.24,"d":1.25,"v":80},{"p":55,"s":36,"d":1.25,"v":67},{"p":60,"s":36.12,"d":1.25,"v":69},{"p":64,"s":36.24,"d":1.25,"v":71},{"p":55,"s":44,"d":1.25,"v":76},{"p":60,"s":44.12,"d":1.25,"v":78},{"p":64,"s":44.24,"d":1.25,"v":80},{"p":55,"s":52,"d":1.25,"v":67},{"p":59,"s":52.12,"d":1.25,"v":69},{"p":62,"s":52.24,"d":1.25,"v":71},{"p":55,"s":60,"d":1.25,"v":76},{"p":59,"s":60.12,"d":1.25,"v":78},{"p":62,"s":60.24,"d":1.25,"v":80}]}},
+    {"op":"clip.create","args":{"id":"guia-clip-tumbao","trackId":"guia-tumbao","name":"Bajo · tumbao","start":0,"bars":4}},
+    {"op":"midi.add","args":{"clipId":"guia-clip-tumbao","notes":[{"p":45,"s":0,"d":3.25,"v":105},{"p":57,"s":6,"d":1.5,"v":84},{"p":52,"s":10,"d":2,"v":96},{"p":45,"s":14,"d":1,"v":83},{"p":41,"s":16,"d":3.25,"v":105},{"p":53,"s":22,"d":1.5,"v":84},{"p":48,"s":26,"d":2,"v":96},{"p":41,"s":30,"d":1,"v":83},{"p":48,"s":32,"d":3.25,"v":105},{"p":60,"s":38,"d":1.5,"v":84},{"p":55,"s":42,"d":2,"v":96},{"p":48,"s":46,"d":1,"v":83},{"p":43,"s":48,"d":3.25,"v":105},{"p":55,"s":54,"d":1.5,"v":84},{"p":50,"s":58,"d":2,"v":96},{"p":43,"s":62,"d":1,"v":83}]}},
+    {"op":"automation.write","args":{"trackId":"guia-organo","target":"vol","points":[{"bar":0,"value":24,"shape":"linear"},{"bar":2,"value":24,"shape":"linear"},{"bar":3.5,"value":30,"shape":"s"},{"bar":4,"value":24,"shape":"linear"}]}}
+  ]
+}
+~~~
+
+1. Escucha los cuatro compases a nivel bajo. Si el punteo pierde articulación en el tercer compás, baja primero el órgano o cambia su octava. Ajusta EQ solo si sigue tapando la guitarra.
+2. Crea otra frase en la que cambie el final del punteo. Conserva el patrón del bajo para que el cambio se oiga como respuesta. Haz que el último compás deje una pausa clara para la siguiente sección.
+3. Para sumar percusión, selecciona articulaciones de V-Percussion o pads del Drum Rack. Empieza con una guía de tiempo y una respuesta. No dupliques el bajo con percusión grave por defecto.
+4. En la entrega, conserva los tres clips y el bus. Exporta una referencia y reimpórtala para comprobar que los ataques y la transición caen en el lugar esperado.
+
+## Comprobación final · mezcla y archivos que sí puedes entregar
+
+| Pasada | Comprueba |
+| --- | --- |
+| Arreglo y voz | Escucha una frase completa, la transición más importante y el cierre. Las palabras clave deben permanecer inteligibles. El chop responde, contrasta o sirve de gancho. |
+| Balance y grave | Ajusta niveles antes de sumar procesadores. Comprueba kick y bajo juntos, en mono y a nivel bajo. Si hay cancelación o mascaramiento, corrige timing, fase, cola o registro antes de ecualizar por costumbre. |
+| Procesadores | Prueba EQ Eight, Glue, De-Esser, Shaper 3B, Multiband 3B o Saturator solo donde resuelvan algo audible. Compara a nivel igualado. En sidechain verifica que el detector sea la pista correcta y que su audio no se sume por otra ruta. |
+| Master | Usa REF A/B con nivel igualado y comprueba True Peak, LUFS, centro y anchura. Define el techo según la entrega. Si el limitador recorta la pegada, vuelve al balance y a los buses. |
+| Archivos | Entrega proyecto editable, WAV y, si se piden, stems desde un origen común. Un premaster flotante y un master final tienen propósitos distintos. Para reproducir la sesión en otro navegador, guarda .vdawpack y abre una copia para verificar medios, loops y zonas. |
+
+Cuando la revisión es asistida, indica qué se hizo y qué se verificó. Reporta los medidores obtenidos con el rango analizado. Una medición corta de `master.analyze` sirve para revisar el tramo medido. La medición de la canción completa se toma del render final.
+
+## Certificación de producción y control de entrega
+
+Si tu compilación ofrece **Certificación de producción**, abre ese comando desde la paleta. En las demás revisiones usa **Vigilio Engine Lab**. Ejecuta el diagnóstico rápido antes de la entrega y revisa los medios faltantes. El diagnóstico comprueba integridad local y orden de eventos sintéticos. Consulta el informe de la compilación para conocer la aprobación real de cada prueba.
+
+Si el esquema de `run_diagnostics` de tu MCP personal publica el argumento `certification`, usa `{"certification":true}` para consultar la matriz de la compilación. El permiso `analysis` habilita la lectura. Para comprobar la sesión actual usa `run_diagnostics` sin argumentos. Conserva las decisiones de mezcla y el historial del proyecto en el DAW.
+
+**Ejemplo DnB.** Escoge dos compases con kick, caja principal y ghost notes. Revisa el nivel del Drum Rack y del bus antes de sumar el sub del Vigilio Synth. Ajusta los efectos nativos por función y comprueba el balance en mono. Exporta dos veces el mismo rango con la misma frecuencia de muestreo y ajustes. Si hay dither o variación, documenta sus valores y usa una prueba adecuada a esa configuración. Para una ruta determinista compara las muestras y guarda el residuo.
+
+**Ejemplo vocal.** Conserva la toma original y separa la voz continua de los chops en pistas dedicadas. Escucha fades, consonantes y colas. Guarda un premáster sin el limitador final y compara los stems con la mezcla cuando sus puntos de captura y su ruteo permitan una comparación equivalente. Registra el formato, los canales y el rango exportado.
+
+**Ejemplo de auditoría.** Guarda el proyecto portable, ábrelo en una sesión de prueba, localiza todos los medios y vuelve a exportar el fragmento crítico. Adjunta versión, frecuencia, ruta o preset, resultado medido y tolerancia. Una decisión NO-GO impide anunciar la certificación de la compilación. Puedes seguir evaluando la canción y documentar sus entregables por separado.
+
+## Catálogo musical y diseño de producciones distintas
+
+### Diseña una identidad antes de crear pistas
+
+Escoge un motivo de pocas notas, un gesto rítmico, una fuente principal y una forma de contraste entre secciones. Si haces varias canciones, anota esas cuatro decisiones por tema. Cambia la célula rítmica, la distribución de silencios, la envolvente del instrumento y la función de los efectos entre versiones. Cambiar solamente BPM, tonalidad o preset suele conservar la misma huella musical.
+
+| Dirección | Rítmica | Identidad sonora | Evolución |
+| --- | --- | --- | --- |
+| DnB con batería seca | Kick de respuesta en el segundo compás y caja estable. Ghost notes en dos velocidades. | Drum Rack sintético, sub limpio y un bajo corto con ataque definido. | Primer drop con huecos. Segundo drop con respuesta armónica y un fill reservado al final de la frase. |
+| DnB atmosférico con voz | Break con acentos desplazados, hats discretos y espacio durante la frase vocal. | Voz continua en la primera sección, V-Sampler para respuestas y un pad con ataque lento. | Pasa de voz cercana a chops espaciados, con un compás de descanso antes de regresar a la voz. |
+| Chicha o cumbia instrumental | Bajo sincopado, percusión de apoyo y una respuesta al final del motivo. | V-Chicha Guitar como voz principal, V-Cumbia Keys para acordes y V-Andes Winds como respuesta. | Propón un motivo, cámbiale el final durante la respuesta y reserva la duplicación a la llegada del estribillo. |
+| Half-time con contraste de registros | Caja espaciosa, subdivisiones cortas en transiciones y silencios en el bajo. | Dos patches de Vigilio Synth con envolventes y materiales distintos, sub separado y V-Amp para la capa media. | Alterna preguntas y respuestas. Cambia también la duración y la articulación para que cada voz tenga un papel. |
+
+Trabaja primero en clips de 2 a 4 compases. Usa Session para escuchar alternativas, Arrangement para decidir cuándo aparecen y Piano Roll para corregir duración, velocity y microtiempo. Conserva un patrón de referencia y crea variaciones con una intención audible. Al comparar secciones, nivela sus salidas y comprueba si se distinguen por fraseo y timbre.
+
+### Instrumentos nativos en una sesión real
+
+| Instrumento | Ejemplo de uso |
+| --- | --- |
+| Vigilio Synth · `serum` | Crea un sub de fundamental estable y otro patch para el medio. En el medio varía posición de wavetable, modulación y tiempo de caída entre pregunta y respuesta. Evalúa el resultado con el sub en mono. |
+| Drum Rack · `drum` | Crea kick, caja, ghost y hat como pads separados. Usa síntesis para el cuerpo y una muestra con un ataque distinto cuando ayude. Corrige nivel, afinación y duración de cada pad antes de procesar el bus. |
+| V-Chicha Guitar · `vguitar` | Compón una línea de punteo con dos terminaciones. Variar el ataque y la duración entre notas ligadas y apagadas ayuda a expresar la frase. Coloca el espacio en la cola de la respuesta. |
+| V-Andes Winds · `vwinds` | Escribe una frase con respiración y respuesta escalonada. Ajusta el aire y el vibrato para que la nota sostenida se abra al final del gesto. |
+| V-Andes Strings · `vstrings` | Apoya las cadencias con pulsos cortos y acentos. Deja que el cuerpo de las notas largas aparezca solamente en la última repetición. |
+| V-Cumbia Keys · `vkeys` | Define los acordes con pequeñas inversiones. Alterna acordes abriéndose en el verso con respuestas más cortas durante la melodía. |
+| V-Latin Bass · `vbass` | Programa anticipaciones y nota de paso al final de frase. Ajusta ataque y duración en contexto con el kick. Deja espacio cuando la percusión necesita destacar. |
+| V-Percussion Engine · `vperc` | Alterna golpes de llamada y respuesta. Cambia velocity y afinación dentro del papel de cada golpe. Revisa el pulso antes de añadir variación adicional. |
+| V-Sampler Engine · `vsampler` | Duplica una frase de voz en zonas para disparar consonante, vocal y final de palabra por separado. Mantén la voz continua en su pista. Crea una respuesta original mediante el orden de las zonas, afinación y silencios. |
+
+### Efectos nativos con una decisión audible
+
+| Dispositivo | Ejemplo de uso y verificación |
+| --- | --- |
+| EQ Eight · `eq8` | Haz espacio a la voz con un recorte moderado en la banda que compite con ella. Compara con bypass a nivel igualado. Inspecciona las bandas y su modo antes de editar un EQ existente. |
+| Glue Comp · `comp` | Ajusta umbral, ratio, ataque y release en el bus de batería. Conserva el golpe inicial y comprueba que el release termina con el pulso deseado. |
+| Gate / Expander · `gate` | Reduce el fondo entre frases con un piso moderado. Escucha la cola y las respiraciones antes de acortar el release. |
+| De-Esser / Dyn EQ · `deesser` | Localiza el rango de sibilancia y ajusta la reducción en contexto. Escucha las palabras con consonantes fuertes y comprueba que siguen articuladas. |
+| Saturator · `sat` | Sube drive en la capa media del bajo, compensa salida y compara. Conserva la fundamental en su propia ruta cuando quieras una base estable. |
+| Transient Shaper · `trans` | Prueba más ataque en la caja principal y menos sustain en la capa de textura. Revisa el bus combinado. |
+| Track Delay & Space · `trackfx` | Abre el espacio al terminar una frase. Ajusta retorno o mezcla y escucha que la cola deja entrar el siguiente golpe. |
+| Multiband 3B · `mb` | Aplica la mayor parte del tratamiento al rango medio del bajo. Comprueba la relación de las bandas cerca del crossover antes de aprobarlo. |
+| Shaper 3B · `shaper` | Asigna ritmos distintos por banda cuando los controles de la instancia lo permitan. Mantén el grave estable y usa el movimiento para señalar cambios de sección. |
+| Utility · `util` | Iguala ganancia y revisa compatibilidad mono. Repite la comparación tras un cambio de anchura. |
+| V-Amp & Pedalboard · `amp` | Haz una respuesta de guitarra con una cadena más agresiva y ganancia compensada. Contrasta con la estrofa limpia y comprueba el rango medio. |
+| MIDI Scale / Chord / Arp · `midifx` | Empieza con un motivo original. Usa la escala para limitar notas, el acorde para el voicing y el arpegio para una sección concreta. Comprueba el MIDI resultante y cuándo ocurre cada acento. |
+| Parallel FX Rack · `rack` | Conserva una rama limpia y otra de textura, mezcla al mismo nivel y revisa polaridad o pérdida de cuerpo. Edita las ramas y sus dispositivos a partir del estado real. |
+
+### Dos contrastes listos para probar
+
+Aplica cada grupo de valores sobre una copia de un preset en su familia. Son ajustes parciales para una prueba A/B. Conserva el resto del estado, iguala nivel y cambia una decisión de fraseo junto con el timbre.
+
+| Familia y control | Variante A | Variante B | Frase que puedes probar |
+| --- | --- | --- | --- |
+| Vigilio Synth · `Amode`, `Awave`, `Apos`, `Auni`, `Adet` | 0, 1, 18, 1, 0 | 0, 2, 64, 3, 22 | A para una llamada ligada de dos notas. B para una respuesta sincopada en el rango medio. |
+| V-Chicha Guitar · `model`, `pickBright`, `sustain`, `strumMs` | chicha, 72, 74, 10 | muted, 46, 38, 5 | A para la melodía en notas separadas. B para el apoyo corto entre pulsos. |
+
+### Consulta controles reales antes de escribir un plan
+
+Usa `get_capabilities` con `{"catalog":true}` para descubrir instrumentos, dispositivos y operaciones de la instalación. Consulta `search_parameters` con `{"family":"synth","query":"cutoff","limit":32}` para localizar un parámetro publicado. Avanza con el valor de `next` hasta que sea nulo. `inspect_track` e `inspect_device` sirven para comprobar valores, modulación, bandas y cadenas de la instancia real. Para zonas del sampler, consulta `sampler.zones` mediante `query_production`. Mantén identificadores y valores del proyecto, compara con el estado anterior y usa lotes pequeños cuando vayas a escuchar el resultado de cada cambio.
+
+La tabla siguiente reproduce el registro público de la compilación. Tipo, límites, paso, valor inicial, opciones y banderas aparecen cuando el registro los publica. Revisa también las operaciones estructuradas. Las curvas, las rutas, los mapas del Synth, las capas de pad, las zonas, las bandas del EQ y los dispositivos dentro de ramas pueden tener su propio contrato. En versiones distintas consulta de nuevo el registro antes de aplicar valores.
+
+### Referencia publicada de parámetros
+
+519 parámetros de 24 familias. El guion indica un atributo que el registro no publica.
+
+#### Vigilio Synth · synth · 281
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Aon | ON | number | 0 a 1 | 1 | 1 | — | No | No |
+| Amode | MOTOR | number | 0 a 3 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL | No | No |
+| Awave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
+| Aoct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
+| Asemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
+| Afine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
+| Apitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | No | Sí |
+| Apos | WT POS | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| Auni | UNISON | number | 1 a 16 | 1 | 1 | — | No | No |
+| Awidth | WIDTH | number | 0 a 100 | 1 | 80 | — | No | Sí |
+| Adet | DETUNE | number | 0 a 100 | 1 | 18 | — | No | Sí |
+| Ablend | BLEND | number | 0 a 100 | 1 | 70 | — | No | No |
+| Apan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
+| Alevel | LEVEL | number | 0 a 100 | 1 | 65 | — | No | Sí |
+| Aphase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
+| Arand | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
+| Awarp | WARP | number | 0 a 4 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal | No | No |
+| Aamount | AMOUNT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| Aroute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
+| AmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
+| AmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| AmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | No | Sí |
+| AsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | No | Sí |
+| AgrnDens | DENS | number | 1 a 40 | 1 | 12 | — | No | No |
+| AgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
+| AgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
+| Bon | ON | number | 0 a 1 | 1 | 0 | — | No | No |
+| Bmode | MOTOR | number | 0 a 3 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL | No | No |
+| Bwave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
+| Boct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
+| Bsemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
+| Bfine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
+| Bpitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | No | Sí |
+| Bpos | WT POS | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| Buni | UNISON | number | 1 a 16 | 1 | 1 | — | No | No |
+| Bwidth | WIDTH | number | 0 a 100 | 1 | 80 | — | No | Sí |
+| Bdet | DETUNE | number | 0 a 100 | 1 | 18 | — | No | Sí |
+| Bblend | BLEND | number | 0 a 100 | 1 | 70 | — | No | No |
+| Bpan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
+| Blevel | LEVEL | number | 0 a 100 | 1 | 65 | — | No | Sí |
+| Bphase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
+| Brand | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
+| Bwarp | WARP | number | 0 a 4 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal | No | No |
+| Bamount | AMOUNT | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| Broute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
+| BmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
+| BmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| BmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | No | Sí |
+| BsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | No | Sí |
+| BgrnDens | DENS | number | 1 a 40 | 1 | 12 | — | No | No |
+| BgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
+| BgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
+| Con | ON | number | 0 a 1 | 1 | 0 | — | No | No |
+| Cmode | MOTOR | number | 0 a 3 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL | No | No |
+| Cwave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
+| Coct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
+| Csemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
+| Cfine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
+| Cpitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | No | Sí |
+| Cpos | WT POS | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| Cuni | UNISON | number | 1 a 16 | 1 | 1 | — | No | No |
+| Cwidth | WIDTH | number | 0 a 100 | 1 | 80 | — | No | Sí |
+| Cdet | DETUNE | number | 0 a 100 | 1 | 18 | — | No | Sí |
+| Cblend | BLEND | number | 0 a 100 | 1 | 70 | — | No | No |
+| Cpan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
+| Clevel | LEVEL | number | 0 a 100 | 1 | 65 | — | No | Sí |
+| Cphase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
+| Crand | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
+| Cwarp | WARP | number | 0 a 4 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal | No | No |
+| Camount | AMOUNT | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| Croute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
+| CmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
+| CmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| CmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | No | Sí |
+| CsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | No | Sí |
+| CgrnDens | DENS | number | 1 a 40 | 1 | 12 | — | No | No |
+| CgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
+| CgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
+| oscQuality | Calidad de osciladores | number | 0 a 1 | 1 | 0 | — | No | No |
+| wtInterpolation | Interpolación wavetable | number | 0 a 1 | 1 | 0 | — | No | No |
+| outputClean | Salida del Synth | number | 0 a 1 | 1 | 0 | 0 = Procesada · 1 = Limpia | No | No |
+| driveOversampling | Oversampling de Drive y salida | number | 0 a 2 | 1 | 0 | 0 = 1× · 1 = 2× · 2 = 4× | No | No |
+| comp3b | Compresión 3 bandas | number | 0 a 1 | 1 | 0 | — | No | No |
+| bodeSingleSide | Modo BODE | number | 0 a 1 | 1 | 0 | 0 = Modulación en anillo · 1 = Desplazamiento de frecuencia | No | No |
+| AsamplePlay | Reproducción Sample | number | 0 a 1 | 1 | 0 | — | No | No |
+| AsampleRoot | Raíz del audio (MIDI) | number | 0 a 127 | 1 | 60 | — | No | No |
+| AsampleLoopStart | Inicio del loop % | number | 0 a 99 | 0.25 | 0 | — | No | No |
+| AsampleLoopEnd | Fin del loop % | number | 1 a 100 | 0.25 | 100 | — | No | No |
+| AspectralSource | Fuente espectral | number | 0 a 1 | 1 | 0 | — | No | No |
+| BsamplePlay | Reproducción Sample | number | 0 a 1 | 1 | 0 | — | No | No |
+| BsampleRoot | Raíz del audio (MIDI) | number | 0 a 127 | 1 | 60 | — | No | No |
+| BsampleLoopStart | Inicio del loop % | number | 0 a 99 | 0.25 | 0 | — | No | No |
+| BsampleLoopEnd | Fin del loop % | number | 1 a 100 | 0.25 | 100 | — | No | No |
+| BspectralSource | Fuente espectral | number | 0 a 1 | 1 | 0 | — | No | No |
+| CsamplePlay | Reproducción Sample | number | 0 a 1 | 1 | 0 | — | No | No |
+| CsampleRoot | Raíz del audio (MIDI) | number | 0 a 127 | 1 | 60 | — | No | No |
+| CsampleLoopStart | Inicio del loop % | number | 0 a 99 | 0.25 | 0 | — | No | No |
+| CsampleLoopEnd | Fin del loop % | number | 1 a 100 | 0.25 | 100 | — | No | No |
+| CspectralSource | Fuente espectral | number | 0 a 1 | 1 | 0 | — | No | No |
+| matrixDetail | Resolución Matrix | number | 0 a 1 | 1 | 0 | — | No | No |
+| bModAMode | B→A | number | 0 a 2 | 1 | 0 | 0 = B→A OFF · 1 = FM B→A · 2 = RM B→A | No | No |
+| bModADepth | B→A | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| F1on | ON | number | 0 a 1 | 1 | 0 | — | No | No |
+| F1type | TYPE | number | 0 a 6 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH · 4 = FORMANT · 5 = COMB · 6 = DUAL RES | No | No |
+| F1cut | CUTOFF | number | 0 a 100 | 1 | 75 | — | Sí | Sí |
+| F1res | RES | number | 0 a 100 | 1 | 10 | — | No | Sí |
+| F1drive | DRIVE | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| F1fat | FAT | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| F1pan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
+| F1mix | MIX | number | 0 a 100 | 1 | 100 | — | No | Sí |
+| F1level | LEVEL | number | 0 a 100 | 1 | 100 | — | No | Sí |
+| F2on | ON | number | 0 a 1 | 1 | 0 | — | No | No |
+| F2type | TYPE | number | 0 a 6 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH · 4 = FORMANT · 5 = COMB · 6 = DUAL RES | No | No |
+| F2cut | CUTOFF | number | 0 a 100 | 1 | 75 | — | No | Sí |
+| F2res | RES | number | 0 a 100 | 1 | 10 | — | No | Sí |
+| F2drive | DRIVE | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| F2fat | FAT | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| F2pan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
+| F2mix | MIX | number | 0 a 100 | 1 | 100 | — | No | Sí |
+| F2level | LEVEL | number | 0 a 100 | 1 | 100 | — | No | Sí |
+| subOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
+| subDirect | DIRECT OUT | number | 0 a 1 | 1 | 0 | — | No | No |
+| subWave | SHAPE | number | 0 a 2 | 1 | 0 | 0 = SIN · 1 = TRI · 2 = SQR | No | No |
+| subOct | OCT | number | -3 a 0 | 1 | -1 | — | No | No |
+| subLevel | LEVEL | number | 0 a 100 | 1 | 50 | — | No | Sí |
+| subRoute | ROUTE | number | 0 a 2 | 1 | 0 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
+| noiseOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
+| noiseLevel | LEVEL | number | 0 a 100 | 1 | 10 | — | No | Sí |
+| noiseColor | COLOR | number | 0 a 100 | 1 | 70 | — | No | No |
+| noiseRoute | ROUTE | number | 0 a 2 | 1 | 0 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
+| attack | ATK | number | 0 a 2000 | 1 | 5 | — | No | No |
+| hold | HOLD | number | 0 a 2000 | 1 | 0 | — | No | No |
+| decay | DEC | number | 10 a 3000 | 1 | 250 | — | No | No |
+| sustain | SUS | number | 0 a 100 | 1 | 80 | — | No | No |
+| release | REL | number | 5 a 3000 | 1 | 150 | — | No | No |
+| e2a | ATK | number | 0 a 2000 | 1 | 5 | — | No | No |
+| e2hold | HOLD | number | 0 a 2000 | 1 | 0 | — | No | No |
+| e2d | DEC | number | 10 a 3000 | 1 | 300 | — | No | No |
+| e2s | SUS | number | 0 a 100 | 1 | 0 | — | No | No |
+| e2r | REL | number | 5 a 3000 | 1 | 100 | — | No | No |
+| e3a | ATK | number | 0 a 2000 | 1 | 10 | — | No | No |
+| e3hold | HOLD | number | 0 a 2000 | 1 | 0 | — | No | No |
+| e3d | DEC | number | 10 a 3000 | 1 | 450 | — | No | No |
+| e3s | SUS | number | 0 a 100 | 1 | 35 | — | No | No |
+| e3r | REL | number | 5 a 3000 | 1 | 180 | — | No | No |
+| e4a | ATK | number | 0 a 2000 | 1 | 15 | — | No | No |
+| e4hold | HOLD | number | 0 a 2000 | 1 | 0 | — | No | No |
+| e4d | DEC | number | 10 a 3000 | 1 | 600 | — | No | No |
+| e4s | SUS | number | 0 a 100 | 1 | 50 | — | No | No |
+| e4r | REL | number | 5 a 3000 | 1 | 240 | — | No | No |
+| lfoRate | RATE | number | 0.1 a 20 | 0.1 | 2 | — | No | No |
+| lfoShape | SHAPE | number | 0 a 4 | 1 | 0 | — | No | No |
+| lfoDepth | DEPTH | number | 0 a 100 | 1 | 50 | — | No | Sí |
+| lfoMode | MODE | number | 0 a 3 | 1 | 0 | — | No | No |
+| lfoSync | BPM | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfoTrip | TRIP | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfoDot | DOT | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfoRise | RISE | number | 0 a 2000 | 1 | 0 | — | No | No |
+| lfoDelay | DELAY | number | 0 a 2000 | 1 | 0 | — | No | No |
+| lfoSmooth | SMOOTH | number | 0 a 100 | 1 | 0 | — | No | No |
+| lfoPhase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
+| lfoMono | MONO | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo2Sync | BPM | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo2Trip | TRIP | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo2Dot | DOT | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo3Sync | BPM | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo3Trip | TRIP | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo3Dot | DOT | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo4Sync | BPM | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo4Trip | TRIP | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo4Dot | DOT | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo5Sync | BPM | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo5Trip | TRIP | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo5Dot | DOT | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo6Sync | BPM | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo6Trip | TRIP | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo6Dot | DOT | number | 0 a 1 | 1 | 0 | — | No | No |
+| lfo2Rate | RATE | number | 0.1 a 20 | 0.1 | 4 | — | No | No |
+| lfo2Shape | SHAPE | number | 0 a 4 | 1 | 1 | — | No | No |
+| lfo2Depth | DEPTH | number | 0 a 100 | 1 | 50 | — | No | No |
+| lfo2Mode | MODE | number | 0 a 3 | 1 | 0 | — | No | No |
+| lfo2Rise | RISE | number | 0 a 2000 | 1 | 0 | — | No | No |
+| lfo2Delay | DELAY | number | 0 a 2000 | 1 | 0 | — | No | No |
+| lfo2Smooth | SMOOTH | number | 0 a 100 | 1 | 0 | — | No | No |
+| lfo2Phase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
+| lfo3Rate | RATE | number | 0.1 a 20 | 0.1 | 1 | — | No | No |
+| lfo3Shape | SHAPE | number | 0 a 4 | 1 | 3 | — | No | No |
+| lfo3Depth | DEPTH | number | 0 a 100 | 1 | 50 | — | No | No |
+| lfo3Mode | MODE | number | 0 a 3 | 1 | 0 | — | No | No |
+| lfo3Rise | RISE | number | 0 a 2000 | 1 | 0 | — | No | No |
+| lfo3Delay | DELAY | number | 0 a 2000 | 1 | 0 | — | No | No |
+| lfo3Smooth | SMOOTH | number | 0 a 100 | 1 | 0 | — | No | No |
+| lfo3Phase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
+| lfo4Rate | RATE | number | 0.1 a 20 | 0.1 | 0.5 | — | No | No |
+| lfo4Shape | SHAPE | number | 0 a 4 | 1 | 0 | — | No | No |
+| lfo4Depth | DEPTH | number | 0 a 100 | 1 | 50 | — | No | No |
+| lfo4Mode | MODE | number | 0 a 3 | 1 | 0 | — | No | No |
+| lfo4Rise | RISE | number | 0 a 2000 | 1 | 0 | — | No | No |
+| lfo4Delay | DELAY | number | 0 a 2000 | 1 | 0 | — | No | No |
+| lfo4Smooth | SMOOTH | number | 0 a 100 | 1 | 0 | — | No | No |
+| lfo4Phase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
+| lfo5Rate | RATE | number | 0.1 a 20 | 0.1 | 6 | — | No | No |
+| lfo5Shape | SHAPE | number | 0 a 4 | 1 | 2 | — | No | No |
+| lfo5Depth | DEPTH | number | 0 a 100 | 1 | 50 | — | No | No |
+| lfo5Mode | MODE | number | 0 a 3 | 1 | 0 | — | No | No |
+| lfo5Rise | RISE | number | 0 a 2000 | 1 | 0 | — | No | No |
+| lfo5Delay | DELAY | number | 0 a 2000 | 1 | 0 | — | No | No |
+| lfo5Smooth | SMOOTH | number | 0 a 100 | 1 | 0 | — | No | No |
+| lfo5Phase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
+| lfo6Rate | RATE | number | 0.1 a 20 | 0.1 | 3 | — | No | No |
+| lfo6Shape | SHAPE | number | 0 a 4 | 1 | 1 | — | No | No |
+| lfo6Depth | DEPTH | number | 0 a 100 | 1 | 50 | — | No | No |
+| lfo6Mode | MODE | number | 0 a 3 | 1 | 0 | — | No | No |
+| lfo6Rise | RISE | number | 0 a 2000 | 1 | 0 | — | No | No |
+| lfo6Delay | DELAY | number | 0 a 2000 | 1 | 0 | — | No | No |
+| lfo6Smooth | SMOOTH | number | 0 a 100 | 1 | 0 | — | No | No |
+| lfo6Phase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
+| macro1 | M1 FILT | number | 0 a 100 | 1 | 0 | — | Sí | No |
+| macro2 | M2 RATE | number | 0 a 100 | 1 | 0 | — | Sí | No |
+| macro3 | M3 TIGHT | number | 0 a 100 | 1 | 0 | — | Sí | No |
+| macro4 | M4 NOISE | number | 0 a 100 | 1 | 0 | — | Sí | No |
+| macro5 | M5 BODE | number | 0 a 100 | 1 | 0 | — | No | No |
+| macro6 | M6 DELAY | number | 0 a 100 | 1 | 0 | — | No | No |
+| macro7 | M7 REV | number | 0 a 100 | 1 | 0 | — | No | No |
+| macro8 | M8 DRIVE | number | 0 a 100 | 1 | 0 | — | No | No |
+| fxDistOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
+| dist | DRIVE | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| distType | TYPE | number | 0 a 6 | 1 | 0 | — | No | No |
+| distStack | STACK | number | 1 a 4 | 1 | 1 | — | No | No |
+| distFilterMode | FILT MODE | number | 0 a 2 | 1 | 0 | — | No | No |
+| distFreq | FREQ | number | 40 a 16000 | 1 | 425 | — | No | Sí |
+| distQ | Q | number | 0.5 a 12 | 0.1 | 1.9 | — | No | No |
+| distMix | MIX | number | 0 a 100 | 1 | 100 | — | No | Sí |
+| fxBodeOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
+| bodeMono | MONO IN | number | 0 a 1 | 1 | 0 | — | No | No |
+| bodeShift | SHIFT | number | -500 a 500 | 1 | 28 | — | No | Sí |
+| bodeRange | RANGE | number | 1 a 4 | 1 | 1 | — | No | No |
+| bodeDelay | DELAY | number | 0 a 200 | 1 | 12 | — | No | No |
+| bodeFeed | FEED | number | 0 a 85 | 1 | 18 | — | No | No |
+| bodeBlur | BLUR | number | 0 a 100 | 1 | 15 | — | No | No |
+| bodeMix | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| fxDelayOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
+| delayMode | MODE | number | 0 a 1 | 1 | 1 | — | No | No |
+| delay | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| delayTime | L TIME | number | 20 a 1000 | 1 | 220 | — | No | Sí |
+| delayR | R TIME | number | 20 a 1000 | 1 | 245 | — | No | No |
+| delayLink | LINK | number | 0 a 1 | 1 | 1 | — | No | No |
+| delaySync | BPM | number | 0 a 1 | 1 | 0 | — | No | No |
+| feedback | FEEDBACK | number | 0 a 80 | 1 | 25 | — | No | Sí |
+| delayFreq | FREQ | number | 100 a 16000 | 1 | 2400 | — | No | No |
+| delayQ | Q | number | 0.5 a 10 | 0.1 | 1.2 | — | No | No |
+| fxConvOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
+| convType | IR | number | 0 a 3 | 1 | 0 | — | No | No |
+| convAttack | ATTACK | number | 0 a 100 | 1 | 0 | — | No | No |
+| convDamp | DAMP | number | 400 a 16000 | 1 | 6800 | — | No | No |
+| reverb | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| fxChorusOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
+| chorus | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| fxEqOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
+| eqLow | EQ LOW | number | -12 a 12 | 1 | 0 | — | No | No |
+| eqMidFreq | MID FREQ | number | 120 a 8000 | 1 | 850 | — | No | No |
+| eqMidGain | MID GAIN | number | -12 a 12 | 1 | 0 | — | No | No |
+| eq | EQ HIGH | number | -12 a 12 | 1 | 0 | — | No | Sí |
+| fxCompOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
+| comp | COMP | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| compMB | OTT MB | number | 0 a 1 | 1 | 0 | — | No | No |
+| compGain | GAIN | number | -6 a 12 | 1 | 0 | — | No | No |
+| fxFiltOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
+| fxFiltType | TYPE | number | 0 a 3 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH · 4 = FORMANT · 5 = COMB · 6 = DUAL RES | No | No |
+| fxFiltCut | CUTOFF | number | 20 a 16000 | 1 | 1800 | — | No | No |
+| fxFiltRes | RES | number | 0.5 a 14 | 0.1 | 1.5 | — | No | No |
+| fxFiltMix | MIX | number | 0 a 100 | 1 | 100 | — | No | No |
+| master | MAIN | number | 0 a 100 | 1 | 88 | — | No | No |
+| mono | MONO | number | 0 a 1 | 1 | 0 | — | No | No |
+| legato | LEGATO | number | 0 a 1 | 1 | 0 | — | No | No |
+| poly | POLY | number | 1 a 16 | 1 | 6 | — | No | No |
+| glide | PORTA | number | 0 a 500 | 1 | 0 | — | No | No |
+| pitchBend | PB | number | -1 a 1 | 0.01 | 0 | — | No | No |
+| pbRangeUp | PB+ | number | 0 a 24 | 1 | 2 | — | No | No |
+| pbRangeDown | PB- | number | 0 a 24 | 1 | 2 | — | No | No |
+| modWheel | MW | number | 0 a 100 | 0.5 | 0 | — | Sí | No |
+
+#### Drum Rack · drum · 15
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| level | — | number | 0 a 150 | — | — | — | No | — |
+| pan | — | number | -100 a 100 | — | — | — | No | — |
+| pitch | — | number | -24 a 24 | — | — | — | No | — |
+| decay | — | number | 20 a 1800 | — | — | — | No | — |
+| attackMs | — | number | 0 a 80 | — | — | — | No | — |
+| fadeOutMs | — | number | 2 a 500 | — | — | — | No | — |
+| reverse | — | boolean | — | — | — | — | No | — |
+| mute | — | boolean | — | — | — | — | No | — |
+| solo | — | boolean | — | — | — | — | No | — |
+| trimStart | — | number | 0 a 90 | — | — | — | No | — |
+| trimEnd | — | number | 10 a 100 | — | — | — | No | — |
+| playMode | — | string | — | — | — | oneshot · gate | No | — |
+| poly | — | string | — | — | — | mono · poly | No | — |
+| sendA | — | number | 0 a 100 | — | — | — | No | — |
+| sendB | — | number | 0 a 100 | — | — | — | No | — |
+
+#### V-Chicha Guitar · vguitar · 11
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| model | — | string | — | — | "chicha" | clean · chicha · psychedelic · muted · spanish | No | — |
+| pickup | — | number | 0 a 2 | — | 1 | — | No | — |
+| pickBright | Pick Bright | number · % | 10 a 100 | 1 | 72 | — | No | — |
+| sustain | Sustain | number · % | 15 a 100 | 1 | 74 | — | No | — |
+| strumMs | Strum | number · ms | 0 a 32 | 1 | 10 | — | No | — |
+| tremolo | Trémolo | number · % | 0 a 100 | 1 | 0 | — | No | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 28 | — | No | — |
+| stringNoise | — | number | 0 a 100 | — | 24 | — | No | — |
+| gain | — | number | 0 a 120 | — | 85 | — | No | — |
+| pluckPrecision | Afinación precisa | boolean | — | — | false | — | No | — |
+| pickSnap | — | number | 0 a 100 | — | 45 | — | No | — |
+
+#### V-Andes Winds · vwinds · 8
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| model | — | string | — | — | "quena" | quena · quenacho · zampona · antara · toyo | No | — |
+| breath | Aire (Breath) | number · % | 0 a 100 | 1 | 34 | — | No | — |
+| chiff | Chiff (Caña) | number · % | 0 a 100 | 1 | 58 | — | No | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 48 | — | No | — |
+| glide | Glide Andino | number · % | 0 a 100 | 1 | 42 | — | No | — |
+| trill | Trino Huayno | boolean | — | — | false | — | No | — |
+| hocket | Trenzado Ira/Arca | boolean | — | — | false | — | No | — |
+| gain | — | number | 0 a 120 | — | 88 | — | No | — |
+
+#### V-Andes Strings · vstrings · 7
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| model | — | string | — | — | "charango" | charango · arpa | No | — |
+| strumPattern | — | string | — | — | "huayno" | huayno · repique · cumbia · pluck | No | — |
+| detune | Doble Cuerda | number · % | 0 a 100 | 1 | 45 | — | No | — |
+| body | Caja Madera | number · % | 0 a 100 | 1 | 68 | — | No | — |
+| bright | Brillo Uña | number · % | 15 a 100 | 1 | 76 | — | No | — |
+| gain | Nivel | number · % | 20 a 120 | 1 | 86 | — | No | — |
+| gliss | Glissando Arpa | boolean | — | — | false | — | No | — |
+
+#### V-Cumbia Keys · vkeys · 8
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| model | — | string | — | — | "m1piano" | m1piano · organ · accordion · brass · lead · strings | No | — |
+| cutoff | Cutoff | number · Hz | 400 a 14500 | 100 | 7200 | — | No | — |
+| musette | Musette | number · % | 0 a 100 | 1 | 42 | — | No | — |
+| attack | Attack | number · ms | 2 a 400 | 1 | 8 | — | No | — |
+| release | Release | number · ms | 40 a 1500 | 10 | 380 | — | No | — |
+| chorus | Chorus | number · % | 0 a 100 | 1 | 35 | — | No | — |
+| gain | Nivel | number · % | 20 a 120 | 1 | 84 | — | No | — |
+| keysAttackMode | Usar Attack en Piano/Organ | boolean | — | — | — | — | No | — |
+
+#### V-Latin Bass · vbass · 8
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| model | — | string | — | — | "finger" | finger · pick · synth | No | — |
+| pickup | Pickup | number · % | 0 a 100 | 1 | 55 | — | No | — |
+| pickAtk | Pick Atk | number · % | 0 a 100 | 1 | 48 | — | No | — |
+| tone | Tone LPF | number · Hz | 300 a 6500 | 50 | 2400 | — | No | — |
+| decay | Decay | number · ms | 150 a 1500 | 20 | 650 | — | No | — |
+| subBoost | Sub Lock | number · % | 0 a 100 | 1 | 42 | — | No | — |
+| gain | Nivel | number · % | 20 a 120 | 1 | 90 | — | No | — |
+| chromatic | — | boolean | — | — | false | — | No | — |
+
+#### V-Percussion Engine · vperc · 5
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| humanize | Humanize RR | number · % | 0 a 100 | 1 | 35 | — | No | — |
+| punch | Punch | number · % | 0 a 100 | 1 | 55 | — | No | — |
+| gain | — | number | 0 a 120 | — | 92 | — | No | — |
+| grooveStyle | — | string | — | — | "chicha" | chicha = Groove: Chicha Lima · selvatica = Groove: Selvática · huayno = Groove: Huayno · cumbia_arg = Groove: Cumbia Arg | No | — |
+| tune | Afinación | number · st | -7 a 7 | 1 | 0 | — | No | — |
+
+#### V-Sampler Engine · vsampler · 16
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rrMode | Round-Robin | boolean | — | — | true | — | No | — |
+| rrIndependent | RR por grupo de zonas | boolean | — | — | — | — | No | — |
+| strictZones | Solo zonas coincidentes | boolean | — | — | — | — | No | — |
+| useStarter | — | boolean | — | — | false | — | No | — |
+| loopOn | Loop Sustain | boolean | — | — | false | — | No | — |
+| loopStartXfade | Crossfade desde inicio del recorte | boolean | — | — | — | — | No | — |
+| transpose | transpose | number | -24 a 24 | — | — | — | No | — |
+| fineCents | fineCents | number | -100 a 100 | — | — | — | No | — |
+| attack | Attack | number · ms | 2 a 500 | 1 | 12 | — | No | — |
+| decay | Decay | number · ms | 20 a 2000 | 10 | 280 | — | No | — |
+| sustain | Sustain | number · % | 5 a 100 | 1 | 82 | — | No | — |
+| release | Release | number · ms | 30 a 1800 | 10 | 320 | — | No | — |
+| filterCut | Filter LPF | number · Hz | 250 a 17500 | 100 | 12500 | — | No | — |
+| filterRes | Resonance | number · q | 0.5 a 10 | 0.2 | 1.2 | — | No | — |
+| loopXfadeMs | loopXfadeMs | number | 0 a 40 | — | 8 | — | No | — |
+| gain | — | number | 0 a 120 | — | 88 | — | No | — |
+
+#### EQ Eight · eq8 · 2
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| mode | — | string | — | — | "stereo" | stereo · ms | No | — |
+| autoGain | — | boolean | — | — | false | — | No | — |
+
+#### Glue Comp · comp · 9
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| mix | Dry/Wet | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| threshold | Thresh | number · dB | -45 a 0 | 0.5 | -18 | — | Sí | — |
+| ratio | Ratio | number · :1 | 1.2 a 20 | 0.2 | 4 | — | Sí | — |
+| attack | Attack | number · ms | 1 a 100 | 1 | 10 | — | Sí | — |
+| release | Release | number · ms | 20 a 800 | 10 | 140 | — | Sí | — |
+| knee | Knee | number · dB | 0 a 30 | 1 | 6 | — | Sí | — |
+| makeup | Makeup | number · dB | -6 a 18 | 0.5 | 2 | — | Sí | — |
+| scHpf | SC HPF | number · Hz | 20 a 1000 | 5 | 90 | — | Sí | — |
+| scMode | — | string | — | — | — | curve = Interno / Curva · audio = Sidechain de audio | No | — |
+
+#### Gate / Expander · gate · 5
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| threshold | Thresh | number · dB | -60 a -6 | 1 | -36 | — | No | — |
+| floorDb | Floor | number · dB | -80 a -6 | 1 | -48 | — | No | — |
+| attack | Attack | number · ms | 0.5 a 100 | 0.5 | 2 | — | No | — |
+| release | Release | number · ms | 15 a 600 | 5 | 90 | — | No | — |
+| hpf | SC HPF | number · Hz | 20 a 600 | 5 | 80 | — | No | — |
+
+#### De-Esser / Dyn EQ · deesser · 5
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| freq | Freq | number · Hz | 2500 a 12000 | 100 | 6200 | — | No | — |
+| threshold | Thresh | number · dB | -48 a -4 | 1 | -24 | — | No | — |
+| amount | Amount | number · % | 0 a 100 | 1 | 55 | — | No | — |
+| listen | Escuchar banda de sibilancia aislada | boolean | — | — | false | — | No | — |
+| mode | — | string | — | — | — | split = Split Band · wide = Wideband | No | — |
+
+#### Saturator · sat · 22
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| drive | Drive | number · dB | 0 a 24 | 0.5 | 6 | — | No | — |
+| bipolar | Shaper bipolar independiente + / - | boolean | — | — | false | — | No | — |
+| posDrive | +Drv | number · dB | 0 a 24 | 0.5 | 6 | — | No | — |
+| negDrive | -Drv | number · dB | 0 a 24 | 0.5 | 9 | — | No | — |
+| bias | Bias | number · % | -0.45 a 0.45 | 0.01 | 0 | — | No | — |
+| fbOn | Tuned Feedback resonante a nota musical | boolean | — | — | false | — | No | — |
+| fbNote | — | number | — | — | 45 | 28 = E1 · 41Hz · 31 = G1 · 49Hz · 33 = A1 · 55Hz · 36 = C2 · 65Hz · 38 = D2 · 73Hz · 40 = E2 · 82Hz · 41 = F2 · 87Hz · 43 = G2 · 98Hz · 45 = A2 · 110Hz · 47 = B2 · 123Hz · 48 = C3 · 131Hz · 50 = D3 · 147Hz · 52 = E3 · 165Hz · 55 = G3 · 196Hz · 57 = A3 · 220Hz · 60 = C4 · 262Hz · 64 = E4 · 330Hz · 69 = A4 · 440Hz | No | — |
+| fbMix | FB Mix | number · % | 0 a 100 | 1 | 45 | — | No | — |
+| outDb | Output | number · dB | -18 a 12 | 0.5 | -1.5 | — | Sí | — |
+| wet | Wet | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| mode | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode | No | — |
+| autoGain | autoGain | boolean | — | — | 1 | — | No | — |
+| osLive | — | string | — | — | "" | none = 1× · 2x = 2× · 4x = 4× | No | — |
+| matchLive | matchLive | boolean | — | — | false | — | No | — |
+| cleanFilters | cleanFilters | boolean | — | — | — | — | No | — |
+| preCut | Pre HP | number · Hz | 20 a 1200 | 10 | 20 | — | No | — |
+| postCut | Post LP | number · Hz | 1200 a 20000 | 200 | 20000 | — | No | — |
+| posMode | — | number | — | — | 1 | 0 = + Soft Clip · 1 = + Analog Tube · 2 = + Hard Clip · 3 = + Sine Fold · 4 = + Digital Step · 5 = + Asym Grit · 6 = + Even Bias · 7 = + Warm Diode | No | — |
+| negMode | — | number | — | — | 5 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode | No | — |
+| fbAmt | FB Amt | number · % | -90 a 90 | 1 | 52 | — | No | — |
+| fbDamp | Damp | number · Hz | 400 a 16000 | 100 | 4200 | — | No | — |
+| previewHq | Vista previa HQ | boolean | — | — | false | — | No | — |
+
+#### Transient Shaper · trans · 4
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| attack | Attack | number · % | -100 a 100 | 2 | 25 | — | No | — |
+| sustain | Sustain | number · % | -100 a 100 | 2 | -10 | — | No | — |
+| mix | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| freq | Snap | number · Hz | 400 a 6000 | 50 | 1800 | — | No | — |
+
+#### Track Delay & Space · trackfx · 6
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dlTime | Delay T | number · ms | 30 a 900 | 5 | 240 | — | No | — |
+| dlFb | Feedbk | number · % | 0 a 75 | 1 | 28 | — | No | — |
+| dlMix | Del Mix | number · % | 0 a 85 | 1 | 18 | — | No | — |
+| revMix | Rev Mix | number · % | 0 a 85 | 1 | 16 | — | No | — |
+| hiCut | HiCut | number · Hz | 1000 a 16000 | 100 | 7200 | — | No | — |
+| revPre | Rev Pre | number · ms | 0 a 250 | 1 | — | — | No | — |
+
+#### Multiband 3B · mb · 39
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| xLow | X-Low | number · Hz | 50 a 650 | 10 | 160 | — | No | — |
+| xHigh | X-High | number · Hz | 700 a 12000 | 100 | 3200 | — | No | — |
+| lowG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
+| midG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
+| highG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
+| lowD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
+| midD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
+| highD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
+| osLive | — | string | — | — | "2x" | none = 1× · 2x = 2× · 4x = 4× | No | — |
+| fbOn | Tuned Feedback post-suma | boolean | — | — | false | — | No | — |
+| outDb | Master | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
+| lowBip | Saturación bipolar independiente +/- banda LOW | boolean | — | — | false | — | No | — |
+| lowM | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode | No | — |
+| lowW | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| midBip | Saturación bipolar independiente +/- banda MID | boolean | — | — | false | — | No | — |
+| midM | — | number | — | — | 1 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode | No | — |
+| midW | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| highBip | Saturación bipolar independiente +/- banda HIGH | boolean | — | — | false | — | No | — |
+| highM | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode | No | — |
+| highW | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| dynamics | Compresión por banda | boolean | — | — | — | — | No | — |
+| lowNegM | — | number | — | — | 0 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode | No | — |
+| lowNegD | -Drive dB | number | 0 a 24 | 1 | 0 | — | No | — |
+| lowThreshold | Thresh | number · dB | -60 a 0 | 1 | — | — | No | — |
+| lowRatio | Ratio | number · :1 | 1 a 12 | 0.25 | — | — | No | — |
+| midNegM | — | number | — | — | 5 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode | No | — |
+| midNegD | -Drive dB | number | 0 a 24 | 1 | 6 | — | No | — |
+| midThreshold | Thresh | number · dB | -60 a 0 | 1 | — | — | No | — |
+| midRatio | Ratio | number · :1 | 1 a 12 | 0.25 | — | — | No | — |
+| highNegM | — | number | — | — | 0 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode | No | — |
+| highNegD | -Drive dB | number | 0 a 24 | 1 | 0 | — | No | — |
+| highThreshold | Thresh | number · dB | -60 a 0 | 1 | — | — | No | — |
+| highRatio | Ratio | number · :1 | 1 a 12 | 0.25 | — | — | No | — |
+| dynAtk | Attack | number · ms | 1 a 100 | 1 | — | — | No | — |
+| dynRel | Release | number · ms | 20 a 600 | 5 | — | — | No | — |
+| fbNote | — | number | — | — | 45 | 28 = E1 · 41Hz · 31 = G1 · 49Hz · 33 = A1 · 55Hz · 36 = C2 · 65Hz · 38 = D2 · 73Hz · 40 = E2 · 82Hz · 41 = F2 · 87Hz · 43 = G2 · 98Hz · 45 = A2 · 110Hz · 47 = B2 · 123Hz · 48 = C3 · 131Hz · 50 = D3 · 147Hz · 52 = E3 · 165Hz · 55 = G3 · 196Hz · 57 = A3 · 220Hz · 60 = C4 · 262Hz · 64 = E4 · 330Hz · 69 = A4 · 440Hz | No | — |
+| fbAmt | fbAmt | number | -85 a 85 | 1 | 45 | — | No | — |
+| fbDamp | fbDamp | number | 400 a 14000 | 100 | 4200 | — | No | — |
+| previewHq | Vista previa HQ | boolean | — | — | — | — | No | — |
+
+#### Shaper 3B · shaper · 12
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| band | — | string | — | — | "full" | full · low · mid · high | No | — |
+| target | — | string | — | — | "vol" | vol · filter · pan | No | — |
+| depth | Depth | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| mix | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| ms | — | number | 20 a 2000 | — | 240 | — | No | — |
+| soloBand | Aislar solo la banda procesada | boolean | — | — | false | — | No | — |
+| trigMode | — | string | — | — | "transport" | transport = Sync: Transporte · midi = Trigger: MIDI / Pad · follower = Signal Follower | No | — |
+| syncDiv | — | string | — | — | "1/4" | 1/16 = 1/16 · 1/8T = 1/8T · 1/8 = 1/8 · 1/4 = 1/4 · 1/2 = 1/2 · 1/1 = 1/1 | No | — |
+| filtMin | Min Hz | number · Hz | 80 a 8000 | 20 | 260 | — | No | — |
+| filtMax | Max Hz | number · Hz | 500 a 18000 | 100 | 9200 | — | No | — |
+| xLow | X-Low | number · Hz | 50 a 650 | 10 | 160 | — | No | — |
+| xHigh | X-High | number · Hz | 700 a 12000 | 100 | 3200 | — | No | — |
+
+#### Utility · util · 7
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| mono | Mono | boolean | — | — | false | — | No | — |
+| bassMono | Bass Mono | boolean | — | — | true | — | No | — |
+| gainDb | Gain | number · dB | -24 a 18 | 0.5 | 0 | — | Sí | — |
+| width | Width | number · % | 0 a 200 | 1 | 100 | — | Sí | — |
+| bassHz | Bass Mono | number · Hz | 50 a 260 | 5 | 120 | — | Sí | — |
+| invL | Ø L | boolean | — | — | false | — | No | — |
+| invR | Ø R | boolean | — | — | false | — | No | — |
+
+#### V-Amp & Pedalboard · amp · 23
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| wahOn | OFF | boolean | — | — | false | — | No | — |
+| fuzzOn | OFF | boolean | — | — | false | — | No | — |
+| phaserOn | OFF | boolean | — | — | false | — | No | — |
+| cabOn | Amp/Cab | boolean | — | — | true | — | No | — |
+| ampModel | — | string | — | — | "twin" | twin · jc120 · tweed | No | — |
+| outDb | Salida | number · dB | -24 a 12 | 0.5 | 0 | — | Sí | — |
+| wahFreq | Freq | number · Hz | 350 a 2600 | 20 | 1250 | — | Sí | — |
+| wahQ | Wah Q | number · q | 1.2 a 9.5 | 0.2 | 4.2 | — | Sí | — |
+| fuzzTone | Tone | number · Hz | 900 a 7500 | 100 | 3600 | — | Sí | — |
+| phaserDepth | Depth | number · % | 0 a 100 | 2 | 58 | — | Sí | — |
+| delayMix | Mix | number · % | 0 a 75 | 2 | 26 | — | Sí | — |
+| delayTime | Time | number · ms | 60 a 480 | 5 | 210 | — | Sí | — |
+| delayFb | FB | number · % | 0 a 75 | 2 | 34 | — | Sí | — |
+| airAmt | airAmt | number | 0 a 100 | — | 30 | — | No | — |
+| stringNoise | stringNoise | number | 0 a 100 | — | 24 | — | No | — |
+| gainMatch | Igualar nivel aparente al comparar presets | boolean | — | — | false | — | No | — |
+| wahRate | Auto | number · Hz | 0 a 5 | 0.1 | 0 | — | No | — |
+| fuzzDrive | Drive | number · dB | 0 a 24 | 1 | 9 | — | No | — |
+| phaserRate | Rate | number · Hz | 0.1 a 4 | 0.05 | 0.65 | — | No | — |
+| ampBright | Bright | number · % | 0 a 100 | 2 | 62 | — | No | — |
+| aligned | Wah en bypass directo, Fuzz 4× en Play y Export, Phaser con mezcla com | boolean | — | — | false | — | No | — |
+| springMix | Mix | number · % | 0 a 100 | 2 | 38 | — | No | — |
+| springDecay | Decay | number · s | 0.4 a 3 | 0.05 | 1.45 | — | No | — |
+
+#### MIDI Scale / Chord / Arp · midifx · 9
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| scale | — | string | — | — | "minor" | off = Cromática (12 notas) · minor = Menor Natural (Eólica) · major = Mayor (Jónica) · dorian = Dórica (Cumbia / Funk) · phrygian = Frigia (DnB Oscuro) · lydian = Lidia (Cinematográfica) · mixolydian = Mixolidia (Tropical / Rock) · locrian = Locria (Tensión) · harmMinor = Menor Armónica · melMinor = Menor Melódica (Jazz) · harmMajor = Mayor Armónica · doubleHarm = Doble Armónica (Árabe / Chicha) · phrygianDom = Frigia Dominante (Flamenca) · pentMinor = Pentatónica Menor · pentMajor = Pentatónica Mayor · pentAndina = Pentatónica Andina (Quena/Huayno) · pentInca = Pentatónica Inca Mayor · blues = Blues (6 notas) · wholeTone = Tonos Enteros (Whole Tone) · dimHW = Octatónica / Disminuida H-W · hungarianMin = Menor Húngara (Gitana) · altered = Super Locria (Alterada) · hirajoshi = Hirajoshi (Japonesa) · kumoi = Kumoi | No | — |
+| root | — | number | — | — | 5 | 0 = C · 1 = C# · 2 = D · 3 = D# · 4 = E · 5 = F · 6 = F# · 7 = G · 8 = G# · 9 = A · 10 = A# · 11 = B | No | — |
+| scaleRegister | — | string | — | — | — | legacy = Clásico (24–108) · full = MIDI completo (0–127) | No | — |
+| chord | — | string | — | — | "off" | off = 1× · fifth = 5th · triad = Tríada · seventh = 7ma · ninth = 9na · sus2 = Sus2 · sus4 = Sus4 · oct = Oct+ | No | — |
+| arp | — | string | — | — | "off" | off = Off · up = Up · down = Down · updown = Up/Dn · random = Rand · chord = Stab | No | — |
+| arpRate | — | number | — | — | 0.5 | 1 = 1/4 · 0.5 = 1/8 · 0.25 = 1/16 · 0.33333 = 1/8T | No | — |
+| arpOct | — | number | — | — | 1 | 1 = 1o · 2 = 2o · 3 = 3o | No | — |
+| arpTiming | — | string | — | — | — | fit = Ajustar a nota · grid = Rejilla fija | No | — |
+| arpGate | Gate | number · % | 25 a 110 | 5 | 85 | — | No | — |
+
+#### Parallel FX Rack · rack · 1
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| mix | Mezcla | number · % | 0 a 100 | — | 100 | — | Sí | — |
+
+#### Mixer · mixer · 7
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| vol | — | number | 0 a 1.5 | — | — | — | No | — |
+| pan | — | number | -1 a 1 | — | — | — | No | — |
+| sendA | — | number | 0 a 1 | — | — | — | No | — |
+| sendB | — | number | 0 a 1 | — | — | — | No | — |
+| mute | — | boolean | — | — | — | — | No | — |
+| solo | — | boolean | — | — | — | — | No | — |
+| cutoff | — | number | 60 a 19000 | — | — | — | No | — |
+
+#### Master · master · 9
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gainDb | — | number | -24 a 12 | — | — | — | No | — |
+| width | — | number | 0 a 200 | — | — | — | No | — |
+| bassMono | — | boolean | — | — | — | — | No | — |
+| bassHz | — | number | 40 a 260 | — | — | — | No | — |
+| limiterOn | — | boolean | — | — | — | — | No | — |
+| ceilDb | — | number | -12 a -0.1 | — | — | — | No | — |
+| limRelease | — | number | 5 a 500 | — | — | — | No | — |
+| revMix | — | number | 0 a 1 | — | — | — | No | — |
+| dlMix | — | number | 0 a 1 | — | — | — | No | — |
+
+## Validación de patches, dispositivos y proyectos generados
+
+Antes de generar un lote, preset o `.vdawpack`, consulta el registro **de la instalación que lo abrirá**. En MCP usa `get_capabilities` con `{"catalog":true}` y pagina `search_parameters` con la familia y el cursor `next`. Usa `inspect_track` e `inspect_device` para comprobar los valores, modos y rutas de la instancia. Los nombres visibles de otro DAW o de un preset sirven como descripción musical.
+
+En JSON usa el tipo exacto que publica el control. Por ejemplo, un índice de modo es un entero y una selección como `"stereo"` es una cadena cuando su esquema lo declara. Identifica entradas incompatibles con pista, dispositivo, campo, valor recibido y opciones permitidas. Resuelve su significado antes de preparar el lote. Una conversión genérica como `Number("off")` produce `NaN`.
+
+### Tabla de controles que cambian el resultado
+
+| Control | Valor y comprobación |
+| --- | --- |
+| `F1type`, `F2type` | `0` LP, `1` HP, `2` BP, `3` Notch, `4` Formant, `5` Comb y `6` Dual Res. El Comb actual es *feed-forward*. |
+| `Aroute`, `Broute`, `Croute` | `0` Main, `1` F1, `2` F2. Enciende el filtro y comprueba qué oscilador llega a él. |
+| `bModAMode`, `bModADepth` | `0` apagado, `1` FM, `2` RM. La profundidad se expresa de `0` a `100`. Comprueba que ambos osciladores cubran la nota y su velocidad en el mapa. |
+| `compMB`, `comp3b` | Para usar el compresor interno de tres bandas, activa el módulo y configura `comp3b: 1`. `compMB` por sí solo ajusta el carácter del compresor de una banda. |
+| `bodeSingleSide` | `0` modulación en anillo, `1` desplazamiento SSB. La ruta SSB actual añade 255 muestras de retardo en la rama procesada. Compara bypass y mezcla parcial en mono antes de decidir la cantidad. |
+| `driveOversampling`, `matrixDetail`, `AmorphMode` | Oversampling de Drive de `0` a `2` (1×, 2×, 4×). `matrixDetail: 1` usa una cuadrícula adaptativa, según las rutas. `AmorphMode` acepta `0–4`. Escucha un cambio por vez y comprueba carga y transitorios. |
+| `mb.params.solo` | Entero `-1` para oír todas las bandas. `0`, `1` y `2` aíslan grave, medio y agudo. Conserva el estado de las demás bandas cuando ajustes una sola. |
+| `sat.params.mode` | Entero de `0` a `7`. En esta compilación, `5` es Asym Grit. Iguala la ganancia de salida al comparar. |
+| `rack.params.chains`, `rack.params.macros` | Conserva el ID y nombre de cada rama. Cada macro utilizable tiene `name`, `val` de 0 a 100 y `targets` con sus destinos y rangos. Para destinos de rama, verifica el índice de `chain` después de reordenar. |
+| `eqMidOn`, `eqMidFreq`, `eqMidGain` | Activa Banda media en el EQ interno para aplicar un filtro peaking de Q 1, entre 120 y 8000 Hz y con ±12 dB. El estado inicial conserva el sonido de los presets anteriores. |
+
+#### Colour Bass y resampling nativo (v107)
+
+- Inserta **Colour Resonator** (`colour`) sobre una textura de ruido, bajo distorsionado o grabación. En *Fuente MIDI · Arrangement* elige una pista guía. Escribe acordes con inversiones arriba del sub, por ejemplo D4–F4–A4 y D4–G4–Bb4. Alterna el registro y los silencios para obtener frases distintas.
+- `mix` 0–100% controla el balance. `resonance` 1–24 Q estrecha las bandas. `lowCut` 35–400 Hz filtra la rama resonante. Para empezar, prueba mezcla 55%, Q 9 y 145 Hz. Deja el sub limpio en su propia pista. Si silencias la pista guía, sus notas siguen controlando el efecto. Silenciar el clip MIDI sí desactiva sus notas.
+- El banco usa hasta las ocho notas simultáneas más graves. En huecos, Session View o sin una fuente válida conserva la señal directa. El efecto sigue eventos de Arrangement, no micrófono ni teclado MIDI en directo.
+- En Producción Programable, consulta los IDs publicados para crear `colour` con `effect.add`, configurar `mix`, `resonance` y `lowCut` con `effect.configure`, y asignar la pista guía con `effect.detector` usando `input: "midi"`.
+- Selecciona un clip MIDI y abre **Bounce de clip → V-Sampler**. Crea una pista y un clip MIDI editable con zonas desde MIDI 48. Rejilla admite hasta ocho y Ataques detectados hasta 32. Todas las zonas comparten un WAV estéreo Float32. El clip de cortes conserva el groove impreso. Puedes buscar dentro del clip, reordenar cortes, editar velocidades o cambiar la afinación.
+- En **Cortes de V-Sampler**, usa **Rejilla** para compases regulares, **Ataques detectados** para breaks y bajos con transitorios, o **Región completa** para conservar una frase entera. Todos los cortes usan el mismo PCM Float32. Edita luego los límites en V-Sampler y comprueba que el primer golpe mantenga su ataque.
+- Para un bajo Colour Bass, prueba **Colour Resonator → Resíntesis armónica** en la capa media. Crea una pista MIDI guía con inversiones de tres o cuatro notas y selecciónala en el dispositivo. Empieza con mezcla 60 %, corte grave 120 Hz y conservar ataque 65 %. El procesador analiza la energía del audio real y genera parciales del acorde. Mantén el sub en su pista y ajusta la mezcla comparando a volumen equivalente. Con **Resonador**, las notas MIDI siguen afinando el banco de filtros de los presets anteriores.
+- Mediante MCP, crea un efecto `colour`, asigna la guía con `effect.detector` (`input: "midi"`) y aplica `effect.configure` con `values: {"colourMode":"harmonic","mix":60,"lowCut":120,"transient":65}`.
+- **Alinear SSB** compensa las 255 muestras de la rama Hilbert en el Bode del Synth. El control Delay conserva su retardo creativo en húmedo.
+
+#### Grabación con banda y articulaciones de muestras (v107)
+
+- **Comping vinculado.** Selecciona clips de audio alineados, uno por pista, con el mismo número y orden de tomas. En el editor de audio pulsa **Vincular comping**. Cambia el tramo por cuartos y ajusta el crossfade en todas las pistas con la misma operación. Por ejemplo, toma 2 para el segundo cuarto en bombo, caja y overheads grabados juntos.
+- **Mapa de tempo por anclas.** En **+T/C → Mapa por anclas**, añade una fila por punto medido. Para un trío con pulso libre, introduce `1 0`, `3 4.10` y `5 7.95` en filas distintas. Los segundos son relativos a la primera ancla. Los cambios de compás dentro del rango se conservan y los elementos del Arrangement siguen la rejilla ajustada. Para un comando programable usa `project.tempoAnchors` con `{"anchors":[{"bar":0,"seconds":0},{"bar":2,"seconds":4.10},{"bar":4,"seconds":7.95}]}`.
+- **Articulaciones V-Sampler.** Carga WAV propios en **Mapa**, asigna la articulación de cada zona y elige la misma articulación en **Art** del Piano Roll. Por ejemplo, combina zonas Pizzicato y Sustain con rangos MIDI 55–79 y varias capas de velocidad. Las zonas normales actúan como alternativa. El selector cambia la muestra reproducida. Legato requiere muestras grabadas para esa técnica.
+- En el catálogo programable, `sampler.zoneEdit` acepta `articulation` con `sustain`, `staccato`, `pizzicato`, `legato`, `tremolo`, `marcato` o una cadena vacía. Usa `midi.notes` y las herramientas publicadas de edición MIDI para comprobar `art`. Los bancos grandes siguen sujetos a la memoria de audio disponible.
+
+### Ejemplo de diseño para Colour Bass
+
+Aplica este **fragmento de valores** a un patch existente de Vigilio Synth. Con MCP va dentro de `values` en `synth.patch`, usando el ID real de la pista. Separa el sub y prueba primero una sola nota. Escucha un poco de FM y ajusta profundidad, envolvente y ritmo antes de sumar procesamiento al bus.
+
+~~~json
+{
+  "Aon": 1,
+  "Bon": 1,
+  "F1on": 1,
+  "F1type": 4,
+  "F2on": 1,
+  "F2type": 5,
+  "Aroute": 1,
+  "Broute": 2,
+  "bModAMode": 1,
+  "bModADepth": 18
+}
+~~~
+
+Para una capa armónica distinta, escribe una respuesta de acordes con su propia envolvente y deja huecos en el bajo medio. Un bus que suma acordes y bajo mezcla ambas fuentes. El efecto de resonancia por acordes o vocoder necesita un dispositivo que procese una fuente con la otra.
+
+### Antes de entregar
+
+1. Valida el lote o los campos del proyecto contra las capacidades de la instalación y revisa IDs repetidos, referencias a pistas o buses y medios faltantes.
+2. Comprueba que cada función activada tiene una ruta real y que el bus principal se escucha con todas sus bandas. Si modificas un preset, empieza de una copia y conserva su estado base.
+3. Abre el resultado en una sesión de prueba. Escucha por separado el sub, el bajo medio y la capa armónica. Después comprueba el bus en mono, con niveles igualados, y exporta un fragmento representativo.
+
+**Cambios de parámetros.** El icono y número del dispositivo muestran diferencias. Vigilio primero usa la referencia guardada para cada control. Los demás se comparan con el preset nativo identificado o con Fábrica. Eso permite leer también proyectos antiguos que solo guardan los valores vigentes. El botón Restaurar indica el valor y su referencia antes de aplicarlo. Los ajustes realizados por un plan MCP quedan registrados al confirmar el lote, aunque el dispositivo esté cerrado.
+
+## Vocoder espectral y Comb Feedback
+
+- Inserta **Vocoder Espectral** (`vocoder`) en una portadora con armónicos, por ejemplo un acorde brillante de Vigilio Synth. En **Modulador · entrada de audio** selecciona una voz o textura de otra pista. La entrada es pre-fader, así que puedes bajar su fader a cero para conservar el detector sin mezclar la fuente en el máster. El mute detiene el envío.
+- **Mezcla** (`mix`, 0–100 %) conserva una rama directa alineada. Prueba 85 %, **Suavizado espectral** (`detail`) de 5 bins y **Salida** (`outDb`) de −2 dB. Usa 1–4 bins para conservar detalles y valores mayores para un contorno más ancho. La ventana FFT tiene 1024 muestras. Conserva el subgrave en otra pista y compara estéreo y mono.
+- Crea `vocoder` con `effect.add`, asigna la pista moduladora con `effect.detector` e `input: "audio"`, y edita sus parámetros publicados con `effect.configure`.
+- **Comb Feedback** (`combfb`) es un efecto de inserción. Prueba **Afinación** (`frequency`) de 110 Hz, **Realimentación** (`feedback`) de 65 %, **Amortiguación** (`damping`) de 7 kHz y mezcla de 45 % en una capa Reese. Usa realimentación negativa para invertir la polaridad de las repeticiones. Los filtros COMB clásicos del Synth conservan su comportamiento.
+- Para imprimir la cadena y crear chops, elige **Bounce → Post-FX → V-Sampler**. Selecciona **Instrumento** cuando quieras imprimir sólo el instrumento y sus efectos internos.
+
+## Comping de tramos libres
+
+- Selecciona clips alineados con el mismo número y orden de tomas, uno por pista. Abre el editor de audio y activa **Vincular comping**.
+- Usa **Editar tramo** para elegir el inicio, fin y toma. Los valores son porcentajes del clip. También puedes marcar primero un rango en Arrangement para rellenarlos. Por ejemplo, aplica la toma 3 del 31,2 % al 46,5 % en caja, bombo y overheads con una sola edición.
+- **Oír unión** reproduce el fragmento cercano al cabezal de las pistas vinculadas a la vez. En tramos muy cortos el cruce se limita al espacio disponible. Los proyectos anteriores conservan sus cruces originales hasta editar un tramo libre.
+- En Producción Programable usa `audio.compRange` con `{"clipIds":["clip-kick","clip-snare"],"startPct":31.2,"endPct":46.5,"take":3}`. El número de toma empieza en 1.
+
+## Probabilidad MIDI reproducible y edición de audio en vivo
+
+- Las decisiones de probabilidad coinciden al escuchar y exportar. Usa **Nueva variación de probabilidad MIDI** en la paleta de comandos para guardar otra semilla en el proyecto. Los proyectos anteriores conservan la interpretación que ya generaba su exportación.
+- La ganancia de clip cambia durante la reproducción sin reiniciar sus fundidos. Al confirmar un cambio de recorte, longitud, fundido o transposición se vuelve a programar el audio en la posición actual.
+
+## Biblioteca local · MIDI, kits y grooves editables
+
+- **Drum Rack → clic derecho en un pad → Probar otra muestra.** Escucha cada candidato solo o con el groove, sin cambiar el pad hasta aplicar. Arrastra audio con **Alt** para añadir una variación round-robin. Al reemplazar una muestra ocupada, Vigilio muestra la anterior y la nueva.
+- **Biblioteca:** busca varias palabras, aunque estén repartidas entre directorio y nombre. Con una fila enfocada, usa flechas para navegar, **Shift+Enter** para escuchar y **Enter** para insertar.
+- **Session:** arrastra un MIDI o groove a un slot de instrumento para cargar las notas con el sonido de la pista. Lanza la escena desde su botón o desde el menú contextual. **Detener pista** actúa sobre la columna elegida.
+
+
+- En un MIDI o groove guardado, pulsa **Preescuchar**. La escucha sigue el BPM de la sesión, muestra qué instrumento está sonando y se limita a cuatro compases. Un MIDI de batería se escucha con el rack seleccionado o uno de referencia. Un groove guardado usa su sonido.
+- Puedes arrastrar clips MIDI, kits y grooves mientras corre el transporte. Los clips se incorporan en su posición de Arrangement. Si el cabezal ya pasó por el inicio, se oirán las notas que queden por delante o en la siguiente vuelta del loop. Termina una grabación activa antes de importar.
+
+- Vincula la carpeta principal de tus packs. **Actualizar** vuelve a recorrer sus subcarpetas. El filtro **Tipo** distingue audio, MIDI, kits, grooves, sonidos y proyectos.
+- Arrastra un WAV o MP3 a una pista de audio. Arrastra un `.mid` a una pista de instrumento para usar su sonido y el tempo actual. Suelta un `.vkit.json` en un Drum Rack o en espacio vacío para crear uno nuevo.
+- Abre **Explorar pistas y grooves** en un `.vdawpack`. Selecciona la pista, un clip o **Solo sonido**. La importación añade pistas y clips a la sesión actual. **Abrir como proyecto** abre el paquete completo.
+- En el menú contextual de un clip MIDI, elige **Guardar groove con sonido** para guardar un `.vgroove.vdawpack`. Desde el menú de la pista, **Guardar sonido de pista** crea un `.vsound.vdawpack`. Guarda el archivo en tu carpeta vinculada y pulsa **Actualizar**. Arrástralo después desde Biblioteca. El paquete reúne las muestras necesarias y conserva el material editable.
+- Ejemplo: en Neurofunk, explora el proyecto, elige un clip de Drum Rack e impórtalo en el compás 9. Abre el Piano Roll para ajustar el groove y guarda tu variante con sonido. El máster y los ajustes de tempo de la sesión receptora se conservan.
+
+## Biblioteca local · carpetas, samples y respaldos
+
+**Conecta la carpeta.** Abre **Biblioteca → Abrir…** y elige la raíz del pack. En **Carpeta** verás las subcarpetas originales, por ejemplo **One-Shots → drums → kicks**, con sus recuentos de audio. Busca por nombre o subcarpeta. La búsqueda abre las ramas que coinciden y conserva el árbol.
+
+**Vuelve al mismo pack.** Si el navegador conserva el acceso de lectura, Vigilio vuelve a comprobarlo al iniciar. Si aparecen **Reconectar** o **Volver a elegir**, autoriza de nuevo la carpeta. **Actualizar** vuelve a recorrer el árbol. **Olvidar carpeta** retira la referencia guardada. Las muestras que ya usa el proyecto se conservan.
+
+**Elige el destino según el material.** Haz clic derecho, pulsa **⋯** o usa **Shift+F10** en una muestra.
+
+| Material | Acción | Ejemplo |
+| --- | --- | --- |
+| Loop o frase completa | Insertar en Arrangement | Coloca un break o una frase vocal en una pista de audio. |
+| Kick, snare, ghost o hat | Enviar a Drum Rack | Selecciona pista y pad. Revisa el sonido anterior si el pad estaba ocupado. |
+| Bajo, chop o muestra tonal | Enviar a V-Sampler | Selecciona pista y nota raíz. En una pista existente se añade una zona sin borrar las demás. |
+| Material para revisar | Preescuchar, Favoritos o Información del sample | Comprueba nombre, carpeta, duración, canales y frecuencia de muestreo antes de decidir. |
+
+**Guarda la sesión o respalda el estudio.** Con `.vdawpack`, **Solo medios utilizados** incluye las dependencias del proyecto, como muestras de clips, pads, capas y zonas. **Todo el Media Pool** incluye también recursos sin usar que ya estén en el proyecto. Portable Studio guarda la referencia de la carpeta local y puede incluir el proyecto y los recursos de los presets seleccionados. Para usar la carpeta completa en otro equipo, selecciónala allí en Biblioteca.
+
+### Buscar y cargar samples por MCP
+
+Autoriza **Editores y biblioteca local** y **Consultas** en Agent Studio. Añade **Instrumentos y pads** para cargar un Drum Rack, y **Arrangement** para crear pistas o clips. El estado de `library.samples` indica si la carpeta está lista (`ready`), indexándose (`loading`), pendiente de reconectar (`reconnect`) o sin carpeta (`none`).
+
+1. Llama `query_production` con `{"name":"library.samples","args":{"query":"noisia snare","limit":16}}`. Usa `next` como `offset` para continuar. Los resultados incluyen IDs, nombres, carpetas relativas y tamaños. Vuelve a buscar si cambiaste de carpeta.
+2. Para oír una muestra en Vigilio, usa `library.preview`. Lee `project.summary` para la revisión vigente y `track.inspect` para ver las notas y los pads ocupados.
+3. Para cargar el Drum Rack, envía en un lote `{"op":"library.loadDrumPads","args":{"trackId":"noisia-rack","pads":[{"note":38,"sampleId":"ID devuelto por library.samples"}]}}`. Comprueba que 38 sea el pad que quieres. El lote admite hasta 16 asignaciones. Usa `replace:true` si elegiste sustituir un sonido.
+4. Para un loop en el arreglo, usa `library.loadAudioClip` con la pista de audio, su `sampleId`, un ID nuevo, el compás inicial y la duración en compases. Para enviar a una zona de V-Sampler desde la biblioteca, usa el menú de la muestra.
+
+Vigilio decodifica únicamente las muestras elegidas en el navegador. Las que insertas quedan disponibles para guardar con el proyecto.
+
+### Otras operaciones de Agent Studio
+
+- **Proyecto y archivos:** utiliza `project.save`, `project.savePackage`, `project.openPicker`, `import.audioPicker`, `import.midiPicker`, `library.openPicker`, `studio.backupPicker` y `studio.restorePicker`. Los selectores y la restauración se completan en la interfaz. `export.masterWav` y `export.stemsWav` solicitan descargas locales.
+- **Edición:** `track.freeze` pide estado explícito (`frozen: true` o `false`). `clip.bounce` imprime un clip MIDI por ID y conserva el original activo por defecto. `clip.delete` y `track.delete` identifican el objetivo en un plan individual y permiten usar el historial del DAW.
+- **Grabación y medición:** `record.start` toma un ID de pista y un modo explícito `midi` o `microphone`. `record.stop` finaliza la toma. La grabación de micrófono usa el permiso del navegador. Para medir un tramo, consulta `master.analyze` mediante `query_production` con `startBar` y `bars` (máximo cuatro compases). El audio se procesa en el navegador.
+- Las acciones que abren selectores, graban, exportan, imprimen o borran van en **lotes individuales**, con revisión en Agent Studio. Después de actualizar, vuelve a vincular si tu catálogo guardado no publica las nuevas operaciones.
