@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v135">
+<meta name="vigilio-release" content="v137">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -4764,7 +4764,7 @@ function vdBindDeviceButton(button,onPress) {
           </div>
           <div class="vd-drum-knobs">
            <div class="vd-knob" data-kwrap="vdPadPitch" data-min="-24" data-max="24" data-step="1" data-def="0" data-unit="st" data-bip="1" data-prec="0" title="Arrastra vertical (Shift=fino) · Doble clic = reset · Rueda"><span class="vd-knob-lbl">Pitch</span><div class="vd-knob-dial"><svg class="vd-knob-svg" viewBox="0 0 40 40" aria-hidden="true"><path class="vd-knob-trk" d="M 8.69 31.31 A 16 16 0 1 1 31.31 31.31"/><path class="vd-knob-arc" d="M 8.69 31.31 A 16 16 0 0 1 20 4"/><circle class="vd-knob-cap" cx="20" cy="20" r="11.5"/><line class="vd-knob-pin" x1="20" y1="20" x2="20" y2="10.5"/></svg><input id="vdPadPitch" class="vd-knob-rng" type="range" min="-24" max="24" step="1" value="0"></div><output id="vdPadPitchOut" class="vd-knob-val">0 st</output></div>
-           <div class="vd-knob" data-kwrap="vdPadDecay" data-min="30" data-max="1200" data-step="5" data-def="220" data-unit="ms" data-bip="0" data-prec="0" title="Arrastra vertical (Shift=fino) · Doble clic = reset · Rueda"><span class="vd-knob-lbl">Decay</span><div class="vd-knob-dial"><svg class="vd-knob-svg" viewBox="0 0 40 40" aria-hidden="true"><path class="vd-knob-trk" d="M 8.69 31.31 A 16 16 0 1 1 31.31 31.31"/><path class="vd-knob-arc" d="M 8.69 31.31 A 16 16 0 0 1 20 4"/><circle class="vd-knob-cap" cx="20" cy="20" r="11.5"/><line class="vd-knob-pin" x1="20" y1="20" x2="20" y2="10.5"/></svg><input id="vdPadDecay" class="vd-knob-rng" type="range" min="30" max="1200" step="5" value="220"></div><output id="vdPadDecayOut" class="vd-knob-val">220 ms</output></div>
+           <div class="vd-knob" data-kwrap="vdPadDecay" data-min="20" data-max="1800" data-step="5" data-def="220" data-unit="ms" data-bip="0" data-prec="0" title="Arrastra vertical (Shift=fino) · Doble clic = reset · Rueda"><span class="vd-knob-lbl">Decay</span><div class="vd-knob-dial"><svg class="vd-knob-svg" viewBox="0 0 40 40" aria-hidden="true"><path class="vd-knob-trk" d="M 8.69 31.31 A 16 16 0 1 1 31.31 31.31"/><path class="vd-knob-arc" d="M 8.69 31.31 A 16 16 0 0 1 20 4"/><circle class="vd-knob-cap" cx="20" cy="20" r="11.5"/><line class="vd-knob-pin" x1="20" y1="20" x2="20" y2="10.5"/></svg><input id="vdPadDecay" class="vd-knob-rng" type="range" min="20" max="1800" step="5" value="220"></div><output id="vdPadDecayOut" class="vd-knob-val">220 ms</output></div>
            <div class="vd-knob" data-kwrap="vdPadLevel" data-min="0" data-max="150" data-step="1" data-def="100" data-unit="%" data-bip="0" data-prec="0" title="Arrastra vertical (Shift=fino) · Doble clic = reset · Rueda"><span class="vd-knob-lbl">Level</span><div class="vd-knob-dial"><svg class="vd-knob-svg" viewBox="0 0 40 40" aria-hidden="true"><path class="vd-knob-trk" d="M 8.69 31.31 A 16 16 0 1 1 31.31 31.31"/><path class="vd-knob-arc" d="M 8.69 31.31 A 16 16 0 0 1 20 4"/><circle class="vd-knob-cap" cx="20" cy="20" r="11.5"/><line class="vd-knob-pin" x1="20" y1="20" x2="20" y2="10.5"/></svg><input id="vdPadLevel" class="vd-knob-rng" type="range" min="0" max="150" step="1" value="100"></div><output id="vdPadLevelOut" class="vd-knob-val">100 %</output></div>
            <div class="vd-knob" data-kwrap="vdPadPan" data-min="-100" data-max="100" data-step="1" data-def="0" data-unit="pan" data-bip="1" data-prec="0" title="Arrastra vertical (Shift=fino) · Doble clic = reset · Rueda"><span class="vd-knob-lbl">Pan</span><div class="vd-knob-dial"><svg class="vd-knob-svg" viewBox="0 0 40 40" aria-hidden="true"><path class="vd-knob-trk" d="M 8.69 31.31 A 16 16 0 1 1 31.31 31.31"/><path class="vd-knob-arc" d="M 8.69 31.31 A 16 16 0 0 1 20 4"/><circle class="vd-knob-cap" cx="20" cy="20" r="11.5"/><line class="vd-knob-pin" x1="20" y1="20" x2="20" y2="10.5"/></svg><input id="vdPadPan" class="vd-knob-rng" type="range" min="-100" max="100" step="1" value="0"></div><output id="vdPadPanOut" class="vd-knob-val">C</output></div>
           </div>
@@ -4971,6 +4971,8 @@ description: Produce música original y proyectos editables en Vigilio DAW. Úsa
 ---
 
 # Producción musical en Vigilio DAW
+
+Antes de diseñar un patch, revisa **Escucha crítica · controles y límites de sonido · v137** al final de la guía. Allí se indican los controles que requieren una comprobación al oído.
 
 **MCP con poco contexto.** Consulta una ficha con query_production y name help.lookup: args {"id":"vguitar"}. Para un parámetro usa args {"family":"synth","id":"F1cut"}. Devuelve una ficha o un solo parámetro, con descripción cuando está disponible. Para descubrir IDs usa args {"query":"piano"} o search_parameters con familia y limit 3. Lee knowledge.search con limit 2 para recetas y consulta solo la pista o dispositivo que vas a editar. Reutiliza IDs durante la sesión y refresca la revisión antes de aplicar un lote si cambió el proyecto.
 
@@ -5252,6 +5254,8 @@ Construye el groove a partir de apoyos claros, acentos secundarios, notas fantas
 - **Sampler y teclas.** Con varias tomas de la misma nota, activa Round-Robin y RR por grupo de zonas si quieres alternar cada grupo de forma independiente. El visor avisa cuando la transposición solicitada rebasa ±24 semitonos. En V-Cumbia Keys, activa Usar Attack en Piano/Organ para modelar la entrada con esa perilla.
 
 ### Programación precisa en Drum Rack y Piano Roll
+
+- **Comprueba el sonido y su contexto.** Selecciona un clip MIDI o de audio y usa **Play Clip** (Alt+P) para aislarlo con sus efectos, incluso si la pista está silenciada. Detén la escucha y usa **Mayús + Play Clip** para comparar el mismo tramo con la mezcla. La repetición junto a Play Clip es independiente del loop del proyecto. Al detener, recuperas la posición anterior.
 
 - Usa **Drum Rack → Pasos** para colocar los golpes por pad y compás. Ajusta **Vel**, **Prob** y **Micro** por celda cuando se necesite. Abre el **Piano Roll** para ajustar duración, editar grupos de notas y comprobar ataques simultáneos y posiciones con decimales. Usa **Chop** para redobles controlados. Usa un banco o pad que realmente responda al MIDI elegido.
 - Mantén una referencia de rejilla clara. En un clip de 4/4, los pasos internos van de 0 a 15 por compás; los tiempos fuertes de cada negra están en 0, 4, 8 y 12. La interfaz puede presentar pasos numerados del 1 al 16. Para un clip de varios compases, suma al índice local los pasos de los compases anteriores. Con otros compases adapta la rejilla. Separa clips en los límites donde cambia el compás y verifica su alineación. Un 6/8 tiene 12 pasos de dieciseisavo y se puede acentuar como 3+3 corcheas, con apoyos en 0 y 6.
@@ -5777,6 +5781,7 @@ distQ · Q · 0.5…12 · 1.9 · 0.1
 distMix · MIX · 0…100 · 100 · 1
 fxBodeOn · ON · 0…1 · 0 · 1
 bodeMono · MONO IN · 0…1 · 0 · 1
+bodeAlignSsb · Alinear SSB · 0…1 · 0 · 1
 bodeShift · SHIFT · -500…500 · 28 · 1
 bodeRange · RANGE · 1…4 · 1 · 1
 bodeDelay · DELAY · 0…200 · 12 · 1
@@ -5801,6 +5806,7 @@ reverb · MIX · 0…100 · 0 · 1
 fxChorusOn · ON · 0…1 · 1 · 1
 chorus · MIX · 0…100 · 0 · 1
 fxEqOn · ON · 0…1 · 1 · 1
+eqMidOn · Banda media · 0…1 · 0 · 1
 eqLow · EQ LOW · -12…12 · 0 · 1
 eqMidFreq · MID FREQ · 120…8000 · 850 · 1
 eqMidGain · MID GAIN · -12…12 · 0 · 1
@@ -6464,9 +6470,9 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-519 parámetros de 24 familias. El guion indica un atributo que el registro no publica.
+533 parámetros de 27 familias en v137. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
-#### Vigilio Synth · synth · 281
+#### Vigilio Synth · synth · 283
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -6704,6 +6710,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | distQ | Q | number | 0.5 a 12 | 0.1 | 1.9 | — | No | No |
 | distMix | MIX | number | 0 a 100 | 1 | 100 | — | No | Sí |
 | fxBodeOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
+| bodeAlignSsb | Alinear SSB | number | 0 a 1 | 1 | 0 | — | No | No |
 | bodeMono | MONO IN | number | 0 a 1 | 1 | 0 | — | No | No |
 | bodeShift | SHIFT | number | -500 a 500 | 1 | 28 | — | No | Sí |
 | bodeRange | RANGE | number | 1 a 4 | 1 | 1 | — | No | No |
@@ -6728,6 +6735,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | reverb | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | fxChorusOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | chorus | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| eqMidOn | Banda media | number | 0 a 1 | 1 | 0 | — | No | No |
 | fxEqOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | eqLow | EQ LOW | number | -12 a 12 | 1 | 0 | — | No | No |
 | eqMidFreq | MID FREQ | number | 120 a 8000 | 1 | 850 | — | No | No |
@@ -6738,7 +6746,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | compMB | OTT MB | number | 0 a 1 | 1 | 0 | — | No | No |
 | compGain | GAIN | number | -6 a 12 | 1 | 0 | — | No | No |
 | fxFiltOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
-| fxFiltType | TYPE | number | 0 a 3 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH · 4 = FORMANT · 5 = COMB · 6 = DUAL RES | No | No |
+| fxFiltType | TYPE | number | 0 a 3 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH | No | No |
 | fxFiltCut | CUTOFF | number | 20 a 16000 | 1 | 1800 | — | No | No |
 | fxFiltRes | RES | number | 0.5 a 14 | 0.1 | 1.5 | — | No | No |
 | fxFiltMix | MIX | number | 0 a 100 | 1 | 100 | — | No | No |
@@ -7019,6 +7027,33 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | xLow | X-Low | number · Hz | 50 a 650 | 10 | 160 | — | No | — |
 | xHigh | X-High | number · Hz | 700 a 12000 | 100 | 3200 | — | No | — |
 
+#### Vocoder espectral · vocoder · 3
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| mix | Mezcla | number · % | 0 a 100 | — | 100 | — | Sí | — |
+| detail | Suavizado espectral | number · bins | 1 a 24 | — | 5 | — | Sí | — |
+| outDb | Salida | number · dB | -24 a 12 | — | 0 | — | Sí | — |
+
+#### Comb Feedback · combfb · 4
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| frequency | Afinación | number · Hz | 30 a 4000 | — | 110 | — | Sí | — |
+| feedback | Realimentación | number · % | -90 a 90 | — | 65 | — | Sí | — |
+| damping | Amortiguación | number · Hz | 500 a 19000 | — | 7000 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | — | 45 | — | Sí | — |
+
+#### Colour Resonator · colour · 5
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| mix | Mezcla | number · % | 0 a 100 | — | 65 | — | Sí | — |
+| resonance | Resonancia | number · Q | 1 a 24 | — | 8 | — | Sí | — |
+| lowCut | Corte de graves | number · Hz | 35 a 400 | — | 120 | — | Sí | — |
+| transient | Conservar ataque | number · % | 0 a 100 | — | 65 | — | Sí | — |
+| colourMode | Modo | string | — | — | "resonator" | resonator = Resonador · harmonic = Resíntesis armónica | No | — |
+
 #### Utility · util · 7
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
@@ -7126,7 +7161,9 @@ En JSON usa el tipo exacto que publica el control. Por ejemplo, un índice de mo
 | `rack.params.chains`, `rack.params.macros` | Conserva el ID y nombre de cada rama. Cada macro utilizable tiene `name`, `val` de 0 a 100 y `targets` con sus destinos y rangos. Para destinos de rama, verifica el índice de `chain` después de reordenar. |
 | `eqMidOn`, `eqMidFreq`, `eqMidGain` | Activa Banda media en el EQ interno para aplicar un filtro peaking de Q 1, entre 120 y 8000 Hz y con ±12 dB. El estado inicial conserva el sonido de los presets anteriores. |
 
-#### Colour Bass y resampling nativo (v107)
+#### Colour Bass y resampling nativo
+
+- En `colourMode` elige `resonator` para mover la resonancia con `resonance`. Elige `harmonic` para resíntesis y ajusta `transient` para conservar el ataque. Comienza al 65 % y alterna 35 % y 85 % sobre una frase percusiva. Conserva la misma guía MIDI y el mismo nivel de salida.
 
 - Inserta **Colour Resonator** (`colour`) sobre una textura de ruido, bajo distorsionado o grabación. En *Fuente MIDI · Arrangement* elige una pista guía. Escribe acordes con inversiones arriba del sub, por ejemplo D4–F4–A4 y D4–G4–Bb4. Alterna el registro y los silencios para obtener frases distintas.
 - `mix` 0–100% controla el balance. `resonance` 1–24 Q estrecha las bandas. `lowCut` 35–400 Hz filtra la rama resonante. Para empezar, prueba mezcla 55%, Q 9 y 145 Hz. Deja el sub limpio en su propia pista. Si silencias la pista guía, sus notas siguen controlando el efecto. Silenciar el clip MIDI sí desactiva sus notas.
@@ -7254,6 +7291,27 @@ Vigilio decodifica únicamente las muestras elegidas en el navegador. Las que in
 - **Arrangement → Editar → Copiar áreas…** Dibuja una selección sobre las pistas. Guarda áreas adicionales si necesitas tramos separados. Elige el compás de destino. Los clips resultantes y los puntos de automatización copiados conservan su posición relativa. En el destino se reemplazan los puntos de los carriles que se copiaron.
 - **Explorar pistas y grooves en un .vdawpack → Importar datos…** Elige pistas de origen y destino, y selecciona clips, FX, automatización o routing. Verifica el destino de buses y sidechain cuando el paquete utiliza nombres o IDs distintos. Los FX se añaden y los carriles compatibles se reemplazan. Usa **Solo sonido** para importar un instrumento con su sonido.
 - **Exportar → Regiones y salidas.** Encola, por ejemplo, **Drop A → Drums**, **Drop B → Bass** e **Intro → Master**. Usa localizadores para delimitar secciones o selecciona un rango. El ZIP incluye un WAV por combinación. Para salidas que superan 0 dBTP sin limitador, reduce el nivel o elige 32-bit float.
+
+## Escucha crítica · controles y límites de sonido · v137
+
+**Para trabajar con un agente.** Esta sección sustituye las advertencias de sonido de v136. Busca solo los parámetros que vayas a editar. Por ejemplo, consulta `search_parameters` con `{"family":"synth","query":"oscQuality","limit":3}`. Guarda una variante antes de modificar un sonido aprobado. Si reabres una mezcla anterior, compara primero con su WAV de referencia. Algunos controles antes inactivos ahora sí afectan al resultado.
+
+**Prueba de ocho pulsos.** Duplica el clip de forma independiente. Deja los primeros cuatro pulsos de referencia y cambia una sola cosa en los otros cuatro. Usa **Play Clip** (Alt+P) y después **Mayús + Play Clip** para comparar con el arreglo. Iguala la salida, comprueba en mono y escucha el inicio y la cola del WAV. Una diferencia de volumen puede parecer una mejora de timbre.
+
+### Diseño de sonido
+
+- **Reese y lead.** Para evaluar el brillo, compara MIDI 48 al inicio y después de MIDI 96 con RAND en cero y una voz de unísono. El WT clásico ya distingue los límites armónicos. Usa `oscQuality: 1` en una copia para comparar la alta resolución. Para abrir el Reese aumenta a tres voces y ajusta Detune, dejando el sub en mono.
+- **Filtro.** En FILTER FX elige `fxFiltType` 0–3 para LP, HP, BP y Notch. Para Formant prueba `F1type: 4`, `F1on: 1`, `Aroute: 1` y mueve Cutoff con ENV2. Comb y Dual Res son 5 y 6 en F1/F2. Para realimentación usa `combfb`.
+- **Bajo y teclas.** En V-Latin Bass Synth, Nivel escala el sub y la sierra juntos. Para cambiar el equilibrio usa Sub Boost. En V-Cumbia Keys compara Brass a 15 ms y Lead a 7 ms con ataques de 100 ms en notas largas. En Piano y Organ activa «Usar Attack en Piano/Organ».
+- **Drum Rack.** Para un pad clásico de síntesis, edita Pitch o Decay desde el inspector o con `drum.pad`. Prueba Decay de 100 y 400 ms en un kick en modo One Shot, sin choke. Un pad antiguo conserva su generador hasta que edites esos controles o apliques un kit. Para construir otro timbre consulta `drum.models` y usa `drum.design` en un pad sin WAV ni capas.
+- **V-Sampler.** Para separar un ataque del cuerpo de un break, usa una zona sin loop, ajusta Trim End y escucha también una octava arriba. El recorte limita la lectura del archivo aunque el sonido dure menos de 50 ms. Revisa los cruces por cero si hay clics.
+
+### Mezcla, ritmo y efectos
+
+- **Voz.** Como punto de partida prueba Gate a −36 dB con piso de −24 dB y De-Esser en 6,2 kHz, −24 dB y 35 %. Escucha la respiración y las consonantes al ajustar. Revisa los umbrales altos de mezclas antiguas porque los detectores ahora responden en esa zona.
+- **Delay del Synth.** Con BPM apagado, L Time y R Time están en ms. Con BPM encendido los valores se traducen a la división más cercana a 120 BPM y luego siguen el tempo real. Con Link apagado en Stereo prueba `delayTime: 250` y `delayR: 375` para 1/8 y 1/8 con puntillo. A 174 BPM suenan a unos 172 y 259 ms. Activa Link para igualar los lados o usa Ping-Pong para alternar repeticiones.
+- **BODE.** MONO IN centra la entrada procesada y conserva la rama directa. Delay y Blur aceptan cero. Para una entrada inmediata deja también Feed a cero. Con SSB en mezcla parcial prueba `bodeAlignSsb: 1` para compensar las 255 muestras de la transformación.
+- **Ritmo.** En Arp, Rand baraja las notas por ciclos de forma repetible. Cambia la posición de la nota de entrada para probar otra secuencia. En Shaper 3B, una división 1/4 sigue la negra del mapa de tempo. A 120 BPM ocupa 500 ms y a 60 BPM ocupa un segundo. Usa el modo ms si quieres una duración fija.
 
 </script>
 
@@ -8467,12 +8525,14 @@ const s2WaveBasis=Array.from({length:33},(_,harmonic)=>{
  return {cos,sin};
 });
 const SPECTRAL_MORPH_NAMES=['Morph: OFF','Tilt','Odd/Even','Shift','Formant'];
+function classicFundamental(p,o,note){
+ return Math.max(18,hz(note+12*(p[o+'oct']||0)+(p[o+'semi']||0)+(p[o+'fine']||0)/100+(p[o+'pitch']||0)));
+}
+function classicHarmonics(sr,f0){return clamp(Math.floor(sr*.44/f0),1,32);}
 function computeMorphedBins(p, o, phaseDeg=0, sr=44100, pitchMidi=60){
  const md=p[o+'mode']||0, morph=clamp(p[o+'pos']??0,0,100), amt=clamp(p[o+'amount']??0,0,100), wp=p[o+'warp']||0;
  const mMode=clamp(Math.round(p[o+'morphMode']||0),0,4), mAmt=clamp(p[o+'morphAmt']??0,0,100), mPos=clamp(p[o+'morphPos']??50,0,100);
- const oct=p[o+'oct']||0, semi=p[o+'semi']||0, fine=p[o+'fine']||0;
- const f0=Math.max(18, 440*Math.pow(2,(pitchMidi+oct*12+semi+fine/100-69)/12));
- const maxHarm=clamp(Math.floor((sr*0.44)/f0),1,32);
+ const f0=classicFundamental(p,o,pitchMidi),maxHarm=classicHarmonics(sr,f0);
  const N=128, R=new Float32Array(33), I=new Float32Array(33);
  const pObj={...p,[o+'pos']:morph,[o+'amount']:amt};
  for(let j=0;j<N;j++){
@@ -8667,10 +8727,11 @@ function table(c,p,o,phase=0,pitchMidi=60){
  if(p.oscQuality||asset||completeWavetable(p,o))return hiFiTable(c,p,o,phase,pitchMidi,asset);
  const md=p[o+'mode']||0,morph=Math.round(clamp(p[o+'pos']??0,0,100)),amt=Math.round(clamp(p[o+'amount']??0,0,100)),wv=p[o+'wave']||0,wp=p[o+'warp']||0,phq=((Math.round(phase/2)*2)%360+360)%360;
  const mMode=clamp(Math.round(p[o+'morphMode']||0),0,4), mAmt=Math.round(clamp(p[o+'morphAmt']??0,0,100)/2)*2, mPos=Math.round(clamp(p[o+'morphPos']??50,0,100)/2)*2;
- const pBand=Math.floor(clamp(pitchMidi??60,0,127)/6);
+ const f0=classicFundamental(p,o,pitchMidi);
+ const pBand=mMode===4&&mAmt>0?f0:classicHarmonics(c.sampleRate||44100,f0);
  const wtTok=(wv===5||md===2)?(':'+getSerumWtToken(p,o)):'';
- const morphTok=(mMode>0&&mAmt>0)?`:sm${mMode}:${mAmt}:${mPos}:b${pBand}`:'';
- const ck=`${o}:${md}:${wv}:${wp}:${morph}:${amt}:${phq}${wtTok}${morphTok}`;
+ const morphTok=(mMode>0&&mAmt>0)?`:sm${mMode}:${mAmt}:${mPos}`:'';
+ const ck=`${o}:${md}:${wv}:${wp}:${morph}:${amt}:${phq}:${pBand}${wtTok}${morphTok}`;
  const cache=c.__s2WaveCache||(c.__s2WaveCache=new Map());
  const hit=cache.get(ck);
  if(hit){cache.delete(ck);cache.set(ck,hit);return hit;}
@@ -8877,6 +8938,16 @@ function serumOutputGain(p){
 function serumDriveOversampling(p){
  return ['none','2x','4x'][p.driveOversampling]||'none';
 }
+// Keep patch values in ms. In sync mode use the closest division at 120 BPM.
+const delayGrid=[[1/16,'1/64'],[1/8,'1/32'],[1/6,'1/16T'],[1/4,'1/16'],[1/3,'1/8T'],[3/8,'1/16.'],[.5,'1/8'],[2/3,'1/4T'],[.75,'1/8.'],[1,'1/4'],[1.5,'1/4.'],[2,'1/2']];
+function delayDivision(ms){
+ let best=delayGrid[0];
+ for(const pair of delayGrid)if(Math.abs(ms-pair[0]*500)<Math.abs(ms-best[0]*500))best=pair;
+ return best;
+}
+function delaySeconds(p,ms,bpm){
+ return p.delaySync?delayDivision(ms)[0]*60/serumBpm(p,bpm):clamp(ms/1000,.01,1.1);
+}
 function graphFor(c,p,chainOverride=null,clipOptions=null){
  const transport=!!clipOptions?.transport;
  // The stable Arrangement profile changes the monitor graph only.
@@ -8916,12 +8987,17 @@ function graphFor(c,p,chainOverride=null,clipOptions=null){
  const shift=(p.bodeShift??28)*(p.bodeRange||1);
  bOsc.type='sine'; bOsc.frequency.value=Math.abs(shift);
  bRing.gain.value=0; bOsc.connect(bRing.gain);
- bDel.delayTime.value=clamp((p.bodeDelay||12)/1000,0.002,0.35);
+ bDel.delayTime.value=clamp((p.bodeDelay??12)/1000,0,0.35);
  bFb.gain.value=clamp((p.bodeFeed??18)/100,0,0.85);
- bBlur.type='lowpass'; bBlur.frequency.value=14000-(p.bodeBlur||15)*105;
+ bBlur.type='lowpass'; bBlur.frequency.value=14000-(p.bodeBlur??15)*105;
  let bm=(p.fxBodeOn&&(p.bodeMix||0)>0)?(p.bodeMix/100):0;
  const bodeWet=wetPath('BODE',bm), bodeStarted=bodeWet&&(!clipOptions||bm>0);
- const bodeQuadrature=bodeWet&&p.bodeSingleSide?makeBodeQuadrature(c,bIn,bOsc,shift):null;
+ const bSource=bodeWet&&p.bodeMono?c.createGain():bIn;
+ if(bSource!==bIn){
+  bSource.channelCount=1;bSource.channelCountMode='explicit';
+  bIn.connect(bSource);
+ }
+ const bodeQuadrature=bodeWet&&p.bodeSingleSide?makeBodeQuadrature(c,bSource,bOsc,shift):null;
  if(bodeStarted){
   if(bodeQuadrature){
    const start=c.currentTime;
@@ -8938,9 +9014,9 @@ function graphFor(c,p,chainOverride=null,clipOptions=null){
  bDry.connect(bOut);
  if(bodeWet){
   if(bodeQuadrature)bodeQuadrature.sum.connect(bDel);
-  else bIn.connect(bRing).connect(bDel);
+  else bSource.connect(bRing).connect(bDel);
   bDel.connect(bBlur).connect(bWet).connect(bOut);
-  bDel.connect(bFb).connect(bDel);
+  if(bFb.gain.value>0)bDel.connect(bFb).connect(bDel);
  }
 
  // Legacy shelves with an opt-in mid band.
@@ -8977,24 +9053,37 @@ function graphFor(c,p,chainOverride=null,clipOptions=null){
 
  // Delay (Stereo / Ping-Pong + integrated LPF)
  let dlIn=c.createGain(), dlOut=c.createGain();
- let delay=c.createDelay(1.2), delayR=c.createDelay(1.2), fb=c.createGain(), fbR=c.createGain(), wet=c.createGain(), dlFilt=c.createBiquadFilter();
- delay.delayTime.value=clamp((p.delayTime||220)/1000,0.01,1.1);
- delayR.delayTime.value=clamp(((p.delayLink?p.delayTime:p.delayR)||245)/1000,0.01,1.1);
+ const delayMax=p.delaySync?3.01:1.2;
+ let delay=c.createDelay(delayMax), delayR=c.createDelay(delayMax), fb=c.createGain(), fbR=c.createGain(), wet=c.createGain(), dlFilt=c.createBiquadFilter();
+ const initialLeft=p.delayTime??220,initialRight=p.delayLink?initialLeft:(p.delayR??245);
+ delay.delayTime.value=delaySeconds(p,initialLeft);
+ delayR.delayTime.value=delaySeconds(p,initialRight);
  fb.gain.value=clamp((p.feedback??25)/100,0,0.85); fbR.gain.value=fb.gain.value;
  dlFilt.type='lowpass'; dlFilt.frequency.value=clamp(p.delayFreq||2400,100,16000); dlFilt.Q.value=clamp(p.delayQ||1.2,0.5,10);
  wet.gain.value=(p.fxDelayOn??1)?(p.delay||0)/100*.6:0;
  dlIn.connect(dlOut);
  const delayWet=wetPath('DELAY',wet.gain.value,clipOptions?.automatesDelay);
- let pL, pR;
+ let pL,pR,dlSplit,dlMerge;
  if(delayWet){
-  dlIn.connect(delay).connect(dlFilt).connect(wet).connect(dlOut);
+  dlFilt.connect(wet).connect(dlOut);
   if(p.delayMode===1){
+   dlIn.connect(delay).connect(dlFilt);
    pL=c.createStereoPanner(); pR=c.createStereoPanner();
    pL.pan.value=-0.75; pR.pan.value=0.75;
    delay.connect(fb).connect(delayR).connect(fbR).connect(delay);
    delay.connect(pL).connect(wet); delayR.connect(pR).connect(wet);
-  }else{
+  }else if(p.delayLink&&transport){
+   // Linked delays need only one stereo path during playback.
+   dlIn.connect(delay).connect(dlFilt);
    delay.connect(fb).connect(delay);
+  }else{
+   dlIn.channelCount=2;dlIn.channelCountMode='explicit';
+   dlSplit=c.createChannelSplitter(2);dlMerge=c.createChannelMerger(2);
+   dlIn.connect(dlSplit);
+   dlSplit.connect(delay,0);dlSplit.connect(delayR,1);
+   delay.connect(fb).connect(delay);delayR.connect(fbR).connect(delayR);
+   delay.connect(dlMerge,0,0);delayR.connect(dlMerge,0,1);
+   dlMerge.connect(dlFilt);
   }
  }
 
@@ -9060,13 +9149,13 @@ function graphFor(c,p,chainOverride=null,clipOptions=null){
    const anSrc=c.createAnalyser(); anSrc.fftSize=128; anSrc.connect(tapSink); mixTaps[k]=anSrc;
   }
  }
- const result={input,direct,dist,dPre,dPost,dDry,dWet,bOsc,bodeQuadrature,bDel,bFb,bBlur,bDry,bDryDelay,bWet,eqL,eq,eqMid,eqMidMaxHz,comp,comp3b,compG,fxFilt,fxFDry,fxFWet,delay,delayR,fb,fbR,wet,dlFilt,rv,rvDamp,cw,out,an,mixTaps,transport};
+ const result={bodeFeedback:bodeWet&&bFb.gain.value>0,input,direct,dist,dPre,dPost,dDry,dWet,bOsc,bodeQuadrature,bDel,bFb,bBlur,bDry,bDryDelay,bWet,eqL,eq,eqMid,eqMidMaxHz,comp,comp3b,compG,fxFilt,fxFDry,fxFWet,delay,delayR,fb,fbR,wet,dlFilt,rv,rvDamp,cw,out,an,mixTaps,transport};
  if(transport||(typeof OfflineAudioContext!=='undefined'&&!(c instanceof OfflineAudioContext))){
   // Keep each clip's own feedback and dynamics until its signal has decayed.
   const feedbackTail=(period,gain)=>period*(1+(gain>0?Math.ceil(Math.log(1e-6)/Math.log(gain)):0));
   const tails={
    BODE:bodeWet?feedbackTail(bDel.delayTime.value,bFb.gain.value):0,
-   DELAY:delayWet?feedbackTail(delay.delayTime.value+(p.delayMode===1?delayR.delayTime.value:0),fb.gain.value):0,
+   DELAY:delayWet?feedbackTail(p.delayMode===1?delay.delayTime.value+delayR.delayTime.value:Math.max(delay.delayTime.value,delayR.delayTime.value),fb.gain.value):0,
    CONVOLVE:conv?.buffer.duration||0,
    CHORUS:chorusWet?.06:0
   };
@@ -9080,7 +9169,7 @@ function graphFor(c,p,chainOverride=null,clipOptions=null){
   result.dispose=()=>{
    if(bodeStarted)try{bOsc.stop();bodeQuadrature?.sin.stop();}catch{}
    if(chorusStarted)try{cl.stop();}catch{}
-   const nodes=[input,direct,out,dIn,dDry,dWet,dOut,dPre,dPost,dist,bIn,bDry,bDryDelay,bWet,bOut,bDel,bFb,bBlur,bOsc,bRing,eqL,eq,eqMid,comp,compG,fxFIn,fxFDry,fxFWet,fxFOut,fxFilt,dlIn,dlOut,delay,delayR,fb,fbR,wet,dlFilt,pL,pR,convIn,convOut,rv,rvDamp,conv,chIn,chOut,cd,cw,cl,cg,lim,sat,an,tapSink,...(comp3b?.nodes||[]),...(bodeQuadrature?.nodes||[]),...Object.values(mixTaps)];
+   const nodes=[input,direct,out,dIn,dDry,dWet,dOut,dPre,dPost,dist,bIn,bSource,dlSplit,dlMerge,bDry,bDryDelay,bWet,bOut,bDel,bFb,bBlur,bOsc,bRing,eqL,eq,eqMid,comp,compG,fxFIn,fxFDry,fxFWet,fxFOut,fxFilt,dlIn,dlOut,delay,delayR,fb,fbR,wet,dlFilt,pL,pR,convIn,convOut,rv,rvDamp,conv,chIn,chOut,cd,cw,cl,cg,lim,sat,an,tapSink,...(comp3b?.nodes||[]),...(bodeQuadrature?.nodes||[]),...Object.values(mixTaps)];
    for(const node of nodes)node?.disconnect();
   };
  }
@@ -9288,7 +9377,7 @@ function scheduleVoiceAutomation(c,v,basePatch,routes,t0,dur,evalAtFn,flags={},p
    if(!waveKeys.length&&!tune)continue;
    if(!bModSrc&&!bank.some(b=>b.src?.setPeriodicWave))continue;
    const spectral=oscSpectralAsset(ep,o,c);
-   if(!waveKeys.length&&!ep.oscQuality&&!spectral&&!completeWavetable(ep,o))continue;
+   const classic=!ep.oscQuality&&!spectral&&!completeWavetable(ep,o);
    const wave={};
    for(const key of waveKeys){
     if((key==='amount'&&ep[o+'warp']===2)||(key==='smpPos'&&!spectral))continue;
@@ -9296,19 +9385,20 @@ function scheduleVoiceAutomation(c,v,basePatch,routes,t0,dur,evalAtFn,flags={},p
     const step=key==='pos'?(completeWavetable(ep,o)?.5:3):key==='amount'?4:key==='smpPos'?.5:2;
     wave[o+key]=dynamic&&idx>0&&!(key==='pos'&&ep.wtInterpolation&&completeWavetable(ep,o))?clamp(Math.round(raw/step)*step,D[o+key].min,D[o+key].max):raw;
    }
-   if((ep.oscQuality||spectral||completeWavetable(ep,o))&&tune){
+   if(tune){
     wave[o+'oct']=0;wave[o+'semi']=0;wave[o+'fine']=0;
     wave[o+'pitch']=Math.round(tuning(o)*4)/4;
    }
    const keys=Object.keys(wave);
    if(!keys.length)continue;
-   const stamp=keys.map(k=>wave[k]).join(':');
+   const stamp=keys.map(k=>classic&&k===o+'pitch'&&ep[o+'morphMode']!==4
+     ?classicHarmonics(c.sampleRate,hz(v.n+wave[k])):wave[k]).join(':');
    if(waveStamps[o]===stamp)continue;
    waveStamps[o]=stamp;
    const wavePatch={...ep,...wave};
    setNodeShape(ti,idx,()=>{
     if(v.off||ti>=(v.cancelAt??Infinity))return;
-    if(bModSrc)bModSrc.setPeriodicWave(table(c,wavePatch,'B',ep.Bphase||0,(ep.oscQuality||spectral||completeWavetable(ep,'B'))?v.n:60));
+    if(bModSrc)bModSrc.setPeriodicWave(table(c,wavePatch,'B',ep.Bphase||0,v.n));
     for(const b of bank){
      if(!b.isSample&&!b.isGrainBus&&b.src?.setPeriodicWave)b.src.setPeriodicWave(table(c,wavePatch,o,b.phase,v.n));
     }
@@ -9329,13 +9419,18 @@ function scheduleGraphAutomation(c,sg,basePatch,routes,t0,dur,evalAtFn,flags={})
  if(!sg||!evalAtFn||dur<=0.01)return;
  const rts=Array.isArray(routes)?routes:[];
  const mHit=dst=>[1,2,3,4,5,6,7,8].some(mi=>flags['macro'+mi]&&rts.some(r=>!r[4]&&r[0]==='M'+mi&&r[1]===dst))||(!!flags.modWheel&&rts.some(r=>!r[4]&&r[0]==='MW'&&r[1]===dst));
- const nRev=mHit('reverb'), nDel=mHit('delay'), nEq=mHit('eq'), nDist=mHit('distMix');
- if(!nRev&&!nDel&&!nEq&&!nDist)return;
+ const nRev=mHit('reverb'), nDel=mHit('delay'), nTime=mHit('delayTime'), nEq=mHit('eq'), nDist=mHit('distMix');
+ if(!nRev&&!nDel&&!nTime&&!nEq&&!nDist)return;
  const ts=__s2StepGrid(t0,dur,64);
  ts.forEach((ti,idx)=>{
   const res=evalAtFn(ti)||{}, ep={...basePatch,...(res.patch||{})}, el=Math.max(0,ti-t0);
   const sr=(pm,val)=>{if(!pm)return;try{if(idx===0)pm.setValueAtTime(val,ti);else pm.linearRampToValueAtTime(val,ti);}catch{}};
   if(nRev&&sg.rv&&ep.fxConvOn!==0)sr(sg.rv.gain,clamp(modValue('reverb',ep,rts,el,100,60)/100*0.55,0,1));
+  if(nTime&&ep.fxDelayOn!==0){
+   const seconds=delaySeconds(ep,modValue('delayTime',ep,rts,el,100,60),sg.delayTempoAt?.(ti));
+   sr(sg.delay.delayTime,seconds);
+   if(ep.delayLink)sr(sg.delayR.delayTime,seconds);
+  }
   if(nDel&&sg.wet&&ep.fxDelayOn!==0)sr(sg.wet.gain,clamp(modValue('delay',ep,rts,el,100,60)/100*0.6,0,1));
   if(nEq&&sg.eq&&ep.fxEqOn!==0)sr(sg.eq.gain,modValue('eq',ep,rts,el,100,60));
   if(nDist&&sg.dWet&&ep.fxDistOn!==0){const dm=clamp(modValue('distMix',ep,rts,el,100,60)/100,0,1);sr(sg.dWet.gain,dm);sr(sg.dDry.gain,1-dm);}
@@ -9434,7 +9529,7 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
   bModSrc.frequency.setValueAtTime((p.mono||p.legato)&&p.glide?fBPrev:fB0,t);
   if((p.mono||p.legato)&&p.glide)bModSrc.frequency.exponentialRampToValueAtTime(fB0,t+Math.max(.005,p.glide/1000));
   bModSrc.detune.setValueAtTime(pb0,t);
-  bModSrc.setPeriodicWave(table(c,p,'B',p.Bphase||0,(p.oscQuality||oscSpectralAsset(p,'B',c)||completeWavetable(p,'B'))?n:60));
+  bModSrc.setPeriodicWave(table(c,p,'B',p.Bphase||0,n));
   let bFmGain=null, aRmCarrier=null, bRmGain=null;
   if(bModMode===1){
    bFmGain=c.createGain(); bFmGain.gain.value=d01*fA0*3.5;
@@ -9596,12 +9691,13 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
    /* S2PAR_MORPH_START */let morph=completeWavetable(pp,o)?(pp.wtInterpolation?pos:Math.round(pos*2)/2):Math.round(pos),/* S2PAR_MORPH_END */amt=Math.round(modValue(o+'amount',pp,rroutes,elapsed,vel,n)/4)*4,mm=Math.round(pp[o+'morphMode']||0),mAmtQ=Math.round(modValue(o+'morphAmt',pp,rroutes,elapsed,vel,n)/2)*2,mPosQ=Math.round(modValue(o+'morphPos',pp,rroutes,elapsed,vel,n)/2)*2;
    const asset=oscSpectralAsset(pp,o,c);
    const frame=asset?Math.round(modValue(o+'smpPos',pp,rroutes,elapsed,vel,n)*2)/2:0;
-   const tuning=(pp.oscQuality||asset||completeWavetable(pp,o))?Math.round((oct*12+semi+fine/100+pCont)*4)/4:0;
-   const stamp=[morph,amt,pp[o+'wave'],pp[o+'warp'],pp[o+'mode']||0,mm,mAmtQ,mPosQ,pp[o+'wave']===5?getSerumWtToken(pp,o):'',pp.oscQuality||0,tuning,asset?.id,asset?asset._rev||1:0,asset?pp[o+'sampleRoot']:0,frame].join(':');
+   const tuning=Math.round((oct*12+semi+fine/100+pCont)*4)/4;
+   const tuningKey=pp.oscQuality||asset||completeWavetable(pp,o)||mm===4?tuning:classicHarmonics(c.sampleRate,hz(n+tuning));
+   const stamp=[morph,amt,pp[o+'wave'],pp[o+'warp'],pp[o+'mode']||0,mm,mAmtQ,mPosQ,pp[o+'wave']===5?getSerumWtToken(pp,o):'',pp.oscQuality||0,tuningKey,asset?.id,asset?asset._rev||1:0,asset?pp[o+'sampleRoot']:0,frame].join(':');
    if(v.lastMorph[o]!==stamp){
     v.lastMorph[o]=stamp;
     const wavePatch={...pp,[o+'pos']:morph,[o+'amount']:amt,[o+'morphAmt']:mAmtQ,[o+'morphPos']:mPosQ,[o+'smpPos']:frame};
-    if(pp.oscQuality||asset||completeWavetable(pp,o)){wavePatch[o+'oct']=0;wavePatch[o+'semi']=0;wavePatch[o+'fine']=0;wavePatch[o+'pitch']=tuning;}
+    wavePatch[o+'oct']=0;wavePatch[o+'semi']=0;wavePatch[o+'fine']=0;wavePatch[o+'pitch']=tuning;
     for(const b of bank)if(!b.isSample&&!b.isGrainBus&&b.src?.setPeriodicWave)b.src.setPeriodicWave(table(c,wavePatch,o,b.phase,n));
    }
    for(const b of bank){
@@ -9643,8 +9739,10 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
    const bPosQ=pp.wtInterpolation&&completeWavetable(pp,'B')?bPosRaw:Math.round(bPosRaw*bPosStep)/bPosStep, bAmtQ=Math.round(modValue('Bamount',pp,rroutes,elapsed,vel,n)/4)*4;
    const bSpec=oscSpectralAsset(pp,'B',c);
    const bFrame=bSpec?Math.round(modValue('BsmpPos',pp,rroutes,elapsed,vel,n)*2)/2:0;
-   const bSt=[bPosQ,bAmtQ,pp.Bwave,pp.Bwarp,pp.Bmode||0,pp.BwtId||'',pp.oscQuality||0,bSpec?.id,bSpec?bSpec._rev||1:0,bSpec?pp.BsampleRoot:0,bFrame].join(':');
-   if(v.lastMorph._bMod!==bSt){v.lastMorph._bMod=bSt;bMod.bModSrc.setPeriodicWave(table(c,{...pp,Bpos:bPosQ,Bamount:bAmtQ,BsmpPos:bFrame},'B',pp.Bphase||0,(pp.oscQuality||bSpec||completeWavetable(pp,'B'))?n:60));}
+   const bPitch=Math.round((69+12*Math.log2(fB/440)-n)*4)/4;
+   const bKey=pp.oscQuality||bSpec||completeWavetable(pp,'B')||pp.BmorphMode===4?bPitch:classicHarmonics(c.sampleRate,hz(n+bPitch));
+   const bSt=[bPosQ,bAmtQ,bKey,pp.Bwave,pp.Bwarp,pp.Bmode||0,pp.BwtId||'',pp.oscQuality||0,bSpec?.id,bSpec?bSpec._rev||1:0,bSpec?pp.BsampleRoot:0,bFrame].join(':');
+   if(v.lastMorph._bMod!==bSt){v.lastMorph._bMod=bSt;bMod.bModSrc.setPeriodicWave(table(c,{...pp,Boct:0,Bsemi:0,Bfine:0,Bpitch:bPitch,Bpos:bPosQ,Bamount:bAmtQ,BsmpPos:bFrame},'B',pp.Bphase||0,n));}
    if(bMod.bFmGain)bMod.bFmGain.gain.setTargetAtTime(d01*fA*3.5,at,.008);
    if(bMod.aRmCarrier&&bMod.bRmGain){bMod.aRmCarrier.gain.setTargetAtTime(1-d01*0.92,at,.008);bMod.bRmGain.gain.setTargetAtTime(d01*0.92,at,.008);}
   }
@@ -9760,8 +9858,15 @@ function noteOff(key){let v=voices.get(key);if(v){v.release(ctx.currentTime);voi
   g.bodeQuadrature.sin.frequency.setTargetAtTime(Math.abs(shift),t,tc);
   g.bodeQuadrature.sign.gain.setTargetAtTime(shift<0?1:-1,t,tc);
  }
- g.bDel.delayTime.setTargetAtTime(clamp((p.bodeDelay||12)/1000,0.002,0.35),t,tc);
- g.bFb.gain.setTargetAtTime(clamp((p.bodeFeed??18)/100,0,0.85),t,tc);
+ g.bDel.delayTime.setTargetAtTime(clamp((p.bodeDelay??12)/1000,0,0.35),t,tc);
+ g.bBlur.frequency.setTargetAtTime(14000-(p.bodeBlur??15)*105,t,tc);
+ const feedback=clamp((p.bodeFeed??18)/100,0,0.85);
+ if(!g.transport&&g.bodeFeedback!==(feedback>0)){
+  if(feedback>0)g.bDel.connect(g.bFb).connect(g.bDel);
+  else{g.bDel.disconnect(g.bFb);g.bFb.disconnect(g.bDel);}
+  g.bodeFeedback=feedback>0;
+ }
+ g.bFb.gain.setTargetAtTime(feedback,t,tc);
  g.bDry.gain.setTargetAtTime(1-bm,t,tc); g.bWet.gain.setTargetAtTime(bm,t,tc);
  g.eqL.gain.value=p.fxEqOn?(p.eqLow||0):0; g.eq.gain.value=p.fxEqOn?mEq:0;
  if(g.eqMid){
@@ -9772,8 +9877,9 @@ function noteOff(key){let v=voices.get(key);if(v){v.release(ctx.currentTime);voi
  g.comp3b?.setAmount(ca);
  g.fxFilt.type=types[p.fxFiltType||0]||'lowpass'; g.fxFilt.frequency.setTargetAtTime(clamp(p.fxFiltCut||1800,20,16000),t,tc); g.fxFilt.Q.setTargetAtTime(clamp(p.fxFiltRes||1.5,0.5,14),t,tc);
  let ffm=p.fxFiltOn?(p.fxFiltMix??100)/100:0; g.fxFDry.gain.setTargetAtTime(1-ffm,t,tc); g.fxFWet.gain.setTargetAtTime(ffm,t,tc);
- g.delay.delayTime.setTargetAtTime(clamp(mDt/1000,0.01,1.1),t,tc);
- g.delayR.delayTime.setTargetAtTime(clamp((p.delayLink?mDt:p.delayR||245)/1000,0.01,1.1),t,tc);
+ const delayBpm=g.delayTempoAt?.(t);
+ g.delay.delayTime.setTargetAtTime(delaySeconds(p,mDt,delayBpm),t,tc);
+ g.delayR.delayTime.setTargetAtTime(delaySeconds(p,p.delayLink?mDt:(p.delayR??245),delayBpm),t,tc);
  g.fb.gain.value=clamp(mFb/100,0,0.85); g.fbR.gain.value=g.fb.gain.value;
  g.dlFilt.frequency.setTargetAtTime(clamp(p.delayFreq||2400,100,16000),t,tc); g.dlFilt.Q.setTargetAtTime(clamp(p.delayQ||1.2,0.5,10),t,tc);
  g.wet.gain.value=(p.fxDelayOn??1)?mDelay/100*.6:0;
@@ -9896,7 +10002,7 @@ function buildFxRack(){
    <div class="s2-fxbrand"><div class="s2-fxbrand-head">${toggle(onK,name,col)}</div></div>
    <div class="s2-fxbody"><div class="s2-fxknobs">${knobs(['chorus'])}</div></div></div>`;
   return `<div class="s2-fxmod" data-module="${onK}" style="border-left-color:${col}">
-   <div class="s2-fxbrand"><div class="s2-fxbrand-head">${toggle(onK,name,col)}</div>${select('fxFiltType',choices.type)}</div>
+   <div class="s2-fxbrand"><div class="s2-fxbrand-head">${toggle(onK,name,col)}</div>${select('fxFiltType',choices.type.slice(0,types.length))}</div>
    <div class="s2-fxbody"><div class="s2-fxknobs">${knobs(['fxFiltCut','fxFiltRes','fxFiltMix'])}</div></div></div>`;
  };
 
@@ -10888,7 +10994,7 @@ function popUndo(){
  rebuildLiveGraph(); buildFxRack(); buildModBottom(); matrix(); refresh(); updateAudio(); window.__vdOnSerumPatchChange?.({patch:{...patch},routes:routes.map(r=>[...r]),fxChain:[...(s2State?.fxChain||[])]});
 }
 
-const LIVE_GRAPH_FIELDS=['fxDistOn','fxBodeOn','fxDelayOn','fxConvOn','fxChorusOn','fxEqOn','fxCompOn','fxFiltOn','distFilterMode','delayMode','convType','convAttack','outputClean','driveOversampling','comp3b','bodeSingleSide','bodeAlignSsb','eqMidOn'];
+const LIVE_GRAPH_FIELDS=['fxDistOn','fxBodeOn','fxDelayOn','fxConvOn','fxChorusOn','fxEqOn','fxCompOn','fxFiltOn','distFilterMode','bodeMono','delayMode','delaySync','convType','convAttack','outputClean','driveOversampling','comp3b','bodeSingleSide','bodeAlignSsb','eqMidOn'];
 function set(k,v){
  const d=D[k];if(!d||!Number.isFinite(v))return;
  const prev=patch[k], next=clamp(Math.round(v/d.step)*d.step,d.min,d.max);
@@ -10908,7 +11014,7 @@ function refresh(){
   dial.style.setProperty('--rot',`${clamp(r,0,1)*270-135}deg`);
   dial.setAttribute('aria-valuenow',v);
   /* S2PAR_RFUNIT_START */let _isLfoRate=/^lfo[2-6]?Rate$/.test(k);let unit=k.endsWith('cut')?' / '+Math.round(cutoff(v))+'Hz':k.endsWith('Freq')||k==='convDamp'?' Hz':_isLfoRate?'':k.endsWith('Rate')?' Hz':k.endsWith('Phase')?'°'/* S2UW_UNIT_START */:k.endsWith('width')?'%'/* S2UW_UNIT_END */:'';/* S2PAR_RFUNIT_END */
-  /* S2PAR_KVAL_START */el.querySelector('.kval').textContent=_isLfoRate&&typeof formatLfoRate==='function'?formatLfoRate(k,v):(Number(v.toFixed(2))+unit);/* S2PAR_KVAL_END */
+  /* S2PAR_KVAL_START */el.querySelector('.kval').textContent=patch.delaySync&&(k==='delayTime'||k==='delayR')?delayDivision(k==='delayR'&&patch.delayLink?patch.delayTime:v)[1]:_isLfoRate&&typeof formatLfoRate==='function'?formatLfoRate(k,v):(Number(v.toFixed(2))+unit);/* S2PAR_KVAL_END */
   el.classList.remove('highlight');
   /* S2PAR_RFMOD_START */el.classList.toggle('modulated',routes.some(rt=>rt&&rt[1]===k&&!rt[4]));
  });
@@ -11536,11 +11642,11 @@ document.addEventListener('pointerdown',e=>{const dr=document.getElementById('s3
 
 build();keyboard();showLesson(4);
 window.s3SerumApi={
- diagnostics,render,rows,D,
+ diagnostics,render,rows,D,delaySeconds,
  productionMatrix:()=>({sources:sources.slice(),destinations:modDest.slice()}),
  productionControls:()=>{
   const out={bModAMode:B_MODES,subWave:['SIN','TRI','SQR'],subRoute:choices.route,noiseRoute:choices.route,
-   F1type:choices.type,F2type:choices.type,fxFiltType:choices.type,outputClean:['Procesada','Limpia'],
+   F1type:choices.type,F2type:choices.type,fxFiltType:choices.type.slice(0,types.length),outputClean:['Procesada','Limpia'],
    bodeSingleSide:['Modulación en anillo','Desplazamiento de frecuencia'],driveOversampling:['1×','2×','4×']};
   for(const o of osc){
    out[o+'mode']=modeNames;out[o+'wave']=waveNames;out[o+'route']=choices.route;out[o+'warp']=warpNames;
@@ -16420,6 +16526,9 @@ function applySingleMidiFx(mf,notes){
    const duration=n.d||1,grid=p.arpTiming==='grid';
    const steps=Math.max(1,grid?Math.ceil(duration/rateSteps):Math.round(duration/rateSteps));
    const stepDur=grid?rateSteps:duration/steps;
+   // Shuffle each octave pool deterministically so transport and export agree.
+   let seed=(Math.imul(q+1,2654435761)^Math.round(n.s*960)^Math.imul(n.v||100,65537))>>>0;
+   if(!seed)seed=1;
    for(let si=0;si<steps;si++){
     const at=si*stepDur,gateLen=Math.max(.2,stepDur*gate);
     const event={...n,s:n.s+at,d:grid?Math.min(duration-at,gateLen):gateLen};
@@ -16427,7 +16536,13 @@ function applySingleMidiFx(mf,notes){
     if(arpMode==='chord'){
      for(const cp of pool)out.push({...event,p:cp});
     }else{
-     const pickIdx=arpMode==='random'?((si*7+Math.round(q))%pool.length):(si%pool.length);
+     const pickIdx=si%pool.length;
+     if(arpMode==='random'&&pickIdx===0){
+      for(let j=pool.length-1;j>0;j--){
+       seed^=seed<<13; seed^=seed>>>17; seed^=seed<<5;
+       const k=(seed>>>0)%(j+1),temp=pool[j]; pool[j]=pool[k]; pool[k]=temp;
+      }
+     }
      out.push({...event,p:pool[pickIdx]});
     }
    }
@@ -16457,11 +16572,14 @@ function getAbsRectCurve(){
 function gateAttackFrequency(ms){
  return clamp(210/(ms??2),2.1,420);
 }
+// Keep legacy sensitivity at normal levels. Leave headroom for the knee on hot signals.
+function detectorScale(db){
+ return Math.min(8,.55/(.637*Math.pow(10,db/20)));
+}
 function getGateGainCurve(thrDb=-36,floorDb=-48){
  const thrLin=Math.pow(10,clamp(thrDb,-60,-6)/20);
  const floorLin=floorDb<=-78?0:Math.pow(10,clamp(floorDb,-80,0)/20);
- // Sidechain env is scaled by scGain=8 and rectified sine avg is 0.637 -> expected env at threshold:
- const thrEnv=thrLin*0.637*8.0;
+ const thrEnv=thrLin*.637*detectorScale(clamp(thrDb,-60,-6));
  const n=2049, arr=new Float32Array(n);
  const lo=thrEnv*0.68, hi=thrEnv*1.12;
  for(let i=0;i<n;i++){
@@ -16474,7 +16592,7 @@ function getGateGainCurve(thrDb=-36,floorDb=-48){
 }
 function getDeEsserDuckCurve(thrDb=-24,amountPct=55){
  const thrLin=Math.pow(10,clamp(thrDb,-50,0)/20);
- const thrEnv=thrLin*0.637*8.0;
+ const thrEnv=thrLin*.637*detectorScale(clamp(thrDb,-50,0));
  const maxCut=clamp((amountPct||0)/100,0,1)*0.84;
  const n=2049, arr=new Float32Array(n);
  for(let i=0;i<n;i++){
@@ -17162,7 +17280,7 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,autoStopSec=0,d
    const p=d.params||{};
    const scHp=ctx.createBiquadFilter(); scHp.type='highpass'; scHp.frequency.value=clamp(p.hpf??80,20,1000); scHp.Q.value=0.707;
    const rect=ctx.createWaveShaper(); rect.curve=getAbsRectCurve();
-   const scPre=ctx.createGain(); scPre.gain.value=8.0;
+   const scPre=ctx.createGain(); scPre.gain.value=detectorScale(clamp(p.threshold??-36,-60,-6));
    const envLp=ctx.createBiquadFilter(); envLp.type='lowpass'; envLp.Q.value=0.5;
    envLp.frequency.value=clamp(160/Math.max(4,p.release??90),1.5,55);
    const gateSh=ctx.createWaveShaper(); gateSh.curve=getGateGainCurve(p.threshold??-36,p.floorDb??-48);
@@ -17171,7 +17289,7 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,autoStopSec=0,d
    opening.frequency.value=gateAttackFrequency(p.attack);
    cur.connect(scHp).connect(rect).connect(scPre).connect(envLp).connect(gateSh).connect(opening).connect(gateGain.gain);
    cur.connect(gateGain); cur=gateGain;
-   if(!offline||devMap)tracked.push([d.id,{type:'gate',scHp,envLp,gateSh,gateGain,opening}]);
+   if(!offline||devMap)tracked.push([d.id,{type:'gate',scPre,scHp,envLp,gateSh,gateGain,opening}]);
   }else if(d.type==='deesser'){
    const p=d.params||{};
    const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=clamp(p.freq??6200,2000,12500); bp.Q.value=1.6;
@@ -17180,7 +17298,7 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,autoStopSec=0,d
     tracked.push([d.id,{type:'deesser',bp}]);
    }else{
     const rect=ctx.createWaveShaper(); rect.curve=getAbsRectCurve();
-    const scPre=ctx.createGain(); scPre.gain.value=8;
+    const scPre=ctx.createGain(); scPre.gain.value=detectorScale(clamp(p.threshold??-24,-50,0));
     const envLp=ctx.createBiquadFilter(); envLp.type='lowpass'; envLp.frequency.value=38; envLp.Q.value=.5;
     const duckSh=ctx.createWaveShaper(); duckSh.curve=getDeEsserDuckCurve(p.threshold??-24,p.amount??55);
     const sibDuck=ctx.createGain(); sibDuck.gain.value=0;
@@ -17195,7 +17313,7 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,autoStopSec=0,d
     sibDuck.connect(inv).connect(sum);
     cur.connect(bp).connect(rect).connect(scPre).connect(envLp).connect(duckSh).connect(sibDuck.gain);
     cur=sum;
-    if(!offline||devMap)tracked.push([d.id,{type:'deesser',bp,duckSh,splitBand,wideBand}]);
+    if(!offline||devMap)tracked.push([d.id,{type:'deesser',scPre,bp,duckSh,splitBand,wideBand}]);
    }
   }else if(d.type==='trackfx'){
    const p=d.params||{};
@@ -17419,6 +17537,7 @@ function updateLiveDeviceParam(dev){
    if(nd.scHp)nd.scHp.frequency.value=clamp(p.hpf??80,20,1000);
    if(nd.envLp)nd.envLp.frequency.value=clamp(160/Math.max(4,p.release??90),1.5,55);
    if(nd.opening)nd.opening.frequency.value=gateAttackFrequency(p.attack);
+   if(nd.scPre)nd.scPre.gain.value=detectorScale(clamp(p.threshold??-36,-60,-6));
    if(nd.gateSh)nd.gateSh.curve=getGateGainCurve(p.threshold??-36,p.floorDb??-48);
   }else if(nd.type==='deesser'){
    if(nd.bp)nd.bp.frequency.value=clamp(p.freq??6200,2000,12500);
@@ -17426,6 +17545,7 @@ function updateLiveDeviceParam(dev){
     nd.splitBand.gain.value=p.mode==='wide'?0:1;
     nd.wideBand.gain.value=1-nd.splitBand.gain.value;
    }
+   if(nd.scPre)nd.scPre.gain.value=detectorScale(clamp(p.threshold??-24,-50,0));
    if(nd.duckSh)nd.duckSh.curve=getDeEsserDuckCurve(p.threshold??-24,p.amount??55);
   }else if(nd.type==='trackfx'){
    const dlT=clamp((p.dlTime??240)/1000,0.02,1.2), fb=clamp((p.dlFb??28)/100,0,0.78), hc=clamp(p.hiCut??7200,800,18000);
@@ -17619,12 +17739,13 @@ function drawShaperCanvas(cv, dev){
     return clamp(pk*1.6,0,0.99);
    }
    const tr=nd?._trigTimes;
-   const durSec=(p.syncMode==='ms')?((p.ms||240)/1000):((SHAPER_DIV_BEATS[p.syncDiv||'1/4']??1)*(getTimeSigMetrics(P).secPerBar/Math.max(1,getTimeSigMetrics(P).beatsPerBar||4)));
    if(tr&&tr.length&&ctx){
     const tNow=ctx.currentTime;
-    let lastH=-1; for(const h of tr)if(h<=tNow)lastH=h;
+    let lo=0,hi=tr.length;
+    while(lo<hi){const mid=(lo+hi)>>>1;if(tr[mid]<=tNow)lo=mid+1;else hi=mid;}
+    const lastH=tr[lo-1],durSec=nd._triggerLengths?.[lo-1]??nd._triggerPeriod;
     const led=document.querySelector(`[data-shaperled="${dev.id}"]`);
-    const u=(lastH>=0)?((tNow-lastH)/Math.max(0.02,durSec)):-1;
+    const u=lo?(tNow-lastH)/Math.max(.02,durSec):-1;
     if(led)led.classList.toggle('is-on',u>=0&&u<=0.25);
     return (u>=0&&u<=1)?u:null;
    }
@@ -20557,7 +20678,7 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    flt.frequency.setValueAtTime(420, t0);
    flt.frequency.exponentialRampToValueAtTime(clamp(cut*(0.78+vNorm*0.28), 1200, 9800), t0 + 0.042);
    flt.frequency.exponentialRampToValueAtTime(clamp(cut*0.48, 600, 4200), t0 + Math.max(0.12, dSec));
-   env.gain.setValueAtTime(0.001, t0); env.gain.linearRampToValueAtTime(gainAmt*0.86, t0+0.015);
+   env.gain.setValueAtTime(0.001, t0); env.gain.linearRampToValueAtTime(gainAmt*0.86, t0+Math.min(atk,dSec*.85));
    env.gain.setValueAtTime(gainAmt*0.78, t0+dSec); env.gain.exponentialRampToValueAtTime(0.0008, t0+dSec+Math.min(0.25,rel));
   }else if(m==='lead'){
    // Cumbia Villera / Triton Synth Lead: Marked Square + Saw presence + 5th harmonic sheen + Vibrato
@@ -20569,7 +20690,7 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    const g1=ctx.createGain(), g2=ctx.createGain(), g3=ctx.createGain();
    g1.gain.value=0.46; g2.gain.value=0.38; g3.gain.value=0.14;
    flt.frequency.value = clamp(cut*1.12, 1200, 14500);
-   env.gain.setValueAtTime(0.001, t0); env.gain.linearRampToValueAtTime(gainAmt*0.86, t0+0.007);
+   env.gain.setValueAtTime(0.001, t0); env.gain.linearRampToValueAtTime(gainAmt*0.86, t0+Math.min(atk,dSec*.85));
    env.gain.setValueAtTime(gainAmt*0.80, t0+dSec); env.gain.exponentialRampToValueAtTime(0.0008, t0+dSec+Math.min(0.22,rel));
    o1.connect(g1).connect(flt); o2.connect(g2).connect(flt); o3.connect(g3).connect(flt);
    o1.start(t0); o2.start(t0); o3.start(t0);
@@ -20616,7 +20737,7 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    flt.frequency.setValueAtTime(isMuted?520:Math.min(7200, toneHz*(1.1+vNorm*0.9)), t0);
    flt.frequency.exponentialRampToValueAtTime(Math.max(120, toneHz*0.28), t0 + 0.16);
    const sg = ctx.createGain(), wg = ctx.createGain(), env = ctx.createGain();
-   sg.gain.value = steadySubGain*0.72; wg.gain.value = 0.48 * vNorm;
+   sg.gain.value = steadySubGain*0.72; wg.gain.value = 0.48 * vNorm * clamp((p.gain??90)/90,0,120/90);
    const relT = t0 + Math.min(dSec, dec);
    env.gain.setValueAtTime(0.001, t0); env.gain.linearRampToValueAtTime(0.95, t0+0.006);
    env.gain.setValueAtTime(0.86, relT);
@@ -20882,8 +21003,10 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
     const atk = clamp((p.attack??12)/1000, 0.002, 1), dec = clamp((p.decay??280)/1000, 0.02, 2);
     const sus = clamp((p.sustain??82)/100, 0.05, 1), rel = clamp((p.release??320)/1000, 0.03, 2.5);
     const startOffSec = (sIdx0 / sr);
-    const hasCustomTrim = (tS > 0.005 || tE < 0.995);
-    const playDurSec = p.loopOn ? (dSec + rel + 0.05) : (hasCustomTrim ? Math.min((eIdx0 - sIdx0)/(sr*rate), dSec + rel + 0.05) : (dSec + rel + 0.05));
+    // A fractional read can interpolate with the first excluded frame at the trim boundary.
+    const endTrimmed=!p.loopOn&&eIdx0<aL.length;
+    const contentSec=Math.max(1,eIdx0-sIdx0-(endTrimmed&&sr*rate<ctx.sampleRate?1:0))/sr;
+    const playDurSec=Math.min(dSec+rel+.05,p.loopOn?Infinity:contentSec/rate);
     const flt = ctx.createBiquadFilter(); flt.type='lowpass';
     flt.frequency.value = clamp(p.filterCut??12500, 180, 18000); flt.Q.value = clamp(p.filterRes??1.2, 0.5, 12);
     const env = ctx.createGain();
@@ -20896,8 +21019,15 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
     if(dSec>untilDecay)env.gain.setValueAtTime(sustain,t0+dSec);
     if(releaseStart>floor)env.gain.exponentialRampToValueAtTime(floor,t0+dSec+rel);
     else env.gain.linearRampToValueAtTime(0,t0+dSec+rel);
+    if(endTrimmed&&playDurSec<dSec+rel&&env.gain.cancelAndHoldAtTime){
+     const fade=Math.min(.00075,playDurSec*.1);
+     env.gain.cancelAndHoldAtTime(t0+playDurSec-fade);
+     env.gain.linearRampToValueAtTime(0,t0+playDurSec);
+    }
     src.connect(flt).connect(env).connect(destNode);
-    src.start(t0, startOffSec); src.stop(t0 + Math.max(0.05, playDurSec));
+    if(p.loopOn)src.start(t0,startOffSec);
+    else src.start(t0,startOffSec,contentSec);
+    src.stop(t0+playDurSec);
     const meta = {
      source:'wav', pid:'vsampler', midi, vel:vel||100, noteLabel:noteName(midi),
      assetName:chosen.name, assetDuration:asset.duration||1,
@@ -25034,9 +25164,13 @@ const DRUM_KITS={
   house:{kP:-2,kD:265,sP:-1,sD:210,hP:0,hD:95,tag:'House 128'},
   half:{kP:-5,kD:380,sP:-3,sD:290,hP:-4,hD:135,tag:'Halftime'}
  };
+function enableEditableDrum(pad){
+ if(['kick','snare','hat'].includes(pad.type)&&!pad.synthModel)pad.dspVersion=2;
+}
 function applyDrumKitDefinition(rack,definition){
  for(const pad of rack){
   pad.wavAssetId=null;
+  enableEditableDrum(pad);
   if(pad.type==='kick'){pad.pitch=definition.kP;pad.decay=definition.kD;}
   else if(pad.type==='snare'){pad.pitch=definition.sP;pad.decay=definition.sD;}
   else if(pad.type==='hat'){pad.pitch=definition.hP;pad.decay=definition.hD;}
@@ -28093,7 +28227,7 @@ async function renderSerumClipOffline(tr,c,bpm,sr=22050){
  const routes=st.routes||[];
  const sAuto=collectSerumClipAuto(tr,c.start,c.len,st.patch,routes);
  const voiceAuto=api.compileVoiceAutomation(routes,sAuto.flags);
- const sg=api.graphFor(oc,sAuto.basePatch,st.fxChain);
+ const sg=api.graphFor(oc,{...sAuto.basePatch,_tempoBpm:bpm},st.fxChain);
  sg.out.gain.value=api.serumOutputGain(sAuto.basePatch,true);
  const tToBar=tSec=>c.start+tSec/sec;
  const tempo=serumTempoClock(P,false);
@@ -28156,7 +28290,7 @@ function designedDrumPcm(pad,model){
  const specs=DRUM_DESIGN[model];
  const values=specs.map(([_,min,max,def],i)=>clamp(Number.isFinite(pad.synthControls?.[i])?pad.synthControls[i]:def,min,max));
  const [base,shape,color]=values;
- const ms=Math.round(clamp(pad.decay??200,30,1500)),pitch=clamp(pad.pitch??0,-24,24);
+ const ms=Math.round(clamp(pad.decay??200,20,1800)),pitch=clamp(pad.pitch??0,-24,24);
  const key=['designer',model,ms,pitch,...values].join('|');
  if(cache.has(key))return cache.get(key);
  const seconds=ms/1000,pcm=new Float32Array(Math.round(SR*seconds)),random=noise(271+Math.round(pitch)*17);
@@ -28193,7 +28327,7 @@ function synthPadPcm(pad){
   const pcm=designedDrumPcm(pad,model);
   return pad.reverse?pcm.slice().reverse():pcm;
  }
- const src=waveData(pad.type||'kick',36+(pad.pitch||0),clamp((pad.decay??200)/1000,0.03,1.5),0.5,pad.dspVersion===2);
+ const src=waveData(pad.type||'kick',36+(pad.pitch||0),clamp((pad.decay??200)/1000,0.02,1.8),0.5,pad.dspVersion===2);
  return pad.reverse?src.slice().reverse():src;
 }
 const _padVariations=new WeakMap();
@@ -28760,9 +28894,27 @@ function scheduleShaperDevicesForTrack(ctx, proj, tr, trackIdx, strip, trackStri
  if(!ctx||!tr||!strip?.devMap)return;
  const devs=tr.devices||[];
  const hasTM=Array.isArray(proj?.tempoMap)&&proj.tempoMap.length>1;
- const tmBase=getTimeSigMetrics(proj), secBase=tmBase.secPerBar;
- const t0Ref=hasTM?barToSec(startBar,proj):0;
- const barToT=b=>hasTM?(when+(barToSec(b,proj)-t0Ref)):(when+(b-startBar)*secBase);
+ if(!devs.some(d=>d.on&&d.type==='shaper'))return;
+ // Integrate the tempo map once per strip. Positions are in quarter notes, even in 6/8.
+ const initial=getTimeSigMetrics(proj,hasTM?0:null);
+ const segments=[{bar:0,beat:0,sec:0,q:4*initial.tsNum/initial.tsDen,bpm:initial.bpm}];
+ if(hasTM)for(const m of [...proj.tempoMap].sort((a,b)=>a.bar-b.bar)){
+  if(!(m.bar>0))continue;
+  const prev=segments.at(-1),delta=(m.bar-prev.bar)*prev.q;
+  const num=clamp(Math.round(m.tsNum||initial.tsNum),2,16);
+  const den=[2,4,8,16].includes(m.tsDen)?m.tsDen:initial.tsDen;
+  segments.push({bar:m.bar,beat:prev.beat+delta,sec:prev.sec+delta*60/prev.bpm,q:4*num/den,bpm:clamp(m.bpm||initial.bpm,40,300)});
+ }
+ const locate=(field,value)=>{
+  let lo=0,hi=segments.length;
+  while(lo+1<hi){const mid=(lo+hi)>>>1;if(segments[mid][field]<=value)lo=mid;else hi=mid;}
+  return segments[lo];
+ };
+ const beatAt=b=>{const s=locate('bar',b);return s.beat+(b-s.bar)*s.q;};
+ const secAt=q=>{const s=locate('beat',q);return s.sec+(q-s.beat)*60/s.bpm;};
+ const firstBeat=beatAt(startBar),lastBeat=beatAt(endBar),offset=when-secAt(firstBeat);
+ if(!Number.isFinite(firstBeat+lastBeat+offset))return;
+ const barToT=b=>offset+secAt(beatAt(b));
  const evalCrv=window.__vdCurveApi?.evalCurvePoints||window.vdEvalCurvePoints;
  for(const d of devs){
   if(!d||!d.on||d.type!=='shaper'||!deviceDspAvailable(d))continue;
@@ -28777,30 +28929,28 @@ function scheduleShaperDevicesForTrack(ctx, proj, tr, trackIdx, strip, trackStri
   }
   const target=(p.target==='filter'||p.target==='pan')?p.target:'vol';
   const beats=SHAPER_DIV_BEATS[p.syncDiv||'1/4']??1.0;
-  const beatDivBars=beats/Math.max(1,tmBase.beatsPerBar||4);
-  const durSec=(p.syncMode==='ms')?clamp((Number(p.ms)||240)/1000,0.02,3.0):clamp((beats*(secBase/Math.max(1,tmBase.beatsPerBar||4))),0.025,4.0);
-
-  let trigTimes=[];
+  const durSec=p.syncMode==='ms'?clamp((Number(p.ms)||240)/1000,.02,3):beats*60/initial.bpm;
+  const trigTimes=[],lengths=[];
+  const addTrigger=beat=>{
+   const sec=secAt(beat);
+   trigTimes.push(offset+sec);
+   if(hasTM&&p.syncMode!=='ms')lengths.push(secAt(beat+beats)-sec);
+  };
   if(p.trigMode==='midi'){
    if(p.midiTrack===-2)continue;
    const srcIdx=resolveTrackReference(proj.tracks,tr,p,'midiTrack',trackIdx);
    const hitBars=collectSidechainTriggerEvents(proj,srcIdx,startBar,endBar,{minVel:p.minVel??40,isSession:!!opts.isSession,sessAnchorBar:opts.sessAnchorBar,lookbackBars:2});
-   trigTimes=hitBars.map(b=>barToT(b));
+   hitBars.forEach(bar=>addTrigger(beatAt(bar)));
   }else{
    // Transport Sync locked strictly to song beat/bar grid!
    if(p.syncMode==='ms'){
     const tEnd=barToT(endBar);
     for(let tt=when;tt<tEnd;tt+=durSec)trigTimes.push(tt);
    }else{
-    const k0=Math.floor((startBar-1e-5)/beatDivBars);
-    const k1=Math.ceil((endBar+1e-5)/beatDivBars);
-    for(let k=k0;k<=k1;k++){
-     const b=k*beatDivBars;
-     if(b>=startBar-beatDivBars&&b<endBar)trigTimes.push(barToT(b));
-    }
+    for(let k=Math.max(0,Math.floor(firstBeat/beats));k*beats<lastBeat;k++)addTrigger(k*beats);
    }
   }
-  if(!opts.offline)nd._trigTimes=trigTimes;
+  if(!opts.offline){nd._trigTimes=trigTimes;nd._triggerLengths=lengths;nd._triggerPeriod=durSec;}
   if(!trigTimes.length)continue;
 
   const applyCurve=(refresh=false)=>{
@@ -28824,16 +28974,17 @@ function scheduleShaperDevicesForTrack(ctx, proj, tr, trackIdx, strip, trackStri
    else param.cancelScheduledValues(start);
    let first=true;
    for(let tiIdx=0;tiIdx<trigTimes.length;tiIdx++){
-   const hT=trigTimes[tiIdx], nextHT=trigTimes[tiIdx+1]??(hT+durSec);
-   const spanEnd=Math.min(segEnd,hT+durSec,nextHT);
+   const period=lengths[tiIdx]||durSec;
+   const hT=trigTimes[tiIdx], nextHT=trigTimes[tiIdx+1]??(hT+period);
+   const spanEnd=Math.min(segEnd,hT+period,nextHT);
    const visStart=Math.max(hT,start+(refresh?0.008:0));
    if(spanEnd<=visStart+0.002)continue;
-   const u0=clamp((visStart-hT)/durSec,0,1), u1=clamp((spanEnd-hT)/durSec,u0,1);
+   const u0=clamp((visStart-hT)/period,0,1), u1=clamp((spanEnd-hT)/period,u0,1);
    const steps=16;
    for(let s=0;s<=steps;s++){
     const u=u0+(u1-u0)*(s/steps), at=Math.max(now+0.0005, visStart+(spanEnd-visStart)*(s/steps));
     const v=evalVal(u);
-    if(first&&!refresh)param.setValueAtTime(v,at);
+    if((first&&!refresh)||(!first&&s===0))param.setValueAtTime(v,at);
     else param.linearRampToValueAtTime(v,at);
     first=false;
    }
@@ -29913,7 +30064,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    }
    return;
   }
-  const cached=offline||opts.incremental||c.playMidiExpression?null:UI.serumAudioCache.get(clipSerumCacheKey(tr,c,proj.bpm));
+  const cached=offline||hasTM||opts.incremental||c.playMidiExpression?null:UI.serumAudioCache.get(clipSerumCacheKey(tr,c,proj.bpm));
   if(cached&&!offline){
    const buf=bufferForCtx(ctx,cached.channels,cached.sr,cached.channels);
    const src=ctx.createBufferSource(), g=ctx.createGain();
@@ -29934,7 +30085,24 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
     let sg=null, clipState=null;
     const ensureSerumGraph=()=>{
      if(sg)return sg;
-     sg=api.graphFor(ctx,sAuto.basePatch,st.fxChain,clipOptions);
+     const fxPatch=sAuto.basePatch.delaySync
+      ?{...sAuto.basePatch,_tempoBpm:hasTM?getTempoEventAtBar(proj,lo).bpm:proj.bpm}
+      :sAuto.basePatch;
+     sg=api.graphFor(ctx,fxPatch,st.fxChain,clipOptions);
+     if(fxPatch.delaySync&&hasTM){
+      const changes=proj.tempoMap.filter(m=>m.bar>lo&&m.bar<hi).sort((a,b)=>a.bar-b.bar)
+       .map(m=>({at:tAt(m.bar),bpm:getTempoEventAtBar(proj,m.bar).bpm}));
+      sg.delayTempoAt=time=>{
+       let bpm=fxPatch._tempoBpm;
+       for(const change of changes){if(time<change.at)break;bpm=change.bpm;}
+       return bpm;
+      };
+      const left=fxPatch.delayTime??220,right=fxPatch.delayLink?left:(fxPatch.delayR??245);
+      for(const {at,bpm} of changes){
+       sg.delay.delayTime.setTargetAtTime(api.delaySeconds(fxPatch,left,bpm),at,.01);
+       sg.delayR.delayTime.setTargetAtTime(api.delaySeconds(fxPatch,right,bpm),at,.01);
+      }
+     }
      sg.out.gain.value=api.serumOutputGain(sAuto.basePatch,true);
      if(opts.offlineWindow){
       clipState={ctx,graph:sg,voices:new Set(),finished:false,disposeAt:0};
@@ -29949,7 +30117,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
      }
      if(sAuto.hasAny&&api.scheduleGraphAutomation){
       const tToBar=tSec=>hasTM?secToBar(t0Ref+Math.max(0,tSec-when),proj):(startBar+(tSec-when)/sec);
-      api.scheduleGraphAutomation(ctx,sg,sAuto.basePatch,st.routes||[],tAt(lo),Math.max(0.02,tAt(hi)-tAt(lo)),tSec=>sAuto.evalAtBar(tToBar(tSec)),sAuto.flags);
+      api.scheduleGraphAutomation(ctx,sg,fxPatch,st.routes||[],tAt(lo),Math.max(0.02,tAt(hi)-tAt(lo)),tSec=>sAuto.evalAtBar(tToBar(tSec)),sAuto.flags);
      }
      return sg;
     };
@@ -39835,7 +40003,8 @@ function wireProductionSkill(releaseAllQwertyVoices){
   ["## Catálogo musical y diseño de producciones distintas",'skill.addMusicUpdate'],
   ["## Validación de patches, dispositivos y proyectos generados",'skill.addMusicUpdate'],
   ["## Biblioteca local · MIDI, kits y grooves editables",'skill.addMusicUpdate'],
-  ["## Biblioteca local · carpetas, samples y respaldos",'skill.addMusicUpdate']
+  ["## Biblioteca local · carpetas, samples y respaldos",'skill.addMusicUpdate'],
+  ["## Escucha crítica · controles y límites de sonido · v137",'skill.addMusicUpdate']
  ];
  const availableSections=sectionDefinitions.flatMap(([heading,label,previousHeading,endHeading],index)=>{
   const start=original.indexOf(heading+'\n');
@@ -40916,7 +41085,7 @@ function wireAllUI(){
  [['vdPadPitch','pitch'],['vdPadDecay','decay'],['vdPadLevel','level'],['vdPadPan','pan'],['vdPadAtk','attackMs'],['vdPadFadeOut','fadeOutMs'],['vdPadTrimS','trimStart'],['vdPadTrimE','trimEnd'],['vdPadSendA','sendA'],['vdPadSendB','sendB']].forEach(([id,prop])=>{
   _bindPadInp(id,(pad,el)=>{
    pad[prop]=+el.value;
-   if(prop==='pitch'||prop==='decay')pad.dspVersion=2;
+   if(prop==='pitch'||prop==='decay')enableEditableDrum(pad);
    if(prop==='trimStart'&&pad.trimStart>=(pad.trimEnd??100)-2)pad.trimEnd=Math.min(100,pad.trimStart+2);
    if(prop==='trimEnd'&&pad.trimEnd<=(pad.trimStart||0)+2)pad.trimStart=Math.max(0,pad.trimEnd-2);
   });
@@ -48622,6 +48791,7 @@ const vigilioProduction=(()=>{
   const pad=p.drumRacks?.[t.id]?.find(pad=>pad.note===num(a.note,0,127,true));if(!pad)fail('Pad inexistente.');
   if(a.values!==undefined){
    assign(pad,a.values,padSpec);
+   if(Object.hasOwn(a.values,'decay')||Object.hasOwn(a.values,'pitch'))enableEditableDrum(pad);
    if((pad.trimEnd??100)-(pad.trimStart??0)<2)fail('El recorte requiere 2% de separación.');
   }
   if(a.assetId!==undefined)pad.wavAssetId=availableMedia(a.assetId).id;

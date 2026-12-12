@@ -5,6 +5,8 @@ description: Produce música original y proyectos editables en Vigilio DAW. Úsa
 
 # Producción musical en Vigilio DAW
 
+Antes de diseñar un patch, revisa **Escucha crítica · controles y límites de sonido · v137** al final de la guía. Allí se indican los controles que requieren una comprobación al oído.
+
 **MCP con poco contexto.** Consulta una ficha con query_production y name help.lookup: args {"id":"vguitar"}. Para un parámetro usa args {"family":"synth","id":"F1cut"}. Devuelve una ficha o un solo parámetro, con descripción cuando está disponible. Para descubrir IDs usa args {"query":"piano"} o search_parameters con familia y limit 3. Lee knowledge.search con limit 2 para recetas y consulta solo la pista o dispositivo que vas a editar. Reutiliza IDs durante la sesión y refresca la revisión antes de aplicar un lote si cambió el proyecto.
 
 Ayuda a convertir una idea musical en una sesión editable o en instrucciones que se puedan ejecutar en Vigilio. Prioriza el sonido, el groove, las decisiones de arreglo y la compatibilidad con la versión del DAW que el usuario tenga abierta. Usa las referencias para identificar energía, timbre, dinámica y estructura, y compón material propio.
@@ -812,6 +814,7 @@ distQ · Q · 0.5…12 · 1.9 · 0.1
 distMix · MIX · 0…100 · 100 · 1
 fxBodeOn · ON · 0…1 · 0 · 1
 bodeMono · MONO IN · 0…1 · 0 · 1
+bodeAlignSsb · Alinear SSB · 0…1 · 0 · 1
 bodeShift · SHIFT · -500…500 · 28 · 1
 bodeRange · RANGE · 1…4 · 1 · 1
 bodeDelay · DELAY · 0…200 · 12 · 1
@@ -836,6 +839,7 @@ reverb · MIX · 0…100 · 0 · 1
 fxChorusOn · ON · 0…1 · 1 · 1
 chorus · MIX · 0…100 · 0 · 1
 fxEqOn · ON · 0…1 · 1 · 1
+eqMidOn · Banda media · 0…1 · 0 · 1
 eqLow · EQ LOW · -12…12 · 0 · 1
 eqMidFreq · MID FREQ · 120…8000 · 850 · 1
 eqMidGain · MID GAIN · -12…12 · 0 · 1
@@ -1499,9 +1503,9 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-519 parámetros de 24 familias. El guion indica un atributo que el registro no publica.
+533 parámetros de 27 familias en v137. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
-#### Vigilio Synth · synth · 281
+#### Vigilio Synth · synth · 283
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1739,6 +1743,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | distQ | Q | number | 0.5 a 12 | 0.1 | 1.9 | — | No | No |
 | distMix | MIX | number | 0 a 100 | 1 | 100 | — | No | Sí |
 | fxBodeOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
+| bodeAlignSsb | Alinear SSB | number | 0 a 1 | 1 | 0 | — | No | No |
 | bodeMono | MONO IN | number | 0 a 1 | 1 | 0 | — | No | No |
 | bodeShift | SHIFT | number | -500 a 500 | 1 | 28 | — | No | Sí |
 | bodeRange | RANGE | number | 1 a 4 | 1 | 1 | — | No | No |
@@ -1763,6 +1768,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | reverb | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | fxChorusOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | chorus | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| eqMidOn | Banda media | number | 0 a 1 | 1 | 0 | — | No | No |
 | fxEqOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | eqLow | EQ LOW | number | -12 a 12 | 1 | 0 | — | No | No |
 | eqMidFreq | MID FREQ | number | 120 a 8000 | 1 | 850 | — | No | No |
@@ -1773,7 +1779,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | compMB | OTT MB | number | 0 a 1 | 1 | 0 | — | No | No |
 | compGain | GAIN | number | -6 a 12 | 1 | 0 | — | No | No |
 | fxFiltOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
-| fxFiltType | TYPE | number | 0 a 3 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH · 4 = FORMANT · 5 = COMB · 6 = DUAL RES | No | No |
+| fxFiltType | TYPE | number | 0 a 3 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH | No | No |
 | fxFiltCut | CUTOFF | number | 20 a 16000 | 1 | 1800 | — | No | No |
 | fxFiltRes | RES | number | 0.5 a 14 | 0.1 | 1.5 | — | No | No |
 | fxFiltMix | MIX | number | 0 a 100 | 1 | 100 | — | No | No |
@@ -2054,6 +2060,33 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | xLow | X-Low | number · Hz | 50 a 650 | 10 | 160 | — | No | — |
 | xHigh | X-High | number · Hz | 700 a 12000 | 100 | 3200 | — | No | — |
 
+#### Vocoder espectral · vocoder · 3
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| mix | Mezcla | number · % | 0 a 100 | — | 100 | — | Sí | — |
+| detail | Suavizado espectral | number · bins | 1 a 24 | — | 5 | — | Sí | — |
+| outDb | Salida | number · dB | -24 a 12 | — | 0 | — | Sí | — |
+
+#### Comb Feedback · combfb · 4
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| frequency | Afinación | number · Hz | 30 a 4000 | — | 110 | — | Sí | — |
+| feedback | Realimentación | number · % | -90 a 90 | — | 65 | — | Sí | — |
+| damping | Amortiguación | number · Hz | 500 a 19000 | — | 7000 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | — | 45 | — | Sí | — |
+
+#### Colour Resonator · colour · 5
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| mix | Mezcla | number · % | 0 a 100 | — | 65 | — | Sí | — |
+| resonance | Resonancia | number · Q | 1 a 24 | — | 8 | — | Sí | — |
+| lowCut | Corte de graves | number · Hz | 35 a 400 | — | 120 | — | Sí | — |
+| transient | Conservar ataque | number · % | 0 a 100 | — | 65 | — | Sí | — |
+| colourMode | Modo | string | — | — | "resonator" | resonator = Resonador · harmonic = Resíntesis armónica | No | — |
+
 #### Utility · util · 7
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
@@ -2161,7 +2194,9 @@ En JSON usa el tipo exacto que publica el control. Por ejemplo, un índice de mo
 | `rack.params.chains`, `rack.params.macros` | Conserva el ID y nombre de cada rama. Cada macro utilizable tiene `name`, `val` de 0 a 100 y `targets` con sus destinos y rangos. Para destinos de rama, verifica el índice de `chain` después de reordenar. |
 | `eqMidOn`, `eqMidFreq`, `eqMidGain` | Activa Banda media en el EQ interno para aplicar un filtro peaking de Q 1, entre 120 y 8000 Hz y con ±12 dB. El estado inicial conserva el sonido de los presets anteriores. |
 
-#### Colour Bass y resampling nativo (v107)
+#### Colour Bass y resampling nativo
+
+- En `colourMode` elige `resonator` para mover la resonancia con `resonance`. Elige `harmonic` para resíntesis y ajusta `transient` para conservar el ataque. Comienza al 65 % y alterna 35 % y 85 % sobre una frase percusiva. Conserva la misma guía MIDI y el mismo nivel de salida.
 
 - Inserta **Colour Resonator** (`colour`) sobre una textura de ruido, bajo distorsionado o grabación. En *Fuente MIDI · Arrangement* elige una pista guía. Escribe acordes con inversiones arriba del sub, por ejemplo D4–F4–A4 y D4–G4–Bb4. Alterna el registro y los silencios para obtener frases distintas.
 - `mix` 0–100% controla el balance. `resonance` 1–24 Q estrecha las bandas. `lowCut` 35–400 Hz filtra la rama resonante. Para empezar, prueba mezcla 55%, Q 9 y 145 Hz. Deja el sub limpio en su propia pista. Si silencias la pista guía, sus notas siguen controlando el efecto. Silenciar el clip MIDI sí desactiva sus notas.
@@ -2289,3 +2324,24 @@ Vigilio decodifica únicamente las muestras elegidas en el navegador. Las que in
 - **Arrangement → Editar → Copiar áreas…** Dibuja una selección sobre las pistas. Guarda áreas adicionales si necesitas tramos separados. Elige el compás de destino. Los clips resultantes y los puntos de automatización copiados conservan su posición relativa. En el destino se reemplazan los puntos de los carriles que se copiaron.
 - **Explorar pistas y grooves en un .vdawpack → Importar datos…** Elige pistas de origen y destino, y selecciona clips, FX, automatización o routing. Verifica el destino de buses y sidechain cuando el paquete utiliza nombres o IDs distintos. Los FX se añaden y los carriles compatibles se reemplazan. Usa **Solo sonido** para importar un instrumento con su sonido.
 - **Exportar → Regiones y salidas.** Encola, por ejemplo, **Drop A → Drums**, **Drop B → Bass** e **Intro → Master**. Usa localizadores para delimitar secciones o selecciona un rango. El ZIP incluye un WAV por combinación. Para salidas que superan 0 dBTP sin limitador, reduce el nivel o elige 32-bit float.
+
+## Escucha crítica · controles y límites de sonido · v137
+
+**Para trabajar con un agente.** Esta sección sustituye las advertencias de sonido de v136. Busca solo los parámetros que vayas a editar. Por ejemplo, consulta `search_parameters` con `{"family":"synth","query":"oscQuality","limit":3}`. Guarda una variante antes de modificar un sonido aprobado. Si reabres una mezcla anterior, compara primero con su WAV de referencia. Algunos controles antes inactivos ahora sí afectan al resultado.
+
+**Prueba de ocho pulsos.** Duplica el clip de forma independiente. Deja los primeros cuatro pulsos de referencia y cambia una sola cosa en los otros cuatro. Usa **Play Clip** (Alt+P) y después **Mayús + Play Clip** para comparar con el arreglo. Iguala la salida, comprueba en mono y escucha el inicio y la cola del WAV. Una diferencia de volumen puede parecer una mejora de timbre.
+
+### Diseño de sonido
+
+- **Reese y lead.** Para evaluar el brillo, compara MIDI 48 al inicio y después de MIDI 96 con RAND en cero y una voz de unísono. El WT clásico ya distingue los límites armónicos. Usa `oscQuality: 1` en una copia para comparar la alta resolución. Para abrir el Reese aumenta a tres voces y ajusta Detune, dejando el sub en mono.
+- **Filtro.** En FILTER FX elige `fxFiltType` 0–3 para LP, HP, BP y Notch. Para Formant prueba `F1type: 4`, `F1on: 1`, `Aroute: 1` y mueve Cutoff con ENV2. Comb y Dual Res son 5 y 6 en F1/F2. Para realimentación usa `combfb`.
+- **Bajo y teclas.** En V-Latin Bass Synth, Nivel escala el sub y la sierra juntos. Para cambiar el equilibrio usa Sub Boost. En V-Cumbia Keys compara Brass a 15 ms y Lead a 7 ms con ataques de 100 ms en notas largas. En Piano y Organ activa «Usar Attack en Piano/Organ».
+- **Drum Rack.** Para un pad clásico de síntesis, edita Pitch o Decay desde el inspector o con `drum.pad`. Prueba Decay de 100 y 400 ms en un kick en modo One Shot, sin choke. Un pad antiguo conserva su generador hasta que edites esos controles o apliques un kit. Para construir otro timbre consulta `drum.models` y usa `drum.design` en un pad sin WAV ni capas.
+- **V-Sampler.** Para separar un ataque del cuerpo de un break, usa una zona sin loop, ajusta Trim End y escucha también una octava arriba. El recorte limita la lectura del archivo aunque el sonido dure menos de 50 ms. Revisa los cruces por cero si hay clics.
+
+### Mezcla, ritmo y efectos
+
+- **Voz.** Como punto de partida prueba Gate a −36 dB con piso de −24 dB y De-Esser en 6,2 kHz, −24 dB y 35 %. Escucha la respiración y las consonantes al ajustar. Revisa los umbrales altos de mezclas antiguas porque los detectores ahora responden en esa zona.
+- **Delay del Synth.** Con BPM apagado, L Time y R Time están en ms. Con BPM encendido los valores se traducen a la división más cercana a 120 BPM y luego siguen el tempo real. Con Link apagado en Stereo prueba `delayTime: 250` y `delayR: 375` para 1/8 y 1/8 con puntillo. A 174 BPM suenan a unos 172 y 259 ms. Activa Link para igualar los lados o usa Ping-Pong para alternar repeticiones.
+- **BODE.** MONO IN centra la entrada procesada y conserva la rama directa. Delay y Blur aceptan cero. Para una entrada inmediata deja también Feed a cero. Con SSB en mezcla parcial prueba `bodeAlignSsb: 1` para compensar las 255 muestras de la transformación.
+- **Ritmo.** En Arp, Rand baraja las notas por ciclos de forma repetible. Cambia la posición de la nota de entrada para probar otra secuencia. En Shaper 3B, una división 1/4 sigue la negra del mapa de tempo. A 120 BPM ocupa 500 ms y a 60 BPM ocupa un segundo. Usa el modo ms si quieres una duración fija.
