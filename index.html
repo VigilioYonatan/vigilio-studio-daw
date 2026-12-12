@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v137">
+<meta name="vigilio-release" content="v138">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -304,9 +304,19 @@ body[data-theme="light"] .vd-studio-mark-light{display:block}
 .s2-divbtn.active{background:var(--vd-hl);border-color:var(--vd-hl);color:var(--vd-active-fg)}
 .s2-lforead{font-size:10.5px;font-weight:800;color:var(--vd-hl);background:var(--vd-app);border:1px solid var(--vd-hl2);border-radius:5px;padding:3px 7px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 
-body.s2-mod-dragging .knob[data-mod-dest="1"] .dial{outline:2px dashed var(--vd-hl);outline-offset:2px}
-.knob.s2-drop-hover .dial{outline:2.5px solid var(--vd-amber)!important;outline-offset:2px;transform:scale(1.12);box-shadow:0 0 12px color-mix(in srgb, var(--vd-hl) 53%, transparent)}
-#s2DragGhost{position:fixed;left:0;top:0;transform:translate(-9999px,-9999px);z-index:10060;pointer-events:none;padding:4px 9px;border-radius:999px;background:var(--vd-elev);border:1px solid var(--vd-hl);color:var(--vd-text);font-size:11px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+#vdSerumHost [data-modsrc]{touch-action:none;cursor:grab;user-select:none}
+body.s2-mod-dragging #vdSerumHost{--route-accent:#ffab30;user-select:none}
+body.s2-mod-dragging #vdSerumHost .s2-drag-source{outline:2px solid var(--route-accent)!important;outline-offset:-2px;cursor:grabbing}
+body.s2-mod-dragging #vdSerumHost .knob[data-mod-dest="1"]:not([data-knob="lfoDepth"]) .dial{
+ outline:2px dashed var(--route-accent)!important;outline-offset:1px;
+ box-shadow:0 0 0 3px #44250088!important
+}
+body.s2-mod-dragging #vdSerumHost .knob[data-mod-dest="1"].s2-drop-hover:not([data-knob="lfoDepth"]) .dial{
+ outline:3px solid #ff791a!important;outline-offset:1px;box-shadow:0 0 9px #ff991f!important
+}
+#vdSerumHost .s2-drop-hover{background:#ff961d30!important;cursor:copy}
+#s2DragGhost[hidden]{display:none!important}
+#s2DragGhost{max-width:206px;position:fixed;left:0;top:0;transform:translate(-9999px,-9999px);z-index:2147483646;pointer-events:none;padding:4px 9px;border-radius:999px;background:var(--vd-elev);border:1px solid var(--vd-hl);color:var(--vd-text);font-size:11px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.6)}
 
 .s2-livepin{position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:4;display:none;transform:rotate(var(--liverot,var(--rot,0deg)))}
 .s2-livepin:before{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:var(--vd-amber);border:1px solid var(--vd-app);box-shadow:0 0 6px var(--vd-amber);left:calc(50% - 3px);top:-2px}
@@ -5212,6 +5222,8 @@ Usa las referencias de sound design para definir el resultado y verifica qué co
 | **Saturator, Multiband 3B y Parallel Rack** | Para color prueba Asym Grit, Even Bias o Warm Diode. En Multiband 3B ajusta cruces, drive y mezcla por banda. Prueba los presets **Reese · Sub Limpio** y **Neuro Grit 3B**. En Device Chain, **+ Parallel Rack** combina cadenas con niveles, paneo, filtros y macros propios. Úsalo cuando quieras sumar una textura procesada conservando el ataque de la fuente. |
 | **Sidechain dibujable** | En el panel Sidechain elige la pista fuente y, si usas Drum Rack, filtra por kick o por el pad concreto. Activa **Curva ON** y ajusta duración, profundidad y velocity mínima. La curva controla la ganancia de la pista objetivo. Si solo quieres que bombee el bajo medio, pon esa capa en su propia pista. |
 
+**Arrastre en el Synth.** Pulsa la pestaña LFO 1–6, ENV 2–4, VELO, NOTE, la etiqueta MW o el nombre de una macro. En VELO y NOTE también tienes AT (presión) y CC74 (timbre) para clips con expresión MIDI. Arrastra hasta una perilla con aro ámbar. El aro naranja continuo indica dónde soltar. Esc cancela. ENV 1 controla el volumen. Una ruta nueva empieza en +45 %. Repetir el arrastre conserva la cantidad y la curva y reactiva la ruta. Revisa en MATRIX el signo y la profundidad. Activa el módulo y comprueba su ruteo para oír el cambio. Los indicadores de ENV y LFO siguen las notas. Al soltarlas puede quedar una cola de efectos.
+
 **Datos para un proyecto editable.** Parte de un proyecto exportado por Vigilio y conserva sus parámetros. En `serumStates[trackId].routes`, coloca rutas como `["LFO1","Apos",12]` para mover WT POS de OSC A y `["ENV2","F1cut",20]` para modular el cutoff. Usa el ID real de la pista. Evita duplicar un par fuente y destino. Para LFO 1 a `1/4`, usa `lfoSync: 1`, `lfoRate: 4`, `lfoTrip: 0` y `lfoDot: 0` en el patch. Para oír el filtro, activa F1 y envía el oscilador a él. Para una wavetable importada, conserva su ID y el medio vinculado en el `.vdawpack`.
 
 **Ejemplo 1 · DnB a 174 BPM con Sub Clean y Reese de respuesta**
@@ -9788,7 +9800,7 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
  if(Number.isFinite(dur))v.release(t+dur,true);
  return v;
 }
-async function audio(){if(!ctx){ctx=window.vdGetMasterCtx?window.vdGetMasterCtx():new AudioContext();graph=graphFor(ctx,patch);if(window.vdConnectSerumGraph)window.vdConnectSerumGraph(graph,ctx);}if(ctx.state==='suspended')await ctx.resume();if(typeof window.__s3uStartMeters==='function')window.__s3uStartMeters(ctx);if($('audioStatus'))$('audioStatus').textContent='Audio activo · '+ctx.sampleRate+' Hz';if($('audioStart')){$('audioStart').textContent='Engine: ON';$('audioStart').classList.add('active');}wakeAnalyser();return ctx}
+async function audio(){if(!ctx){ctx=window.vdGetMasterCtx?window.vdGetMasterCtx():new AudioContext();graph=graphFor(ctx,patch);if(window.vdConnectSerumGraph)window.vdConnectSerumGraph(graph,ctx);}if(ctx.state==='suspended')await ctx.resume();if(typeof window.__s3uStartMeters==='function')window.__s3uStartMeters(ctx);if($('audioStatus'))$('audioStatus').textContent='Motor listo · '+ctx.sampleRate/1000+' kHz';if($('audioStart')){$('audioStart').textContent='Engine: ON';$('audioStart').classList.add('active');}wakeAnalyser();return ctx}
 function rebuildLiveGraph(){
  if(!ctx)return;
  const old=graph;
@@ -9927,18 +9939,16 @@ function trackHeldMirrorVoice(voice,context,getState){
  ensureManualModulation();
 }
 /* S2V2_DSP_END */
-/* S2PAR_TICK_START */let __s2VisT0=0;
+/* S2PAR_TICK_START */let modOverlayVisible=false;
 document.addEventListener('pointerdown',e=>{const d=e.target?.closest?.('#vdSerumHost .dial');if(d)d.classList.add('is-dragging');},true);
 document.addEventListener('pointerup',()=>{document.querySelectorAll('#vdSerumHost .dial.is-dragging').forEach(d=>d.classList.remove('is-dragging'));},true);
 document.addEventListener('pointercancel',()=>{document.querySelectorAll('#vdSerumHost .dial.is-dragging').forEach(d=>d.classList.remove('is-dragging'));},true);
 setInterval(()=>{
  if(document.hidden)return;
+ if(window.__vdPlaying||(!activeVoices.size&&!modOverlayVisible))return;
  const host=document.getElementById('vdDevSerum');
  if(!host||host.classList.contains('hidden')||host.offsetParent===null||host.closest('.vd-devcard.folded,.vd-pwin.minimized,.vd-pwin.shaded,.hidden'))return;
- if(window.__vdPlaying)return;
- const runningManual=ctx&&ctx.state==='running'&&activeVoices.size>0;
- const hasIdleLfo=typeof routes!=='undefined'&&routes.some(r=>/^LFO/.test(r[0])&&!r[4]);
- if((runningManual||hasIdleLfo)&&typeof updateLiveModVisuals==='function')updateLiveModVisuals();
+ updateLiveModVisuals();
 },34);/* S2PAR_TICK_END */
 const choices={wave:waveNames,warp:warpNames,route:['MAIN','F1','F2'],type:['LP','HP','BP','NOTCH','FORMANT','COMB','DUAL RES']};function select(k,opts){return `<select data-param="${k}" aria-label="${D[k].label}">${opts.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select>`}function toggle(k,label="",accent=""){return `<button type="button" class="vd-device-button ${label?"":"vd-device-power"}" data-param="${k}" aria-pressed="${Boolean(patch[k])}" aria-label="${label||k}"${accent?` style="--device-accent:${accent}"`:""}><span aria-hidden="true">⏻</span>${label}</button>`}/* S2PAR_KNOB_START */function knob(k){let d=D[k],md=(typeof modDest!=='undefined'&&modDest.includes(k))?'1':'0';return `<div class="knob" data-knob="${k}" data-mod-dest="${md}"><div class="dial" tabindex="0" role="slider" aria-label="${k} ${d.label}" aria-valuemin="${d.min}" aria-valuemax="${d.max}"><div class="s2-livepin"></div></div>${k.endsWith('width')?`<button type="button" class="s2-unigear" data-osc-detail="width-${k[0]}" aria-controls="s3s_detail_width-${k[0]}" aria-expanded="false" title="Ajustes de anchura estéreo de OSC ${k[0]}">WIDTH</button>`:`<span class="klabel">${d.label}</span>`}<span class="kval"></span><div class="s2-modpills"></div><!-- S2UW_KGEAR_START -->${k.endsWith("uni")?`<button type="button" class="s2-knobgear" data-osc-detail="width-${k[0]}" aria-controls="s3s_detail_width-${k[0]}" aria-expanded="false" aria-label="Anchura estéreo de OSC ${k[0]}" title="Configuración Unison Width"><svg class="vd-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>`:""}<!-- S2UW_KGEAR_END --></div>`}/* S2PAR_KNOB_END */function knobs(ks,extraClass=''){return `<div class="knobs${extraClass?' '+extraClass:''}">${ks.map(knob).join('')}</div>`}function disp(id){return `<div class="display"><canvas id="s3s_${id}" width="240" height="100"></canvas></div>`}
 /* S2V2_UI_START */
@@ -10073,7 +10083,8 @@ function assignModRoute(src,dst,amt=45){
  const ex=routes.findIndex(r=>norm(r[0])===norm(src)&&r[1]===dst);
  if(ex>=0){
   routes[ex][0]=norm(src);
-  if(Number.isFinite(+amt))routes[ex][2]=clamp(Math.round(+amt),-100,100);
+  if(amt===null){if(routes[ex][4])routes[ex][4]=false;}
+  else if(Number.isFinite(+amt))routes[ex][2]=clamp(Math.round(+amt),-100,100);
  }else{
   routes.push([norm(src),dst,clamp(Math.round(+amt)||45,-100,100)]);
  }
@@ -10130,18 +10141,14 @@ function s2LiveCtxState(snapOverride=null){
  const localFirst=[...activeVoices].find(v=>!v.off);
  const snap=snapOverride||_s2OwnerSnapshot();
  const extFirst=snap?.primaryVoice||null;
- const hasLfoRt=typeof routes!=='undefined'&&routes.some(r=>/^LFO/.test(r[0])&&!r[4]);
- const nowS=(performance.now()-(__s2VisT0||(__s2VisT0=performance.now())))/1000;
  let el=0, vel=100, mn=60, firstV=null;
  if(localFirst){
   firstV=localFirst; el=Math.max(0,t-localFirst.t); vel=localFirst.vel??100; mn=localFirst.n??60;
  }else if(extFirst){
   firstV={t:extFirst.tStart,vel:extFirst.vel,n:extFirst.midi,off:false,external:true};
   el=Math.max(0,t-extFirst.tStart); vel=extFirst.vel??100; mn=extFirst.midi??60;
- }else if(hasLfoRt){
-  el=nowS;
  }
- return {firstV,hasLfoRt,active:!!(firstV||hasLfoRt),el,vel,mn,snap};
+ return {firstV,active:!!firstV,el,vel,mn,snap};
 }
 const _s2MixBuf=new Float32Array(128);
 function _s2EnvGeom(ec,w,h,ea,eh,ed,es,er){
@@ -10269,6 +10276,7 @@ function updateMixMetersLive(){
 }
 function updateLiveModVisuals(snapOverride=null){
  const stv=s2LiveCtxState(snapOverride);
+ modOverlayVisible=stv.active;
  _s2LastSnap=stv.snap||null;
  document.querySelectorAll('#vdSerumHost .knob.modulated').forEach(node=>{
   const k=node.dataset.knob, d=D[k], dial=node.querySelector('.dial');
@@ -10330,60 +10338,72 @@ if(!window.__s2FltUiBound){window.__s2FltUiBound=1;
  });
 }/* S2RT_ULMV_END */
 (function initSerumModDrag(){
- if(window.__s2ModDragInstalled)return; window.__s2ModDragInstalled=1;
- let dragSrc=null, ghost=null, startX=0, startY=0, active=false;
- const getGhost=()=>{
-  if(ghost)return ghost;
-  ghost=document.getElementById('s2DragGhost')||document.createElement('div');
-  ghost.id='s2DragGhost'; document.body.appendChild(ghost); return ghost;
- };
- const clearHover=()=>document.querySelectorAll('.knob.s2-drop-hover').forEach(k=>k.classList.remove('s2-drop-hover'));
- const findKnobAt=(cx,cy)=>{
-  const list=document.elementsFromPoint?document.elementsFromPoint(cx,cy):[document.elementFromPoint(cx,cy)].filter(Boolean);
-  for(const node of list){
-   const kn=node?.closest?.('.knob[data-mod-dest="1"]');
-   if(kn)return kn;
+ let drag=null, ghost=null, hover=null;
+ function setHover(kn){
+  if(hover===kn)return;
+  hover?.classList.remove('s2-drop-hover');
+  hover=kn;
+  hover?.classList.add('s2-drop-hover');
+  if(ghost&&drag){
+   const k=kn?.dataset.knob;
+   ghost.textContent=drag.src+' → '+(k?k+' · '+D[k].label:'Perilla ámbar');
   }
-  return null;
- };
- const endPtr=()=>{
+ }
+ function target(e){
+  const kn=document.elementFromPoint(e.clientX,e.clientY)?.closest('#vdSerumHost .knob[data-mod-dest="1"]');
+  return kn&&kn.dataset.knob!=='lfoDepth'&&modDest.includes(kn.dataset.knob)?kn:null;
+ }
+ function cancel(){
+  if(!drag)return;
+  setHover(null);
+  drag.chip.classList.remove('s2-drag-source');
   document.body.classList.remove('s2-mod-dragging');
-  clearHover();
-  if(ghost)ghost.style.transform='translate(-9999px,-9999px)';
-  dragSrc=null; active=false;
- };
+  if(ghost)ghost.hidden=true;
+  drag=null;
+ }
  document.addEventListener('pointerdown',e=>{
-  if(e.button!==0)return;
-  const chip=e.target.closest('[data-modsrc]'); if(!chip)return;
-  dragSrc=chip.dataset.modsrc; startX=e.clientX; startY=e.clientY; active=false;
+  if(e.button!==0||drag)return;
+  const chip=e.target.closest('#vdSerumHost [data-modsrc]');
+  if(!chip||!sources.includes(chip.dataset.modsrc))return;
+  drag={chip,id:e.pointerId,src:chip.dataset.modsrc,x:e.clientX,y:e.clientY,active:false};
+  chip.classList.add('s2-drag-source');
+  document.body.classList.add('s2-mod-dragging');
  },true);
  document.addEventListener('pointermove',e=>{
-  if(!dragSrc)return;
-  if(!active&&Math.hypot(e.clientX-startX,e.clientY-startY)>5){
-   active=true; document.body.classList.add('s2-mod-dragging');
+  if(!drag||drag.id!==e.pointerId)return;
+  if(!drag.active){
+   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=5)return;
+   drag.active=true;
+   if(!ghost){
+    ghost=document.createElement('div');
+    ghost.id='s2DragGhost';
+    document.body.appendChild(ghost);
+   }
+   ghost.hidden=false;
+   ghost.textContent=drag.src+' → Perilla ámbar';
   }
-  if(!active)return;
   e.preventDefault();
-  const gh=getGhost(); gh.textContent=`⠿ ${dragSrc} → Suelta en perilla`;
-  gh.style.transform=`translate(${e.clientX+14}px,${e.clientY-16}px)`;
-  clearHover();
-  const under=findKnobAt(e.clientX,e.clientY);
-  if(under)under.classList.add('s2-drop-hover');
- });
- document.addEventListener('pointerup',e=>{
-  if(!dragSrc)return;
-  if(active){
-   const under=findKnobAt(e.clientX,e.clientY);
-   if(under)assignModRoute(dragSrc,under.dataset.knob,45);
-  }
-  endPtr();
+  setHover(target(e));
+  const x=e.clientX>innerWidth-220?e.clientX-212:e.clientX+14;
+  ghost.style.transform='translate('+Math.max(0,x)+'px,'+Math.max(0,e.clientY-36)+'px)';
  },true);
- document.addEventListener('pointercancel',endPtr,true);
+ document.addEventListener('pointerup',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const src=drag.src, kn=drag.active&&target(e);
+  cancel();
+  if(kn)assignModRoute(src,kn.dataset.knob,null);
+ },true);
+ document.addEventListener('pointercancel',e=>{if(e.pointerId===drag?.id)cancel();},true);
+ document.addEventListener('keydown',e=>{
+  if(drag&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();cancel();}
+ },true);
+ window.addEventListener('blur',cancel);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();});
 })();
 /* S2PAR_RUNTIME_END */
 /* S2PAR_MODBOT_START */function macroKnobHtml(k){
  const d=D[k], md=(typeof modDest!=='undefined'&&modDest.includes(k))?'1':'0', mId='M'+k.slice(5);
- return `<div class="knob" data-knob="${k}" data-mod-dest="${md}"><span class="klabel s2-mhandle" data-modsrc="${mId}" title="Arrastra ${mId} hacia cualquier perilla para asignar modulación">⠿ ${d.label}</span><div class="dial" tabindex="0" role="slider" aria-label="${k} ${d.label}" aria-valuemin="${d.min}" aria-valuemax="${d.max}"><div class="s2-livepin"></div></div><span class="kval"></span><div class="s2-modpills"></div></div>`;
+ return `<div class="knob" data-knob="${k}" data-mod-dest="${md}"><span class="klabel s2-mhandle" data-modsrc="${mId}" title="Arrastra ${mId} hacia una perilla ámbar para asignar modulación">⠿ ${d.label}</span><div class="dial" tabindex="0" role="slider" aria-label="${k} ${d.label}" aria-valuemin="${d.min}" aria-valuemax="${d.max}"><div class="s2-livepin"></div></div><span class="kval"></span><div class="s2-modpills"></div></div>`;
 }
 function buildModBottom(){
  const ma=$('modArea');if(!ma)return;
@@ -10399,7 +10419,7 @@ function buildModBottom(){
    <div class="s2-macros8">${['macro1','macro2','macro3','macro4','macro5','macro6','macro7','macro8'].map(macroKnobHtml).join('')}</div>
   </div>
   <div class="darkmodule">
-   <div class="s2-mtabs">${[1,2,3,4].map(n=>`<button type="button" class="s2-mtab ${ei===n?'active':''}" data-envtab="${n}" ${n>=2?`data-modsrc="ENV${n}" title="Clic para ver ENV ${n} · Arrastra hacia una perilla"`:''}>ENV ${n}</button>`).join('')}${ei>=2?`<span class="s2-moddrag" data-modsrc="ENV${ei}" style="margin-left:auto" title="Arrastra a una perilla">⠿ ENV ${ei}</span>`:''}</div>
+   <div class="s2-mtabs">${[1,2,3,4].map(n=>`<button type="button" class="s2-mtab ${ei===n?'active':''}" data-envtab="${n}" ${n===1?'title="ENV 1 controla el volumen. Arrastra ENV 2–4 para modular otras perillas."':''} ${n>=2?`data-modsrc="ENV${n}" title="Clic para ver ENV ${n} · Arrastra hacia una perilla"`:''}>ENV ${n}</button>`).join('')}${ei>=2?`<span class="s2-moddrag" data-modsrc="ENV${ei}" style="margin-left:auto" title="Arrastra a una perilla">⠿ ENV ${ei}</span>`:''}</div>
    ${disp('envActiveDisplay')}
    <div class="s2-envread" id="s3s_s2EnvRead">—</div>
    <div class="s2-knobs5">${knobs(ek)}</div>
@@ -10429,7 +10449,9 @@ function buildModBottom(){
     <div class="s2-knobs6">${knobs([lp+'Rate',lp+'Depth',lp+'Rise',lp+'Delay',lp+'Smooth',lp+'Phase'])}</div>
    `:`
     <div class="s2-lforow1">
-     <span style="font-size:9px;color:var(--vd-muted);font-weight:700">${li==='velo'?'Curva VEL → Matrix':'Curva NOTE → Matrix'}</span>
+     <span style="font-size:9px;color:var(--vd-muted);font-weight:700">${li==='velo'?'VEL':'NOTE'} → Matrix</span>
+     <span class="s2-moddrag" data-modsrc="AT" title="Arrastra la presión MIDI (Aftertouch) a una perilla ámbar">⠿ AT</span>
+     <span class="s2-moddrag" data-modsrc="CC74" title="Arrastra el timbre MIDI (CC74) a una perilla ámbar">⠿ CC74</span>
      <span class="s2-moddrag" data-modsrc="${curSrc}" id="s3s_s2ModDragPill" title="Arrastra ${curSrc} hacia una perilla">⠿ ${curSrc}</span>
     </div>
     <canvas id="s3s_s2LfoEditor" class="s2-lfocanvas" width="320" height="120" title="Arrastra puntos para editar curva ${String(li).toUpperCase()}"></canvas>
@@ -11504,10 +11526,10 @@ function keyGlow(snapOverride=null){
 }
 function stopArp(){arpEpoch++;clearTimeout(arpTimer);clearTimeout(arpGate);arpTimer=arpGate=null;noteOff('arpLive');arpPitch=null;arpIndex=0}
 function tickArp(epoch){if(epoch!==arpEpoch||!arpOn||!heldKeys.size){return}let ns=[...new Set([...heldKeys.values()].map(v=>v.n))].sort((a,b)=>a-b),i=arpIndex++,n=ns[i%ns.length];let unit=60000/clamp(+$('bpm').value,40,240)/4*(+$('arpRate').value),swing=+$('keySwing').value/100,ms=unit*(i%2?1-swing:1+swing);noteOff('arpLive');noteOn(n,keyboardVelocity,'arpLive');arpPitch=n;keyGlow();arpGate=setTimeout(()=>{if(epoch===arpEpoch){noteOff('arpLive');arpPitch=null;keyGlow()}},ms*.7);arpTimer=setTimeout(()=>tickArp(epoch),ms)}
-function releaseKey(id){heldKeys.delete(id);noteOff(id);releaseKeyTelemetry(id);if(!heldKeys.size)stopArp();keyGlow()}
+function releaseKey(id){const entry=heldKeys.get(id);heldKeys.delete(id);noteOff(id);releaseKeyTelemetry(id,entry?.trackId);if(!heldKeys.size)stopArp();keyGlow()}
 /* S2PAR_RK_START */function releaseKeyboard(clearLatch=false,preserveMidi=false){for(const id of [...heldKeys.keys()])if((!preserveMidi||!String(id).startsWith('hw_'))&&(clearLatch||!String(id).startsWith('hold_')))releaseKey(id);if(!heldKeys.size)stopArp();keyGlow()}/* S2PAR_RK_END */
-function releaseKeyTelemetry(id){const tid=typeof window._vdGetLoadedSerumTrackId==='function'?window._vdGetLoadedSerumTrackId():null;if(tid)window.vdLiveTelemetry?.setManual(tid,'s2ui_'+id,0,false);}
-async function pressKey(id,n){if(heldKeys.has(id))return;n=clamp(n,0,127);const entry={n};heldKeys.set(id,entry);const tid=typeof window._vdGetLoadedSerumTrackId==='function'?window._vdGetLoadedSerumTrackId():null;if(tid)window.vdLiveTelemetry?.setManual(tid,'s2ui_'+id,n,true,{vel:keyboardVelocity});keyGlow();try{await audio();if(heldKeys.get(id)!==entry)return;if(arpOn){if(arpTimer===null)tickArp(arpEpoch)}else noteOn(n,keyboardVelocity,id);keyGlow()}catch(err){releaseKey(id);$('audioStatus').textContent='No se pudo activar el audio. Pulsa Activar audio.'}}
+function releaseKeyTelemetry(id,tid){if(tid)window.vdLiveTelemetry?.setManual(tid,'s2ui_'+id,0,false);}
+async function pressKey(id,n){if(heldKeys.has(id))return;n=clamp(n,0,127);const entry={n,vel:keyboardVelocity};heldKeys.set(id,entry);const tid=typeof window._vdGetLoadedSerumTrackId==='function'?window._vdGetLoadedSerumTrackId():null;entry.trackId=tid;if(tid)window.vdLiveTelemetry?.setManual(tid,'s2ui_'+id,n,true,{vel:entry.vel});keyGlow();try{await audio();if(heldKeys.get(id)!==entry)return;if(arpOn){if(arpTimer===null)tickArp(arpEpoch)}else noteOn(n,entry.vel,id);keyGlow()}catch(err){releaseKey(id);$('audioStatus').textContent='No se pudo activar el audio. Pulsa Activar audio.'}}
 function keyboard(){let mappedBase=keyBase+keyTrans(),keysHost=$('keys'),hostW=(keysHost?.clientWidth||$('lab')?.clientWidth||0),start=Math.max(0,Math.min(24,Math.floor(mappedBase/12)*12)),end=Math.min(127,Math.max(96,Math.ceil((mappedBase+17)/12)*12));if(hostW>80&&hostW<440){start=clamp(Math.floor(mappedBase/12)*12,0,108);end=Math.min(127,start+24);}else if(hostW>=440&&hostW<680){start=clamp(Math.floor((mappedBase-12)/12)*12,0,96);end=Math.min(127,start+36);}let w=0,arr=[];let scale=$('keyScale').value,root=+$('keyRoot').value,sc=scale==='minor'?[0,2,3,5,7,8,10]:scale==='major'?[0,2,4,5,7,9,11]:[];for(let n=start;n<=end;n++){let black=names[n%12].includes('#');arr.push({n,black,x:w});if(!black)w++}$('keys').innerHTML=arr.map(a=>{let k=pcLabels[a.n-mappedBase]||'',pc=(a.n-root+12)%12;return `<button type="button" tabindex="-1" aria-label="${nn(a.n)}${k?' · '+k:''}" title="${nn(a.n)}${k?' · '+k:''}" aria-pressed="false" class="${a.black?'blackkey':'whitekey'}${k?' mapped':''}${sc.includes(pc)?' in-scale':''}${scale!=='chromatic'&&pc===0?' root-key':''}" data-note="${a.n}" style="left:${(a.x-(a.black?.32:0))/w*100}%;width:${(a.black?.64:1)/w*100}%"><span class="pc-keylabel">${k}</span>${a.n%12===0?`<span class="note-c">${nn(a.n)}</span>`:''}</button>`}).join('');$('keys').classList.toggle('show-labels',showPcLabels);$('keyOct').textContent=nn(keyBase);$('keyVel').textContent=keyboardVelocity;$('keyDown').disabled=keyBase<=12;$('keyUp').disabled=keyBase>=96;/* S2PAR_KEYBIND_START */$('keys').querySelectorAll('button').forEach(b=>{
   const note=+b.dataset.note;
   b.classList.toggle('latched',heldKeys.has('hold_'+note));
@@ -11527,7 +11549,7 @@ function keyboard(){let mappedBase=keyBase+keyTrans(),keysHost=$('keys'),hostW=(
    b.setPointerCapture(e.pointerId);
    pressKey('mouse'+e.pointerId,note);
   };
-  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(!keyHoldOn)releaseKey('mouse'+e.pointerId);};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{const id='mouse'+e.pointerId;if(heldKeys.has(id))releaseKey(id);};
  });keyGlow()}/* S2PAR_KEYBIND_END */
 function shiftKeyboard(delta){let next=clamp(keyBase+delta,12,96);if(next===keyBase)return;releaseKeyboard();keyBase=next;keyboard()}
 $('keyTranspose').innerHTML=Array.from({length:25},(_,i)=>`<option value="${i-12}" ${i===12?'selected':''}>${i>12?'+':''}${i-12}</option>`).join('');$('keyRoot').innerHTML=names.map((n,i)=>`<option value="${i}" ${i===5?'selected':''}>${n}</option>`).join('');
@@ -11542,7 +11564,7 @@ if($('keyHoldBtn'))$('keyHoldBtn').onclick=()=>{
 function refreshDock(){let span=+$('bars').value*16,ns=clip.map(a=>a[2]),hi=Math.max(...ns,60),lo=Math.min(...ns,60),range=Math.max(1,hi-lo);let code=clip.filter(a=>a[0]<span).map(a=>`<rect x="${a[0]/span*64}" y="${25-(a[2]-lo)/range*21}" width="${Math.max(1,Math.min(a[1],span-a[0])/span*64)}" height="2.8" fill=__sv('hl')/>`).join('');$('clipMini').innerHTML=`<svg viewBox="0 0 64 30" preserveAspectRatio="none"><path d="M0 8H64M0 16H64M0 24H64" stroke=__sv('border')/>${code}${playing&&playStep>=0?`<line class="clipCursor" x1="${playStep/span*64}" x2="${playStep/span*64}" y1="0" y2="30"/>`:''}</svg>`;$('dockPlay').textContent=playing?'■':'▶';$('dockPlay').classList.toggle('active',playing);keyGlow()}
 document.addEventListener('keydown',e=>{return;if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.closest?.('input:not([type=checkbox]):not([type=range]):not([type=button]),select,textarea,[contenteditable="true"]'))return;let c=e.code;if(c==='KeyZ'||c==='KeyX'){e.preventDefault();shiftKeyboard(c==='KeyZ'?-12:12);return}if(c==='KeyC'||c==='KeyV'){e.preventDefault();keyboardVelocity=clamp(keyboardVelocity+(c==='KeyC'?-10:10),1,127);$('keyVel').textContent=keyboardVelocity;return}if(!(c in pcMap))return;e.preventDefault();pressKey('pc'+c,keyBase+pcMap[c]+keyTrans())});
 document.addEventListener('keyup',e=>{return;});
-window.addEventListener('blur',releaseKeyboard);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseKeyboard()});
+window.addEventListener('blur',()=>releaseKeyboard());document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseKeyboard()});
 let _daRaf=0,_daArr=null,_daFreq=null,_daLastDrawMs=0;
 function wakeAnalyser(){let visEl=$('meter')||$('lab')||$('scope');if(!_daRaf&&!document.hidden&&visEl&&visEl.offsetParent!==null&&!visEl.closest('.vd-devcard.folded,.vd-pwin.minimized,.vd-pwin.shaded,.hidden'))_daRaf=requestAnimationFrame(drawAnalyser);}
 function renderAnalyserOnce(){
@@ -27698,9 +27720,7 @@ function renderSingleSerumMirror(root, nowCtx, playGen){
   kb.classList.toggle('pressed',!!snap?.pitches?.has(m));
  });
  const pv=snap?.primaryVoice||null;
- const hasLfoRt=rts.some(r=>/^LFO/.test(r[0])&&!r[4]);
- const nowS=(performance.now()%60000)/1000;
- const el=pv?Math.max(0,nowCtx-pv.tStart):(hasLfoRt?nowS:0);
+ const el=pv?Math.max(0,nowCtx-pv.tStart):0;
  const pal=window.vdThemePalette?window.vdThemePalette():{eqBg:'#0B0D12',eqGrid:'#252B39',accent:'#38BDF8',accent2:'#10B981',amber:'#F5A623'};
  let cacheRec=_vdMirrorBgCache.get(tid);
  if(!cacheRec){cacheRec={envSig:'',envCv:null,lfoSig:'',lfoCv:null};_vdMirrorBgCache.set(tid,cacheRec);}
@@ -27762,7 +27782,7 @@ function renderSingleSerumMirror(root, nowCtx, playGen){
    }else{
     g.save(); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,lfoCv.width,lfoCv.height); g.drawImage(cacheRec.lfoCv,0,0); g.restore();
    }
-   if(pv||hasLfoRt){
+   if(pv){
     const {ph,z}=_s2mLfoVal(p,el);
     const px=ph*w, py=h/2-z*(h*0.40);
     g.strokeStyle=pal.amber||'#F5A623'; g.lineWidth=1.4; g.beginPath(); g.moveTo(px,2); g.lineTo(px,h-2); g.stroke();
