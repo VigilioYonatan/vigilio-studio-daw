@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v134">
+<meta name="vigilio-release" content="v135">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -722,6 +722,7 @@ body[data-theme="light"] .vd-save-badge.is-error{color:#991B1B;border-color:#DC2
 #vdMainCol{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--vd-bg)}
 #vdCenterBar{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,auto);align-items:center;gap:8px;padding:3px 10px;background:var(--vd-app);border-bottom:1px solid var(--vd-border);flex:none;min-height:30px}
 .vd-cb-left{display:flex;align-items:center;gap:5px;min-width:0;justify-self:start}
+#vdCtxArrHint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vd-cb-center{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;overflow:hidden}
 .vd-cb-right{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;justify-self:end}
 .vd-ctx-slot{display:inline-flex;align-items:center;gap:5px;min-width:0;font-size:10.3px;color:var(--vd-muted)}
@@ -1021,7 +1022,30 @@ input.vd-fader::-moz-range-thumb{width:11px;height:15px;border-radius:3px;backgr
 /* Piano Roll Layout (Sticky Top Ruler + Sticky Keys + Dual Scroll + Velocity Lane + Drag HUD) */
 .vd-pr-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:3px 6px;background:var(--vd-head-bg);border-bottom:1px solid var(--vd-border);flex:none;max-width:100%;min-width:0}
 .vd-pr-toolbar button,.vd-pr-toolbar select{padding:3px 6px;font-size:10.5px}
-.vd-pr-main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
+:is(#vdPrPlayBtn,#vdAePlayBtn){min-width:76px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+:is(#vdPrPlayBtn,#vdAePlayBtn):not(.active) rect,:is(#vdPrPlayBtn,#vdAePlayBtn).active polygon{display:none}
+.vd-clip-repeat{display:inline-grid;place-items:center;min-width:24px;min-height:21px;padding:3px}
+.vd-clip-repeat.active{color:var(--vd-hl);border-color:currentColor;background:color-mix(in srgb,var(--vd-hl) 12%,var(--vd-panel))}
+/* Keep the pitch grid and the velocity lane reachable in short workspaces. */
+@media (min-width:481px){
+ #vdMainCol{overflow-y:auto}
+ #vdBottomDock:not(.collapsed):not(.dock-high){flex-shrink:1}
+ #vdMainCol:has(> #vdBottomDock.dock-high:not(.collapsed)) #vdCenterViews{min-height:0}
+ #vdBottomDock.dock-high:not(.collapsed){flex-shrink:1}
+}
+@media (min-width:481px) and (max-width:1100px), (min-width:481px) and (max-height:740px){
+ /* The toast is already visible. Its live-region copy must not reflow the workspace. */
+ #vdCenterBar #vdStatusTxt{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ #vdCenterBar .vd-cb-right .vd-ws-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ #vdMainCol .vd-dock-head,#vdDevRoll .vd-pr-toolbar,#vdDevRoll>.vd-pr-main+.row{
+  flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;white-space:nowrap
+ }
+ #vdMainCol .vd-dock-head>.row,#vdDevRoll .vd-pr-toolbar>*,#vdDevRoll>.vd-pr-main+.row>*{flex:none;flex-wrap:nowrap}
+ #vdDevRoll>.vd-pr-main+.row{flex:none}
+ #vdDevRoll .vd-pr-main{min-height:154px}
+ #vdMainCol .vd-dock-head :is(#vdDevTrackPill,kbd){display:none}
+}
+.vd-pr-main{flex:1;min-height:165px;display:flex;flex-direction:column;overflow:hidden;position:relative}
 .vd-pr-scroll{flex:1;min-height:0;overflow:auto;position:relative;background:var(--vd-bg)}
 .vd-pr-rulerrow{display:flex;align-items:stretch;position:sticky;top:0;z-index:6;background:var(--vd-head-bg);border-bottom:1px solid var(--vd-border);min-width:max-content}
 .vd-pr-rulerstub{width:57px;height:22px;position:sticky;left:0;z-index:7;background:var(--vd-group-bg);border-right:1px solid var(--vd-border);display:flex;align-items:center;justify-content:center;font-family:var(--vd-mono);font-size:9px;font-weight:700;color:var(--vd-muted);flex:none;user-select:none}
@@ -2540,7 +2564,8 @@ body[data-theme="light"] .vd-ps-dialog{color-scheme:light}
 #vdApp[data-ws-custom-size] #vdMiniMapStub{width:calc(var(--ws-tracks,236px) + 5px)}
 #vdApp[data-ws-pair-mixer] #vdSplitMixerBar{display:none!important}
 .vd-ws-card[aria-pressed=true]{border-color:var(--vd-hl);box-shadow:inset 0 0 0 1px var(--vd-hl)}
-#vdApp[data-ws-dock-size] #vdBottomDock:not(.collapsed){height:var(--ws-dock,356px)!important}
+#vdApp[data-ws-dock-size] #vdBottomDock:not(.collapsed):not(.dock-high){height:var(--ws-dock,356px)!important}
+#vdApp #vdBottomDock.dock-high:not(.collapsed){height:max(480px,var(--ws-dock,0px))!important}
 .vd-ws-separator[hidden],.vd-ws-toolbar[hidden],.vd-ws-drag[hidden]{display:none!important}
 .vd-ws-preview{grid-template-rows:12px repeat(3,18px) 12px}
 #vdCenterViews[data-ws-axis]>.vd-view{min-width:0;order:var(--ws-panel-order,2)}
@@ -4453,7 +4478,7 @@ function vdBindDeviceButton(button,onPress) {
      <div id="vdClipViewWrap">
       <div id="vdDevRoll" class="vd-devpane">
        <div class="vd-pr-toolbar">
-        <button id="vdPrPlayBtn" type="button" class="mint" data-help="prPlay" title="Reproducir / Detener solo este clip en bucle (Alt+P)"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 19 12 6 20 6 4" fill="currentColor" stroke="none"/></svg> Play Clip</button>
+        <button id="vdPrPlayBtn" type="button" class="mint" data-help="prPlay" title="Reproducir / Detener solo este clip en bucle (Alt+P)"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 19 12 6 20 6 4" fill="currentColor" stroke="none"/><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/></svg> <span>Play Clip</span></button>
         <button id="vdPrPreviewBtn" type="button" class="cyan active" data-help="prPreview" title="Preescucha auditiva al pulsar o mover notas en Piano Roll"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></button>
         <span id="vdRollClipLabel" class="vd-readout">Clip MIDI</span>
         <select id="vdPrRoot" data-help="scale"><option value="0">C</option><option value="1">C#</option><option value="2">D</option><option value="3">D#</option><option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option><option value="8">G#</option><option value="9">A</option><option value="10">A#</option><option value="11">B</option></select>
@@ -4602,7 +4627,7 @@ function vdBindDeviceButton(button,onPress) {
       <div id="vdDevAudio" class="vd-devpane hidden">
        <div class="vd-audio-ed">
         <div class="row" style="justify-content:space-between">
-         <strong id="vdAeName" style="color:var(--vd-text)" data-i18n="ae.none">Sin Audio Clip seleccionado</strong>
+         <div class="row" style="gap:4px"><strong id="vdAeName" style="color:var(--vd-text)" data-i18n="ae.none">Sin Audio Clip seleccionado</strong></div>
          <div class="row">
           <button id="vdAeRevBtn" type="button" data-help="clipReverse"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 2 21 6 17 10"/><line x1="3" y1="6" x2="21" y2="6"/><polyline points="7 22 3 18 7 14"/><line x1="21" y1="18" x2="3" y2="18"/></svg> Reverse (R)</button>
           <button id="vdAeWarpBtn" type="button" class="active" data-help="clipWarp"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg> <span data-i18n="ae.warp">Warp a BPM</span></button>
@@ -28828,7 +28853,7 @@ function refreshScheduledShaper(tr,device){
  },55);
 }
 function rescheduleLiveSidechainForTrack(targetIdx){
- if(!playbackState.playing)return;
+ if(!playbackState.playing||playbackState.clipPreview?.isolated)return;
  const ctx=window.vdGetMasterCtx?.(), sn=playbackState.activeTrackNodes?.[targetIdx], t=P.tracks?.[targetIdx];
  if(!ctx||!sn?.scG||!t)return;
  const now=ctx.currentTime||0;
@@ -30134,7 +30159,7 @@ class TransportEventQueue{
   }
  }
 }
-function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrackIdx=null,onlyBusId=null,offline=false,premaster=false,skipClips=false,includeReturns=true,returnsOnly=false,bypassDevices=false,deferArrangement=false,offlineWindow=null,postFxTap=false,onlyPadNote=null,reuseStrips=null,latencyFloor=0}={}){
+function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrackIdx=null,onlyBusId=null,offline=false,premaster=false,skipClips=false,includeReturns=true,returnsOnly=false,bypassDevices=false,deferArrangement=false,offlineWindow=null,postFxTap=false,onlyPadNote=null,reuseStrips=null,latencyFloor=0,isolatedPreview=false}={}){
  const renderState=_projectRenderState.get(proj);
  if(renderState)_contextRenderState.set(ctx,renderState);
  const hasTM=Array.isArray(proj?.tempoMap)&&proj.tempoMap.length>1;
@@ -30226,6 +30251,9 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
  const maxTrackLatMs=Math.max(latencyFloor||0,calculatedLatMs);
  for(let i=reused;i<proj.tracks.length;i++){
   const t=proj.tracks[i], aud=trackAud[i]||{dryAudible:true,returnsAudible:true,busRevMatch:false,busDlMatch:false};
+  // The preview projection marks only unrelated paths muted. Preserve index-based routing
+  // without allocating filters, analysers or inserts for those paths on every loop.
+  if(isolatedPreview&&t.mute){trackStripNodes.push(null);continue;}
   const inN=ctx.createGain(), eqL=ctx.createBiquadFilter(), eqM=ctx.createBiquadFilter(), eqH=ctx.createBiquadFilter();
   const lpf=ctx.createBiquadFilter(), scG=ctx.createGain(), fader=ctx.createGain(), panN=ctx.createStereoPanner();
   const muteSoloG=ctx.createGain(), retGateG=ctx.createGain(), sAG=ctx.createGain(), sBG=ctx.createGain();
@@ -30281,7 +30309,8 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
  }
  // Connect track -> Bus Group or Master (direct bypass on isolated track stems!), plus Return Bus Targets (`revOut`, `dlOut`)
  for(let i=reused;i<proj.tracks.length;i++){
-  const sn=trackStripNodes[i],track=proj.tracks[i],bIdx=trackIndexById.get(sn.busId)??-1;
+  const sn=trackStripNodes[i];if(!sn)continue;
+  const track=proj.tracks[i],bIdx=trackIndexById.get(sn.busId)??-1;
   const bypassBusForSoloStem=(onlyTrackIdx!==null&&i===onlyTrackIdx)||track.id===onlyBusId;
   if(onlyBusId===null||sn.dryAudible){
    if(offline&&postFxTap){
@@ -30308,12 +30337,13 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   // Unified Drawable / Legacy Sidechain Scheduler (Arrangement Live & Offline Export)
   for(let i=0;i<proj.tracks.length;i++){
    const t=proj.tracks[i];
-   if(sidechainSource(proj,t)===null||!(t.scDepth>0.01))continue;
+   if(!trackStripNodes[i]||sidechainSource(proj,t)===null||!(t.scDepth>0.01))continue;
    scheduleSidechainOnGainParam(ctx,trackStripNodes[i].scG.gain,proj,t,i,startBar,endBar,when,{offline,isSession:false});
   }
   if(!bypassDevices){
    const colourPlans=new Map();
    for(let i=0;i<proj.tracks.length;i++){
+    if(!trackStripNodes[i])continue;
     scheduleShaperDevicesForTrack(ctx,proj,proj.tracks[i],i,trackStripNodes[i],trackStripNodes,startBar,endBar,when,{offline,isSession:false});
     if(!skipClips)scheduleColourDevicesForTrack(ctx,proj,proj.tracks[i],i,trackStripNodes[i],startBar,endBar,when,colourPlans,(renderState?.swing??UI.prSwing??0)/100*.45);
    }
@@ -30501,14 +30531,18 @@ async function removeUnusedMedia(){
 }
 
 function applyLiveMuteSoloToGraph(proj=P, rampSec=0.010){
+ if(playbackState.clipPreview?.isolated)return false;
  const strips=playbackState.activeTrackNodes;
  if(!Array.isArray(strips)||!strips.length)return false;
  const ctx=window.vdGetMasterCtx?.();
  if(!ctx)return false;
  const now=ctx.currentTime||0;
  const auds=computeAllTrackAudibility(proj,{offline:false,isSession:playbackState.sessionMode});
- for(let i=0;i<strips.length;i++){
-  const sn=strips[i], aud=auds[i];
+ // A loop can already have its next mixer prepared while the previous one is still audible.
+ const banks=new Set([strips]);
+ for(const pass of playbackState.arrangementActivePasses||[])banks.add(pass.trackStripNodes);
+ for(const bank of banks)for(let i=0;i<bank.length;i++){
+  const sn=bank[i], aud=auds[i];
   if(!sn||!aud)continue;
   sn.dryAudible=aud.dryAudible;
   sn.userAudible=aud.userAudible??aud.dryAudible;
@@ -30578,7 +30612,7 @@ function stopArrangementTrackSources(ti, stopAt=null){
  }
 }
 function scheduleTrackLiveReentry(ti){
- if(!playbackState.playing||playbackState.sessionMode)return false;
+ if(!playbackState.playing||playbackState.sessionMode||playbackState.clipPreview?.isolated)return false;
  const ctx=window.vdGetMasterCtx?.(), tr=P.tracks?.[ti];
  if(!ctx||!tr||tr.mute)return false;
  const passes=Array.isArray(playbackState.arrangementActivePasses)?playbackState.arrangementActivePasses:[];
@@ -30623,7 +30657,7 @@ function toggleTrackMute(ti, opts={}){
  const t=P.tracks?.[ti]; if(!t)return false;
  pushHistory();
  t.mute=!t.mute;
- if(playbackState.playing){
+ if(playbackState.playing&&!playbackState.clipPreview?.isolated){
   applyLiveMuteSoloToGraph(P,0.010);
   for(const strip of getLiveTrackStrips(ti))if(strip.detectorTap)smoothLiveParameter(strip.detectorTap.gain,t.mute?0:1);
   if(!playbackState.sessionMode){
@@ -30660,6 +30694,12 @@ function toggleTrackSolo(ti, opts={}){
 
 function restartActivePlaybackPreservingState(){
  if(!playbackState.playing)return false;
+ const preview=playbackState.clipPreview;
+ if(preview){
+  if(!validClipPreview(preview))return stopPlayback(true);
+  const position=playbackState.posBar;
+  return startPlayback(position>=preview.start&&position<preview.end?position:preview.start,{clipPreview:preview});
+ }
  if(playbackState.sessionMode){
   return startSessionPlayback({preservePos:playbackState.posBar||0,preserveQueues:true});
  }
@@ -31063,7 +31103,8 @@ function warmQueuedSessionAudio(ctx,proj,clips,isCurrent,scheduleAt){
 }
 function scheduleNextWindowLookaheadPrep(ctx,proj,nextStartBar,pass){
  clearTimeout(playbackState.lookaheadTimer);
- const isCurrent=()=>playbackState.playing&&P===proj&&pass.gen===_playGen&&playbackState.arrangementActivePasses?.at(-1)===pass;
+ const owner=pass.preview?.project||proj;
+ const isCurrent=()=>playbackState.playing&&P===owner&&pass.gen===_playGen&&playbackState.arrangementActivePasses?.at(-1)===pass;
  if(!isCurrent()||nextStartBar>=pass.endBar)return;
  const passStartSec=barToSec(pass.startBar,proj);
  const prepWindow=async()=>{
@@ -31096,7 +31137,7 @@ async function prepareTransportStart(ctx,proj,startBar,prepEndBar,generation,opt
   return prep.ok&&generation===_playGen?prep:null;
  }catch(err){
   if(generation===_playGen){
-   stopPlayback(false);
+   stopPlayback(!!playbackState.clipPreview);
    toast((window.vdT?.('perf.prepareFailed','No se pudo preparar el audio')||'No se pudo preparar el audio')+' · '+(err?.message||String(err)),{kind:'warn'});
   }
   return null;
@@ -31270,12 +31311,14 @@ async function startPlayback(fromBar=null,opts={}){
  window.vdMascotApi?.clearCues?.();
  const wasPaused=playbackState.paused;
  const stBar=(fromBar!==null)?fromBar:playbackState.posBar;
- const endBar=arrangementPassEnd(P,stBar);
+ const preview=opts.clipPreview||null;
+ playbackState.clipPreview=preview;
+ const endBar=preview?preview.end:arrangementPassEnd(P,stBar);
  const prepEndBar=playbackPrepEndBar(P,stBar,endBar,playbackPrepSeconds());
  playbackState.preparing=true;
  updateTransportButtons();
  const ctx=window.vdGetMasterCtx();
- const prep=await prepareTransportStart(ctx,P,stBar,prepEndBar,myGen,{isSession:false,audibleOnly:true,passStartBar:stBar,passEndBar:endBar});
+ const prep=await prepareTransportStart(ctx,preview?.isolated?clipPreviewProject(preview):P,stBar,prepEndBar,myGen,{isSession:false,audibleOnly:true,passStartBar:stBar,passEndBar:endBar});
  if(!prep||myGen!==_playGen)return;
  playbackState.preparing=false;
  const stNow=ctx.currentTime;
@@ -31309,7 +31352,10 @@ async function startPlayback(fromBar=null,opts={}){
  const schedulePass=(sB,eB,when,loopPass=false)=>{
   const schedStart=performance.now();
   if(!loopPass)_activePrepTrace=prep.trace;
-  const built=buildGraph(ctx,P,sB,eB,when,null,{metro:$('vdMetroBtn').classList.contains('active'),deferArrangement:true});
+  // Resolve again on each pass so edits are heard, and never fall back to the mix on deletion.
+  if(preview&&!validClipPreview(preview)){stopPlayback(true);return;}
+  const project=preview?.isolated?clipPreviewProject(preview):P;
+  const built=buildGraph(ctx,project,sB,eB,when,null,{isolatedPreview:!!preview?.isolated,metro:!preview?.isolated&&$('vdMetroBtn').classList.contains('active'),deferArrangement:true});
   playbackState.activeSources.push(...built.sources);
   playbackState.activeTrackNodes=built.trackStripNodes;
   if(loopPass)playbackState.previousArrangementPass={time:playbackState.startCtxTime,barSec:playbackState.startBarSec};
@@ -31318,18 +31364,18 @@ async function startPlayback(fromBar=null,opts={}){
   playbackState.startBarSec=barToSec(sB,P);
   const passDurSec=Math.max(0.05,barToSec(eB,P)-playbackState.startBarSec);
   const nextWhen=when+passDurSec;
-  const mixer=rememberMixerPass(ctx,built);
+  const mixer=rememberMixerPass(ctx,preview?.isolated?{trackStripNodes:built.trackStripNodes.filter(Boolean)}:built);
   const previous=playbackState.arrangementActivePasses.at(-1)?.mixer;
   if(previous){
    previous.end=when;
-   previous.tail=liveMixerTail(P);
+   previous.tail=liveMixerTail(project);
    if(!liveAudioCleanupTimer)liveAudioCleanupTimer=setTimeout(sweepLiveAudioGraphs,100);
   }
-  const passMeta={startBar:sB,endBar:eB,when,nextWhen,gen:myGen,pending:built.deferredEvents,trackStripNodes:built.trackStripNodes,mBus:built.mBus,rIn:built.rIn,dL:built.dL,mixer,latencyMs:built.latencyMs};
+  const passMeta={preview,startBar:sB,endBar:eB,when,nextWhen,gen:myGen,pending:built.deferredEvents,trackStripNodes:built.trackStripNodes,mBus:built.mBus,rIn:built.rIn,dL:built.dL,mixer,latencyMs:built.latencyMs};
   playbackState.arrangementActivePasses.push(passMeta);
   if(playbackState.arrangementActivePasses.length>2)clearArrangementPassJobs(playbackState.arrangementActivePasses.shift());
   pumpTransportEvents(ctx,built.deferredEvents,myGen,false,passMeta);
-  scheduleNextWindowLookaheadPrep(ctx,P,loopPass?sB:prepEndBar,passMeta);
+  scheduleNextWindowLookaheadPrep(ctx,project,loopPass?sB:prepEndBar,passMeta);
   if(!loopPass&&prep.metrics){
    prep.metrics.schedMs=performance.now()-schedStart;
    prep.metrics.firstWhen=when;
@@ -31340,19 +31386,22 @@ async function startPlayback(fromBar=null,opts={}){
   const leadMs=Math.max(12,(prepareTime-ctx.currentTime)*1000);
   playbackState.timerId=setTimeout(()=>{
    if(!playbackState.playing||myGen!==_playGen)return;
-   if(P.loopOn&&sB<P.loopEnd){
+   if(preview&&preview.repeat){
+    schedulePass(preview.start,preview.end,Math.max(ctx.currentTime+.015,nextWhen),true);
+   }else if(!preview&&P.loopOn&&sB<P.loopEnd){
     const ls=P.loopStart, le=arrangementPassEnd(P,ls);
     const audioWhen=Math.max(ctx.currentTime+0.015,nextWhen);
     if(typeof _flushQueuedSessionSlots==='function')_flushQueuedSessionSlots(ls,audioWhen);
     schedulePass(ls,le,audioWhen,true);
-   }else if(eB<P.bars){
+   }else if(!preview&&eB<P.bars){
     schedulePass(eB,P.bars,Math.max(ctx.currentTime+0.015,nextWhen),true);
    }else{
     const finishWhenAudioEnds=()=>{
      if(!playbackState.playing||myGen!==_playGen)return;
      const remaining=nextWhen-ctx.currentTime;
      if(remaining>0.003)playbackState.timerId=setTimeout(finishWhenAudioEnds,Math.max(10,remaining*1000));
-     else if(eB<P.bars)schedulePass(eB,P.bars,ctx.currentTime+.015,true);
+     else if(preview?.repeat)schedulePass(preview.start,preview.end,ctx.currentTime+.015,true);
+     else if(!preview&&eB<P.bars)schedulePass(eB,P.bars,ctx.currentTime+.015,true);
      else stopPlayback(true);
     };
     finishWhenAudioEnds();
@@ -31360,6 +31409,7 @@ async function startPlayback(fromBar=null,opts={}){
   },leadMs);
  };
  schedulePass(stBar,endBar,firstWhen);
+ if(myGen!==_playGen)return;
  updateTransportButtons();
  startSynthAutomationClock(ctx);
  tickPlayhead();
@@ -31376,6 +31426,7 @@ function getCurrentPlaybackBar(ctx=window.vdGetMasterCtx?.()){
 }
 
 function pausePlayback(){
+ if(playbackState.clipPreview)return stopPlayback(true);
  if(!playbackState.playing)return;
  const ctx=window.vdGetMasterCtx();
  playbackState.posBar=getCurrentPlaybackBar(ctx);
@@ -31416,6 +31467,7 @@ function stopPlayback(resetPos=true, opts={}){
  clearInterval(synthAutomationTimer);synthAutomationTimer=0;
  for(const s of playbackState.activeSources)try{s.stop();s.disconnect();}catch{}
  playbackState.activeSources.length=0;
+ playbackState.activeTrackNodes=[];
  const ctx=window.vdGetMasterCtx?.();
  if(ctx){
   scheduleIdleMediaCacheTrim(ctx);
@@ -31451,39 +31503,30 @@ function stopPlayback(resetPos=true, opts={}){
   }
   _liveDevNodes.clear();
  }
- let _restoredPrLoop=false;
+ const preview=playbackState.clipPreview;
+ playbackState.clipPreview=null;
  if(resetPos){
-  if(typeof _prSoloPlayActive!=='undefined'&&_prSoloPlayActive){
-   _prSoloPlayActive=false;
-   if(typeof _prPrevLoop!=='undefined'&&_prPrevLoop){P.loopOn=_prPrevLoop.on;P.loopStart=_prPrevLoop.s;P.loopEnd=_prPrevLoop.e;_prPrevLoop=null;_restoredPrLoop=true;}
-  }
-  playbackState.posBar=P.loopOn?P.loopStart:0;
+  const restore=preview?.project===P;
+  playbackState.posBar=restore?clamp(preview.returnBar,0,P.bars):(P.loopOn?P.loopStart:0);
   playbackState.startBar=playbackState.posBar;
   playbackState.startBarSec=barToSec(playbackState.posBar,P);
-  playbackState.paused=false;
+  playbackState.paused=restore&&preview.wasPaused;
  }
  if(typeof syncPrPlayBtn==='function')syncPrPlayBtn();
  window.vdLiveTelemetry?.clearScheduled();
  if(typeof window.vdClearAllSyncVisuals==='function')window.vdClearAllSyncVisuals();
  else if(typeof window.vdClearInstPlayVisuals==='function')window.vdClearInstPlayVisuals();
  if(typeof window.vdMascotApi?.reset==='function')window.vdMascotApi.reset();
- for(let i=0;i<P.tracks.length;i++){const m=$('vdMeter_'+i);if(m)m.style.width='0%';}
+ for(const meter of document.querySelectorAll('.vd-mx-meter-bank .vd-strip-meter i'))meter.style.transform='scaleY(0)';
  if($('vdLufsBadge')){$('vdLufsBadge').textContent='LUFS -∞';$('vdLufsBadge').className='vd-badge vd-mc-cell vd-mc-lufs';}
  if($('vdCorrBadge')){$('vdCorrBadge').textContent='CORR +1.00';$('vdCorrBadge').className='vd-badge vd-mc-cell vd-mc-corr ok';}
  if($('vdMemBadge'))$('vdMemBadge').textContent=playbackState.paused?(window.vdT?window.vdT('status.paused','PAUSA · Motor listo'):'PAUSA · Motor listo'):(window.vdT?window.vdT('status.idle','IDLE · Motor en reposo'):'IDLE · Motor en reposo');
  tickTopMasterScope(true);
  updateTransportButtons();
  updatePosReadout();
- if(_restoredPrLoop){
-  if(typeof drawArr==='function')drawArr();
-  if(typeof renderLocatorsPills==='function')renderLocatorsPills();
-  if(typeof drawMiniMapCursorOnly==='function')drawMiniMapCursorOnly();
-  if(typeof renderPianoRollPlayheadOnly==='function')renderPianoRollPlayheadOnly();
- }else{
-  if(typeof drawArrPlayheadOnly==='function')drawArrPlayheadOnly();
-  if(typeof drawMiniMapCursorOnly==='function')drawMiniMapCursorOnly();
-  if(typeof renderPianoRollPlayheadOnly==='function')renderPianoRollPlayheadOnly();
- }
+ if(typeof drawArrPlayheadOnly==='function')drawArrPlayheadOnly();
+ if(typeof drawMiniMapCursorOnly==='function')drawMiniMapCursorOnly();
+ if(typeof renderPianoRollPlayheadOnly==='function')renderPianoRollPlayheadOnly();
  if(wsVisible('sess')&&typeof renderSession==='function')renderSession();
 }
 
@@ -31667,7 +31710,7 @@ function tickPlayhead(){
   if(typeof window.vdTickDrumVisuals==='function')window.vdTickDrumVisuals(cur,tm,ctx.currentTime);
   if(typeof window.vdTickInstPlayVisuals==='function')window.vdTickInstPlayVisuals(cur,tm);
   tickTopMasterScope(false);
-  if($('vdMemBadge'))$('vdMemBadge').textContent=`PLAY · ${P.tracks.length} trk`;
+  if($('vdMemBadge'))$('vdMemBadge').textContent=playbackState.clipPreview?.isolated?'SOLO · CLIP':`PLAY · ${P.tracks.length} trk`;
   if(typeof window.vdSyncCurrentLocatorHighlight==='function')window.vdSyncCurrentLocatorHighlight(cur);
   if(wsVisible('mix')||UI.splitMix||_scPopTrackIdx>=0)updateMixerMeters();
   if(typeof drawMiniMapCursorOnly==='function')drawMiniMapCursorOnly(); else drawMiniMap();
@@ -31866,6 +31909,7 @@ async function createPcmRecording(ctx,stream,onEnd){
 }
 let recStarting=false;
 async function toggleRecording(opts={}){
+ if(playbackState.clipPreview)stopPlayback(true);
  pdStopAudition?.();
  if(recStarting)return;
  if(playbackState.recording){
@@ -35437,6 +35481,8 @@ function wireArrEvents(){
    if(!UI.selClips.has(hit.id))UI.selClips=new Set([hit.id]);
    selectTrack(ti);
    items.push({label:hit.kind==='audio'?'Abrir en Audio Editor':'Abrir en Piano Roll',key:'Doble clic',run:()=>openClipInDetailView(hit)});
+   items.push({label:playbackState.clipPreview?'Detener escucha':'Escuchar solo este clip',key:'Alt+P',run:()=>togglePianoRollClipPlay(false,hit)});
+   if(!playbackState.clipPreview)items.push({label:'Escuchar con el arreglo',key:'Alt+Shift+P',run:()=>togglePianoRollClipPlay(true,hit)});
    items.push({label:'Ajustar Loop al Clip',key:'Ctrl+Shift+L',run:()=>fitLoopToSelectedClip()});
    items.push({label:hit.muted?'Activar Clip':'Desactivar Clip (Mute)',key:'Shift+0',run:()=>toggleMuteSelectedClips()});
    if(hit.kind==='midi')items.push({label:hit.loopClip?'Desactivar Bucle de Clip':'Activar Bucle de Clip (Loop)',run:()=>{pushHistory();if(!hit.loopLen)hit.loopLen=Math.min(hit.len,2);hit.loopClip=!hit.loopClip;drawAll();}});
@@ -37512,8 +37558,7 @@ function renderMixer(){
   else if(prop==='pan')recordTouchAuto(t,'pan',(v+1)/2);
   else if(prop==='sendA')recordTouchAuto(t,'sendA',v);
   else if(prop==='sendB')recordTouchAuto(t,'sendB',v);
-  const sn=playbackState.activeTrackNodes[idx];
-  if(sn){
+  for(const sn of getLiveTrackStrips(idx)){
    if(prop==='vol'&&sn.fader)sn.fader.gain.value=clamp(v,0,1.5);
    if(prop==='pan'&&sn.panN)sn.panN.pan.value=clamp(v,-1,1);
    if(prop==='sendA'&&sn.sAG)sn.sAG.gain.value=v;
@@ -38443,7 +38488,8 @@ const VD_HELP={
  vinst_vsampler:['V-Sampler Engine (Multisampler estilo Kontakt)','Carga tus propios WAV locales (auto-mapea nota, velocity y Round-Robin por nombre) o usa los bancos starter con ADSR y filtro LPF.','',''],
  andesLib:['Samples Andino / Chicha / Cumbia (24 Recetas)','24 samples curados de Chicha Peruana, Cumbia Selvática, Trujillo, Huayno, Boliviana y Cumbia Argentina con preescucha, receta editable, + Timeline y WAV 48k/24b.','','Para el pack completo de 120 WAVs + 12 MIDI usa Mi Carpeta → VIGILIO_CHICHA_CUMBIA_HUAYNO_PACK.'],
  detailStrip:['Barra de Detalle y Dispositivos (Ableton Live 12)','Muestra la pista/clip activo (clic abre Piano Roll) y todos sus dispositivos en píldoras rápidas: clic enfoca el dispositivo, doble clic aplica Bypass (0).','Shift + Tab','Siempre visible incluso al plegar el panel inferior.'],
- prPlay:['▶ Play Clip (Bucle Aislado en Piano Roll)','Reproduce en bucle únicamente el clip MIDI abierto dentro del Piano Roll para editar melodías o ritmos escuchando al instante.','Alt + P',''],
+ clipRepeat:['Repetir clip','Cambia entre escuchar una vez y repetir el tramo seleccionado. El loop del proyecto se mantiene intacto.','',''],
+ prPlay:['▶ Play Clip · MIDI y audio','Escucha el clip seleccionado con sus efectos. Mayús + clic lo reproduce con el arreglo. El botón de repetición es independiente del bucle global. Al detener se recupera la posición anterior.','Alt + P',''],
  prPreview:['Preescucha Auditiva (Piano Roll)','Activa o desactiva el sonido al hacer clic, dibujar o mover notas dentro del Piano Roll (icono azul estilo Ableton Live).','',''],
  prMute:['Silenciar / Reactivar Notas (0)','Desactiva notas MIDI seleccionadas sin borrarlas (quedan atenuadas con borde punteado y no suenan ni se exportan).','0 (en Piano Roll)',''],
  prTransform:['Transformaciones MIDI (Ableton 12 / FL / REAPER)','Invierte el orden temporal (Reverse), espejo de alturas (Invert), doble/mitad velocidad (×2 / ÷2), dividir mitad, unir notas o invertir selección.','',''],
@@ -38475,7 +38521,7 @@ const vdHelpPanels={
  vdPlayBtn:'transport',vdTopPeakBadge:'master',vdLufsBadge:'master'
 };
 const vdHelpTopics={
- pianoRoll:'pianoRoll',prNumInsp:'pianoRoll',prGrid:'pianoRoll',prPlay:'pianoRoll',
+ pianoRoll:'pianoRoll',prNumInsp:'pianoRoll',prGrid:'pianoRoll',
  timeline:'arrangement',arrEditMenu:'arrangement',clipInsp:'arrangement',sessQuant:'session',
  sessionGrid:'session',sessRec:'session',viewMixer:'mixer',viewSpan:'master',lufs:'master',
  exportMenu:'export',autoTouch:'automation',recCfg:'recording',compTakes:'audio',
@@ -38654,7 +38700,7 @@ function wireExtraContextMenus(){
   const c=getPrimarySelectedClip();
   const hasClip=!!(c&&c.kind==='midi'), hasSel=UI.selNotes.size>0;
   show(e,[
-   {label:'Cortar notas',key:'Ctrl+X',disabled:!hasClip,run:()=>{if(typeof cutSelectedNotes==='function')cutSelectedNotes();}},
+   {label:'Cortar notas',key:'Ctrl+X',disabled:!hasClip||!hasSel,run:()=>{if(typeof cutSelectedNotes==='function')cutSelectedNotes();}},
    {label:'Copiar notas',key:'Ctrl+C',disabled:!hasClip,run:()=>{if(typeof copySelectedNotes==='function')copySelectedNotes();}},
    {label:'Pegar notas',key:'Ctrl+V',disabled:!hasClip||!UI.noteClipboard?.length,run:()=>{if(typeof pasteNotesInClip==='function')pasteNotesInClip();}},
    {label:'Duplicar notas',key:'Ctrl+D',disabled:!hasClip,run:()=>{if(typeof duplicateSelectedNotes==='function')duplicateSelectedNotes();}},
@@ -38755,16 +38801,28 @@ function wireExtraContextMenus(){
  $('vdDetailStrip')?.addEventListener('contextmenu',devCtx);
 
  // 4. Mixer Strip right-click menu
+ function resetMixerValues(ti,values){
+  pushHistory();
+  Object.assign(P.tracks[ti],values);
+  if(playbackState.playing){
+   const params={vol:'fader',pan:'panN',eqLow:'eqL',eqMid:'eqM',eqHigh:'eqH'};
+   for(const sn of getLiveTrackStrips(ti))for(const [key,value] of Object.entries(values)){
+    const node=sn[params[key]];
+    if(node)smoothLiveParameter(key==='pan'?node.pan:node.gain,value);
+   }
+  }
+  drawAll();
+ }
  const mixCtx=e=>{
   const st=e.target.closest('[data-mxrow]'); if(!st)return;
   const ti=+st.dataset.mxrow, tr=P.tracks[ti]; if(!tr)return;
   show(e,[
-   {label:'Reset Volumen a 100% (0 dB)',run:()=>{pushHistory();tr.vol=1;drawAll();}},
-   {label:'Reset Paneo al Centro (C)',run:()=>{pushHistory();tr.pan=0;drawAll();}},
-   {label:'Reset EQ de tira a 0 dB',run:()=>{pushHistory();tr.eqLow=0;tr.eqMid=0;tr.eqHigh=0;drawAll();}},
+   {label:'Reset Volumen a 100% (0 dB)',run:()=>resetMixerValues(ti,{vol:1})},
+   {label:'Reset Paneo al Centro (C)',run:()=>resetMixerValues(ti,{pan:0})},
+   {label:'Reset EQ de tira a 0 dB',run:()=>resetMixerValues(ti,{eqLow:0,eqMid:0,eqHigh:0})},
    {sep:1},
-   {label:tr.mute?'Desmutear Pista':'Mutear Pista',key:'M',run:()=>{pushHistory();tr.mute=!tr.mute;drawAll();}},
-   {label:tr.solo?'Quitar Solo':'Solo Pista',key:'S',run:()=>{pushHistory();tr.solo=!tr.solo;drawAll();}},
+   {label:tr.mute?'Desmutear Pista':'Mutear Pista',key:'M',run:()=>toggleTrackMute(ti)},
+   {label:tr.solo?'Quitar Solo':'Solo Pista',key:'S',run:()=>toggleTrackSolo(ti,{multi:true})},
    {sep:1},
    {label:'Crear bus con esta pista',icon:'workspace',run:()=>createGroupFromSelectionOrTracks([ti])},
    {label:'Todas las opciones de Pista…',run:()=>openTrack?.(e,ti)}
@@ -38818,7 +38876,8 @@ const SHORTCUTS_DATA=[
   ['Automatización / Mute / Solo / Reverse','A / M / S / R']
  ]],
  ['Piano Roll Completo (Ableton + FL)',[
-  ['Reproducir / Parar Clip en bucle','Alt + P'],
+  ['Escuchar / detener clip aislado','Alt + P'],
+  ['Escuchar el tramo con el arreglo','Alt + Shift + P'],
   ['Zoom Piano Roll H / V','Ctrl/Alt + Rueda (Roll)'],
   ['Crear / Borrar Nota (Sel.) / Pintar','Dbl clic (Sel) / B (Draw)'],
   ['Modo Lápiz (Draw continuo)','B'],
@@ -39455,6 +39514,7 @@ function setDevTab(t,{workspaceOnly=false}={}){
 }
 
 function drawAll(){
+ if(playbackState.clipPreview&&!validClipPreview(playbackState.clipPreview))stopPlayback(true);
  vdBindLinkedMidi(P);
  if($('vdBpm'))$('vdBpm').value=P.bpm;
  if($('vdTimeSig'))$('vdTimeSig').value=(P.tsNum||4)+'/'+(P.tsDen||4);
@@ -39570,7 +39630,7 @@ function playStudioAlertSound(kind='info'){
 function toast(s, opts={}){
  const el=$('vdToast'); if(!el)return;
  const msg=String(s||'');
- const kind=opts.kind||(/error|no se pudo|inválid|faltante|clip|bloquead/i.test(msg)?'error':(/sin guardar|advert|cuidado|descart/i.test(msg)?'warn':(/guardad|exportad|restaurad|cread|aplicad|revinculad|listo/i.test(msg)?'ok':'info')));
+ const kind=opts.kind||(/error|no se pudo|inválid|faltante|clipping|\bCLIP\s*[+-]?\d+(?:\.\d+)?\s*dB|bloquead/i.test(msg)?'error':(/sin guardar|advert|cuidado|descart/i.test(msg)?'warn':(/guardad|exportad|restaurad|cread|aplicad|revinculad|listo/i.test(msg)?'ok':'info')));
  el.className='';
  el.textContent=msg;
  el.classList.add('is-'+kind);
@@ -40460,7 +40520,7 @@ function wireAllUI(){
 
 
  // Transport
- $('vdPlayBtn').onclick=()=>playbackState.playing?pausePlayback():(playbackState.preparing?stopPlayback(false):startPlayback(playbackState.posBar));
+ $('vdPlayBtn').onclick=()=>playbackState.playing?pausePlayback():(playbackState.preparing?stopPlayback(!!playbackState.clipPreview):startPlayback(playbackState.posBar));
  $('vdPauseBtn').onclick=pausePlayback;
  $('vdStopBtn').onclick=()=>stopPlayback(true);
  $('vdRecBtn').onclick=toggleRecording;
@@ -40645,11 +40705,22 @@ function wireAllUI(){
    UI.focusPane='chain';
   }
  },true);
- $('vdPrPlayBtn')?.addEventListener('click',()=>{if(typeof togglePianoRollClipPlay==='function')togglePianoRollClipPlay();});
+ wireClipPreview();
  $('vdPrPreviewBtn')?.addEventListener('click',()=>{UI.prPreview=!UI.prPreview;$('vdPrPreviewBtn').classList.toggle('active',UI.prPreview);if(typeof saveWorkspacePrefs==='function')saveWorkspacePrefs();toast(UI.prPreview?'Preescucha Piano Roll ON':'Preescucha Piano Roll OFF');});
  $('vdPrMuteBtn')?.addEventListener('click',()=>{if(typeof toggleMuteSelectedNotes==='function')toggleMuteSelectedNotes();});
  $('vdPrTransformSel')?.addEventListener('change',e=>{if(e.target.value&&typeof transformSelectedNotes==='function'){transformSelectedNotes(e.target.value);e.target.value='';}});
  const rsz=$('vdDockResizer');
+ for(const bar of document.querySelectorAll('.vd-dock-head,.vd-pr-toolbar,.vd-pr-main+.row')){
+  bar.addEventListener('wheel',e=>{
+   if(e.ctrlKey||e.shiftKey||e.deltaX||e.target.closest('input,select')||bar.scrollWidth<=bar.clientWidth)return;
+   const before=bar.scrollLeft;
+   bar.scrollLeft+=e.deltaY*(e.deltaMode===1?16:1);
+   if(before!==bar.scrollLeft)e.preventDefault();
+  },{passive:false});
+ }
+ document.querySelector('.vd-dock-head')?.addEventListener('dblclick',e=>{
+  if(!e.target.closest('button,input,select,a,label')&&!wsLayout?.locked)$('vdDockExpandBtn')?.click();
+ });
  if(rsz){
   let dy0=0,h0=0,drag=false;
   rsz.onpointerdown=e=>{if(wsLayout)return;drag=true;dy0=e.clientY;h0=$('vdBottomDock').getBoundingClientRect().height;rsz.setPointerCapture?.(e.pointerId);};
@@ -41506,7 +41577,7 @@ function wireAllUI(){
   if(matchesKeybind(e,'addMidiEmpty')){e.preventDefault();addTrack('midi');return;}
   if((e.code==='Space'||e.key==='Enter')&&activeEl?.matches('button.vd-device-button,button.vd-step-cell,.vd-workflow-pack :is(button,summary)'))return;
   if(e.code==='Space'&&elType==='checkbox')return;
-  if(e.code==='Space'&&!e.shiftKey){e.preventDefault();playbackState.playing?pausePlayback():startPlayback(playbackState.posBar);return;}
+  if(e.code==='Space'&&!e.shiftKey){e.preventDefault();if(!e.repeat)$('vdPlayBtn').click();return;}
   if(e.code==='Enter'||(e.code==='Space'&&e.shiftKey)){e.preventDefault();stopPlayback(true);return;}
   if(matchesKeybind(e,'toggleDockMode')){e.preventDefault();setDockMode(UI.dockMode==='clip'?'chain':'clip');return;}
   if(mod&&e.altKey&&k==='m'){e.preventDefault();$('vdSplitMixBtn')?.click();return;}
@@ -41528,7 +41599,7 @@ function wireAllUI(){
    return;
   }
   const inRoll=(UI.focusPane==='roll'&&UI.dockMode==='clip'&&UI.activeDev==='roll');
-  if(e.altKey&&!mod&&k==='p'){e.preventDefault();if(typeof togglePianoRollClipPlay==='function')togglePianoRollClipPlay();return;}
+  if(e.altKey&&!mod&&k==='p'){e.preventDefault();if(!e.repeat)togglePianoRollClipPlay(e.shiftKey);return;}
   if(e.altKey&&!mod&&k==='u'){e.preventDefault();chopSelectedNotes();return;}
   if(e.altKey&&!mod&&k==='s'){e.preventDefault();if(!e.repeat)strumSelectedNotes();return;}
   if(inRoll&&e.altKey&&!mod&&!e.shiftKey&&k==='r'){e.preventDefault();if(!e.repeat)$('vdPrHumanBtn')?.click();return;}
@@ -42907,29 +42978,86 @@ function renderDetailStrip(){
 }
 
 // Piano Roll Isolated Clip Play/Loop (Ableton Clip Play / FL Piano Roll Audition!)
-let _prSoloPlayActive=false, _prPrevLoop=null;
-function syncPrPlayBtn(){
- const b=$('vdPrPlayBtn'); if(!b)return;
- const on=playbackState.playing&&_prSoloPlayActive;
- b.classList.toggle('active',on);
- b.innerHTML=on?'■ Stop Clip':'▶ Play Clip';
+// Preview is transport state, never project data. Keep track indices for routing and live edits.
+let repeatClipPreview=true;
+function validClipPreview(p){
+ return P===p.project&&P.tracks[p.clip.track]?.id===p.trackId&&P.clips.includes(p.clip)&&
+  p.clip.start===p.start&&p.clip.start+p.clip.len===p.end;
 }
-function togglePianoRollClipPlay(){
- const c=getPrimarySelectedClip();
- if(!c||c.kind!=='midi')return toast('Selecciona un clip MIDI para reproducir en Piano Roll');
- if(_prSoloPlayActive&&(playbackState.playing||_playGen>0)){
-  _prSoloPlayActive=false;
-  if(_prPrevLoop){P.loopOn=_prPrevLoop.on;P.loopStart=_prPrevLoop.s;P.loopEnd=_prPrevLoop.e;_prPrevLoop=null;}
-  stopPlayback(true); syncPrPlayBtn(); drawArr();
-  return;
+function clipPreviewProject({project,clip}){
+ // Share PCM, notes and device definitions. Only the selected path needs inserts.
+ const source=project.tracks[clip.track];
+ const needed=new Set([source.id,project.master?.revOut,project.master?.dlOut]);
+ if(source.kind==='drum')for(const pad of project.drumRacks?.[source.id]||[]){
+  if(pad.outTarget?.startsWith('bus:'))needed.add(pad.outTarget.slice(4));
  }
- _prPrevLoop={on:P.loopOn,s:P.loopStart,e:P.loopEnd};
- P.loopOn=true; P.loopStart=c.start; P.loopEnd=c.start+c.len;
- _prSoloPlayActive=true;
- UI.focusPane='roll';
- Promise.resolve(startPlayback(c.start)).then(()=>syncPrPlayBtn());
+ const byId=new Map(project.tracks.map(t=>[t.id,t]));
+ for(const id of [...needed]){
+  const track=byId.get(id);
+  if(track)for(const bus of busAncestors(track,byId))needed.add(bus.id);
+ }
+ const tracks=project.tracks.map(t=>{
+  if(!needed.has(t.id))return {...t,solo:false,mute:true,frozen:false,devices:[],automation:null,scDepth:0};
+  // A continuous freeze may contain other clips on this very track.
+  const frozen=t.frozen&&!t.frozenAssetIds?.some(f=>f.continuous);
+  return {...t,mute:false,solo:false,frozen};
+ });
+ const item=clip.muted||clip.arrMuted||clip.sessionOnly?{...clip,muted:false,arrMuted:false,sessionOnly:false}:clip;
+ return {...project,tracks,clips:[item]};
+}
+function syncPrPlayBtn(){
+ const preview=playbackState.clipPreview;
+ for(const id of ['vdPrPlayBtn','vdAePlayBtn']){
+  const b=$(id);if(!b)continue;
+  b.classList.toggle('active',!!preview);
+  b.setAttribute('aria-pressed',String(!!preview));
+  b.title=preview?'Detener '+(preview.isolated?'clip aislado':'mezcla en contexto')+' · '+preview.clip.name+' (Alt+P)':
+   'Escuchar solo este clip (Alt+P) · Mayús + clic para escuchar con el arreglo';
+  const label=b.querySelector('span');
+  if(label)label.textContent=preview?'Stop Clip':'Play Clip';
+  const loop=$(id+'Loop');
+  if(loop){
+   loop.classList.toggle('active',repeatClipPreview);
+   loop.setAttribute('aria-pressed',String(repeatClipPreview));
+   loop.title=repeatClipPreview?'Repetir clip · Desactivar para escuchar una vez':'Una vez · Activar repetición del clip';
+  }
+ }
+}
+function wireClipPreview(){
+ const midi=$('vdPrPlayBtn'),audio=midi.cloneNode(true);
+ audio.id='vdAePlayBtn';
+ $('vdAeName').before(audio);
+ for(const b of [midi,audio]){
+  b.addEventListener('click',e=>togglePianoRollClipPlay(e.shiftKey));
+  const loop=document.createElement('button');
+  loop.id=b.id+'Loop';loop.type='button';loop.className='vd-clip-repeat';loop.dataset.help='clipRepeat';
+  loop.setAttribute('aria-label','Repetir solo el tramo del clip');
+  loop.innerHTML='<svg class="vd-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 2 4 4-4 4M20 6H8a5 5 0 0 0-5 5m5 11-4-4 4-4m-4 4h12a5 5 0 0 0 5-5"/></svg>';
+  loop.onclick=()=>{
+   repeatClipPreview=!repeatClipPreview;
+   if(playbackState.clipPreview)playbackState.clipPreview.repeat=repeatClipPreview;
+   syncPrPlayBtn();
+  };
+  b.after(loop);
+ }
  syncPrPlayBtn();
- toast(`▶ Reproduciendo clip "${c.name}" en bucle`);
+}
+async function togglePianoRollClipPlay(context=false,clip=getPrimarySelectedClip()){
+ if(playbackState.clipPreview){stopPlayback(true);return;}
+ if(playbackState.recording||recStarting||_sessRecActive||playbackState.mediaRec)return toast('Termina la grabación antes de escuchar el clip');
+ const track=P.tracks[clip?.track];
+ if(!clip||!track||!['audio','midi'].includes(clip.kind)||!Number.isFinite(clip.start)||!(clip.len>0&&Number.isFinite(clip.len)))
+  return toast('Selecciona un clip MIDI o de audio');
+ if(clip.kind==='audio'&&(!MediaPool.has(clip.assetId)||MediaPool.get(clip.assetId).missing)&&!clip.compRegions?.length)return toast('El audio del clip no está disponible');
+ stopLibPreview();
+ const preview={project:P,clip,trackId:track.id,start:clip.start,end:clip.start+clip.len,
+  returnBar:playbackState.posBar,wasPaused:playbackState.paused,isolated:!context,repeat:repeatClipPreview};
+ try{
+  await startPlayback(clip.start,{clipPreview:preview});
+  if(playbackState.clipPreview===preview)toast((context?'En contexto · ':'Solo clip · ')+clip.name,{kind:'info',silent:true});
+ }catch(error){
+  if(playbackState.clipPreview===preview){stopPlayback(true);toast('No se pudo escuchar el clip · '+error.message,{kind:'warn'});}
+ }
 }
 
 // Piano Roll Pro Note Operations (Copy/Cut/Paste/Dup/Mute/Split/Glue/Invert/Nudge/Transform)
@@ -42941,40 +43069,53 @@ function copySelectedNotes(){
  toast(`Copiadas ${arr.length} nota(s)`);
 }
 function cutSelectedNotes(){
+ const c=getPrimarySelectedClip();
+ if(!c||c.kind!=='midi'||!c.notes.some((_,i)=>UI.selNotes.has(i)))return toast('Selecciona las notas que quieras cortar');
  copySelectedNotes();
- const c=getPrimarySelectedClip(); if(!c||c.kind!=='midi'||!UI.selNotes.size)return;
  pushHistory();
  c.notes=c.notes.filter((_,i)=>!UI.selNotes.has(i));
  UI.selNotes.clear(); drawAll();
 }
-function pasteNotesInClip(){
- const c=getPrimarySelectedClip(); if(!c||c.kind!=='midi'||!UI.noteClipboard.length)return toast('Portapapeles de notas vacío');
+function insertPianoNotes(c,notes,base,first,spb){
  pushHistory();
- const minS=Math.min(...UI.noteClipboard.map(n=>n.s));
- const maxEnd=c.notes.length?Math.max(...c.notes.map(n=>n.s+n.d)):0;
- const base=Math.min(c.len*16-1,Math.ceil(maxEnd/4)*4);
  UI.selNotes.clear();
- UI.noteClipboard.forEach(src=>{
-  const n={...JSON.parse(JSON.stringify(src)),s:clamp(base+(src.s-minS),0,c.len*16-0.25)};
-  c.notes.push(n); UI.selNotes.add(c.notes.length-1);
- });
- drawAll(); toast(`Pegadas ${UI.noteClipboard.length} nota(s)`);
+ let end=base;
+ for(const src of notes){
+  const n=structuredClone(src);
+  n.s=base+(src.s-first);
+  if(n.id!=null)n.id=uid();
+  end=Math.max(end,n.s+n.d);
+  UI.selNotes.add(c.notes.length);
+  c.notes.push(n);
+ }
+ if(end>c.len*spb)c.len=Math.ceil(end/spb);
+ P.bars=Math.max(P.bars,Math.ceil(c.start+c.len));
+ UI.prInsertClip=c.id;
+ UI.prInsertStep=end;
+ drawAll();
+}
+function pasteNotesInClip(){
+ const c=getPrimarySelectedClip(),notes=UI.noteClipboard;
+ if(!c||c.kind!=='midi'||!notes.length)return toast('Portapapeles de notas vacío');
+ const {stepsPerBar:spb,stepPerBeat}=getClipTimeSigMetrics(c,P);
+ let base=0,first=Infinity;
+ for(const n of notes)first=Math.min(first,n.s);
+ if(UI.prInsertClip===c.id&&Number.isFinite(UI.prInsertStep))base=clamp(UI.prInsertStep,0,c.len*spb);
+ else{
+  for(const n of c.notes)base=Math.max(base,n.s+n.d);
+  base=Math.ceil(base/stepPerBeat)*stepPerBeat;
+ }
+ insertPianoNotes(c,notes,base,first,spb);
+ toast('Pegadas '+notes.length+' nota(s)');
 }
 function duplicateSelectedNotes(){
  const c=getPrimarySelectedClip(); if(!c||c.kind!=='midi'||!c.notes.length)return;
- pushHistory();
- const arr=UI.selNotes.size?[...UI.selNotes].map(i=>c.notes[i]).filter(Boolean):c.notes.slice();
- const minS=Math.min(...arr.map(n=>n.s)), maxS=Math.max(...arr.map(n=>n.s+n.d));
- const span=Math.max(1,maxS-minS);
- UI.selNotes.clear();
- arr.forEach(n=>{
-  const cp={...JSON.parse(JSON.stringify(n)),s:n.s+span};
-  c.notes.push(cp); UI.selNotes.add(c.notes.length-1);
- });
- const newEnd=Math.max(...c.notes.map(n=>n.s+n.d));
- c.len=Math.max(c.len,Math.ceil(newEnd/16));
- P.bars=Math.max(P.bars,Math.ceil(c.start+c.len));
- drawAll(); toast(`Duplicadas ${arr.length} nota(s)`);
+ const notes=UI.selNotes.size?[...UI.selNotes].map(i=>c.notes[i]).filter(Boolean):c.notes.slice();
+ if(!notes.length)return;
+ let first=Infinity,end=0;
+ for(const n of notes){first=Math.min(first,n.s);end=Math.max(end,n.s+n.d);}
+ insertPianoNotes(c,notes,end,first,getClipTimeSigMetrics(c,P).stepsPerBar);
+ toast('Duplicadas '+notes.length+' nota(s)');
 }
 function toggleMuteSelectedNotes(){
  const c=getPrimarySelectedClip(); if(!c||c.kind!=='midi'||!c.notes.length)return;
@@ -46015,7 +46156,7 @@ function vdLibraryExtendLiveStrips(ctx,pass,start){
  }
 }
 async function vdLibrarySyncPlayback({clips=[],newTracks=false,replaceRack=null}={}){
- if(!playbackState.playing)return;
+ if(!playbackState.playing||playbackState.clipPreview?.isolated)return;
  const ctx=window.vdGetMasterCtx(),project=P,gen=_playGen;
  newTracks ||= clips.some(clip=>!playbackState.activeTrackNodes?.[clip.track]);
  // Existing routes remain connected. Worklet registration is needed only for newly added devices.
