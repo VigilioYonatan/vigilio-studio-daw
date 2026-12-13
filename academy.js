@@ -1,4 +1,4 @@
-/* Academy v146 */
+/* Academy v147 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -43,6 +43,7 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <nav><button id="pin">Fijar</button><button id="pass">Tocar a través</button><button id="reset">Centrar</button></nav>
 </section>
 <nav><button id="one">01 · Teoría</button><button id="two">02 · Composición</button></nav>
+<nav><button id="arr">03 · Arreglo</button><button id="sound">03.5 · Diseño</button><button id="production">04 · Producción</button></nav>
 <div class="row"><select id="level" aria-label="Nivel"></select><select id="mode" aria-label="Modo"><option>Practicar</option><option>Aprender</option><option>Desafío</option><option>Repasar</option><option>Explorar</option></select></div>
 <select id="lesson" aria-label="Clase"></select>
 <div class="row"><progress class="fill" id="progress"></progress><small id="score"></small></div>
@@ -53,13 +54,19 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <section id="lab">
 <nav><button id="a">▶ A</button><button id="b">▶ B</button><button id="stop">■ Parar</button></nav>
 <b id="label"></b><svg id="roll" viewBox="0 0 320 112" preserveAspectRatio="none" role="img" aria-label="Piano Roll del ejemplo"></svg>
-<div class="row"><select id="layer" aria-label="Capa"></select><button id="down" title="Un semitono abajo">−</button><small id="pitch"></small><button id="up" title="Un semitono arriba">+</button></div>
-<p id="readout"></p>
+<div id="audioLab" hidden>
+<select id="slice" aria-label="Escuchar segmento"><option value="0">Completo</option><option value="1">Primer cuarto</option><option value="2">Segundo cuarto</option><option value="3">Tercer cuarto</option><option value="4">Último cuarto</option></select>
+<label id="dial" class="row"><span id="dialLabel"></span><input class="fill" id="amount" type="range" min="0" max="100"><small id="amountValue"></small></label>
+<p id="hint"></p><nav><button id="neutral">↻ Original</button><button id="locate">◎ Mostrar dónde</button></nav><p id="location"></p>
+<details><summary>Práctica en tres pasos</summary><p id="practiceText" style="white-space:pre-line"></p><small>Las indicaciones de Ableton, Serum y otros plugins pertenecen al curso original. El panel reproduce las demostraciones y permite experimentar con ellas. Realiza los ajustes específicos en el dispositivo compatible.</small></details>
+</div>
+<div id="midi"><div class="row"><select id="layer" aria-label="Capa"></select><button id="down" title="Un semitono abajo">−</button><small id="pitch"></small><button id="up" title="Un semitono arriba">+</button></div>
+
 <details><summary>Leer el dibujo · comparar A y B</summary>
 <p>El tiempo avanza hacia la derecha. Una barra más alta suena más aguda y una más larga dura más. Las notas alineadas verticalmente empiezan juntas.</p>
 <p>Cada color representa una capa. Escucha una sola y vuelve a activar todas para descubrir qué aporta. Los botones − y + cambian la altura de ambos ejemplos por semitonos.</p>
 <p id="delta"></p>
-<p>Do = C, Re = D, Mi = E, Fa = F, Sol = G, La = A, Si = B. Un sostenido (♯) sube una tecla y un bemol (♭) baja una. Cuenta también las negras.</p></details>
+<p>Do = C, Re = D, Mi = E, Fa = F, Sol = G, La = A, Si = B. Un sostenido (♯) sube una tecla y un bemol (♭) baja una. Cuenta también las negras.</p></details></div><p id="readout"></p>
 </section>
 <button id="confirm" class="go" hidden></button>
 <p id="feedback" role="status"></p>
@@ -113,6 +120,7 @@ $('pass').onclick=()=>{host.classList.add('through');$('settings').hidden=true};
 $('prefs').onclick=()=>{host.classList.remove('through');$('settings').hidden=!$('settings').hidden};
 $('mini').onclick=()=>{const small=host.classList.toggle('small');text('mini',small?'+':'−');$('video').open=false;fit()};
 function stop(){
+ filter=wet=dry=null;
  ticket++;cancelAnimationFrame(frame);
  for(const n of nodes){try{n.stop()}catch{}}
  nodes=[];bus?.disconnect();bus=null;
@@ -148,6 +156,7 @@ $('roll').onclick=e=>{
 $('layer').onchange=()=>{stop();layer=+$('layer').value;roll()};
 for(const [id,d] of [['up',1],['down',-1]])$(id).onclick=()=>{stop();shift=clamp(shift+d,-12,12);roll()};
 async function play(v){
+ if(course>=2)return recorded(v);
  select(v);const id=ticket,r=active(),list=notes();
  if(list.length){
   ctx??=new AudioContext();await ctx.resume();if(ticket!==id)return;
@@ -175,6 +184,164 @@ async function play(v){
 }
 for(const [id,v] of [['a',0],['b',1]])$(id).onclick=()=>play(v).catch(()=>text('feedback','No se pudo iniciar el audio. Vuelve a pulsar para intentar de nuevo.'));
 $('stop').onclick=stop;
+// Course recordings are only requested on first listen. Keep one pack in memory.
+const codes=['01','02','03','03.5','04'],tabs=['one','two','arr','sound','production'];
+let pack,loading,blind,heard=false,decoded=[],cut=0,filter,wet,dry;
+window.vdExamples=(code,clips)=>{if(code===codes[course])pack=clips};
+function fetchPack(code){
+ if(pack)return Promise.resolve();
+ if(loading?.code===code)return loading.promise;
+ const script=document.createElement('script');
+ script.src='./academy-'+code+'-audio.js';
+ const promise=new Promise((resolve,reject)=>{
+  const finish=()=>{script.remove();if(loading?.code===code)loading=null};
+  script.onload=()=>{finish();resolve()};
+  script.onerror=()=>{finish();reject(Error('Audio no disponible. Comprueba la conexión y pulsa de nuevo.'))};
+ });
+ loading={code,promise};document.head.append(script);return promise
+}
+function exercise(){
+ return course>=2&&(mode===0||mode===3)
+}
+function control(){
+ const x=+$('amount').value;
+ text('amountValue',course===3?(x===100?'Directo':Math.round(70*240**(x/100))+' Hz'):x+' %');
+ if(filter&&course===3)filter.frequency.setTargetAtTime(x===100?ctx.sampleRate*.49:70*240**(x/100),ctx.currentTime,.01);
+ if(wet&&course===4){
+  wet.gain.setTargetAtTime(x/100,ctx.currentTime,.01);
+  dry.gain.setTargetAtTime(1-x/100,ctx.currentTime,.01)
+ }
+}
+function applied(){
+ const x=+$('amount').value;
+ return course===2?cut===2:course===3?Math.round(70*240**(x/100))>=270&&Math.round(70*240**(x/100))<=1860:x>=20&&x<=45
+}
+$('amount').oninput=control;
+$('amount').onchange=()=>{
+ control();
+ if(exercise()&&step===4&&applied())recorded(1)
+};
+$('locate').onclick=()=>{
+ clearMark();
+ const path=course===2?(/session|escenas/i.test(row.title)?['vdViewSessBtn','Session · trabaja con escenas y clips.']:['vdViewArrBtn','Arrangement · compara cuándo entran y salen las capas.']):course===3?['vdTabDevSerum','Selecciona una pista Vigilio Synth y abre su pestaña inferior. Compara una nota sostenida con y sin el ajuste.']:['vdTabDockChain','Selecciona una pista y abre Device Chain. Alterna el efecto en bypass antes de tocar el siguiente.'];
+ let el=document.getElementById(path[0]);
+ if(!el?.getClientRects().length)el=document.getElementById(course===3?'vdAddSerumBtn':'vdQuickFxBtn');
+ text('location',path[1]);
+ if(!el?.getClientRects().length)return;
+ el.scrollIntoView({block:'nearest',inline:'nearest'});outlined=el;el.dataset.acOld=el.style.outline;el.style.outline='3px solid #ffa948';
+ setTimeout(()=>{if(outlined===el)clearMark()},5000)
+};
+function wire(src,clean){
+ filter=wet=dry=null;
+ if(clean||course===2){src.connect(bus);return}
+ if(course===3){
+  filter=ctx.createBiquadFilter();filter.type='lowpass';filter.Q.value=-3;
+  src.connect(filter).connect(bus)
+ }else{
+  const shape=ctx.createWaveShaper();
+  shape.curve=Float32Array.from({length:2049},(_,i)=>Math.tanh((i-1024)/128)*.26);
+  wet=ctx.createGain();dry=ctx.createGain();
+  src.connect(shape).connect(wet).connect(bus);src.connect(dry).connect(bus)
+ }
+ control()
+}
+function plot(data,offset,length){
+ const samples=data.getChannelData(0),a=Math.floor(offset*data.sampleRate),stride=length*data.sampleRate/160;
+ let path='';
+ for(let i=0;i<160;i++){
+  let peak=0;
+  for(let j=a+Math.floor(i*stride);j<Math.min(samples.length,a+(i+1)*stride);j++)peak=Math.max(peak,Math.abs(samples[j]));
+  const h=Math.min(52,Math.max(.6,Math.sqrt(peak)*55));
+  path+='M'+(i*2+1)+' '+(56-h)+'v'+2*h
+ }
+ $('roll').innerHTML='<path stroke="'+(variant?'#fabc73':'#69dfce')+'" stroke-width="1.6" d="'+path+'"/><path id="head" stroke="white" d="M0 0v112"/>'
+}
+async function recorded(v,secret=false){
+ stop();const id=ticket,r=row.pair[v],code=codes[course];
+ const audio=ctx??=new AudioContext();
+ text('readout','Preparando escucha…');
+ try{
+  await audio.resume();if(id!==ticket)return;
+  if(!decoded[v]){
+   await fetchPack(code);if(id!==ticket)return;
+   const bytes=Uint8Array.from(atob(pack[index*2+v]),c=>c.charCodeAt(0));
+   const data=await audio.decodeAudioData(bytes.buffer);
+   if(id!==ticket)return;
+   decoded[v]=data
+  }
+  const data=decoded[v],partial=!secret&&course===2&&cut>0;
+  const trial=exercise()&&step===4&&applied()&&!secret;
+  const length=r.duration/(partial?4:1),offset=r.offset+(partial?(cut-1)*length:0);
+  const src=audio.createBufferSource();src.buffer=data;nodes.push(src);
+  const start=audio.currentTime+.025;
+  bus=audio.createGain();bus.connect(audio.destination);
+  bus.gain.setValueAtTime(0,start);bus.gain.linearRampToValueAtTime(.65,start+.008);
+  bus.gain.setValueAtTime(.65,start+length-.01);bus.gain.linearRampToValueAtTime(0,start+length);
+  wire(src,secret);
+  $('roll').innerHTML='';
+  if(!secret){variant=v;plot(data,offset,length)}
+  text('label',secret?'Escucha a ciegas':r.label);
+  pressed('a',!secret&&!v);pressed('b',!secret&&!!v);
+  text('readout',secret?'Identifica la versión sin mirar la forma de onda.':length.toFixed(1)+' s · '+(partial?'Fragmento '+cut+' / 4':'Ejemplo completo'));
+  src.onended=()=>{
+   if(id!==ticket)return;
+   $('head')?.remove();nodes=[];bus.disconnect();bus=filter=wet=dry=null;
+   if(!exercise())return;
+   if(secret){heard=true;guide()}
+   else if(trial&&step===4&&applied())advance();
+   else if(!partial&&step===v)advance();
+   else if(partial&&step<2)text('readout','Vuelve a Completo para validar la escucha.')
+  };
+  src.start(start,offset,length);
+  if(!secret){
+   const draw=()=>{
+    if(id!==ticket)return;
+    const f=(audio.currentTime-start)/length;
+    $('head')?.setAttribute('transform','translate('+Math.max(0,f*320)+' 0)');
+    if(f<1)frame=requestAnimationFrame(draw)
+   };draw()
+  }
+ }catch(e){if(id===ticket)text('readout',e.message)}
+}
+function resetLab(){
+ stop();cut=0;$('slice').selectedIndex=0;$('amount').value=course===3?100:0;control()
+}
+$('slice').onchange=()=>{cut=+$('slice').value;recorded(variant)};
+$('neutral').onclick=()=>{
+ resetLab();text('readout','Escucha original restablecida.');
+ if(exercise()&&step===5)advance()
+};
+function setupLab(){
+ text('location','');decoded=[];blind=null;heard=false;resetLab();variant=0;
+ const real=course>=2;
+ for(const id of ['midi','project'])$(id).hidden=real;
+ $('audioLab').hidden=!real;
+ $('roll').setAttribute('aria-label',real?'Onda de audio':'Piano Roll del ejemplo');
+ if(!real)return;
+ pressed('a',false);pressed('b',false);
+ $('slice').hidden=course!==2;$('dial').hidden=course===2;
+ text('dialLabel',course===3?'Filtro paso bajo':'Saturación');
+ text('hint',[
+ 'Repite una cuarta parte del audio para localizar entradas y silencios. Los cortes son temporales, no delimitan compases.',
+ 'Baja el corte mientras suena. Escucha cómo desaparecen los agudos. Este filtro de prueba se aplica después del ejemplo.',
+ 'Sube la mezcla para añadir saturación en paralelo. Vuelve a 0 % para comparar con el audio de la clase.'
+ ][course-2]);
+ $('roll').innerHTML='';text('label','A · Referencia / B · Cambio');
+ text('readout','Escucha en el panel sin modificar el proyecto.');
+ text('task',row.steps.join(' '));text('practiceText',row.steps.map((s,i)=>(i+1)+'. '+s).join('\n\n'))
+}
+function earTest(prefix){
+ if(blind===null)blind=Math.random()<.5?0:1;
+ text('prompt',prefix+'Escucha sin pistas visuales. ¿Es la versión A o B?');
+ const button=document.createElement('button');button.textContent='▶ Escuchar X · sin efectos de prueba';button.onclick=()=>recorded(blind,true);$('answers').append(button);
+ for(const i of [0,1]){
+  const b=document.createElement('button');b.textContent='Creo que es '+(i?'B':'A');b.disabled=!heard;
+  b.onclick=()=>{
+   if(i===blind){variant=1;advance();text('feedback','✓ '+row.pair[i].label)}
+   else{heard=false;guide();text('feedback','Escucha otra vez. '+row.listen)}
+  };$('answers').append(b)
+ }
+}
 function score(){
  const total=courses[course].length,count=courses[course].filter((_,i)=>prefs.done[course+'-'+i]).length;
  $('progress').max=total;$('progress').value=count;text('score',count+' / '+total+' clases')
@@ -184,7 +351,7 @@ function markStar(){
 }
 function advance(){
  step++;prefs.steps[key]=step;
- if(step===row.quiz.length+4){prefs.done[key]=true;score()}
+ if(step===row.quiz.length+(course>=2?8:4)){prefs.done[key]=true;score()}
  save();guide()
 }
 // Compare the actual musical events, independent of their storage order.
@@ -220,7 +387,11 @@ function compareExercise(a,b){
  return null
 }
 function guide(){
- const last=row.quiz.length+3,done=step>last;
+ if(course>=2){
+  for(const id of ['amount','slice','neutral'])$(id).style.outline='';
+  if(exercise()&&step===3)resetLab()
+ }
+ const last=row.quiz.length+(course>=2?7:3),done=step>last;
  $('confirm').hidden=true;$('answers').replaceChildren();
  $('stage').replaceChildren();text('feedback','');
  $('a').style.outline=$('b').style.outline='';
@@ -237,14 +408,30 @@ function guide(){
   if(!$('next').disabled)action('Siguiente clase ›',()=>$('next').click());
   else if(mode===3)action('Volver a practicar',()=>{$('mode').selectedIndex=0;$('mode').onchange()});
   else if($('level').value)action('Ver ruta completa',()=>{$('level').value='';list(index)});
-  else action(course?'Volver a teoría':'Continuar con composición',()=>switchCourse(1-course));
+  else action(course===4?'Volver a teoría':'Siguiente curso ›',()=>switchCourse((course+1)%codes.length));
   return
  }
  const prefix='Paso '+(step+1)+' · ';
  if(step<2){
   const v=row.pair[step];
+  if(course>=2){
+   text('prompt',prefix+'Escucha '+(step?'B':'A')+' completo. '+v.label);
+   $(step?'b':'a').style.outline='2px solid #ffc16d';return
+  }
   text('prompt',prefix+(!v.notes.length?'Pulsa A para explorar el lienzo vacío.':step?'Pulsa B y compara. '+row.listen:'Pulsa A. '+v.label+' · Sigue la línea blanca de izquierda a derecha.'));
   $(step?'b':'a').style.outline='2px solid #ffc16d';return
+ }
+ if(course>=2&&step>=3){
+  if(step===3){earTest(prefix);return}
+  if(step===4){
+   const field=course===2?'slice':'amount';
+   $(field).style.outline='2px solid #ffc16d';
+   text('prompt',prefix+['Aísla el segundo cuarto en el selector bajo la onda. Escucha hasta el final y localiza el elemento dominante.', 'Mueve el filtro entre 270 y 1860 Hz y suelta. Escucha B completo y fíjate en los agudos.', 'Ajusta la saturación entre 20 y 45 % y suelta. Escucha B hasta el final y compara el ataque.'][course-2]);
+   $(field).scrollIntoView({block:'nearest'});return
+  }
+  if(step===5){$('neutral').style.outline='2px solid #ffc16d';text('prompt',prefix+'Pulsa ↻ Original para retirar el ajuste de prueba.');return}
+  text('prompt',prefix+'Práctica libre · '+row.steps[step-6]);
+  action(step===last?'Evalué mi resultado ✓':'Lo practiqué ✓',advance);return
  }
  if(step===last){
   text('prompt',prefix+'Tu turno. '+row.task.split('Deja fijo:')[0]+' Abre «Practicar en mi Piano Roll» para usar una copia. Evalúa de oído el resultado.');
@@ -285,17 +472,20 @@ function guide(){
  }
 }
 function guideVideo(){
+ if(row.refs)return row.refs[0];
  const rhythm=/ritmo|síncopa|pulso|swing|polirrit|acentos|rítmic/i.test(row.title);
  return rhythm?['9B3NdCgdIiM',110,'Pulso y síncopa · 1:50']:course===0&&index<13||/armon|acorde|cadencia|voicing|modal|tercera/i.test(row.title)?['GUEUlw3rDEc',0,'Armonía y acordes']:['6VVUsBzGdVs',49,'Ejercicio melódico · 0:49']
 }
 $('video').ontoggle=()=>{
  $('player').replaceChildren();if(!$('video').open||host.hidden)return;
- const [id,start,label]=guideVideo(),a=document.createElement('a');
+ const [id,start,label,listen]=guideVideo(),a=document.createElement('a');
+ if(listen){const tip=document.createElement('p');tip.textContent=listen;$('player').append(tip)}
  if(location.protocol!=='file:'&&navigator.onLine){
   const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+id+'?hl=es&start='+start;
   f.title=label;f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';$('player').append(f)
  }
- a.textContent='Abrir en YouTube ↗';a.href='https://www.youtube.com/watch?v='+id+'&t='+start+'s';a.target='_blank';a.rel='noopener';$('player').append(a)
+ a.textContent='Abrir en YouTube ↗';a.href='https://www.youtube.com/watch?v='+id+'&t='+start+'s';a.target='_blank';a.rel='noopener';$('player').append(a);
+ for(const [other,time,title,tip] of row.refs?.slice(1)||[]){const link=document.createElement('a');link.href='https://www.youtube.com/watch?v='+other+'&t='+time+'s';link.target='_blank';link.rel='noopener';link.textContent=title+' ↗';const para=document.createElement('p');para.append(link,document.createElement('br'),tip||'');$('player').append(para)}
 };
 function explore(e){
  if(host.hidden||mode!==4||e.target===host)return;
@@ -373,6 +563,8 @@ function choose(i){
  $('prev').disabled=pos===0;$('next').disabled=pos===$('lesson').length-1;
  for(const d of root.querySelectorAll('details'))d.open=false;
  root.querySelector('main').scrollTop=0;clearMark();text('check','');
+ setupLab();
+ if(course<2){
  const [a,b]=row.pair;
  const diff=[];
  for(const [i,label] of ['capas','alturas','entradas','duraciones','velocidades'].entries()){
@@ -383,12 +575,13 @@ function choose(i){
  if(a.bpm!==b.bpm)diff.push('tempo');
  if(JSON.stringify(a.mix)!==JSON.stringify(b.mix))diff.push('mezcla o timbre');
  text('delta','A · '+a.notes.length+' notas. B · '+b.notes.length+' notas. '+(diff.length?'Compara '+diff.join(', ')+'.':'Fíjate en el orden de las notas.'));
+ }
  text('title',row.goal);text('why',row.why);
  text('detail',row.detail);text('listen','Escucha · '+row.listen);
  text('task',row.task);text('challenge',row.challenge);
- text('videoTitle','YouTube · Refuerzo en español · '+guideVideo()[2]);
+ text('videoTitle',(row.refs?'YouTube · Referencias · ':'YouTube · Refuerzo en español · ')+guideVideo()[2]);
  $('explain').open=mode===1;
- select(step?1:0);guide();score();markStar();save()
+ if(course<2)select(step?1:0);guide();score();markStar();save()
 }
 function list(preferred){
  const menu=$('lesson');menu.replaceChildren();
@@ -402,20 +595,20 @@ function list(preferred){
  choose([...menu.options].some(o=>+o.value===preferred)?preferred:+menu.value)
 }
 function switchCourse(n){
- course=n;prefs.course=n;stop();$('video').open=false;
- pressed('one',n===0);pressed('two',n===1);
+ if(n!==course)pack=null;course=n;prefs.course=n;stop();$('video').open=false;
+ tabs.forEach((id,i)=>pressed(id,n===i));
  $('level').replaceChildren(new Option(n?'Todos los niveles':'Teoría · Ruta completa',''));
  levels.forEach((l,i)=>$('level').add(new Option(l,'BIAS'[i])));
  $('level').hidden=false;
  if(courses[n]){list(prefs.last[n]);return}
  $('lesson').replaceChildren(new Option('Cargando…'));$('content').hidden=true;root.querySelector('footer').hidden=true;
  if(pending.has(n))return;pending.add(n);
- const script=document.createElement('script');script.src='./academy-0'+(n+1)+'.js';
+ const script=document.createElement('script');script.src='./academy-'+codes[n]+'.js';
  script.onerror=()=>{pending.delete(n);if(course===n)$('lesson').replaceChildren(new Option('Error · vuelve a pulsar el curso'));script.remove()};
  document.head.append(script)
 }
 window.vdCourse=data=>{
- const n=+document.currentScript.src.match(/academy-0([12])/)[1]-1;
+ const n=codes.indexOf(document.currentScript.src.match(/academy-([0-9.]+)\.js/)[1]);
  pending.delete(n);
  if(n===0){
   const path='BBBIIIIAAIIAIBBIBIIAIASS';
@@ -423,7 +616,7 @@ window.vdCourse=data=>{
  }
  courses[n]=data;if(n===course)list(prefs.last[n])
 };
-$('one').onclick=()=>switchCourse(0);$('two').onclick=()=>switchCourse(1);
+tabs.forEach((id,i)=>$(id).onclick=()=>switchCourse(i));
 $('mode').onchange=()=>{mode=$('mode').selectedIndex;if(courses[course])list(index)};
 $('level').onchange=()=>{if(courses[course])list()};
 $('lesson').onchange=()=>{if($('lesson').value)choose(+$('lesson').value)};
@@ -433,7 +626,7 @@ $('again').onclick=()=>{delete prefs.steps[key];choose(index)};
 $('save').onclick=()=>{prefs.stars[key]=!prefs.stars[key];save();markStar();if(mode===3)list(index)};
 function toggle(){
  host.hidden=!host.hidden;launch.setAttribute('aria-expanded',!host.hidden);
- if(host.hidden){stop();ctx?.close().catch(()=>{});ctx=null;clearMark();$('video').open=false;host.classList.remove('through');return}
+ if(host.hidden){stop();decoded=[];pack=null;ctx?.close().catch(()=>{});ctx=null;clearMark();$('video').open=false;host.classList.remove('through');return}
  size();switchCourse(course)
 }
 $('close').onclick=launch.onclick=toggle;
