@@ -14,7 +14,7 @@ const CORE_ASSETS = [
   ...['manifest.webmanifest','vigilio-produccion-musical.md',
       'assets/brand/logo-light.png','assets/brand/logo-dark.png',
       'assets/brand/favicon-light.png','assets/brand/favicon-dark.png',
-      'assets/brand/icon-any-192.png','assets/brand/icon-any-512.png',
+      /* PWA icon: DAW */ 'assets/brand/icon-any-192.png','assets/brand/icon-any-512.png',
       'assets/brand/icon-maskable-192.png','assets/brand/icon-maskable-512.png']
     .map(name => new URL('./' + name, self.registration.scope).href)
 ];
