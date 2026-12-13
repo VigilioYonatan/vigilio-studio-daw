@@ -1,4 +1,4 @@
-/* Vigilio Help Catalog v150 */
+/* Vigilio Help Catalog v151 */
 (() => {
  'use strict';
 
@@ -24,6 +24,8 @@
   mb:['Multiband 3B','Divide la señal en graves, medios y agudos.','Ajusta los cruces antes de procesar cada banda.','Conserva el sub limpio y satura solo los medios de un Reese.','Split the signal into lows, mids, and highs.','Set the crossovers before processing each band.','Keep the sub clean and saturate only the mids of a Reese.'],
   shaper:['Shaper 3B','Dibuja curvas de volumen, filtro o panorama.','Elige destino, banda y sincronía antes de dibujar.','Aplica bombeo a los medios y deja estable el sub.','Draw volume, filter, or pan curves.','Choose the target, band, and sync before drawing.','Pump the mids while keeping the sub steady.'],
   vocoder:['Vocoder Espectral','Aplica la envolvente espectral de otra pista a la portadora.','Selecciona la pista moduladora y reproduce ambas fuentes.','Modula un acorde sostenido con una voz.','Apply another track’s spectral envelope to the carrier.','Choose the modulator track and play both sources.','Modulate a sustained chord with a voice.'],
+  bassharm:['V-Bass Harmonics','Genera armónicos de los graves centrales.','Sube Armónicos poco a poco. Compara en mono y vuelve a Solo 0 para escuchar la mezcla.'],
+  rider:['V-Rider','Estabiliza el nivel de voces e instrumentos sin mover el panorama.','Ajusta el piso por encima del ruido. Limita la subida y revisa los picos.'],
   combfb:['Comb Feedback','Crea resonancias con un retardo realimentado y afinable.','Ajusta frecuencia, feedback, amortiguación y mezcla.','Afina la resonancia a la tonalidad y deja pasar el ataque seco.','Create tuned resonances with a feedback delay.','Set frequency, feedback, damping, and mix.','Tune the resonance to the key and let the dry attack through.'],
   colour:['Colour Resonator','Refuerza armónicos del audio según una fuente MIDI.','Elige la pista MIDI y solapa sus notas con el audio.','Dale alturas definidas a un bajo texturizado con un acorde.','Reinforce audio harmonics using a MIDI source.','Choose the MIDI track and overlap its notes with the audio.','Give a textured bass defined pitches using a chord.'],
   util:['Utility','Ajusta ganancia, anchura estéreo, mono y polaridad.','Ajusta el nivel y prueba la compatibilidad en mono.','Comprueba el bajo en mono antes de ampliar sus medios.','Adjust gain, stereo width, mono, and polarity.','Set level and check mono compatibility.','Check the bass in mono before widening its mids.'],

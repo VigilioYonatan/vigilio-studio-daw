@@ -1,8 +1,8 @@
-/* Vigilio · Bancos nativos v150. No PCM or project data in catalogue entries. */
+/* Vigilio · Bancos nativos v151. No PCM or project data in catalogue entries. */
 window.VigilioNativeBank=(()=>{
 'use strict';
 const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const names={vguitar:'V-Chicha Guitar',vwinds:'V-Andes Winds',vstrings:'V-Andes Strings',vkeys:'V-Cumbia Keys',vbass:'V-Latin Bass',vperc:'V-Percussion',vsampler:'V-Sampler',drum:'Drum Rack',amp:'V-Amp',eq8:'EQ Eight',comp:'Glue Comp',gate:'Gate',deesser:'De-Esser',sat:'Saturator',trans:'Transient Shaper',mb:'Multiband',trackfx:'Delay y reverb',util:'Utility',shaper:'Shaper',colour:'Colour Resonator'};
+const names={bassharm:'V-Bass Harmonics',rider:'V-Rider',vguitar:'V-Chicha Guitar',vwinds:'V-Andes Winds',vstrings:'V-Andes Strings',vkeys:'V-Cumbia Keys',vbass:'V-Latin Bass',vperc:'V-Percussion',vsampler:'V-Sampler',drum:'Drum Rack',amp:'V-Amp',eq8:'EQ Eight',comp:'Glue Comp',gate:'Gate',deesser:'De-Esser',sat:'Saturator',trans:'Transient Shaper',mb:'Multiband',trackfx:'Delay y reverb',util:'Utility',shaper:'Shaper',colour:'Colour Resonator'};
 const styles={
  ch:['Chicha peruana',100],sel:['Cumbia amazónica',108],nor:['Cumbia norteña',98],hu:['Huayno',98],aya:['Huayno ayacuchano',92],cus:['Carnaval cusqueño',112],pun:['Sikuri · Puno',104],yar:['Yaraví',72],and:['Fusión andina',96],car:['Carnaval andino',115],rom:['Cumbia romántica',94],bac:['Bachata',128],bol:['Bolero',84],fun:['Funk latino',106],vil:['Cumbia villera',92],sal:['Salsa',103],mer:['Merengue',132],reg:['Reggaetón',94],pop:['Pop latino',105],cumb:['Cumbia peruana',102],
  dnb:['DnB',174],dance:['Dancefloor DnB',174],neuro:['Neurofunk',174],liquid:['Liquid DnB',172],half:['Halftime',86],jump:['Jump Up',175],jungle:['Jungle',166],dub:['Dubstep',140],rid:['Riddim',145],col:['Colour Bass',150],house:['House',128],tech:['Techno',134]};
@@ -107,6 +107,8 @@ function settings(e){
 }
 // Audition curves and applied controls share the same values. No source IDs in FX patches.
 const recipes={
+ bassharm:['DnB Sub|Liquid Warm|Neuro Reese|Halftime Deep|Dancefloor|Dubstep|Reguetón|808',i=>({frequency:[95,90,115,75,105,125,110,85][i],amount:[23,18,33,26,28,37,32,21][i],even:[68,92,42,77,60,25,73,55][i],listen:0})],
+ rider:['Bajo estable|Reese suave|Voz al frente|Diálogo|Instrumento|Solo recorte',i=>({targetDb:[-18,-20,-19,-21,-22,-18][i],rise:[2,2,4,5,3,0][i],cut:[4,3,6,7,4,6][i],response:[170,290,120,95,220,140][i],floorDb:[-48,-49,-48,-45,-52,-52][i],mix:100})],
  amp:['Chicha limeña|Selva wah|Trujillo clean|Fuzz vintage|Estudio|Bachata corta|Bolero de sala|Chicha eco|Funk wah|Selva profunda',i=>({preset:['Chicha Limena','Selvatica Psicodelica','Trujillo Clean','Fuzz 70s','Clean Studio'][i%5],ampBright:[65,60,77,46,52,72,34,57,79,47][i],springMix:[25,31,12,14,4,8,28,34,6,44][i],delayMix:[23,29,8,13,0,6,14,38,5,27][i],wahOn:[1,3,8,9].includes(i),wahRate:[1,3,8,9].includes(i)?1+i*.11:0})],
  eq8:['Voz · barro|Kick · caja|Sub · limpieza|Guitarra · ataque|Quena · aire|Snare · cuerpo|Piano · espacio|Reese · presencia|Hat · dureza|Bus · suave',i=>({hp:[76,27,22,90,125,87,89,48,410,25][i],hz:[290,380,180,2300,7900,203,420,1120,7600,330][i],db:[-3,-4,-2,2,1.5,2,-2,3,-3,-1][i]})],
  comp:['Drums · glue|Voz · suave|Bajo · firme|Percusión · ataque|Guitarra · nivel|Pads · lento|Bus · ligero|Snare · paralelo|Kick · control|Reese · denso',i=>({threshold:[-18,-24,-21,-16,-19,-28,-12,-30,-15,-24][i],ratio:[3,2,4,4,2,2,1.5,7,5,4][i],attack:[20,6,8,25,12,40,30,4,15,6][i],release:60+15*i,makeup:1,mix:i===7?36:83})],
@@ -219,6 +221,10 @@ const markup=`
 <article id="nbDetail">
 <h2 id="nbTitle"></h2><div class="muted" id="nbMeta"></div>
 <svg class="notes" id="nbNotes" viewBox="0 0 320 60" preserveAspectRatio="none" role="img" aria-label="Frase MIDI"></svg>
+<details id="nbMonitorBox" hidden><summary>Comparar efecto</summary>
+<div class="bar"><select aria-label="Señal de prueba" id="nbMonitor"><option value="wet">Procesada</option><option value="dry">Original</option><option value="delta">Δ Diferencia</option></select>
+<label><input type="checkbox" id="nbKeepMix"> Conservar mezcla</label></div>
+<p>Δ resta la entrada a la salida en la misma frase de prueba. Incluye cambios de fase y nivel. Se compensa la latencia declarada. La escucha ajusta el volumen y no modifica tu pista.</p></details>
 <div class="bar actions"><button id="nbPlay" class="main">▶ Escuchar</button><button id="nbCompare">A/B · Pista</button><button id="nbMine">Mi MIDI</button><button id="nbTake">Groove A</button></div>
 <p id="nbTip" class="muted"></p>
 <details id="nbVar"><summary>Variar y guardar</summary>
@@ -230,6 +236,10 @@ const markup=`
 <div class="bar"><span id="nbMsg" role="status"></span><select id="nbMode" aria-label="Contenido"><option value="sound">Solo sonido</option><option value="both">Sonido + demo MIDI</option><option value="midi">Solo demo MIDI</option></select><button class="main" id="nbApply">Cargar en pista</button></div>`;
 
 const hints={
+ bassharm:'La prueba usa V-Latin Bass. Escucha Δ para reconocer los armónicos añadidos y vuelve a Procesada para juzgar el cuerpo.',
+ rider:'Compara los niveles entre ataques. El objetivo orienta la corrección RMS, sin limitar los picos.',
+ comp:'La prueba usa el detector interno. Verifica el sidechain externo en tu mezcla.',
+ trackfx:'Conservar mezcla mantiene Delay Mix y Rev Mix. Escucha la cola entre frases.',
  vguitar:'Compara el ataque de la púa y el tiempo de rasgueo. Puedes sumar V-Amp desde la cadena de efectos.',
  vwinds:'Chiff controla el soplo inicial. Deja espacio para respirar. En zampoña, hocket reparte las entradas entre voces.',
  vstrings:'En charango, cambia el rasgueo y escucha las cuerdas dobles. En arpa, compara el bordoneo y los agudos.',
@@ -264,8 +274,8 @@ function browser(){
    amp.gain.cancelScheduledValues(t);amp.gain.setTargetAtTime(0,t,.004);src.stop(t+.025)}
   el('Play').textContent='▶ Escuchar';el('Compare').textContent='A/B · Pista'
  };
- function options(){return {take,mode:el('Mode').value,variation:+el('Amount').value,seed:+el('Seed').value,lock:[...el('Locks').querySelectorAll(':checked')].map(c=>c.value)}}
- function params(){return e.fx?io.params(e):varied(e,options().variation,options().seed,options().lock)}
+ function options(){return {keepMix:!!e?.fx&&el('KeepMix').checked,take,mode:el('Mode').value,variation:+el('Amount').value,seed:+el('Seed').value,lock:[...el('Locks').querySelectorAll(':checked')].map(c=>c.value)}}
+ function params(){return e.fx?io.params(e,options().keepMix):varied(e,options().variation,options().seed,options().lock)}
  function sync(){
   const demo=e.fx?[]:mine?snap.mine:phrase(e,take);
   const bpm=mine?snap.bpm:e.bpm;
@@ -288,9 +298,9 @@ function browser(){
  }
  function preview(compare=false){
   stop();const id=token,entry=e,session=snap;
-  const opts={...options(),...(entry.family==='drum'?{rack:session.current}:{}),...(mine?{notes:snap.mine,bpm:snap.bpm}:{})};
+  const opts={...options(),...(entry.fx?{base:session.current,monitor:el('Monitor').value}:{}),...(entry.family==='drum'?{rack:session.current}:{}),...(mine?{notes:snap.mine,bpm:snap.bpm}:{})};
   busy=true;msg('Preparando…');
-  const label=compare?'A · Actual':'B · '+e.title;
+  const label=(compare?'A · Actual':'B · '+e.title)+(entry.fx?' · '+el('Monitor').selectedOptions[0].textContent:'');
   el(compare?'Compare':'Play').textContent='■ Detener';
   try{
    const {ctx,target}=io.output();
@@ -301,7 +311,7 @@ function browser(){
     if(token!==id)return;
     let peak=0,sum=0;
     for(let c=0;c<buf.numberOfChannels;c++)for(const x of buf.getChannelData(c)){peak=Math.max(peak,Math.abs(x));sum+=x*x}
-    if(!(peak>.00001&&Number.isFinite(peak)))throw Error('Sin señal. Comprueba las notas y los pads.');
+    if(!(peak>.00001&&Number.isFinite(peak)))throw Error(opts.monitor==='delta'&&peak<=.00001?'Sin diferencia audible en la frase.':'Sin señal. Comprueba las notas y los pads.');
     const gain=Math.min(.55/peak,.076/Math.sqrt(sum/(buf.length*buf.numberOfChannels)),3);
     const src=ctx.createBufferSource(),amp=ctx.createGain(),t=ctx.currentTime;
     src.buffer=buf;src.connect(amp).connect(target);
@@ -359,6 +369,8 @@ function browser(){
  for(const name of Object.keys(sets))el('Set').add(new Option(name,name));
  el('Search').oninput=el('Genre').onchange=el('Shelf').onchange=refresh;
  el('Star').onclick=()=>{const a=prefs.fav;if(a.includes(e.id))a.splice(a.indexOf(e.id),1);else a.push(e.id);save();el('Star').textContent=a.includes(e.id)?'★':'☆';if(el('Shelf').value==='fav')refresh()};
+ el('Monitor').onchange=()=>{stop();msg('Pulsa Escuchar o A/B para comparar.')};
+ el('KeepMix').onchange=()=>{stop();sync();msg('Los niveles de mezcla se conservan al cargar si marcas la casilla.')};
  el('Play').onclick=()=>{if(busy&&!playing?.compare){stop();msg('')}else preview()};
  el('Compare').onclick=()=>{if(playing?.compare){stop();msg('')}else preview(true)};
  el('Mine').onclick=()=>{mine=!mine;sync();preview()};
@@ -378,7 +390,8 @@ function browser(){
   }else if(ev.key===' '&&el('List').contains(ev.target)){ev.preventDefault();if(!ev.repeat)el('Play').click()}
  },true);
  return session=>{
-  snap=session;el('Heading').textContent=names[snap.family]+' · Banco';
+  snap=session;el('MonitorBox').hidden=!session.dev;el('MonitorBox').open=false;
+  el('Monitor').value='wet';el('KeepMix').checked=false;el('Heading').textContent=names[snap.family]+' · Banco';
   el('Search').value='';el('Mode').value='sound';el('Shelf').value='all';
   el('Genre').replaceChildren(new Option('Todos los estilos',''));
   for(const genre of new Set(search({family:snap.family}).map(x=>x.genre)))el('Genre').add(new Option(genre,genre));

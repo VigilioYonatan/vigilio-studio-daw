@@ -28,6 +28,13 @@ await page.evaluate(()=>VigilioDAW.loadTemplate('empty_master'));await settle(pa
  assert.equal((await state()).clips.length,0);
  await click('[data-nb=eq8]');
  assert.equal(await page.isVisible('#nbNotes'),false);
+ await page.click('#nbMonitorBox summary');
+ for(const mode of ['dry','delta','wet']){
+  await page.selectOption('#nbMonitor',mode);
+  await page.click('#nbPlay');
+  await page.waitForFunction(()=>nbMsg.textContent.includes('nivel'));
+ }
+ await page.click('#nbPlay');
  const old=(await state()).tracks[0].devices;
  await loadPreset();
  assert.notDeepEqual((await state()).tracks[0].devices,old);
@@ -56,7 +63,7 @@ const bank=VigilioNativeBank,counts={},bad=[],seen=new Set(),dups=[],hashes=new 
  const grooves=bank.list().filter(e=>e.family==='drum').flatMap(e=>[0,1].map(t=>JSON.stringify(bank.detail(e,t).notes)));
  if(new Set(grooves).size!==120)throw Error('Repeated grooves');
  const data=await VigilioProduction.nativeBank({family:'vwinds',limit:1});
-if(new Set(bank.list().map(e=>JSON.stringify([e.family,e.params]))).size!==519)throw Error('Repeated settings');
+if(new Set(bank.list().map(e=>JSON.stringify([e.family,e.params]))).size!==533)throw Error('Repeated settings');
 for(const e of bank.list()){
  const group=counts[e.family]??={n:0,min:99,max:0};
  for(const take of e.family==='drum'?[0,1]:[0]){
@@ -78,7 +85,7 @@ return {winds:data.total,dups,bad:bad.slice(0,4),failures:bad.length,unique:hash
  assert.equal(result.winds,50);
  assert.equal(result.failures,0);
  assert.deepEqual(result.dups,[]);
- assert.equal(result.unique,579);
+ assert.equal(result.unique,593);
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

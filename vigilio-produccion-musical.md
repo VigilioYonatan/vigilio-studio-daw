@@ -431,6 +431,11 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Envíos Pre / Post.** Desde Mixer, alterna A y B por canal. Pre toma la señal después de los efectos de pista y antes de fader y paneo. Post usa la salida de fader y paneo. Pre permite mantener una cola compartida mientras bajas el fader y Mute silencia ambas rutas. Prueba la mezcla y el stem del bus para verificar la contribución.
 - **Curvas en Arrangement.** Clic derecho en el tramo de un carril para escoger lineal, S suave, escalón, exponencial o logarítmica. El modo parte del punto anterior al clic. Prueba reproducir desde antes del cambio y desde el punto siguiente.
 - **Espacios de trabajo.** En Ver, Arrangement Focus y Mixer Focus dan más espacio al panel central. Sound Design Focus abre Device Chain y MIDI Focus muestra el Piano Roll. La disposición se guarda con las preferencias de la vista.
+- **Banco de efectos.** En Comparar efecto elige Original, Procesada o Δ Diferencia. Δ incluye cambios de fase, tiempo y nivel. La preescucha usa una frase aislada, sin sidechain externo. Para conservar la mezcla al aplicar un preset nativo usa effect.preset con keepMix en true. Verifica el resultado en contexto.
+- **Decide por oído.** Compara el mismo pasaje a volumen percibido similar con el efecto activado y desactivado. Conserva el procesamiento solo si resuelve un problema concreto.
+- **Subgrave poco audible en altavoces pequeños.** Prueba bassharm con frequency 95, amount 15 y even 65. Escucha listen 1 para identificar los armónicos y vuelve a 0 antes de mezclar. Compara en mono y comprueba el pico del máster.
+- **Frases de voz desiguales.** Prueba rider con targetDb −20, rise 3, cut 5 y response 220 ms. Ajusta floorDb por encima del ruido de fondo. Si suben las respiraciones, reduce rise.
+- **Dinámica y espacio.** En comp compara vca para batería y optical para voz. Son respuestas de detector, sin pretensión de emular un circuito concreto. En trackfx prueba room plate, revMix 12 y duck 35 para despejar las palabras. Escucha también el final de cada frase.
 - **DSP Lab.** La prueba de Saturator compara dos componentes de aliasing en una señal de 7 kHz a 48 kHz. Usa esta prueba para comprobar esa configuración. Para una canción confirma también el balance, los transitorios y la carga de CPU al elegir 4×.
 
 ## Técnicas para pads, muestras y síntesis
@@ -922,12 +927,14 @@ En el JSON, guarda cada control en `devices[].params` del dispositivo correspond
 | Dispositivo | Claves verificadas en el estado |
 |---|---|
 | EQ Eight (eq8) | `mode, audition, autoGain, bands[].on/t/f/g/q/tg` |
-| Glue Comp (comp) | `threshold, ratio, attack, release, makeup, mix, knee, scTrack, scHpf` |
+| V-Bass Harmonics (bassharm) | `frequency, amount, even, listen` |
+| V-Rider (rider) | `targetDb, rise, cut, response, floorDb, mix` |
+| Glue Comp (comp) | `model, scMode, threshold, ratio, attack, release, makeup, mix, knee, scTrack, scHpf` |
 | Gate (gate) | `threshold, floorDb, attack, release, hpf` |
 | De-Esser (deesser) | `freq, threshold, amount, listen` |
 | Saturator (sat) | `mode, drive, wet, outDb, autoGain, matchLive, previewHq` |
 | Transient Shaper (trans) | `attack, sustain, freq, mix` |
-| Track Delay & Space (trackfx) | `dlTime, dlFb, dlMix, revMix, hiCut` |
+| Track Delay & Space (trackfx) | `dlTime, dlFb, dlMix, revMix, revPre, hiCut, room, duck` |
 | Multiband 3B (mb) | `xLow, xHigh, lowG/midG/highG, lowD/midD/highD, solo` |
 | Utility (util) | `gainDb, width, mono, invL, invR, bassMono, bassHz` |
 | MIDI FX (midifx) | `scale, root, chord, arp, arpRate, arpOct, arpGate` |
@@ -1548,7 +1555,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-533 parámetros de 27 familias en v137. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+546 parámetros de 29 familias en v151. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 283
 
@@ -1963,7 +1970,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | mode | — | string | — | — | "stereo" | stereo · ms | No | — |
 | autoGain | — | boolean | — | — | false | — | No | — |
 
-#### Glue Comp · comp · 9
+#### Glue Comp · comp · 10
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1976,6 +1983,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | makeup | Makeup | number · dB | -6 a 18 | 0.5 | 2 | — | Sí | — |
 | scHpf | SC HPF | number · Hz | 20 a 1000 | 5 | 90 | — | Sí | — |
 | scMode | — | string | — | — | — | curve = Interno / Curva · audio = Sidechain de audio | No | — |
+| model | Detector | string | — | — | "classic" | classic = Classic · clean = Clean · vca = VCA · fet = FET · optical = Optical · mu = Vari-Mu | No | — |
 
 #### Gate / Expander · gate · 5
 
@@ -2033,7 +2041,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | mix | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
 | freq | Snap | number · Hz | 400 a 6000 | 50 | 1800 | — | No | — |
 
-#### Track Delay & Space · trackfx · 6
+#### Track Delay & Space · trackfx · 8
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2043,6 +2051,8 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | revMix | Rev Mix | number · % | 0 a 85 | 1 | 16 | — | No | — |
 | hiCut | HiCut | number · Hz | 1000 a 16000 | 100 | 7200 | — | No | — |
 | revPre | Rev Pre | number · ms | 0 a 250 | 1 | — | — | No | — |
+| room | Espacio | string | — | — | "classic" | classic = Classic · room = Room · plate = Plate · hall = Hall | No | — |
+| duck | Duck | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 
 #### Multiband 3B · mb · 39
 
@@ -2112,6 +2122,26 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | mix | Mezcla | number · % | 0 a 100 | — | 100 | — | Sí | — |
 | detail | Suavizado espectral | number · bins | 1 a 24 | — | 5 | — | Sí | — |
 | outDb | Salida | number · dB | -24 a 12 | — | 0 | — | Sí | — |
+
+#### V-Bass Harmonics · bassharm · 4
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| frequency | Banda grave | number · Hz | 45 a 220 | — | 100 | — | Sí | — |
+| amount | Armónicos | number · % | 0 a 100 | — | 25 | — | Sí | — |
+| even | Pares | number · % | 0 a 100 | — | 65 | — | Sí | — |
+| listen | Solo armónicos | number | 0 a 1 | — | 0 | — | Sí | — |
+
+#### V-Rider · rider · 6
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| targetDb | Objetivo | number · dB | -36 a -8 | — | -18 | — | Sí | — |
+| rise | Subida máx. | number · dB | 0 a 12 | — | 3 | — | Sí | — |
+| cut | Recorte máx. | number · dB | 0 a 18 | — | 6 | — | Sí | — |
+| response | Respuesta | number · ms | 30 a 900 | — | 180 | — | Sí | — |
+| floorDb | Piso | number · dB | -80 a -38 | — | -54 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | — | 100 | — | Sí | — |
 
 #### Comb Feedback · combfb · 4
 
