@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v141">
+<meta name="vigilio-release" content="v142">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1345,6 +1345,8 @@ button.vd-dlg-danger:hover{background:rgba(239,68,68,.26)!important}
 #vdSerumHost .s2-pmeta select{min-width:86px!important;max-width:210px;flex:1 1 110px!important;padding:2px 4px!important;font-size:9.8px!important}
 #vdSerumHost .s2-busmeta{display:none}
 #vdSerumHost .s2-pmeta .s2-pnav button,#vdSerumHost .s2-pmeta .s2-actbtn{padding:2px 5px!important;font-size:8.8px!important;white-space:nowrap}
+#vdSerumHost #vdSynthBankOpen:not([hidden]){display:inline-flex;gap:3px;flex:none;align-items:center;width:auto!important}
+#vdSerumHost #vdSynthBankOpen svg{width:12px;height:12px;flex:none}
 #vdSerumHost .s2-top-actions{display:inline-flex;align-items:center;gap:2px;flex-wrap:nowrap;flex:none}
 #vdSerumHost .s2-top-actions .vd-dd-btn,#vdSerumHost .s2-top-actions button,#vdSerumHost .s2-main-cluster button{padding:2px 5px!important;font-size:9px!important;white-space:nowrap}
 #vdSerumHost .s2-main-cluster{display:inline-flex;align-items:center;gap:3px;flex:none;margin-left:auto}
@@ -4883,7 +4885,7 @@ function vdBindDeviceButton(button,onPress) {
      <div id="vdDevReserve" class="hidden">
       <div id="vdDevSerum" class="vd-devpane hidden">
        <div id="vdSerumHost"><div id="s3SerumWrap">
-  <section id="s3s_lab" class="vd-serumpanel"><!-- S2V2_HTML_START --><div class="synthwrap"><div class="synth"><div class="synthtop"><div class="brand">VIGILIO <span style="color:var(--vd-hl)">SYNTH</span><small>SYNTH · V2</small></div><div class="tabs" id="s3s_synthTabs"></div><div class="s2-pmeta"><div class="s2-pnav"><button type="button" id="s3s_prevPreset" title="Preset anterior">◀</button><button type="button" id="s3s_nextPreset" title="Siguiente preset">▶</button></div><select id="s3s_presets" aria-label="Preset"></select><span id="s3s_presetMeta" class="s2-busmeta">INIT · Vigilio Synth</span><span id="s3s_stateBadge" class="s2-state-pill">SYNTH</span><div class="vd-dd"><button type="button" class="vd-dd-btn s2-actbtn" id="vdSerumPresetActBtn" data-dd-toggle="vdSerumPresetActMenu" aria-haspopup="menu" aria-expanded="false" title="Acciones de preset (INIT, Deshacer, JSON)">Preset ▾</button><div class="vd-dd-menu hidden" id="vdSerumPresetActMenu" role="menu"><button type="button" id="s3s_undoPatch" class="vd-dd-item s2-actbtn" role="menuitem">↶ Deshacer cambio</button><button type="button" id="s3s_init" class="vd-dd-item s2-actbtn" role="menuitem">INIT Patch</button><button type="button" id="s3s_savePatch" class="vd-dd-item s2-actbtn" role="menuitem">Exportar JSON ↓</button><button type="button" id="s3s_loadPatch" class="vd-dd-item s2-actbtn" role="menuitem">Importar JSON ↑</button></div></div><input type="file" id="s3s_patchFile" accept=".json" hidden></div><div class="s2-top-actions"><div class="vd-dd"><button type="button" class="vd-dd-btn cyan" id="vdSerumPresetsDdBtn" data-dd-toggle="vdSerumPresetsMenu" aria-haspopup="menu" title="Recetas rápidas de síntesis"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg> Recetas <svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vd-dd-menu hidden" id="vdSerumPresetsMenu" role="menu"><button type="button" class="s3-sd-btn vd-dd-item" data-s3sdr="wtpos" role="menuitem"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h2l2-6 3 12 3-14 3 14 2-6 2 3h3"/></svg><span>WT POS Morph 1/8</span></button><button type="button" class="s3-sd-btn vd-dd-item" data-s3sdr="supersaw" role="menuitem"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg><span>Supersaw 7v · BLEND 80 · WIDTH 100</span></button><button type="button" class="s3-sd-btn vd-dd-item" data-s3sdr="reese" role="menuitem"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg><span>Neuro Reese 3v · WIDTH 25</span></button><button type="button" class="s3-sd-btn vd-dd-item" data-s3sdr="halftime" role="menuitem"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Halftime Stab 3v</span></button><button type="button" class="s3-sd-btn vd-dd-item" data-s3sdr="layers3" role="menuitem"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="9.5" y="4" width="5" height="16" rx="1"/><rect x="16" y="4" width="5" height="16" rx="1"/></svg><span>3 Capas Centro+Lados</span></button><button type="button" class="s3-sd-btn vd-dd-item" data-s3sdr="autopan" role="menuitem"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 2 21 6 17 10"/><line x1="3" y1="6" x2="21" y2="6"/><polyline points="7 22 3 18 7 14"/><line x1="21" y1="18" x2="3" y2="18"/></svg><span>Auto-Pan LFO1 → PAN ±30%</span></button></div></div><button id="s3s_abBtn" type="button" class="vd-btn" title="Comparar Patch A / B con compensación de nivel">A/B: A</button><button id="s3s_panic" type="button" class="vd-btn" data-help="serum.panic" title="Silenciar todas las voces colgadas">■ Panic</button></div><div class="s2-main-cluster"><div id="s3s_masterKnob"></div><div class="mainmeter" title="Medidor de salida Serum"><i id="s3s_meter"></i></div><button id="s3s_audioStart" type="button" class="vd-btn pri" data-help="serum.audio" title="Activar o verificar motor Web Audio de Vigilio Synth">Engine: Listo</button></div></div><div id="s3s_oscMapPanel" class="s2-oscmap-panel hidden" aria-label="Editor OSC Mapping Nota y Velocity"></div><div id="s3s_oscPage"><div id="s3s_wtImportError" class="s2-wt-import-error" role="status" hidden></div><div class="synthgrid" id="s3s_oscGrid"></div></div><div id="s3s_mixPage" class="altpage hidden"></div><div id="s3s_fxPage" class="altpage hidden"></div><div id="s3s_matrixPage" class="altpage hidden"></div><div id="s3s_globalPage" class="altpage hidden"></div><div class="modarea" id="s3s_modArea"></div><!-- S2V2_HTML_END --><div class="performance-dock" aria-label="Teclado y controles de interpretación">
+  <section id="s3s_lab" class="vd-serumpanel"><!-- S2V2_HTML_START --><div class="synthwrap"><div class="synth"><div class="synthtop"><div class="brand">VIGILIO <span style="color:var(--vd-hl)">SYNTH</span><small>SYNTH · V2</small></div><div class="tabs" id="s3s_synthTabs"></div><div class="s2-pmeta"><button type="button" class="vd-dd-btn cyan s2-actbtn" id="vdSynthBankOpen" aria-haspopup="dialog" title="Banco de presets · Escuchar, comparar y cargar sonidos editables" hidden><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16m5-16v16m4-15 6 15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg> Banco</button><div class="s2-pnav"><button type="button" id="s3s_prevPreset" title="Preset anterior">◀</button><button type="button" id="s3s_nextPreset" title="Siguiente preset">▶</button></div><select id="s3s_presets" aria-label="Preset"></select><span id="s3s_presetMeta" class="s2-busmeta">INIT · Vigilio Synth</span><span id="s3s_stateBadge" class="s2-state-pill">SYNTH</span><div class="vd-dd"><button type="button" class="vd-dd-btn s2-actbtn" id="vdSerumPresetActBtn" data-dd-toggle="vdSerumPresetActMenu" aria-haspopup="menu" aria-expanded="false" title="Acciones de preset (INIT, Deshacer, JSON)">Preset ▾</button><div class="vd-dd-menu hidden" id="vdSerumPresetActMenu" role="menu"><button type="button" id="s3s_undoPatch" class="vd-dd-item s2-actbtn" role="menuitem">↶ Deshacer cambio</button><button type="button" id="s3s_init" class="vd-dd-item s2-actbtn" role="menuitem">INIT Patch</button><button type="button" id="s3s_savePatch" class="vd-dd-item s2-actbtn" role="menuitem">Exportar JSON ↓</button><button type="button" id="s3s_loadPatch" class="vd-dd-item s2-actbtn" role="menuitem">Importar JSON ↑</button></div></div><input type="file" id="s3s_patchFile" accept=".json" hidden></div><div class="s2-top-actions"><div class="vd-dd"><button type="button" class="vd-dd-btn cyan" id="vdSerumPresetsDdBtn" data-dd-toggle="vdSerumPresetsMenu" aria-haspopup="menu" title="Recetas rápidas de síntesis"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg> Recetas <svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vd-dd-menu hidden" id="vdSerumPresetsMenu" role="menu"><button type="button" class="s3-sd-btn vd-dd-item" data-s3sdr="wtpos" role="menuitem"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h2l2-6 3 12 3-14 3 14 2-6 2 3h3"/></svg><span>WT POS Morph 1/8</span></button><button type="button" class="s3-sd-btn vd-dd-item" data-s3sdr="supersaw" role="menuitem"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg><span>Supersaw 7v · BLEND 80 · WIDTH 100</span></button><button type="button" class="s3-sd-btn vd-dd-item" data-s3sdr="reese" role="menuitem"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg><span>Neuro Reese 3v · WIDTH 25</span></button><button type="button" class="s3-sd-btn vd-dd-item" data-s3sdr="halftime" role="menuitem"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Halftime Stab 3v</span></button><button type="button" class="s3-sd-btn vd-dd-item" data-s3sdr="layers3" role="menuitem"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="9.5" y="4" width="5" height="16" rx="1"/><rect x="16" y="4" width="5" height="16" rx="1"/></svg><span>3 Capas Centro+Lados</span></button><button type="button" class="s3-sd-btn vd-dd-item" data-s3sdr="autopan" role="menuitem"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 2 21 6 17 10"/><line x1="3" y1="6" x2="21" y2="6"/><polyline points="7 22 3 18 7 14"/><line x1="21" y1="18" x2="3" y2="18"/></svg><span>Auto-Pan LFO1 → PAN ±30%</span></button></div></div><button id="s3s_abBtn" type="button" class="vd-btn" title="Comparar Patch A / B con compensación de nivel">A/B: A</button><button id="s3s_panic" type="button" class="vd-btn" data-help="serum.panic" title="Silenciar todas las voces colgadas">■ Panic</button></div><div class="s2-main-cluster"><div id="s3s_masterKnob"></div><div class="mainmeter" title="Medidor de salida Serum"><i id="s3s_meter"></i></div><button id="s3s_audioStart" type="button" class="vd-btn pri" data-help="serum.audio" title="Activar o verificar motor Web Audio de Vigilio Synth">Engine: Listo</button></div></div><div id="s3s_oscMapPanel" class="s2-oscmap-panel hidden" aria-label="Editor OSC Mapping Nota y Velocity"></div><div id="s3s_oscPage"><div id="s3s_wtImportError" class="s2-wt-import-error" role="status" hidden></div><div class="synthgrid" id="s3s_oscGrid"></div></div><div id="s3s_mixPage" class="altpage hidden"></div><div id="s3s_fxPage" class="altpage hidden"></div><div id="s3s_matrixPage" class="altpage hidden"></div><div id="s3s_globalPage" class="altpage hidden"></div><div class="modarea" id="s3s_modArea"></div><!-- S2V2_HTML_END --><div class="performance-dock" aria-label="Teclado y controles de interpretación">
 <div class="perf-module"><div class="perf-head"><button id="s3s_dockPlay" class="perf-power" title="Reproducir o parar el clip de Studio" aria-label="Reproducir o parar clip">▶</button> CLIP</div><div id="s3s_clipMini" class="perf-mini"></div><div class="perf-bottom"><button id="s3s_dockRoll" title="Abrir Piano Roll">EDIT ↗</button></div></div>
 <div class="perf-module"><div class="perf-head"><button id="s3s_arpToggle" class="perf-power" aria-pressed="false" title="Arpegiador de las notas pulsadas">⏻</button> ARP</div><div class="perf-mini" id="s3s_arpMini"><svg viewBox="0 0 64 30"><path d="M0 7H64M0 15H64M0 23H64" stroke="#334c58"/><path d="M3 23h9M18 16h9M33 8h9M48 16h9" stroke="#8c72ba" stroke-width="5"/></svg></div><div class="perf-bottom"><select id="s3s_arpRate" aria-label="Velocidad del arpegiador"><option value="2">1/8</option><option value="1" selected>1/16</option><option value="4">1/4</option></select></div></div>
 <div class="perf-module perf-wheels" id="s3s_wheelsWrap" aria-label="Ruedas Pitch Bend y Mod Wheel">
@@ -5577,6 +5579,16 @@ El formato local es {"version":1,"operations":[{"op":"project.tempo","args":{"bp
 **Piano Roll.** Crea un clip vacío en la pista con instrumento y añade notas. Doble clic o Draw también permiten empezar en una rejilla vacía. En pistas melódicas, Fold conserva las notas escritas fuera de escala y Resaltar controla el color por separado. MIDI FX comienza en cromática, con `scale: "off"`. Activa una escala en MIDI FX únicamente si quieres que cambie el tono que suena. En el Drum Rack, Fold muestra los pads usados cuando ya hay golpes.
 
 Para un Reese editable, crea la pista con track.create e instrumento serum, carga synth.preset con reese, modifica WT POS con synth.patch y usa synth.route para asignar LFO1 a Apos. Genera el riff con midi.pattern, añade Saturator y Shaper con effect.add y ajusta según los parámetros publicados. Para un huayno, crea pistas vwinds y vstrings, elige quena y charango con instrument.configure e intercala la melodía con rasgueos. Comprueba el arreglo en Arrangement y asigna variaciones a escenas si las vas a lanzar en Session.
+
+### Banco de Vigilio Synth
+
+Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con frases MIDI editables entre DnB, Dancefloor, Jump Up, Liquid, Neurofunk, Halftime, Dubstep, Riddim, Colour Bass y Reggaetón. Son diseños propios y la carga de CPU indicada es orientativa.
+
+- Filtra por estilo, función y técnica. Prueba dos o tres candidatos sobre la misma frase. **Espacio** inicia o detiene la escucha, **F** marca un favorito y **Esc** cierra el banco. **A** escucha la pista actual y **B** la selección. Con **Mi MIDI** usa las primeras 24 notas activas dentro de 32 pasos. Escucha luego la pista en la mezcla para comprobar los efectos externos y los buses.
+- Escoge una variación de 10 o 25 % y protege sub, afinación y nivel. Usa una semilla distinta para explorar otro color. Conserva el ID, la semilla, los bloqueos y las macros del resultado elegido. Cambia también el registro, el ritmo de respuesta y la articulación entre secciones.
+- En **Neuro Reese** prueba M1 a 30 con una respuesta corta y huecos para la caja. En **Prism Bass**, prueba una guía menor con Colour Resonator y deja el sub en otra pista. Comprueba la fase en mono y compara a nivel similar antes de aceptar.
+- **Cargar en pista** aplica el sonido. En los presets de fábrica puedes pedir por separado la demo MIDI y un efecto de pista. En Colour Bass el efecto añade una pista de guía. Revisa dónde quedó el material y deshaz la operación si compite con una parte existente. **Mi banco** guarda sonidos personales en el navegador. Exporta el JSON para moverlos de equipo. Mantén los sonidos con archivos externos en un proyecto portátil.
+- Para ahorrar contexto, usa `query_production` con `{"name":"synth.bank","args":{"genre":"neuro","limit":3}}` y pide el detalle con `{"name":"synth.bank","args":{"id":"neuro.reactor.01"}}`. En la transacción usa `synth.preset` con argumentos como `{"trackId":"ID_REAL","preset":"neuro.reactor.01","variation":25,"seed":7,"lock":["sub","pitch","volume"],"macros":{"M1":30}}`. Sustituye el ID de pista por el del Synth. Las intensidades válidas son 0, 10, 25, 50 y 80. Las macros M1–M8 usan enteros de 0 a 100 y su destino depende del preset. Los bloqueos disponibles son `sub`, `pitch`, `volume`, `osc`, `envelope`, `mod` y `fx`. La orden carga el sonido. Programa los clips y efectos de pista por separado.
 
 ### Controles para crear un sonido editable
 
@@ -9429,6 +9441,7 @@ function pbCents(p){
 }
 function resolveOscSampleBuffer(c,p,o){
  const assetId=p?.[o+'smpId'];
+ if(!assetId&&c&&p?.[o+'smpName']==='Vigilio · Núcleo granular')return window.VigilioSynthBank?.grain(c)||null;
  return assetId&&c?window.__vdSerumWtBridge?.getSampleAudio(c,assetId)||null:null;
 }
 function envVal(t,a,d,s,r,off=Infinity,h=0){
@@ -9813,7 +9826,7 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
     if(v?.off||gAt>=Math.min(v?.cancelAt??Infinity,v?.endTime??Infinity))return;
     const gSrc=c.createBufferSource(), gEnv=c.createGain();
     gSrc.buffer=smpBuf;
-    const posU=clamp((ppCur[o+'smpPos']??0)/100,0,0.96);
+    const posU=clamp(modValue(o+'smpPos',ppCur,rt||[],Math.max(0,gAt-t),vel,n)/100,0,.96);
     const spU=((Math.random()-0.5)*2)*(clamp(ppCur[o+'grnSpread']??18,0,100)/200);
     const offS=clamp(posU+spU,0,0.94)*Math.max(0.02,smpBuf.duration-0.02);
     const gDur=clamp((ppCur[o+'grnLen']??80)/1000,0.015,0.4);
@@ -10638,7 +10651,8 @@ if(!window.__s2FltUiBound){window.__s2FltUiBound=1;
 })();
 /* S2PAR_RUNTIME_END */
 /* S2PAR_MODBOT_START */function macroKnobHtml(k){
- const d=D[k], md=(typeof modDest!=='undefined'&&modDest.includes(k))?'1':'0', mId='M'+k.slice(5);
+ const label=window.VigilioSynthBank?.macroName(k,routes);
+ const d=label?{...D[k],label}:D[k], md=(typeof modDest!=='undefined'&&modDest.includes(k))?'1':'0', mId='M'+k.slice(5);
  return `<div class="knob" data-knob="${k}" data-mod-dest="${md}"><span class="klabel s2-mhandle" data-modsrc="${mId}" title="Arrastra ${mId} hacia una perilla ámbar para asignar modulación">⠿ ${d.label}</span><div class="dial" tabindex="0" role="slider" aria-label="${k} ${d.label}" aria-valuemin="${d.min}" aria-valuemax="${d.max}"><div class="s2-livepin"></div></div><span class="kval"></span><div class="s2-modpills"></div></div>`;
 }
 function buildModBottom(){
@@ -12176,6 +12190,8 @@ if(typeof refresh==='function'){
  refresh=function(){
   const r=_origS3Ref.apply(this,arguments);
   if(_s3CustomMeta&&$('presetMeta'))$('presetMeta').textContent=_s3CustomMeta;
+  const option=$('presets')?.querySelector('option[value="-1"]');
+  const label=_s3CustomMeta||'Preset Studio / custom';if(option&&option.textContent!==label)option.textContent=label;
   return r;
  };
 }
@@ -12937,6 +12953,7 @@ drawIdle(); syncUi();
 })();
 
 </script>
+<script src="./vigilio-synth-bank.js"></script>
 <script id="vigilio-daw-core-js">
 /* ==================== VIGILIO DAW CORE ==================== */
 (()=>{
@@ -18335,6 +18352,13 @@ const vdParameterChanges=(()=>{
  }
  function synthDefaults(track){
   const id=track.parameterPresetId;
+  if(typeof id==='string'&&id.startsWith('bank:')&&window.VigilioSynthBank){
+   const bank=window.VigilioSynthBank,entry=bank.find(id.slice(5));
+   try{
+    if(entry)return {source:'Banco · '+entry.label,values:synthValues(bank.state(entry,track.synthBankOptions))};
+    if(id==='bank:local'&&track.synthBankBase)return {source:'Mi banco',values:synthValues(bank.validateState(track.synthBankBase))};
+   }catch{/* An older or foreign project may have no usable baseline. */}
+  }
   if(typeof id==='string'&&Object.hasOwn(synthPresets,id)){
    return defaults('synth:'+id,()=>({source:'Preset · '+synthPresets[id],values:synthValues(makeSerumPreset(id))}));
   }
@@ -18466,7 +18490,7 @@ const vdParameterChanges=(()=>{
   return ()=>persistEdits(owner,slot,difference(base,read(),'Guardada'));
  }
  function reset(owner,slot){
-  if(!slot||slot==='synth')delete owner.parameterPresetId;
+  if(!slot||slot==='synth'){delete owner.parameterPresetId;delete owner.synthBankOptions;delete owner.synthBankBase;}
   const slots=records.get(owner);
   for(const [key,rec] of slots||[]){
    if(slot==='pads'?!key.startsWith('pad:'):slot&&key!==slot)continue;
@@ -32029,6 +32053,7 @@ function stopPerformanceInputs(){
  document.querySelectorAll('[data-skbnote].latched').forEach(key=>key.classList.remove('latched'));
 }
 function stopPlayback(resetPos=true, opts={}){
+ window.VigilioSynthBank?.stop();
  vdSoundLab.stopPreview();
  pendingArrangementSeek=null;
  lastPlaybackDelay=null;
@@ -44863,6 +44888,77 @@ const SERUM_QUICK_RECIPES={
  autopan:{meta:'Auto-Pan LFO 1 (1/4 Sync a PAN +-30%)',fxChain:['FILTER FX','EQ','COMPRESSOR','DELAY','CONVOLVE','DISTORTION'],
   patch:{Aon:1,Awave:0,Apos:67,Auni:1,Adet:0,Apan:0,lfoShape:0,lfoSync:1,lfoRate:4,lfoDepth:100,subOn:1,subDirect:1,subLevel:36,F1on:1,F1cut:84},routes:[['LFO1','Apan',30]]}
 };
+// The browser is an isolated audition surface. Only an explicit load edits the project.
+window.VigilioSynthBank?.attach({
+ openButton:$('vdSynthBankOpen'),
+ snapshot(){
+  const t=P.tracks.find(t=>t.id===_loadedSerumTrackId);
+  if(!t||t.kind!=='serum'||t.frozen){toast('Abre un Vigilio Synth sin congelar.');return;}
+  const project=P,clip=getPrimarySelectedClip(),hasMidi=clip?.kind==='midi'&&clip.notes?.some(n=>!n.muted);
+  const notes=hasMidi?clip.notes.filter(n=>!n.muted&&n.d>0&&n.s>=0).sort((a,b)=>a.s-b.s):[];
+  const offset=notes[0]?.s||0;
+  const midi=notes.slice(0,24).filter(n=>n.s-offset<32).map(n=>[n.s-offset,Math.min(n.d,32-(n.s-offset)),n.p,n.v]);
+  const ti=P.tracks.indexOf(t);
+  let start=Math.max(0,Math.floor(playbackState.posBar||0));
+  for(const c of P.clips.filter(c=>!c.sessionOnly&&c.track===ti).sort((a,b)=>a.start-b.start)){
+   if(c.start<start+1&&start<c.start+c.len)start=Math.ceil(c.start+c.len);
+  }
+  return {t,project,midi,midiLabel:midi.length?clip.name:'',start,bpm:P.bpm,
+   label:t.serumLabel||t.name,state:structuredClone(window.s3SerumApi.exportState())};
+ },
+ output(){
+  const ctx=window.vdGetMasterCtx();ensureMasterRouting(ctx);
+  return {ctx,target:masterIn};
+ },
+ async load(snapshot,choice){
+  const {t,start}=snapshot,{entry,opts,insert,fx}=choice;
+  if(P!==snapshot.project||!P.tracks.includes(t)||t.id!==_loadedSerumTrackId||t.frozen)
+   throw Error('La pista cambió. Vuelve a abrir el banco.');
+  if(playbackState.recording||recStarting||playbackState.playing||playbackState.preparing||diskListening?.compact)
+   throw Error('Detén el transporte y vuelve al editor antes de cargar.');
+  if(JSON.stringify(snapshot.state)!==JSON.stringify(window.s3SerumApi.exportState()))
+   throw Error('El sonido cambió. Vuelve a abrir el banco para conservar tus ajustes.');
+  syncCurrentTrackSerum();
+  if(entry.local){
+   const st=window.VigilioSynthBank.validateState(entry.local);
+   pushHistory();vdParameterChanges.reset(t,'synth');
+   t.parameterPresetId='bank:local';t.synthBankBase=structuredClone(st);t.serumLabel=entry.label;
+   P.serumStates[t.id]=st;loadTrackSerumIntoUi(t);invalidateTrackSerumCache(t);
+   renderTrackHeads();scheduleAutosave();toast('Cargado · '+entry.label);return;
+  }
+  const trackId=t.id,operations=[],add=(op,args)=>operations.push({op,args});
+  const prefix='sb-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
+  add('synth.preset',{trackId,preset:entry.id,...opts});
+  let selected;
+  const addMidi=(tid,id,name,bar,notes)=>{
+   const steps=getClipTimeSigMetrics({start:bar,len:1,kind:'midi'},P).stepsPerBar;
+   add('clip.create',{trackId:tid,id,name,start:bar,bars:1});
+   add('midi.add',{clipId:id,notes:notes.map(([s,d,p,v])=>({s:s*steps/16,d:d*steps/16,p,v}))});
+  };
+  if(insert){
+   if(P.clips.some(c=>!c.sessionOnly&&P.tracks[c.track]===t&&c.start<start+1&&start<c.start+c.len))
+    throw Error('El compás ya tiene un clip. Vuelve a abrir el banco.');
+   selected=prefix+'-midi';addMidi(trackId,selected,entry.label,start,window.VigilioSynthBank.demo(entry));
+  }
+  if(fx){
+   const colour=entry.genre==='colour',type=colour?'colour':'sat',deviceId=prefix+'-fx';
+   add('effect.add',{trackId,id:deviceId,type});
+   add('effect.configure',{trackId,deviceId,values:colour?{mix:27,lowCut:160,resonance:6,colourMode:'harmonic'}:{drive:3,wet:24,outDb:-1}});
+   if(colour){
+    const sourceId=prefix+'-guide',base=entry.root+12;
+    add('track.create',{id:sourceId,name:'Guía · '+entry.label,instrument:'midi'});
+    addMidi(sourceId,prefix+'-chord','Guía menor',start,[0,3,7].map(d=>[0,16,base+d,94]));
+    add('effect.detector',{trackId,deviceId,sourceId,input:'midi'});
+   }
+  }
+  const plan=vigilioProduction.prepare({version:1,operations});
+  await vigilioProduction.commit(plan.ticket);
+  if(selected&&P.tracks[UI.selTrack]?.id===trackId){
+   UI.selClips.clear();UI.selClips.add(selected);UI.selNotes.clear();drawAll();
+  }
+  toast(entry.label+(insert?' · MIDI en compás '+(start+1):'')+(fx?' · FX añadidos':''));
+ }
+});
 function applySerumQuickRecipe(key){
  const r=SERUM_QUICK_RECIPES[key]; if(!r||!window.s3SerumApi?.loadFullPreset)return false;
  const owner=typeof getSingletonFloatOwner==='function'?getSingletonFloatOwner('vdDevSerum'):null;
@@ -50389,12 +50485,25 @@ const vigilioProduction=(()=>{
   patch[osc+'mode']=1+['sample','granular','spectral'].indexOf(one(a.mode,['sample','granular','spectral']));
   return t.name+' · '+osc+' · '+asset.name;
  });
- register('synth.preset','instruments','Cargar un preset nativo en el Synth.',{trackId:'ID de Synth',preset:'init, lead, reese, sub, pluck o pad'},(p,a)=>{
-  const t=track(p,a.trackId);if(t.kind!=='serum')fail('Se requiere Vigilio Synth.');
+ register('synth.preset','instruments','Cargar un preset nativo o un ID de synth.bank en el Synth.',{
+  trackId:'ID de Synth',preset:'init, lead, reese, sub, pluck, pad o ID de synth.bank',
+  seed:'Entero de 0 a 4294967295',variation:'0, 10, 25, 50 u 80',lock:'Lista de grupos bloqueados',macros:'Objeto M1 a M8 de 0 a 100'
+ },(p,a)=>{
+  const t=track(p,a.trackId);if(t.kind!=='serum'||t.frozen)fail('Se requiere Vigilio Synth sin congelar.');
+  const bank=window.VigilioSynthBank,entry=bank?.find(a.preset);
+  if(entry){
+   const opts=bank.options(a);
+   (p.serumStates??={})[t.id]=bank.state(entry,opts);
+   t.parameterPresetId='bank:'+entry.id;t.synthBankOptions=opts;t.serumLabel=entry.label;
+   delete t.synthBankBase;
+   return t.name+' · '+entry.label+(opts.variation?' · '+opts.variation+'% / '+opts.seed:'');
+  }
+  if(['variation','lock','seed','macros'].some(key=>Object.hasOwn(a,key)))fail('Las variaciones y macros requieren un ID de synth.bank.');
   const preset=one(a.preset,['init','lead','reese','sub','pluck','pad']);
   (p.serumStates??={})[t.id]=makeSerumPreset(preset);
+  delete t.synthBankOptions;delete t.synthBankBase;
   t.parameterPresetId=preset;t.serumLabel=preset==='init'?'INIT Saw':preset;return t.name+' · '+preset;
- });
+ },['trackId','preset']);
  register('synth.route','instruments','Asignar una ruta real de Matrix usando las definiciones del Synth.',{
   trackId:'ID de Synth',source:'Fuente publicada en synth.matrix',target:'Destino publicado en synth.matrix',amount:'Cantidad –100 a 100',curve:'Remapeo opcional {x,y,c}',muted:'Silenciar ruta'
  },(p,a)=>{
@@ -50975,6 +51084,7 @@ const vigilioProduction=(()=>{
   ['session.scenes','read','Escenas y asignaciones por ID.'],
   ['track.inspect','read','Instrumento, dispositivos y automatización por ID.'],
   ['device.inspect','read','Rangos y valores publicados de un dispositivo.'],
+  ['synth.bank','read','Presets por query, genre, kind, tag, role, technique, cpu o id para detalle, demo y macros.'],
   ['synth.matrix','read','Fuentes y destinos de la Matrix.'],
   ['drum.models','read','Rangos y unidades de los cuatro modelos de síntesis.'],
   ['sampler.zones','read','Zonas, velocity, recorte y loop por ID.'],
@@ -51108,6 +51218,16 @@ const vigilioProduction=(()=>{
    const d=device(p,args.trackId,args.deviceId);
    return {id:d.id,type:d.type,on:!!d.on,parameters:page(parameterRows(nativeEffectSchema(d.type),d.params,DEVICE_AUTOMATION[d.type]),args),...(d.type==='eq8'?{bands:d.params.bands}:{}),...(d.type==='rack'?{branches:page((d.params.chains||[]).map(b=>({id:b.id,name:b.name,devices:rackBranchDevices(b).map(d=>({id:d.id,type:d.type}))})),args)}:{})};
   }
+  if(name==='synth.bank'){
+   const bank=window.VigilioSynthBank;if(!bank)fail('Banco no disponible. Actualiza el estudio.');
+   keys(args,['id','query','genre','tag','cpu','role','kind','technique','limit','offset','variation','lock','seed','macros']);
+   if(args.id!==undefined){
+    const e=bank.find(args.id);if(!e)fail('Preset desconocido.');
+    return bank.detail(e,args);
+   }
+   const result=page(bank.search(args),args);
+   return {...result,items:result.items.map(bank.describe)};
+  }
   if(name==='synth.matrix'){const spec=window.s3SerumApi.productionMatrix();return {sources:spec.sources,destinations:page(spec.destinations,args)};}
   if(name==='drum.models')return Object.fromEntries(Object.entries(DRUM_DESIGN).map(([m,rows])=>[m,rows.map(([label,min,max,defaultValue,unit])=>({label,min,max,defaultValue,unit}))]));
   if(name==='sampler.zones'){
@@ -51115,7 +51235,7 @@ const vigilioProduction=(()=>{
    return page(t.pluginParams?.zones||[],args);
   }
   if(name==='master.effects')return {models:Object.entries(MASTER_DEVICE_TYPES).map(([id,{name,fields}])=>({id,name,fields:fields.map(([id,label,min,max,step])=>({id,label,min,max,step}))})),devices:p.master?.devices||[]};
-  if(name==='library.presets')return {synth:['init','lead','reese','sub','pluck','pad'],amp:Object.keys(AMP_PRESETS),mb:Object.keys(MB_PRESETS)};
+  if(name==='library.presets')return {bank:'synth.bank',synth:['init','lead','reese','sub','pluck','pad'],amp:Object.keys(AMP_PRESETS),mb:Object.keys(MB_PRESETS)};
   if(name==='midi.notes'){
    const c=clip(p,args.clipId);if(c.kind!=='midi')fail('Se requiere MIDI.');
    return {notes:page(c.notes||[],args),expression:page(c.midiExpression||[],args)};
@@ -51349,6 +51469,7 @@ const vigilioProduction=(()=>{
  return {catalog,parameterSearch,lookupHelp,read,prepare,commit,undoLast,setOwner,ownsProject:id=>id===owner&&ownerProject?.deref()===P,audit:()=>audit.slice(),cancel,planStatus,hasPending:ticket=>stages.has(ticket)};
 })();
 window.VigilioProduction=Object.freeze({
+ synthBank:(args={})=>vigilioProduction.read('synth.bank',args),
  search:(args)=>structuredClone(vigilioProduction.catalog(args)),searchParameters:(args)=>structuredClone(vigilioProduction.parameterSearch(args)),
  help:(args)=>structuredClone(vigilioProduction.lookupHelp(args))
 });

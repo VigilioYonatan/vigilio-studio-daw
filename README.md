@@ -88,6 +88,10 @@ From the top bar, open **More tools (⋮) → Themes**. The tutorial shows this 
 
 ## Native Instruments
 
+Open **Banco** in Vigilio Synth to audition 174 factory sounds across ten styles. Compare a candidate against your current patch with the same notes, change the eight macros, and save variations with a repeatable seed. Loading a factory patch can also insert its MIDI phrase and an optional effect. Colour Bass patches offer an editable MIDI guide for the Colour Resonator. Personal banks can be exported as JSON.
+
+Agents can query `synth.bank` with a genre and a small limit, then load one ID with `synth.preset`. See the [production guide](vigilio-produccion-musical.md#banco-de-vigilio-synth) for examples.
+
 Nine built-in instruments you can play and edit from MIDI tracks. Click any screenshot to open it at full size.
 
 <table>
