@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v142">
+<meta name="vigilio-release" content="v143">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -4906,6 +4906,7 @@ function vdBindDeviceButton(button,onPress) {
       <div id="vdDevDrum" class="vd-devpane hidden">
        <div class="vd-step-head" data-help="drumSteps">
         <div class="row">
+         <button type="button" class="vd-library-launch" data-nb="drum" title="Banco de kits y grooves">♫ Banco</button>
          <button id="vdDrumModePads" type="button" title="Tocar y editar los sonidos del kit" class="active">16 Pads</button>
          <button id="vdDrumModeSteps" type="button" title="Programar el ritmo del clip MIDI">16 Steps</button>
          <button id="vdDrumModeSplit" type="button" title="Ver Pads a la izquierda, Muestra a la derecha y Pasos abajo a todo lo ancho">Pads + Pasos</button>
@@ -5579,6 +5580,16 @@ El formato local es {"version":1,"operations":[{"op":"project.tempo","args":{"bp
 **Piano Roll.** Crea un clip vacío en la pista con instrumento y añade notas. Doble clic o Draw también permiten empezar en una rejilla vacía. En pistas melódicas, Fold conserva las notas escritas fuera de escala y Resaltar controla el color por separado. MIDI FX comienza en cromática, con `scale: "off"`. Activa una escala en MIDI FX únicamente si quieres que cambie el tono que suena. En el Drum Rack, Fold muestra los pads usados cuando ya hay golpes.
 
 Para un Reese editable, crea la pista con track.create e instrumento serum, carga synth.preset con reese, modifica WT POS con synth.patch y usa synth.route para asignar LFO1 a Apos. Genera el riff con midi.pattern, añade Saturator y Shaper con effect.add y ajusta según los parámetros publicados. Para un huayno, crea pistas vwinds y vstrings, elige quena y charango con instrument.configure e intercala la melodía con rasgueos. Comprueba el arreglo en Arrangement y asigna variaciones a escenas si las vas a lanzar en Session.
+
+### Bancos de instrumentos, ritmos y efectos
+
+En Banco prueba Escuchar y A/B con la misma frase o usa Mi MIDI si hay un clip compatible. La preescucha ajusta su propio nivel. Vuelve a comprobar volumen, dinámica y mono en la mezcla. Solo sonido conserva el arreglo. Solo demo MIDI conserva el timbre. Sonido + demo MIDI inserta un compás. Usa un espacio libre y adapta la frase al tema.
+
+- Para huayno prueba quena en V-Andes Winds, una respuesta de charango en V-Andes Strings y bajo en V-Latin Bass. Deja huecos para respirar. En sikuri alterna dos motivos de zampoña. Para chicha contrapón punteos de V-Chicha Guitar y órgano de V-Cumbia Keys. Usa V-Percussion para acentuar las respuestas.
+- Para neurofunk compara Groove A y B del mismo Drum Rack. Conserva el kick y mueve los fantasmas antes de cambiar el kit. Revisa los pads con muestras propias y las zonas del V-Sampler. Los conjuntos añaden pistas y un bus al tempo del proyecto.
+- Consulta MCP con {"name":"native.bank","args":{"family":"vwinds","genre":"hu","limit":3}}. Pide detalle con {"name":"native.bank","args":{"id":"vwinds.hu.1"}}. Para drum.neuro.1 pide take 0 o 1. Consulta un solo detalle por elección.
+- En un plan usa {"op":"instrument.preset","args":{"trackId":"ID_VIENTOS","preset":"vwinds.hu.1","variation":25,"seed":7}}. Si proteges parámetros usa lock con claves del detalle. Para EQ Eight usa {"op":"effect.preset","args":{"trackId":"ID_PISTA","deviceId":"ID_EQ","preset":"eq8.fx.1"}}. Sustituye los ID por los de la sesión y comprueba el tipo de destino.
+- Esas operaciones cambian ajustes. Para insertar la frase crea el clip con clip.create y añade las notas con midi.add. Escala s y d por pasosPorCompás / 16 y verifica la correspondencia de notas con los pads. Revisa el plan y respeta los permisos.
 
 ### Banco de Vigilio Synth
 
@@ -12954,6 +12965,7 @@ drawIdle(); syncUi();
 
 </script>
 <script src="./vigilio-synth-bank.js"></script>
+<script src="./vigilio-native-bank.js"></script>
 <script id="vigilio-daw-core-js">
 /* ==================== VIGILIO DAW CORE ==================== */
 (()=>{
@@ -19045,6 +19057,10 @@ function calcEqAutoGainLin(p){
 }
 
 function buildDeviceBodyHtml(d){
+ const button=deviceDspAvailable(d)?nativeBankButton(d.type,'',d.id):'';
+ return button+buildNativeDeviceBody(d)
+}
+function buildNativeDeviceBody(d){
  if(!deviceDspAvailable(d))return '<div class="vd-dlg-msg" role="status">DSP '+esc(String(d?.dspVersion??1))+' no disponible. Los ajustes se conservan.</div>';
  const p=d.params||{};
  if(Object.hasOwn(SPECTRAL_FIELDS,d.type))return buildSpectralDeviceBody(d,p);
@@ -22783,7 +22799,10 @@ function buildFretboardStageHtml(tr, {tbl, frets=12, chordFrets=null, showChord=
  </div>`;
 }
 
-function buildVInstBodyHtml(tr, {floating=false, trackIdx=-1}={}){
+function buildVInstBodyHtml(tr, options){
+ return nativeBankButton(tr.pluginId,tr.id)+buildNativeInstrumentBody(tr,options)
+}
+function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
  const pid = tr.pluginId || 'vguitar';
  const def = makeDefaultVInstParams(pid);
  const p = {...def, ...(tr.pluginParams||{})};
@@ -32053,7 +32072,8 @@ function stopPerformanceInputs(){
  document.querySelectorAll('[data-skbnote].latched').forEach(key=>key.classList.remove('latched'));
 }
 function stopPlayback(resetPos=true, opts={}){
- window.VigilioSynthBank?.stop();
+   window.VigilioSynthBank?.stop();
+  window.VigilioNativeBank?.stop();
  vdSoundLab.stopPreview();
  pendingArrangementSeek=null;
  lastPlaybackDelay=null;
@@ -44889,6 +44909,151 @@ const SERUM_QUICK_RECIPES={
   patch:{Aon:1,Awave:0,Apos:67,Auni:1,Adet:0,Apan:0,lfoShape:0,lfoSync:1,lfoRate:4,lfoDepth:100,subOn:1,subDirect:1,subLevel:36,F1on:1,F1cut:84},routes:[['LFO1','Apan',30]]}
 };
 // The browser is an isolated audition surface. Only an explicit load edits the project.
+const nativeShelf=window.VigilioNativeBank;
+function nativeBankButton(family,tid='',did=''){
+ if(!window.VigilioNativeBank?.has(family))return '';
+ return '<button type="button" class="vd-library-launch" data-nb="'+esc(family)+'" data-nbt="'+esc(tid)+'" data-nbd="'+esc(did)+'" title="Banco · escuchar sin cambiar la pista"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v14m4-14v14m4-14v14m2-14 4 14"/></svg>Banco</button>'
+}
+function instrumentPatch(e,options){
+ return nativeShelf.varied(e,options.variation,options.seed,options.lock)
+}
+function applyKitPatch(rack,p){
+ for(const pad of rack){
+  if(pad.wavAssetId||pad.layers?.length||!['kick','snare','hat'].includes(pad.type))continue;
+  const key=pad.type;
+  pad.synthModel=key;pad.synthControls=[...p[key]];pad.dspVersion=2;
+  const note=pad.note-getPadBankBase(rack);
+  pad.decay=key==='kick'?p.decay:key==='snare'?Math.round(90+p.decay*.38):note===10?265:note===13||note===15?420:Math.round(38+p.decay*.12)
+ }
+}
+function fxBankPatch(e){
+ const p=structuredClone(e.params);
+ if(e.family==='amp')return {...AMP_PRESETS[p.preset],...p};
+ if(e.family==='shaper')return {...structuredClone(SHAPER_PRESETS[p.preset]),...p};
+ if(e.family==='eq8'){
+  const {bands}=makeDefaultDevice('eq8').params;
+  bands[0].f=p.hp;bands[2].f=p.hz;bands[2].g=p.db;
+  return {bands,sel:2,audition:false,mode:'stereo'}
+ }
+ return p
+}
+async function renderNativeBank(e,opts={},current=null){
+ const fx=e.fx,drum=e.family==='drum',bpm=opts.bpm||e.bpm;
+ const demo=fx?nativeShelf.find(e.family==='amp'?'vguitar.ch.1':'vkeys.cumb.1'):e;
+ const notes=opts.notes||nativeShelf.detail(demo,opts.take).notes;
+ const bars=Math.max(1,Math.ceil(Math.max(...notes.map(n=>n.s+n.d))/16));
+ const ctx=new OfflineAudioContext(2,Math.ceil((240/bpm*bars+1.1)*48000),48000);
+ const t={id:'bank-preview',kind:drum?'drum':'vinst',pluginId:demo.family,devices:[]};
+ const input=ctx.createGain(),devMap=new Map();
+ if(drum)input.gain.value=.72;
+ if(fx)input.gain.value=.48;
+ if(fx){
+  const d=makeDefaultDevice(e.family);
+  Object.assign(d.params,current||fxBankPatch(e));t.devices.push(d);
+  if(e.family==='colour'){d.params.midiTrack=-1;delete d.params.midiTrackId}
+ }
+ const proj={tracks:[t],bpm,clips:[{kind:'midi',track:0,start:0,len:bars,notes}],tsNum:4,tsDen:4};
+ if(e.family==='colour')await prepareSpectralDevices(ctx,proj,true);
+ connectDeviceChain(ctx,t,input,ctx.destination,{offline:true,registerLive:false,devMap,project:proj});
+ // A mono organ cannot exercise stereo width, and has almost no sibilance.
+ if(e.family==='deesser'){
+  const noise=ctx.createBuffer(1,9600,ctx.sampleRate),data=noise.getChannelData(0);
+  let seed=8127;
+  for(let i=0;i<data.length;i++){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   data[i]=(seed/2147483648-1)*Math.sin(Math.PI*i/data.length)*.85
+  }
+  for(const [i,f] of [4200,6600,8900].entries()){
+   const src=ctx.createBufferSource(),hp=ctx.createBiquadFilter();
+   hp.type='highpass';hp.frequency.value=f;src.buffer=noise;
+   src.connect(hp).connect(input);src.start(.18+i*.65)
+  }
+ }
+ if(e.family==='shaper')scheduleShaperDevicesForTrack(ctx,proj,t,0,{devMap},[],0,bars,0,{offline:true});
+ if(e.family==='colour')scheduleColourDevicesForTrack(ctx,proj,t,0,{devMap},0,bars,0,new Map(),0);
+ const rack=drum?(current||(opts.rack?structuredClone(opts.rack):makeDefaultDrumRack())):null,chokeMap=new Map();
+ if(drum&&!current)applyKitPatch(rack,e.params);
+ if(!drum)t.pluginParams={...makeDefaultVInstParams(demo.family),...(fx?demo.params:current||instrumentPatch(e,opts))};
+ let chord=0,last=-1;
+ for(const n of notes){
+  const when=n.s*15/bpm,dur=n.d*15/bpm;
+  chord=n.s===last?chord+1:0;last=n.s;
+  if(drum)connectAndTriggerDrumPad(ctx,t,rack,resolveDrumPad(rack,n.p+getPadBankBase(rack)-36),n.v,dur,when,input,{offline:true,chokeMap});
+  else{
+   let dest=input;
+   if(e.family==='util'){dest=ctx.createStereoPanner();dest.pan.value=[-.65,.15,.7][chord%3];dest.connect(input)}
+   triggerVInstNote(ctx,t,n.p,n.v,when,dur,dest,{bpm,chordIdx:chord,offline:true,art:n.art})
+  }
+ }
+ return ctx.startRendering()
+}
+nativeShelf?.attach({
+ error:message=>toast(message),render:renderNativeBank,
+ output(){const ctx=window.vdGetMasterCtx();ensureMasterRouting(ctx);return {ctx,target:masterIn}},
+ open(b){
+  const {nb:family,nbt,nbd}=b.dataset;
+  const track=family==='drum'?getDrumEditorTrack():P.tracks.find(t=>nbt?t.id===nbt:t.devices?.some(d=>d.id===nbd));
+  if(!track||track.frozen)throw Error('Elige una pista sin congelar.');
+  const ti=P.tracks.indexOf(track),dev=track.devices?.find(d=>d.id===nbd);
+  const state=()=>family==='drum'?P.drumRacks[track.id]:dev?dev.params:track.pluginParams;
+  const c=P.clips.find(c=>c.track===ti&&c.kind==='midi'&&UI.selClips.has(c.id));
+  const mine=(c?.notes||[]).filter(n=>!n.muted&&n.s<32).sort((a,b)=>a.s-b.s).slice(0,48).map(n=>({...n,d:Math.min(n.d,32-n.s)}));
+  if(family==='drum')for(const n of mine)n.p-=getPadBankBase(state())-36;
+  return {family,track,project:P,dev,current:structuredClone(state()),state,mine,bpm:P.bpm}
+ },
+ kitChanges(rack,patch){
+  const next=structuredClone(rack),changes=[];
+  applyKitPatch(next,patch);
+  next.forEach((pad,i)=>{
+   const old=rack[i],name=pad.name||String(pad.note);
+   if(pad.wavAssetId||pad.layers?.length){changes.push([name,'Muestra o capas protegidas']);return}
+   if(!['kick','snare','hat'].includes(pad.type))return;
+   const describe=p=>[(p.synthControls||[]).join(' / ')||'Inicial',p.decay+' ms'].join(' · ');
+   if(describe(old)!==describe(pad))changes.push([name,describe(old)+' → '+describe(pad)])
+  });
+  return changes
+ },
+ params:e=>e.fx?fxBankPatch(e):e.params,
+ async load(snap,e,opts){
+  const {track,dev,project}=snap;
+  if(P!==project||!P.tracks.includes(track)||track.frozen||dev&&!track.devices.includes(dev)||JSON.stringify(snap.state())!==JSON.stringify(snap.current))throw Error('La pista cambió. Abre el banco otra vez.');
+  if(playbackState.recording||recStarting||playbackState.playing||playbackState.preparing||diskListening?.compact)throw Error('Detén el transporte antes de cargar.');
+  const operations=[],add=(op,args)=>operations.push({op,args});
+  let start=Math.max(0,Math.floor(playbackState.posBar||0));
+  const next=()=> 'nb-'+uid();
+  function insert(id,entry,notes,shift=0){
+   const clipId=next(),steps=getClipTimeSigMetrics({start,len:1,kind:'midi'},P).stepsPerBar;
+   add('clip.create',{id:clipId,trackId:id,name:entry.title,start,bars:1});
+   add('midi.add',{clipId,notes:notes.map(n=>({...n,p:n.p+shift,s:n.s*steps/16,d:n.d*steps/16}))})
+  }
+  if(opts.ensemble){
+   const set=nativeShelf.sets[opts.ensemble];
+   if(!Array.isArray(set))throw Error('Conjunto desconocido');
+   const bus=next();add('track.create',{id:bus,instrument:'bus',name:opts.ensemble});
+   for(const key of set){
+    const id=next(),synth=key.startsWith('s:'),entry=synth?VigilioSynthBank.find(key.slice(2)):nativeShelf.find(key);
+    add('track.create',{id,instrument:synth?'serum':entry.family,name:synth?entry.label:entry.title});
+    add(synth?'synth.preset':'instrument.preset',{trackId:id,preset:entry.id});
+    add('track.mix',{trackId:id,values:{vol:.44},busId:bus});
+    // Keep the sub locked to the mid bass, folding octave jumps into one register.
+    const sub=key==='s:neuro.sub.01';
+    if(key==='s:neuro.reactor.01')add('synth.patch',{trackId:id,values:{subOn:0}});
+    const phrase=synth?VigilioSynthBank.demo(sub?VigilioSynthBank.find('neuro.reactor.01'):entry)
+     .map(([s,d,p,v])=>({s,d,p:sub?29+(p-29)%12:p,v})):nativeShelf.detail(entry).notes;
+    insert(id,{title:entry.label||entry.title},phrase)
+   }
+  }else if(dev)add('effect.preset',{trackId:track.id,deviceId:dev.id,preset:e.id});
+  else{
+   if(opts.mode!=='midi')add('instrument.preset',{trackId:track.id,preset:e.id,variation:opts.variation,seed:opts.seed,lock:opts.lock});
+   if(opts.mode!=='sound'){
+    for(const c of P.clips.filter(c=>!c.sessionOnly&&P.tracks[c.track]===track).sort((a,b)=>a.start-b.start))if(c.start<start+1&&start<c.start+c.len)start=Math.ceil(c.start+c.len);
+    insert(track.id,e,nativeShelf.detail(e,opts.take).notes,e.family==='drum'?getPadBankBase(snap.current)-36:0)
+   }
+  }
+  const plan=vigilioProduction.prepare({version:1,operations});await vigilioProduction.commit(plan.ticket);
+  toast(opts.ensemble||e.title+' · '+(opts.mode==='sound'?'Preset cargado':'MIDI en compás '+(start+1)))
+ }
+});
 window.VigilioSynthBank?.attach({
  openButton:$('vdSynthBankOpen'),
  snapshot(){
@@ -50523,6 +50688,16 @@ const vigilioProduction=(()=>{
   if(!prev){if(state.routes.length>=64)fail('Límite de rutas alcanzado.');state.routes.push(route);}
   return t.name+' · '+source+' → '+target;
  },['trackId','source','target','amount']);
+ register('instrument.preset','instruments','Aplicar un sonido de native.bank. Conserva las muestras asignadas de Drum Rack y las zonas del sampler.',{
+  trackId:'Pista de destino',preset:'ID nativo',variation:'0,10,25,50,80',seed:'Semilla entera',lock:'Claves de parámetros protegidas'
+ },(p,a)=>{
+  const t=track(p,a.trackId),e=nativeShelf.find(a.preset);
+  if(t.frozen||e.fx||e.family!==(t.kind==='drum'?'drum':t.kind==='vinst'?t.pluginId:null))fail('Banco incompatible con la pista.');
+  const patch=instrumentPatch(e,a);
+  if(e.family==='drum')applyKitPatch(p.drumRacks[t.id],patch);
+  else Object.assign(t.pluginParams??=makeDefaultVInstParams(t.pluginId),patch);
+  return t.name+' · '+e.title
+ },['trackId','preset']);
  register('instrument.configure','instruments','Configurar modelos y controles publicados de V-Sampler e instrumentos regionales.',{
   trackId:'ID del instrumento',values:'Parámetros publicados'
  },(p,a)=>{
@@ -50843,10 +51018,15 @@ const vigilioProduction=(()=>{
   }else fail('Detector incompatible.');
   return d.id;
  });
- register('effect.preset','effects','Cargar un preset nativo de V-Amp o Multiband 3B.',{
+ register('effect.preset','effects','Cargar un ajuste de native.bank o un preset de V-Amp o Multiband 3B.',{
   trackId:'ID de pista',deviceId:'ID del efecto',preset:'Nombre o ID publicado para ese tipo'
  },(p,a)=>{
   const d=device(p,a.trackId,a.deviceId);
+  if(nativeShelf?.list().some(e=>e.id===a.preset)){
+   const e=nativeShelf.find(a.preset);
+   if(track(p,a.trackId).frozen||!e.fx||d.type!==e.family||!deviceDspAvailable(d))fail('Efecto incompatible.');
+   Object.assign(d.params,fxBankPatch(e));return e.title
+  }
   const set=d.type==='amp'?AMP_PRESETS:d.type==='mb'?MB_PRESETS:null;
   if(!set||!Object.hasOwn(set,a.preset))fail('Preset no disponible para ese efecto.');
   d.params={...(d.type==='amp'?makeDefaultAmpParams():d.params),...structuredClone(set[a.preset]),preset:a.preset};
@@ -51084,6 +51264,7 @@ const vigilioProduction=(()=>{
   ['session.scenes','read','Escenas y asignaciones por ID.'],
   ['track.inspect','read','Instrumento, dispositivos y automatización por ID.'],
   ['device.inspect','read','Rangos y valores publicados de un dispositivo.'],
+  ['native.bank','read','Buscar por family, query, genre o id. Detalle con parámetros y notas. take 0 o 1 para Drum Rack.'],
   ['synth.bank','read','Presets por query, genre, kind, tag, role, technique, cpu o id para detalle, demo y macros.'],
   ['synth.matrix','read','Fuentes y destinos de la Matrix.'],
   ['drum.models','read','Rangos y unidades de los cuatro modelos de síntesis.'],
@@ -51217,6 +51398,12 @@ const vigilioProduction=(()=>{
   if(name==='device.inspect'){
    const d=device(p,args.trackId,args.deviceId);
    return {id:d.id,type:d.type,on:!!d.on,parameters:page(parameterRows(nativeEffectSchema(d.type),d.params,DEVICE_AUTOMATION[d.type]),args),...(d.type==='eq8'?{bands:d.params.bands}:{}),...(d.type==='rack'?{branches:page((d.params.chains||[]).map(b=>({id:b.id,name:b.name,devices:rackBranchDevices(b).map(d=>({id:d.id,type:d.type}))})),args)}:{})};
+  }
+  if(name==='native.bank'){
+   keys(args,['id','family','genre','query','take','offset','limit']);
+   if(args.id)return structuredClone(nativeShelf.detail(nativeShelf.find(args.id),one(args.take??0,[0,1])));
+   const result=page(nativeShelf.search(args),args);
+   return {...result,items:result.items.map(({id,title,family,bpm,genre})=>({id,title,family,bpm,genre}))}
   }
   if(name==='synth.bank'){
    const bank=window.VigilioSynthBank;if(!bank)fail('Banco no disponible. Actualiza el estudio.');
@@ -51469,6 +51656,7 @@ const vigilioProduction=(()=>{
  return {catalog,parameterSearch,lookupHelp,read,prepare,commit,undoLast,setOwner,ownsProject:id=>id===owner&&ownerProject?.deref()===P,audit:()=>audit.slice(),cancel,planStatus,hasPending:ticket=>stages.has(ticket)};
 })();
 window.VigilioProduction=Object.freeze({
+ nativeBank:(args={})=>vigilioProduction.read('native.bank',args),
  synthBank:(args={})=>vigilioProduction.read('synth.bank',args),
  search:(args)=>structuredClone(vigilioProduction.catalog(args)),searchParameters:(args)=>structuredClone(vigilioProduction.parameterSearch(args)),
  help:(args)=>structuredClone(vigilioProduction.lookupHelp(args))

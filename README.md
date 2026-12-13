@@ -86,6 +86,17 @@ From the top bar, open **More tools (⋮) → Themes**. The tutorial shows this 
 | :---: | :---: |
 | [![Mixer and Piano Roll in Grafito Studio](media/temas/grafito-studio.png)](media/temas/grafito-studio.png) | [![The same Mixer and Piano Roll in Light Mode](media/temas/light-mode.png)](media/temas/light-mode.png) |
 
+## Sound banks
+
+Open **Banco** in a device. Use **Escuchar** to audition a phrase and **A/B** to compare it with the track. Choose **Solo sonido** to keep your arrangement, **Solo demo MIDI** to keep your sound, or **Sonido + demo MIDI** for both.
+
+![V-Andes Winds bank with Andean styles and editable parameters](media/native-bank.png)
+
+- **174 Synth patches** and **339 instrument presets** including guitar, Andean winds and strings, keys, bass, percussion and sampler starters.
+- **60 Drum Rack kits** with two grooves each. Switch A/B to hear a rhythmic variation.
+- **120 effect presets** across 12 devices. Check the gain in context after loading, as preview levels are adjusted for comparison.
+- Add a Huayno, Chicha or Neurofunk ensemble on new tracks routed to a bus at your project tempo.
+
 ## Native Instruments
 
 Open **Banco** in Vigilio Synth to audition 174 factory sounds across ten styles. Compare a candidate against your current patch with the same notes, change the eight macros, and save variations with a repeatable seed. Loading a factory patch can also insert its MIDI phrase and an optional effect. Colour Bass patches offer an editable MIDI guide for the Colour Resonator. Personal banks can be exported as JSON.

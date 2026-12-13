@@ -398,6 +398,16 @@ El formato local es {"version":1,"operations":[{"op":"project.tempo","args":{"bp
 
 Para un Reese editable, crea la pista con track.create e instrumento serum, carga synth.preset con reese, modifica WT POS con synth.patch y usa synth.route para asignar LFO1 a Apos. Genera el riff con midi.pattern, añade Saturator y Shaper con effect.add y ajusta según los parámetros publicados. Para un huayno, crea pistas vwinds y vstrings, elige quena y charango con instrument.configure e intercala la melodía con rasgueos. Comprueba el arreglo en Arrangement y asigna variaciones a escenas si las vas a lanzar en Session.
 
+### Bancos de instrumentos, ritmos y efectos
+
+En Banco prueba Escuchar y A/B con la misma frase o usa Mi MIDI si hay un clip compatible. La preescucha ajusta su propio nivel. Vuelve a comprobar volumen, dinámica y mono en la mezcla. Solo sonido conserva el arreglo. Solo demo MIDI conserva el timbre. Sonido + demo MIDI inserta un compás. Usa un espacio libre y adapta la frase al tema.
+
+- Para huayno prueba quena en V-Andes Winds, una respuesta de charango en V-Andes Strings y bajo en V-Latin Bass. Deja huecos para respirar. En sikuri alterna dos motivos de zampoña. Para chicha contrapón punteos de V-Chicha Guitar y órgano de V-Cumbia Keys. Usa V-Percussion para acentuar las respuestas.
+- Para neurofunk compara Groove A y B del mismo Drum Rack. Conserva el kick y mueve los fantasmas antes de cambiar el kit. Revisa los pads con muestras propias y las zonas del V-Sampler. Los conjuntos añaden pistas y un bus al tempo del proyecto.
+- Consulta MCP con {"name":"native.bank","args":{"family":"vwinds","genre":"hu","limit":3}}. Pide detalle con {"name":"native.bank","args":{"id":"vwinds.hu.1"}}. Para drum.neuro.1 pide take 0 o 1. Consulta un solo detalle por elección.
+- En un plan usa {"op":"instrument.preset","args":{"trackId":"ID_VIENTOS","preset":"vwinds.hu.1","variation":25,"seed":7}}. Si proteges parámetros usa lock con claves del detalle. Para EQ Eight usa {"op":"effect.preset","args":{"trackId":"ID_PISTA","deviceId":"ID_EQ","preset":"eq8.fx.1"}}. Sustituye los ID por los de la sesión y comprueba el tipo de destino.
+- Esas operaciones cambian ajustes. Para insertar la frase crea el clip con clip.create y añade las notas con midi.add. Escala s y d por pasosPorCompás / 16 y verifica la correspondencia de notas con los pads. Revisa el plan y respeta los permisos.
+
 ### Banco de Vigilio Synth
 
 Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con frases MIDI editables entre DnB, Dancefloor, Jump Up, Liquid, Neurofunk, Halftime, Dubstep, Riddim, Colour Bass y Reggaetón. Son diseños propios y la carga de CPU indicada es orientativa.

@@ -1,4 +1,4 @@
-/* Vigilio Synth · Factory Collection 1 · v142
+/* Vigilio Synth · Factory Collection 1 · v143
  * No dependencies or audio files. Only decode the catalogue on first access.
  * Each line: slug / name / voice / WT / position / cutoff / sweep / clock
  * / character / drive / articulation / search tags. Stable IDs, independent of order.
@@ -180,7 +180,7 @@ pluck Latin_Pluck pluck 0 60 43 31 4 26 5 pick tropical
 perreo Perreo_Bass glide 0 34 36 23 4 18 14 chop grave seco
 sub Reggaetón_Sub sub 0 6 40 14 2 9 3 deep limpio
 marimba Tropical_Marimba bell 1 22 44 32 4 17 5 pick madera
-dark Dark_Bell bell 3 37 50 21 2 24 8 bell urbano oscuro
+dark Dark_Bell_Urbana bell 3 37 50 21 2 24 8 bell urbano oscuro
 808 Latin_808 glide 0 8 43 12 4 12 11 leg profundo glide
 brass Analog_Brass brass 0 66 47 29 4 27 10 stab cálido
 romance Romantic_Keys keys 1 30 55 17 2 18 6 keys suave
@@ -205,7 +205,15 @@ const art={
 const types={sub:'Sub',glide:'Sub',organ:'Teclas',brass:'Acorde',pluck:'Pluck',pad:'Pad',lead:'Lead',saw:'Lead',chord:'Acorde',arp:'Arp',keys:'Teclas',bell:'Campana',flute:'Lead',dust:'Textura',drone:'Atmósfera',spectral:'Pad'};
 const tech={fm:'FM',bell:'FM',metal:'RM',glitch:'RM',grain:'Granular',spectral:'Espectral',comb:'Comb',bode:'Bode',notch:'Notch',prism:'Morph',form:'Formante',yoink:'Formante',reese:'Unísono',saw:'Unísono',glide:'Glide'};
 const lockNames={sub:'Sub',pitch:'Afinación',volume:'Nivel',osc:'Osciladores',envelope:'Envolventes',mod:'Modulación',fx:'Filtro y FX'};
-const aliases={neuro:'noisia koan sound neurofonk',half:'halftime koan sound',colour:'color bass chime au5',latin:'reggaeton regueton perreo'};
+const aliases={neuro:'neurofonk',half:'half time',colour:'color bass',latin:'reggaeton regueton regaton reggaeton perreo'};
+function references(genre,model){
+ const words=[];
+ if(['dnb','dance','jump','liquid','neuro'].includes(genre))words.push('drum and bass drum bass');
+ if(genre==='neuro'&&['reese','notch','fm','form','comb'].includes(model))words.push('noisia');
+ if(['neuro','half'].includes(genre)&&['glitch','grain','metal','bode','pluck','spectral'].includes(model))words.push('koan sound');
+ if(genre==='colour')words.push(['prism','pluck','bell','stab','chord'].includes(model)?'chime':'au5');
+ return words.join(' ')
+}
 const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function hash(str){
  let n=2166136261;
@@ -231,7 +239,7 @@ function list(){
   const bass=kind==='Bajo'||kind==='Sub',chords=['Teclas','Pad','Acorde'].includes(kind);
   const technique=tech[model]||'WT',role=kind==='Sub'?'Base':bass||env==='big'?'Drop':chords||env==='swell'?'Fondo':'Melodía';
   const cpu=['saw','grain','spectral','bode','pad','hoover'].includes(model)?'Alta':chords||['reese','notch','fm','prism','lead','metal','glitch'].includes(model)?'Media':'Baja';
-  const search=normalize([label,id,style,kind,technique,role,...tags,aliases[genre]||'',bass?'bass':''].join(' '));
+  const search=normalize([label,id,style,kind,technique,role,...tags,references(genre,model),aliases[genre]||'',bass?'bass':''].join(' '));
   result.push(Object.freeze({id,genre,style,bpm,root,label,model,w:+w,pos:+pos,cut:+cut,sweep:+sweep,clock:+clock,tone:+tone,drive:+drive,env,tags:tags.join(' '),kind,bass,chords,technique,role,cpu,search}));
  }
  return catalogue=Object.freeze(result);
@@ -257,6 +265,15 @@ function demo(e){
  let steps=long?[0]:e.chords?[0,latin?6:8,latin?11:13]:e.kind==='Arp'?[0,2,4,6,8,10,12,14]:take(rhythm[e.genre]||rhythm.dnb);
  if(e.id==='riddim.triplet.01')steps=[0,8/3,16/3,8,32/3,40/3];
  if(e.env==='leg'||e.env==='deep')steps=[0,take([5,6,7]),10,14];
+ // Keep downbeats and triplets intact. Phrase endings and pickups depend on the patch.
+ if(!long&&e.id!=='riddim.triplet.01'&&steps.length>2){
+  const rhythms=rng(e.id+' pickups');
+  steps=steps.map((s,i)=>{
+   if(!i||s%4===0&&e.genre==='riddim')return s;
+   const shift=[-1,0,0,.5,1][Math.floor(rhythms()*5)];
+   return Math.min(15.5,Math.max(steps[i-1]+.75,Math.min((steps[i+1]??16)-.75,s+shift)))
+  }).sort((a,b)=>a-b).filter((s,i,a)=>!i||s-a[i-1]>=.5);
+ }
  const offsets=e.bass?[0,0,3,5,7,12,-2]:[0,3,5,7,10,12,15],notes=[];
  const base=e.root+(e.kind==='Sub'?-12:e.bass||e.env==='swell'?0:e.chords?12:24);
  steps.forEach((s,i)=>{
@@ -942,7 +959,7 @@ function createBrowser(io){
    const row=element('div','result'),pick=element('button','sound'),star=element('button','star');
    row.dataset.id=e.id;
    const wave=element('span','wave');wave.setAttribute('aria-hidden','true');
-   const rnd=rng(e.id);for(let j=0;j<5;j++){const bar=element('i');bar.style.height=(4+rnd()*15)+'px';wave.append(bar);}
+   const phrase=demo(e);wave.title='Dinámica de la frase MIDI';for(let j=0;j<5;j++){const bar=element('i');bar.style.height=(2+Math.max(0,...phrase.filter(n=>Math.floor(n[0]*5/16)===j).map(n=>n[3]))/8)+'px';wave.append(bar);}
    const desc=element('span','cut');desc.append(element('b','cut',e.label),element('small','cut',e.style+' · '+e.technique));
    pick.append(wave,desc,element('span','kind cut',e.kind));
    pick.title=e.label+' · '+e.tags;pick.onclick=()=>{if(selected?.id!==e.id)choose(e,el('Auto').checked);else if(!el('Auto').checked)preview();};

@@ -1,6 +1,6 @@
 /* Offline assets and user-approved updates for Vigilio DAW */
 const CACHE_PREFIX = 'vigilio-studio-';
-const VERSION = 142;
+const VERSION = 143;
 const CACHE_NAME = CACHE_PREFIX + 'v' + VERSION;
 const STATE_CACHE = CACHE_PREFIX + 'installation';
 const STATE_URL = new URL('./.vigilio-installation', self.registration.scope).href;
@@ -8,8 +8,9 @@ const APP_URL = self.registration.scope;
 const INDEX_URL = new URL('./index.html', APP_URL).href;
 const HELP_URL = new URL("./vigilio-help.js", self.registration.scope).href;
 const BANK_URL = new URL("./vigilio-synth-bank.js", self.registration.scope).href;
+const NATIVE_BANK_URL = new URL("./vigilio-native-bank.js", self.registration.scope).href;
 const CORE_ASSETS = [
-  APP_URL, HELP_URL, BANK_URL,
+  APP_URL, HELP_URL, BANK_URL, NATIVE_BANK_URL,
   ...['manifest.webmanifest','vigilio-produccion-musical.md',
       'assets/brand/logo-light.png','assets/brand/logo-dark.png',
       'assets/brand/favicon-light.png','assets/brand/favicon-dark.png',
@@ -27,6 +28,7 @@ async function matchesRelease(response, version) {
 async function verifyAsset(url, response, version) {
   if (!response?.ok) return false;
   if (url === APP_URL) return matchesRelease(response, version);
+  if (url === NATIVE_BANK_URL) return (await response.clone().text()).startsWith('/* Vigilio · Bancos nativos v'+version+'.');
   if (url === BANK_URL) return (await response.clone().text()).split(/\r?\n/,1)[0] === "/* Vigilio Synth · Factory Collection 1 · v"+version;
   if (url === HELP_URL) return (await response.clone().text()).startsWith("/* Vigilio Help Catalog v"+version+" */");
   if (url.endsWith('.png')) {
@@ -45,7 +47,7 @@ async function verifyAsset(url, response, version) {
 async function isComplete(name) {
   const version = Number(/^vigilio-studio-v(\d+)$/.exec(name || '')?.[1]);
   if (!Number.isInteger(version)) return false;
-  const assets = CORE_ASSETS.filter(url => (version >= 127 || url !== HELP_URL) && (version >= 142 || url !== BANK_URL));
+  const assets = CORE_ASSETS.filter(url => (version >= 127 || url !== HELP_URL) && (version >= 142 || url !== BANK_URL) && (version >= 143 || url !== NATIVE_BANK_URL));
   const responses = await Promise.all(assets.map(url => caches.match(url,{cacheName:name})));
   const valid = await Promise.all(responses.map((response,i) => verifyAsset(assets[i],response,version)));
   return valid.every(Boolean);
