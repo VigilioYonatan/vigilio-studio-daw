@@ -1,4 +1,4 @@
-/* Academy v151 */
+/* Academy v155 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -39,6 +39,7 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <header><strong class="fill">⠿ Vigilio Academy</strong><button id="prefs" title="Panel y opacidad">◐</button><button id="mini" title="Minimizar">−</button><button id="close" title="Cerrar">×</button></header>
 <main>
 <section id="settings" hidden>
+<nav id="sizes"><button>Compacto</button><button>Normal</button><button>Ampliado</button></nav>
 <label class="row">Opacidad<input id="alpha" type="range" min="40" max="100" class="fill"><output id="pct"></output></label>
 <nav><button id="pin">Fijar</button><button id="pass">Tocar a través</button><button id="reset">Centrar</button></nav>
 </section>
@@ -50,7 +51,7 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <div class="row"><progress class="fill" id="progress"></progress><small id="score"></small></div>
 <section id="content">
 <div id="stage"></div><small id="duration" hidden></small><h2 id="title"></h2><p id="why"></p>
-<div id="prompt" role="status"></div>
+<section id="theory" hidden></section><div id="prompt" role="status"></div>
 <div id="answers"></div>
 <section id="lab">
 <nav><button id="a">▶ A</button><button id="b">▶ B</button><button id="stop">■ Parar</button></nav>
@@ -100,6 +101,7 @@ function fit(){
 function size(){
  host.style.width=prefs.w?prefs.w+'px':'';host.style.height=prefs.h?prefs.h+'px':'';fit()
 }
+[360,480,720].forEach((width,i)=>$('sizes').children[i].onclick=()=>{prefs.w=width;size();save()});
 function drag(el,resize){
  el.onpointerdown=e=>{
   if(prefs.pin||e.target.closest('button')||e.button)return;
@@ -123,8 +125,10 @@ pressed('pin',!!prefs.pin);
 $('pin').onclick=()=>{prefs.pin=!prefs.pin;pressed('pin',prefs.pin);save()};
 $('pass').onclick=()=>{host.classList.add('through');$('settings').hidden=true};
 $('prefs').onclick=()=>{host.classList.remove('through');$('settings').hidden=!$('settings').hidden};
-$('mini').onclick=()=>{const small=host.classList.toggle('small');text('mini',small?'+':'−');$('video').open=false;fit()};
+$('mini').onclick=()=>{const small=host.classList.toggle('small');if(small)stop();text('mini',small?'+':'−');$('video').open=false;fit()};
+let theory;
 function stop(){
+ theory?.stop();
  filter=wet=dry=dsp=analyser=fft=null;$('spectrum').hidden=true;
  ticket++;cancelAnimationFrame(frame);
  for(const n of nodes){try{n.stop()}catch{}}
@@ -451,6 +455,7 @@ async function recorded(v,secret=false){
   src.onended=()=>{
    if(id!==ticket)return;
    $('head')?.remove();nodes=[];bus.disconnect();bus=filter=wet=dry=dsp=analyser=fft=null;
+   if((course===2||course===3)&&!secret)theory?.reference?.();
    if(!exercise())return;
    if(secret){heard=true;guide()}
    else if(trial&&step===4&&applied())advance();
@@ -507,7 +512,7 @@ function earTest(prefix){
 }
 function score(){
  const total=courses[course].length,count=courses[course].filter((_,i)=>prefs.done[course+'-'+i]).length;
- $('progress').max=total;$('progress').value=count;text('score',count+' / '+total+' clases')
+ $('progress').max=total;$('progress').value=count;text('score',count+' / '+total+(course===3?' cuestionarios · '+Object.values(prefs.sound||{}).filter(w=>w.ear&&w.built&&w.free).length+' talleres':course===2?' rutas · '+Object.values(prefs.arrange||{}).filter(w=>w.free).length+' talleres':course===1?' cuestionarios · '+Object.values(prefs.compose||{}).filter(w=>w.ear&&w.wins?.every(Boolean)).length+' talleres':course?' clases':' cuestionarios · '+Object.values(prefs.workshop||{}).filter(w=>w.ear&&w.wins?.every(Boolean)).length+' talleres'))
 }
 function markStar(){
  pressed('save',!!prefs.stars[key]);text('save',prefs.stars[key]?'★ Guardada':'☆ Repasar')
@@ -568,7 +573,7 @@ function guide(){
  }
  const action=(caption,fn)=>{$('confirm').hidden=false;text('confirm',caption);$('confirm').onclick=fn};
  if(done){
-  text('prompt','✓ Clase completada. Repite sin mirar las pistas o sigue con la próxima clase.');
+  text('prompt',theory&&!theory.complete()?'✓ Ruta de preguntas completada. Sigue con los retos del taller.':'✓ Clase completada. Repite sin mirar las pistas o sigue con la próxima clase.');
   if(!$('next').disabled)action('Siguiente clase ›',()=>$('next').click());
   else if(mode===3)action('Volver a practicar',()=>{$('mode').selectedIndex=0;$('mode').onchange()});
   else if($('level').value)action('Ver ruta completa',()=>{$('level').value='';list(index)});
@@ -600,7 +605,8 @@ function guide(){
  }
  if(step===last){
   text('prompt',prefix+'Tu turno. '+row.task.split('Deja fijo:')[0]+' Abre «Practicar en mi Piano Roll» para usar una copia. Evalúa de oído el resultado.');
-  action('Lo practiqué y lo comprobé ✓',advance);return
+  if(theory&&!theory.complete())text('prompt',prefix+'Cuestionario listo. El taller guarda por separado dos retos y una prueba de oído.');
+  action(theory?'Finalizar cuestionario ✓':'Lo practiqué y lo comprobé ✓',advance);return
  }
  const comparison=step===last-1?compareExercise(...row.pair):null;
  if(step===last-1&&!comparison){
@@ -655,18 +661,20 @@ function showVideo(selected=0){
   });
   player.append(nav)
  }
- const [id,start,label,listen]=refs[selected];
- const title=document.createElement('strong');title.textContent=label;player.append(title);
- if(listen){const tip=document.createElement('p');tip.textContent=listen;player.append(tip)}
+ const [id,start,label,listen,end]=refs[selected];
+ const stamp=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+ const title=document.createElement('strong');title.textContent=label+(Number.isFinite(end)?' · '+stamp(start)+' – '+stamp(end):'');player.append(title);
+ if(listen){const tip=document.createElement('p');tip.textContent=(course===3&&!end?(start?'Minuto sugerido sin verificar. ':'Escucha desde el inicio. '):'')+listen;player.append(tip)}
  if(location.protocol!=='file:'&&navigator.onLine){
   const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+id+'?hl=es&start='+start;
+  if(Number.isFinite(end))f.src+='&end='+end;
   f.title=label;f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';player.append(f)
  }
  const a=document.createElement('a');
  a.textContent='Abrir en YouTube'+(start?' · '+Math.floor(start/60)+':'+String(start%60).padStart(2,'0'):'')+' ↗';
  a.href='https://www.youtube.com/watch?v='+id+'&t='+start+'s';a.target='_blank';a.rel='noopener';player.append(a)
 }
-$('video').ontoggle=()=>showVideo();
+$('video').ontoggle=()=>{if($('video').open)stop();showVideo()};
 function explore(e){
  if(host.hidden||mode!==4||e.target===host)return;
  const el=e.target.closest?.('[data-tip],[title],[aria-label]');
@@ -727,16 +735,17 @@ $('insert').onclick=()=>{
  }catch(e){text('check',e.message)}
 };
 function checkEdit(){
- if(!clip||host.hidden)return;
+ if(host.hidden)return;theory?.check();if(!clip)return;
  const c=tools.current();
  if(c?.id===clip.id&&clip.passed(c.notes)){
   text('check','✓ Ejercicio de edición superado. Compara tu clip con el ejemplo y decide si cumple el objetivo.');clip=null
  }
 }
 for(const event of ['pointerup','keyup','change'])document.addEventListener(event,e=>{
- if(clip&&!host.hidden&&e.target!==host)requestAnimationFrame(checkEdit)
+ if((clip||theory?.watchEdit?.())&&!host.hidden&&e.target!==host)requestAnimationFrame(checkEdit)
 },true);
 function choose(i){
+ stop();theory=null;$('theory').hidden=true;$('theory').replaceChildren();
  missing=-1;index=i;size();row=courses[course][i];key=course+'-'+index;clip=null;
  prefs.last[course]=index;step=prefs.steps[key]||0;layer=-1;shift=0;
  $('lesson').value=index;const pos=$('lesson').selectedIndex;
@@ -760,11 +769,27 @@ function choose(i){
  text('title',row.goal);text('why',row.why);
  text('detail',row.detail+(course>=5?'\n\nEn este panel puedes escuchar A y B. Si la clase menciona una versión C o pistas separadas, recréalas en tu proyecto. Los ajustes son puntos de partida.':''));text('listen','Escucha · '+row.listen);
  text('task',row.task);text('challenge',row.challenge);
+ const workshop=course===0?window.vdTheory:course===1?window.vdCompose:course===2?window.vdArrange:course===3?window.vdSound:null;
+ if(workshop){
+  $('theory').hidden=false;
+  // Give each workshop its own subtree so a delayed callback cannot update the next lesson.
+  const box=document.createElement('div');$('theory').append(box);
+  theory=workshop({box,row,index,prefs,key,tools,save,stop,markStar,
+   context:()=>ctx??=new AudioContext(),find:()=>{$('project').open=true;$('find').click()},
+   finish:()=>{
+    if(host.hidden||!box.isConnected)return;
+    score();
+    if(theory&&prefs.done[key]&&mode===0)guide()
+   },
+   review:()=>{$('mode').selectedIndex=3;$('mode').onchange()}});
+ }
+ if(course===3&&theory){text('practiceText',row.steps.join('\n\n'));text('task',row.task);text('challenge',row.challenge);text('detail','En Vigilio Synth · '+row.nativeTip+'\n\nContexto del material original · '+row.detail)}
  text('videoTitle',row.refs?'YouTube · '+row.refs.length+' referencias':'YouTube · Refuerzo en español · '+guideVideo()[2]);
  $('explain').open=mode===1;
  if(course<2)select(step?1:0);guide();score();markStar();save()
 }
 function list(preferred){
+ stop();theory=null;$('theory').hidden=true;$('theory').replaceChildren();
  const menu=$('lesson');menu.replaceChildren();
  courses[course].forEach((r,i)=>{
   if(mode===3?!prefs.stars[course+'-'+i]:$('level').value&&$('level').value!==r.level)return;
@@ -776,7 +801,7 @@ function list(preferred){
  choose([...menu.options].some(o=>+o.value===preferred)?preferred:+menu.value)
 }
 function switchCourse(n){
- if(n!==course){pack=null;decoded=[];clip=null;clearMark()}course=n;prefs.course=n;save();stop();$('video').open=false;
+ if(n!==course){stop();theory=null;$('theory').replaceChildren();pack=null;decoded=[];clip=null;clearMark()}course=n;prefs.course=n;save();stop();$('video').open=false;
  tabs.forEach((id,i)=>pressed(id,n===i));
  $('level').replaceChildren(new Option(n?'Todos los niveles':'Teoría · Ruta completa',''));
  levels.forEach((l,i)=>$('level').add(new Option(l,'BIAS'[i])));
@@ -795,7 +820,7 @@ window.vdCourse=data=>{
   const path='BBBIIIIAAIIAIBBIBIIAIASS';
   data.forEach((r,i)=>r.level=path[i])
  }
- courses[n]=data;if(n===course)list(prefs.last[n])
+ courses[n]=data;if(n===course&&!host.hidden)list(prefs.last[n])
 };
 tabs.forEach((id,i)=>$(id).onclick=()=>switchCourse(i));
 $('mode').onchange=()=>{mode=$('mode').selectedIndex;if(courses[course])list(index)};
@@ -803,11 +828,13 @@ $('level').onchange=()=>{if(courses[course])list()};
 $('lesson').onchange=()=>{if($('lesson').value)choose(+$('lesson').value)};
 $('prev').onclick=()=>choose(+$('lesson').options[$('lesson').selectedIndex-1].value);
 $('next').onclick=()=>choose(+$('lesson').options[$('lesson').selectedIndex+1].value);
-$('again').onclick=()=>{delete prefs.steps[key];choose(index)};
+$('again').title='Reiniciar solo el cuestionario. Conserva tu taller y tus versiones.';
+$('again').onclick=()=>{delete prefs.steps[key];delete prefs.done[key];choose(index)};
 $('save').onclick=()=>{prefs.stars[key]=!prefs.stars[key];save();markStar();if(mode===3)list(index)};
+window.vdSoundContext=()=>!host.hidden&&course===3?theory?.agent?.():undefined;
 function toggle(){
  host.hidden=!host.hidden;launch.setAttribute('aria-expanded',!host.hidden);
- if(host.hidden){stop();decoded=[];pack=null;ctx?.close().catch(()=>{});ctx=null;clearMark();$('video').open=false;host.classList.remove('through');return}
+ if(host.hidden){stop();theory=null;$('theory').replaceChildren();decoded=[];pack=null;ctx?.close().catch(()=>{});ctx=null;clearMark();$('video').open=false;host.classList.remove('through');return}
  size();switchCourse(course)
 }
 $('close').onclick=launch.onclick=toggle;

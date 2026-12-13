@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v151">
+<meta name="vigilio-release" content="v155">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -6593,6 +6593,7 @@ Si una prueba falla, localiza primero si afecta al patrón, al instrumento, al r
 ## Producción limpia · de la orden musical a la entrega
 
 - **Antes de construir.** Define género, BPM, métrica, tonalidad o centro tonal, duración, papel de la voz y qué pistas deben quedar editables. Escoge un motivo, una respuesta y una transición. Empieza con fuentes nativas cuando se puedan diseñar. Usa muestras para materiales que realmente las necesitan, como una interpretación vocal o un break licenciado. Si el encargo pide usar la voz del usuario, deja al menos una frase completa e inteligible y usa otra pista para sus chops.
+- **Academy 03.5.** Si el alumno activa Compartir ajustes con MCP en Mi banco, get_project_summary incluye academySound mientras el taller está abierto. Usa id, bpm, cambios desde INIT y objetivo de escucha. Sugiere un gesto, una escucha y una comprobación. No deduzcas mediciones reales del preset.
 - **Cuando tengas MCP.** Lee `get_project_summary` y busca solo la capacidad necesaria con `get_capabilities` o `search_parameters`. Obtén IDs con `query_production` sobre `project.tracks`, `project.clips`, `project.media`, `track.inspect` o `device.inspect`. Usa los rangos y permisos de la sesión. Ejecuta cada bloque musical como un lote de `execute_batch`. Si queda en vista previa, revisa el diff y espera la confirmación de Vigilio antes de darlo por aplicado. Usa Code Mode para componer las mismas operaciones publicadas. Si MCP no está conectado, usa **Producción programable → Planes** y el mismo JSON.
 - **Escucha y edición.** Con permiso de workspace, `workspace.clip` abre el clip real en Piano Roll o el editor de audio. Con permiso de transporte, `transport.play` reproduce desde un compás contado desde cero. En un lote con `after`, abre primero el clip y deja Play al final. El estado de transporte confirma que comenzó la reproducción. Para afirmar que una mezcla se escuchó hace falta acceder al audio.
 - **Diferencia toma de variación.** Para seis grooves, construye seis clips con kick, caja, ghosts, hats y percusión editables. Cambia la síncopa del kick, la longitud de los silencios, la respuesta de caja y los acentos. Conserva un pulso reconocible. Desarrolla uno en Arrangement y escucha las demás versiones en Session. Asegúrate de que el nombre del clip, su posición y su pista identifican cada groove.
@@ -11948,10 +11949,11 @@ function download(data,name,type='application/json'){let a=document.createElemen
  if(project&&Array.isArray(o.clip)){clip=o.clip.filter(a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)&&a[0]>=0&&a[1]>0&&a[2]>=0&&a[2]<=127&&a[3]>0&&a[3]<=127);$('bpm').value=clamp(o.bpm||174,40,240);$('bars').value=[1,2,4,8].includes(o.bars)?o.bars:2;drawRoll()}matrix();refresh();updateAudio()}
 window.__vdSerumAB={slot:'A',alt:null};const _togAB=()=>{const ab=window.__vdSerumAB;const cur=_patchExportPayload();if(!ab.alt){ab.alt=cur;ab.slot='B';if($('abBtn')){$('abBtn').textContent='A/B: B';$('abBtn').classList.add('active');}return 'B';}const nxt=ab.alt;ab.alt=cur;ab.slot=(ab.slot==='A'?'B':'A');importData({patch:nxt.patch,routes:nxt.routes,fxChain:nxt.fxChain},false);if($('abBtn')){$('abBtn').textContent='A/B: '+ab.slot;$('abBtn').classList.toggle('active',ab.slot==='B');}notifyPatchChange();return ab.slot;};if($('abBtn'))$('abBtn').onclick=_togAB;if($('savePatch'))$('savePatch').onclick=()=>download(JSON.stringify({format:'vigilio-serum-patch-2',patch,routes,fxChain:[...(s2State?.fxChain||[])]},null,2),'vigilio-serum-patch.json');for(let [button,file,pr] of [['loadPatch','patchFile',false]]){if($(button)&&$(file)){$(button).onclick=()=>$(file).click();$(file).onchange=async()=>{try{importData(JSON.parse(await $(file).files[0].text()),pr);if($('audioStatus'))$('audioStatus').textContent='Patch importado';notifyPatchChange(true);}catch(e){if($('audioStatus'))$('audioStatus').textContent=e.message}$(file).value=''}}}
 function vlq(n){let a=[n&127];while(n>>=7)a.unshift((n&127)|128);return a}function midi(){let ev=[[0,[255,81,3,...[(60000000/+$('bpm').value)>>16&255,(60000000/+$('bpm').value)>>8&255,(60000000/+$('bpm').value)&255]]]];for(let [p,d,n,v] of clip){if(p>=+$('bars').value*16)continue;ev.push([Math.round(p*120),[144,n,v]],[Math.round(Math.min(p+d,+$('bars').value*16)*120),[128,n,0]])}ev.sort((a,b)=>a[0]-b[0]||a[1][0]-b[1][0]);let t=[],prev=0;for(let [pos,data] of ev){t.push(...vlq(pos-prev),...data);prev=pos}t.push(0,255,47,0);let len=t.length;return Uint8Array.from([77,84,104,100,0,0,0,6,0,0,0,1,1,224,77,84,114,107,len>>>24,len>>>16&255,len>>>8&255,len&255,...t])}if($('exportMidi'))$('exportMidi').onclick=()=>download(midi(),'vigilio-clip.mid','audio/midi');
-/* S2PAR_RENDER_START */async function render(p=patch,rt=routes,cl=clip,bpm=+$('bpm').value,bars=+$('bars').value,fxCh=null){
+/* S2PAR_RENDER_START */async function render(p=patch,rt=routes,cl=clip,bpm=+$('bpm').value,bars=+$('bars').value,fxCh=null,bindContext=null){
  const renderBpm=clamp(Number(bpm)||174,40,240);
  p={...p,_tempoBpm:renderBpm};
   let step=60/renderBpm/4,sec=bars*16*step+Math.max(1.5,p.release/1000)+1,c=new OfflineAudioContext(2,Math.ceil(sec*44100),44100),g=graphFor(c,p,fxCh),prev=60,all=[];
+  bindContext?.(c);
   let sorted=clone(cl).sort((a,b)=>a[0]-b[0]);
   for(let [i,[start,d,n,v]] of sorted.entries()){
    if(start>=bars*16)continue;
@@ -11986,7 +11988,7 @@ document.addEventListener('pointerdown',e=>{const dr=document.getElementById('s3
 
 build();keyboard();showLesson(0);
 window.s3SerumApi={
- diagnostics,render,rows,D,delaySeconds,
+ diagnostics,render,rows,D,delaySeconds,waveSample,lfoSample,
  productionMatrix:()=>({sources:sources.slice(),destinations:modDest.slice()}),
  productionControls:()=>{
   const out={bModAMode:B_MODES,subWave:['SIN','TRI','SQR'],subRoute:choices.route,noiseRoute:choices.route,
@@ -19034,7 +19036,20 @@ const vdParameterChanges=(()=>{
   if(value&&typeof value==='object')return null;
   return {value,reference:Object.hasOwn(base,key)?base[key]:undefined};
  }
- return {synth,drum,mountChain,mountFloating,reset,captureOperation,helpReference,
+ // Read-only Academy view. Comparing must never create saved references.
+ function lessonChanges(tr){
+  const groups=[];
+  function collect(title,family,reference,values){
+   if(!reference)return;
+   const changes=difference(reference.values,values,reference.source,true);
+   groups.push({title,family,source:reference.source,items:Array.from(changes,([key,{base,current}])=>({key,label:prettify(key),base,current}))});
+  }
+  if(tr?.pluginId)collect(tr.name,tr.pluginId,instrumentDefaults(tr.pluginId),scalars(tr.pluginParams||{}));
+  if(tr?.kind==='drum')for(const [i,pad] of (P.drumRacks[tr.id]||[]).entries())collect(pad.name||'Pad '+(i+1),'drum',padDefaults(i),padValues(pad));
+  for(const dev of tr?.devices||[])collect(dev.type,dev.type,deviceDefaults(dev),deviceValues(dev));
+  return groups;
+ }
+ return {lessonChanges,synth,drum,mountChain,mountFloating,reset,captureOperation,helpReference,
   beginSynthEdit:tr=>synthRecord(tr),patchChanged:tr=>queue(synthRecord(tr))};
 })();
 
@@ -49342,15 +49357,91 @@ function wireSoundLibrary(){
 // 14. EXPOSE CLEAN API FOR VERIFICATION & CONSOLE SCRIPTING
 // Academy adds an independent clip only on explicit request.
 window.vdAcademyTools={
+ soundChanges:()=>vdParameterChanges.lessonChanges(P.tracks[UI.selTrack]),
+ soundRender(st,notes,bpm,bars,buf){
+  return window.s3SerumApi.render(st.patch,st.routes,notes,bpm,bars,st.fxChain,buf?ctx=>{
+   const asset={id:st.patch.AsmpId,sr:buf.sampleRate,channels:[buf.getChannelData(0),buf.getChannelData(buf.numberOfChannels-1)],duration:buf.duration,_rev:1};
+   _contextRenderState.set(ctx,{media:new Map([[asset.id,asset]])});
+  }:null);
+ },
+ async soundSampler(files){
+  if(playbackState.playing||playbackState.recording||playbackState.preparing)throw Error('Detén el transporte antes de crear el instrumento.');
+  addVInstTrack('vsampler');
+  const tr=P.tracks.at(-1);
+  const shift=(tr.pluginParams.octStd||PREFS.octaveStd)==='c3'?1:0;
+  await loadFilesIntoVSampler(tr,files.map(f=>new File([f],f.name.replace(/_C(\d)/,(_,n)=>'_C'+(n-shift)),{type:f.type})));
+  return tr.pluginParams.zones.length;
+ },
+ soundInstrument:pluginId=>({id:'academy',pluginId,devices:[],pluginParams:makeDefaultVInstParams(pluginId)}),
+ arrWav:buf=>encodeWavChannels([buf.getChannelData(0),buf.getChannelData(1)],buf.sampleRate,24),
+ async arrProject(data,kind){
+  const project=buildTemplate('empty_master'),templates=buildTemplate('empty').tracks;
+  const {name,bpm,bars,locators,events}=data;
+  if(!events.length)throw Error('Activa al menos una pista antes de exportar.');
+  Object.assign(project,{name,bars,bpm,locators,loopOn:false,loopEnd:bars,allowEmptyTracks:false});
+  project.tempoMap[0].bpm=bpm;
+  for(const [k,label] of data.names.entries()){
+   const id=uid(),drum=data.patches?!data.patches[k]:k<6,track=project.tracks.length;
+   const tr=structuredClone(templates[drum?1:0]);
+   Object.assign(tr,{id,name:label,color:data.colors[k],arm:false,vol:drum?.32:.17});
+   if(drum)project.drumRacks[id]=makeDefaultDrumRack();
+   else if(data.patches){tr.serumLabel=label;delete tr.parameterPresetId;project.serumStates[id]=structuredClone(data.patches[k])}
+   else{
+    const preset=k===6?'sub':k===7||k===8?'reese':k===10?'lead':'pluck';
+    tr.parameterPresetId=preset;tr.serumLabel=preset;project.serumStates[id]=makeSerumPreset(preset)
+   }
+   if(data.filter.some(v=>v<100)){
+    tr.automation.cutoff=data.filter.map((v,i)=>({bar:data.cut-8+7.99*i/3,v:v/100}));
+    if(data.cut>8)tr.automation.cutoff.unshift({bar:data.cut-8.01,v:1});
+    tr.automation.cutoff.push({bar:data.cut,v:1})
+   }
+   project.tracks.push(tr);
+   const lane=events.filter(e=>e.k===k);
+   for(let start=0;start<bars;start+=8){
+    const len=Math.min(8,bars-start);
+    const notes=lane.filter(e=>e.t>=start&&e.t<start+len).map(e=>({id:uid(),p:e.p,v:e.v,s:(e.t-start)*16,d:16*Math.min(start+len-e.t,e.d)}));
+    if(notes.length)project.clips.push({id:uid(),track,kind:'midi',start,len,name:label,notes})
+   }
+  }
+  if(kind==='MIDI')return encodeProjectMidi(project);
+  const result=await exportProjectPackage({snapshot:{project,pool:new Map()},quiet:true,forceBlobDownload:true,autoDownload:false,incompletePolicy:'abort'});
+  if(!result.ok||!result.blob)throw Error(result.error||'No se pudo crear el paquete de práctica.');
+  return result.blob
+ },
+
  name:noteName,
  current:()=>getPrimarySelectedClip(),
- insert(name,notes,bars,target){
+ voice(ctx,out,at,n,seconds,kind,kit){
+  const track=kit.track;
+  if(['init','reese','lead','pluck','sub'].includes(kind)){
+   const state=kit.synth??=makeSerumPreset(kind);
+   return window.s3SerumApi.voice(ctx,{input:out,transport:true},state.patch,state.routes,n.p,n.v,at,seconds);
+  }
+  if(kind==='drum'){
+   const rack=kit.rack??=makeDefaultDrumRack();
+   if(kit.gate)rack.find(p=>p.note===38).playMode="gate";
+   return connectAndTriggerDrumPad(ctx,track,rack,rack.find(p=>p.note===n.p),n.v,seconds,at,out,{offline:true,chokeMap:kit.chokes});
+  }
+  return triggerVInstNote(ctx,track,n.p,n.v,at,seconds,out,{offline:true,bpm:kit.bpm});
+ },
+ insert(name,notes,bars,target,kind='serum',state=null,sample=null,lane=null){
   if(playbackState.playing||playbackState.recording||playbackState.preparing)throw Error('Detén el transporte antes de insertar.');
   const meter=getTimeSigMetrics(P,0);
   if(meter.tsNum!==4||meter.tsDen!==4)throw Error('Para insertar este ejemplo usa un proyecto en 4/4.');
-  addTrack('serum');
+  addTrack(kind==='drum'?'drum':'serum');
   const track=P.tracks.length-1;
   P.tracks[track].arm=false;
+  if(state){
+   const st=structuredClone(state);
+   if(sample){
+    const asset=window.__vdSerumWtBridge.registerRawChannelsSync([sample.getChannelData(0),sample.getChannelData(sample.numberOfChannels-1)],'Academy.wav',sample.sampleRate);
+    st.patch.AsmpId=asset.assetId;st.patch.AsmpName=asset.name;
+   }
+   const tr=P.tracks[track];tr.name=name;tr.serumLabel=name;delete tr.parameterPresetId;
+   P.serumStates[tr.id]=st;
+   window.s3SerumApi.loadState(st,{label:name,preset:'academy'});
+   if(lane)setTrackAutomationPoints(track,'serum:'+lane,[{bar:0,v:.2},{bar:.5,v:.85},{bar:1,v:.2}]);
+  }
   const c={id:uid(),kind:'midi',track,start:0,len:bars,name,notes:notes.map(n=>({...n,id:uid()}))};
   P.clips.push(c);openClipInDetailView(c);UI.selNotes=new Set([target]);renderPianoRoll();syncProjectQuickLocal();return c.id
  }
@@ -51712,7 +51803,7 @@ const vigilioProduction=(()=>{
    const pageResult=page(items,args);
    return {...pageResult,folder:folder||null,folderState,items:pageResult.items.map(item=>({id:item.sampleId,name:item.name,folder:item.folders.join('/'),bytes:item.file.size}))};
   }
-  if(name==='project.summary')return {name:p.name,revision:revisionOf(JSON.stringify(p)),bpm:p.bpm,bars:p.bars,tracks:p.tracks.length,clips:p.clips.length,scenes:p.scenes?.length||0,media:MediaPool.size};
+  if(name==='project.summary')return {name:p.name,revision:revisionOf(JSON.stringify(p)),bpm:p.bpm,bars:p.bars,tracks:p.tracks.length,clips:p.clips.length,scenes:p.scenes?.length||0,media:MediaPool.size,...window.vdSoundContext?.()};
   if(name==='project.tracks')return page(p.tracks.map(describeTrack),args);
   if(name==='project.clips')return page(p.clips.filter(c=>!args.trackId||p.tracks[c.track]?.id===args.trackId).map(c=>({id:c.id,name:c.name,kind:c.kind,start:c.start,bars:c.len,trackId:p.tracks[c.track]?.id,assetId:c.assetId,sessionOnly:!!c.sessionOnly,noteCount:c.notes?.length||0})),args);
   if(name==='project.media')return page([...MediaPool.values()].map(a=>({id:a.id,name:a.name,rate:a.sr,duration:a.duration,missing:!!a.missing})),args);
