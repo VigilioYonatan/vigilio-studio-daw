@@ -1,4 +1,4 @@
-/* Academy v145 */
+/* Academy v146 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -167,11 +167,11 @@ async function play(v){
   $('roll').insertAdjacentHTML('beforeend','<path id="head" stroke="white" d="M0 0v112"/>');
   const draw=()=>{
    const f=(ctx.currentTime-start)/(r.length*unit);
-   if(f>=1){$('head')?.remove();return}
+   if(f>=1){$('head')?.remove();nodes=[];return}
    $('head')?.setAttribute('transform','translate('+Math.max(0,f*320)+' 0)');frame=requestAnimationFrame(draw)
   };draw()
  }
- if(mode===0&&step===v)advance()
+ if((mode===0||mode===3)&&step===v)advance()
 }
 for(const [id,v] of [['a',0],['b',1]])$(id).onclick=()=>play(v).catch(()=>text('feedback','No se pudo iniciar el audio. Vuelve a pulsar para intentar de nuevo.'));
 $('stop').onclick=stop;
@@ -186,6 +186,38 @@ function advance(){
  step++;prefs.steps[key]=step;
  if(step===row.quiz.length+4){prefs.done[key]=true;score()}
  save();guide()
+}
+// Compare the actual musical events, independent of their storage order.
+function compareExercise(a,b){
+ const quiz=(question,right,x,y,reason)=>[question,[right,x,y],reason];
+ if(a.swing!==b.swing)return quiz('¿Qué cambia en los contratiempos de B?',b.swing>a.swing?'Se retrasan':'Se adelantan','Se mantienen rectos',b.swing>a.swing?'Se adelantan':'Se retrasan','El swing desplaza las subdivisiones alternas sin cambiar el tempo.');
+ for(const [i,m] of (b.mix||[]).entries()){
+  if(!b.notes.some(n=>n[0]===i))continue;
+  const old=a.mix[i];
+  if(old[3]!==m[3])return quiz('Aísla la capa '+(i+1)+' y compara A con B. ¿Qué cambia?','El timbre','La altura','La rejilla','El oscilador pasa de una onda triangular a una senoidal. Las notas se mantienen.');
+  if(old[0]!==m[0])return quiz('Escucha la capa '+(i+1)+' en B. ¿Qué ocurre con su nivel?',m[0]<old[0]?'Baja':'Sube','Se mantiene',m[0]<old[0]?'Sube':'Baja','El nivel pasa de '+old[0]+' a '+m[0]+'. Comprueba cómo afecta al protagonismo del motivo.');
+ }
+ const count=r=>r.notes.length;
+ if(count(a)!==count(b)){
+  const diff=count(b)-count(a);
+  return quiz('Compara las dos versiones completas. ¿Cómo cambia el número de notas en B?',diff>0?'Hay más notas':'Hay menos notas','Es idéntico',diff>0?'Hay menos notas':'Hay más notas','A contiene '+count(a)+' notas y B contiene '+count(b)+'. Escucha qué espacio queda entre ataques.')
+ }
+ const pool=a.notes.slice(),extra=[];
+ for(const n of b.notes){
+  const i=pool.findIndex(m=>m.every((v,k)=>v===n[k]));
+  if(i<0)extra.push(n);else pool.splice(i,1)
+ }
+ for(const k of [2,3,4,1,0]){
+  for(const n of extra){
+   const m=pool.find(m=>m.every((v,i)=>i===k||v===n[i]));
+   if(!m)continue;
+   const at='Capa '+(n[0]+1)+' · '+note(n[1])+' · paso '+(+(n[2]+1).toFixed(2))+'. ';
+   if(k===2)return quiz('Busca '+note(n[1])+' en la capa '+(n[0]+1)+'. El ataque de A en el paso '+(m[2]+1)+' se mueve. ¿Hacia dónde?',n[2]>m[2]?'Más tarde':'Más temprano','No cambia',n[2]>m[2]?'Más temprano':'Más tarde','Pasa del paso '+(m[2]+1)+' al '+(n[2]+1)+'. Cada paso equivale a una semicorchea.');
+   if(k===3||k===4)return quiz(at+'¿Qué pasa con '+(k===3?'la duración':'la velocidad MIDI')+' en B?',n[k]>m[k]?'Aumenta':'Disminuye','Se mantiene',n[k]>m[k]?'Disminuye':'Aumenta','Pasa de '+m[k]+' a '+n[k]+(k===3?' semicorcheas.':' de velocidad MIDI.'));
+   if(k===1)return null
+  }
+ }
+ return null
 }
 function guide(){
  const last=row.quiz.length+3,done=step>last;
@@ -202,7 +234,11 @@ function guide(){
  const action=(caption,fn)=>{$('confirm').hidden=false;text('confirm',caption);$('confirm').onclick=fn};
  if(done){
   text('prompt','✓ Clase completada. Repite sin mirar las pistas o sigue con la próxima clase.');
-  action('Siguiente clase ›',()=>$('next').disabled?switchCourse(1-course):$('next').click());return
+  if(!$('next').disabled)action('Siguiente clase ›',()=>$('next').click());
+  else if(mode===3)action('Volver a practicar',()=>{$('mode').selectedIndex=0;$('mode').onchange()});
+  else if($('level').value)action('Ver ruta completa',()=>{$('level').value='';list(index)});
+  else action(course?'Volver a teoría':'Continuar con composición',()=>switchCourse(1-course));
+  return
  }
  const prefix='Paso '+(step+1)+' · ';
  if(step<2){
@@ -214,16 +250,18 @@ function guide(){
   text('prompt',prefix+'Tu turno. '+row.task.split('Deja fijo:')[0]+' Abre «Practicar en mi Piano Roll» para usar una copia. Evalúa de oído el resultado.');
   action('Lo practiqué y lo comprobé ✓',advance);return
  }
- if(step===last-1){
+ const comparison=step===last-1?compareExercise(...row.pair):null;
+ if(step===last-1&&!comparison){
   // Rebuild one event from B without editing the user's project.
   const r=row.pair[1];
   missing=r.notes.findIndex(n=>!row.pair[0].notes.some(a=>a[0]===n[0]&&a[1]===n[1]&&a[2]===n[2]));
   if(missing<0)missing=Math.floor(r.notes.length/2);
   layer=-1;shift=0;select(1);
   const [l,p,s,d,v]=r.notes[missing],offset=[-2,-1,1,2][index%4];
-  const from=p-offset;
+  const prior=row.pair[0].notes.find(n=>n[0]===l&&n[2]===s&&n[1]!==p&&!r.notes.some(m=>m[0]===l&&m[2]===s&&m[1]===n[1]));
+  const from=prior?prior[1]:p-offset,delta=p-from;
   const target='Compás '+(1+Math.floor(s/16))+' · capa '+(l+1);
-  text('prompt',prefix+target+'. Reconstruye la nota blanca. Desde '+note(from)+' (MIDI '+from+') '+(offset>0?'sube ':'baja ')+Math.abs(offset)+(Math.abs(offset)===1?' semitono.':' semitonos.')+' Cada tecla cuenta, también las negras.');
+  text('prompt',prefix+target+'. Reconstruye la nota blanca. Desde '+note(from)+' (MIDI '+from+') '+(delta>0?'sube ':'baja ')+Math.abs(delta)+(Math.abs(delta)===1?' semitono.':' semitonos.')+' Cada tecla cuenta, también las negras.');
   for(const pitch of [p-1,p,p+1].sort((a,b)=>(a+index)%3-(b+index)%3)){
    const button=document.createElement('button');button.textContent=note(pitch)+' · MIDI '+pitch;
    button.onclick=()=>{
@@ -234,7 +272,7 @@ function guide(){
   }
   return
  }
- const [question,answers,reason]=row.quiz[step-2];
+ const [question,answers,reason]=comparison||row.quiz[step-2];
  text('prompt',prefix+question);
  const order=answers.map((_,i)=>i);
  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
@@ -274,7 +312,11 @@ $('find').onclick=()=>{
  if(!el?.getClientRects().length){text('check','Selecciona un clip MIDI y abre Piano Roll en la barra inferior.');return}
  outlined=el;el.dataset.acOld=el.style.outline;el.style.outline='3px solid #ffb643';
  el.scrollIntoView({block:'nearest'});text('check',clip?.message||'Piano Roll · lienzo resaltado en naranja. Doble clic para añadir una nota. Alt + P reproduce el clip.');
- if(!prefs.pin){host.style.top='4px';host.style.left='4px'}
+ if(!prefs.pin){
+  host.style.top='4px';host.style.left='4px';
+  const area=el.getBoundingClientRect();
+  if(area.top>245&&host.offsetHeight>area.top-8)host.style.height=area.top-8+'px'
+ }
  setTimeout(()=>{if(outlined===el)clearMark()},4500)
 };
 // Optional second exercise uses the actual edited clip, independent of transport.
@@ -287,7 +329,7 @@ function challengeFor(notes){
  const target=sorted.find(n=>metric==='s'?n.s+1+n.d<=active().length:metric==='d'?n.d>=.5:true)||sorted[0];
  const k=metric==='s'&&target.s+1+target.d>active().length?'v':metric;
  const oct=/invers|octava|registro|voicing|conducción/.test(title);
- const diff=oct?12:1;
+ const diff=(oct?12:1)*(target.p+(oct?12:1)>96?-1:1);
  const delta=k==='s'?1:k==='p'?diff:k==='d'?-target.d*.5:target.v<=105?15:-15;
  const near=n=>Math.abs(n.p-target.p)<.01&&Math.abs(n.s-target.s)<.03;
  const matches=n=>k==='v'?near(n)&&(n.v-target.v)*Math.sign(delta)>=15:
@@ -296,20 +338,22 @@ function challengeFor(notes){
   n.p===target.p+diff&&Math.abs(n.s-target.s)<.03;
  const count=(list,fn)=>list.filter(fn).length;
  const message='Compás '+(1+Math.floor(target.s/16))+' · paso '+(+(target.s%16+1).toFixed(2))+' · '+note(target.p)+' (MIDI '+target.p+'). '+
-  ({p:'Sube '+(oct?'una octava':'un semitono')+' hasta '+note(target.p+diff)+' sin cambiar el inicio.',
+  ({p:(diff>0?'Sube ':'Baja ')+(oct?'una octava':'un semitono')+' hasta '+note(target.p+diff)+' sin cambiar el inicio.',
     s:'Con rejilla 1/16, desplázala una celda a la derecha.',
     v:(delta>0?'Sube':'Baja')+' la velocidad al menos 15 puntos desde '+target.v+'.',
     d:'Acórtala a la mitad o menos. Desactiva el ajuste a rejilla si hace falta.'})[k];
- return {message,passed:list=>count(list,matches)>count(notes,matches)&&(!['p','s'].includes(k)||count(list,near)<count(notes,near))}
+ return {target:notes.indexOf(target),message,passed:list=>count(list,matches)>count(notes,matches)&&(!['p','s'].includes(k)||count(list,near)<count(notes,near))}
 }
 
 $('insert').onclick=()=>{
  const r=active(),list=notes();if(!list.length){text('check','Selecciona B para insertar notas.');return}
+ if(list.some(n=>n[1]+shift<24||n[1]+shift>96)){text('check','Fuera del rango del editor (MIDI 24–96). Acerca la transposición a 0 st.');return}
  const data=list.map(([l,p,s,d,v])=>({p:p+shift,s:time(s,r),d,v}));
  try{
-  stop();const id=tools.insert('Academy · '+row.title+' '+(variant?'B':'A'),data,Math.ceil(r.length/16));
-  clip={id,...challengeFor(data)};$('find').click();
-  text('check','✓ Copia creada. Entrena la edición · '+clip.message+' Alt + P para escuchar.')
+  stop();const practice=challengeFor(data);
+  const id=tools.insert('Academy · '+row.title+' '+(variant?'B':'A'),data,Math.ceil(r.length/16),practice.target);
+  clip={id,...practice};$('find').click();root.activeElement?.blur();
+  text('check','✓ Copia creada. Nota seleccionada · '+clip.message+' Alt + P para escuchar.');$('check').scrollIntoView({block:'nearest'})
  }catch(e){text('check',e.message)}
 };
 function checkEdit(){
@@ -323,7 +367,7 @@ for(const event of ['pointerup','keyup','change'])document.addEventListener(even
  if(clip&&!host.hidden&&e.target!==host)requestAnimationFrame(checkEdit)
 },true);
 function choose(i){
- missing=-1;index=i;row=courses[course][i];key=course+'-'+index;clip=null;
+ missing=-1;index=i;size();row=courses[course][i];key=course+'-'+index;clip=null;
  prefs.last[course]=index;step=prefs.steps[key]||0;layer=-1;shift=0;
  $('lesson').value=index;const pos=$('lesson').selectedIndex;
  $('prev').disabled=pos===0;$('next').disabled=pos===$('lesson').length-1;
@@ -354,7 +398,7 @@ function list(preferred){
  });
  $('content').hidden=!menu.length;root.querySelector('footer').hidden=!menu.length;
  $('level').disabled=mode===3;
- if(!menu.length){$('video').open=false;menu.add(new Option('Usa ☆ Repasar para guardar una clase',''));stop();return}
+ if(!menu.length){clip=null;clearMark();$('video').open=false;menu.add(new Option('Usa ☆ Repasar para guardar una clase',''));stop();return}
  choose([...menu.options].some(o=>+o.value===preferred)?preferred:+menu.value)
 }
 function switchCourse(n){
@@ -385,11 +429,11 @@ $('level').onchange=()=>{if(courses[course])list()};
 $('lesson').onchange=()=>{if($('lesson').value)choose(+$('lesson').value)};
 $('prev').onclick=()=>choose(+$('lesson').options[$('lesson').selectedIndex-1].value);
 $('next').onclick=()=>choose(+$('lesson').options[$('lesson').selectedIndex+1].value);
-$('again').onclick=()=>{delete prefs.steps[key];delete prefs.done[key];choose(index)};
+$('again').onclick=()=>{delete prefs.steps[key];choose(index)};
 $('save').onclick=()=>{prefs.stars[key]=!prefs.stars[key];save();markStar();if(mode===3)list(index)};
 function toggle(){
  host.hidden=!host.hidden;launch.setAttribute('aria-expanded',!host.hidden);
- if(host.hidden){stop();clearMark();$('video').open=false;host.classList.remove('through');return}
+ if(host.hidden){stop();ctx?.close().catch(()=>{});ctx=null;clearMark();$('video').open=false;host.classList.remove('through');return}
  size();switchCourse(course)
 }
 $('close').onclick=launch.onclick=toggle;

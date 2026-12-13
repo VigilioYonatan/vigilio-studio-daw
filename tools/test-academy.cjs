@@ -38,13 +38,36 @@ const assert=require('node:assert/strict');
  await ui.locator('#project summary').click();await ui.locator('#insert').click();
  console.log(await ui.locator('#check').textContent());
  assert.equal(await p.evaluate(()=>VigilioDAW.getProject().tracks.length),before+1);
- await p.evaluate(()=>{
- const c=window.vdAcademyTools.current();
- c.notes.forEach(n=>n.p++);document.dispatchEvent(new Event('change'))
- });
+ const pitches=()=>p.evaluate(()=>window.vdAcademyTools.current().notes.map(n=>n.p));
+ const original=await pitches();
+ await p.keyboard.press('ArrowDown');
+ assert.equal(await ui.locator('#check').filter({hasText:'superado'}).count(),0);
+ await p.keyboard.press('ArrowUp');await p.keyboard.press('ArrowUp');
+ assert.equal((await pitches()).filter((v,i)=>v!==original[i]).length,1);
  await ui.locator('#check').filter({hasText:'superado'}).waitFor();
  await ui.locator('#close').click();await p.keyboard.press('Alt+u');
  assert.match(await ui.locator('#prompt').innerText(),/completada/);
+ if(await ui.locator('#save').getAttribute('aria-pressed')!=='true')await ui.locator('#save').click();
+ await ui.locator('#mode').selectOption({index:3});
+ await ui.locator('#again').click();
+ await ui.locator('#b').click();
+ assert.match(await ui.locator('#prompt').innerText(),/Paso 1/);
+ await ui.locator('#a').click();await ui.locator('#b').click();
+ await ui.locator('#answers button').first().waitFor();
+ await ui.locator('#answers button').evaluateAll(bs=>{for(const btn of bs)if(btn.isConnected)btn.click()});
+ assert.match(await ui.locator('#prompt').innerText(),/capa 2/);
+ await ui.locator('#answers button').filter({hasText:'La altura'}).click();
+ assert.match(await ui.locator('#prompt').innerText(),/Paso 4/);
+ await ui.locator('#answers button').filter({hasText:'El timbre'}).click();
+ assert.match(await ui.locator('#prompt').innerText(),/Paso 5/);
+ await ui.locator('#mode').selectOption({index:0});
+ await ui.locator('#lesson').selectOption('35');
+ await ui.locator('#a').click();await ui.locator('#b').click();
+ await ui.locator('#answers button').first().waitFor();
+ await ui.locator('#answers button').evaluateAll(bs=>{for(const btn of bs)if(btn.isConnected)btn.click()});
+ assert.match(await ui.locator('#prompt').innerText(),/contratiempos/);
+ await ui.locator('#answers button').filter({hasText:'Se retrasan'}).click();
+ assert.match(await ui.locator('#prompt').innerText(),/Paso 5/);
  await p.close()
  }
  assert.deepEqual(errors,[])

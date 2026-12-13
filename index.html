@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v145">
+<meta name="vigilio-release" content="v146">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -49032,14 +49032,15 @@ function wireSoundLibrary(){
 window.vdAcademyTools={
  name:noteName,
  current:()=>getPrimarySelectedClip(),
- insert(name,notes,bars){
+ insert(name,notes,bars,target){
   if(playbackState.playing||playbackState.recording||playbackState.preparing)throw Error('Detén el transporte antes de insertar.');
-  if(getTimeSigMetrics(P).stepsPerBar!==16)throw Error('Para insertar este ejemplo usa un proyecto en 4/4.');
+  const meter=getTimeSigMetrics(P,0);
+  if(meter.tsNum!==4||meter.tsDen!==4)throw Error('Para insertar este ejemplo usa un proyecto en 4/4.');
   addTrack('serum');
   const track=P.tracks.length-1;
   P.tracks[track].arm=false;
   const c={id:uid(),kind:'midi',track,start:0,len:bars,name,notes:notes.map(n=>({...n,id:uid()}))};
-  P.clips.push(c);openClipInDetailView(c);syncProjectQuickLocal();return c.id
+  P.clips.push(c);openClipInDetailView(c);UI.selNotes=new Set([target]);renderPianoRoll();syncProjectQuickLocal();return c.id
  }
 };
 window.VigilioDAW={
