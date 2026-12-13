@@ -1,4 +1,534 @@
-/* Academy v155 */
+/* Academy v162 */
+window.vdRemix=function({box,row,index,prefs,tools,stop,context,save,finish,special}){
+ const SONGS=[
+['Glass Horizon','Pop',100,53,[0,8,3,10],[0,3,7,10,7,3,2,0]],['Afterglow Circuit','House',126,57,[0,5,8,7],[0,7,3,7,8,5,2,7]],['Blue Signal','Trance',138,54,[0,10,8,10],[7,10,12,7,3,5,7,2]],['Concrete Echo','Techno',135,50,[0,1,0,7],[0,0,1,7,0,3,1,0]],['Static Bloom','Dubstep',140,48,[0,3,8,7],[0,7,0,3,8,7,3,0]],['Silver Thread','DnB',174,55,[0,8,5,7],[7,3,10,8,5,3,2,0]],['Night Pocket','Hip Hop',87,51,[0,5,3,7],[3,7,10,7,5,3,2,0]],['Slow Lantern','R&B',92,56,[0,8,5,7],[7,10,12,10,8,5,3,2]]];
+
+ const names=['Vocal','Drums','Sub','Midbass','Acordes','Lead / FX'];
+ const genres=['Dancefloor','Neurofunk','Halftime','Liquid DnB','Jump Up','Deep DnB','Neurofunk avanzado','Halftime experimental','Dubstep','Riddim','Colour Bass','Complextro','Reguetón','Chicha y cumbia','Fusión andina'];
+ const lessons=`0 0 drums 0 85 30|Conserva el contorno de Glass Horizon. Silencia voz y lead por separado. ¿Qué sigue siendo reconocible?
+1 0 lead 0 -7 -24|Aísla el lead con E y devuelve la armonía. Localiza qué capa presenta el motivo.
+0 0 bpm 100 174 195|Cambia el pulso sin transponer. Sigue el mismo dibujo de notas y compara su duración.
+0 0 pitch 3 0 -6|Ajusta solo la voz a la raíz. Distingue una disonancia sostenida de una nota de paso.
+2 0 offset 240 0 410|Alinea la primera sílaba con el inicio del compás. Cuenta cuatro pulsos antes de cambiar la entrada.
+7 3 vocal -22 -3 6|Recupera la acapella. Mutea el acompañamiento y localiza silencios útiles.
+1 0 warp 85 0 -80|Mueve el ancla central sin desplazar los extremos. Busca ataques dobles al volver a unir las capas.
+2 0 transpose 0 3 -7|Transporta todas las pistas tonales juntas. Escucha cómo se conserva la distancia entre notas.
+0 0 slice 0 65 100|Recorta ocho sílabas y reordena dos. Suaviza bordes antes de imprimir.
+1 0 drums 0 100 45|Convierte el bombo a negras en un patrón roto. Compara la caja en dos y cuatro.
+4 1 growl 0 58 100|Sustituye el cuerpo del bajo, mantén el seno separado. Comprueba el centro en mono.
+0 0 drums 0 100 25 bpm=174|Sostén el hook sobre batería a 174. Compara el primer drop con un arreglo más vacío.
+7 3 leak 70 0 100|Escucha la fuga bajo la voz sintética. En tomas reales, recorta huecos con cuidado.
+0 0 slice 0 80 100|Convierte sílabas en respuesta. Prueba dos órdenes sin cambiar el acorde.
+7 3 offset 150 -18 370|Desplaza la voz en milisegundos. Evita confundir una entrada relajada con un error de tempo.
+0 0 double 0 35 100|Añade una copia ligeramente desafinada y retrasada. En mono comprueba que no pierda cuerpo.
+7 3 harmony 0 5 1|Mantén la voz y cambia los acordes que la sostienen. Revisa notas largas.
+2 0 response 0 65 100|Deja el primer motivo intacto y transforma su respuesta. Canta el contorno sin el original.
+0 0 bpm 100 174 195 drums=90|Lleva el pop a Dancefloor. Mantén aire al final del hook.
+1 0 drums 0 95 35 bpm=174|Sustituye el cuatro por cuatro y crea una síncopa de bajo.
+4 1 growl 0 68 100 bpm=174|Acorta la llamada dubstep y abre una respuesta Reese. Conserva el sub.
+6 2 bpm 87 174 155|Cuenta dos pulsos nuevos por cada pulso anterior. La caja a medio tiempo conserva la sensación lenta.
+5 1 response 0 70 100|Contrasta una respuesta corta con el bajo sostenido. Escucha la pausa entre ambos.
+2 0 build 0 64 100|Retira peso antes de la entrada y sube el ruido de transición sin tapar el golpe.
+1 0 second 0 45 100|Superpone un segundo motivo ajustado a la raíz. Baja su nivel si compite con el hook.
+7 3 double 0 38 100 drums=75|Equilibra dobles y base. Guarda dos versiones con la misma melodía.
+3 1 anchors 75 0 100|Corrige el desfase de anclas alternas. Comprueba primero el inicio y después los pulsos interiores.
+7 3 formant 0 4 -9|Mueve la envolvente armónica de la voz sintética mientras su fundamental permanece fija.
+0 1 voiceBass 0 55 100|Convierte el contorno vocal en una capa grave e imprime el resultado.
+7 3 grain 0 57 100|Repite ventanas pequeñas. Varía duración y dispersión sin perder el fraseo.
+4 1 spectral 0 68 100|Refuerza una banda armónica. Alterna con la señal seca para detectar aspereza.
+3 1 voiceBass 0 62 100|Toma un fragmento vocal y úsalo como oscilador grave. Conserva una raíz estable.
+4 1 growl 0 72 100|Imprime el Reese en G1. Haz un corte en G2 y compara contra G0 a RMS similar.
+5 1 drums 0 95 30|Reorganiza kick y caja. Distingue golpes principales de notas fantasma.
+3 1 stutter 0 35 100|Repite un fragmento breve y reserva el resto del compás para el groove.
+4 1 response 0 78 100|Pregunta con el growl y responde con otra sílaba. Deja una pausa perceptible.
+2 3 harmony 0 -3 1|Mantén dos notas comunes mientras cambias el bajo armónico. Comprueba el enlace.
+5 1 variation 0 65 100|Compara Drop A y Drop B. Conserva el hook y cambia solo la respuesta.
+5 0 duck 0 54 100|Crea hueco en el sub al entrar el bombo. Escucha el groove sin mirar la curva.
+4 1 variation 0 75 100 growl=65|Construye dos drops con la misma familia tímbrica y distinta densidad.
+0 0 lead -20 -4 6 drums=100|Haz reconocible la melodía del drop y conserva la voz al frente.
+4 1 growl 0 75 100 slice=45|Reinterpreta una sílaba del original como bajo. Compara dos generaciones en mono.
+6 2 space 0 62 100|Acorta el final de cada respuesta. La caja debe tener espacio para respirar.
+5 0 build 0 74 100|Prepara intro y salida de DJ. Compara el mapa de secciones antes de exportar.
+0 3 leak 80 10 100|Simula una fuga de batería. Si solo tienes estéreo, prueba con un fragmento limpio. No hay separación automática.
+2 0 response 0 58 100|Anota qué conservarías. Cambia un elemento y contrasta tu hipótesis antes de consultar a un agente.
+3 1 spectral 0 55 100|Da a una banda una firma reconocible. Descarta el proceso si oculta el motivo.
+5 0 variation 0 60 100|Limita la decisión a dos versiones y escribe el motivo de tu elección.
+7 3 fade 0 25 90|Revisa bordes y registra procedencia, autor y permisos antes de compartir.
+0 0 variation 0 70 100 drums=95|Prepara tres interpretaciones. Documenta qué ancla une las tres y qué cambia.
+7 3 double 0 28 100|Arropa la voz con acordes largos. Mantén legibles los finales.
+5 4 response 0 78 100|Alterna bajos cortos sin llenar el hueco anterior a la caja.
+3 5 space 0 62 100|Reduce la densidad y deja espacio entre texturas.
+4 6 growl 0 78 100|Imprime dos generaciones y escoge la de mejor articulación.
+6 7 anchors 0 32 100|Desplaza pulsos alternos sin perder la caja central.
+4 8 response 0 74 100|Separa el growl y la respuesta para que ambos tengan impacto.
+3 9 stutter 0 37 100|Repite la célula y altera el último golpe.
+2 10 spectral 0 76 100|Resalta los armónicos del acorde. Escucha el sub limpio en mono.
+1 11 variation 0 74 100|Intercala timbres por pulso sin interrumpir el hook.
+7 12 duck 0 47 100|Despeja el dembow conservando la intención vocal.
+0 13 lead -22 -3 6|Reinterpreta el motivo como punteo a contratiempo. Copia el MIDI para probar V-Chicha Guitar.
+2 14 grain 0 33 100|Añade textura al viento sintético. Prueba el motivo en V-Andes Winds y la respuesta en Strings.`.split('\n').map(line=>{
+  const [args,tip]=line.split('|'),[song,genre,key,a,b,c,...fixed]=args.split(' ');
+  return {song:+song,genre:+genre,key,a:+a,b:+b,c:+c,tip,fixed:Object.fromEntries(fixed.map(v=>{const [k,x]=v.split('=');return [k,+x]}))}
+ });
+
+ const controls={bpm:['Tempo · BPM',75,200,174],drums:['Batería nueva %',0,100,95],lead:['Lead dB',-30,6,-7],vocal:['Vocal dB',-30,6,-4],pitch:['Voz · semitonos',-12,12,0],transpose:['Tonalidad · st',-12,12,0],offset:['Entrada · ms',-450,450,0],warp:['Ancla central %',-90,90,0],anchors:['Desvío alterno %',0,100,0],slice:['Reordenar %',0,100,0],fade:['Borde ms',0,90,8],growl:['Movimiento %',0,100,30],leak:['Fuga %',0,100,0],double:['Doble %',0,100,0],delay:['Doble ms',1,80,18],cents:['Doble cents',-30,30,9],harmony:['Acordes · st',-7,7,0],response:['Respuesta %',0,100,0],build:['Transición %',0,100,0],second:['Segundo motivo %',0,100,0],formant:['Formante sintético · st',-10,10,0],voiceBass:['Voz a bajo %',0,100,0],grain:['Granos %',0,100,0],size:['Ventana ms',10,140,52],scatter:['Dispersión %',0,100,29],spectral:['Resonancia %',0,100,0],stutter:['Repetición %',0,100,0],variation:['Variación %',0,100,0],duck:['Ducking %',0,100,0],space:['Silencio %',0,100,0],width:['Ancho %',0,180,95],drive:['Saturar %',0,100,0]};
+ const defaults=Object.fromEntries(Object.entries(controls).map(([k,a])=>[k,a[3]]));
+ function preset(num,v){
+  const l=lessons[num-1],song=SONGS[l.song],genre=l.genre;
+  const bpm=genre===12?96:genre===13?105:genre===14?112:genre>=8&&genre<=11?142:174;
+  return {...defaults,song:l.song,genre,bpm,drums:90,...l.fixed,[l.key]:l[v],notes:song[5].slice(),chords:song[4].slice(),slices:[2,0,5,1,7,3,4,6],levels:[0,0,0,0,0,0],mute:[],solo:[],sections:[80,90,100,65,92,100,75],pattern:[0,10]}
+ }
+ function remix({p,song,second,bars=2,file,pick=-1,}){
+  const sr=48000,tau=2*Math.PI,step=sr*15/p.bpm,n=Math.round(bars*16*step),pcm=[new Float32Array(n),new Float32Array(n)],peaks=new Float32Array(6),tiles=new Float32Array(6*128);
+  const hz=x=>440*2**((x-69)/12),db=x=>10**(x/20),gain=p.levels.map((v,j)=>p.mute.includes(j)||p.solo.length&&!p.solo.includes(j)||pick>=0&&j!==pick?0:db(v+(j===0?p.vocal:j===5?p.lead:0)));
+  const genre=p.genre,half=[2,7,8,9,10].includes(genre),slow=genre===2,root=song[3]+p.transpose;
+  const leadNs=p.notes.map(x=>hz(root+12+x)),ns=p.notes.map(x=>hz(root+12+x+p.pitch)),other=second[5].map(x=>hz(root+12+x)),chunk=Math.round(p.size*sr/1000);
+  const voice=new Float32Array(Math.round(16*step)),form=2**(p.formant/12),detune=2**(p.cents/1200);
+  let seed=213;const rand=()=>2*(seed=seed*16807%2147483647)/2147483647-1;
+  for(let i=0;i<voice.length;i++){
+   const j=Math.min(7,Math.floor(i/(step*2))),t=(i-j*step*2)/sr,f=ns[j],x=tau*t*f,u=t*sr/(step*2);
+   const env=Math.min(1,t*70,(1-u)*8);
+   let z=0;
+   for(let h=1;h<=9;h++){
+    const w=h*f/form;
+    z+=Math.sin(h*x)*((h===1?.38:0)+.46/(1+((w-820)/185)**2)+.24/(1+((w-2100)/300)**2))
+   }
+   voice[i]=z*env*.27
+  }
+  const len=voice.length,src=file||voice,ratio=file?src.length/len*2**((p.pitch+p.transpose)/12):1;
+  function read(at){
+   const x=((at%src.length)+src.length)%src.length,j=Math.floor(x);
+   return src[j]+(src[(j+1)%src.length]-src[j])*(x-j)
+  }
+  const drums=new Float32Array(16);
+  for(const j of p.pattern)drums[j]=1;
+  const values=new Float32Array(6),amount=p.growl/100;
+  let prev=0,y=0,y2=0;
+  for(let bar=0;bar<bars;bar++){
+   const start=Math.round(bar*16*step),end=Math.round((bar+1)*16*step),section=bars===64?[8,16,32,40,48,60,64].filter(v=>bar>=v).length:Math.floor(bar/bars*7);
+   const alt=bars===64?section===5:bar%2===1,drop=bars===64?[2,5].includes(section):true;
+   const base=hz(root+p.chords[bar%4]),chord=base*2**(p.harmony/12),level=p.sections[section]/100;
+   const band=tau*(genre===10?chord*4:1250)/sr,coeff=1.98*Math.cos(band);
+   for(let i=start;i<end;i++){
+    const j=i-start,t=j/sr,pos=j/step,k=Math.min(15,Math.floor(pos)),b=pos-k,s=b*step/sr,h=rand();
+    const bd=.48*Math.sin(tau*(53*s+2.3*(1-Math.exp(-68*s))))*Math.exp(-20*s);
+    const sn=(.19*Math.sin(tau*188*s)+h*.34)*Math.exp(-25*s);
+    const hat=.09*(h-prev)*Math.exp(-65*s);prev=h;
+    const original=((song[1]==='House'||song[1]==='Techno'?k%4===0:k===0||k===8)?bd:0)+([4,12].includes(k)?sn:0)+(k%2===0?hat:0);
+    const newDrum=(drums[k]?bd:0)+((genre===12?[3,6,11,14].includes(k):half?k===8:k===4||k===12)?sn:0)+(k%2===0?hat:hat*(genre===5?.05:.32));
+    const u=(pos/16),shift=p.warp*.0035*Math.min(u,1-u)*2+p.anchors*.0007*Math.sin(u*tau*2);
+    const time=(slow?((bar%2)*len+j)*.5:j)+shift*len-p.offset*sr/1000;
+    const tick=Math.floor(time*8/len),idx=(tick%8+8)%8,frac=time*8/len-tick;
+    const scale=ratio;
+    const raw=read(time*scale),chop=read((p.slices[idx]+frac)*len/8*scale);
+    const gate=p.fade?Math.min(1,Math.min(frac,1-frac)*len/8/(p.fade*sr/1000)):1;
+    let vox=(raw+(chop-raw)*p.slice/100)*gate;
+    if(p.double)vox+=p.double/100*read((time-p.delay*48)*detune*scale);
+    if(p.grain){
+     const a=Math.floor(j/chunk),v=j%chunk,origin=Math.floor(a/4)*4*chunk+Math.sin(a*17)*p.scatter*.02*chunk;
+     vox+=(read((origin+v)*scale)*Math.sin(Math.PI*v/chunk)**2-vox)*p.grain/100
+    }
+    if(p.stutter&&k%4===3)vox+=(read((time-b*step+(b*4%1)*step/4)*scale)-vox)*p.stutter/100;
+    const bp=vox+coeff*y-.981*y2,res=bp-y2;y2=y;y=bp;
+    vox+=Math.tanh(res*.11)*p.spectral*.0016;
+    const x=tau*base*t,env=Math.min(1,b*15,(1-b)*15),pulse=1-p.duck*.01*Math.exp(-pos%4*2);
+    const movement=amount*(genre===1||genre===6?5:3);
+    const bass=Math.tanh(Math.sin(x+movement*Math.sin(3*x))+.6*Math.sin(1.02*x))*.18;
+    const answer=pos%8>=4?p.response/100:0,variation=alt?p.variation/100:0;
+    const space=pos%4>2.25?1-p.space/100:1;
+    const build=bar%4===0?p.build*.01*u:0;
+    values[0]=vox+p.leak*.01*original;
+    values[1]=(original+(newDrum-original)*p.drums/100)*(section===3&&bars===64?.34:1);
+    values[2]=.19*Math.sin(x*.5)*pulse*(drop?1:.36);
+    values[3]=((1-answer)*bass+answer*.21*Math.sin(x*2+Math.sin(7*x)*3)+p.voiceBass*.003*read(time*.25*scale))*(drop?1:.28)*space*(1-.72*build)*(1-.75*variation*(k%3===0));
+    values[4]=.062*(Math.sin(tau*chord*t)+Math.sin(tau*chord*t*1.189)+Math.sin(tau*chord*t*1.498))*(genre===3?1.6:1);
+    const hook=tau*leadNs[Math.floor(k/2)]*s;
+    values[5]=(.16*Math.sin(hook)+.06*Math.sin(2*hook)+(genre===14?.028*h:0))*(genre===13?Math.exp(-26*s):env)*(1+variation*(k%2?1:-1))+.0015*p.second*Math.sin(tau*other[idx]*s)+build*h*.16;
+    let sum=0;
+    for(let m=0;m<6;m++){
+     const v=values[m]*gain[m]*level*Math.min(1,j/100,(end-i)/100);
+     peaks[m]=Math.max(peaks[m],Math.abs(v));
+     const z=m*128+Math.min(127,Math.floor(i/n*128));tiles[z]=Math.max(tiles[z],Math.abs(v));
+     sum+=v
+    }
+    const side=(values[4]*gain[4]-values[5]*gain[5])*p.width*.002*level*Math.min(1,j/100,(end-i)/100);
+    const out=p.drive?Math.tanh(sum*(1+p.drive*.08))*.58:sum;
+    pcm[0][i]=(out+side)*.68;pcm[1][i]=(out-side)*.68
+   }
+  }
+  return {pcm,peaks,tiles,sr,stats:analyzePcm(pcm,sr)}
+ }
+
+ box.innerHTML=`<style>
+ #rx{background:#101c29;color:#edf6ff;padding:10px;border-radius:10px;line-height:1.45;overflow-wrap:anywhere}
+ #rx nav,#rx label{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0}
+ #rx button,#rx select{flex:auto;max-width:100%;padding:6px}
+ #rx b,#rx summary{color:#72e6cd}#rx small{color:#c4d7e8}
+ #rx details{border-top:1px solid #405269;padding:7px 0}
+ #rx input,#rx textarea{max-width:100%;box-sizing:border-box}
+ #rx label:focus-within{outline:2px solid #ffb860}#rx input[type=range]{accent-color:#ffb860;flex:1;width:75px}
+ #rx canvas,#rx textarea{width:100%}#rx canvas{background:#071421;border-radius:7px}
+ #rx-step,#rx-msg{min-height:2.8em;color:#ffd084}
+ #rx-stats,#rx-grade,#rx-qc,#rx-memo{white-space:pre-line;font-variant-numeric:tabular-nums}
+ #rx-stats{min-height:5.8em;font-size:12px}#rx #rx-own{background:#125446;color:white}
+ #rx-chain button[aria-pressed=true]{outline:1px solid #66dbca}
+ :host-context([data-theme=light]) #rx{background:#eff6ff;color:#152638}
+ :host-context([data-theme=light]) #rx :is(b,summary,small,#rx-step,#rx-msg){color:#145469}
+
+ #rx button[aria-pressed=true]{background:#126054;color:white}
+ #rx .steps{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+ #rx .steps button{padding:3px;min-width:0}#rx .steps button:nth-child(4n+1){border-left:2px solid #ffa85b}
+ </style><section id="rx">
+ <b>07 · Taller de remix</b><nav><select aria-label="Clase y especialidades" id="rx-class"></select></nav>
+ <div id="rx-tip"></div><progress id="rx-progress" max="5"></progress><div id="rx-step"></div>
+ <nav><button id="rx-a">▶ A · Inicio</button><button id="rx-b">▶ B · Objetivo</button><button id="rx-c">▶ C · Extremo</button></nav>
+ <div id="rx-focus"></div><canvas id="rx-shape" width="600" height="158" aria-label="Esquema editable desde los controles de la mesa"></canvas>
+ <nav><button id="rx-guide">Usar B</button><button id="rx-own">▶ Mi remix</button><button id="rx-loop">↻ Loop</button><button id="rx-stop">■ Parar</button></nav>
+ <nav><select id="rx-monitor" aria-label="Escucha"></select><select id="rx-match" aria-label="Nivel"></select></nav>
+ <div id="rx-msg" role="status"></div><div style="position:relative"><i id="rx-cursor" hidden style="position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none"></i><canvas id="rx-map" width="660" height="244" aria-label="Amplitud de seis pistas a lo largo del ejemplo"></canvas></div>
+ <div id="rx-stats"></div>
+ <details open><summary>Canción y estilo</summary>
+ <small>A/B/C usan la clase. D/E/F y Mi remix usan tu mesa. Son versiones sintéticas de práctica. La voz se genera con armónicos.</small>
+ <nav><select id="rx-song" aria-label="Canción"></select><select id="rx-genre" aria-label="Estilo"></select></nav>
+ <nav><button id="rx-original">▶ Fuente</button><button id="rx-d">D · 16 compases</button><select id="rx-stem" aria-label="Pista"></select><button id="rx-e">E · Aislar</button><button id="rx-f">F · Otro estilo</button></nav>
+ <nav id="rx-projects"></nav><nav><button id="rx-undo">Deshacer</button><button id="rx-reset">Reiniciar mesa</button></nav></details>
+ <details><summary>Seis pistas · M silencia y S aísla</summary><div id="rx-mixer"></div></details>
+ <details><summary>Ritmo, afinación y cortes</summary>
+ <small>Dos filas de ocho pasos por compás. Activa los bombos de la batería nueva. Para oír los cortes sube Reordenar.</small>
+ <div class="steps" id="rx-grid"></div><div id="rx-notes"></div></details>
+ <details><summary>Laboratorio de sonido</summary><div id="rx-controls"></div></details>
+ <details><summary>Arreglo · 64 compases</summary><div id="rx-arr"></div><button id="rx-full">▶ Escuchar arreglo</button></details>
+ <details><summary>Audio local y resampling · G0–G5</summary>
+ <small>Usa un compás propio. Se toma hasta un compás al tempo actual y se ajusta por velocidad, lo que también cambia el tono. Sustituye Vocal en tu mesa. No separa una mezcla. Para reconstruir notas de una grabación usa Audio a MIDI del DAW.</small>
+ <small>Las impresiones se conservan hasta cambiar de clase. Se mezcla a mono. El formante solo actúa sobre la voz sintética.</small><input type="file" accept="audio/*" id="rx-file"><nav><button id="rx-print">Imprimir mesa → Vocal</button><button id="rx-clear">Quitar audio</button></nav><nav id="rx-bank"></nav><div id="rx-input"></div>
+ <small>Verde · última escucha. Ámbar · anterior. Espectro de los primeros 85 ms activos, canal izquierdo.</small><canvas id="rx-spectrum" width="560" height="118" aria-label="Espectro de la primera ventana activa"></canvas></details>
+ <details><summary>Detecta el problema · 36 casos</summary><nav><select id="rx-case" aria-label="Caso"></select><button id="rx-fault">▶ Problema</button><button id="rx-clean">▶ Corregido</button></nav><nav id="rx-causes"></nav><div id="rx-result"></div></details>
+ <details><summary>Oído a ciegas · 24 pruebas ABX</summary>Compara las dos referencias y decide a cuál corresponde X. Objetivo de 18/24 y dos por categoría.
+ <nav id="rx-blind"></nav><div id="rx-score"></div></details>
+ <label>Bitácora · ¿qué conservas y por qué?<textarea id="rx-log" maxlength="800"></textarea></label>
+ <details><summary>Proyecto final · entrega y autoevaluación</summary>
+ <small>Verifica permisos y créditos. Revisa los dos drops en mono y la entrada y salida en Vigilio DJ. WAV estéreo 48 kHz / 24 bits con margen de pico. JSON guarda decisiones sin audio.</small>
+ <nav><small>Insertar crea una pista Synth desde el primer compás con el motivo, sin audio ni efectos de la mesa.</small><button id="rx-midi">Insertar motivo MIDI</button><button id="rx-json">JSON</button><button id="rx-part">WAV · pista E (16 compases)</button><button id="rx-wav">WAV 64 compases</button></nav>
+ <div id="rx-grade"></div><b id="rx-total"></b>
+ <label><input type="checkbox" id="rx-share"> Compartir ajustes y bitácora con el agente durante esta clase</label></details>
+ <p><b>Para recordar</b> <span id="rx-memo"></span></p></section>`;
+ const $=k=>box.querySelector('#rx-'+k),text=(k,v)=>$(k).textContent=v,press=(k,v)=>$(k).setAttribute('aria-pressed',!!v);
+ const options=(el,items)=>el.replaceChildren(...items.map((v,i)=>new Option(v,i)));
+ const button=(parent,label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;parent.append(b);return b};
+
+ const base=index+1,progress=prefs.remixing??={},clone=structuredClone;
+ let id,l,mem,state,ticket=0,worker,rejectJob,src,clock,loop,last,file,bank=[],history=[],frame,previousSpectrum;
+ const fmt=x=>Number.isFinite(x)?x.toFixed(1):'—',db=x=>20*Math.log10(Math.max(1e-9,x));
+ const safe=fn=>async()=>{try{await fn()}catch(e){if(e.name!=='AbortError'&&box.isConnected)text('msg',e.message)}};
+ const code=window.__vdPcmAnalyzerSource()+'\n'+remix.toString()+`
+ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+ const encode=${tools.masterWav.toString()};
+ onmessage=e=>{try{
+  const r=remix(e.data);
+  if(e.data.exportWav){
+   if(r.stats.truePeak<1e-7)throw Error('Mesa en silencio. Comprueba M y S antes de exportar.');
+   const g=Math.min(1,.88/r.stats.truePeak);
+   if(g<1)for(const ch of r.pcm)for(let i=0;i<ch.length;i++)ch[i]*=g;
+   postMessage({blob:encode(r.pcm,r.sr,24,{dither:true}),g});
+  }else postMessage(r,r.pcm.map(x=>x.buffer))
+ }catch(e){postMessage({error:e.message})}}`;
+ function halt(){
+  ticket++;clearTimeout(clock);cancelAnimationFrame(frame);$('cursor').hidden=true;
+  if(src){src.onended=null;src.stop();src.disconnect();src=null}
+  if(worker){worker.terminate();worker=null;rejectJob?.(new DOMException('Cancelado','AbortError'));rejectJob=null}
+  if(box.isConnected)text('msg','')
+ }
+ function valid(t){if(t!==ticket)throw new DOMException('Cancelado','AbortError')}
+ function job(args,t){
+  valid(t);
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+  try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+  return new Promise((ok,no)=>{
+   rejectJob=no;
+   const end=()=>{worker.terminate();worker=null;rejectJob=null};
+   worker.onmessage=e=>{end();e.data.error?no(Error(e.data.error)):ok(e.data)};
+   worker.onerror=e=>{end();no(Error(e.message))};worker.postMessage(args)
+  })
+ }
+ const buffer=r=>{const b=new AudioBuffer({sampleRate:r.sr,numberOfChannels:2,length:r.pcm[0].length});r.pcm.forEach((x,j)=>b.copyToChannel(x,j));return b};
+ function guide(){
+  const aim=!!(mem.a&&mem.b&&state[l.key]===l.b);
+  const steps=[mem.a,mem.b,aim||mem.guide,mem.guide,mem.free],i=steps.findIndex(v=>!v);
+  $('progress').value=steps.filter(Boolean).length;
+  text('step',i<0?'✓ Dos ejercicios completos. Ahora comprueba a ciegas.':`${i+1}/5 · `+['Escucha A completa.','Escucha B y sigue el cambio en el gráfico.',`Ajusta ${controls[l.key][0]} a ${l.b}.`,'Escucha Mi remix para comprobarlo.','Cambia el ajuste, escucha Mi remix en mono y anota qué conservarías.'][i]);
+  save();finish();return aim
+ }
+ function verify(){if(mem.guide&&mem.variant&&mem.log?.trim().length>=12)mem.free=true;guide()}
+ function sound(r,mode,match,end,repeat=false){
+  const ctx=context(),s=r.stats,n=ctx.createBufferSource(),b=buffer(r);
+  if(mode===1||mode===2)for(let j=0;j<2;j++){
+   const a=b.getChannelData(j);for(let i=0;i<a.length;i++)a[i]=(r.pcm[0][i]+(mode===1?r.pcm[1][i]:-r.pcm[1][i]))*.5
+  }
+  n.buffer=b;n.loop=repeat;src=n;let node=n;
+  for(const [type,f] of [[],[],[],[['lowpass',120]],[['highpass',280],['lowpass',3200]],[['highpass',120],['lowpass',3500]],[['highpass',3500]]][mode]){
+   const a=ctx.createBiquadFilter();a.type=type;a.frequency.value=f;node=node.connect(a)
+  }
+  const gain=ctx.createGain(),adjust=[0,-18-s.rmsDb,-18-s.lufsI,Math.min(0,-14-s.lufsI)][match];
+  const actual=Math.min(adjust,18,db(.68/Math.max(1e-8,s.truePeak)) + 7);
+  gain.gain.value=10**((actual-7)/20);node.connect(gain).connect(ctx.destination);
+  let done=false;const mark=()=>{if(!done){done=true;end()}};
+  n.onended=()=>{n.disconnect();src=null;cancelAnimationFrame(frame);$('cursor').hidden=true;mark()};n.start();
+  const started=ctx.currentTime,head=$('cursor');
+  function advance(){
+   if(src!==n)return;
+   head.hidden=false;head.style.left=(21+77*((ctx.currentTime-started)/b.duration%1))+'%';
+   frame=requestAnimationFrame(advance)
+  }
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)advance();if(repeat)clock=setTimeout(mark,b.duration*1000);
+  return actual
+ }
+ function download(blob,ext){
+  const a=document.createElement('a');a.download='Remix-'+id+'.'+ext;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+ }
+
+ const make=(p,t,bars=2,pick=-1,external=null)=>job({p,song:SONGS[p.song],second:SONGS[(p.song+1)%8],bars,pick,file:external},t);
+ function graph(r){
+  const c=$('map').getContext('2d');c.clearRect(0,0,660,244);c.font='18px system-ui';
+  names.forEach((name,i)=>{
+   c.fillStyle=['#70ebca','#91baff','#ad93f0','#ffb873','#e7db82','#6dcde8'][i];
+   c.fillText(name,6,25+i*40);
+   for(let j=0;j<128;j++){
+    const h=r?Math.min(35,64*r.tiles[i*128+j]):0;
+    c.fillRect(138+j*4,20+i*40-h/2,3,1+h)
+   }
+  });
+  if(!r)return;
+  const x=$('spectrum').getContext('2d'),a=r.pcm[0],start=Math.max(0,a.findIndex(v=>Math.abs(v)>.03));
+  x.clearRect(0,0,560,118);
+  const spectrum=new Float32Array(80);
+  for(let k=0;k<80;k++){
+   const w=2*Math.PI*40*400**(k/79)/r.sr;let u=0,v=0;
+   for(let j=0;j<4096;j++){
+    const z=(a[start+j]||0)*(.5-.5*Math.cos(j*Math.PI/2048));u+=Math.cos(w*j)*z;v+=Math.sin(w*j)*z
+   }
+   spectrum[k]=Math.max(0,90+db(Math.hypot(u,v)/1024));
+   x.fillStyle='#72e6cd';x.fillRect(7*k,95,5,-spectrum[k]);
+   if(previousSpectrum){x.fillStyle='#ffb75f';x.fillRect(7*k,95-previousSpectrum[k],6,2)}
+  }
+  previousSpectrum=spectrum;x.font='16px system-ui';x.fillText('40 Hz                         800 Hz                          16 kHz · L',2,114);
+  text('stats',`${fmt(r.stats.lufsI)} LUFS-I · ${fmt(db(r.stats.truePeak))} dBTP · ${fmt(a.length/r.sr)} s\n${names.map((n,i)=>n+' '+(r.peaks[i]?fmt(db(r.peaks[i])):'—')).join(' / ')} dBFS antes de la salida`)
+ }
+ function hear(k,p=state,bars=2,pick=-1,external=null,callback){
+  return safe(async()=>{
+   stop();const t=ticket,mode=+$('monitor').value;
+   await context().resume();valid(t);text('msg','Preparando '+k+'…');
+   const r=await make(p,t,bars,pick,external);valid(t);
+   if(['A','B','X'].includes(k)){graph(null);text('stats','Prueba a ciegas · mediciones ocultas.');$('spectrum').width=560;previousSpectrum=null;last=null}
+   else{graph(r);last=r.stats}text('msg','▶ '+k.toUpperCase());
+   sound(r,mode,+$('match').value,()=>{
+    if(ticket!==t)return;
+    text('msg','✓ '+k);
+    if(k==='a'||k==='b')mem[k]=true;
+    if(k==='own'&&mem.a&&mem.b&&r.stats.truePeak>1e-6){
+     if(state[l.key]===l.b)mem.guide=true;
+     else if(mode===1&&mem.guide)mem.variant=true
+    }
+    callback?.();verify()
+   },loop)
+  })()
+ }
+ const tempo=g=>g===12?96:g===13?105:g===14?112:g>=8&&g<=11?142:174;
+ function style(g){
+  return {genre:g,bpm:tempo(g),pattern:[[0,10],[0,7,10],[0,11],[0,10,15],[0,6,10],[0,10],[0,3,10],[0,13],[0,6],[0,5,10],[0,11],[0,4,8,12],[0,4,8,12],[0,6,8,14],[0,3,8,11]][g],growl:[25,80,38,5,64,25,90,61,77,55,38,42,14,7,4][g],spectral:g===10?70:0,space:g===2?70:0}
+ }
+ function change(fn){
+  stop();text('stats','Ajuste actualizado · escucha Mi remix para medirlo.');graph(null);history.push(clone(state));if(history.length>24)history.shift();
+  fn();mem.state=state;last=null;paint()
+ }
+ function slider(parent,label,obj,k,min,max,def){
+  const wrap=document.createElement('label'),x=document.createElement('input'),v=document.createElement('input');
+  Object.assign(x,{type:'range',min,max,value:obj[k]});Object.assign(v,{type:'number',min,max,value:x.value});v.style.width='62px';v.setAttribute('aria-label',label+' · valor');
+  x.setAttribute('aria-label',label);
+  x.oninput=()=>v.value=x.value;
+  v.onchange=()=>{x.value=v.value===''?def:v.value;x.onchange()};
+  x.onchange=()=>{change(()=>obj[k]=+x.value);const next=obj===state.levels?$('mixer').querySelectorAll('input[type=range]')[k]:parent.querySelectorAll('input')[+x.dataset.pos];next?.focus({preventScroll:true})};
+  x.dataset.pos=parent.querySelectorAll('input').length;
+  x.ondblclick=()=>{x.value=def;x.onchange()};wrap.append(label,x,v);parent.append(wrap)
+ }
+
+ function diagram(warp=state.warp){
+  const c=$('shape').getContext('2d'),key=l.key;
+  c.clearRect(0,0,600,158);c.font='19px system-ui';
+  const curve=['warp','anchors','offset','slice','fade','stutter'].includes(key),energy=['build','variation','space','duck','drums','bpm'].includes(key);
+  c.fillStyle='#e1f2ff';c.fillText(curve?'Voz · posición de lectura por corte':energy?'Arreglo · nivel por sección (%)':'Altura del motivo · ocho notas',12,24);
+  if(curve){
+   for(let i=0;i<8;i++){
+    const u=(i+.5)/8,x=20+70*i,at=u+warp*.0035*Math.min(u,1-u)*2+state.anchors*.0007*Math.sin(u*Math.PI*4)-state.offset*state.bpm/240000;
+    const k=((Math.floor(at*8)%8)+8)%8,source=state.slice>=50?state.slices[k]:k;
+    c.strokeStyle='#65ddc2';c.beginPath();c.moveTo(51+source*70,66);c.lineTo(x+31,116);c.stroke();
+    c.fillStyle='#88adfd';c.fillText(source+1,x+23,143);c.fillText(i+1,x+23,56)
+   }
+  }else if(energy){
+   state.sections.forEach((v,i)=>{const x=15+i*82;c.fillStyle=['#7cb6fb','#bd9aff','#65ddc2','#ffb658'][[0,1,2,3,1,2,0][i]];c.fillRect(x,125-v*.78,76,v*.78);c.fillText(['Intro','Build','Drop','Break','Build','Drop','Outro'][i],x,150)})
+  }else{
+   state.notes.forEach((v,i)=>{c.fillStyle='#70e3c7';c.fillRect(17+i*71,109-v*4,65,9);c.fillText(tools.name(SONGS[state.song][3]+state.transpose+12+v),17+i*71,146)})
+  }
+ }
+ function inspect(warp=state.warp){
+  const a=$('shape'),c=a.getContext('2d');
+  diagram(warp);
+  if(l.key!=='warp')return;
+  c.fillStyle='#ffbf68';c.beginPath();c.arc(300+warp*2.1,87,9,0,2*Math.PI);c.fill()
+ }
+ $('shape').onpointerdown=e=>{
+  if(l.key!=='warp')return;
+  e.currentTarget.setPointerCapture(e.pointerId);
+ };
+ $('shape').onpointermove=e=>{
+  if(!e.currentTarget.hasPointerCapture(e.pointerId))return;
+  const b=e.currentTarget.getBoundingClientRect(),x=$('focus').querySelector('input');
+  x.value=Math.round(((e.clientX-b.left)/b.width*600-300)/2.1);x.oninput();inspect(+x.value)
+ };
+ $('shape').onpointerup=e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))$('focus').querySelector('input').onchange()};
+ function paint(){
+  inspect();
+  for(const k of ['focus','controls','notes','arr','mixer','grid','grade'])$(k).replaceChildren();
+  for(const [k,[label,min,max,def]] of Object.entries(controls))slider($(k===l.key?'focus':'controls'),label,state,k,min,max,def);
+  $('song').value=state.song;$('genre').value=state.genre;$('undo').disabled=!history.length;
+  names.forEach((n,i)=>{
+   const wrap=document.createElement('nav');$('mixer').append(wrap);
+   slider(wrap,n+' dB',state.levels,i,-48,6,0);
+   for(const key of ['mute','solo']){
+    const b=button(wrap,key==='solo'?'S':'M',()=>change(()=>toggle(state[key],i)));
+    b.title=n+' · '+key;b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',state[key].includes(i))
+   }
+  });
+  for(let j=0;j<16;j++)button($('grid'),j+1,()=>change(()=>toggle(state.pattern,j))).setAttribute('aria-pressed',state.pattern.includes(j));
+  for(const [k,label,limit] of [['slices','Corte de origen (0–7)',7],['notes','Motivo · st',18],['chords','Raíz · st',12]])state[k].forEach((v,i)=>slider($('notes'),label+' · '+(i+1),state[k],i,k==='slices'?0:-5,limit,preset(id,'a')[k][i]));
+  ['Intro 1','Build 9','Drop 17','Break 33','Build 41','Drop 49','Salida 61'].forEach((n,i)=>slider($('arr'),n+' · %',state.sections,i,0,110,100));
+  const points=mem.points??=Array(8).fill(0);
+  ['Transformación','Identidad','Armonía y tempo','Sonido','Arreglo','Mezcla','Máster','Entrega'].forEach((n,i)=>slider($('grade'),n,points,i,0,[20,15,15,15,15,10,5,5][i],0));
+  text('total',points.reduce((a,b)=>a+b,0)+' / 100 · valoración personal');
+  guide()
+ }
+ function toggle(a,i){if(a.includes(i))a.splice(a.indexOf(i),1);else a.push(i)}
+ options($('class'),['Clase '+base+' · '+row.title,...genres.slice(3).map((n,i)=>(51+i)+' · '+n)]);
+ options($('song'),SONGS.map(([n,g,b,m])=>`${n} · ${g} ${b} · ${tools.name(m)} menor`));
+ options($('genre'),genres);options($('stem'),names);
+ options($('monitor'),['Estéreo','Mono','Side','Sub','Radio','Medios','Agudos']);options($('match'),['Nivel original','Igualar RMS','Igualar LUFS']);$('match').value=1;
+ for(const k of ['a','b','c'])$(k).onclick=()=>hear(k,preset(id,k));
+ $('own').onclick=()=>hear('own',state,2,-1,file);
+ $('d').onclick=()=>hear('16 compases',state,16,-1,file);
+ $('full').onclick=()=>hear('64 compases',state,64,-1,file);
+ $('e').onclick=()=>hear(names[+$('stem').value],{...state,solo:[],mute:[]},2,+$('stem').value,file);
+ $('f').onclick=()=>{const g=(state.genre+1)%genres.length;return hear(genres[g],{...state,...style(g)},2,-1,file)};
+ $('original').onclick=()=>hear('Fuente',{...state,...defaults,bpm:SONGS[state.song][2],notes:SONGS[state.song][5],chords:SONGS[state.song][4],genre:0,drums:0,levels:Array(6).fill(0),mute:[],solo:[],sections:Array(7).fill(100)},4);
+ $('guide').onclick=()=>change(()=>state[l.key]=l.b);
+ $('reset').onclick=()=>change(()=>state=preset(id,'a'));
+ $('undo').onclick=()=>{stop();mem.state=state=history.pop();paint()};
+ $('stop').onclick=stop;$('loop').onclick=()=>{press('loop',loop=!loop);if(src){if(!loop)src.loop=false;else stop()}};
+ $('song').onchange=()=>change(()=>{state.song=+$('song').value;state.notes=SONGS[state.song][5].slice();state.chords=SONGS[state.song][4].slice()});
+ $('genre').onchange=()=>change(()=>Object.assign(state,style(+$('genre').value)));
+ [0,4,6].forEach((song,g)=>button($('projects'),'Proyecto '+genres[g],()=>change(()=>Object.assign(state,preset(id,'b'),style(g),{song,notes:SONGS[song][5].slice(),chords:SONGS[song][4].slice(),variation:65}))));
+ $('log').oninput=()=>{mem.log=$('log').value;verify()};
+
+ function use(data,label){
+  stop();file=data;text('input',label);$('bank').replaceChildren();
+  bank.forEach((a,i)=>button($('bank'),'G'+i,()=>use(a,'Fuente G'+i)));
+  $('print').disabled=bank.length>=6
+ }
+ $('clear').onclick=()=>{bank=[];$('file').value='';use(null,'Voz sintética')};
+ $('file').onchange=safe(async()=>{
+  const f=$('file').files[0];if(!f)return;stop();const t=ticket;
+  if(f.size>12*1024*1024)throw Error('Elige un loop de hasta 12 MiB.');
+  const a=await new OfflineAudioContext(2,1,48000).decodeAudioData(await f.arrayBuffer());valid(t);
+  const data=a.getChannelData(0).slice(0,Math.round(48000*240/state.bpm));
+  if(a.numberOfChannels>1){const right=a.getChannelData(1);for(let i=0;i<data.length;i++)data[i]=(data[i]+right[i])/2}
+  bank=[data];use(data,f.name+' · G0')
+ });
+ $('print').onclick=safe(async()=>{
+  stop();const t=ticket;
+  if(!bank.length){
+   const r=await make({...state,mute:[],solo:[],slice:0},t,1,0);valid(t);bank.push(r.pcm[0])
+  }
+  const r=await make(state,t,1,-1,file);valid(t);graph(r);
+  const mono=r.pcm[0];for(let i=0;i<mono.length;i++)mono[i]=(mono[i]+r.pcm[1][i])/2;
+  bank.push(mono);use(mono,'Impresión G'+(bank.length-1)+' · aísla Vocal para escucharla')
+ });
+ const faults=[
+  ['Afinación','pitch',4,2,1],['Entrada','offset',360,150,55],['Warp','warp',80,40,12],['Fuga','leak',95,50,15],
+  ['Doble','double',100,60,24],['Cortes','slice',100,70,35],['Armonía','harmony',6,3,1],['Saturación','drive',90,42,13],
+  ['Anclas','anchors',95,50,16],['Resonancia','spectral',100,60,25],['Stutter','stutter',99,60,23],['Balance','vocal',-29,-15,-9],['Ancho','width',0,30,65]
+ ];
+ const ear=[0,1,6,5,7,12,9,11],exam=prefs.remixExam??={answers:[],solved:{}};
+ function problem(i,j,bad){
+  const [,key,...levels]=faults[i],p=preset(1,'a');
+  p.drums=90;if(bad)p[key]=levels[j];
+  if(i===5&&bad)p.fade=0;
+  return p
+ }
+ const cases=Array.from({length:36},(_,i)=>[i%12,Math.floor(i/12)]);
+ for(let j=0;j<3;j++)for(let i=11;i>0;i--){const x=j*12+i,y=j*12+Math.floor(Math.random()*(i+1));[cases[x],cases[y]]=[cases[y],cases[x]]}
+ options($('case'),cases.map(([i,j],n)=>`${n+1} · ${['Fácil','Medio','Sutil'][j]}`));
+ let heard=false;
+ $('case').onchange=()=>{stop();heard=false;text('result','')};
+ for(const k of ['fault','clean'])$(k).onclick=()=>hear(k==='fault'?'Problema':'Corregido',problem(...cases[+$('case').value],k==='fault'),2,-1,null,()=>{if(k==='fault')heard=true});
+ faults.slice(0,12).forEach(([name],i)=>button($('causes'),name,()=>{
+  if(!heard)return text('result','Escucha el problema completo primero.');
+  const [x,j]=cases[+$('case').value];if(x!==i)return text('result','Prueba de nuevo. Alterna con Corregido.');
+  exam.solved[x+'-'+j]=true;save();text('result',`✓ ${controls[faults[x][1]][0]} · ${Object.keys(exam.solved).length}/36`)
+ }));
+ function round(message=''){
+  const n=exam.answers.length,counts=ear.map((_,i)=>exam.answers.filter((a,j)=>j%8===i&&a).length),total=counts.reduce((a,b)=>a+b,0);
+  const parent=$('blind');parent.replaceChildren();
+  text('score',`${message} · ${n}/24 · ${total} aciertos. `+ear.map((x,i)=>faults[x][0]+' '+counts[i]).join(' / '));
+  if(n===24){
+   $('score').append(total>=18&&counts.every(x=>x>=2)?' ✓ Logrado':' · Repite las áreas con menos de dos aciertos.');
+   button(parent,'Nueva serie',()=>{exam.answers=[];save();round()});return
+  }
+  const x=Math.random()<.5?0:1,played=new Set(),a=Math.random()<.5;
+  for(const [i,k] of ['A','B','X'].entries())button(parent,'▶ '+k,()=>hear(k,problem(ear[n%8],Math.floor(n/8),(i===2?x:i)?a:!a),2,-1,null,()=>played.add(k)));
+  for(let i=0;i<2;i++)button(parent,'X = '+'AB'[i],()=>{
+   if(played.size<3)return text('msg','Termina de escuchar A, B y X.');
+   stop();exam.answers.push(x===i);save();round(x===i?'✓ Correcto':'Era '+'AB'[x])
+  })
+ }
+ const summary=()=>({id,song:SONGS[state.song][0],style:genres[state.genre],state,log:mem.log,points:mem.points,latest:last,localAudio:!!file});
+ $('json').onclick=()=>download(new Blob([JSON.stringify(summary(),null,2)],{type:'application/json'}),'json');
+ $('midi').onclick=safe(()=>{stop();tools.insert('Remix · '+SONGS[state.song][0],state.notes.map((n,i)=>({s:i*2,d:2,p:SONGS[state.song][3]+12+state.transpose+n,v:100})),1,0,'serum');text('msg','Motivo insertado en una pista nueva al tempo del proyecto.')});
+ for(const key of ['wav','part'])$(key).onclick=safe(async()=>{
+  stop();const t=ticket,part=key==='part',bars=part?16:64,p=part?{...state,mute:[],solo:[]}:state;
+  const pick=part?+$('stem').value:-1;
+  text('msg','Preparando '+bars+' compases. Parar cancela la exportación.');
+  const {blob,g}=await job({p,song:SONGS[p.song],second:SONGS[(p.song+1)%8],bars,pick,file,exportWav:true},t);
+  valid(t);download(blob,part?'pista-'+(pick+1)+'.wav':'wav');
+  text('msg','✓ WAV generado · '+(part?names[pick]:'Mesa')+' · ajuste '+fmt(db(g))+' dB.')
+ });
+ function select(){
+  stop();id=+$('class').value?50+(+$('class').value):base;l=lessons[id-1];mem=progress[id]??={};
+  state=mem.state||preset(id,'a');history=[];loop=false;press('loop',false);$('share').checked=false;
+  special(id>50?$('class').selectedOptions[0].textContent:'',l.tip);
+  $('shape').style.touchAction=l.key==='warp'?'none':'auto';text('tip',l.tip+(l.key==='warp'?' Arrastra el punto ámbar o usa la barra.':''));text('memo',`${controls[l.key][0]} · de ${l.a} a ${l.b}. ${l.tip}`);
+  $('log').value=mem.log||'';$('monitor').value=0;$('clear').click();$('case').onchange();
+  text('stats','Escucha para ver la amplitud de las seis pistas.');graph(null);last=previousSpectrum=null;$('spectrum').width=560;
+  round();paint()
+ }
+ $('class').onchange=select;
+ async function example(v,amount){
+  const p=preset(base,v?'b':'a'),a=lessons[index];
+  if(amount)p[a.key]=a.b+(a.c-a.b)*amount/100;
+  return buffer(await make(p,ticket))
+ }
+ const clips={7:['lf4_7Iv7L6M',573,776,'Warp · Santiago Cardozo'],9:['dybJTND6-cE',78,208,'Vocal chops · Marcelo Fernández'],14:['dybJTND6-cE',230,376,'Cortes · Marcelo Fernández'],19:['w9HaN3pGuAQ',65,274,'Remix · DC Breaks'],30:['mPpni7NgtRw',95,140,'Texturas · DNB Academy'],33:['mPpni7NgtRw',480,570,'Neurofunk · DNB Academy'],39:['w9HaN3pGuAQ',1242,1485,'Kick y sub · DC Breaks']};
+ const [video,from,to,title]=clips[base]||clips[base<9?7:base<17?9:base<27?19:base<39?33:39];
+ row.originalRefs??=row.refs;
+ row.refs=[[video,from,title,'Fragmento sugerido · '+lessons[index].tip,to],...row.originalRefs];
+ row.listen=lessons[index].tip;
+ row.originalSteps??=row.steps;
+ row.steps=[`Compara A y B. En Mi remix ajusta ${controls[lessons[index].key][0]} a ${lessons[index].b}. ${lessons[index].tip}`,
+ 'Ensaya otro valor, escucha Mi remix en mono y justifica en la bitácora qué versión conservarías.',
+ 'Amplía en una copia con las tres consignas originales. Los nombres y valores del ejemplo anterior pueden diferir.\n'+row.originalSteps.map((x,i)=>(i+1)+'. '+x).join('\n')];
+ row.task=row.steps[0];row.challenge=row.steps[1];
+ row.pair[0].label='A · '+controls[lessons[index].key][0]+' '+lessons[index].a;
+ row.pair[1].label='B · '+controls[lessons[index].key][0]+' '+lessons[index].b;
+ select();
+ return {stop:halt,example,check(){},complete:()=>progress[base]?.free,agent:()=>$('share').checked?{academyRemix:summary()}:undefined}
+};
 window.vdCourse([{"vis":"rmx_identity","title":"Qué es Remixing","level":"B","goal":"Identificar el ancla reconocible y cambiarle su función musical separa un remix real de pegar un beat encima.","why":"Conservar un ancla reconocible y cambiar su función.","listen":"Remix = 1 ancla reconocible (voz/motivo) + función musical completamente nueva.","detail":"Observa qué ocurre dentro del estudio de remixing. Arriba ves los 6 stems del Original (100 BPM): A es el tema fuente íntegro; B reconstruye batería, bajo y acordes DnB a 174 BPM manteniendo la frase vocal como ancla; C silencia la voz y el lead destruyendo la identidad del remix.\n\nEvita este fallo habitual: Copiar la pista entera del artista original y limitarse a poner encima un loop de batería DnB.\n\nConsejo de producción: antes de abrir un sinte o distorsión, define en una línea qué ancla hará que cualquier oyente reconozca la obra (frase vocal, motivo melódico o stab); el resto del remix existe para servir a esa huella.\n\nTruco rápido: Pulsa C en Escucha Activa para notar cómo, al mutear la voz (stem 0) y el lead, solo queda una base genérica sin parentesco con el tema.","quiz":[["Escuchas la variante C donde la batería y los bajos DnB suenan potentes, pero la voz y el lead están en −30 dB. ¿Por qué falla como remix?",["Porque desaparece el ancla reconocible del tema original y queda una pista genérica sin identidad.","Porque un remix oficial requiere conservar exactamente el bajo y la batería originales.","Porque el tempo de 174 BPM siempre impide reconocer melodías pop."],"El principio central del remixing es conservar un motivo identificable mientras recontextualizas su base rítmica, armónica o tímbrica."]],"pair":[{"label":"A: Original Glass Horizon (Pop 100 BPM · 4 compases).","offset":0.28629166666666983,"duration":5.399999999999999},{"label":"B: Remix DnB 174 BPM conservando Hook vocal reconocible.","offset":0.30995866666666594,"duration":5.400000000000006}],"steps":["Escucha A sin mirar la pantalla e identifica los dos elementos que más definen a Glass Horizon (contorno vocal y armonía).","Reproduce B y ve muteando stems individuales en Stem Mixer hasta comprobar qué pista sostiene el ancla.","En tu sesión W cambia el género o el patrón de batería y deja una breve reseña explicando qué ancla preservaste."],"refs":[["aWzURqSRPSI",0,"Ableton / Side Brain — How to remix a track in Ableton Live","Observa cómo Side Brain extrae una idea ancla en Ableton Live para reconstruir el resto desde cero."],["zxTbDawu9n8",0,"The Prodigy — Voodoo People (Pendulum Remix)","Clásico histórico: escucha cómo Pendulum conserva el riff y el grito icónicos de The Prodigy dentro de un monstruo DnB."]],"task":"Escucha A sin mirar la pantalla e identifica los dos elementos que más definen a Glass Horizon (contorno vocal y armonía).","challenge":"En tu sesión W cambia el género o el patrón de batería y deja una breve reseña explicando qué ancla preservaste.","time":"6–8 min"},
 {"vis":"rmx_layers","title":"Anatomía de una canción","level":"B","goal":"Separar funciones (pulso, sub, midbass, armonía, motivo) te permite sustituir stems sin ahogar el hook.","why":"Separar funciones musicales de nombres de instrumentos.","listen":"Separa 6 funciones claras: 1 sola protagonista por momento; evita apilar acordes y midbass sobre la voz.","detail":"Observa qué ocurre dentro del estudio de remixing. En Stem Mixer ves las 6 funciones independientes: A entierra la voz en −12 dB bajo bajos y acordes competidores; B deja la voz al frente (−3 dB) con sub y midbass equilibrados; C amontona todos los acompañamientos en −1 dB ahogando el centro.\n\nEvita este fallo habitual: Mezclar o arreglar en Solo durante minutos y luego sorprenderte cuando el hook se hunde en el drop.\n\nConsejo de producción: los instrumentos no se organizan por nombre sino por función (Pulso, Peso Sub, Cuerpo Mid, Relleno Armónico, Hook Protagonista); jamás pongas dos pistas peleando por ser la voz principal en el mismo instante.\n\nTruco rápido: En Stem Mixer usa el botón S (Solo) para oír la función de cada canal y vuelve rápido a contexto para verificar si al quitarlo el hook respira.","quiz":[["Tu remix suena enorme en solo de Midbass y Acordes, pero en la mezcla completa desaparece la sílaba inicial de la voz. ¿Cuál es el diagnóstico correcto?",["Hay superposición de funciones en el registro medio; necesitas bajar o ceder espacio en faders antes de añadir EQ.","Falta comprimir más el canal master con un limitador fuerte.","Hay que duplicar la pista vocal hacia la izquierda y derecha al 100 %."],"El balance de funciones en faders resuelve la mayoría de conflictos de protagonismo antes de tocar efectos."]],"pair":[{"label":"A: Hook enterrado (−12 dB vocal bajo acordes altos).","offset":0.28741666666666454,"duration":5.400000000000006},{"label":"B: Balance de 6 funciones con hueco claro para la voz.","offset":0.28912466666666525,"duration":5.399999999999999}],"steps":["En Stem Mixer activa Solo por turnos en Vocal, Drums, Sub, Midbass, Acordes y Lead para anotar su rol exacto.","Carga A y sube gradualmente el fader de Vocal de −12 dB a −3 dB mientras escuchas la claridad del motivo.","Silencia Acordes en el compás de respuesta y observa cuánto espacio gana instantáneamente la melodía."],"refs":[["w9HaN3pGuAQ",274,"dBs Institute — DC Breaks 'Von Dutch' Bootleg (Drums 4:34)","En el breakdown de DC Breaks mira cómo separan claramente el papel de drums, bajos, pads y hook vocal."],["eHKZy_b6QJI",0,"Matrix & Futurebound ft. Baby Blue — Magnetic Eyes","Referencia Dancefloor: escucha cómo cada instrumento cede el medio exacto cada vez que entra la vocal de Baby Blue."]],"task":"En Stem Mixer activa Solo por turnos en Vocal, Drums, Sub, Midbass, Acordes y Lead para anotar su rol exacto.","challenge":"Silencia Acordes en el compás de respuesta y observa cuánto espacio gana instantáneamente la melodía.","time":"7–9 min"},
 {"vis":"rmx_tempo","title":"BPM y tempo","level":"B","goal":"Distinguir relación 1:1 frente a 1:2 (ej. 87→174) evita acelerar la voz como ardilla o destruir su pocket.","why":"Alinear pulsos y escoger la relación métrica correcta.","listen":"87 BPM -> 174 BPM usa relación 1:2 (duración vocal natural); comprueba primer ataque y compás final.","detail":"Observa qué ocurre dentro del estudio de remixing. En Warp Studio comparamos Night Pocket (87 BPM): A introduce un BPM fuente equivocado derivando al compás 3; B aplica relación métrica 1:2 exacta para que 87 encaje a 174 BPM conservando fraseo natural; C fuerza 1:1 duplicando velocidad al 200 %.\n\nEvita este fallo habitual: Aceptar el número de BPM entero que calcula el navegador o DAW sin verificar si al compás 8 ya se adelantó la frase.\n\nConsejo de producción: en Drum and Bass casi todo tema entre 80 y 95 BPM (Hip Hop, R&B, Reggaeton, Rock medio) funciona en Halftime/1:2 a 160–190 BPM conservando su duración humana; verificar el primer acento y el cuarto compás detecta cualquier deriva decimal.\n\nTruco rápido: Pulsa Analizar fuente en Warp Studio para estimar periodicidad, luego alterna Relación 1:1 frente a 1:2 en C y B para oír la diferencia brutal en el pocket.","quiz":[["Importas un acapella original a 87 BPM dentro de una sesión Drum and Bass a 174 BPM y la configuras en relación 1:1. ¿Qué ocurre?",["Se acelera al doble de velocidad (50 % de duración) perdiendo el fraseo natural que habría encajado perfecto en relación 1:2.","Permanece automáticamente en 87 BPM sin ningún desplazamiento.","Cambia su tonalidad exactamente en +2 semitonos sin acelerar el ritmo."],"87 × 2 = 174 BPM: cada tiempo del original equivale a dos tiempos del proyecto DnB (relación doble 1:2)."]],"pair":[{"label":"A: BPM fuente mal medido (88 % -> deriva fuera de grid).","offset":0.29691666666666017,"duration":5.400000000000006},{"label":"B: Fuente 87 BPM -> 174 BPM con relación 1:2 exacta.","offset":0.288041666666664,"duration":5.399999999999999}],"steps":["Calcula cuántos segundos duran 4 compases a 87 BPM (11,03 s) frente a 174 BPM en relación 1:2 (idénticos 11,03 s por 8 compases).","Cambia Relación de pulsos entre 1:1 y 1:2 en W sobre la canción Night Pocket (87 BPM) y escucha el carácter de la vocal.","Mueve BPM fuente a 76,5 intencionalmente para sentir la deriva progresiva y devuélvelo exactamente a 87 BPM."],"refs":[["w9HaN3pGuAQ",65,"dBs Institute — DC Breaks 'Von Dutch' Bootleg (Extracción & Tempo 1:05)","Cap. 1:05: observa cómo DC Breaks encuentra dos transientes lejanos y decide la relación temporal de su bootleg."],["QaSG0dwaW1g",0,"Noisia — Tentacles (Ivy Lab Remix)","Referencia maestra a ~86–87 percibido sobre 172–174 BPM: pocket lento y peso gigante."]],"task":"Calcula cuántos segundos duran 4 compases a 87 BPM (11,03 s) frente a 174 BPM en relación 1:2 (idénticos 11,03 s por 8 compases).","challenge":"Mueve BPM fuente a 76,5 intencionalmente para sentir la deriva progresiva y devuélvelo exactamente a 87 BPM.","time":"7–9 min"},

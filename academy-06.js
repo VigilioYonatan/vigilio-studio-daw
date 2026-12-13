@@ -1,4 +1,693 @@
-/* Academy v155 */
+/* Academy v162 */
+window.vdMastering=function({box,row,index,prefs,tools,stop,context,save,finish,special}){
+ const genres=['DnB','Dancefloor','Neurofunk','Neurofunk extremo','Liquid','Halftime','Dubstep','Riddim','Colour Bass','Reguetón','Chicha y cumbia','Andina'];
+ // Focus, A, B, C, companion controls. Never infer the taught technique from a title.
+ const lessons=`bell 0 -2 -10 freq=320 gain=2|Despeja la mezcla. Si solo molesta una pista, vuelve al Mixer antes de recortar todo el tema.
+gain 9 -3 -16|Mueve la entrada. El margen es la distancia al máximo digital. Bajar un archivo recortado no recupera los picos.
+threshold 0 -16 -38 ratio=5|Compara el pico con el RMS. Un ataque sobresale más cuando aumenta su separación.
+contrast 0 4 13|Escucha el cambio de sección. Momentáneo mira 400 ms, corto plazo 3 s e integrado todo el fragmento.
+gain -8 0 9|Prueba primero sin igualar y luego iguala LUFS. Carga un estribillo comparable como referencia.
+shelf 0 2 10 bell=-1 freq=310|Distingue la luz del shelf alto frente al cuerpo de la campana. Evita decidir por brillo solamente.
+hp 0 25 180|Retira la componente continua del ejemplo. Comprueba la media antes de adelgazar el bombo.
+threshold 0 -15 -36 ratio=2|El umbral inicia el control. Sube la relación para reducir más lo que lo supera.
+attack 1 25 85 threshold=-26 ratio=5|Escucha el chasquido de la caja. Ajusta la recuperación antes del siguiente golpe.
+clip 0 -9 -23|Observa qué crestas se aplanan. Si la caja pierde su borde, retrocede.
+ceiling 0 -1 -10 gain=10|Fija el techo y compara el pico reconstruido con las muestras. Vigila la reducción máxima.
+gain 0 5 17 shelf=1 threshold=-15 ceiling=-1|Añade nivel por etapas. Compara la pegada con el premaster a igual sonoridad.
+drive 0 6 20 shelf=6|Intercambia EQ y saturación. El orden modifica los armónicos que llegan al segundo proceso.
+drive 0 7 26|Escucha los armónicos sobre el tono limpio. Comprueba el resultado con el nivel igualado.
+os 1 4 2 drive=18|El tono de 9 kHz produce armónicos fuera de banda. Compara 1×, 4× y 2× en el espectro.
+ceiling 0 -1 -6|La senoide a un cuarto de la frecuencia de muestreo tiene crestas entre muestras. Revisa dBFS y dBTP.
+width 0 115 210|Aumenta la diferencia lateral. En mono se conserva el centro. Evita perder la melodía.
+dyn 0 5 15 freq=2800|Reduce la dureza intermitente de 2,8 kHz. Contrasta con una campana fija.
+low 0 5 14 cross=130|Controla el grave del Reese. Aísla el sub y compara con la compresión de toda la mezcla.
+wet 100 30 0 threshold=-27 ratio=6|Mezcla la ruta seca con la comprimida. Δ permite oír únicamente la diferencia con el original.
+clip 0 -5 -18 gain=8 ceiling=-1|Reparte picos entre clipper y limitador. Busca menos reducción sin romper la caja.
+contrast 0 3 12|Crea espacio antes del drop. Comprueba si el cambio se oye incluso a volumen bajo.
+gain 0 6 18 ceiling=-1|Activa la simulación de normalización. Más densidad puede perder impacto a nivel igualado.
+drive 0 5 22|Prueba el bajo en el monitor pequeño. Los armónicos ayudan a seguir la nota sin el fundamental.
+bits 32 16 8 dither=1|Escucha la cola en Δ. El dither añade ruido para decorrelacionar el error. Aplícalo una sola vez.
+gain 0 5 18 low=3 ceiling=-1|Controla el sub y añade nivel. Evalúa el break y el drop con el mismo monitor.
+release 20 115 480 gain=12 ceiling=-1|Ajusta la recuperación entre golpes. Compara también anticipación corta y larga.
+clip 0 -6 -16 drive=4 gain=6 ceiling=-1|Distribuye el control entre saturación, clipper y limitador. Vigila las tres etapas.
+linear 0 1 2|Compara paso bajo causal, FIR simétrico compensado y FIR más largo. Mira el sonido previo al impulso.
+side 0 3 12|Da brillo solo a la diferencia lateral. Alterna Side y Mono para localizar el cambio.
+dyn 0 6 16 freq=2800|Busca la línea de 2,8 kHz en el espectrograma. Ajusta la reducción sin apagar los hats.
+cross 80 150 360 low=8|Desplaza el cruce. Pon la reducción en cero y verifica la recombinación con Δ.
+gain 2 8 20 ceiling=-1|Iguala LUFS y compara cresta, fatiga y ataque. Guarda tres niveles para revisarlos.
+ceiling 0 -2 -9 gain=9|Reserva margen. Carga además tu MP3 o AAC decodificado y compara picos tras la conversión.
+rate 48 44.1 22.05|Convierte y vuelve a 48 kHz para escuchar el cambio. Comprueba la duración del WAV final.
+gain -6 1 9|Carga tres canciones en EP. Compara sonoridad y ajusta las diferencias sin borrar su contraste.
+contrast -3 4 10 ceiling=-1|Ajusta las cuatro secciones antes del limitador. Escucha si el drop conserva su salto.
+bassSide 0 100 45|Reduce grave lateral y verifica el sub en mono. Anota lo que oyes en dos equipos.
+fade 0 12 180|Busca clics y silencios en los extremos. Suaviza el borde sin borrar el ataque.
+gain 0 6 16 drive=2 ceiling=-1|Guarda tres versiones. Compara a nivel igualado y anota qué gana cada una.
+width 75 118 200 ceiling=-1 gain=4|Abre el lead sin vaciar el centro. Comprueba el estribillo en mono.
+dyn 0 5 15 low=3 freq=2800|Controla el filo del Reese solo cuando sobresale. Conserva el movimiento.
+release 20 155 490 gain=10 ceiling=-1|Escucha cuánto tarda en regresar el sub durante el silencio de la caja.
+gain 2 7 17 ceiling=-1|Guarda una entrega de club y otra para escucha normalizada. Decide por destino, no por una cifra universal.
+shelf 0 1 8|El cliente pide más aire. Guarda la primera mezcla y responde con el menor cambio útil.
+bell 5 -2 -12 freq=320|Formula una hipótesis sobre el cuerpo. Comparte solo métricas si quieres una segunda opinión.
+bass 0 -3 -15|Baja el stem del bajo sin tocar el bombo. Compara con EQ global. Un estéreo importado no permite aislar pistas.
+shelf 0 1 9|Escucha cambios pequeños sin mirar los números. Haz una ronda ABX antes de aumentar la dificultad.
+fade 0 15 150 ceiling=-1|Verifica extremos, nombre, formato y pico reconstruido después de volver a leer el WAV.
+gain 0 5 16 ceiling=-1 threshold=-15|Prepara dos versiones, justifica cada cambio y comprueba la entrega reimportada.
+attack 1 22 90 threshold=-25 ratio=4|Deja pasar el golpe inicial del break sin perder cohesión.
+width 65 122 210|Conserva el hook en el centro aunque las sierras ocupen los lados.
+dyn 0 6 14 freq=2800|Controla la aspereza del growl durante la respuesta.
+clip 0 -6 -17 ceiling=-1 gain=7|Reparte las crestas. Comprueba si el snare sigue cortando a LUFS iguales.
+threshold -34 -14 -46|Devuelve espacio a acordes y colas antes de buscar nivel.
+release 20 160 500 ceiling=-1 gain=12|Deja que el sub recupere su nivel entre los golpes separados.
+low 0 5 15 cross=140|Estabiliza la presión del grave sin aplanar la articulación.
+bell 6 -4 -16 freq=980|Atenúa la resonancia del riff. Evita vaciar el resto de las notas.
+side 8 1 -10 dyn=4 freq=2800|Equilibra los acordes laterales con el centro. Revisa brillo, densidad y mono.
+bass 3 -2 -12|Despeja el dembow sin quitar el peso de la raíz. Escucha el contratiempo.
+shelf 7 1 -8|Preserva el punteo evitando que el ataque se vuelva punzante.
+threshold -30 -12 -44 ratio=2|Mantén el soplo y la dinámica de las cuerdas. Compara con el premaster.`.split('\n').map(line=>{
+  const [args,tip]=line.split('|'),[key,a,b,c,...extras]=args.split(' ');
+  return {key,a:+a,b:+b,c:+c,tip,extra:Object.fromEntries(extras.map(v=>{const [k,x]=v.split('=');return [k,+x]}))}
+ });
+
+ const controls={
+  bass:['Bajo sintético · dB',-18,9,0],gain:['Entrada · dB',-20,24,0,.5],contrast:['Contraste · dB',-10,15,0],fade:['Fundido · ms',0,200,0],
+  bell:['Campana · dB',-18,18,0,.5],freq:['Centro · Hz',40,16000,2800],shelf:['Aire · dB',-12,12,0,.5],hp:['Paso alto · Hz',0,220,0],linear:['Fase · IIR / FIR / FIR largo',[0,1,2],null,0],
+  dyn:['Reducción EQ · dB',0,18,0],low:['Control grave · dB',0,16,0],cross:['Cruce · Hz',60,400,120],
+  threshold:['Umbral · dB',-48,0,0],ratio:['Ratio',1,12,2],attack:['Ataque · ms',1,100,15],recover:['Recuperación · ms',20,500,100],wet:['Wet · %',0,100,100],
+  drive:['Drive · dB',0,30,0],os:['Sobremuestreo ×',[1,2,4],null,1],clip:['Corte · dBFS',-24,0,0],
+  width:['Ancho · %',0,220,100],side:['Aire Side · dB',-12,12,0],bassSide:['Centrar graves · %',0,100,0],
+  ceiling:['Techo · dBTP',-12,0,0,.5],release:['Release · ms',20,500,55],look:['Anticipación · ms',1,10,4],
+  bits:['Bits de prueba',[32,24,16,12,8],null,32],dither:['TPDF',[0,1],null,0],rate:['Conversión · kHz',[48,44.1,22.05,96],null,48]
+ };
+ const blocks={input:['Entrada','gain','contrast','fade'],eq:['EQ','bell','freq','shelf','hp'],phase:['Fase','linear'],dynamic:['EQ dinámica','dyn'],multi:['Tres bandas','low','cross'],comp:['Compresor','threshold','ratio','attack','recover','wet'],sat:['Saturador','drive','os'],clipper:['Clipper','clip'],stereo:['Mid / Side','width','side','bassSide'],limit:['True Peak','ceiling','release','look'],digital:['Resolución','bits','dither','rate']};
+ const defaults=Object.fromEntries(Object.entries(controls).map(([k,a])=>[k,a[3]]));
+ function processMaster({p,source,genre,bars=1,file,sr=48000,until,delta,measure}){
+  const tau=2*Math.PI,g=db=>10**(db/20),db=x=>20*Math.log10(Math.max(x,1e-10)),coef=f=>1-Math.exp(-tau*f/sr);
+  const bpm=genre===9?96:genre===10?105:genre===11?112:genre>=6?142:174,beat=sr*60/bpm;
+  const n=file?file[0].length:bars===1?Math.round(sr*4):Math.round(beat*4*bars);
+  const init=()=>new Float32Array(n),pcm=file||[init(),init()];
+  let seed=27;
+  const rand=()=>(seed=seed*16807%2147483647)/2147483647;
+  if(!file)for(let i=0;i<n;i++){
+   const t=i/sr,u=i/beat,b=Math.floor(u)%4,f=(u%1)*beat/sr,h=rand()*2-1;
+   const phase=tau*t*([55,65.406,49,58.27][Math.floor(u/4)%4]),half=genre>=5&&genre<=8;
+   const envelope=Math.min(1,i/100,(n-i)/150),bar=Math.floor(u/4),hit=genre===9?[3,6,11,14].includes(Math.floor(u*4)%16):half?b===2:b%2;
+   const kick=(b===0||b===2&&!half||genre===9)?.55*Math.sin(tau*(55*f+2.2*(1-Math.exp(-68*f))))*Math.exp(-21*f):0;
+   const sn=hit?(.34*h+.18*Math.sin(phase*4))*Math.exp(-29*(genre===9?u%.25*beat/sr:f)):0;
+   const hat=.105*h*Math.exp(-70*(u%.5)*beat/sr);
+   const sub=.18*Math.sin(phase)*(.65+.35*Math.cos(13*t));
+   const growl=Math.tanh(Math.sin(phase*2+(genre===2||genre===3?4:1)*Math.sin(phase*5))+Math.sin(phase*2.03))*(.11+.045*Math.sin(21*t));
+   const chord=.065*(Math.sin(phase*6)+Math.sin(phase*7.5)+Math.sin(phase*9));
+   const side=.08*Math.sin(phase*6.06)+.05*Math.sin(phase*.99)+.03*Math.sin(tau*5900*t);
+   const lead=genre>=10?.18*Math.sin(phase*8+.24*Math.sin(30*t))*(genre===10?Math.exp(-9*f):.8)+h*.015:chord*(genre===8?2:1);
+   let x=kick+sn+hat+g(p.bass)*(sub+growl)+lead;
+   if(bars>1&&(bar%8===7||bar<2&&bars===16))x*=.52;
+   if(source==='dc')x+=.08;
+   if(source==='res'&&b%2)x+=.19*Math.sin(tau*2800*t);
+   if(source==='tone'||source==='alias')x=.36*Math.sin(tau*(source==='alias'?9000:1000)*t);
+   if(source==='isp')x=1.16*Math.sin(Math.PI*i/2+Math.PI/4);
+   if(source==='quiet')x=.006*Math.sin(tau*440*t)*Math.exp(-t*2);
+   if(source==='impulse')x=i%24000===12000?.8:0;
+   const stereo=['music','dc','res','edge'].includes(source);
+   for(let j=0;j<2;j++)pcm[j][i]=(x+(stereo?(j?side:-side):0))*(source==='edge'?1:envelope)*(stereo?.52:1)
+  }
+  const dry=delta?pcm.map(x=>x.slice()):null,trace=new Float32Array(160),stages=[];
+  let gr=0,limiter=0;
+  function peak(){let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(pcm[0][i]),Math.abs(pcm[1][i]));return db(m)}
+  function reduce(x,i){gr=Math.max(gr,x);const j=Math.floor(i*160/n);trace[j]=Math.max(trace[j],x)}
+  function fir(a,ratio,len){
+   const kernel=[],f=.45/ratio;let sum=0;
+   for(let j=-len;j<=len;j++){
+    const v=(j?Math.sin(tau*f*j)/(Math.PI*j):2*f)*(.5+.5*Math.cos(Math.PI*j/len));kernel.push(v);sum+=v
+   }
+   const b=init();
+   for(let i=0;i<n;i++){let y=0;for(let j=-len;j<=len;j++)y+=(a[i*ratio+j]||0)*kernel[j+len];b[i]=y/sum}
+   return b
+  }
+  for(const k of measure?[]:p.order){
+   if(k===until?.before)break;
+   if(!p.off.includes(k)){
+    const pre=peak(),[l,r]=pcm;
+    if(k==='input'){
+     for(let i=0;i<n;i++){
+      const u=4*i/n,j=Math.floor(u),q=Math.min(1,(u-j)*18),level=m=>p.curve[m]+(m===1?p.contrast:0);
+      const gain=g(p.gain+level(j)*q+level(Math.max(0,j-1))*(1-q))*(p.fade?Math.min(1,i/(sr*p.fade*.001),(n-1-i)/(sr*p.fade*.001)):1);
+      l[i]*=gain;r[i]*=gain
+     }
+    }
+    if((k==='eq'&&(p.bell||p.hp||p.shelf))||k==='dynamic'&&p.dyn){
+     const w=tau*p.freq/sr,a=Math.sin(w)/(k==='eq'?2:5),b=2*Math.cos(w)/(1+a),c=(1-a)/(1+a),hp=coef(p.hp),hi=coef(4100);
+     for(const data of pcm){
+      let last=0,last2=0,y=0,y2=0,lf=0,hf=0,e=0;
+      for(let i=0;i<n;i++){
+       let x=data[i];if(k==='eq'){lf+=hp*(x-lf);x-=lf}
+       const v=a/(1+a)*(x-last2)+b*y-c*y2;y2=y;y=v;last2=last;last=x;
+       e+=(Math.abs(v)-e)*(Math.abs(v)>e?.008:.00035);
+       const cut=k==='dynamic'?Math.min(p.dyn,Math.max(0,db(e)+38)):0;
+       if(cut)reduce(cut,i);
+       x+=v*(g(k==='eq'?p.bell:-cut)-1);
+       hf+=hi*(x-hf);data[i]=x+(k==='eq'?(x-hf)*(g(p.shelf)-1):0)
+      }
+     }
+    }
+    if(k==='phase'&&(source==='impulse'||p.linear)){
+     for(let j=0;j<2;j++)if(p.linear)pcm[j]=fir(pcm[j],1,p.linear===1?16:60);
+     else{let v=0;for(let i=0;i<n;i++)pcm[j][i]=v+=coef(.45*sr)*(pcm[j][i]-v)}
+    }
+    if(k==='multi'&&p.low){
+     const lo=coef(p.cross),hi=coef(2200),lf=[0,0],hf=[0,0];let e=0;
+     for(let i=0;i<n;i++){
+      for(let j=0;j<2;j++){lf[j]+=lo*(pcm[j][i]-lf[j]);hf[j]+=hi*(pcm[j][i]-hf[j])}
+      const abs=Math.max(Math.abs(lf[0]),Math.abs(lf[1]));e+=(abs-e)*(abs>e?.004:.0002);
+      const cut=p.low?Math.min(p.low,Math.max(0,(db(e)+25)*.75)):0;
+      if(cut)reduce(cut,i);
+      for(let j=0;j<2;j++)pcm[j][i]=lf[j]*g(-cut)+(hf[j]-lf[j])+(pcm[j][i]-hf[j])
+     }
+    }
+    if(k==='comp'&&p.threshold&&p.wet){
+     const attack=1-Math.exp(-1000/(sr*p.attack)),release=1-Math.exp(-1000/(sr*p.recover));let e=0;
+     for(let i=0;i<n;i++){
+      const target=Math.max(0,db(Math.max(Math.abs(l[i]),Math.abs(r[i])))-p.threshold)*(1-1/p.ratio);
+      e+=(target-e)*(target>e?attack:release);reduce(e,i);
+      const f=1+(g(-e)-1)*p.wet/100;l[i]*=f;r[i]*=f
+     }
+    }
+    if(k==='sat'&&p.drive){
+     const d=g(p.drive),ratio=p.os;
+     for(let j=0;j<2;j++){
+      const x=pcm[j],a=new Float32Array(n*ratio);
+      for(let i=0;i<n;i++)for(let q=0;q<ratio;q++)a[i*ratio+q]=Math.tanh(d*(x[i]+((x[i+1]??x[i])-x[i])*q/ratio))/Math.sqrt(d);
+      pcm[j]=ratio===1?a:fir(a,ratio,8*ratio)
+     }
+    }
+    if(k==='clipper'&&p.clip){const cap=g(p.clip);for(const a of pcm)for(let i=0;i<n;i++)a[i]=Math.max(-cap,Math.min(cap,a[i]))}
+    if(k==='stereo'&&(p.width!==100||p.side||p.bassSide)){
+     let lo=0,hi=0;const a=coef(125),b=coef(3400);
+     for(let i=0;i<n;i++){
+      const m=(l[i]+r[i])/2,s=(l[i]-r[i])/2;lo+=a*(s-lo);hi+=b*(s-hi);
+      const side=(s-lo*p.bassSide/100+(s-hi)*(g(p.side)-1))*p.width/100;l[i]=m+side;r[i]=m-side
+     }
+    }
+    if(k==='limit'&&p.ceiling){
+     const res=limitMasterPcm(pcm,sr,{ceilDb:p.ceiling,releaseMs:p.release,lookaheadMs:p.look});
+     pcm[0]=res.chans[0];pcm[1]=res.chans[1];limiter=res.maxGrDb
+    }
+    if(k==='digital'&&p.bits<32){
+     const scale=2**(p.bits-1)-1;
+     for(const a of pcm)for(let i=0;i<n;i++)a[i]=Math.max(-1,Math.min(1,Math.round(a[i]*scale+(p.dither?rand()-rand():0))/scale))
+    }
+    stages.push([k,pre,peak()])
+   }
+   if(k===until?.after)break
+  }
+  if(delta)for(let j=0;j<2;j++)for(let i=0;i<n;i++)pcm[j][i]-=dry[j][i];
+  const history={},stats=analyzePcm(pcm,sr,history);
+  const {hops}=history;
+  const loud=width=>Float32Array.from(hops,(_,j)=>{
+   if(j+1<width)return -70;
+   let total=0;for(let i=j+1-width;i<=j;i++)total+=hops[i];
+   return loudnessDb(total/width)
+  });
+  const samples=pcm[0],{weights,radius}=peakKernel(),intersample=[];
+  let at=0;for(let i=1;i<n;i++)if(Math.abs(samples[i])>Math.abs(samples[at]))at=i;
+  for(let i=at-16;i<=at+16;i++){
+   intersample.push(samples[i]||0);
+   for(const row of weights){
+    let v=0;for(let j=0;j<row.length;j++)v+=(samples[i+j-radius+1]||0)*row[j];
+    intersample.push(v)
+   }
+  }
+  let ll=0,rr=0,lr=0,dc=0;
+  for(let i=0;i<n;i++){const x=pcm[0][i],y=pcm[1][i];ll+=x*x;rr+=y*y;lr+=x*y;dc+=x}
+  if(!Number.isFinite(ll+rr))throw Error('Audio no válido.');
+  return {pcm,sr,trace,stages,intersample,moment:loud(4),short:loud(30),stats:{...stats,dc:dc/n,corr:ll*rr?lr/Math.sqrt(ll*rr):null,gr,limiter}}
+ }
+
+ box.innerHTML=`<style>
+ #ma{background:#101c29;color:#edf6ff;padding:10px;border-radius:10px;line-height:1.45;overflow-wrap:anywhere}
+ #ma nav,#ma label{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0}
+ #ma button,#ma select{flex:auto;max-width:100%;padding:6px}
+ #ma b,#ma summary{color:#72e6cd}#ma small{color:#c4d7e8}
+ #ma details{border-top:1px solid #405269;padding:7px 0}
+ #ma input,#ma textarea{max-width:100%;box-sizing:border-box}
+ #ma label:focus-within{outline:2px solid #ffb860}#ma input[type=range]{accent-color:#ffb860;flex:1;width:75px}
+ #ma canvas,#ma textarea{width:100%}#ma canvas{background:#071421;border-radius:7px}
+ #ma-step,#ma-msg{min-height:2.8em;color:#ffd084}
+ #ma-stats,#ma-grade,#ma-qc,#ma-memo{white-space:pre-line;font-variant-numeric:tabular-nums}
+ #ma-stats{min-height:5.8em;font-size:12px}#ma #ma-own{background:#125446;color:white}
+ #ma-chain button[aria-pressed=true]{outline:1px solid #66dbca}
+ :host-context([data-theme=light]) #ma{background:#eff6ff;color:#152638}
+ :host-context([data-theme=light]) #ma :is(b,summary,small,#ma-step,#ma-msg){color:#145469}
+ </style><section id="ma">
+ <b>06　/　Mastering Lab</b>
+ <nav><select id="ma-class" aria-label="Clase o taller"></select></nav>
+ <p id="ma-tip"></p><small id="ma-why"></small>
+ <nav><button id="ma-pre">▶ Premaster</button><button id="ma-a">A · Inicio</button><button id="ma-b">B · Guía</button><button id="ma-c">C · Contraste</button><button id="ma-d">D · Contexto</button></nav>
+ <nav><button id="ma-own">▶ Mi máster</button><button id="ma-delta">Δ Mi máster − original</button><button id="ma-stop">■ Parar</button><button id="ma-loop">↻ Loop</button></nav>
+ <nav><select id="ma-monitor" aria-label="Monitor"></select><select id="ma-match" aria-label="Normalización de escucha"></select></nav>
+ <small>El monitor no cambia el WAV. A/B/C usan ajustes de clase. D procesa cuatro compases con B o la toma cargada.</small>
+ <div id="ma-msg" role="status"></div>
+ <nav><select id="ma-view" aria-label="Análisis"></select></nav>
+ <canvas id="ma-canvas" width="640" height="206" role="img" aria-label="Medición del audio"></canvas>
+ <div id="ma-stats"></div>
+ <div id="ma-step" aria-live="polite"></div><progress id="ma-progress" max="5"></progress>
+ <div id="ma-focus"></div>
+ <nav><button id="ma-find">↗ Mostrar dónde</button><button id="ma-guide">Aplicar B</button><button id="ma-reset">↺ Reiniciar</button></nav>
+ <details id="ma-rack"><summary>Cadena · arrastra o usa las flechas</summary>
+ <nav id="ma-chain"></nav><b id="ma-active"></b>
+ <nav><button id="ma-left">← Antes</button><button id="ma-right">Después →</button><button id="ma-bypass">Bypass</button><button id="ma-clear">Restablecer</button></nav>
+ <nav><button id="ma-in">▶ Entrada</button><button id="ma-out">▶ Salida</button></nav>
+ <div id="ma-params"></div><small>Techo y corte a 0 desactivan esas etapas. La curva de cuatro secciones actúa antes de los efectos cuando Entrada está al inicio. Los modelos son educativos.</small></details>
+ <details><summary>Fuentes, stems y referencia</summary>
+ <nav><select id="ma-source" aria-label="Fuente"></select><select id="ma-genre" aria-label="Proyecto"></select></nav>
+ <div id="ma-stems"></div>
+ <label>Premaster local<input type="file" id="ma-file" accept="audio/*"></label>
+ <nav><button id="ma-project">Usar selección de Arrangement</button><button id="ma-first">Primeros 4 compases</button></nav>
+ <p id="ma-origin"></p>
+ <small>Selección de hasta 45 s con el transporte detenido. De archivos locales se conservan los primeros 45 s en memoria a 48 kHz. El control de bajo actúa solo sobre la fuente sintetizada.</small>
+ <label>Referencia<input type="file" id="ma-refFile" accept="audio/*"></label>
+ <button id="ma-ref">▶ Referencia</button><p id="ma-refStats"></p></details>
+ <details id="ma-ear"><summary>Oído · ABX y Master Doctor</summary>
+ <select id="ma-category" aria-label="Categoría ABX"></select>
+ <nav id="ma-blind"></nav><p id="ma-answer"></p><small id="ma-history"></small>
+ <nav><button id="ma-doctor">▶ Nuevo diagnóstico</button><button id="ma-repeat">Repetir caso</button></nav>
+ <nav id="ma-causes"></nav><p id="ma-diagnosis"></p></details>
+ <details id="ma-album"><summary>EP · tres canciones y versiones</summary>
+ <small>Compara fragmentos equivalentes. Los cambios de nivel aquí son de escucha. La secuencia reproduce los tres cortes con una pausa entre ellos.</small>
+ <div id="ma-tracks"></div><button id="ma-run">▶ Secuencia</button>
+ <p>Versiones de la cadena sobre la fuente actual</p><div id="ma-versions"></div></details>
+ <details id="ma-delivery"><summary>Entrega · WAV, códec y examen</summary>
+ <nav><select id="ma-rate" aria-label="Frecuencia de entrega"></select><select id="ma-bits" aria-label="Formato de entrega"></select></nav>
+ <label><input type="checkbox" id="ma-dither" checked> TPDF al exportar PCM</label>
+ <small>La resolución del laboratorio es de prueba. La entrega omite esa etapa y cuantiza una sola vez al formato elegido. Se mide el WAV reimportado antes de descargar.</small>
+ <nav><button id="ma-export">Preparar WAV y verificar</button><button id="ma-save" disabled>↓ WAV</button></nav>
+ <div id="ma-qc"></div>
+ <label>Conversión del mismo máster · AAC, MP3 u otro códec compatible<input type="file" accept="audio/*" id="ma-codec"></label>
+ <nav><button id="ma-lossy">▶ Decodificado</button><button id="ma-wav">▶ WAV verificado</button></nav>
+ <small id="ma-codecInfo"></small>
+ <label><input type="checkbox" id="ma-real"> Comprobé dos equipos reales (autoevaluación)</label>
+ <nav><button id="ma-check">Evaluar / 100</button><button id="ma-report">↓ Informe</button></nav>
+ <div id="ma-grade"></div></details>
+ <label for="ma-log">Bitácora · qué oyes, qué cambiarías y por qué</label>
+ <textarea id="ma-log" rows="2" maxlength="800"></textarea>
+ <details><summary>Para recordar · ayuda opcional</summary><p id="ma-memo"></p>
+ <label><input type="checkbox" id="ma-share"> Compartir resumen con MCP</label><button id="ma-copy">Copiar consulta</button></details>
+ </section>`;
+ const $=k=>box.querySelector('#ma-'+k),text=(k,v)=>$(k).textContent=v,press=(k,v)=>$(k).setAttribute('aria-pressed',!!v);
+ const options=(el,items)=>el.replaceChildren(...items.map((v,i)=>new Option(v,i)));
+ const button=(parent,label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;parent.append(b);return b};
+ const base=index+1,progress=prefs.mastering??={},scores=prefs.masterEar??={},clone=structuredClone;
+ const categories=['Volumen','EQ tonal','Shelf','Resonancia','Compresión','Ataque','Release','Saturación','Clipping','Limitación','Aliasing','Anchura','Graves laterales','Dither','Códec importado','Transientes'];
+ const cases=['Aplastado','Bajo sin armónicos','Sub inestable','Kick sin ataque','Caja áspera','Reese distorsionado','Agudos fatigantes','Mezcla apagada','Estéreo estrecho','Bombeo','Pico tras códec','Diferencia de ganancia'];
+ options($('class'),['Clase '+base+' · '+row.title,...genres.map((g,i)=>(51+i)+' · '+g)]);
+ options($('view'),['Onda · L/R','Pico · muestras','Espectro · L','Fase L/R','Reducción · compresor y bandas','Envolvente · cuatro secciones','Espectrograma · L','Picos por etapa','LUFS · 400 ms y 3 s']);
+ options($('source'),['Ejemplo de clase','Drop · 4 compases','Proyecto · 16 compases','Seno · 1 kHz','Pico entre muestras','Impulso','Premaster local']);
+ options($('genre'),genres);options($('category'),categories);
+ options($('monitor'),['Estéreo','Mono','Side','Sub <120 Hz','Altavoz 280–3200 Hz','Medios 120–3500 Hz','Agudos >3500 Hz']);
+ options($('match'),['Sin igualar','Igualar RMS','Igualar LUFS','Simular −14 LUFS · solo bajar']);
+ options($('rate'),['48 kHz','44,1 kHz','96 kHz']);options($('bits'),['24 bits','16 bits','Float 32']);
+ let id,l,mem,state,stage,ticket=0,worker,rejectJob,src,clock,loop,last,file,ref,codec,delivery,blind,doctor,abort,tracks=[],trackLevels=[];
+ const fmt=x=>Number.isFinite(x)?x.toFixed(1):'—',db=x=>20*Math.log10(Math.max(1e-9,x));
+ const safe=fn=>async()=>{try{await fn()}catch(e){if(e.name!=='AbortError'&&box.isConnected)text('msg',e.message)}};
+ const code=window.__vdPcmAnalyzerSource()+'\n'+tools.masterSource()+'\n'+processMaster.toString()+`
+ onmessage=e=>{try{const r=processMaster(e.data);postMessage(r,r.pcm.map(x=>x.buffer))}catch(e){postMessage({error:e.message})}}`;
+ function halt(){
+  ticket++;clearTimeout(clock);abort?.abort();abort=null;
+  if(src){src.onended=null;src.stop();src.disconnect();src=null}
+  if(worker){worker.terminate();worker=null;rejectJob?.(new DOMException('Cancelado','AbortError'));rejectJob=null}
+  if(box.isConnected)text('msg','')
+ }
+ function valid(t){if(t!==ticket)throw new DOMException('Cancelado','AbortError')}
+ function job(args,t){
+  valid(t);
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+  try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+  return new Promise((ok,no)=>{
+   rejectJob=no;
+   const end=()=>{worker.terminate();worker=null;rejectJob=null};
+   worker.onmessage=e=>{end();e.data.error?no(Error(e.data.error)):ok(e.data)};
+   worker.onerror=e=>{end();no(Error(e.message))};worker.postMessage(args)
+  })
+ }
+ const preset=(num,v)=>{
+  const a=lessons[num-1];
+  return {...defaults,...a.extra,[a.key]:a[v],order:Object.keys(blocks),off:[],curve:[0,0,0,0]}
+ };
+ const genreFor=n=>n>50?n-51:[41,42,43].includes(n)?n-40===3?5:n-40:0;
+ const sourceFor=n=>({7:'dc',14:'tone',15:'alias',16:'isp',18:'res',25:'quiet',29:'impulse',31:'res',39:'edge',42:'res',53:'res'})[n]||'music';
+ const buffer=r=>{const b=new AudioBuffer({sampleRate:r.sr,numberOfChannels:2,length:r.pcm[0].length});r.pcm.forEach((x,j)=>b.copyToChannel(x,j));return b};
+ async function convert(r,sr){
+  if(r.sr===sr)return r;
+  const ctx=new OfflineAudioContext(2,Math.round(r.pcm[0].length*sr/r.sr),sr),s=ctx.createBufferSource();
+  s.buffer=buffer(r);s.connect(ctx.destination);s.start();
+  const result=await ctx.startRendering();return {pcm:[result.getChannelData(0),result.getChannelData(1)],sr}
+ }
+ const stats=(r,t)=>job({measure:true,file:r.pcm,sr:r.sr},t);
+ async function make(p,v,t,num=id,fixed=false){
+  const choice=fixed?0:+$('source').value;
+  const args={p,genre:fixed?genreFor(num):+$('genre').value,source:[sourceFor(num),'music','music','tone','isp','impulse','music'][choice],bars:choice===2?16:choice===1?4:1,file:choice===6?file:null};
+  if(choice===6&&!file)throw Error('Importa un premaster o elige otro ejemplo.');
+  if(v==='d'&&!args.file){args.bars=4;args.source='music'}
+  if(v==='pre')args.p={...p,order:[],bass:0};
+  if(v==='in'||v==='out')args.until={[v==='in'?'before':'after']:stage};
+  let r=await job(args,t);
+  if(p.rate!==48&&v!=='pre'&&!p.off.includes('digital')&&!args.until){
+   const converted=await convert(await convert(r,Math.round(p.rate*1000)),48000);
+   r={...r,...await stats(converted,t)}
+  }
+  if(v==='delta'){
+   const dry=await job({...args,p:{order:[],bass:0}},t);
+   for(let j=0;j<2;j++)for(let i=0;i<r.pcm[j].length;i++)r.pcm[j][i]-=dry.pcm[j][i];
+   r=await stats(r,t)
+  }
+  return r
+ }
+
+ function graph(){
+  const c=$('canvas').getContext('2d'),view=+$('view').value;
+  c.clearRect(0,0,640,206);c.fillStyle='#264155';
+  for(let i=0;i<640;i+=40)c.fillRect(i,0,1,206);
+  c.fillRect(0,103,640,1);
+  if(!last){text('stats','Pulsa A para medir la señal antes del monitor.');return}
+  const {pcm:[x,y],stats:s,trace,stages}=last,n=x.length;
+  text('stats',`Pico ${fmt(s.samplePeakDb)} dBFS · ${fmt(s.truePeakDb)} dBTP · RMS ${fmt(s.rmsDb)} dBFS\nLUFS máx. M ${n<.4*last.sr?'—':fmt(s.lufsM)} · S ${n>=3*last.sr?fmt(s.lufsS):'—'} · I ${fmt(s.lufsI)} · LRA ${n<4*last.sr?'—':fmt(s.lra)}\nCresta ${fmt(s.samplePeakDb-s.rmsDb)} dB · L/R ${fmt(s.corr)} · DC L ${s.dc.toFixed(4)}\nGR máx. ${fmt(s.gr)} dB · Limitador ${fmt(s.limiter)} dB`);
+  const scale=88/Math.max(1e-8,s.samplePeak);
+  let at=0;for(let i=1;i<n;i++)if(Math.abs(x[i])>Math.abs(x[at]))at=i;
+  c.strokeStyle='#63dccc';c.lineWidth=2;c.beginPath();
+  if(view===0||view===5){
+   for(let j=0;j<640;j++){
+    let min=0,max=0;
+    for(let i=Math.floor(j*n/640);i<Math.floor((j+1)*n/640);i++){min=Math.min(min,x[i],y[i]);max=Math.max(max,x[i],y[i])}
+    if(view===0){c.moveTo(j,103-min*scale);c.lineTo(j,103-max*scale)}
+    else c.lineTo(j,198-2*scale*Math.max(-min,max))
+   }
+  }else if(view===1){
+   for(let i=0;i<=128;i++){
+    const v=103-last.intersample[i]*80/Math.max(1e-8,s.truePeak);c.lineTo(i*5,v);
+    if(i%4===0){c.fillStyle='#ffbd69';c.fillRect(i*5-3,v-3,6,6)}
+   }
+  }else if(view===8){
+   for(const [a,color] of [[last.moment,'#64dcc9'],[last.short,'#ffbd69']]){
+    c.beginPath();c.strokeStyle=color;
+    a.forEach((v,j)=>c.lineTo(640*j/a.length,24+Math.max(0,-v)*2.5));c.stroke()
+   }
+  }else if(view===2||view===6){
+   const len=view===2?4096:1024,a=new Float64Array(len),b=new Float64Array(len);
+   for(let j=0;j<(view===2?1:128);j++){
+    const start=Math.max(0,Math.min(n-len,view===2?at-len/2:Math.floor(n*j/128)));
+    b.fill(0);for(let i=0;i<len;i++)a[i]=(x[start+i]||0)*(.5-.5*Math.cos(2*Math.PI*i/len));
+    window.s3SerumApi.spectrumFFT(a,b);
+    for(let k=0;k<128;k++){
+     const f=20*1000**(k/128)*len/last.sr;let power=0;
+     for(let i=Math.floor(f);i<Math.ceil(f*1.056);i++)power=Math.max(power,Math.hypot(a[i],b[i]));
+     const h=Math.max(0,Math.min(1,1+db(power*4/len)/90));
+     if(view===2)c.lineTo(5*k,200-h*178);
+     else{c.fillStyle=`hsl(${220-175*h} 78% ${8+h*60}%)`;c.fillRect(j*5,200-k*1.4,5,2)}
+    }
+   }
+  }else if(view===3)for(let i=0;i<2200;i++){const j=Math.floor(n*i/2200);c.lineTo(320+x[j]*scale,103-y[j]*scale)}
+  else if(view===4)trace.forEach((v,i)=>c.lineTo(4*i,25+Math.min(165,v*6)));
+  else stages.forEach(([k,pre,post],i)=>{
+   const dx=636/stages.length;c.fillStyle='#76b9fa';c.fillRect(i*dx,175,dx*.4,-Math.max(0,118+pre*3));c.fillStyle='#70dec6';c.fillRect(i*dx+dx*.4,175,dx*.4,-Math.max(0,118+post*3));c.fillText(blocks[k][0].slice(0,5),i*dx,197)
+  });
+  c.stroke();c.fillStyle='#eef6ff';c.font='17px system-ui';c.fillText(['Ambos canales · amplitud relativa','Pico L · muestras ámbar / reconstrucción 4×','20 Hz → 20 kHz · ventana del pico','L horizontal · R vertical','0 → 27 dB · sin limitador','Intro         Drop         Variación         Salida','20 Hz ↑ 20 kHz · tiempo →','Pico dBFS · azul entrada / verde salida','LUFS · M verde / S ámbar · bloques de 100 ms'][view],10,18)
+ }
+ function guide(){
+  const aim=state[l.key]===l.b&&!state.off.includes(stageOf(l.key));
+  const steps=[mem.a,mem.b,aim||mem.guide,mem.guide,mem.free],i=steps.findIndex(v=>!v);
+  $('progress').value=steps.filter(Boolean).length;
+  text('step',i<0?'✓ Dos ejercicios completos. Ahora comprueba a ciegas.':`${i+1}/5 · `+['Escucha A completa.','Escucha B y sigue el cambio en el gráfico.',`Ajusta ${controls[l.key][0]} a ${l.b}.`,'Escucha Mi máster para comprobarlo.','Cambia el ajuste, escucha Mi máster en mono y anota qué conservarías.'][i]);
+  save();finish();return aim
+ }
+ function verify(){if(mem.guide&&mem.variant&&mem.log?.trim().length>=12)mem.free=true;guide()}
+ function sound(r,mode,match,end,repeat=false){
+  const ctx=context(),s=r.stats,n=ctx.createBufferSource(),b=buffer(r);
+  if(mode===1||mode===2)for(let j=0;j<2;j++){
+   const a=b.getChannelData(j);for(let i=0;i<a.length;i++)a[i]=(r.pcm[0][i]+(mode===1?r.pcm[1][i]:-r.pcm[1][i]))*.5
+  }
+  n.buffer=b;n.loop=repeat;src=n;let node=n;
+  for(const [type,f] of [[],[],[],[['lowpass',120]],[['highpass',280],['lowpass',3200]],[['highpass',120],['lowpass',3500]],[['highpass',3500]]][mode]){
+   const a=ctx.createBiquadFilter();a.type=type;a.frequency.value=f;node=node.connect(a)
+  }
+  const gain=ctx.createGain(),adjust=[0,-18-s.rmsDb,-18-s.lufsI,Math.min(0,-14-s.lufsI)][match];
+  const actual=Math.min(adjust,18,db(.68/Math.max(1e-8,s.truePeak)) + 7);
+  gain.gain.value=10**((actual-7)/20);node.connect(gain).connect(ctx.destination);
+  let done=false;const mark=()=>{if(!done){done=true;end()}};
+  n.onended=()=>{n.disconnect();src=null;mark()};n.start();if(repeat)clock=setTimeout(mark,b.duration*1000);
+  return actual-7
+ }
+ const fingerprint=r=>{
+  let h=17;for(const a of r.pcm)for(let i=0;i<a.length;i+=31)h=Math.imul(h^Math.round(a[i]*1e7),16777619);return h
+ };
+ async function hear(v,custom=null){
+  stop();const t=ticket,mode=+$('monitor').value,match=+$('match').value;
+  text('msg','Preparando audio…');await context().resume();valid(t);
+  const p=['a','b','c','d'].includes(v)?preset(id,v==='d'?'b':v):state;
+  const r=custom||await make(p,v,t);valid(t);
+  last=r;graph();
+  const gain=sound(r,mode,match,()=>{
+   if(t!==ticket)return;
+   text('msg','✓ Escucha completa · ajuste del monitor '+fmt(gain)+' dB');
+   if(v==='ref')mem.reference=true;
+   if(!custom&&r.stats.samplePeak>1e-8){
+    if(v==='a')mem.a=true;if(v==='b')mem.b=true;
+    if(v==='own'){
+     mem.mono||=mode===1;mem.match||=match===1||match===2;
+     const sig=fingerprint(r);
+     if(!mem.guide&&mem.a&&mem.b&&guide()){mem.guide=true;mem.sig=sig}
+     else if(mem.guide&&mode===1&&sig!==mem.sig&&state[l.key]!==l.b)mem.variant=true;
+     mem.measured=r.stats.truePeakDb<0
+    }
+   }
+   verify()
+  },loop);
+  text('msg',`▶ ${fmt(r.pcm[0].length/r.sr)} s · ajuste ${fmt(gain)} dB · protección adicional si hace falta`)
+ }
+ const stageOf=k=>Object.keys(blocks).find(x=>blocks[x].includes(k))||'input';
+ function invalidate(){
+  stop();last=delivery=null;mem.state=state;mem.measured=mem.exported=mem.mono=mem.match=mem.variant=false;
+  $('save').disabled=true;for(const k of ['grade','qc','codecInfo'])text(k,'');graph();guide()
+ }
+ function control(parent,k,label=controls[k]?.[0]){
+  const [_,min,max,def,step=1]=controls[k]||['',-10,10,0];
+  const el=document.createElement('label'),input=document.createElement(Array.isArray(min)?'select':'input'),out=document.createElement('output');
+  if(Array.isArray(min))min.forEach(v=>input.add(new Option(v,v)));
+  else{input.type='range';input.min=min;input.max=max;input.step=step}
+  input.setAttribute('aria-label',label);
+  const obj=typeof k==='number'?state.curve:state;
+  input.value=obj[k];out.textContent=input.value;
+  input.oninput=()=>out.textContent=input.value;
+  input.onchange=()=>{obj[k]=+input.value;invalidate();for(const a of box.querySelectorAll('[aria-label]'))if(a!==input&&a.getAttribute('aria-label')===label){a.value=input.value;a.oninput?.()}};
+  input.ondblclick=()=>{input.value=def;input.onchange();input.oninput()};
+  el.append(label,input,out);parent.append(el)
+ }
+ function move(from,to){
+  const a=state.order;
+  if(from<0||to<0||to>=a.length)return;
+  a.splice(to,0,...a.splice(from,1));invalidate();paint()
+ }
+ function paint(){
+  for(const k of ['focus','chain','params','stems'])$(k).replaceChildren();
+  control($('focus'),l.key);
+  if(l.key!=='bass')control($('stems'),'bass');
+  let drag=-1;
+  state.order.forEach((k,i)=>{
+   const b=button($('chain'),(state.off.includes(k)?'○ ':'')+blocks[k][0],()=>{stage=k;paint()});
+   b.setAttribute('aria-pressed',k===stage);b.draggable=true;b.ondragstart=e=>{drag=i;e.dataTransfer.setData('text/plain',k)};
+   b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();move(drag,i)}
+  });
+  text('active',blocks[stage][0]);press('bypass',state.off.includes(stage));
+  for(const k of blocks[stage].slice(1))control($('params'),k);
+  if(stage==='input')['Intro','Drop','Variación','Salida'].forEach((name,i)=>control($('params'),i,name+' · dB'));
+  graph();guide()
+ }
+ function select(){
+  stop();id=+$('class').value?50+(+$('class').value):base;l=lessons[id-1];mem=progress[id]??={};
+  state=mem.state||preset(id,'a');stage=stageOf(l.key);
+  special(id>50?$('class').selectedOptions[0].textContent:'',l.tip);
+  last=file=ref=delivery=codec=blind=doctor=null;tracks=[];trackLevels=[0,0,0];loop=false;press('loop',false);
+  $('genre').value=genreFor(id);$('log').value=mem.log||'';
+  for(const k of ['refFile','file','codec','source','monitor','match'])$(k).value=k==='file'||k==='codec'||k==='refFile'?'':0;
+  for(const k of ['grade','qc','diagnosis','causes','msg','refStats','codecInfo','compare'])if($(k))text(k,'');
+  $('share').checked=false;$('real').checked=!!mem.real;$('save').disabled=true;
+  $('view').value=[4,22,23,33,36,37].includes(id)?8:({width:3,bassSide:3,side:3,drive:2,os:2,bell:2,shelf:2,dyn:6,contrast:5,threshold:4,low:4,attack:4,clip:1,ceiling:1,linear:1})[l.key]||0;
+  $('delivery').open=[25,34,35,39,49,50].includes(id);$('album').open=id===36;$('ear').open=id===48;
+  text('origin','Ejemplos locales. Las tomas se liberan al cambiar de clase.');
+  text('tip',l.tip);
+  const why=({eq:'La ecualización afecta a todos los instrumentos que comparten la banda.',dynamic:'La banda se atenúa solo cuando sobresale.',multi:'Las tres bandas se recombinan. Solo el grave activa la reducción.',comp:'El ataque deja pasar el inicio y la recuperación devuelve la ganancia.',sat:'La saturación crea armónicos. El sobremuestreo reduce el plegado hacia frecuencias audibles.',clipper:'El corte aplana crestas que superan el umbral.',limit:'El limitador anticipa crestas y enlaza ambos canales. El techo a cero significa bypass.',stereo:'Mid conserva el centro. Side contiene las diferencias entre canales.',phase:'El FIR se centra para compensar su retardo. Busca energía antes del impulso.',input:'La entrada determina el nivel que reciben los procesos posteriores.',digital:'La cuantización cambia la amplitud disponible. El muestreo determina la resolución temporal.'})[stage];
+  text('why',why);text('memo',`${why}\n${l.tip}\nPrueba ${controls[l.key][0]} de ${l.a} a ${l.b} y compara con ${l.c}. Revisa en mono y a nivel igualado. Si se pierde la intención, conserva el original.`);
+  paint();versions();album();round()
+ }
+
+ $('class').onchange=select;$('view').onchange=graph;
+ for(const k of ['pre','a','b','c','d','own','delta','in','out'])$(k).onclick=safe(()=>hear(k));
+ $('stop').onclick=stop;$('loop').onclick=()=>{stop();loop=!loop;press('loop',loop)};
+ $('guide').onclick=()=>{state=preset(id,'b');invalidate();paint()};
+ $('reset').onclick=()=>{state=preset(id,'a');invalidate();paint()};
+ $('find').onclick=()=>$('focus').querySelector('input,select').focus();
+ $('left').onclick=()=>move(state.order.indexOf(stage),state.order.indexOf(stage)-1);
+ $('right').onclick=()=>move(state.order.indexOf(stage),state.order.indexOf(stage)+1);
+ $('bypass').onclick=()=>{state.off=state.off.includes(stage)?state.off.filter(k=>k!==stage):[...state.off,stage];invalidate();paint()};
+ $('clear').onclick=()=>{for(const k of blocks[stage].slice(1))state[k]=defaults[k];if(stage==='input')state.curve.fill(0);invalidate();paint()};
+ $('source').onchange=()=>{
+  if(+$('source').value===6&&!file){$('source').value=0;text('origin','Primero carga un archivo o una selección.')}
+  if(+$('source').value===6&&l.key==='bass'){$('source').value=0;text('origin','Esta práctica necesita el bajo separado. Usa la fuente sintética.')}
+  invalidate()
+ };
+ $('genre').onchange=invalidate;
+ $('log').oninput=()=>{mem.log=$('log').value;verify()};
+ $('real').onchange=()=>{mem.real=$('real').checked;save()};
+ function versions(){
+  $('versions').replaceChildren();
+  for(let i=0;i<3;i++){
+   const nav=document.createElement('nav');$('versions').append(nav);
+   const v=mem.versions?.[i];
+   button(nav,'Guardar V'+(i+1),()=>{(mem.versions??=[])[i]=clone(state);save();versions()});
+   button(nav,'Cargar',()=>{state=clone(v);invalidate();paint()}).disabled=!v;
+   button(nav,'▶ V'+(i+1),safe(async()=>{stop();const t=ticket,r=await make(v,'v',t);valid(t);await hear('v',r)})).disabled=!v
+  }
+ }
+ async function read(f,t,max=45){
+  if(!f||f.size>80000000)throw Error('Selecciona un archivo de hasta 80 MB.');
+  const b=await new OfflineAudioContext(2,1,48000).decodeAudioData(await f.arrayBuffer());valid(t);
+  return [0,1].map(j=>b.getChannelData(Math.min(j,b.numberOfChannels-1)).slice(0,48000*max))
+ }
+ const reportStats=r=>`${fmt(r.stats.lufsI)} LUFS-I · ${fmt(r.stats.truePeakDb)} dBTP · ${fmt(r.pcm[0].length/r.sr)} s`;
+ for(const k of ['file','project','first','refFile','codec']){
+  $(k)[['project','first'].includes(k)?'onclick':'onchange']=safe(async()=>{
+   stop();const t=ticket;abort=new AbortController();
+   text('msg','Leyendo audio…');
+   const data=['project','first'].includes(k)?await tools.masterSelection(abort.signal,k==='first'):await read($(k).files[0],t);valid(t);
+   if(k==='file'||k==='project'||k==='first'){
+    file=data;$('source').value=6;$('source').onchange();
+    if(+$('source').value===6)text('origin',`Premaster · ${fmt(file[0].length/48000)} s · copia temporal`)
+   }else{
+    const r=await stats({pcm:data,sr:48000},t);valid(t);text('msg','');
+    if(k==='refFile'){ref=r;mem.reference=false;text('refStats',reportStats(ref))}
+    else{codec=r;blind=null;text('codecInfo','Decodificado · '+reportStats(r)+'. Compara solo la misma edición y duración.')}
+   }
+  })
+ }
+ for(const k of ['ref','lossy','wav'])$(k).onclick=safe(async()=>{
+  const r=k==='ref'?ref:k==='lossy'?codec:delivery?.r;
+  if(!r)throw Error('Carga o prepara el archivo primero.');
+  await hear(k,r)
+ });
+ function album(){
+  $('tracks').replaceChildren();
+  for(let i=0;i<3;i++){
+   const f=document.createElement('input'),g=document.createElement('input'),out=document.createElement('small'),block=document.createElement('div');
+   f.type='file';f.accept='audio/*';f.setAttribute('aria-label','Canción '+(i+1));
+   g.type='range';g.min=-12;g.max=6;g.step=.5;g.value=0;g.setAttribute('aria-label','Nivel EP '+(i+1));
+   const update=()=>{trackLevels[i]=+g.value;out.textContent=tracks[i]?reportStats(tracks[i])+' · ajuste '+g.value+' dB':'Carga un fragmento'};
+   f.onchange=safe(async()=>{stop();const t=ticket;tracks[i]=await stats({pcm:await read(f.files[0],t,12),sr:48000},t);valid(t);update()});
+   g.oninput=update;block.append(f,g,out);$('tracks').append(block);
+   button(block,'▶ '+(i+1),safe(()=>ep([i])))
+  }
+ }
+ async function ep(ids){
+  stop();const t=ticket;
+  if(ids.some(i=>!tracks[i]))throw Error('Carga las canciones de la secuencia.');
+  const n=ids.reduce((sum,i)=>sum+tracks[i].pcm[0].length+12000,0),pcm=[new Float32Array(n),new Float32Array(n)];
+  let pos=0;
+  for(const i of ids){
+   const a=tracks[i].pcm;
+   for(let j=0;j<2;j++)pcm[j].set(a[j].map(v=>v*10**(trackLevels[i]/20)),pos);
+   pos+=a[0].length+12000
+  }
+  const r=await stats({pcm,sr:48000},t);valid(t);await hear('ep',r)
+ }
+ $('run').onclick=safe(()=>ep([0,1,2]));
+ const earIds=[2,6,45,31,8,9,27,14,10,11,15,17,38,25,34,51];
+ function round(){
+  stop();blind=null;
+  text('answer','Escucha A, B y X completos. Identifica X.');
+  text('history',categories.map((v,i)=>scores[i]?v+' '+scores[i].wins+'/'+scores[i].tries:'').filter(Boolean).join(' · '))
+ }
+ $('category').onchange=round;
+ for(const key of ['a','b','x'])button($('blind'),'▶ '+key.toUpperCase(),safe(async()=>{
+  stop();const t=ticket,i=+$('category').value,num=earIds[i];
+  await context().resume();valid(t);
+  blind??={answer:Math.random()<.5?'a':'b',heard:new Set()};
+  const b=blind,v=key==='x'?b.answer:key,level=Math.min(3,Math.floor((scores[i]?.streak||0)/2));
+  const p=preset(num,v),item=lessons[num-1];
+  if(v==='b'&&!Array.isArray(controls[item.key][1]))p[item.key]=item.a+(item.b-item.a)*[1,.65,.4,.2][level];
+  if(i===13){p.bits=12+level;p.dither=+(v==='b')}
+  const r=i===14?(v==='a'?delivery?.r:codec):await make(p,v,t,num,true);
+  valid(t);
+  if(!r||i===14&&(!delivery||!codec||Math.abs(delivery.r.pcm[0].length/delivery.r.sr-codec.pcm[0].length/48000)>.1))throw Error('Prepara el WAV y carga la misma versión comprimida de duración equivalente.');
+  text('answer','Escuchando '+key.toUpperCase());
+  sound(r,0,i===0?0:1,()=>{b.heard.add(key);text('answer','Escuchado · '+Array.from(b.heard).join(' ').toUpperCase())})
+ }));
+ for(const v of ['a','b'])button($('blind'),'X = '+v.toUpperCase(),()=>{
+  if(blind?.heard.size!==3)return text('answer','Termina las tres escuchas.');
+  const a=blind.answer,ok=a===v,i=+$('category').value,h=scores[i]??={wins:0,tries:0,streak:0};
+  h.tries++;h.wins+=+ok;h.streak=ok?h.streak+1:0;mem.ear||=ok;round();text('answer',(ok?'✓ ':'Vuelve a comparar. ')+'X era '+a.toUpperCase());save()
+ });
+ const faults=[[33,'gain',23],[24,'bass',-18],[19,'bass',9],[9,'attack',1],[18,'bell',10],[14,'drive',28],[6,'shelf',11],[6,'shelf',-12],[17,'width',0],[27,'release',22],[34,'ceiling',0],[5,'gain',-10]];
+ for(const k of ['doctor','repeat'])$(k).onclick=safe(async()=>{
+  stop();const t=ticket;
+  if(k==='doctor'||doctor==null)doctor=Math.floor(Math.random()*12);
+  const [num,key,value]=faults[doctor],p=preset(num,'b');p[key]=value;
+  await context().resume();valid(t);
+  if(doctor===10&&!codec){doctor=11;return $('repeat').onclick()}
+  const r=doctor===10?codec:await make(p,'a',t,num,true);valid(t);
+  text('diagnosis',doctor===10?'Inspecciona el archivo decodificado. Pico '+fmt(r.stats.truePeakDb)+' dBTP. ¿Qué riesgo verificarías?':'¿Qué investigarías primero?');
+  $('causes').replaceChildren();
+  const choices=[doctor],pool=cases.map((_,i)=>i).filter(i=>i!==doctor);
+  while(choices.length<4)choices.push(...pool.splice(Math.floor(Math.random()*pool.length),1));
+  for(const i of choices.sort((a,b)=>a-b))button($('causes'),cases[i],()=>{text('diagnosis',i===doctor?'✓ '+lessons[num-1].tip:'Escucha otra vez y aísla la causa.');if(i===doctor){mem.doctor=true;save()}});
+  sound(r,0,0,()=>{})
+ });
+ function download(blob,ext){
+  const a=document.createElement('a');a.download='Mastering-'+id+'.'+ext;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+ }
+ for(const k of ['bits','rate','dither'])$(k).onchange=()=>{invalidate();$('dither').disabled=+$('bits').value===2};
+ $('export').onclick=safe(async()=>{
+  stop();const t=ticket;delivery=null;$('save').disabled=true;
+  const sr=[48000,44100,96000][+$('rate').value],bits=[24,16,32][+$('bits').value],dither=bits<32&&$('dither').checked;
+  text('msg','Procesando y verificando…');
+  const r=await convert(await make({...state,off:[...state.off,'digital']},'export',t),sr);valid(t);
+  if(bits<32&&r.pcm.some(a=>a.some(v=>Math.abs(v)>=1)))throw Error('Pico a escala completa. Baja la entrada o activa el limitador.');
+  const blob=tools.masterWav(r.pcm,sr,bits,{dither});
+  if(blob.size!==44+r.pcm[0].length*bits/4)throw Error('Longitud de WAV incorrecta.');
+  const b=await new OfflineAudioContext(2,1,sr).decodeAudioData(await blob.arrayBuffer());valid(t);
+  if(b.length!==r.pcm[0].length||b.sampleRate!==sr||b.numberOfChannels!==2)throw Error('Formato reimportado inesperado.');
+  const replay=await stats({pcm:[b.getChannelData(0),b.getChannelData(1)],sr},t);valid(t);
+  delivery={r:replay,blob};$('save').disabled=false;last=replay;graph();mem.exported=true;
+  const edges=replay.pcm.map(a=>Math.max(Math.abs(a[0]),Math.abs(a.at(-1))));
+  text('qc',`${sr} Hz · ${bits} bits · TPDF ${dither?'sí':'no'}\n${reportStats(replay)} · ${replay.stats.clippedSamples} muestras ≥ 0,9999 · extremo ${fmt(db(Math.max(...edges)))} dBFS\n`+(replay.stats.truePeakDb>(state.ceiling||0)?'Revisa el techo después de convertir.':'Dentro del techo indicado.'));
+  text('msg','✓ WAV reimportado. Escucha los extremos antes de entregar.');save()
+ });
+ $('save').onclick=()=>{if(delivery)download(delivery.blob,'wav')};
+ const grade=()=>{
+  const checks=[['Diagnóstico y referencia',15,mem.doctor&&mem.reference],['Ajuste y justificación',15,mem.free],['Dinámica a nivel igualado',20,mem.match&&mem.ear],['Picos y margen',15,mem.measured],['Mono y dos equipos declarados',15,mem.mono&&mem.real],['WAV reimportado',15,mem.exported],['Alternativas y bitácora',5,(mem.versions||[]).filter(Boolean).length>=2&&mem.log?.length>=30]];
+  return checks.reduce((s,[,n,ok])=>s+(ok?n:0),0)+'/100 · evidencias de práctica, sin certificación artística\n'+checks.map(([k,v,ok])=>(ok?'✓ ':'○ ')+k+' · '+v).join('\n')
+ };
+ $('check').onclick=()=>text('grade',grade());
+ $('report').onclick=()=>download(new Blob([grade(),'\n',mem.log||'','\n',$('qc').textContent,'\n',JSON.stringify(state)]),'txt');
+ const summary=()=>({id,chain:state,latest:last?.stats,objective:l.tip});
+ $('copy').onclick=safe(async()=>{await navigator.clipboard.writeText('Propón una comparación reversible. '+JSON.stringify(summary()));text('msg','Resumen copiado sin audio.')});
+ async function example(v,amount){
+  const t=ticket,p=preset(base,v?'b':'a'),a=lessons[index];
+  if(amount)p[a.key]=Array.isArray(controls[a.key][1])?a.c:a.b+(a.c-a.b)*amount/100;
+  return buffer(await make(p,v?'b':'a',t,base,true))
+ }
+ const chapters={9:[436,479],15:[626,669],16:[548,626],25:[713,860],27:[335,436]};
+ const start=[25,6160,11417,7218,3608,90,3255,2709,16568,2378,2709,8716,620,9412,2378,7218,11339,12533,12533,10726,2007,3948,7218,7372,9287,8716,2709,2378,11645,11339,7789,12533,7218,7372,9287,3608,3948,5542,7372,8902,11339,7789,5332,7218,8902,620,8010,3608,9287,8716][index];
+ row.originalRefs??=row.refs;
+ const chapter=chapters[base];
+ row.refs=[[chapter?'FSMyXsbR2UY':'twd4meS9mtI',chapter?.[0]??start,chapter?'Óscar Calmaestra · Limitación (ES)':'TildeSounds · Técnica relacionada (EN)','Tramo sugerido por capítulos. '+lessons[index].tip,chapter?.[1]??start+90],...row.originalRefs];
+ row.listen=lessons[index].tip;
+ row.originalSteps??=row.steps;
+ row.steps=[`Compara A y B. En Mi máster ajusta ${controls[lessons[index].key][0]} a ${lessons[index].b}. ${lessons[index].tip}`,
+ 'Ensaya otro valor, escucha Mi máster en mono y justifica en la bitácora qué versión conservarías.',
+ 'Amplía en una copia con las tres consignas originales. Los nombres y valores del ejemplo anterior pueden diferir.\n'+row.originalSteps.map((x,i)=>(i+1)+'. '+x).join('\n')];
+ row.task=row.steps[0];row.challenge=row.steps[1];
+ row.pair[0].label='A · '+controls[lessons[index].key][0]+' '+lessons[index].a;
+ row.pair[1].label='B · '+controls[lessons[index].key][0]+' '+lessons[index].b;
+ select();
+ return {stop:halt,example,check(){},complete:()=>progress[base]?.free,agent:()=>$('share').checked?{academyMastering:summary()}:undefined}
+};
 window.vdCourse([{"vis":"mas_chain","title":"Mastering: qué cambia y qué no","level":"B","goal":"Saber qué arregla Mastering y qué exige volver a Mixing evita destruir un buen tema.","why":"Distinguir una corrección global de un problema que requiere volver a Mixing.","listen":"Mastering pule el 5–10 % final del archivo estéreo; si falla el balance entre instrumentos, regresa a Mixing.","detail":"Veamos qué ocurre en la cadena de mastering y los medidores. En el Mastering Rack, A representa la mezcla estéreo tal cual sale del DAW; B aplica solo tres retoques globales suaves: limpiar -1 dB en 300 Hz, cohesión 1,6:1 en Compressor y Limiter +7 dB hacia -1 dBFS sin aplastar vida.\n\nEvita este error clásico: Intentar rescatar con el rack de mastering un arreglo donde el Reese está +5 dB encima del Kick o la caja desaparece.\n\nConsejo de producción: el mejor movimiento de un ingeniero de mastering es saber cuándo NO procesar y devolver una mezcla. Si tienes que cortar -6 dB en 250 Hz o disparar el limiter para oír el Snare, estás arreglando un problema de faders de Mixing: vuelve a los stems o corrige el mixdown primero.\n\nTruco rápido: Antes de tocar un módulo en B, apaga EQ, Compressor y Limiter uno por uno con Igualar LUFS activo: si apagar un plugin suena igual o mejor, elimínalo sin piedad.","quiz":[["Al escuchar tu premáster para empezar a masterizar, notas que el Lead melódico queda totalmente tapado por el Midbass mientras Kick y Snare suenan flojos. ¿Cuál es la decisión Senior?",["Volver al proyecto de Mixing y ajustar ahí los faders/EQ antes de cerrar el máster estéreo.","Poner cinco compresores seguidos con Ratio 10:1 sobre el canal estéreo completo.","Subir el Limiter a +20 dB en el Master para que todo se nivele solo."],"En Mastering solo recibes un archivo estéreo único; cualquier desequilibrio severo entre capas se corrige limpiamente en Mixing."]],"pair":[{"label":"A: Premáster directo en bruto (Trim 0 dB, sin control final).","offset":0.30741666666666767,"duration":2.758624999999995},{"label":"B: Cadena moderada (EQ −1 dB @ 300 Hz → Comp 1,6:1 → Limiter +7 dB).","offset":0.3087916666666636,"duration":2.758625000000002}],"steps":["Escribe dos problemas globales corregibles en máster y dos defectos que exigirían volver a Mixing o pedir stems.","Pulsa `Cargar B` y apaga uno por uno `EQ`, `Compressor` y `Limiter` escuchando a loudness igualado.","Compara `A` frente a `B` observando si el golpe de Kick/Snare y el Hook conservan frescura."],"refs":[["5xzvOP3jEG8",1110,"duece — Mixing & Mastering Drum & Bass (18:30 · Cadena Final)","Minuto 18:30: filosofía real de Mastering DnB partiendo de un mixdown ya sólido."],["5NV6Rdv1a3I",0,"Daft Punk — Get Lucky (Balance & Enmascaramiento)","Referencia eterna: máster cálido, abierto y transparente que respeta el balance de mezcla."]],"task":"Escribe dos problemas globales corregibles en máster y dos defectos que exigirían volver a Mixing o pedir stems.","challenge":"Compara `A` frente a `B` observando si el golpe de Kick/Snare y el Hook conservan frescura.","time":"6–8 min"},
 {"vis":"mas_headroom","title":"Premáster, ganancia y headroom","level":"B","goal":"Dejar headroom limpio en el premáster protege contra recortes irreversibles en conversión PCM.","why":"Preparar una entrada sana sin imponer un pico universal.","listen":"Headroom sano = picos libres antes de entrar a plugins no lineales; un clip ya grabado en WAV es irreversible.","detail":"Veamos qué ocurre en la cadena de mastering y los medidores. En Trim + Sample Peak / Muestras > ±1, A empuja +5 dB rozando/superando 0 dBFS, mientras B mantiene la entrada íntegra sin clipping accidental antes de llegar a Clipper o Limiter (recuerda: bajar fader después de un clip ya impreso en WAV no recupera picos perdidos).\n\nEvita este error clásico: Bajar el Trim a -6 dB pensando que así restauras una mezcla que ya exportaste distorsionada/clipeada desde tu DAW.\n\nConsejo de producción: el viejo mito de 'entregar obligatoriamente a -6,0 dBFS clavados' nació en la era analógica/16-bit. En 24-bit o 32-bit float lo único innegociable es CERO clipping digital accidental en los transientes del premáster. Que marque -3 dBFS o -7 dBFS sirve igual si los picos respiran intactos.\n\nTruco rápido: Mira SIEMPRE el contador Muestras > ±1 tras desactivar Igualar LUFS: un archivo con 0 muestras sobre 0 dBFS te da lienzo limpio.","quiz":[["Exportaste tu mezcla por error clipeando a +3 dBFS en formato WAV PCM de 24 bits. Si importas ese WAV al Mastering Studio y bajas `Trim -6 dB`, ¿qué ocurre?",["Solo bajas el volumen de la onda ya amputada; las crestas perdidas en el WAV original no se recuperan.","Se convierte automáticamente a 32-bit float devolviendo el headroom previo.","El programa reconstruye mágicamente los transientes perdidos al bajar Trim."],"El recorte irreversible en enteros PCM destruye las puntas en el momento de exportar; siempre vigila antes de imprimir el premáster."]],"pair":[{"label":"A: Premáster demasiado alto (+5 dB Trim empujando overs en PCM).","offset":0.2938746666666666,"duration":2.758625000000002},{"label":"B: Premáster sano a 0 dB Trim (con headroom limpio antes de procesos no lineales).","offset":0.28920866666666634,"duration":2.758624999999995}],"steps":["Desactiva `Igualar LUFS` y alterna `A (+5 dB)` frente a `B (0 dB)` observando el medidor `Sample peak` y `Muestras > ±1`.","Carga `C (+18 dB)` para comprobar cómo las muestras exceden `±1` en la salida si no hay limitación.","Usa `Trim` manualmente para dejar un margen limpio de `3 a 8 dB` antes de añadir un `Limiter`."],"refs":[["e8GJU0OoL7s",0,"Trappo Lone — Manage Loudness and Dynamics Like a Pro","Por qué el headroom y la preparación del premáster definen cuánta sonoridad limpia admite tu máster."],["Zi_XLOBDo_Y",0,"Michael Jackson — Billie Jean (Mezcla Bruce Swedien)","Headroom y dinámica legendarios donde cada golpe del Snare entra sin chocar contra techo digital."]],"task":"Desactiva `Igualar LUFS` y alterna `A (+5 dB)` frente a `B (0 dB)` observando el medidor `Sample peak` y `Muestras > ±1`.","challenge":"Usa `Trim` manualmente para dejar un margen limpio de `3 a 8 dB` antes de añadir un `Limiter`.","time":"6–8 min"},
 {"vis":"mas_crest","title":"Pico, RMS y crest factor","level":"B","goal":"Distinguir Pico, RMS y Crest Factor revela si lograste densidad musical o mataste el golpe.","why":"Separar amplitud instantánea, energía y relación pico/promedio.","listen":"Crest = Pico minus RMS (dB): indica cuánto golpe respira por encima de la densidad media.","detail":"Veamos qué ocurre en la cadena de mastering y los medidores. En 01 / Escucha activa -> medidores Sample peak, RMS y Crest, A mantiene puntas salvajes de Kick+Snare dejando RMS bajo; B redondea suavemente esas crestas rápidas con Clipper (+8 dB drive soft, salida -2 dB), elevando el cuerpo promedio sin destrozar el impacto.\n\nEvita este error clásico: Aplastar transientes buscando un número de Crest arbitrario copiado de otro género musical.\n\nConsejo de producción: en Drum and Bass moderno de club (−5 a −7 LUFS), el **Crest Factor** (Peak - RMS) saludable durante el drop suele caer entre 6 dB y 9 dB. Si tu drop marca 13 dB de Crest sonará lejano en club; si cae debajo de 4,5 dB tu Snare sonará aplastado como papel mojado.\n\nTruco rápido: Mide SIEMPRE el mismo tramo de 4 u 8 compases del drop al comparar Crest Factor, nunca una intro suave contra el drop completo.","quiz":[["Si en tu drop el `Sample Peak` es −1 dBFS y el `RMS` mide −9 dBFS, ¿cuál es tu Crest Factor y qué nos indica?",["8 dB de Crest: diferencia saludable entre los golpes máximos y la energía media sostenida.","−10 dB de Crest: indica que el archivo está invertido de fase.","Significa que exactamente estás cumpliendo −14 LUFS en Spotify."],"Crest = Peak (−1) − RMS (−9) = 8 dB; mide el margen vivo de tus transientes respecto a la densidad promedio."]],"pair":[{"label":"A: Picos sueltos +6 dB (Crest factor alto, energía promedio baja).","offset":0.29433366666666594,"duration":2.758624999999995},{"label":"B: Soft Clipper +8 dB con techo -2 dB (Crest controlado, pegada firme).","offset":0.2976246666666632,"duration":2.758625000000002}],"steps":["Pulsa `Medir tu master` sobre `A` y anota los valores exactos de `Sample peak`, `RMS` y `Crest`.","Pasa a `B` (Soft Clipper) y compara cómo sube la densidad RMS manteniendo vivo el chasquido del Snare.","Carga `C` (Hard Clipper +16 dB) escuchando con `Igualar LUFS` para notar en qué punto el Snare pierde su impacto."],"refs":[["KIqkv09sU8s",0,"DNB Academy — Fatten Up Your Drum Breaks for Heavy Drops","Cómo engordar y controlar picos de batería DnB reduciendo crest inútil sin matar el punch."],["WSeNSzJ2-Jw",0,"Skrillex — Scary Monsters And Nice Sprites (Loudness, Clip & FM)","Control extremo de crest y pegada agresiva donde bajos y drums golpean con densidad enorme."]],"task":"Pulsa `Medir tu master` sobre `A` y anota los valores exactos de `Sample peak`, `RMS` y `Crest`.","challenge":"Carga `C` (Hard Clipper +16 dB) escuchando con `Igualar LUFS` para notar en qué punto el Snare pierde su impacto.","time":"7–9 min"},

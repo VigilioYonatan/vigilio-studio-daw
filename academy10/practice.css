@@ -1,0 +1,37 @@
+/* Academy v162 */
+body{margin:0;background:#101720;font:13px/1.48 system-ui;overflow-wrap:anywhere}
+header,main,.layout,.panel,.tile,section,aside,.cinema,article,details{min-width:0;max-width:100%}
+header{padding:6px;position:static}header>:not(nav){display:none}
+#nav{display:flex;flex-wrap:wrap;gap:4px;margin:0!important}
+button,select,input:not([type=checkbox]){max-width:100%;min-height:32px;white-space:normal}
+button,.pill,select{font-size:12px;padding:6px 8px}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--gold)}
+.layout,.focus .layout{display:block;padding:5px;margin:0 auto}
+aside.panel{display:none;position:static;max-height:none}
+body.catalog aside.panel{display:block}
+body.catalog main{display:none}
+body:not(.catalog) main{display:block}
+.panel,.tile,.cinema{padding:10px;border-radius:10px;margin-bottom:8px}
+h1,h2,h3{line-height:1.24;margin:5px 0 9px}h2{font-size:18px}h3{font-size:15px}
+#quick{border-left:3px solid var(--mint)}
+#quick p{margin:6px 0}
+#quick summary,.learn summary{padding:8px 0;color:var(--mint);font-weight:650}
+#quick progress,.learn progress{accent-color:var(--mint);width:100%}
+.learn iframe{width:100%;border:0;aspect-ratio:16/9}
+.learn label{display:block;margin:6px 0}
+.learn svg{display:block;width:100%;background:#101720;border-radius:6px}
+.learn .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#labBody,.panel,.tile,.cinema{overflow-x:auto}
+#nav button{flex:auto}
+#labBody canvas,video,audio{max-width:100%}
+@media(max-width:540px){
+.grid2,.grid3,.v4grid,.study-map{display:block}
+.row,.transport,.tabs{flex-wrap:wrap;gap:5px}
+.row>*,.transport>*,.tabs>*{min-width:0}
+.panel{padding:8px}
+#labs>section:first-child .tabs{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+body header>div.row, #course.challenge>:not(#quick), #course.challenge #quick>:is(p:first-of-type,details,.learn,.row:not(.between)){display:none!important}
+
+#controls10{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:6px 0}#controls10 label,#controls10 .pads{flex:1 0 100%}#controls10 label{margin:0}#controls10 input{vertical-align:middle;max-width:50%}#play10{margin-top:6px}

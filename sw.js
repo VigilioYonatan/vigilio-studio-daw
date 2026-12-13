@@ -1,6 +1,6 @@
 /* Offline assets and user-approved updates for Vigilio DAW */
 const CACHE_PREFIX = 'vigilio-studio-';
-const VERSION = 155;
+const VERSION = 162;
 const CACHE_NAME = CACHE_PREFIX + 'v' + VERSION;
 const STATE_CACHE = CACHE_PREFIX + 'installation';
 const STATE_URL = new URL('./.vigilio-installation', self.registration.scope).href;
@@ -11,7 +11,7 @@ const BANK_URL = new URL("./vigilio-synth-bank.js", self.registration.scope).hre
 const NATIVE_BANK_URL = new URL("./vigilio-native-bank.js", self.registration.scope).href;
 const CORE_ASSETS = [
   APP_URL, HELP_URL, BANK_URL, NATIVE_BANK_URL,
-  ...['academy.js','academy-01.js','academy-02.js','academy-03.js','academy-03.5.js','academy-04.js','academy-05.js','academy-06.js','academy-07.js','manifest.webmanifest','vigilio-produccion-musical.md',
+  ...['academy.js','academy-01.js','academy-02.js','academy-03.js','academy-03.5.js','academy-04.js','academy-05.js','academy-06.js','academy-07.js','academy-08.js','academy-09.js','academy10/course.html','academy10/practice.js','academy10/practice.css','manifest.webmanifest','vigilio-produccion-musical.md',
       'assets/brand/logo-light.png','assets/brand/logo-dark.png',
       'assets/brand/favicon-light.png','assets/brand/favicon-dark.png',
       /* PWA icon: DAW */ 'assets/brand/icon-any-192.png','assets/brand/icon-any-512.png',
@@ -27,7 +27,8 @@ async function matchesRelease(response, version) {
 
 async function verifyAsset(url, response, version) {
   if (!response?.ok) return false;
-  if (/\/academy(?:-0(?:[1-7]|3\.5))?\.js$/.test(url)) return (await response.clone().text()).startsWith('/* Academy v'+version+' */');
+  if (/\/academy(?:-0(?:[1-9]|3\.5))?\.js$/.test(url)) return (await response.clone().text()).startsWith('/* Academy v'+version+' */');
+  if (url.includes('/academy10/')) return (await response.clone().text()).startsWith((url.endsWith('.html')?'<!--':'/*')+' Academy v'+version+' ');
   if (url === APP_URL) return matchesRelease(response, version);
   if (url === NATIVE_BANK_URL) return (await response.clone().text()).startsWith('/* Vigilio · Bancos nativos v'+version+'.');
   if (url === BANK_URL) return (await response.clone().text()).split(/\r?\n/,1)[0] === "/* Vigilio Synth · Factory Collection 1 · v"+version;
@@ -48,7 +49,7 @@ async function verifyAsset(url, response, version) {
 async function isComplete(name) {
   const version = Number(/^vigilio-studio-v(\d+)$/.exec(name || '')?.[1]);
   if (!Number.isInteger(version)) return false;
-  const assets = CORE_ASSETS.filter(url => (version >= 149 || !/\/academy-0[567]/.test(url)) && (version >= 147 || !/\/academy-0[34]/.test(url)) && (version >= 145 || !/\/academy(?:-0[12])?\.js$/.test(url)) && (version >= 127 || url !== HELP_URL) && (version >= 142 || url !== BANK_URL) && (version >= 143 || url !== NATIVE_BANK_URL));
+  const assets = CORE_ASSETS.filter(url => (version >= 161 || !url.includes('/academy10/')) && (version >= 160 || !url.endsWith('/academy-09.js')) && (version >= 159 || !url.endsWith('/academy-08.js')) && (version >= 149 || !/\/academy-0[567]/.test(url)) && (version >= 147 || !/\/academy-0[34]/.test(url)) && (version >= 145 || !/\/academy(?:-0[12])?\.js$/.test(url)) && (version >= 127 || url !== HELP_URL) && (version >= 142 || url !== BANK_URL) && (version >= 143 || url !== NATIVE_BANK_URL));
   const responses = await Promise.all(assets.map(url => caches.match(url,{cacheName:name})));
   const valid = await Promise.all(responses.map((response,i) => verifyAsset(assets[i],response,version)));
   return valid.every(Boolean);
@@ -139,6 +140,20 @@ self.addEventListener('fetch', event => {
       return res
     })());
     return
+  }
+  if (key.startsWith(APP_URL+'academy10/voice/') && key.endsWith('.mp3')) {
+    event.respondWith((async()=>{
+      const saved=await caches.match(key,{cacheName:'vigilio-mastery-voices-161'});
+      if(!saved)return fetch(event.request);
+      const range=event.request.headers.get('range');
+      if(!range)return saved;
+      const m=/^bytes=(\d+)-(\d*)$/.exec(range);
+      if(!m)return fetch(event.request);
+      const blob=await saved.blob(),start=+m[1],end=Math.min(blob.size-1,m[2]?+m[2]:blob.size-1);
+      if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+blob.size}});
+      return new Response(blob.slice(start,end+1),{status:206,headers:{'Content-Type':'audio/mpeg','Content-Length':String(end-start+1),'Content-Range':'bytes '+start+'-'+end+'/'+blob.size,'Accept-Ranges':'bytes'}});
+    })());
+    return;
   }
   if (!CORE_ASSETS.includes(key)) return;
   event.respondWith((async () => {

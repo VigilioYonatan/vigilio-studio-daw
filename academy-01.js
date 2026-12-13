@@ -1,4 +1,4 @@
-/* Academy v155 */
+/* Academy v162 */
 /* Theory studio · times are sixteenth notes, pitches and velocity use MIDI units. */
 window.vdTheory=function({box,row,index,prefs,key,tools,save,stop,context,find,markStar,finish,review}){
  const chapters=[
@@ -222,7 +222,7 @@ window.vdTheory=function({box,row,index,prefs,key,tools,save,stop,context,find,m
      if(kind==='triangle'||kind==='sine'){
       const o=ctx.createOscillator(),a=ctx.createGain();
       o.type=kind;o.frequency.value=440*2**((n.p-69)/12);
-      a.gain.setValueAtTime(0,at);a.gain.linearRampToValueAtTime(n.v/127,at+.006);a.gain.linearRampToValueAtTime(0,at+sec);
+      a.gain.value=0;a.gain.setValueAtTime(0,at);a.gain.linearRampToValueAtTime(n.v/127,at+.006);a.gain.linearRampToValueAtTime(0,at+sec);
       o.connect(a).connect(bus);o.start(at);o.stop(at+sec+.01)
      }else tools.voice(ctx,bus,at,n,sec,kind,kit)
     }

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v155">
+<meta name="vigilio-release" content="v162">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -6593,6 +6593,13 @@ Si una prueba falla, localiza primero si afecta al patrón, al instrumento, al r
 ## Producción limpia · de la orden musical a la entrega
 
 - **Antes de construir.** Define género, BPM, métrica, tonalidad o centro tonal, duración, papel de la voz y qué pistas deben quedar editables. Escoge un motivo, una respuesta y una transición. Empieza con fuentes nativas cuando se puedan diseñar. Usa muestras para materiales que realmente las necesitan, como una interpretación vocal o un break licenciado. Si el encargo pide usar la voz del usuario, deja al menos una frase completa e inteligible y usa otra pista para sus chops.
+- **Academy 04.** En Tutorial → 04 → Production Lab, academyProduction aparece en get_project_summary únicamente al compartir con MCP. Lee id, slot (G0–G5), chain, objective y latest. La medición es de la última escucha, no de la canción abierta. Propón una comparación reversible con una sola variable y un criterio auditivo. Las tomas se pierden al cambiar de clase o de fuente. Recomienda guardar el WAV antes de salir. La receta JSON conserva la cadena y el motivo de G0.
+- **Academy 06.** En Tutorial → 06 el alumno puede compartir academyMastering en get_project_summary de forma voluntaria. Distingue la medición del archivo o ejemplo de la del proyecto. Compara a igual nivel y comprueba el WAV exportado. Sugiere una sola prueba reversible. No califiques decisiones creativas a partir de medidores.
+- **Academy 10.** En Tutorial → 10 elige una clase y una acción concreta. Para estudiar un clip o sample usa Analizar y aprender · Academy 10. La copia de estudio cubre hasta 30 s a 16 bits. Compara un rasgo por vez y contrasta las hipótesis con Sound Lab. En Transcripción y Reconstrucción puedes copiar una pista al arreglo bajo petición. No atribuyas acceso a tomas, respuestas o resultados privados al agente. Distingue escucha ABX, preferencias personales y autoevaluación.
+- **Academy 09.** En Tutorial → 09, academyWorkflow resume la ficha y el laboratorio si el alumno lo habilita. Distingue el boceto de la sesión real. Propón una acción reversible con una prueba y un criterio de cierre. No confundas tareas marcadas con calidad o respaldo verificado.
+- **Academy 08.** En Tutorial → 08 → Sonic DNA, academyIdentity aparece en get_project_summary solo al compartir. Conserva los rasgos protegidos. Propón tres variantes de una sola decisión y una prueba de escucha. El radar es subjetivo. Los bocetos no describen el proyecto abierto.
+- **Academy 07.** En Tutorial → 07 el alumno puede compartir academyRemix en get_project_summary de forma voluntaria. La mesa es independiente del proyecto. Conserva el motivo, cambia una variable y comprueba en mono. Distingue una voz sintética de un loop del usuario y no supongas separación automática ni derechos de publicación. Sugiere una sola prueba reversible. No califiques decisiones creativas a partir de medidores.
+- **Academy 05.** En Tutorial → 05 → Mixing Lab, el alumno puede compartir academyMix con MCP desde Revisiones, stems y examen. Si aparece en get_project_summary, usa el canal, los cambios y el objetivo. Las mediciones corresponden a la última escucha del laboratorio antes del monitor. Distingue el ejercicio sintetizado de la canción abierta. Sugiere un ajuste reversible y una comprobación a oído en contexto. No deduzcas la calidad musical por los medidores ni pidas audio. Para comprobar una variante, escucha Mi mezcla en mono y anota una decisión.
 - **Academy 03.5.** Si el alumno activa Compartir ajustes con MCP en Mi banco, get_project_summary incluye academySound mientras el taller está abierto. Usa id, bpm, cambios desde INIT y objetivo de escucha. Sugiere un gesto, una escucha y una comprobación. No deduzcas mediciones reales del preset.
 - **Cuando tengas MCP.** Lee `get_project_summary` y busca solo la capacidad necesaria con `get_capabilities` o `search_parameters`. Obtén IDs con `query_production` sobre `project.tracks`, `project.clips`, `project.media`, `track.inspect` o `device.inspect`. Usa los rangos y permisos de la sesión. Ejecuta cada bloque musical como un lote de `execute_batch`. Si queda en vista previa, revisa el diff y espera la confirmación de Vigilio antes de darlo por aplicado. Usa Code Mode para componer las mismas operaciones publicadas. Si MCP no está conectado, usa **Producción programable → Planes** y el mismo JSON.
 - **Escucha y edición.** Con permiso de workspace, `workspace.clip` abre el clip real en Piano Roll o el editor de audio. Con permiso de transporte, `transport.play` reproduce desde un compás contado desde cero. En un lote con `after`, abre primero el clip y deja Play al final. El estado de transporte confirma que comenzó la reproducción. Para afirmar que una mezcla se escuchó hace falta acceder al audio.
@@ -12279,15 +12286,18 @@ let activeAc=null, activeChain=null, refOsc=null, refGain=null, monSrc=null, mon
 
 
 function makeKWeightCoeffs(sr=48000){
- const fs=Math.max(8000,sr||48000);
- // Stage 1: +4.0 dB High-Shelf @ 1681.974 Hz, Q=0.707175 (ITU-R BS.1770-5)
- const A=Math.pow(10,4.0/40), w1=2*Math.PI*1681.974/fs, cw1=Math.cos(w1), sw1=Math.sin(w1), al1=sw1/(2*0.707175), rt1=2*Math.sqrt(A)*al1;
- const a0s=(A+1)-(A-1)*cw1+rt1;
- const s1={b0:(A*((A+1)+(A-1)*cw1+rt1))/a0s,b1:(-2*A*((A-1)+(A+1)*cw1))/a0s,b2:(A*((A+1)+(A-1)*cw1-rt1))/a0s,a1:(2*((A-1)-(A+1)*cw1))/a0s,a2:((A+1)-(A-1)*cw1-rt1)/a0s};
- // Stage 2: High-Pass @ 38.13547 Hz, Q=0.500327
- const w2=2*Math.PI*38.13547/fs, cw2=Math.cos(w2), sw2=Math.sin(w2), al2=sw2/(2*0.500327), a0h=1+al2;
- const s2={b0:((1+cw2)/2)/a0h,b1:(-(1+cw2))/a0h,b2:((1+cw2)/2)/a0h,a1:(-2*cw2)/a0h,a2:(1-al2)/a0h};
- return [s1,s2];
+ // BS.1770 K weighting, De Man parametrization (https://github.com/BrechtDeMan/loudness.py).
+ // Derive from the actual sample rate. The RLB numerator is intentionally unscaled.
+ const dt=Math.PI/Math.max(8000,sr||48000);
+ function poles(f,q){
+  const w=Math.tan(dt*f),u=w/q,v=w*w,n=1+u+v;
+  return {u,v,n,a1:2*(v-1)/n,a2:(1-u+v)/n}
+ }
+ const {u,v,n,a1,a2}=poles(1681.974450955532,.7071752369554193);
+ const h=10**(3.99984385397/20),m=h**.499666774155;
+ const hp=poles(38.13547087613982,.5003270373253953);
+ return [{b0:(h+m*u+v)/n,b1:2*(v-h)/n,b2:(h-m*u+v)/n,a1,a2},
+  {b0:1,b1:-2,b2:1,a1:hp.a1,a2:hp.a2}]
 }
 function peakKernel(){
  const radius=24;
@@ -12535,7 +12545,7 @@ function measureTruePeak(L,R=L,samplePeak=null){
  }
  return peak;
 }
-function analyzePcm(chans,sr=48000){
+function analyzePcm(chans,sr=48000,history=null){
  const L=chans[0]||new Float32Array(0), stereo=Boolean(chans[1]), R=chans[1]||L, N=L.length;
  if(!N)return {samplePeak:0,samplePeakDb:-90,truePeak:0,truePeakDb:-90,rmsDb:-90,lufsM:-70,lufsS:-70,lufsI:-70,lra:0,clippedSamples:0};
  const coeffs=makeKWeightCoeffs(sr), [s1,s2]=coeffs;
@@ -12559,6 +12569,7 @@ function analyzePcm(chans,sr=48000){
   blkAcc+=lv*lv+(stereo?rv*rv:0); blkCnt++;
   if(blkCnt>=hop){hopBuf[hopIdx++]=blkAcc/hop;blkAcc=0;blkCnt=0;}
  }
+ if(history)history.hops=hopBuf.slice(0,hopIdx);
  const tPeak=measureTruePeak(L,R,sPeak);
  const short=[];
  let shortSum=0,lufsS=-70;
@@ -36405,6 +36416,7 @@ function wireArrEvents(){
    if(hit.kind==='audio'){
     items.push({label:'Invertir Reverse',key:'R',run:()=>{pushHistory();hit.reverse=!hit.reverse;drawAll();}});
     items.push({label:'Analizar en Sound Lab',icon:'pulse',run:()=>vdSoundLab.fromClip(hit)});
+    items.push({label:'Analizar y aprender · Academy 10',icon:'pulse',run:()=>vdSoundLab.readClip(P,hit).then(window.vdAcademyReference).catch(e=>toast(e.message,{kind:'warn'}))});
     items.push({label:'Convertir audio a MIDI…',run:()=>openAudioMidiDialog(hit)});
     items.push({label:'Slice a 16 Pads',run:()=>sliceAudioClipToDrumRack()});
    }
@@ -37162,7 +37174,7 @@ function liveMirrorFor(ctx,tr,st){
 }
 function previewMidiNote(midi,ms=220,opts={},prepared=false){
  const vel=clamp(opts?.vel??105,1,127);
- if(!prepared)recordCaptureNote(midi,vel);
+ if(!prepared&&!opts.academy)recordCaptureNote(midi,vel);
  const tr=resolveTargetTrack(opts); if(!tr)return;
  const ctx=window.vdGetMasterCtx(); ensureMasterRouting(ctx);
  const pending=!prepared&&pendingMonitorFx(ctx,tr);
@@ -47196,6 +47208,7 @@ function openLibrarySampleMenu(event,row,item,selectRow,toggleFavorite,atAnchor=
  window.__vdShowContextMenu?.(event,[audition,...destinations,{sep:true},
   {label:LIB_UI.favs.has(item.id)?'Quitar de favoritos':'Añadir a favoritos',icon:'star',run:()=>toggleFavorite(item.id)},
   {label:'Analizar en Sound Lab',icon:'pulse',run:()=>vdSoundLab.fromItem(item)},
+  {label:'Analizar y aprender · Academy 10',icon:'pulse',run:safe(async()=>window.vdAcademyReference(await vdSoundLab.readItem(item)))},
    {label:'Buscar sonidos similares…',icon:'search',run:()=>vdSimilarSampleDialog(item)},
   {label:'Información del sample',icon:'info',run:()=>void showLibrarySampleInfo(item)}
  ],{anchor,atAnchor,label:'Acciones de '+item.name});
@@ -49357,6 +49370,44 @@ function wireSoundLibrary(){
 // 14. EXPOSE CLEAN API FOR VERIFICATION & CONSOLE SCRIPTING
 // Academy adds an independent clip only on explicit request.
 window.vdAcademyTools={
+ masteryAnalyze(buffer,name){
+  if(!buffer?.length||buffer.numberOfChannels<1)throw Error('Falta el audio');
+  vdSoundLab.fromAcademy({name,sr:buffer.sampleRate,channels:Array.from({length:Math.min(2,buffer.numberOfChannels)},(_,i)=>buffer.getChannelData(i))});
+ },
+ masteryInstruments:()=>P.tracks.filter(tr=>!['audio','bus','group','midi'].includes(tr.kind)).map(tr=>({id:tr.id,name:tr.name})),
+ masteryNote(id,note){
+  const tr=P.tracks.find(t=>t.id===id);
+  if(!tr||!Number.isInteger(note)||note<24||note>96||playbackState.recording)throw Error('Revisa la pista y detén la grabación.');
+  previewMidiNote(note,260,{track:tr,vel:78,academy:true})
+ },
+ workflowInfo(){
+  const inv=collectProjectMediaInventory();
+  return {name:P.name,bpm:P.bpm,bars:P.bars,tracks:P.tracks.length,clips:P.clips.length,bus:P.tracks.filter(t=>t.kind==='bus').length,media:inv.presentItems.length,missing:inv.missingItems.length,files:inv.items.slice(0,40).map(x=>(x.missing?'Falta · ':'✓ ')+x.displayName)}
+ },
+ async workflowBackup(){
+  if(playbackState.playing||playbackState.recording||playbackState.preparing)throw Error('Detén el transporte antes del respaldo.');
+  const result=await exportProjectPackage({snapshot:captureProjectSnapshot(),quiet:true,autoDownload:false,forceBlobDownload:true,incompletePolicy:'abort'});
+  if(!result.ok||!result.blob)throw Error(result.error||'No se pudo respaldar el proyecto.');
+  return result.blob
+ },
+ async workflowInspect(file){
+  const {project:p,entryNames}=await inspectProjectPackage(file);
+  const bus=p.tracks.find(t=>t.kind==='bus'&&t.name==='Bass Bus');
+  return {name:p.name,tracks:p.tracks.length,files:entryNames.length,routes:bus?p.tracks.filter(t=>t.busId===bus.id).length:0}
+ },
+ identityPreset:kind=>makeSerumPreset(kind),
+ identityArchive:(signal,writable=null)=>new VdawZipStreamWriter({signal,writable}),
+ masterSource:()=>limitMasterPcm.toString(),
+ masterWav:encodeWavChannels,
+ async masterSelection(signal,first=false){
+  if(playbackState.playing||playbackState.recording||playbackState.preparing)throw Error('Detén el transporte primero.');
+  const renderState=captureAudioRender(),project=renderState.project;
+  if(first)renderState.selection={startBar:0,endBar:Math.min(4,project.bars)};
+  const [s,e]=getExportTimeRange('selection',project,renderState.selection);
+  if(barToSec(e,project)-barToSec(s,project)>45)throw Error('Selecciona hasta 45 segundos de Arrangement.');
+  const r=await renderMasterAudioBuffer(32,48000,{renderState,range:'selection',premaster:true,normalize:false,signal,checkCurrent:()=>signal.throwIfAborted()});
+  return r.chans
+ },
  soundChanges:()=>vdParameterChanges.lessonChanges(P.tracks[UI.selTrack]),
  soundRender(st,notes,bpm,bars,buf){
   return window.s3SerumApi.render(st.patch,st.routes,notes,bpm,bars,st.fxChain,buf?ctx=>{
@@ -49377,7 +49428,7 @@ window.vdAcademyTools={
  async arrProject(data,kind){
   const project=buildTemplate('empty_master'),templates=buildTemplate('empty').tracks;
   const {name,bpm,bars,locators,events}=data;
-  if(!events.length)throw Error('Activa al menos una pista antes de exportar.');
+  if(!events.length&&!data.template)throw Error('Activa al menos una pista antes de exportar.');
   Object.assign(project,{name,bars,bpm,locators,loopOn:false,loopEnd:bars,allowEmptyTracks:false});
   project.tempoMap[0].bpm=bpm;
   for(const [k,label] of data.names.entries()){
@@ -49402,6 +49453,11 @@ window.vdAcademyTools={
     const notes=lane.filter(e=>e.t>=start&&e.t<start+len).map(e=>({id:uid(),p:e.p,v:e.v,s:(e.t-start)*16,d:16*Math.min(start+len-e.t,e.d)}));
     if(notes.length)project.clips.push({id:uid(),track,kind:'midi',start,len,name:label,notes})
    }
+  }
+  if(data.workflow){
+   const bus={id:uid(),name:'Bass Bus',kind:'bus',vol:1,color:'#ac91eb',pan:0,mute:false,solo:false,arm:false,sendA:0,sendB:0,cutoff:18000,eqLow:0,eqMid:0,eqHigh:0,autoLanes:['vol'],automation:{},devices:[]};
+   project.tracks[1].busId=project.tracks[2].busId=bus.id;
+   project.tracks.push(bus)
   }
   if(kind==='MIDI')return encodeProjectMidi(project);
   const result=await exportProjectPackage({snapshot:{project,pool:new Map()},quiet:true,forceBlobDownload:true,autoDownload:false,incompletePolicy:'abort'});
@@ -50766,7 +50822,7 @@ const vdSoundLab=(()=>{
  function show(get=null,trackId=null,startLive=false){(panel??=makePanel()).show(get,trackId,startLive);}
  function fromClip(clip){const project=P;show(()=>readClip(project,clip));}
  return {open:()=>show(),master:()=>show(null,null,true),track:()=>show(null,window._vdGetLoadedSerumTrackId?.()||P.tracks[UI.selTrack]?.id,true),
-  fromClip,fromItem:item=>show(()=>readItem(item)),stopPreview:()=>panel?.stopPreview(),query,readClip,readItem};
+  fromClip,fromAcademy:asset=>show(()=>asset),fromItem:item=>show(()=>readItem(item)),stopPreview:()=>panel?.stopPreview(),query,readClip,readItem};
 })();
 
 

@@ -9,12 +9,13 @@ const assert=require('node:assert/strict');
  await p.evaluate(()=>{
   const start=AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start=function(when,at,len){
-   return start.call(this,Math.min(this.context.currentTime,when),at,Math.min(.009,len))
+   if(this.context instanceof OfflineAudioContext)return start.apply(this,arguments);
+   return start.call(this,Math.min(this.context.currentTime,when??0),at??0,Math.min(.009,len??.009))
   };
   const hook=window.vdCourse;
   window.vdCourse=rows=>{window.rowsQA=rows;hook(rows)}
  });
- for(const [id,total] of [['arr',50],['sound',100],['production',40],['mixing',50],['mastering',50],['remixing',50]]){
+ for(const [id,total] of [['arr',50],['sound',100],['production',40],['mixing',50],['mastering',50],['remixing',50],['identity',50],['workflow',50]]){
   await p.evaluate(()=>{window.rowsQA=null});
   await ui.locator('#'+id).click();
   await p.waitForFunction(n=>window.rowsQA?.length===n,total);

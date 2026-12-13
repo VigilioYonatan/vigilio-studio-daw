@@ -2421,6 +2421,34 @@ Vigilio decodifica únicamente las muestras elegidas en el navegador. Las que in
 - **BODE.** MONO IN centra la entrada procesada y conserva la rama directa. Delay y Blur aceptan cero. Para una entrada inmediata deja también Feed a cero. Con SSB en mezcla parcial prueba `bodeAlignSsb: 1` para compensar las 255 muestras de la transformación.
 - **Ritmo.** En Arp, Rand baraja las notas por ciclos de forma repetible. Cambia la posición de la nota de entrada para probar otra secuencia. En Shaper 3B, una división 1/4 sigue la negra del mapa de tempo. A 120 BPM ocupa 500 ms y a 60 BPM ocupa un segundo. Usa el modo ms si quieres una duración fija.
 
+## Academy 04 · Producción avanzada
+
+En Tutorial → 04 → Production Lab, academyProduction aparece en get_project_summary únicamente al compartir con MCP. Lee id, slot (G0–G5), chain, objective y latest. La medición es de la última escucha, no de la canción abierta. Propón una comparación reversible con una sola variable y un criterio auditivo. Las tomas se pierden al cambiar de clase o de fuente. Recomienda guardar el WAV antes de salir. La receta JSON conserva la cadena y el motivo de G0.
+
+## Academy 06 · Mastering
+
+En Tutorial → 06 el alumno puede compartir academyMastering en get_project_summary de forma voluntaria. Distingue la medición del archivo o ejemplo de la del proyecto. Compara a igual nivel y comprueba el WAV exportado. Sugiere una sola prueba reversible. No califiques decisiones creativas a partir de medidores.
+
+## Academy 10 · Dominio musical
+
+En Tutorial → 10 elige una clase y una acción concreta. Para estudiar un clip o sample usa Analizar y aprender · Academy 10. La copia de estudio cubre hasta 30 s a 16 bits. Compara un rasgo por vez y contrasta las hipótesis con Sound Lab. En Transcripción y Reconstrucción puedes copiar una pista al arreglo bajo petición. No atribuyas acceso a tomas, respuestas o resultados privados al agente. Distingue escucha ABX, preferencias personales y autoevaluación.
+
+## Academy 09 · Workflow y finalización
+
+En Tutorial → 09, academyWorkflow resume la ficha y el laboratorio si el alumno lo habilita. Distingue el boceto de la sesión real. Propón una acción reversible con una prueba y un criterio de cierre. No confundas tareas marcadas con calidad o respaldo verificado.
+
+## Academy 08 · Identidad sonora
+
+En Tutorial → 08 → Sonic DNA, academyIdentity aparece en get_project_summary solo al compartir. Conserva los rasgos protegidos. Propón tres variantes de una sola decisión y una prueba de escucha. El radar es subjetivo. Los bocetos no describen el proyecto abierto.
+
+## Academy 07 · Remixing
+
+En Tutorial → 07 el alumno puede compartir academyRemix en get_project_summary de forma voluntaria. La mesa es independiente del proyecto. Conserva el motivo, cambia una variable y comprueba en mono. Distingue una voz sintética de un loop del usuario y no supongas separación automática ni derechos de publicación. Sugiere una sola prueba reversible. No califiques decisiones creativas a partir de medidores.
+
+## Academy 05 · Mixing
+
+En Tutorial → 05 → Mixing Lab, el alumno puede compartir academyMix con MCP desde Revisiones, stems y examen. Si aparece en get_project_summary, usa el canal, los cambios y el objetivo. Las mediciones corresponden a la última escucha del laboratorio antes del monitor. Distingue el ejercicio sintetizado de la canción abierta. Sugiere un ajuste reversible y una comprobación a oído en contexto. No deduzcas la calidad musical por los medidores ni pidas audio. Para comprobar una variante, escucha Mi mezcla en mono y anota una decisión.
+
 ## Academy 03.5 · Diseño sonoro
 
 En Tutorial → 03.5 → Mi banco, el alumno puede activar «Compartir ajustes con MCP». Solo con esa opción y el taller abierto, get_project_summary incluye academySound. Lee id (1–100 o 101–120), bpm, cambios desde INIT y objetivos de escucha. Las rutas se expresan como fuente:destino y cantidad con signo. No pidas archivos, audio ni el banco completo. Si falta el campo, usa la consulta que copie el alumno.

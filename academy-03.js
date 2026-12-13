@@ -1,4 +1,4 @@
-/* Academy v155 */
+/* Academy v162 */
 // All positions in the workshop are zero-based bars of 4/4. Display starts at 1.
 window.vdArrange=function({box,row,index,prefs,key,tools,save,stop,context,finish,markStar}){
 
@@ -519,7 +519,7 @@ window.vdArrange=function({box,row,index,prefs,key,tools,save,stop,context,finis
   const pan=ctx.createStereoPanner();pan.pan.value=c.mono||k<3||k===6?0:k%2?.24:-.24;
   amp.connect(pan);pan.connect(dest);
   const level=v/127*(k===0?.5:k<3?.27:k===6?.27:k>=17?.16:.117);
-  amp.gain.setValueAtTime(0,time);amp.gain.linearRampToValueAtTime(level,time+.003);
+  amp.gain.value=0;amp.gain.setValueAtTime(0,time);amp.gain.linearRampToValueAtTime(level,time+.003);
   amp.gain.exponentialRampToValueAtTime(.0001,time+dur);
   if(k===19&&temporary){
    const src=ctx.createBufferSource();src.buffer=temporary;src.connect(amp);src.start(time,0,dur);return

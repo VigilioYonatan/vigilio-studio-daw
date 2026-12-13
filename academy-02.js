@@ -1,4 +1,4 @@
-/* Academy v155 */
+/* Academy v162 */
 // Composition studio. Note tuple = layer, MIDI pitch, sixteenth offset, length, velocity.
 window.vdCompose=function({box,row,index,prefs,key,tools,save,stop,context,find,markStar,finish,review}){
 
@@ -210,7 +210,7 @@ window.vdCompose=function({box,row,index,prefs,key,tools,save,stop,context,find,
    if(['auto','triangle','sine','sawtooth','clip'].includes(kind)){
     const osc=ctx.createOscillator();osc.type=['auto','clip'].includes(kind)?m[3]||'triangle':kind;
     osc.frequency.value=440*2**((p-69)/12);
-    amp.gain.setValueAtTime(0,at);amp.gain.linearRampToValueAtTime(.067*gain*v/127,at+.008);
+    amp.gain.value=0;amp.gain.setValueAtTime(0,at);amp.gain.linearRampToValueAtTime(.067*gain*v/127,at+.008);
     amp.gain.linearRampToValueAtTime(.04*gain*v/127,at+sec-.02);amp.gain.linearRampToValueAtTime(0,at+sec);
     osc.connect(amp);osc.start(at);osc.stop(at+sec);return
    }
