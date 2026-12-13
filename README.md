@@ -20,6 +20,12 @@
 
 ![Vigilio Studio showing the DnB template in Arrangement with the transport and Piano Roll](media/arrangement.png)
 
+## Vigilio Academy
+
+Open **Tutorial** or press **Alt + U**. Start with **01 · Teoría** (24 lessons) or **02 · Composición** (100 lessons). The Spanish floating guide compares two musical examples, lets you isolate layers and transpose, and checks answers and missing notes. Your progress stays in this browser.
+
+Preview audio uses a lightweight synth outside the project. **Insertar copia** adds the selected MIDI material to a new Synth track in a stopped 4/4 project. It uses your project tempo. The editor checks a specific note change. You evaluate the creative result by ear. Optional YouTube references need a connection.
+
 ## What You Can Do
 
 | Area | Tools |

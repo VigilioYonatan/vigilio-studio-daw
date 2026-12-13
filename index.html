@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v144">
+<meta name="vigilio-release" content="v145">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -4261,6 +4261,7 @@ function vdBindDeviceButton(button,onPress) {
        <option value="exportDialog">Exportar Pro… (Ctrl+Shift+R)</option>
       </select>
      </div>
+     <button id="vdAcademy" type="button" aria-controls="vdLearn" aria-expanded="false" title="Tutorial · Alt + U"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg> Tutorial</button>
      <button id="vdProductionSkillBtn" type="button" class="cyan" aria-haspopup="dialog" aria-controls="vdProductionSkill" data-tip="Skill de producción musical" title="Abrir Skill de producción musical"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v14h16V6a2 2 0 0 0-2-2h-2"/><rect x="8" y="2" width="8" height="5" rx="1"/><path d="M8 12h8m-8 4h5"/></svg><span data-i18n="skill.short">Skill musical</span></button>
      <div class="vd-dd" id="vdTopOverflowWrap">
       <button id="vdTopOverflowBtn" type="button" data-dd-toggle="vdTopOverflowMenu" aria-haspopup="menu" aria-expanded="false" data-tip="Más herramientas, plantillas y ayuda" data-tip-align="right" title="Plantillas, temas, atajos, manual y comandos" aria-label="Más herramientas"><svg class="vd-ico" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
@@ -45651,6 +45652,7 @@ function getTopMenuItems(id){
   {label:T('m.op.reset','Restablecer preferencias'),run:()=>$('vdResetPrefsBtn')?.click()}
  ];
  if(id==='ayuda') return [
+  {label:'Tutorial · Vigilio Academy',key:'Alt+U',run:()=>$('vdAcademy').click()},
   {label:T('m.hlp.keys','Atajos de Teclado Completos'),key:'F1',run:()=>$('vdShortcutsBtn')?.click()},
   {label:T('m.hlp.man','Manual de Uso'),run:()=>$('vdManualBtn')?.click()},
   {label:T('skill.title','Skill de producción'),run:()=>$('vdProductionSkillBtn')?.click()},
@@ -49026,6 +49028,20 @@ function wireSoundLibrary(){
  else wireMascot();
 })();
 // 14. EXPOSE CLEAN API FOR VERIFICATION & CONSOLE SCRIPTING
+// Academy adds an independent clip only on explicit request.
+window.vdAcademyTools={
+ name:noteName,
+ current:()=>getPrimarySelectedClip(),
+ insert(name,notes,bars){
+  if(playbackState.playing||playbackState.recording||playbackState.preparing)throw Error('Detén el transporte antes de insertar.');
+  if(getTimeSigMetrics(P).stepsPerBar!==16)throw Error('Para insertar este ejemplo usa un proyecto en 4/4.');
+  addTrack('serum');
+  const track=P.tracks.length-1;
+  P.tracks[track].arm=false;
+  const c={id:uid(),kind:'midi',track,start:0,len:bars,name,notes:notes.map(n=>({...n,id:uid()}))};
+  P.clips.push(c);openClipInDetailView(c);syncProjectQuickLocal();return c.id
+ }
+};
 window.VigilioDAW={
  workspaces:WorkspaceManager,
  getProject:()=>P,
@@ -57536,5 +57552,6 @@ $('vdAreaClearBtn').addEventListener('click',()=>{vdAreaDialog.selection=null;to
   <button type="button" id="vdDiskListenPlay">Reproducir</button>
  </div>
 </dialog>
+<script src="./academy.js"></script>
 </body>
 </html>
