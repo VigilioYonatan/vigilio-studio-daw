@@ -26,6 +26,8 @@ Open **Tutorial** or press **Alt + U**. Start with **01 · Teoría** (24 lessons
 
 **03 · Arreglo** (50 lessons), **03.5 · Diseño** (100) and **04 · Producción** (40) include 380 audio excerpts. Listen to A and B, answer the lesson question, identify a hidden version, then work through a topic-specific listening task. Isolate a section or compare pitch, level, attack, fade, tremolo, echo, filter or saturation changes. The upper waveform shows the source and the lower spectrum follows the processed output. These controls process the example only. The three final tasks are self-assessed. Some examples refer to the original course's software and require equivalent controls or external tools.
 
+**05 · Mixing**, **06 · Mastering** and **07 · Remix** add 50 lessons each with 300 excerpts. Compare A/B at matched RMS, inspect sample peak, crest factor and stereo correlation, and practice EQ, compression, width or rhythmic cuts. Measurements describe the source excerpts, not master output, LUFS or true peak. The guide checks the listening steps and leaves creative decisions to you.
+
 The first listen downloads the selected course's audio pack (2–5.6 MB). A controlling service worker caches it for offline use when storage allows. YouTube links are optional and external.
 
 For courses 01 and 02, preview audio uses a lightweight synth outside the project. **Insertar copia** adds the selected MIDI material to a new Synth track in a stopped 4/4 project. It uses your project tempo. The editor checks a specific note change. You evaluate the creative result by ear. Optional YouTube references need a connection.

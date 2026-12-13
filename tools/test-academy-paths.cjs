@@ -14,7 +14,8 @@ const assert=require('node:assert/strict');
   const hook=window.vdCourse;
   window.vdCourse=rows=>{window.rowsQA=rows;hook(rows)}
  });
- for(const [id,total] of [['arr',50],['sound',100],['production',40]]){
+ for(const [id,total] of [['arr',50],['sound',100],['production',40],['mixing',50],['mastering',50],['remixing',50]]){
+  await p.evaluate(()=>{window.rowsQA=null});
   await ui.locator('#'+id).click();
   await p.waitForFunction(n=>window.rowsQA?.length===n,total);
   const output=await ui.evaluate(async host=>{
@@ -30,7 +31,7 @@ const assert=require('node:assert/strict');
    const labs=new Set();
    for(const [i,r] of rowsQA.entries()){
     $('lesson').value=i;$('lesson').onchange();
-    if(!at(1))throw Error('initial state');
+    if(!at(1))throw Error('initial state '+i+' '+$('prompt').textContent);
     $('a').click();await wait(()=>at(2));
     $('b').click();await wait(()=>at(3));
     const options=[...$('answers').children],right=r.quiz[0][1][0];

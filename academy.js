@@ -1,4 +1,4 @@
-/* Academy v148 */
+/* Academy v149 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -44,6 +44,7 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 </section>
 <nav><button id="one">01 · Teoría</button><button id="two">02 · Composición</button></nav>
 <nav><button id="arr">03 · Arreglo</button><button id="sound">03.5 · Diseño</button><button id="production">04 · Producción</button></nav>
+<nav><button id="mixing">05 · Mixing</button><button id="mastering">06 · Mastering</button><button id="remixing">07 · Remix</button></nav>
 <div class="row"><select id="level" aria-label="Nivel"></select><select id="mode" aria-label="Modo"><option>Practicar</option><option>Aprender</option><option>Desafío</option><option>Repasar</option><option>Explorar</option></select></div>
 <select id="lesson" aria-label="Clase"></select>
 <div class="row"><progress class="fill" id="progress"></progress><small id="score"></small></div>
@@ -55,11 +56,14 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <nav><button id="a">▶ A</button><button id="b">▶ B</button><button id="stop">■ Parar</button></nav>
 <b id="label"></b><svg id="roll" viewBox="0 0 320 112" preserveAspectRatio="none" role="img" aria-label="Piano Roll del ejemplo"></svg>
 <div id="audioLab" hidden>
+<section id="measurements" hidden>
+<label class="row"><input id="match" type="checkbox"> Igualar RMS de A y B</label>
+<details><summary>Niveles de entrada · A y B</summary><div id="results"></div><small>Medidas del fragmento completo antes del efecto. El pico es de muestra. RMS mide energía, no LUFS. Se atenúa la versión más fuerte para comparar. Una correlación negativa indica posible cancelación al sumar en mono.</small></details></section>
 <div id="spectrum" hidden><small>Onda original arriba · espectro de salida abajo</small><svg viewBox="0 0 320 48" style="display:block;width:100%;background:#0d1723;border-radius:5px" role="img" aria-label="Espectro de la escucha"><path id="bars" stroke="#73d9cb" stroke-width="3"/></svg><small class="row" style="justify-content:space-between"><span>20 Hz</span><span>200 Hz</span><span>2 kHz</span><span>20 kHz</span></small></div>
 <select id="slice" aria-label="Escuchar segmento"><option value="0">Completo</option><option value="1">Primer cuarto</option><option value="2">Segundo cuarto</option><option value="3">Tercer cuarto</option><option value="4">Último cuarto</option></select>
 <label id="dial" class="row"><span id="dialLabel"></span><input class="fill" id="amount" type="range" min="0" max="100"><small id="amountValue"></small></label>
 <p id="hint"></p><nav><button id="neutral">↻ Original</button><button id="locate">◎ Mostrar dónde</button></nav><p id="location"></p>
-<details><summary>Práctica en tres pasos</summary><p id="practiceText" style="white-space:pre-line"></p><small>Las indicaciones de Ableton, Serum y otros plugins pertenecen al curso original. El panel reproduce las demostraciones y permite experimentar con ellas. Realiza los ajustes específicos en el dispositivo compatible.</small></details>
+<details><summary>Práctica en tres pasos</summary><p id="practiceText" style="white-space:pre-line"></p><small>Las instrucciones sobre stems, consolas, Ableton, Serum y otros plugins pertenecen al curso original. El panel reproduce las demostraciones y permite experimentar con ellas. Realiza los ajustes específicos en el dispositivo compatible.</small></details>
 </div>
 <div id="midi"><div class="row"><select id="layer" aria-label="Capa"></select><button id="down" title="Un semitono abajo">−</button><small id="pitch"></small><button id="up" title="Un semitono arriba">+</button></div>
 
@@ -71,7 +75,7 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 </section>
 <button id="confirm" class="go" hidden></button>
 <p id="feedback" role="status"></p>
-<details id="explain"><summary>Cómo funciona · ejemplo y criterio</summary><p id="detail"></p><p id="listen"></p></details>
+<details id="explain"><summary>Cómo funciona · ejemplo y criterio</summary><p id="detail" style="white-space:pre-line"></p><p id="listen"></p></details>
 <details id="project"><summary>Practicar en mi Piano Roll</summary><p id="task"></p><p>Insertar crea una pista Synth con una copia MIDI de la capa elegida desde el compás 1. Usa el tempo y sonido del proyecto. Puedes deshacerlo.</p><nav><button id="insert">+ Insertar copia</button><button id="find">◎ Ubicar</button></nav><p id="check" role="status"></p></details>
 <details><summary>Reto libre · usa tu propia música</summary><p id="challenge"></p></details>
 <details id="video"><summary id="videoTitle"></summary><div id="player"></div></details>
@@ -186,7 +190,7 @@ async function play(v){
 for(const [id,v] of [['a',0],['b',1]])$(id).onclick=()=>play(v).catch(()=>text('feedback','No se pudo iniciar el audio. Vuelve a pulsar para intentar de nuevo.'));
 $('stop').onclick=stop;
 // Course recordings are only requested on first listen. Keep one pack in memory.
-const codes=['01','02','03','03.5','04'],tabs=['one','two','arr','sound','production'];
+const codes=['01','02','03','03.5','04','05','06','07'],tabs=['one','two','arr','sound','production','mixing','mastering','remixing'];
 let pack,loading,blind,heard=false,decoded=[],cut=0,filter,wet,dry;
 window.vdExamples=(code,clips)=>{if(code===codes[course])pack=clips};
 function fetchPack(code){
@@ -206,7 +210,55 @@ function exercise(){
 }
 // These processors modify only the recorded example, never the project graph.
 let kind,analyser,fft,dsp,segment;
+// Full excerpt statistics. No measurements include the protective monitor gain.
+let stats=[];
+function measure(buffer,r){
+ const l=buffer.getChannelData(0),right=buffer.getChannelData(buffer.numberOfChannels>1?1:0);
+ const a=Math.round(buffer.sampleRate*r.offset),b=Math.min(buffer.length,a+Math.round(buffer.sampleRate*r.duration));
+ let ll=0,rr=0,lr=0,peak=0;
+ for(let i=a;i<b;i++){
+  const x=l[i],y=right[i];
+  ll+=x*x;rr+=y*y;lr+=x*y;peak=Math.max(peak,Math.abs(x),Math.abs(y))
+ }
+ const rms=Math.sqrt((ll+rr)/(2*(b-a)));
+ const db=x=>20*Math.log10(Math.max(1e-8,x));
+ return {rms,level:db(rms),peak:db(peak),crest:db(peak)-db(rms),corr:ll*rr>0?lr/Math.sqrt(ll*rr):null}
+}
+function meter(secret){
+ const box=$('results');box.replaceChildren();
+ if(secret)return;
+ stats.forEach((s,i)=>{
+  if(!s)return;
+  const line=document.createElement('p');
+  line.textContent=(i?'B':'A')+' · Pico '+s.peak.toFixed(1)+' dBFS · RMS '+s.level.toFixed(1)+' dBFS · Cresta '+s.crest.toFixed(1)+' dB · Correlación '+(s.corr===null?'—':s.corr.toFixed(2));
+  box.append(line)
+ })
+}
+$('match').onchange=()=>{if(!exercise()||step!==3)recorded(variant)};
+function advancedLab(){
+ const v=row.vis;
+ if(course===7){
+  if(/pitch|tempo|warp|formant|house_dnb|samplebass|harmony/.test(v))return 'pitch';
+  if(/chop|glitch|drums|granular|half|micro|variation|dialogue|neuro/.test(v))return 'chop';
+  if(/clean|bleed|mix/.test(v))return 'high';
+  if(/bass/.test(v))return 'low';
+  if(/trans|resample|double/.test(v))return 'echo';
+  if(/spectral/.test(v))return 'notch';
+  segment=1+index%4;return 'section'
+ }
+ if(/stereo|phase|mid_side|mas_ms/.test(v))return 'width';
+ if(/comp|parallel|limiter|crest|chain/.test(v))return 'compress';
+ if(/sat|clip|oversample|order/.test(v))return 'drive';
+ if(/eq|mask|spectrum|mud/.test(v))return 'bell';
+ if(/hp_/.test(v))return 'high';
+ if(/sub|multi|band|df_focus/.test(v))return 'low';
+ if(/sidechain|gate/.test(v))return 'chop';
+ if(/reverb|delay|auto_fx/.test(v))return 'echo';
+ if(/transient/.test(v))return 'attack';
+ return 'gain'
+}
 function selectLab(){
+ if(course>=5)return advancedLab();
  if(course===2){
   segment=/intro|entradas|anticipaci/i.test(row.title)?1:/salida|outro|fill|final|impact|cierre|transici/i.test(row.title)?4:/drop|contraste|respuesta/i.test(row.title)?3:2;
   return 'section'
@@ -235,6 +287,10 @@ const experiments={
  tail:['Salida','30–50 %','Apaga la última parte del fragmento progresivamente y comprueba cuánto espacio queda.'],
  motion:['Trémolo','3–5 Hz','Modula el volumen con un LFO. Cuenta las pulsaciones sin cambiar la nota.',x=>(x/10).toFixed(1)+' Hz'],
  echo:['Eco','180–300 ms','Añade una repetición del sonido y comprueba si tapa el siguiente ataque.',x=>x*6+' ms'],
+ width:['Reducir ancho','30–50 %','Acerca ambos canales al centro. A 100 % escucha la suma mono. Comprueba qué elementos pierden presencia.'],
+ compress:['Umbral','−30 a −18 dB','Suelta para escuchar la compresión 4:1. Compara el ataque y el cuerpo con la señal original.',x=>x?'−'+(x*.6).toFixed(1)+' dB':'Directo'],
+ chop:['Corte rítmico','30–50 %','Divide el fragmento en 16 pulsos iguales y atenúa la segunda mitad de cada uno. Suelta para oír los cambios.'],
+ bell:['EQ · 300 Hz','−5 a −3 dB','Recorta los medios graves. Compara claridad y cuerpo antes de decidir cuánto retirar.',x=>'−'+(x/10).toFixed(1)+' dB'],
  drive:['Saturación','20–45 %','Añade saturación en paralelo. Compara el ataque y vigila el nivel.']
 };
 function control(){
@@ -249,7 +305,8 @@ function control(){
   smooth(filter.frequency,hz);
   const on=kind==='tone'?x!==100:x!==0;
   smooth(wet.gain,+on);smooth(dry.gain,+!on)
- }else if(kind==='drive'){
+ }else if(kind==='bell')smooth(dsp.gain,-x/10);
+ else if(kind==='drive'||kind==='width'){
   smooth(wet.gain,x/100);smooth(dry.gain,1-x/100)
  }else if(kind==='gain')smooth(dsp.gain,10**(-x/100));
  else if(kind==='echo'){smooth(dsp.delayTime,x*.006);smooth(wet.gain,x?.36:0)}
@@ -263,11 +320,11 @@ function applied(){
 $('amount').oninput=control;
 $('amount').onchange=()=>{
  control();
- if((exercise()&&step===4&&applied())||(['pitch','attack','tail'].includes(kind)&&bus))recorded(exercise()&&step===4?1:variant)
+ if((exercise()&&step===4&&applied())||(['pitch','attack','tail','compress','chop'].includes(kind)&&bus))recorded(exercise()&&step===4?1:variant)
 };
 $('locate').onclick=()=>{
  clearMark();
- const path=course===2?(/session|escenas/i.test(row.title)?['vdViewSessBtn','Session · trabaja con escenas y clips.']:['vdViewArrBtn','Arrangement · compara cuándo entran y salen las capas.']):course===3?['vdTabDevSerum','Selecciona una pista Vigilio Synth y abre su pestaña inferior. Compara una nota sostenida con y sin el ajuste.']:['vdTabDockChain','Selecciona una pista y abre Device Chain. Alterna el efecto en bypass antes de tocar el siguiente.'];
+ const path=course===5?['vdViewMixBtn','Mixer · localiza el canal y compara su nivel con el bus de salida.']:course===6?['vdViewUtilBtn','Master · Utility y SPAN. Compara el nivel con los efectos activados y en bypass.']:course===7?['vdViewArrBtn','Arrangement · duplica una frase y cambia la segunda sin borrar el original.']:course===2?(/session|escenas/i.test(row.title)?['vdViewSessBtn','Session · trabaja con escenas y clips.']:['vdViewArrBtn','Arrangement · compara cuándo entran y salen las capas.']):course===3?['vdTabDevSerum','Selecciona una pista Vigilio Synth y abre su pestaña inferior. Compara una nota sostenida con y sin el ajuste.']:['vdTabDockChain','Selecciona una pista y abre Device Chain. Alterna el efecto en bypass antes de tocar el siguiente.'];
  let el=document.getElementById(path[0]);
  if(!el?.getClientRects().length)el=document.getElementById(course===3?'vdAddSerumBtn':'vdQuickFxBtn');
  text('location',path[1]);
@@ -288,6 +345,33 @@ function wire(src,clean,start,length){
  }
  wet=ctx.createGain();dry=ctx.createGain();
  src.connect(dry).connect(bus);
+ if(kind==='chop'){
+  dry.gain.value=0;
+  dsp=ctx.createGain();src.connect(dsp).connect(bus);
+  const pulse=length/16;
+  for(let i=0;i<16;i++){
+   const at=start+i*pulse,end=at+pulse;
+   dsp.gain.setValueAtTime(1,at);
+   dsp.gain.setValueAtTime(1,at+pulse*.48);
+   dsp.gain.linearRampToValueAtTime(1-x/100,at+pulse*.52);
+   dsp.gain.setValueAtTime(1-x/100,end-.003);dsp.gain.linearRampToValueAtTime(1,end)
+  }
+  return
+ }
+ if(kind==='width'){
+  // Mono downmix as the wet branch, preserving dry stereo at zero.
+  dsp=ctx.createGain();dsp.channelCountMode='explicit';dsp.channelCount=1;
+  src.connect(dsp).connect(wet).connect(bus);control();return
+ }
+ if(kind==='compress'){
+  if(!x)return;
+  dsp=ctx.createDynamicsCompressor();dsp.threshold.value=-x*.6;dsp.knee.value=4;dsp.ratio.value=4;dsp.attack.value=.008;dsp.release.value=.15;
+  dry.gain.value=0;src.connect(dsp).connect(bus);return
+ }
+ if(kind==='bell'){
+  dsp=ctx.createBiquadFilter();dsp.type='peaking';dsp.frequency.value=300;dsp.Q.value=1;
+  dry.gain.value=0;wet.gain.value=1;src.connect(dsp).connect(wet).connect(bus);control();return
+ }
  if(kind==='motion'){
   dsp=ctx.createOscillator();dsp.connect(wet).connect(dry.gain);dsp.start(start);dsp.stop(start+length);nodes.push(dsp)
  }else{
@@ -332,29 +416,34 @@ async function recorded(v,secret=false){
  text('readout','Preparando escucha…');
  try{
   await audio.resume();if(id!==ticket)return;
-  if(!decoded[v]){
+  const match=course>=5&&$('match').checked;
+  for(const slot of match?[0,1]:[v]){
+   if(decoded[slot])continue;
    await fetchPack(code);if(id!==ticket)return;
-   const bytes=Uint8Array.from(atob(pack[index*2+v]),c=>c.charCodeAt(0));
+   const bytes=Uint8Array.from(atob(pack[index*2+slot]),c=>c.charCodeAt(0));
    const data=await audio.decodeAudioData(bytes.buffer);
    if(id!==ticket)return;
-   decoded[v]=data
+   decoded[slot]=data;
+   if(course>=5)stats[slot]=measure(data,row.pair[slot])
   }
-  const data=decoded[v],partial=!secret&&course===2&&cut>0;
+  if(course>=5)meter(secret);
+  const monitor=.65*(match?Math.min(stats[0].rms,stats[1].rms)/Math.max(stats[v].rms,1e-8):1);
+  const data=decoded[v],partial=!secret&&kind==='section'&&cut>0;
   const trial=exercise()&&step===4&&applied()&&!secret;
   const span=r.duration/(partial?4:1),offset=r.offset+(partial?(cut-1)*span:0);
   const length=span/(!secret&&kind==='pitch'?2**(+$('amount').value/120):1);
   const src=audio.createBufferSource();src.buffer=data;nodes.push(src);
   const start=audio.currentTime+.025;
   bus=audio.createGain();bus.connect(audio.destination);
-  bus.gain.setValueAtTime(0,start);bus.gain.linearRampToValueAtTime(.65,start+.008);
-  bus.gain.setValueAtTime(.65,start+length-.01);bus.gain.linearRampToValueAtTime(0,start+length);
+  bus.gain.setValueAtTime(0,start);bus.gain.linearRampToValueAtTime(monitor,start+.008);
+  bus.gain.setValueAtTime(monitor,start+length-.01);bus.gain.linearRampToValueAtTime(0,start+length);
   wire(src,secret,start,length);
   if(!secret){
    analyser=audio.createAnalyser();analyser.fftSize=4096;analyser.smoothingTimeConstant=.62;
    fft=new Uint8Array(analyser.frequencyBinCount);bus.connect(analyser);$('spectrum').hidden=false
   }
   $('roll').innerHTML='';
-  if(!secret){variant=v;plot(data,offset,length)}
+  if(!secret){variant=v;plot(data,offset,span)}
   text('label',secret?'Escucha a ciegas':r.label);
   pressed('a',!secret&&!v);pressed('b',!secret&&!!v);
   text('readout',secret?'Identifica la versión sin mirar la forma de onda.':length.toFixed(1)+' s · '+(partial?'Fragmento '+cut+' / 4':'Ejemplo completo'));
@@ -383,7 +472,7 @@ function resetLab(){
 }
 $('slice').onchange=()=>{cut=+$('slice').value;recorded(variant)};
 $('neutral').onclick=()=>{
- resetLab();text('readout','Escucha original restablecida. Pulsa A o B para comparar.');
+ $('match').checked=false;resetLab();text('readout','Escucha original restablecida. Pulsa A o B para comparar.');
  if(exercise()&&step===5)advance()
 };
 function setupLab(){
@@ -395,7 +484,8 @@ function setupLab(){
  $('roll').setAttribute('aria-label',real?'Onda de audio':'Piano Roll del ejemplo');
  if(!real)return;
  pressed('a',false);pressed('b',false);
- $('slice').hidden=course!==2;$('dial').hidden=course===2;
+ $('slice').hidden=kind!=='section';$('dial').hidden=kind==='section';
+ stats=[];$('results').replaceChildren();$('measurements').hidden=course<5;$('match').checked=false;
  text('dialLabel',experiments[kind]?.[0]||'');
  text('hint',kind==='section'?'Aísla un cuarto de la grabación. Cada corte representa tiempo, no un número fijo de compases.':experiments[kind][2]+' El ajuste afecta solo a la escucha.');
  $('roll').innerHTML='';text('label','A · Referencia / B · Cambio');
@@ -460,7 +550,7 @@ function compareExercise(a,b){
 }
 function guide(){
  if(course>=2){
-  $('amount').disabled=$('slice').disabled=exercise()&&step===3;
+  $('match').disabled=$('amount').disabled=$('slice').disabled=exercise()&&step===3;
   for(const id of ['amount','slice','neutral'])$(id).style.outline='';
   if(exercise()&&step===3)resetLab()
  }
@@ -481,7 +571,7 @@ function guide(){
   if(!$('next').disabled)action('Siguiente clase ›',()=>$('next').click());
   else if(mode===3)action('Volver a practicar',()=>{$('mode').selectedIndex=0;$('mode').onchange()});
   else if($('level').value)action('Ver ruta completa',()=>{$('level').value='';list(index)});
-  else action(course===4?'Volver a teoría':'Siguiente curso ›',()=>switchCourse((course+1)%codes.length));
+  else action(course===codes.length-1?'Volver a teoría':'Siguiente curso ›',()=>switchCourse((course+1)%codes.length));
   return
  }
  const prefix='Paso '+(step+1)+' · ';
@@ -495,15 +585,15 @@ function guide(){
   $(step?'b':'a').style.outline='2px solid #ffc16d';return
  }
  if(course>=2&&step>=3){
-  if(step===3){earTest(prefix);return}
+  if(step===3){$('results').replaceChildren();earTest(prefix);return}
   if(step===4){
-   const field=course===2?'slice':'amount';
+   const field=kind==='section'?'slice':'amount';
    $(field).style.outline='2px solid #ffc16d';
    text('prompt',prefix+(kind==='section'?'Elige «'+$('slice').options[segment].text+'» bajo la onda y escucha hasta el final.':'Ajusta «'+experiments[kind][0]+'» a '+experiments[kind][1]+'. Suelta y escucha B hasta el final.'));
    $(field).scrollIntoView({block:'nearest'});return
   }
   if(step===5){$('neutral').style.outline='2px solid #ffc16d';text('prompt',prefix+'Pulsa ↻ Original para retirar el ajuste de prueba.');return}
-  text('prompt',prefix+'Práctica libre · '+row.steps[step-6]);
+  text('prompt',prefix+'Práctica libre en el estudio · '+row.steps[step-6]);
   action(step===last?'Evalué mi resultado ✓':'Lo practiqué ✓',advance);return
  }
  if(step===last){
@@ -650,7 +740,7 @@ function choose(i){
  text('delta','A · '+a.notes.length+' notas. B · '+b.notes.length+' notas. '+(diff.length?'Compara '+diff.join(', ')+'.':'Fíjate en el orden de las notas.'));
  }
  text('title',row.goal);text('why',row.why);
- text('detail',row.detail);text('listen','Escucha · '+row.listen);
+ text('detail',row.detail+(course>=5?'\n\nEn este panel puedes escuchar A y B. Si la clase menciona una versión C o pistas separadas, recréalas en tu proyecto. Los ajustes son puntos de partida.':''));text('listen','Escucha · '+row.listen);
  text('task',row.task);text('challenge',row.challenge);
  text('videoTitle',(row.refs?'YouTube · Referencias · ':'YouTube · Refuerzo en español · ')+guideVideo()[2]);
  $('explain').open=mode===1;

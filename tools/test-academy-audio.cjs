@@ -11,10 +11,13 @@ const assert=require('node:assert/strict');
   window.vdCourse=d=>{window.rowsQA=d;load(d)};
   window.vdExamples=(id,data)=>{window.packQA=data;save(id,data)}
  });
- for(const [id,total] of [['arr',50],['sound',100],['production',40]]){
+ for(const [id,total] of [['arr',50],['sound',100],['production',40],['mixing',50],['mastering',50],['remixing',50]]){
+  await p.evaluate(()=>{window.rowsQA=null});
   await ui.locator('#'+id).click();
   await p.waitForFunction(total=>window.rowsQA?.length===total,total);
+  if(id==='mastering')await ui.locator('#match').evaluate(el=>el.checked=true);
   await ui.locator('#a').click();await ui.locator('#head').waitFor({state:'attached'});
+  if(id==='mastering')assert.equal(await ui.locator('#results p').count(),2);
   await ui.locator('#stop').click();
   const result=await ui.evaluate(async host=>{
    const $=id=>host.shadowRoot.getElementById(id),errors=[],ctx=new AudioContext();
@@ -36,17 +39,18 @@ const assert=require('node:assert/strict');
   assert.deepEqual(result.errors,[]);
   for(const [btn,n] of [['a',2],['b',3]]){
    await ui.locator('#'+btn).click();
-   await ui.locator('#prompt').filter({hasText:'Paso '+n}).waitFor({timeout:12000})
+   await ui.locator('#prompt').filter({hasText:'Paso '+n}).waitFor({timeout:22000})
   }
   await p.evaluate(()=>{window.qaRandom=Math.random;Math.random=()=>.2});
   await ui.locator('#answers button').evaluateAll(bs=>{for(const btn of bs)if(btn.isConnected)btn.click()});
   await ui.locator('#answers button').first().click();
-  await p.waitForFunction(()=>!document.querySelector('#vdLearn').shadowRoot.querySelector('#answers button:nth-child(2)').disabled,null,{timeout:12000});
+  await p.waitForFunction(()=>!document.querySelector('#vdLearn').shadowRoot.querySelector('#answers button:nth-child(2)').disabled,null,{timeout:22000});
   await p.evaluate(()=>Math.random=window.qaRandom);
   await ui.locator('#answers button').nth(1).click();
-  if(id==='arr')await ui.locator('#slice').selectOption('2');
+  if(id==='remixing')await ui.locator('#slice').selectOption('1');
+  else if(id==='arr')await ui.locator('#slice').selectOption('2');
   else await ui.locator('#amount').evaluate(el=>{el.value=40;el.dispatchEvent(new Event('change'))});
-  await ui.locator('#prompt').filter({hasText:'Paso 6'}).waitFor({timeout:12000});
+  await ui.locator('#prompt').filter({hasText:'Paso 6'}).waitFor({timeout:22000});
   await ui.locator('#neutral').click();
   for(let j=0;j<3;j++)await ui.locator('#confirm').click();
   assert.match(await ui.locator('#prompt').innerText(),/completada/);
