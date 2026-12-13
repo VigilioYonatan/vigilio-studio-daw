@@ -1,19 +1,14 @@
-/* Academy v162 */
+/* Academy v163 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
-const compact=matchMedia('(max-width:1199px)');
-function place(){
- const anchor=document.getElementById(compact.matches?'vdToggleSidebar':'vdProductionSkillBtn');
- anchor?.before(launch)
-}
-compact.addEventListener('change',place);place();
 const host=document.createElement('aside');
 host.id='vdLearn';host.hidden=true;host.setAttribute('aria-label','Vigilio Academy');
 document.body.append(host);
 const root=host.attachShadow({mode:'open'}), $=id=>root.getElementById(id);
 root.innerHTML=`<style>
 :host{position:fixed;z-index:2147483600;right:10px;top:60px;width:min(366px,96vw);height:min(690px,86dvh);min-width:min(285px,96vw);min-height:min(210px,90dvh);max-width:98vw;max-height:96dvh;display:flex;flex-direction:column;font:13px/1.52 system-ui;color:var(--vd-text,#edf5ff);background:var(--vd-panel,#171c26);border:1px solid #59758b;border-radius:13px;box-shadow:0 12px 42px #0007;overflow:hidden;color-scheme:dark}
+.classIntro{overflow-wrap:anywhere;line-height:1.55}.classIntro summary{color:#97ede0}.classIntro h4,.classIntro b{color:#b3d9ff}.classIntro h4{font-size:1em;margin:10px 0 4px}.classIntro dl{display:grid;grid-template-columns:minmax(0,32%) 1fr;gap:1px;margin:8px 0}.classIntro dt,.classIntro dd{padding:6px;background:#17293b;margin:0}.classIntro dt{font-weight:700;color:#99ede0}.classIntro ol{margin:5px 0 10px;padding-left:21px}.classIntro li{margin-bottom:5px}.classIntro li::marker{color:#8cd9fc;font-weight:700}.classIntro .memory{background:#14342f;padding:8px;border-left:3px solid #7ae6cc;color:#edfdf9}
 :host([hidden]),[hidden]{display:none!important}
 :host(.small){height:auto!important;min-height:0}
 :host(.small) main,:host(.small) footer,:host(.small) #grip{display:none}
@@ -52,6 +47,8 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <div class="row"><progress class="fill" id="progress"></progress><small id="score"></small></div>
 <section id="content">
 <div id="stage"></div><small id="duration" hidden></small><h2 id="title"></h2><p id="why"></p>
+<details class="classIntro" id="primer"><summary>Qué vas a aprender · paso a paso</summary>
+<p id="objective"></p><dl id="vocabulary"></dl><h4 id="firstTitle"></h4><ol id="firstSteps"></ol><p id="extraExample"></p><div class="memory"><b>Recuerda</b> <span id="takeaway"></span></div></details>
 <section id="theory" hidden></section><div id="classPath"><div id="prompt" role="status"></div>
 <div id="answers"></div>
 <section id="lab">
@@ -195,21 +192,29 @@ async function play(v){
 }
 for(const [id,v] of [['a',0],['b',1]])$(id).onclick=()=>play(v).catch(()=>text('feedback','No se pudo iniciar el audio. Vuelve a pulsar para intentar de nuevo.'));
 $('stop').onclick=stop;
-// Course recordings are only requested on first listen. Keep one pack in memory.
+// Course recordings are only requested on first listen. Keep only the current lesson's A/B pair.
 const codes=['01','02','03','03.5','04','05','06','07','08','09'],tabs=['one','two','arr','sound','production','mixing','mastering','remixing','identity','workflow','mastery'];
-let pack,loading,blind,heard=false,decoded=[],cut=0,filter,wet,dry;
-window.vdExamples=(code,clips)=>{if(code===codes[course])pack=clips};
-function fetchPack(code){
- if(pack)return Promise.resolve();
- if(loading?.code===code)return loading.promise;
- const script=document.createElement('script');
- script.src='./academy-'+code+'-audio.js';
- const promise=new Promise((resolve,reject)=>{
-  const finish=()=>{script.remove();if(loading?.code===code)loading=null};
-  script.onload=()=>{finish();resolve()};
-  script.onerror=()=>{finish();reject(Error('Audio no disponible. Comprueba la conexión y pulsa de nuevo.'))};
+let pack,blind,heard=false,decoded=[],cut=0,filter,wet,dry;
+const pairRequests=new Map();
+window.vdCourseAudio=(code,i,clips)=>{
+ const request=pairRequests.get(code+'/'+(i+1));
+ if(request?.script===document.currentScript&&clips.length===2)request.clips=clips;
+};
+function fetchPair(code,i){
+ const id=code+'/'+(i+1);
+ if(pack?.id===id)return Promise.resolve(pack.clips);
+ if(pairRequests.has(id))return pairRequests.get(id).promise;
+ const script=document.createElement('script'),request={script};
+ script.src='./academy-audio/'+id+'.js';
+ request.promise=new Promise((resolve,reject)=>{
+  script.onload=script.onerror=()=>{
+   pairRequests.delete(id);script.remove();
+   if(!request.clips){reject(Error('Audio no disponible. Comprueba la conexión y pulsa de nuevo.'));return}
+   if(!host.hidden&&codes[course]===code&&index===i)pack={id,clips:request.clips};
+   resolve(request.clips);
+  };
  });
- loading={code,promise};document.head.append(script);return promise
+ pairRequests.set(id,request);document.head.append(script);return request.promise
 }
 function exercise(){
  return course>=2&&(mode===0||mode===3)
@@ -455,8 +460,8 @@ async function recorded(v,secret=false){
     decoded[slot]=data;stats[slot]=measure(data,{offset:0,duration:data.duration});continue
    }
    if(decoded[slot])continue;
-   await fetchPack(code);if(id!==ticket)return;
-   const bytes=Uint8Array.from(atob(pack[index*2+slot]),c=>c.charCodeAt(0));
+   const clips=await fetchPair(code,index);if(id!==ticket)return;
+   const bytes=Uint8Array.from(atob(clips[slot]),c=>c.charCodeAt(0));
    const data=await audio.decodeAudioData(bytes.buffer);
    if(id!==ticket)return;
    decoded[slot]=data;
@@ -780,10 +785,109 @@ function checkEdit(){
 for(const event of ['pointerup','keyup','change'])document.addEventListener(event,e=>{
  if((clip||theory?.watchEdit?.())&&!host.hidden&&e.target!==host)requestAnimationFrame(checkEdit)
 },true);
+// Each lazy course registers its explanations in the same order as its lessons.
+const primers=new Map();
+window.vdPrimer=(code,lines)=>primers.set(code,lines.split('\n').map(line=>line.split('|')));
+const concepts=[
+ [/lfo|wobble/i,'Rate · velocidad del ciclo, por segundo o en relación al tempo|Shape · cómo recorre el camino, suave o a saltos|Amount · cuánto se aleja el control de su valor inicial|Destino · el control que recibe el movimiento, por ejemplo Cutoff'],
+ [/mono y portamento|glide/i,'Mono · una nota a la vez|Porta · tiempo de deslizamiento entre notas|Legato · enlace al solapar teclas'],
+ [/flujo de señal|gain staging|headroom|ganancia/i,'Trim · nivel antes de procesar|Fader · aporte a la mezcla|Margen · cuánto falta para llegar al límite'],
+ [/paralelo|dry.wet/i,'Dry · señal original|Wet · resultado procesado|Mezcla · proporción entre las dos'],
+ [/wt pos|wavetable|morph/i,'Frame · forma de onda individual|WT POS · punto de lectura en la tabla|Recorrido · cambio de posición mientras tocas'],
+ [/oscilador|seno|frecuencia y pitch|octava|cent[s]?\b|semiton/i,'Hz · ciclos por segundo|Semitono · distancia entre teclas vecinas|Octava · doce semitonos en el teclado'],
+ [/export|entrega|archivo|premaster|stems/i,'Fuente · versión de la que partes|Formato · tipo de archivo y resolución|Verificación · vuelve a abrir y escucha el resultado'],
+ [/automatiza|macro|matriz|modulación (inversa|combinada|expresiva)/i,'Fuente · quién produce el movimiento|Destino · parámetro que cambia|Cantidad · tamaño y sentido del cambio'],
+ [/inversi|voicing|tríada|voice leading|conducción/i,'Bajo · nota más grave que suena|Voz común · nota que permanece|Salto · distancia que recorre una voz'],
+ [/escala|frigio|eólico|dórico|menor natural/i,'Tónica · nota de reposo|Grado · posición dentro de la escala|Semitono · un paso a la tecla vecina'],
+ [/compres|umbral|ratio|threshold|limitador|limiter/i,'Umbral · a partir de qué nivel interviene|Reducción · cuánto baja la ganancia en ese instante|Release · cómo vuelve a su nivel al terminar la reducción'],
+ [/delay|ecos/i,'Time · distancia entre repeticiones|Feedback · cuánto se vuelve a repetir|Wet · cuánto eco oyes'],
+ [/reverb|retorno/i,'Pre-delay · espera antes del ambiente|Decay · cuánto dura la cola|Envío · cuánto sonido mandas al efecto'],
+ [/filtro|resonancia|notch|eq\b|shelf/i,'Frecuencia · zona del espectro que vas a cambiar|Q · en una campana, más Q afecta una zona más estrecha|Corte · frontera gradual en un filtro de paso alto o bajo'],
+ [/\bfm\b|modulación en anillo|warp: (am|rm)/i,'Portadora · señal que vas a transformar|Moduladora · señal que dirige el cambio|Profundidad · intensidad de la transformación'],
+ [/unison|detune|supersaw|reese/i,'Voces · cuántas copias suenan|Detune · separación de afinación|Width · apertura lateral'],
+ [/attack|sustain|release|decay|pluck|env 2/i,'Attack · tiempo de subida|Decay · tiempo de caída tras el pico|Sustain · nivel mientras sostienes|Release · salida al soltar'],
+ [/true peak|pico|crest|lufs|loudness|normalización/i,'Pico de muestra · máximo digital registrado|True peak · estimación del máximo de la onda reconstruida|LUFS-I · sonoridad integrada del programa medido'],
+ [/fase|polaridad|mono\b|estéreo|mid\/side/i,'L y R · canales izquierdo y derecho|Mono · escucha conjunta de los dos canales|Cancelación · partes que se debilitan al sumarlas'],
+ [/satura|clipp|distorsión|drive/i,'Entrada · cuánto empujas el proceso|Salida · nivel después del cambio|Bypass · permite comparar con la señal sin esa etapa'],
+ [/síncopa|ritmo|pulso|microtiming|groove|compases/i,'Pulso · latido regular que sigues con el pie|Subdivisión · partes iguales de un pulso|Acento · golpe que destaca'],
+ [/acorde|armon|tercera|tonal|modal|escala|cadencia/i,'Tónica · nota que se siente como casa|Fundamental · nota que da nombre al acorde|Grado · lugar de una nota dentro de la escala'],
+ [/audio.*midi|tarareo|transcripci|reconstrucción de memoria/i,'Referencia · frase que intentas recuperar|Contorno · dirección de cada salto|Entrada · momento en que empieza cada nota'],
+ [/\bsub\b|low.end|grave/i,'Sub · base más profunda|Armónicos · pistas del tono en frecuencias superiores|Duración · cuánto espacio ocupa cada nota'],
+ [/capas|layering|enmascaramiento|jerarquía/i,'Primer plano · parte que quieres seguir|Apoyo · capa que refuerza esa idea|Solape · instante y registro que comparten'],
+ [/transien|transitorio|pegada|impacto/i,'Ataque · inicio reconocible del golpe|Cuerpo · energía que le da peso|Cola · lo que permanece después'],
+ [/vocal|voz|acapella/i,'Sílaba · unidad de ritmo cantado|Vocal · parte donde suele percibirse la altura|Respiración · espacio entre frases'],
+ [/midi|velocity|humaniza|articulación/i,'Inicio · posición del ataque|Duración · tiempo que mantienes la nota|Velocity · intensidad del toque'],
+ [/pedal|contrapunto|imitación|contramelodía|call (?:&|and) response|pregunta/i,'Línea principal · idea que vas a seguir|Segunda voz · acompaña o responde|Punto de encuentro · instante donde coinciden'],
+ [/motivo|motívic|hook|firma|identidad|invariante/i,'Ancla · rasgo que permite reconocer la idea|Variación · parte que decides cambiar|Prueba · qué recuerdas tras dos escuchas'],
+ [/referencia|a\/b|revisión|escucha|diagnóstico/i,'Referencia · punto de partida|Variable · única decisión que vas a probar|Criterio · diferencia audible que buscas'],
+ [/sample|slicing|resampling|recorte|granular/i,'Fuente · grabación o sonido de partida|Corte · punto donde separas el audio|Resultado · material que puedes reutilizar'],
+ [/\bia\b|asistid/i,'Objetivo · cambio que quieres probar|Propuesta · alternativa que puedes rechazar|Control · versión original para comparar'],
+ [/plantilla|templates|biblioteca|organización/i,'Origen · dónde recuperar el material|Etiqueta · nombre para encontrarlo|Uso · función que cumple al componer'],
+ [/tempo|bpm|warping|timing/i,'BPM · pulsos por minuto|Ancla · evento que tomas como referencia|Desfase · distancia respecto al pulso esperado'],
+ [/versiones|colabora|feedback|cliente/i,'Versión · copia identificable del trabajo|Cambio · diferencia respecto a la anterior|Aprobación · decisión de qué conservar'],
+ [/hook|dinámica|energía|densidad/i,'Actividad · cuántas cosas pasan en un tramo|Contraste · cómo cambia el tramo siguiente|Reposo · hueco que prepara una entrada'],
+ [/desarrollo|forma|secuenc|aumentación|retrogradación/i,'Original · gesto de referencia|Orden · qué aparece primero|Duración · cuánto ocupa cada parte'],
+ [/arreglo|intro|drop|break|build|transici|secciones/i,'Frase · idea que se escucha como unidad|Entrada · primer instante de una capa|Contraste · qué cambia respecto al bloque anterior']
+];
+const basics=[
+ 'Altura · qué nota escuchas|Intervalo · distancia entre dos notas',
+ 'Motivo · idea corta que puedes reconocer|Variación · qué cambias sin perder la idea',
+ 'Fila · instrumento que estás siguiendo|Bloque · tramo de tiempo que ocupa|Hueco · momento en que deja espacio',
+ 'Fuente · de dónde sale el sonido|Proceso · qué lo transforma|Salida · resultado que llega a tu oído',
+ 'Fuente · material que vas a transformar|Cadena · orden en que lo procesas',
+ 'Pista · sonido individual que vas a equilibrar|Mezcla · resultado con los demás sonidos',
+ 'Premáster · mezcla que recibes|Máster · versión preparada para entregar',
+ 'Original · rasgo que permite reconocer el tema|Versión · decisión que le da otro sentido',
+ 'Firma · detalle que reconoces en varias obras|Variación · cambio que mantiene ese detalle',
+ 'Objetivo · resultado concreto para esta sesión|Criterio de cierre · prueba de que ya puedes avanzar'
+];
+function primer(label='',tip='',target=''){
+ const panel=$('primer');
+ panel.hidden=mode===2;
+ if(panel.hidden)return;
+ const [intro,example]=primers.get(codes[course])?.[index]||[row.why];
+ const title=label||row.title;
+ const lfo=!label&&course===3&&[21,33,34].includes(index);
+ const terms=(concepts.find(([re])=>re.test(title))?.[1]||basics[course]).split('|');
+ const make=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;return el};
+ const glossary=$('vocabulary');
+ glossary.replaceChildren();
+ for(const item of terms){
+  const [term,role]=item.split(' · ');
+  glossary.append(make('dt',term),make('dd',role));
+ }
+ const demo=course===3;
+ if(demo&&!label&&!lfo){
+  for(const [control,description] of row.controlGuide||[]){
+   glossary.append(make('dt',control),make('dd',description));
+  }
+ }
+ const aims={21:'Hacer que una sola nota cambie de brillo a ritmo y distinguir ese movimiento de un cambio de volumen.',33:'Pasar de un cambio por pulso a dos sin aumentar la profundidad.',34:'Distinguir un barrido suave de un salto entre dos estados a la misma velocidad.'};
+ const aim=label?target:demo&&aims[index]||([6,7].includes(course)?row.why:course===5?'Reconocer el efecto de este cambio en la mezcla. '+row.why:row.goal);
+ text('title',label||row.title);
+ $('why').hidden=false;text('why',label?tip:intro);
+ text('objective',aim);
+ const steps=label?(demo?['Escucha Base en el taller de sonido.','En Mi C, usa Guía para construir el cambio y vuelve a escuchar.']:['Escucha el punto de partida del taller antes de cambiar el ajuste.','Compara las dos versiones y señala en qué momento notas la diferencia.']):
+ lfo?['En una pista de prueba abre Vigilio Synth. Empieza en INIT y elige una sierra en OSC A.',
+ 'Enciende el filtro 1 en paso bajo y comprueba que recibe A. Baja Cutoff hasta que el sonido pierda brillo.',
+ 'Arrastra la pestaña LFO 1 a Cutoff. En Matrix comprueba la ruta y prueba una cantidad positiva, por ejemplo +30.',
+ 'Elige Sine, activa BPM y prueba Rate en 1/4 con T y el puntillo apagados. Mantén una nota durante cuatro pulsos.',
+ 'Cambia a 1/8 sin tocar la cantidad. Luego vuelve a 1/4 y reduce solo la cantidad. ¿Qué cambia en cada caso?']:
+ demo?row.steps.slice(0,2):
+ course<=2?[example,...row.pair.map((x,i)=>'Escucha '+(i?'B':'A')+' · '+x.label.replace(/^[AB] · /,'')),row.listen]:
+ [...row.pair.map((x,i)=>'Escucha '+(i?'B':'A')+' · '+x.label.split(' · '+row.listen)[0].replace(/^[AB] · /,'')),...(course===4||course===9?['Describe el resultado con tus palabras y elige la versión que sirve mejor al objetivo.']:[row.steps[1]])];
+ $('firstSteps').replaceChildren(...[...new Set(steps.filter(Boolean))].map(s=>make('li',s)));
+ text('firstTitle',lfo?'Pruébalo en Vigilio Synth':demo?'En el taller de sonido':course<=2?'Prueba y compara A / B':'En el taller de esta clase');
+ text('extraExample',!label&&demo&&example||'');$('extraExample').hidden=!$('extraExample').textContent;
+ text('takeaway',label?(demo?'Vuelve a Base para separar el gesto del timbre original.':'Repite el cambio de oído antes de mirar el ajuste.'):
+ lfo?'Rate cambia la velocidad y Amount el recorrido. Sin destino o con cantidad cero, el LFO puede moverse en pantalla sin modificar el sonido.':
+ demo?row.nativeTip:course<=2?row.why:row.listen);
+ $('primer').open=mode===1;
+}
 let specialRefs=null;
-function special(label,topic){
+function special(label,topic,target){
  specialRefs=null;
- if(label){
+ if(label&&course!==3){
   const starts=course===6?[16568,11339,7789,2378,7218,5332,12533,7789,11339,10726,9412,3608]:course===4?[9287,1295,11339,14660,5332,9412,3948,15860,6506,16568,14024,4607]:[16568,11339,9412,10726,4607,1120,1295,7789,11070,5332,14024,14660];
   const start=starts[Number(label.slice(0,2))-(course===4?41:51)];
   if(start)specialRefs=[['twd4meS9mtI',start,'Técnica relacionada · TildeSounds (EN)','Capítulo de apoyo, independiente del género. '+topic,start+75]]
@@ -792,13 +896,15 @@ function special(label,topic){
  $('classPath').hidden=!!label;
  $('why').hidden=!!label;
  $('video').open=false;$('player').replaceChildren();
- text('title',label||row.goal);
+ $('video').hidden=course===3&&!!label;
+ text('title',label||row.goal);primer(label,topic,target);
  root.querySelector('footer').hidden=!!label;
 }
 function choose(i){
- specialRefs=null;
+ specialRefs=null;$('video').hidden=false;
  $('classPath').hidden=false;$('why').hidden=false;root.querySelector('footer').hidden=false;
  theory?.dispose?.();stop();theory=null;$('theory').hidden=true;$('theory').replaceChildren();
+ if(index!==i)pack=null;
  missing=-1;index=i;size();row=courses[course][i];key=course+'-'+index;clip=null;
  prefs.last[course]=index;step=prefs.steps[key]||0;layer=-1;shift=0;
  $('lesson').value=index;const pos=$('lesson').selectedIndex;
@@ -840,9 +946,9 @@ function choose(i){
   text('practiceText',row.steps.join('\n\n'));text('task',row.task);text('challenge',row.challenge);text('listen',row.listen);
   text('detail',row.listen+'\n\nMaterial original para ampliar en tu propia sesión. Los valores y nombres de panel pueden variar.\n'+row.detail);
  }
- if(course===3&&theory){text('practiceText',row.steps.join('\n\n'));text('task',row.task);text('challenge',row.challenge);text('detail','En Vigilio Synth · '+row.nativeTip+'\n\nContexto del material original · '+row.detail)}
+ if(course===3&&theory){text('listen','Escucha · '+row.steps[2]);text('practiceText',row.steps.join('\n\n'));text('task',row.task);text('challenge',row.challenge);text('detail','En Vigilio Synth · '+row.nativeTip+([21,33,34].includes(index)?'':'\n\nContexto del material original · '+row.detail))}
  text('videoTitle',row.refs?'YouTube · '+row.refs.length+' referencias':'YouTube · Refuerzo en español · '+guideVideo()[2]);
- $('explain').open=mode===1;
+ primer();$('explain').open=false;
  if(course<2)select(step?1:0);guide();score();markStar();save()
 }
 function list(preferred){
@@ -859,7 +965,7 @@ function list(preferred){
 }
 window.vdAcademyReference=async asset=>{
  if(!asset?.channels?.[0]?.length)throw Error('Audio no disponible');
- if(host.hidden)toggle();
+ if(host.hidden){course=10;toggle()}
  if(host.classList.contains('small'))$('mini').click();
  host.classList.remove('through');
  if(course!==10||!$('masteryHost').firstElementChild)switchCourse(10);
@@ -899,7 +1005,7 @@ function switchCourse(n){
  $('lesson').replaceChildren(new Option('Cargando…'));$('content').hidden=true;root.querySelector('footer').hidden=true;
  if(pending.has(n))return;pending.add(n);
  const script=document.createElement('script');script.src='./academy-'+codes[n]+'.js';
- script.onerror=()=>{pending.delete(n);if(course===n)$('lesson').replaceChildren(new Option('Error · vuelve a pulsar el curso'));script.remove()};
+ script.onerror=()=>{pending.delete(n);if(course===n)$('lesson').replaceChildren(new Option('Sin descarga · vuelve a pulsar el curso en línea',''));script.remove()};
  document.head.append(script)
 }
 window.vdCourse=data=>{

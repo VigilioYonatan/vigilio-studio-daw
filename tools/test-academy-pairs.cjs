@@ -8,7 +8,7 @@ const assert=require('node:assert/strict');
   await p.click('#vdAcademy');
   await p.waitForSelector('#t-go',{state:'attached'});
   await p.evaluate(()=>{
-   const register=window.vdCourse,save=window.vdExamples;
+   const register=window.vdCourse;
    window.vdCourse=rows=>{
     for(const k of ['vdProduction','vdMix','vdMastering','vdRemix','vdIdentity','vdWorkflow']){
      const lab=window[k];
@@ -16,7 +16,7 @@ const assert=require('node:assert/strict');
     }
     window.rows=rows;register(rows)
    };
-   window.vdExamples=(id,data)=>{window.packQA=data;save(id,data)}
+
   });
   const failures=[];
   for(const id of process.argv.slice(2).length?process.argv.slice(2):['arr','sound','production','mixing','mastering','remixing','identity','workflow']){
@@ -24,8 +24,7 @@ const assert=require('node:assert/strict');
    await p.locator('#'+id).evaluate(b=>b.click());
    await p.waitForFunction(()=>window.rows);
    if(id==='arr'||id==='sound'){
-    await p.evaluate(()=>{window.packQA=null;document.querySelector('#vdLearn').shadowRoot.getElementById('a').click()});
-    await p.waitForFunction(()=>window.packQA);
+    await p.evaluate(pairs=>window.packQA=pairs,require('./academy-audio-pairs.cjs')(id==='arr'?'03':'03.5'));
    }
    const result=await p.evaluate(async id=>{
     const menu=document.querySelector('#vdLearn').shadowRoot.getElementById('lesson');

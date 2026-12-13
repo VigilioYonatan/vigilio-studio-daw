@@ -28,7 +28,7 @@ Open **Tutorial** or press **Alt + U**. Start with **01 · Teoría** (24 lessons
 
 **05 · Mixing**, **06 · Mastering** and **07 · Remix** add 50 lessons each, with 300 excerpts across the three courses. Each lesson shows an estimated practice time. Compare A/B at matched RMS, inspect sample peak, crest factor and stereo correlation, and practice EQ, compression, width or rhythmic cuts. Measurements describe the source excerpts, not master output, LUFS or true peak. The guide checks the listening steps and leaves creative decisions to you.
 
-The first listen downloads the selected course's audio pack (2–5.6 MB). A controlling service worker caches it for offline use when storage allows. YouTube is optional and requires a connection. Select a reference in the lesson to load one embedded player at a time, or follow the direct link if embedding is unavailable.
+Academy loads when you open Tutorial. Open each module you want while online. For 03 and 03.5, play an example to download just that lesson’s A/B pair. A controlling service worker caches the lessons and pairs you use for offline playback when storage allows. After an app update, reopen the modules you need. The older full packs remain available to previous releases. YouTube is optional and requires a connection. Select a reference in the lesson to load one embedded player at a time, or follow the direct link if embedding is unavailable.
 
 For courses 01 and 02, preview audio uses a lightweight synth outside the project. **Insertar copia** adds the selected MIDI material to a new Synth track in a stopped 4/4 project. It uses your project tempo. The editor checks a specific note change. You evaluate the creative result by ear. Optional YouTube references need a connection.
 
@@ -186,7 +186,7 @@ Open [the local studio](http://127.0.0.1:8080/). Load a template, select a clip,
 
 ## Architecture and Files
 
-Vigilio uses HTML, CSS, and JavaScript, with Web Audio for the engine and IndexedDB for browser storage. The service worker caches the app and its guide so you can open them offline after the first full load.
+Vigilio uses HTML, CSS, and JavaScript, with Web Audio for the engine and IndexedDB for browser storage. The service worker caches the core app at installation. Academy modules are cached on first use.
 
 The main HTML file is about **3.5 MB uncompressed** and runs without installed packages or an application server. In a Windows Edge measurement of Vigilio v126 with the project idle, the JavaScript heap used **about 4 MiB** and the browser processes had a **combined working set of about 550 MiB**. Playback memory varies with the instruments, effects, and audio assets you load.
 

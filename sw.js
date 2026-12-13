@@ -1,6 +1,6 @@
 /* Offline assets and user-approved updates for Vigilio DAW */
 const CACHE_PREFIX = 'vigilio-studio-';
-const VERSION = 162;
+const VERSION = 163;
 const CACHE_NAME = CACHE_PREFIX + 'v' + VERSION;
 const STATE_CACHE = CACHE_PREFIX + 'installation';
 const STATE_URL = new URL('./.vigilio-installation', self.registration.scope).href;
@@ -9,9 +9,11 @@ const INDEX_URL = new URL('./index.html', APP_URL).href;
 const HELP_URL = new URL("./vigilio-help.js", self.registration.scope).href;
 const BANK_URL = new URL("./vigilio-synth-bank.js", self.registration.scope).href;
 const NATIVE_BANK_URL = new URL("./vigilio-native-bank.js", self.registration.scope).href;
+// Optional lessons join this release only after the user opens them.
+const LESSONS = new Set(['academy.js','academy-01.js','academy-02.js','academy-03.js','academy-03.5.js','academy-04.js','academy-05.js','academy-06.js','academy-07.js','academy-08.js','academy-09.js','academy10/course.html','academy10/practice.js','academy10/practice.css'].map(file=>new URL(file,APP_URL).href));
 const CORE_ASSETS = [
   APP_URL, HELP_URL, BANK_URL, NATIVE_BANK_URL,
-  ...['academy.js','academy-01.js','academy-02.js','academy-03.js','academy-03.5.js','academy-04.js','academy-05.js','academy-06.js','academy-07.js','academy-08.js','academy-09.js','academy10/course.html','academy10/practice.js','academy10/practice.css','manifest.webmanifest','vigilio-produccion-musical.md',
+  ...['manifest.webmanifest','vigilio-produccion-musical.md',
       'assets/brand/logo-light.png','assets/brand/logo-dark.png',
       'assets/brand/favicon-light.png','assets/brand/favicon-dark.png',
       /* PWA icon: DAW */ 'assets/brand/icon-any-192.png','assets/brand/icon-any-512.png',
@@ -49,7 +51,7 @@ async function verifyAsset(url, response, version) {
 async function isComplete(name) {
   const version = Number(/^vigilio-studio-v(\d+)$/.exec(name || '')?.[1]);
   if (!Number.isInteger(version)) return false;
-  const assets = CORE_ASSETS.filter(url => (version >= 161 || !url.includes('/academy10/')) && (version >= 160 || !url.endsWith('/academy-09.js')) && (version >= 159 || !url.endsWith('/academy-08.js')) && (version >= 149 || !/\/academy-0[567]/.test(url)) && (version >= 147 || !/\/academy-0[34]/.test(url)) && (version >= 145 || !/\/academy(?:-0[12])?\.js$/.test(url)) && (version >= 127 || url !== HELP_URL) && (version >= 142 || url !== BANK_URL) && (version >= 143 || url !== NATIVE_BANK_URL));
+  const assets = (version<163?[...CORE_ASSETS,...LESSONS]:CORE_ASSETS).filter(url => (version >= 161 || !url.includes('/academy10/')) && (version >= 160 || !url.endsWith('/academy-09.js')) && (version >= 159 || !url.endsWith('/academy-08.js')) && (version >= 149 || !/\/academy-0[567]/.test(url)) && (version >= 147 || !/\/academy-0[34]/.test(url)) && (version >= 145 || !/\/academy(?:-0[12])?\.js$/.test(url)) && (version >= 127 || url !== HELP_URL) && (version >= 142 || url !== BANK_URL) && (version >= 143 || url !== NATIVE_BANK_URL));
   const responses = await Promise.all(assets.map(url => caches.match(url,{cacheName:name})));
   const valid = await Promise.all(responses.map((response,i) => verifyAsset(assets[i],response,version)));
   return valid.every(Boolean);
@@ -101,7 +103,7 @@ self.addEventListener('activate', event => {
       const cache = await caches.open(key);
       const ownApp = await cache.match(APP_URL);
       if (!ownApp) continue;
-      await Promise.all(CORE_ASSETS.map(url => cache.delete(url)));
+      await Promise.all([...CORE_ASSETS,...LESSONS].map(url => cache.delete(url)));
       if (!(await cache.keys()).length) await caches.delete(key);
     }
     await self.clients.claim();
@@ -128,6 +130,19 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   const location = url.origin + url.pathname;
   const key = location === INDEX_URL ? APP_URL : location;
+  if (key.startsWith(APP_URL) && /^academy-audio\/(?:03|03\.5)\/[1-9]\d{0,2}\.js$/.test(key.slice(APP_URL.length))){
+    event.respondWith((async()=>{
+      const cache=await caches.open('vigilio-academy-pairs-v1');
+      const saved=await cache.match(key);
+      if(saved)return saved;
+      const res=await fetch(event.request);
+      if(res.ok&&res.headers.get('content-type')?.includes('javascript')&&(await res.clone().text()).startsWith('window.vdCourseAudio(')){
+        try{await cache.put(key,res.clone())}catch{}
+      }
+      return res;
+    })());
+    return;
+  }
   if (key.startsWith(APP_URL) && /^academy-0(?:3|3\.5|[4-7])-audio\.js$/.test(key.slice(APP_URL.length))) {
     event.respondWith((async()=>{
       const cache=await caches.open('vigilio-academy-recordings-v1');
@@ -155,7 +170,8 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
-  if (!CORE_ASSETS.includes(key)) return;
+  const lesson = LESSONS.has(key);
+  if (!lesson && !CORE_ASSETS.includes(key)) return;
   event.respondWith((async () => {
     const navigation = key === APP_URL;
     const clientId = navigation ? (event.resultingClientId || event.clientId) : event.clientId;
@@ -163,7 +179,21 @@ self.addEventListener('fetch', event => {
     const release = established || await selectRelease();
     if (release) {
       rememberClient(clientId,release);
-      return (await caches.match(key,{cacheName:release})) || Response.error();
+      const saved=await caches.match(key,{cacheName:release});
+      if(saved)return saved;
+      if(!lesson)return Response.error();
+      const version=Number(release.split('-v').pop());
+      try{
+        const response=await fetch(key,{cache:'no-cache',redirect:'error'});
+        if(await verifyAsset(key,response,version)){
+          try{await (await caches.open(release)).put(key,response.clone())}catch{/* Quota exhausted. Serve online. */}
+          return response;
+        }
+      }catch{/* Offline or incomplete deployment. Never mix assets from two releases. */}
+      if(key.endsWith('/course.html'))return new Response(
+        '<!doctype html><html lang="es"><meta charset="utf-8"><style>body{font:14px/1.5 system-ui;background:#101720;color:#e4f6ff}button{font:inherit;padding:8px}</style><p>Dominio musical aún no está disponible aquí. Conéctate para abrir el módulo por primera vez.</p><button onclick="location.reload()">Reintentar</button></html>',
+        {status:503,headers:{'Content-Type':'text/html;charset=utf-8'}});
+      return Response.error();
     }
     // With no complete cache, leave the server response uncached. Only install publishes a release.
     try { return await fetch(event.request); }

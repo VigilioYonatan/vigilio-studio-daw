@@ -1,4 +1,6 @@
-/* Academy v162 */
+/* Academy v163 */
+.concept10 dl{display:grid;grid-template-columns:minmax(0,31%) 1fr;gap:2px}.concept10 dd,.concept10 dt{margin:0;padding:6px;background:#1d3549}.concept10 dt{color:#9decd9;font-weight:700}
+.concept10{border-left:3px solid #75e0c9;padding:9px 12px;margin:9px 0;background:#142739;border-radius:4px 9px 9px 4px;line-height:1.55}.concept10 p:first-child{margin-top:0}.concept10 b,.concept10 summary{color:#9decd9}.concept10 li{margin-bottom:6px}.concept10 ol{padding-left:18px}.concept10 summary{cursor:pointer}
 body{margin:0;background:#101720;font:13px/1.48 system-ui;overflow-wrap:anywhere}
 header,main,.layout,.panel,.tile,section,aside,.cinema,article,details{min-width:0;max-width:100%}
 header{padding:6px;position:static}header>:not(nav){display:none}

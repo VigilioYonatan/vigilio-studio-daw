@@ -1,7 +1,12 @@
 const pw=require(process.env.VD_PW||'playwright');
 (async()=>{const b=await pw.chromium.launch({headless:true});try{
 
+const requests=[];
 const fs=require('fs'),path=require('path'),server=require('http').createServer((req,res)=>{
+ if(req.url.startsWith('/academy'))requests.push(req.url);
+ if(/^\/academy-audio\/03(?:\.5)?\/[1-9]\d{0,2}\.js$/.test(req.url)&&fs.existsSync('.'+req.url)){
+  res.setHeader('Content-Type','application/javascript');fs.createReadStream('.'+req.url).pipe(res);return
+ }
  const sub=new URL(req.url,'http://localhost').pathname.match(/^\/academy10\/(course\.html|practice\.(js|css)|voice\/[\w-]+\.mp3)$/);
  if(sub&&fs.existsSync('academy10/'+sub[1])){res.setHeader('content-type',{'html':'text/html','js':'application/javascript','css':'text/css','mp3':'audio/mpeg'}[sub[1].split('.').pop()]);fs.createReadStream('academy10/'+sub[1]).pipe(res);return}
  const file=path.basename(new URL(req.url,'http://localhost').pathname)||'index.html';
@@ -16,7 +21,21 @@ p.on('requestfailed',r=>console.log(r.url(),r.failure()));p.on('pageerror',e=>is
 await p.goto('http://127.0.0.1:'+server.address().port+'/');
 console.log(await p.evaluate(async()=>{await navigator.serviceWorker.register('./sw.js');await Promise.race([navigator.serviceWorker.ready,new Promise((_,fail)=>setTimeout(()=>fail(Error('offline install')),15000))]);return caches.keys()}));
 await p.reload();
-await p.evaluate(()=>document.getElementById('vdAcademy').click());
+assert.deepEqual(requests,[],'No tutorial requests during installation');
+await p.evaluate(()=>{const btn=document.getElementById('vdAcademy');btn.click();btn.click()});
+await p.waitForSelector('#t-go',{state:'attached'});
+assert.deepEqual(requests,['/academy.js','/academy-01.js']);
+await p.locator('#sound').evaluate(b=>b.click());await p.waitForSelector('#sd-style',{state:'attached'});
+assert.deepEqual(requests.slice(2),['/academy-03.5.js']);
+const roll=p.locator('#vdLearn');
+const hear=async btn=>{
+ await roll.locator('#'+btn).evaluate(b=>b.click());
+ await roll.locator('#head').waitFor({state:'attached'});
+ await roll.locator('#stop').evaluate(b=>b.click());
+};
+await hear('a');await hear('b');
+assert.deepEqual(requests.slice(3),['/academy-audio/03.5/1.js']);
+await p.locator('#workflow').evaluate(b=>b.click());await p.waitForSelector('#wf-own',{state:'attached'});
 await p.locator('#mastery').evaluate(b=>b.click());
 const frame=()=>p.frames().find(f=>f.url().endsWith('course.html'));
 await p.frameLocator('#masteryHost iframe').locator('#quick').waitFor();
@@ -81,6 +100,8 @@ assert.equal(await f.evaluate(()=>{$('blindGuessA').click();$('blindGuessB').cli
 await f.evaluate(()=>{activeLab='studio';setView('labs');$('sendMidi').click()});
 assert.match(await f.locator('#labStatus').textContent(),/insertada/);
 await p.locator('#workflow').evaluate(b=>b.click());await p.waitForSelector('#wf-own',{state:'attached'});
+await p.locator('#sound').evaluate(b=>b.click());await p.waitForSelector('#sd-style',{state:'attached'});
+await hear('a');
 await p.evaluate(()=>window.vdAcademyReference({name:'test',sr:48000,channels:[new Float32Array(48000)]}));
 await frame().evaluate(()=>{if(!refBuffer||refBuffer.duration!==1)throw Error('reference decode')});
 assert.match(await frame().locator('#labStatus').textContent(),/Original intacto/);

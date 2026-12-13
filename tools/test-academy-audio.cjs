@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
  await p.click('#vdAcademy');
  const ui=p.locator('#vdLearn');await ui.locator('#a').waitFor();
  await p.evaluate(()=>{
-  const load=window.vdCourse,save=window.vdExamples;
+  const load=window.vdCourse;
   window.vdCourse=d=>{
    if(window.vdProduction&&!window.productionWrapped){
     const production=window.vdProduction;window.productionWrapped=true;
@@ -35,7 +35,7 @@ const assert=require('node:assert/strict');
    }
    window.rowsQA=d;load(d)
   };
-  window.vdExamples=(id,data)=>{window.packQA=data;save(id,data)}
+
  });
  for(const [id,total] of [['arr',50],['sound',100],['production',40],['mixing',50],['mastering',50],['remixing',50],['identity',50],['workflow',50]]){
   await p.evaluate(()=>{window.rowsQA=null});
@@ -43,6 +43,7 @@ const assert=require('node:assert/strict');
   await p.waitForFunction(total=>window.rowsQA?.length===total,total);
   if(id==='mastering')await ui.locator('#match').evaluate(el=>el.checked=true);
   await ui.locator('#a').click();await ui.locator('#head').waitFor({state:'attached'});
+  if(id==='arr'||id==='sound')await p.evaluate(pairs=>window.packQA=pairs,require('./academy-audio-pairs.cjs')(id==='arr'?'03':'03.5'));
   if(id==='mastering')assert.equal(await ui.locator('#results p').count(),2);
   await ui.locator('#stop').click();
   const result=await ui.evaluate(async (host,id)=>{

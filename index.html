@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v162">
+<meta name="vigilio-release" content="v163">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -58013,6 +58013,59 @@ $('vdAreaClearBtn').addEventListener('click',()=>{vdAreaDialog.selection=null;to
   <button type="button" id="vdDiskListenPlay">Reproducir</button>
  </div>
 </dialog>
-<script src="./academy.js"></script>
+<script>
+(()=>{
+ const launch=document.getElementById('vdAcademy'),title=launch.title;
+ const compact=matchMedia('(max-width:1199px)');
+ function place(){
+  const anchor=document.getElementById(compact.matches?'vdToggleSidebar':'vdProductionSkillBtn');
+  anchor?.before(launch);
+ }
+ compact.addEventListener('change',place);place();
+ let loading;
+ // The tutorial button, Alt+U and the audio inspector share one request.
+ function load(){
+  if(loading)return loading;
+  launch.setAttribute('aria-busy','true');launch.title='Abriendo tutorial…';
+  loading=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='./academy.js';
+   script.onload=script.onerror=()=>{
+    script.remove();launch.removeAttribute('aria-busy');
+    if(window.vdAcademyReference===reference||launch.onclick===open){
+     loading=null;launch.title='Tutorial no disponible. Conéctate y vuelve a pulsar.';
+     reject(Error(launch.title));return;
+    }
+    window.removeEventListener('keydown',shortcut,true);
+    launch.title=title;resolve();
+   };
+   document.head.append(script);
+  });
+  return loading;
+ }
+ function open(){
+  if(loading)return;
+  load().then(()=>launch.click(),err=>{
+   if(typeof toast==='function')toast(err.message,{kind:'warn'});
+   else{
+    const warning=document.createElement('span');
+    warning.setAttribute('role','alert');warning.textContent=err.message;
+    warning.style.cssText='position:fixed;right:12px;top:60px;z-index:99999;padding:10px;background:#152535;color:white;border-radius:6px;max-width:90vw';
+    document.body.append(warning);setTimeout(()=>warning.remove(),4500);
+   }
+  });
+ }
+ async function reference(asset){
+  if(!asset?.channels?.[0]?.length)throw Error('Audio no disponible');
+  await load();return window.vdAcademyReference(asset);
+ }
+ function shortcut(e){
+  if(e.altKey&&e.code==='KeyU'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();open()}
+ }
+ window.vdAcademyReference=reference;
+ launch.onclick=open;
+ window.addEventListener('keydown',shortcut,true);
+})();
+</script>
 </body>
 </html>

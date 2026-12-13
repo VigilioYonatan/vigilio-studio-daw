@@ -1,4 +1,4 @@
-/* Academy v162 */
+/* Academy v163 */
 'use strict';
 (() => {
  const nav=$('nav'),course=$('course'),panel='<section class="panel learn">';
@@ -208,6 +208,254 @@
    })
   }
  };
+ const lessonMeaning=`Escuchar activamente es elegir qué vas a seguir dentro de una mezcla y volver a buscarlo con el oído.
+El pulso interno es el latido que sigues imaginando cuando deja de sonar el metrónomo.
+La altura es lo que te permite decir si una nota es grave o aguda aunque cambie de volumen.
+Igualar es reproducir la misma altura que una referencia corrigiendo si quedas por encima o por debajo.
+Una octava separa dos notas del mismo nombre cuyas frecuencias están en relación de dos a uno.
+Un semitono une teclas vecinas, incluidas las negras. Dos semitonos forman un tono.
+Un intervalo es la distancia de altura entre dos notas, suenen juntas o una después de otra.
+El oído relativo identifica notas por su relación con un sonido conocido.
+La memoria inmediata mantiene unos instantes una frase en tu mente para poder repetirla.
+El contorno es la silueta de una melodía al subir, bajar o repetir una altura.
+La tónica es la nota que se siente como lugar de descanso dentro de una tonalidad.
+La escala mayor alterna tonos y semitonos. Entre los grados 3 y 4 y entre 7 y 8 hay un semitono.
+La menor natural tiene tercera, sexta y séptima un semitono más bajas que la mayor de la misma tónica.
+Un grado es la posición de una nota dentro de la escala contando desde la tónica.
+Una escala pentatónica tiene cinco notas distintas por octava. Do, Re, Mi, Sol y La forman una pentatónica mayor.
+BPM indica cuántos pulsos caben en un minuto. A 60 BPM cada pulso dura un segundo.
+El compás agrupa pulsos en un patrón de acentos. En 4/4 caben cuatro negras.
+Subdividir es repartir un pulso en partes iguales mientras el latido sigue al mismo ritmo.
+Un silencio ocupa tiempo musical. El pulso continúa mientras esperas para volver a tocar.
+Un acento da relieve a una nota dentro del patrón, por ejemplo al tocarla con más intensidad.
+Sacar un ritmo de oído es reconocer dónde entran los sonidos y qué huecos quedan entre ellos.
+Escuchar el bajo primero permite localizar la base grave sobre la que se apoyan las demás notas.
+Una tríada reúne fundamental, tercera y quinta. La tercera ayuda a reconocer si es mayor o menor.
+Un cambio de acorde mueve el fondo armónico aunque la melodía pueda mantener una nota.
+El timbre permite reconocer dos instrumentos que tocan la misma nota con una intensidad parecida.
+El ataque es cómo nace el sonido. La duración abarca el tiempo que lo oyes hasta que se extingue.
+La dinámica es la variación de intensidad entre notas o a lo largo de una frase.
+La articulación describe cómo empiezas, enlazas y terminas las notas.
+Una posición cómoda facilita repetir el movimiento con control sin sostener tensión innecesaria.
+Coordinar vista, oído y mano es anticipar una posición, tocarla y comprobar el resultado por el sonido.
+En una cuerda, la longitud vibrante, la tensión y la masa por unidad de longitud influyen en la nota.
+En un viento vibra una columna de aire. Su longitud efectiva y la manera de excitarla condicionan el sonido.
+La percusión produce sonido mediante impactos u otros gestos como sacudir o frotar. El lugar del golpe cambia su color.
+El teclado organiza alturas en un dibujo que se repite por octavas. Las teclas negras forman grupos de dos y tres.
+La voz convierte la vibración de los pliegues vocales y la forma del tracto vocal en sonido musical.
+Afinar es acercar la altura a una referencia. Escucha primero si necesitas subir o bajar.
+Una digitación es la elección y el orden de los dedos para ejecutar un pasaje.
+Leer por grados expresa una melodía con posiciones relativas a la tónica y permite cambiar de tonalidad.
+La partitura representa alturas y duraciones. La tablatura de cuerda indica principalmente en qué cuerda y traste tocar.
+La práctica lenta deja tiempo para anticipar cada gesto y escuchar el enlace antes de acelerar.
+Un microbucle repite únicamente la dificultad y un poco de contexto a ambos lados.
+Una pregunta musical deja algo abierto. La respuesta retoma parte de esa idea y le da un final.
+Acompañar es sostener el pulso o la armonía mientras dejas espacio a quien lleva la melodía.
+Cantar primero comprueba si puedes imaginar la frase antes de buscarla con los dedos.
+Reproducir una melodía de oído implica recordar su ritmo y reconstruir las distancias entre notas.
+Un patrón de batería se reconoce por la relación entre golpes graves, caja y subdivisiones.
+Tocar en conjunto significa compartir pulso, entradas y finales mientras escuchas a los demás.
+Un registro de práctica documenta qué probaste, qué salió y qué conviene repetir.
+Un autoexamen comprueba lo que puedes hacer sin las ayudas que utilizaste al aprender.
+Un proyecto básico reúne escucha, pulso y ejecución en una frase que puedes volver a tocar.
+Transcribir por frases divide una grabación en ideas que puedes cantar, escribir y comprobar.
+Un intervalo descendente mide cuánto bajas desde la primera nota hasta la segunda.
+La tríada disminuida apila dos terceras menores y la aumentada dos terceras mayores.
+Una inversión coloca en el bajo una nota del acorde distinta de su fundamental.
+Un acorde de séptima añade a la tríada una séptima medida desde la fundamental.
+Una progresión funcional encadena acordes por sus papeles de reposo, preparación y tensión.
+Una cadencia es un gesto armónico o melódico que marca un final o una pausa.
+Voicing es cómo distribuyes las notas de un acorde entre registros y voces.
+Un arpegio presenta las notas de un acorde una tras otra.
+Una nota de paso enlaza dos notas de referencia avanzando por grados vecinos.
+Un bajo melódico apoya los acordes y además dibuja una línea que puedes cantar.
+Swing modifica la relación temporal entre subdivisiones alternas. Prueba alargar la primera y acortar la segunda.
+Shuffle suele repartir cada pulso como un grupo de tres con ataques en la primera y tercera partes.
+Una síncopa desplaza el énfasis hacia un lugar débil y puede prolongarse sobre el pulso fuerte.
+El contratiempo coloca un sonido en la parte débil y deja un hueco en la fuerte.
+Microtiming es la pequeña distancia entre un ataque y el punto de referencia de la rejilla.
+Las notas fantasma son golpes discretos que completan el movimiento entre acentos principales.
+La escucha polifónica permite seguir una línea mientras otras suenan al mismo tiempo.
+Una contramelodía es una segunda línea con sentido propio que acompaña a la principal.
+Armonizar una voz es añadir otra línea que forme intervalos intencionados con ella.
+En unísono varias fuentes tocan la misma altura al mismo tiempo. Sus timbres pueden seguir siendo distintos.
+Vibrato es una oscilación de altura alrededor de una nota sostenida.
+Legato enlaza las notas y staccato deja una separación perceptible entre ellas.
+Portamento conecta alturas deslizando el sonido. Un bend modifica la afinación durante una nota.
+Frasear es agrupar sonidos con dirección, acentos y respiraciones como al decir una oración.
+Transponer mueve todas las notas la misma distancia y conserva la forma de la melodía.
+El registro es una región de alturas en la que el instrumento puede cambiar de color y respuesta.
+Dos digitaciones pueden producir la misma nota y facilitar de forma distinta el movimiento siguiente.
+La economía de movimiento busca el gesto más pequeño que aún permite controlar el sonido.
+La independencia permite que cada mano mantenga una tarea diferente dentro del mismo pulso.
+La respiración de frase organiza dónde tomar aire y dónde dejar que continúe la idea.
+Afinar en contexto es ajustar una altura escuchando cómo se relaciona con las demás voces.
+Un metrónomo reducido deja algunos pulsos sin clic para que mantengas la referencia por tu cuenta.
+Improvisar con límites es inventar en el momento usando un conjunto pequeño de opciones.
+Las notas guía revelan el carácter del acorde. En muchos acordes de séptima destacan tercera y séptima.
+El estilo de acompañamiento decide dónde apoyar, qué registro ocupar y dónde dejar respirar la melodía.
+La técnica de púa organiza dirección y profundidad de contacto con la cuerda.
+Un arpegio de mano derecha reparte los ataques de varias cuerdas entre los dedos.
+Rasguear recorre varias cuerdas y apagar controla cuándo dejan de vibrar.
+El registro en un viento cambia al combinar la digitación con otra manera de dirigir el aire.
+En la zampoña cada tubo ofrece una referencia de altura. La precisión depende de localizarlo y comenzar la nota a tiempo.
+Los rudimentos son combinaciones básicas de golpes que puedes trasladar a ritmos mayores.
+Un fill es una variación corta que enlaza una parte del ritmo con la siguiente.
+Leer ritmo significa convertir figuras y silencios en duraciones sobre un pulso común.
+La práctica intercalada alterna tareas para entrenar la capacidad de retomar cada una.
+La práctica inversa construye el pasaje desde el final añadiendo fragmentos anteriores en su orden normal.
+El ensayo mental anticipa sonido y gesto sin necesidad de ejecutar la frase completa.
+Diagnosticar un error es aislar si falla el ritmo, la altura, el movimiento o el recuerdo.
+Una referencia ralentizada permite separar ataques rápidos. Comprueba la altura si cambia la velocidad de reproducción.
+El proyecto intermedio conecta transcripción y variación para demostrar que puedes usar lo escuchado en otra frase.
+La ingeniería inversa musical descompone lo que escuchas en decisiones que puedes probar por separado.
+Un mapa de energía representa dónde sientes impulso o descanso a lo largo de la música.
+Un acorde denso concentra muchas notas o registros cercanos. Separar el bajo facilita reconocer el resto.
+La reducción armónica elimina adornos para encontrar qué acordes sostienen el pasaje.
+Novena y oncena equivalen a una segunda y una cuarta situadas una octava más arriba.
+La trecena añade una sexta sobre la octava. Una alteración modifica un grado respecto a la forma de referencia.
+Un modo organiza intervalos alrededor de una nota central. Localiza el grado que distingue su color.
+El intercambio modal toma un acorde de otro modo con la misma tónica.
+Una dominante secundaria crea una llegada momentánea a un acorde distinto de la tónica principal.
+Modular tonalmente es establecer un nuevo centro de reposo durante la música.
+El cromatismo introduce pasos de semitono que pueden salir de la escala de partida.
+La conducción de voces sigue el camino de cada nota al enlazar acordes.
+El contrapunto combina melodías independientes que también tienen sentido juntas.
+En tres contra dos, tres pulsos iguales ocupan exactamente el tiempo de otros dos.
+La polimetría combina agrupaciones métricas distintas que pueden coincidir de nuevo tras varios compases.
+Una métrica aditiva agrupa unidades breves en bloques desiguales, por ejemplo 2 + 2 + 3.
+Desplazar un motivo cambia dónde cae respecto a los acentos del compás.
+El groove por capas nace de cómo se apoyan o se anticipan los ataques de varias partes.
+Transcribir un solo rápido exige localizar notas de llegada y reconstruir los enlaces en fragmentos.
+Una ráfaga es un tramo corto tocado a la velocidad buscada con descanso entre intentos.
+Cruzar cuerdas requiere preparar la cuerda nueva mientras controlas cuándo se apaga la anterior.
+El legato de guitarra conecta alturas con ligados ascendentes o descendentes sin volver a pulsar cada nota con la púa.
+Sweep recorre cuerdas sucesivas en una dirección. Economy combina direcciones para aprovechar el recorrido al cambiar de cuerda.
+Tapping produce notas golpeando la cuerda contra un traste con un dedo.
+El fingerstyle polifónico reparte bajo y melodía entre los dedos para mantener líneas independientes.
+En cuerdas, el trémolo repite ataques rápidos para crear sensación de continuidad.
+La embocadura es la forma en que labios y boca interactúan con el instrumento para iniciar y sostener el sonido.
+Los ornamentos andinos son gestos breves que dan expresión a una melodía según el instrumento y la tradición.
+En ciertas tradiciones de siku, ira y arka se reparten notas y alternan entradas para formar una melodía conjunta.
+Un salto en zampoña requiere trasladar el soplo entre tubos no vecinos sin hacer sonar los intermedios.
+El doble pedal permite repartir ataques del bombo entre ambos pies.
+La independencia de cuatro extremidades coordina varias figuras sin perder el pulso común.
+Orquestar un rudimento cambia dónde suena cada golpe conservando la secuencia de manos.
+La dinámica de conjunto es cómo se relacionan los niveles de los intérpretes y cómo cambian juntos.
+La microtonalidad utiliza alturas que pueden caer entre las teclas de la afinación habitual de doce divisiones iguales.
+El timbre instrumental reúne el ataque, las resonancias y la evolución que identifican una fuente.
+Un oscilador genera una onda repetida. Su frecuencia influye en la altura y su forma en el color.
+Un filtro cambia el peso de ciertas frecuencias. Bajar el corte de un paso bajo atenúa más agudos.
+Una envolvente describe cómo cambia un parámetro desde que tocas hasta después de soltar la nota.
+Modular un sonido es mover un parámetro mediante otra señal. Un LFO puede abrir y cerrar un filtro periódicamente.
+Saturar deforma la señal de manera gradual y puede añadir armónicos audibles.
+Comprimir reduce diferencias de nivel según el detector y el tiempo de respuesta.
+La reverb crea una sensación de ambiente y el delay devuelve copias separadas en el tiempo.
+Estéreo aprovecha diferencias entre dos canales. La escucha mono permite comprobar qué queda al combinarlos.
+Automatizar es guardar cambios de un control para que se repitan al reproducir la música.
+Una transición enlaza dos ideas guiando la atención hacia la siguiente entrada.
+Nivelar una comparación acerca el volumen percibido de ambas opciones antes de decidir.
+En ABX conoces A y B y debes identificar cuál de las dos corresponde a la muestra oculta X.
+Revisar la técnica relaciona un fallo audible con el gesto concreto que lo precede.
+El proyecto avanzado separa lo que deduces de una referencia de lo que consigues reproducir y comprobar.
+Audiación es escuchar mentalmente música que no está sonando en ese momento.
+La memoria estructural guarda el mapa de secciones que permite retomar desde varios lugares.
+La memoria a largo plazo se pone a prueba al recuperar una idea después de un intervalo sin practicarla.
+Reconstruir en silencio consiste en imaginar la secuencia completa antes de contrastarla con una fuente.
+Escuchar simultáneamente es conservar la atención sobre varias relaciones, como pulso, bajo y melodía.
+La anticipación tonal consiste en imaginar una posible llegada según lo que acabas de escuchar.
+Un patrón de lenguaje es un giro recurrente que reconoces en frases diferentes.
+Transcribir en tiempo real es registrar lo esencial al ritmo al que transcurre la música.
+Reconstruir de memoria permite distinguir qué detalles conservaste y cuáles completaste por intuición.
+Sin conocer la tónica aún puedes usar una nota de referencia y medir distancias desde ella.
+El análisis modal busca el centro real y los grados característicos en el contexto de la frase.
+La armonía no funcional puede enlazar acordes por color o notas comunes sin una secuencia de dominante y tónica.
+El registro de un voicing cambia la claridad de sus intervalos aunque mantengas las mismas notas de acorde.
+Rearmonizar sustituye el fondo armónico conservando una melodía de referencia.
+La improvisación motívica desarrolla una idea breve mientras tocas mediante cambios reconocibles.
+Improvisar sobre cambios es elegir notas que se relacionen con cada acorde al llegar.
+La improvisación rítmica inventa duraciones, acentos y pausas incluso sobre una sola nota.
+El contrafraseo responde con una distribución distinta de entradas y silencios.
+Interpretar con expresión es orientar la atención usando intensidad, duración, timbre y tiempo.
+Rubato aporta flexibilidad temporal al fraseo mediante pequeñas aceleraciones y esperas.
+Diagnosticar una interpretación es localizar qué diferencia audible separa la intención del resultado.
+Transferir una idea a otro instrumento requiere adaptar los gestos y conservar el sentido musical.
+Explorar un instrumento nuevo empieza por averiguar qué gesto produce sonido y cómo varía la altura.
+Diseñar una digitación es planificar una ruta para toda la frase teniendo en cuenta el movimiento siguiente.
+La autonomía técnica consiste en detectar una dificultad, proponer un ejercicio y comprobar si ayuda.
+Transferir un ritmo conserva sus proporciones y acentos al cambiar la fuente que lo interpreta.
+Estudiar a un intérprete es relacionar un gesto audible con una decisión que puedas probar.
+Los lenguajes andinos abarcan diversas tradiciones. Escucha el fraseo y la interacción de una interpretación concreta.
+La música afroperuana reúne distintas prácticas. Atiende a cómo se contestan voz, percusión y acompañamiento en el ejemplo.
+En el flamenco el compás organiza ciclos de acentos que varían según el palo. Identifica primero el ciclo del ejemplo.
+Jazz y blues comparten recursos como la conversación entre frases. Escucha cómo cambia la articulación de una misma nota.
+En un riff de rock o metal, la coordinación de ataques y apagados ayuda a definir el patrón.
+La música electrónica permite componer con la evolución de un timbre además de las notas.
+Orquestar reparte funciones musicales entre instrumentos y registros con distintos colores.
+En música para imagen una entrada o un silencio puede cambiar cómo interpretas una escena.
+Una fusión cultural relaciona recursos de tradiciones distintas. Identifica de dónde procede cada gesto y qué función cumple.
+Diseñar timbre de oído es convertir palabras como brillante o corto en pruebas sobre filtro y envolvente.
+Una capa discreta puede notarse mejor por lo que desaparece al quitarla que al escuchar el conjunto.
+Alinear en el tiempo es decidir qué ataques deben coincidir y cuáles necesitan conservar su desfase expresivo.
+Reducir sesgos implica comparar en condiciones parecidas ocultando pistas que puedan condicionar tu elección.
+Clasificar un error de transcripción por altura, duración o ubicación permite corregir la causa.
+Interpretar bajo presión requiere puntos de recuperación para seguir con el pulso después de un fallo.
+Una rutina personal distribuye práctica, recuperación y comprobación según tus objetivos.
+La velocidad de aprendizaje se observa en cuánto tardas en recuperar una habilidad y aplicarla en otra situación.
+Una biblioteca mental guarda ideas que puedes reconocer, cantar y transformar sin abrir una sesión.
+Transformar una referencia conserva un principio musical y cambia las decisiones que lo hacen sonar.
+Evaluar el oído exige identificar ejemplos nuevos en condiciones comparables y registrar los aciertos.
+Una revisión física de la ejecución observa coordinación y comodidad al repetir el gesto.
+Un proyecto con instrumento nuevo pone a prueba qué conocimientos musicales puedes trasladar a una técnica distinta.
+El examen final reúne escucha, reconstrucción, interpretación y creación para mostrar lo que puedes decidir por tu cuenta.`.split('\n');
+ const instrumentMeaning=`Afinar fija la referencia de cada cuerda antes de buscar notas.|La púa inicia la vibración y su ángulo cambia el ataque.|Muting apaga las cuerdas que deben callar.|El diapasón es el mapa de notas entre cuerdas y trastes.|Un bend eleva la nota al tensar la cuerda lateralmente.|El vibrato hace oscilar una nota sostenida.|Los ligados conectan notas sin repetir todos los ataques de púa.|Arpegiar separa las notas del acorde y el barrido enlaza cuerdas.|Tapping usa un dedo para hacer sonar la cuerda contra un traste.|Un riff es una figura recurrente y un solo ocupa el primer plano.
+La pulsación es el gesto que libera la cuerda para iniciar la nota.|La lectura indica qué tocar y el diapasón ofrece varias posiciones posibles.|Un arpegio reparte el acorde en ataques sucesivos.|La cejilla pisa varias cuerdas con un dedo.|Un rasgueo recorre varias cuerdas en un gesto rítmico.|El bajo sostiene la armonía mientras la melodía dibuja otra línea.|El trémolo sostiene la impresión de una nota mediante ataques repetidos.|Un ligado conecta alturas y un adorno añade un giro breve.|En el contrapunto varias líneas conservan movimiento propio.|Interpretar es dar dirección a la frase mediante acentos y duraciones.
+La afinación de las cuerdas al aire es la referencia de los acordes.|Un acorde abierto incluye cuerdas que vibran sin pisar.|Strumming es el patrón de rasgueos ascendentes y descendentes.|Fingerpicking reparte cuerdas y ritmos entre los dedos.|Un capo acorta las cuerdas y eleva la altura de las posiciones habituales.|Una cejilla móvil permite trasladar formas entre trastes.|Cambiar la afinación modifica los intervalos entre cuerdas vecinas.|Los apagados cortan la resonancia y pueden aportar un golpe percusivo.|El arreglo solista reúne bajo, armonía y melodía en un instrumento.|La captura cambia el equilibrio que se oye entre ataque y resonancia.
+En la quena el aire dirigido hacia el borde inicia la vibración.|La digitación es la combinación de agujeros que cubres para obtener una nota.|La respiración organiza la longitud y las pausas de la frase.|La afinación compara el centro de la nota con una referencia.|La articulación da a cada ataque una forma reconocible.|Un registro agrupa alturas con una respuesta de aire parecida.|Un salto enlaza notas no contiguas sin recorrer las del medio.|El vibrato ondula la nota y los adornos añaden giros breves.|El lenguaje de una tradición se reconoce en sus acentos y adornos concretos.|Interpretar de forma autónoma es decidir dónde respirar y cómo cerrar cada frase.
+El modelo de flauta determina cómo se produce el sonido y qué digitación corresponde.|El aire dirigido hacia el borde hace vibrar la columna interior.|La digitación combina agujeros o llaves según el modelo de flauta.|Afinar exige comparar la altura real de cada nota con otra estable.|Las tomas de aire dividen la melodía en frases sostenibles.|La lengua ayuda a separar o enlazar los ataques de aire.|Cambiar de registro lleva la melodía a otra zona de alturas.|Un trino alterna rápidamente una nota con otra vecina.|Frasear organiza acentos, duración y respiraciones en una idea.|El repertorio reúne piezas en las que aplicas las técnicas aprendidas.
+Cada tubo actúa como un resonador con una altura propia.|El ataque es el instante en que el soplo inicia la vibración del tubo.|Desplazarse es trasladar el soplo de un tubo a otro a tiempo.|La afinación compara la altura del tubo con una referencia.|Las pausas para respirar forman parte del diseño de la frase.|El ritmo depende de la distancia temporal entre los ataques de aire.|En el diálogo ira–arka dos partes se reparten las notas de una línea.|Saltar tubos requiere llegar al destino sin ataques intermedios.|La tradición de la pieza orienta los acentos y el diálogo entre partes.|Adaptar una frase es ajustar el recorrido a los tubos disponibles.
+El rebote es el regreso de la baqueta después del golpe.|Subdividir reparte un pulso en varios ataques iguales.|El groove nace del encaje de bombo, caja y subdivisiones.|Un rudimento es una secuencia básica de golpes y manos.|Las notas fantasma rellenan el patrón a menor intensidad.|Un fill anuncia un cambio y orquestarlo reparte sus golpes por el kit.|La independencia permite que una extremidad cambie mientras otra mantiene el patrón.|El doble pedal reparte golpes de bombo entre los dos pies.|La métrica agrupa pulsos y el polirritmo superpone divisiones diferentes.|Interpretar la batería es acompañar las frases y los contrastes del conjunto.
+Los grupos de teclas negras ayudan a localizar cada octava.|La independencia permite tocar dos funciones distintas con las manos.|Una escala ordena las notas de una tonalidad o modo.|Un acorde combina varias alturas en una función armónica.|En el arpegio oyes las notas del acorde una tras otra.|La articulación cambia cuánto se conectan las notas sucesivas.|El pedal de sustain prolonga notas después de soltar las teclas.|Un voicing distribuye un acorde entre manos y registros.|Improvisar es decidir la frase mientras sigue el pulso.|Una interpretación organiza balance, articulación y dirección entre las manos.
+La afinación al aire determina el mapa de alturas del mástil.|El ataque es la primera parte del sonido que define el golpe.|Apagar las cuerdas libres evita que sus resonancias oculten la nota elegida.|Pocket describe cómo encajan tus ataques con la batería.|El bajo puede cambiar cómo se entiende el acorde que suena encima.|Walking conecta los acordes con una línea grave de pulso continuo.|Slap golpea la cuerda y pop la separa para que vuelva con un ataque marcado.|Articular es decidir cómo arranca y cuánto se sostiene cada nota.|Separar alturas puede aclarar los acordes en el registro grave.|Transcribir el bajo recupera tanto las notas como sus silencios.
+En el cajón la zona de contacto cambia el color del golpe.|El pulso es la referencia regular sobre la que colocas los golpes.|Grave y agudo son colores contrastantes para organizar el ritmo.|Alternar manos distribuye el esfuerzo y permite acentuar patrones distintos.|El festejo es una expresión musical y de danza afroperuana. Sigue la relación entre sus acentos.|El landó es un género afroperuano. Identifica el ciclo rítmico de la versión que estudias.|Transferir un patrón conserva su función aunque cambie la superficie que golpeas.|Un polirritmo superpone distintas divisiones de una duración común.|La dinámica reparte la intensidad entre acentos y apoyos.|Tocar en conjunto requiere ajustar tus golpes al espacio de las demás partes.
+En las cuerdas sin trastes la colocación del dedo determina la afinación.|El arco mantiene la cuerda vibrando durante el recorrido.|La mano que pisa cambia la longitud vibrante de la cuerda.|Cambiar de cuerda modifica el plano de contacto del arco.|Un ligado puede reunir varias notas en la misma dirección de arco.|Una posición define la región del diapasón que cubre la mano.|El vibrato mueve ligeramente la altura de una nota sostenida.|Las dobles cuerdas hacen sonar dos alturas a la vez.|Las articulaciones distinguen cómo empiezan y terminan los gestos del arco.|Interpretar coordina el recorrido del arco con el sentido de la frase.
+En instrumentos transpositores la nota escrita puede diferir de la que suena.|El inicio de la vibración depende de la familia del instrumento.|El aire sostiene la frase entre dos respiraciones.|Las llaves o válvulas cambian el recorrido acústico según el instrumento.|Afinar es acercar la altura que suena a una referencia común.|La articulación separa o conecta ataques de aire.|El registro describe una zona de alturas y su forma de responder.|Frasear une ataques, pausas y dirección dinámica.|Improvisar desarrolla una idea durante el acompañamiento.|En conjunto, compara la altura que realmente suena y el inicio de las notas.
+El registro cómodo es la zona donde puedes cantar la frase con facilidad.|La respiración organiza dónde comienza y termina cada línea cantada.|Afinar cantando es ajustar una altura respecto a la referencia que oyes.|Las resonancias de la voz cambian de color con la forma de las vocales.|La dicción permite reconocer las palabras dentro del ritmo.|Articular es elegir cómo enlazas sílabas y separas ataques.|La dinámica vocal reparte la intensidad a lo largo de una frase.|Una armonía vocal añade una línea que forma intervalos con la principal.|Improvisar con la voz permite probar alturas y ritmos en el momento.|Interpretar una canción relaciona el texto con acentos y silencios.
+Un orden agrupa cuerdas que se tocan juntas. Su afinación depende del instrumento.|El ataque determina cómo entran en vibración las cuerdas del orden.|El mapa relaciona cada combinación de orden y traste con una altura.|Rasguear cruza varios órdenes para definir un acento rítmico.|Un acorde organiza varias alturas entre los órdenes disponibles.|La melodía debe distinguirse aunque una pulsación mueva dos cuerdas.|El trémolo repite ataques para sostener el sonido percibido.|Un apagado corta la resonancia en un momento elegido.|El lenguaje de cada tradición se oye en los patrones y acentos de sus intérpretes.|Arreglar para el instrumento reparte melodía, ritmo y soporte entre sus registros.
+El teclado indica cuándo tocar y el motor genera el audio.|Una envolvente cambia un parámetro durante el ataque, el sostenimiento y la salida.|El filtro da más o menos presencia a determinadas frecuencias.|La afinación fija alturas y la polifonía limita las voces simultáneas.|Un LFO es una señal cíclica. Rate fija su velocidad, Shape la forma y Amount cuánto mueve el destino.|MIDI comunica notas y gestos de control al instrumento.|FM varía la frecuencia mediante una señal y una wavetable permite recorrer formas de onda.|Los efectos procesan el sonido generado. El orden cambia lo que recibe cada etapa.|Una secuencia organiza notas o valores de control a lo largo del tiempo.|Preparar un sonido para directo implica decidir qué gestos podrás manejar mientras tocas.`.split('\n').map(line=>line.split('|'));
+ const concepts10=[
+  [/lfo|modulación de sonido/i,'Rate · velocidad del ciclo|Shape · forma del movimiento|Amount · tamaño del recorrido|Destino · qué parámetro recibe el cambio'],
+  [/afinación|afinar|igualar una nota|altura|entonación|bend|vibrato/i,'Referencia · altura que buscas|Desvío · cuánto te separas hacia arriba o abajo'],
+  [/pulso|tempo|bpm|subdivisión|metrónomo|compás|métrica|polirrit|síncopa|ritmo|contratiempo|swing/i,'Pulso · latido de referencia|Subdivisión · partes de cada pulso|Acento · ataque que destaca'],
+  [/escala|grado|mayor|menor|pentatónica|modo|tonalidad|tónica/i,'Tónica · nota de reposo|Grado · posición dentro de la escala|Semitono · paso entre dos teclas vecinas'],
+  [/acorde|tríada|armon|voicing|séptima|inversión|cadencia/i,'Fundamental · nota que nombra el acorde|Bajo · nota más grave de las que suenan|Voces · líneas que se mueven al cambiar de acorde'],
+  [/intervalo|octava|semitono|transposi/i,'Dirección · si la melodía sube o baja|Distancia · cuántos pasos separan las notas'],
+  [/memoria|escucha|oído|transcrib|transcrip/i,'Ancla · primer sonido que puedes recordar|Contorno · cómo suben y bajan las notas|Ritmo · cuándo aparecen y cuánto duran'],
+  [/batería|rudimento|doble pedal|percusión|ghost|fill/i,'Patrón · figura que se repite|Acento · qué golpe sobresale|Dinámica · relación entre golpes fuertes y suaves'],
+  [/digitación|coordinación|independencia|púa|arpegio|cuerda|diapasón|traste/i,'Posición · dónde empieza cada dedo|Enlace · movimiento hacia la nota siguiente|Ataque · instante en que comienza el sonido'],
+  [/aire|soplo|respira|quena|zampoña|flauta|embocadura|viento/i,'Inicio · cuándo empieza a sonar la nota|Columna de aire · lo que vibra dentro del tubo|Frase · tramo que quieres sostener antes de la pausa'],
+  [/ataque|articulaci|legato|staccato|duración|envolvente|fraseo|silencio|apagado/i,'Ataque · cómo aparece la nota|Sostén · qué ocurre mientras dura|Salida · cómo enlaza con la siguiente'],
+  [/filtro|oscilador|timbre|fm y wavetable|efecto|saturación|compresión|reverb/i,'Fuente · sonido que entra|Parámetro · ajuste que vas a variar|Resultado · diferencia que puedes oír al comparar']
+ ];
+ function keyIdeas10(title){
+  const line=concepts10.find(([re])=>re.test(title))?.[1];
+  if(!line)return '';
+  return '<dl>'+line.split('|').map(x=>{
+   const [name,role]=x.split(' · ');return '<dt>'+esc(name)+'</dt><dd>'+esc(role)+'</dd>';
+  }).join('')+'</dl>';
+ }
+ const explainRoute=renderRoutes;
+ renderRoutes=()=>{
+  explainRoute();
+  const heading=$('v4LessonPanel')?.querySelector('h2');
+  if(!heading)return;
+  const t=ACADEMIES[routeIndex].topics[v4Lesson],intro=instrumentMeaning[routeIndex][v4Lesson];
+  heading.insertAdjacentHTML('afterend','<div class="concept10"><p>'+esc(intro)+'</p><details><summary>Qué vas a aprender · '+esc(v4Labels[v4Level])+'</summary>'+keyIdeas10(t[0])+'<p>'+esc(t[v4Level+1])+'</p><b>Escucha al repetir</b> '+esc(t[5])+'</details></div>');
+ };
+ function brief10(l){
+  return '<div class="concept10"><p>'+esc(lessonMeaning[current])+'</p><b>Objetivo</b> '+esc(l.goal)+
+   '<details><summary>Ejemplo y pasos para dominarlo</summary>'+keyIdeas10(current===139?'LFO':l.title)+'<p>'+esc(l.example)+'</p><ol><li>'+esc(l.method)+'</li><li>'+esc(l.task)+'</li><li>'+esc(l.passage)+'</li></ol><p>'+esc(l.error)+'</p><b>Recuerda</b> '+esc(l.memo)+'</details></div>';
+ }
  const oldLesson=renderLesson;
  renderLesson=()=>{
   oldLesson();
@@ -215,7 +463,7 @@
   document.body.classList.remove('catalog');
   course.insertAdjacentHTML('afterbegin',panel.replace('<section','<section id="quick"')+
    '<div class="row between"><button id="back10" aria-label="Anterior">‹</button><b>'+n+' / 200 · '+esc(l.level)+'</b><button id="next10" aria-label="Siguiente">›</button></div>'+
-   '<h2>'+esc(l.title)+'</h2><p>'+esc(l.goal)+'</p><div class="row"><button id="hear10">1 · Oír A</button><button id="hearB">2 · Oír B</button><button id="lab10" class="primary">3 · Practicar</button></div><p id="tip10" class="note">'+esc(l.method)+'</p>'+
+   '<h2>'+esc(l.title)+'</h2>'+brief10(l)+'<div class="row"><button id="hear10">1 · Oír A</button><button id="hearB">2 · Oír B</button><button id="lab10" class="primary">3 · Practicar</button></div><p id="tip10" class="note">'+esc(l.method)+'</p>'+
    '<details><summary>Reto sin pistas</summary>'+esc(l.task)+'<p>Repite sin guía con otro ritmo o registro. '+esc(l.passage)+'</p></details>'+
    (id<0?'':'<button id="finish10">Proyecto · '+titles[id]+'</button>')+'</section>');
   const mode=document.createElement('select');mode.setAttribute('aria-label','Cómo aprender');
