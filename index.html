@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v143">
+<meta name="vigilio-release" content="v144">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -5481,7 +5481,7 @@ Construye el groove a partir de apoyos claros, acentos secundarios, notas fantas
 ### Interpretación, expresión y revisión de sesión
 
 - **Ventanas flotantes.** El navegador restaura posición, tamaño, orden, foco y estado de las ventanas que pertenecen a la última sesión local. Las ventanas minimizadas o enrolladas que se recuperan cargan su interfaz al volver a abrirse.
-- **QWERTY en instrumentos.** Haz clic en la ventana de Winds, Strings u otro instrumento y toca D/F/G/H. Si hay indicación de QWERTY pero no se oye, comprueba Mute, Solo, fader y bus. Verifica que el foco no esté en un campo de texto.
+- **QWERTY en instrumentos.** Haz clic en la ventana de Winds, Strings u otro instrumento y toca D/F/G/H. Si hay indicación de QWERTY pero no se oye, comprueba Mute, fader y bus. Solo en otra pista permite tocar el instrumento enfocado. Verifica que el foco no esté en un campo de texto.
 - **Carriles MIDI.** En Piano Roll selecciona BEND, CC1, CC64, PRESS o CC74. Dibuja puntos sobre la rejilla y usa Alt+clic para quitarlos. Los puntos envían cambios MIDI discretos en el canal de la nota seleccionada, o el canal de la primera nota. Para un lead del Synth, dibuja Pitch Bend al final de una frase y vuelve al centro antes de la siguiente. En Matrix asigna Mod Wheel, presión o timbre al parámetro que quieres controlar. Sustain alarga las notas compatibles. En instrumentos regionales, verifica los destinos por instrumento antes de depender de un carril.
 - **Ratchets.** Programa un golpe, cambia a Repetición y cicla hasta cuatro golpes. Ajusta el grupo con Micro y usa una segunda celda como control para confirmar que los golpes vecinos siguen en su sitio. El indicador Micro muestra milisegundos según el tempo.
 - **MIDI Scale.** Los proyectos conservan el registro clásico. Activa MIDI completo (0–127) si la línea atraviesa octavas, y verifica antes de volcar Scale/Chord/Arp a notas.
@@ -6479,7 +6479,7 @@ En una pista MIDI editable sin clip, activa **Draw (B)** y pulsa la rejilla. La 
 
 En Selección, haz clic en un espacio vacío del clip para colocar el cursor de edición. Haz doble clic para crear una nota o quitar una existente. En Lápiz (**B** cuando el teclado está en modo edición), haz clic o arrastra para pintar. La línea azul de la regla marca el final del clip. Arrastra su borde para dejar sitio antes de escribir más notas. Conserva una copia del motivo cuando quieras probar otra versión con Chop, Legato, Strum o Transformar.
 
-La preescucha utiliza el instrumento de la pista a la que pertenece el clip. Pulsa el teclado lateral para oír una altura. El botón de auriculares controla la preescucha al editar notas. Elige una pista con Vigilio Synth, Drum Rack o un instrumento nativo si quieres oír el MIDI. En Drum Rack, verifica que la nota corresponda a un pad cargado. Si solo falla la interpretación con D/F/G/H, activa **QWERTY** y da foco al instrumento que quieres tocar. Puedes escribir notas aunque la pista esté silenciada. Si el aviso indica **Mute (M)**, comprueba la pista o el bus señalado. Si indica **Solo (S)** en otra pista, revisa los solos de la mezcla antes de cambiar el sonido del instrumento. Comprueba también el fader.
+La preescucha utiliza el instrumento de la pista a la que pertenece el clip. Pulsa el teclado lateral para oír una altura. El botón de auriculares controla la preescucha al editar notas. Elige una pista con Vigilio Synth, Drum Rack o un instrumento nativo si quieres oír el MIDI. En Drum Rack, verifica que la nota corresponda a un pad cargado. Si solo falla la interpretación con D/F/G/H, activa **QWERTY** y da foco al instrumento que quieres tocar. Puedes escribir notas aunque la pista esté silenciada. Si el aviso indica **Mute (M)**, comprueba la pista o el bus señalado. El **Solo (S)** del arreglo se conserva mientras tocas o preescuchas notas. Comprueba también el fader.
 
 ### Usa una división musical reproducible
 
@@ -24619,12 +24619,15 @@ function routeLiveNodeThroughTrack(ctx, tr, inNode, {lifeSec=3.5, includeReturns
  }
  if(dryBypass||!tr){inNode.connect(destBase);return {outNode:destBase,cleanup:()=>{try{inNode.disconnect();}catch{}}};}
  const ti=P.tracks.indexOf(tr);
- const strip=playbackState.playing&&!offlineQuality?playbackState.activeTrackNodes?.[ti]:null;
+ // A soloed arrangement can close the shared strip. Keep manual notes on
+ // their own monitor path so playing a key never opens the track's clips.
+ const manualInput=!offlineQuality&&['serum','vinst','drum'].includes(tr.kind);
+ const strip=playbackState.playing&&!offlineQuality&&!(manualInput&&P.tracks.some(t=>t.solo))?playbackState.activeTrackNodes?.[ti]:null;
  if(strip?.inN.context===ctx&&(strip.detectorTap||[...strip.devMap.values()].some(nd=>nd.comp?.detectorFilter||nd.spectralCore||nd.colourCore))){
   inNode.connect(strip.inN);
   return {outNode:strip.inN,cleanup:()=>{try{inNode.disconnect(strip.inN);}catch{}}};
  }
- const aud=computeAllTrackAudibility(P,{offline:offlineQuality,isSession:false})[ti]||{dryAudible:!tr.mute,returnsAudible:!tr.mute};
+ const aud=computeAllTrackAudibility(P,{offline:offlineQuality,isSession:false,manualInput})[ti]||{dryAudible:!tr.mute,returnsAudible:!tr.mute};
  const eqL=ctx.createBiquadFilter(), eqM=ctx.createBiquadFilter(), eqH=ctx.createBiquadFilter(), lpf=ctx.createBiquadFilter();
  const fader=ctx.createGain(), panN=ctx.createStereoPanner(), muteSoloG=ctx.createGain(), retGateG=ctx.createGain();
  eqL.type='lowshelf'; eqL.frequency.value=160; eqL.gain.value=tr.eqLow||0;
@@ -28807,7 +28810,7 @@ function fadeDrumVoice(voice,at,tail=.025){
   voice.src.stop(at+tail);
  }catch{}
 }
-function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=null,dL=null,offline=false,sources=null,chokeMap=null,voices=null,trackGated=false}={}){
+function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=null,dL=null,offline=false,sources=null,chokeMap=null,voices=null,trackGated=false,manualInput=false}={}){
  if(!pad)return null;
  const anySolo=Array.isArray(rack)&&rack.some(p=>p.solo);
  if(pad.mute||(anySolo&&!pad.solo))return null;
@@ -28864,7 +28867,7 @@ function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=
   owned?.push(cp);
  }
  const trIdx=!trackGated&&tr?P.tracks.indexOf(tr):-1;
- const aud=trIdx>=0?computeAllTrackAudibility(P,{offline,isSession:playbackState.sessionMode})[trIdx]:null;
+ const aud=trIdx>=0?computeAllTrackAudibility(P,{offline,isSession:!manualInput&&playbackState.sessionMode,manualInput})[trIdx]:null;
  const trMuted=aud?!aud.dryAudible:false;
  if(trMuted&&destNode!==undefined){
   const mutG=ctx.createGain(); mutG.gain.value=0;
@@ -30664,7 +30667,8 @@ function computeAllTrackAudibility(proj=P, opts={}){
   const busRevMatch=busRevMatchBase&&!t.mute;
   const busDlMatch=busDlMatchBase&&!t.mute;
   const sessStopped=!offline&&isSession&&_sessStoppedTracks.has(i);
-  const passesSolo=!soloAny||!!t.solo||neededBusIds.has(t.id)||parents[i].some(bus=>soloedBusIds.has(bus.id));
+  const manual=opts.manualInput&&['serum','vinst','drum'].includes(t.kind);
+  const passesSolo=manual||!soloAny||!!t.solo||neededBusIds.has(t.id)||parents[i].some(bus=>soloedBusIds.has(bus.id));
   const parentMuted=parents[i].some(bus=>bus.mute);
   const userAudible=!t.mute&&!parentMuted&&passesSolo&&!sessStopped;
   if(onlyBusId!==null){
@@ -30675,7 +30679,7 @@ function computeAllTrackAudibility(proj=P, opts={}){
    const dryA=i===onlyTrackIdx;
    return {dryAudible:dryA,returnsAudible:dryA&&includeReturns,userAudible,busRevMatch:false,busDlMatch:false};
   }
-  return {dryAudible:userAudible,returnsAudible:includeReturns&&userAudible&&(!soloAny||soloInPlace||!!t.solo),userAudible,busRevMatch:false,busDlMatch:false};
+  return {dryAudible:userAudible,returnsAudible:includeReturns&&userAudible&&(manual||!soloAny||soloInPlace||!!t.solo),userAudible,busRevMatch:false,busDlMatch:false};
  });
 }
 class TransportEventQueue{
@@ -31137,7 +31141,7 @@ function syncManualMonitorGates(){
  const ctx=window.__vdCtx;
  if(!ctx)return;
  const graph=window.s3SerumApi?.getGraph?.(),now=ctx.currentTime;
- const audibility=computeAllTrackAudibility(P,{isSession:false});
+ const audibility=computeAllTrackAudibility(P,{isSession:false,manualInput:true});
  const levels=new Map(P.tracks.map((tr,i)=>[tr.id,audibility[i]]));
  const ramp=(node,open)=>{
   if(!node||node.context!==ctx)return;
@@ -31178,14 +31182,9 @@ function explainSilentMonitor(tr,source,pad){
  if(tr.kind==='drum'&&(UI.drumDryPreview||(pad?.outTarget&&pad.outTarget!=='track')))return;
  const now=performance.now();
  if(monitorNotice?.track===tr.id&&monitorNotice.source===source&&now-monitorNotice.time<2200)return;
- const solo=P.tracks.find(t=>t.solo);
- if(!tr.mute&&!tr.busId&&!solo)return;
- const audible=computeAllTrackAudibility(P,{isSession:false})[P.tracks.indexOf(tr)];
- if(!audible||audible.userAudible)return;
  const bus=!tr.mute&&tr.busId&&busAncestors(tr,new Map(P.tracks.map(t=>[t.id,t]))).find(t=>t.mute);
- const solos=!tr.mute&&!bus&&solo?P.tracks.filter(t=>t.solo):[];
- const reason=tr.mute?'Desactiva M en esta pista.':bus?'Desactiva M en el bus «'+bus.name+'».':
-  solos.length===1?'Solo (S) activo en «'+solo.name+'».':'Solo (S) activo en '+solos.length+' pistas.';
+ if(!tr.mute&&!bus)return;
+ const reason=tr.mute?'Desactiva M en esta pista.':'Desactiva M en el bus «'+bus.name+'».';
  const message=source+' · '+tr.name+' sin sonido. '+reason;
  monitorNotice={message,source,track:tr.id,time:now};
  toast(message,{kind:'warn',silent:true});
@@ -36889,13 +36888,13 @@ function triggerLiveDrumPad(ctx,tr,pad,vel=105,durSec=null){
  let cmap=_liveDrumChokes.get(tr.id);
  if(!cmap){cmap=new Map();_liveDrumChokes.set(tr.id,cmap);}
  if(UI.drumDryPreview){
-  return connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,ctx.currentTime,masterIn,{rIn:null,dL:null,offline:false,chokeMap:cmap});
+  return connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,ctx.currentTime,masterIn,{rIn:null,dL:null,offline:false,chokeMap:cmap,manualInput:true});
  }
  const pt=pad.outTarget||'track';
  const lifeSec=Math.max(2.2,(pad.decay||250)/1000+1.6);
  if(pt==='master'){
   ensureMasterRouting(ctx);
-  return connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,ctx.currentTime,masterIn,{rIn:typeof revConv!=='undefined'?revConv:null,dL:typeof dlNodeL!=='undefined'?dlNodeL:null,offline:false,chokeMap:cmap});
+  return connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,ctx.currentTime,masterIn,{rIn:typeof revConv!=='undefined'?revConv:null,dL:typeof dlNodeL!=='undefined'?dlNodeL:null,offline:false,chokeMap:cmap,manualInput:true});
  }
  if(pt.startsWith('bus:')){
   const busTr=P.tracks.find(x=>x.id===pt.slice(4)&&x.kind==='bus');
@@ -36903,14 +36902,14 @@ function triggerLiveDrumPad(ctx,tr,pad,vel=105,durSec=null){
    ensureMasterRouting(ctx);
    const preB=ctx.createGain(), bs=connectBusStripChain(ctx,busTr,masterIn,{offline:false,autoStopSec:lifeSec});
    preB.connect(bs.bIn);
-   const voice=connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,ctx.currentTime,preB,{rIn:typeof revConv!=='undefined'?revConv:null,dL:typeof dlNodeL!=='undefined'?dlNodeL:null,offline:false,chokeMap:cmap});
+   const voice=connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,ctx.currentTime,preB,{rIn:typeof revConv!=='undefined'?revConv:null,dL:typeof dlNodeL!=='undefined'?dlNodeL:null,offline:false,chokeMap:cmap,manualInput:true});
    setTimeout(()=>{try{preB.disconnect();}catch{}},Math.round((lifeSec+0.6)*1000));
    return voice;
   }
  }
  const preIn=ctx.createGain();
  const rt=routeLiveNodeThroughTrack(ctx,tr,preIn,{lifeSec,includeReturns:true,offlineQuality:false});
- const voice=connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,ctx.currentTime,preIn,{rIn:typeof revConv!=='undefined'?revConv:null,dL:typeof dlNodeL!=='undefined'?dlNodeL:null,offline:false,chokeMap:cmap});
+ const voice=connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,ctx.currentTime,preIn,{rIn:typeof revConv!=='undefined'?revConv:null,dL:typeof dlNodeL!=='undefined'?dlNodeL:null,offline:false,chokeMap:cmap,manualInput:true,trackGated:!(pad.sendA>0||pad.sendB>0)});
  setTimeout(()=>{rt.cleanup();},Math.round((lifeSec+0.6)*1000));
  return voice;
 }

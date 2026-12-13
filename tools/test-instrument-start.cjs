@@ -239,10 +239,30 @@ async function checkDrawRecovery(page){
  assert.ok(await page.locator('#vdToast').isHidden());
  console.log('Draw at 181% / 1/2, visible notes, undo on track 2, lost release, velocity and muted editing OK');
 }
+async function checkSoloGuitar(page){
+ await setup(page);
+ await click(page,'#vdAddSerumBtn');
+ await click(page,'[data-ts="0"]');
+ await click(page,'[data-addvinst="vguitar"]');
+ await click(page,'[data-viopenfloat]');
+ for(const key of 'sdfg'){
+  await page.waitForFunction(()=>readPeak()<.0001,null,{timeout:5000});
+  await page.keyboard.down(key);
+  await heard(page);
+  await page.keyboard.up(key);
+  const {tracks}=await project(page);
+  assert.ok(tracks[0].solo&&!tracks[1].solo);
+ }
+ await click(page,'[data-pwin-close]');
+ console.log('Floating V-Chicha Guitar S/D/F/G with Synth Solo intact OK');
+}
 async function checkMonitor(page){
  const message=()=>page.locator('#vdToast').innerText();
  const quietOutput=async()=>{
+  // The analyser includes previously rendered buffers and post-gate FX tails.
   await page.waitForTimeout(145);
+  await page.waitForFunction(()=>readPeak()<.0001,null,{timeout:2500});
+  await page.waitForTimeout(80);
   assert.ok(await page.evaluate(()=>readPeak()<.0001),'Muted instrument reached the master');
  };
  await click(page,'#vdTabDevSerum');
@@ -250,6 +270,7 @@ async function checkMonitor(page){
  await page.keyboard.down('d');
  await heard(page);
  await click(page,'[data-tm="1"]');
+ await page.waitForFunction(()=>s3SerumApi.getGraph()._vdLiveGate.gain.value===0,null,{timeout:500});
  await quietOutput();
  await click(page,'[data-tm="1"]');
  await heard(page);
@@ -258,11 +279,11 @@ async function checkMonitor(page){
  await click(page,'[data-addvinst="vstrings"]');
  await click(page,'[data-viopenfloat]');
  await page.keyboard.down('d');
- await quietOutput();
- assert.match(await message(),/V-Andes Strings.*Solo \(S\).*Vigilio Synth/);
+ await heard(page);
+ assert.equal((await project(page)).tracks[1].solo,true);
+ assert.doesNotMatch(await message(),/Solo \(S\)/);
  await page.keyboard.up('d');
  await click(page,'[data-ts="1"]');
- assert.ok(await page.locator('#vdToast').isHidden(),'Stale Solo notice');
  await page.keyboard.down('d');
  await heard(page);
  await page.keyboard.up('d');
@@ -362,6 +383,7 @@ async function checkInstruments(page){
   await checkDrawRecovery(desktop);
   await checkMonitor(desktop);
   await checkOccupiedRoll(desktop);
+  await checkSoloGuitar(desktop);
   await desktop.close();
   const mobile=await openStudio(browser,390,844,true);
   await setup(mobile);
