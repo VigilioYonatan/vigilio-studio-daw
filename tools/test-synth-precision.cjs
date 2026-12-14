@@ -81,13 +81,13 @@ const fs=require('node:fs');
     }
    }
    // The redundant 1x neutral stage can only collapse on a static transport filter.
-   for(const sr of [44100,48000,96000]){
+   for(const sr of [44100,48000,96000])for(const [F1drive,F1fat] of [[0,0],[12,0],[0,28]]){
     const dry=new OfflineAudioContext(2,sr,sr),merger=dry.createChannelMerger(2);
     merger.connect(dry.destination);
     for(let i=0;i<2;i++){
      const input=dry.createGain();
      input.connect(merger,0,i);
-     const v=a.voice(dry,{input,transport:true},{...init,F1on:1,F1cut:75,Alevel:90,Aroute:1},[],46,110,0,.65,46,false,new Set(i?['F1drive']:[]));
+     const v=a.voice(dry,{input,transport:true},{...init,F1on:1,F1cut:75,F1drive,F1fat,Alevel:90,Aroute:1},[],46,110,0,.65,46,false,new Set(i?['F1drive']:[]));
      check((v.filt.F1.fat===v.filt.F1.drive)===!i,'bypass condition');
     }
     const buf=await dry.startRendering();

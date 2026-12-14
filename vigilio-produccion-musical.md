@@ -253,7 +253,12 @@ PRISM_BREAK.vdawpack
 
 ### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
 
-**Textura, modulación y EQ · v165**
+**Textura, modulación y EQ · v166**
+
+- En Synth → Matrix → Modular puedes encadenar hasta ocho módulos por voz. IN contiene la mezcla antes de ENV 1. A, B, C, SUB y NOISE toman señal antes de los filtros. F1 y F2 toman las salidas de filtros activos. Solo se admiten conexiones hacia delante. El último módulo es la salida. Usa «Probar FM paralela» en un rack vacío y compara ON/OFF con notas nuevas. Los envíos directos del sub y el ruido siguen independientes.
+- GLOBAL → Matrix → Audio · voz (matrixDetail 2) genera señales por voz para LFO y ENV en controles continuos compatibles. Cuesta más CPU en algunos sonidos. Usa 1 para bloques densos o con automatización externa. Los cambios de forma de onda, el movimiento entre frames y los efectos globales mantienen su propia resolución. Comprueba siempre notas nuevas tras cambiar las rutas.
+- V-Rider → Historial → automatización convierte hasta 8 segundos de la última pasada continua de Arrangement en puntos editables. Lectura 100 % sustituye la ganancia automática por Curva en ese tramo. Mantén Lectura a 0 % para seguir el detector. No superpongas capturas. Una captura se deshace con Ctrl+Z.
+- V-Tape añade memoria magnética y pérdidas del cabezal mediante un modelo simplificado. Prueba drive 4, memory 30, ips 15, mix 50. Para proteger los ataques compara a igual volumen con mix 0. Ningún preset necesita este efecto por defecto.
 
 - Para granos en A abre Forma en Granular. AgrnStereo 25 reparte los granos y AgrnSnap 45 aproxima el inicio a un ataque local del canal izquierdo. Para repetir resultados, fija grainSeed y conserva las demás fuentes aleatorias bajo control.
 - Para resíntesis en A carga un audio tonal en Spectral, elige su nota raíz y ajusta POS. AspectralFreeze 1 mantiene la posición ante la modulación. AformantShift desplaza una aproximación de la envolvente armónica sin transponer la nota. AspectralFocus atenúa parciales débiles, no separa stems. Usa B o C como prefijo para los otros osciladores.
@@ -941,7 +946,8 @@ En el JSON, guarda cada control en `devices[].params` del dispositivo correspond
 |---|---|
 | EQ Eight (eq8) | `mode, audition, autoGain, bands[].on/t/f/g/q/tg` |
 | V-Bass Harmonics (bassharm) | `frequency, amount, even, listen` |
-| V-Rider (rider) | `targetDb, rise, cut, response, floorDb, mix` |
+| V-Rider (rider) | `targetDb, rise, cut, response, floorDb, mix, writtenDb, read` |
+| V-Tape (tape) | `drive, memory, ips, gap, spacing, outDb, mix` |
 | Glue Comp (comp) | `model, scMode, threshold, ratio, attack, release, makeup, mix, knee, scTrack, scHpf` |
 | Gate (gate) | `threshold, floorDb, attack, release, hpf` |
 | De-Esser (deesser) | `freq, threshold, amount, listen` |
@@ -1568,7 +1574,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-572 parámetros de 29 familias en v165. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+581 parámetros de 30 familias en v166. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 309
 
@@ -1689,7 +1695,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | CgrnStereo | STEREO | number | 0 a 100 | 1 | 0 | — | No | No |
 | CgrnSnap | TRANSIENT | number | 0 a 100 | 1 | 0 | — | No | No |
 | CspectralSource | Fuente espectral | number | 0 a 1 | 1 | 0 | — | No | No |
-| matrixDetail | Resolución Matrix | number | 0 a 1 | 1 | 0 | — | No | No |
+| matrixDetail | Resolución Matrix | number | 0 a 2 | 1 | 0 | — | No | No |
 | bModAMode | B/C→A | number | 0 a 8 | 1 | 0 | 0 = B→A OFF · 1 = FM B→A · 2 = RM B→A · 3 = AM B→A · 4 = PM B→A · Sine · 5 = FM C→A · 6 = RM C→A · 7 = AM C→A · 8 = PM C→A · Sine | No | No |
 | bModADepth | DEPTH | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | F1on | ON | number | 0 a 1 | 1 | 0 | — | No | No |
@@ -2170,7 +2176,19 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | even | Pares | number · % | 0 a 100 | — | 65 | — | Sí | — |
 | listen | Solo armónicos | number | 0 a 1 | — | 0 | — | Sí | — |
 
-#### V-Rider · rider · 6
+#### V-Tape · tape · 7
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| drive | Drive | number · dB | 0 a 24 | — | 4 | — | Sí | — |
+| memory | Memoria | number · % | 0 a 100 | — | 35 | — | Sí | — |
+| ips | Velocidad | number · ips | 5 a 30 | — | 15 | — | Sí | — |
+| gap | Entrehierro | number · µm | 1 a 10 | — | 4 | — | Sí | — |
+| spacing | Separación | number · µm | 0 a 4 | — | 1 | — | Sí | — |
+| outDb | Salida | number · dB | -24 a 6 | — | 0 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | — | 75 | — | Sí | — |
+
+#### V-Rider · rider · 8
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2179,6 +2197,8 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | cut | Recorte máx. | number · dB | 0 a 18 | — | 6 | — | Sí | — |
 | response | Respuesta | number · ms | 30 a 900 | — | 180 | — | Sí | — |
 | floorDb | Piso | number · dB | -80 a -38 | — | -54 | — | Sí | — |
+| writtenDb | Curva | number · dB | -18 a 12 | — | 0 | — | Sí | — |
+| read | Lectura | number · % | 0 a 100 | — | 0 | — | Sí | — |
 | mix | Mezcla | number · % | 0 a 100 | — | 100 | — | Sí | — |
 
 #### Comb Feedback · combfb · 4

@@ -109,6 +109,13 @@ Open **Banco** in a device. Use **Escuchar** to audition a phrase and **A/B** to
 - **120 effect presets** across 12 devices. Check the gain in context after loading, as preview levels are adjusted for comparison.
 - Add a Huayno, Chicha or Neurofunk ensemble on new tracks routed to a bus at your project tempo.
 
+### Modular sound design and level editing
+
+- Open **Vigilio Synth → Matrix → Modular** on a fresh patch. Choose **Probar FM paralela**, play a note, then disable the rack and play it again. Up to eight slots can branch from the original voice (IN), an oscillator, a filter output or an earlier slot. The last slot feeds the amplitude envelope. Direct sends stay independent. Re-trigger the note to hear structural changes.
+- Choose **Global → Matrix → Audio · voz** for native per-voice LFO and envelope signals on supported continuous parameters. Waveform changes, shared effects and externally automated routes retain their own scheduling. Use Adaptive for lower overhead on dense arrangements.
+- On a track with **V-Rider**, play a continuous section in Arrangement, stop and choose **Historial → automatización**. This writes up to eight seconds of recent gain readings and a blend lane. At 100% **Lectura**, the curve replaces the automatic correction. Undo restores both lanes together.
+- **V-Tape** approximates magnetic memory and playback head losses. Compare with Mix at zero, then increase Mix and match output levels. The existing Tape Knee transfer curve remains available independently.
+
 ## Native Instruments
 
 Open **Banco** in Vigilio Synth to audition 174 factory sounds across ten styles. Compare a candidate against your current patch with the same notes, change the eight macros, and save variations with a repeatable seed. Loading a factory patch can also insert its MIDI phrase and an optional effect. Colour Bass patches offer an editable MIDI guide for the Colour Resonator. Personal banks can be exported as JSON.
@@ -245,6 +252,15 @@ Credentials are configured on your device. Your browser may ask for permission t
 
     node --check sw.js
     node --check vigilio-personal-mcp.mjs
+    node tools/test-release-assets.cjs
+
+With Playwright and Chromium installed, run the audio and project round-trip checks. Run the benchmark separately on an idle machine.
+
+    node tools/test-modular-rider.cjs
+    node tools/test-synth-precision.cjs
+    node tools/bench-live-synth.cjs 4456a30
+
+The optional Git commit selects a baseline HTML file. Each trial uses a real-time AudioContext in headless Chromium, one sustained three-unison voice, modulated filter and compressor per chain. CPU is measured in equivalent cores across browser processes. Windows memory totals include shared pages. A missing underrun counter is reported as null. These short runs do not establish a safe live track count for a hardware audio interface.
 
 To check the browser experience, play a template, switch between Arrangement and Session, and verify that the header logo and favicon follow the studio theme. To test offline use, wait for the service worker to control the site, then reload while offline.
 

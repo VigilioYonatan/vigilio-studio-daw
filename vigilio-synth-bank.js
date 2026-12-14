@@ -1,4 +1,4 @@
-/* Vigilio Synth · Factory Collection 1 · v165
+/* Vigilio Synth · Factory Collection 1 · v166
  * No dependencies or audio files. Only decode the catalogue on first access.
  * Each line: slug / name / voice / WT / position / cutoff / sweep / clock
  * / character / drive / articulation / search tags. Stable IDs, independent of order.
@@ -467,6 +467,8 @@ function validateState(raw){
   if(Object.hasOwn(api.D,k)){
    const d=api.D[k];requireValid(range(v,d.min,d.max)&&(!(d.step===1)||Number.isInteger(v)),'Parámetro inválido · '+k);
    out[k]=v;
+  }else if(k==='modPatch'){
+   const rack=api.readModPatch(v);requireValid(rack,'Conexiones modulares no válidas.');out[k]=rack;
   }else if(k==='oscMap'){
    for(const id of ['A','B','C','noise','sub']){
     const a=v?.[id];requireValid(Array.isArray(a)&&a.length===4&&a.every(x=>Number.isInteger(x)&&range(x,0,127)));
@@ -532,7 +534,7 @@ function differences(a,b){
  for(const key of Object.keys(window.s3SerumApi.D)){
   if(a.patch[key]!==b.patch[key])diffs.push([key,a.patch[key],b.patch[key]]);
  }
- for(const k of ['oscMap','modCurves']){
+ for(const k of ['oscMap','modCurves','modPatch']){
   if(JSON.stringify(a.patch[k]||{})!==JSON.stringify(b.patch[k]||{}))diffs.push([k,'Mapa','Modificado']);
  }
  if(JSON.stringify(a.fxChain)!==JSON.stringify(b.fxChain))diffs.push(['FX',a.fxChain.join(' · ')||'—',b.fxChain.join(' · ')||'—']);
