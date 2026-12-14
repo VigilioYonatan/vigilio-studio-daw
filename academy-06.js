@@ -1,4 +1,4 @@
-/* Academy v164 */
+/* Academy v165 */
 window.vdMastering=function({box,row,index,prefs,tools,stop,context,save,finish,special}){
  const genres=['DnB','Dancefloor','Neurofunk','Neurofunk extremo','Liquid','Halftime','Dubstep','Riddim','Colour Bass','Reguetón','Chicha y cumbia','Andina'];
  // Focus, A, B, C, companion controls. Never infer the taught technique from a title.

@@ -1,4 +1,4 @@
-/* Vigilio Synth · Factory Collection 1 · v164
+/* Vigilio Synth · Factory Collection 1 · v165
  * No dependencies or audio files. Only decode the catalogue on first access.
  * Each line: slug / name / voice / WT / position / cutoff / sweep / clock
  * / character / drive / articulation / search tags. Stable IDs, independent of order.
@@ -285,7 +285,7 @@ function demo(e){
  });
  return notes;
 }
-const macroLabels={F1cut:'Filtro',Apos:'Onda',F1res:'Reso',F1fat:'Cuerpo',F1drive:'Drive',F1pan:'Pan',F1mix:'Mezcla',Aamount:'Warp',AmorphAmt:'Morph',AsmpPos:'Grano',Adet:'Detune',Alevel:'Nivel',F1level:'Salida',Blevel:'Capa B',bModADepth:'Cruce',lfoDepth:'Pulso',reverb:'Sala',delay:'Eco',dist:'Furia',bodeMix:'Bode',chorus:'Ancho'};
+const macroLabels={noiseLevel:'Ruido',noisePitch:'Tono N',noisePan:'Pan N',noiseWidth:'Ancho N',noiseColor:'Color N',F1cut:'Filtro',Apos:'Onda',F1res:'Reso',F1fat:'Cuerpo',F1drive:'Drive',F1pan:'Pan',F1mix:'Mezcla',Aamount:'Warp',AmorphAmt:'Morph',AsmpPos:'Grano',Adet:'Detune',Alevel:'Nivel',F1level:'Salida',Blevel:'Capa B',bModADepth:'Cruce',lfoDepth:'Pulso',reverb:'Sala',delay:'Eco',dist:'Furia',bodeMix:'Bode',chorus:'Ancho'};
 function macros(state){
  return Array.from({length:8},(_,i)=>{
   const id='M'+(i+1),target=state.routes.find(r=>r[0]===id)?.[1];
@@ -450,8 +450,8 @@ function detail(e,input={}){
  return {...describe(e),macros:macros(s),routes:s.routes,fx:s.fxChain,demo:demo(e),locks:Object.keys(lockNames)};
 }
 function macroName(key,routes){
- if(!routes?.some(r=>r[0]==='M8'))return;
- const m='M'+key.slice(5),r=routes.find(x=>x[0]===m);
+ if(!routes?.length)return;
+ const m='M'+key.slice(5),r=routes.find(x=>x[0]===m&&!x[4]);
  return r&&Object.hasOwn(macroLabels,r[1])?m+' '+macroLabels[r[1]]:undefined;
 }
 let stop=()=>{};
@@ -479,11 +479,11 @@ function validateState(raw){
     curves[name]=a.slice();
    }
    out[k]=curves;
-  }else if(/^[ABC](smpId|wtId)$/.test(k)){
+  }else if(/^[ABCN](smpId|wtId)$/.test(k)){
    requireValid(v==='','Este preset usa archivos externos. Guarda el proyecto como VDAWPACK para incluirlos.');
-  }else if(/^[ABC](smpName|wtName)$/.test(k)){
+  }else if(/^[ABCN](smpName|wtName)$/.test(k)){
    requireValid(typeof v==='string'&&(v===''||v==='Vigilio · Núcleo granular'));out[k]=v;
-  }else if(/^[ABC](smpRev|wtNorm|wtFrames)$/.test(k)){
+  }else if(/^[ABCN](smpRev|wtNorm|wtFrames)$/.test(k)){
    requireValid(Number.isInteger(v)&&range(v,0,256));out[k]=v;
   }else throw Error('Dato de preset no admitido · '+k.slice(0,40));
  }

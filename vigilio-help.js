@@ -1,4 +1,4 @@
-/* Vigilio Help Catalog v164 */
+/* Vigilio Help Catalog v165 */
 (() => {
  'use strict';
 
@@ -58,6 +58,24 @@
  }
 
  const parameters={
+  noiseType:["Elige el carácter de la textura. WAV necesita un archivo del proyecto.","Choose a texture. WAV requires project audio."],
+  noiseSeed:["Un valor fijo repite la textura. Con 0, la fuente generada cambia al crear otro contexto de audio.","Use a fixed seed for repeatable textures. Zero randomizes generated buffers per audio context."],
+  noiseColor:["Abre el filtro del ruido. Si solo quieres brillo, empieza con un nivel bajo.","Opens the noise filter. Start with low level to add brightness."],
+  noisePhase:["Elige desde qué porcentaje de la textura empieza la siguiente nota.","Sets the starting position as a percentage of the texture."],
+  noiseRandom:["Varía el inicio. Con semilla fija depende de la nota. Usa 0 para ataques exactos.","Offsets the start by note with a fixed seed. Use 0 for precise attacks."],
+  noiseWidth:["Añade una señal lateral al bucle. Comprueba en mono y vuelve a tocar tras activar Loop.","Adds a side signal to loops. Check mono and retrigger after enabling Loop."],
+  noiseKeytrack:["Ajusta la velocidad de la textura según la altura de la nota. C4 es la referencia.","Tracks pitch by playback speed, relative to MIDI note 60."],
+  noiseLoop:["Repite la textura mientras dure la voz. Apágalo para ataques de una sola pasada.","Repeats the texture while the voice plays. Disable for one-shot attacks."],
+  noiseDirect:["Envía la textura por la salida directa del synth. Mantiene la envolvente de amplitud.","Sends texture through the direct output with its amplitude envelope."],
+  grainSeed:["Fija la secuencia de posiciones y paneo de los granos. 0 devuelve el azar.","Seeds grain position and panning. Zero restores randomness."],
+  grnStereo:["Reparte los granos entre izquierda y derecha. En 0 conserva el panorama de origen.","Spreads grains left and right. Zero retains source panning."],
+  grnSnap:["Acerca el inicio de cada grano a un ataque cercano del canal izquierdo.","Pulls grain starts toward nearby left-channel onsets."],
+  spectralFreeze:["Mantiene la posición espectral del audio ante LFO y envolventes.","Pins the audio spectrum position against LFO and envelope movement."],
+  spectralFocus:["Atenúa parciales débiles de la fuente espectral. Un valor alto puede quitar detalle.","Attenuates quiet spectral partials. High settings can remove detail."],
+  formantShift:["Desplaza en semitonos la envolvente armónica aproximada del audio importado.","Shifts the approximate harmonic envelope of imported audio in semitones."],
+  bModAMode:["B o C modula A por frecuencia, anillo, amplitud o fase. PM usa una senoide en A con modo WT.","Modulate A with B or C by frequency, ring, amplitude or phase. PM uses a sine carrier in WT mode."],
+  bModADepth:["Aumenta la influencia de B o C sobre A. Para oír solo la portadora baja el nivel del modulador.","Increases modulation from B or C. Lower modulator level to hear the carrier alone."],
+
   pickBright:['Realza el brillo del ataque de púa.','Brightens the pick attack.'],
   pickup:['Cambia la pastilla o mezcla de pastillas que captan la cuerda.','Changes the pickup or pickup blend that captures the string.'],
   strumMs:['Separa en el tiempo las cuerdas de un rasgueo.','Sets the time between strings in a strum.'],
@@ -163,12 +181,12 @@
   phaseInvert:['Invierte la polaridad del canal. Escucha el resultado al sumar a mono.','Inverts channel polarity. Check the result in mono.'],
   ceiling:['Fija el techo objetivo del limitador de salida.','Sets the output limiter’s target ceiling.']
  });
- const osc={on:'enabled',pos:'oscPosition',uni:'unison',phase:'phase',rand:'rand',warp:'warp',amount:'amount',route:'route',det:'detune',level:'level',pan:'pan',width:'width',pitch:'pitch',oct:'pitch',semi:'pitch',fine:'pitch',wave:'model',mode:'model'};
+ const osc={grnStereo:'grnStereo',grnSnap:'grnSnap',spectralFreeze:'spectralFreeze',spectralFocus:'spectralFocus',formantShift:'formantShift',on:'enabled',pos:'oscPosition',uni:'unison',phase:'phase',rand:'rand',warp:'warp',amount:'amount',route:'route',det:'detune',level:'level',pan:'pan',width:'width',pitch:'pitch',oct:'pitch',semi:'pitch',fine:'pitch',wave:'model',mode:'model'};
  const filter={on:'enabled',cut:'cutoff',res:'resonance',drive:'drive',fat:'fat',mix:'mix',pan:'pan',level:'level',type:'t'};
  const envelope={a:'attack',d:'decay',s:'sustain',r:'release',hold:'hold'};
  const lfo={Rate:'lfoRate',Shape:'lfoShape',Depth:'lfoDepth',Sync:'lfoSync',Phase:'lfoPhase',Rise:'attack',Delay:'hold',Smooth:'release',Mode:'model'};
  const families={
-  synth:{dist:'drive',driveOversampling:'oversample',subLevel:'level',noiseLevel:'level',subRoute:'route'},
+  synth:{dist:'drive',driveOversampling:'oversample',subLevel:'level',noiseLevel:'level',noiseOn:'enabled',noisePan:'pan',noisePitch:'pitch',noiseRoute:'route',subRoute:'route'},
   eq8:{on:'enabled',dynThresh:'thresh'}, colour:{midiTrack:'route'}, vocoder:{audioKey:'route'},
   drum:{attackMs:'attack',fadeOutMs:'release',sendA:'send',sendB:'send'},
   vsampler:{filterCut:'cutoff',filterRes:'resonance'}, mixer:{vol:'level',sendA:'send',sendB:'send'},

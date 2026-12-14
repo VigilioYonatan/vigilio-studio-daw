@@ -253,6 +253,19 @@ PRISM_BREAK.vdawpack
 
 ### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
 
+**Textura, modulación y EQ · v165**
+
+- Para granos en A abre Forma en Granular. AgrnStereo 25 reparte los granos y AgrnSnap 45 aproxima el inicio a un ataque local del canal izquierdo. Para repetir resultados, fija grainSeed y conserva las demás fuentes aleatorias bajo control.
+- Para resíntesis en A carga un audio tonal en Spectral, elige su nota raíz y ajusta POS. AspectralFreeze 1 mantiene la posición ante la modulación. AformantShift desplaza una aproximación de la envolvente armónica sin transponer la nota. AspectralFocus atenúa parciales débiles, no separa stems. Usa B o C como prefijo para los otros osciladores.
+- Tape Knee (modo 8 del Saturator y Multiband) es una curva de saturación suave, sin modelado físico de cinta. Comienza con drive 3 y compara a volumen similar. En V-Rider la gráfica muestra correcciones recientes durante la reproducción. Evita realzar respiraciones ajustando el piso.
+
+- En OSC abre Noise ▾ junto a SUB. Para una textura de lluvia activa noiseOn 1, noiseType 1, noiseLevel 12, noiseColor 74, noiseSeed 173, noiseRandom 100 y noiseWidth 35. Prueba una nota larga antes de mezclar. Con seed fija se repite el inicio por altura. El valor 0 recupera el ruido aleatorio. El ancho usa una señal lateral en bucle, comprueba también en mono.
+- Con noiseType 8 carga audio en el panel y guarda un .vdawpack. Sin archivo no hay señal de esa capa. Para un ataque usa Loop apagado, Start y Rand a cero. Keytrack toma C4 (MIDI 60) como centro. Direct evita la ruta de filtros y FX del synth. Cambia la fuente antes de tocar.
+- En Matrix asigna M4 a noiseLevel y LFO1 a noiseColor con profundidad baja. Un macro libre no cambia el audio. Usa ENV3 o ENV4 con sustain 0 para un barrido que vuelva a la base. Prueba grainSeed 51 para repetir la dispersión granular.
+- B→A admite AM (3) y PM (4). C→A admite FM (5), RM (6), AM (7) y PM (8). La fuente de modulación usa la tabla del oscilador, independiente de su nivel de salida. Para PM selecciona A en WT, B dos octavas arriba, B Level 0 y bModADepth 15. La portadora de PM es una senoide. El modo Warp 5 sincroniza el ciclo interno. Define los modos antes de disparar las notas.
+- COMB 5 mantiene su suma directa. COMB FB + y − (7 y 8) añaden realimentación amortiguada limitada. Empieza con RES 15 y cutoff 25. La frecuencia de realimentación se limita al inverso de un bloque de audio.
+- EQ Eight presenta la respuesta estática de bandas, separada en Mid continuo y Side discontinuo. La curva no incluye corrección dinámica ni Auto Gain. Ajusta con el oído y compara a volumen parecido.
+
 Usa las referencias de sound design para definir el resultado y verifica qué controles expone tu versión de Vigilio. Construye la sesión con presets, automatización y rutas nativas que puedas reabrir.
 
 | Función comprobada | Cómo usarla |
@@ -690,7 +703,7 @@ Apan · PAN · -100…100 · 0 · 1
 Alevel · LEVEL · 0…100 · 65 · 1
 Aphase · PHASE · 0…360 · 0 · 1
 Arand · RAND · 0…100 · 0 · 1
-Awarp · WARP · 0…4 · 0 · 1
+Awarp · WARP · 0…5 · 0 · 1
 Aamount · AMOUNT · 0…100 · 0 · 1
 Aroute · ROUTE · 0…2 · 1 · 1
 Bon · ON · 0…1 · 0 · 1
@@ -708,7 +721,7 @@ Bpan · PAN · -100…100 · 0 · 1
 Blevel · LEVEL · 0…100 · 65 · 1
 Bphase · PHASE · 0…360 · 0 · 1
 Brand · RAND · 0…100 · 0 · 1
-Bwarp · WARP · 0…4 · 0 · 1
+Bwarp · WARP · 0…5 · 0 · 1
 Bamount · AMOUNT · 0…100 · 0 · 1
 Broute · ROUTE · 0…2 · 1 · 1
 Con · ON · 0…1 · 0 · 1
@@ -726,11 +739,11 @@ Cpan · PAN · -100…100 · 0 · 1
 Clevel · LEVEL · 0…100 · 65 · 1
 Cphase · PHASE · 0…360 · 0 · 1
 Crand · RAND · 0…100 · 0 · 1
-Cwarp · WARP · 0…4 · 0 · 1
+Cwarp · WARP · 0…5 · 0 · 1
 Camount · AMOUNT · 0…100 · 0 · 1
 Croute · ROUTE · 0…2 · 1 · 1
 F1on · ON · 0…1 · 0 · 1
-F1type · TYPE · 0…6 · 0 · 1
+F1type · TYPE · 0…8 · 0 · 1
 F1cut · CUTOFF · 0…100 · 75 · 1
 F1res · RES · 0…100 · 10 · 1
 F1drive · DRIVE · 0…100 · 0 · 1
@@ -739,7 +752,7 @@ F1pan · PAN · -100…100 · 0 · 1
 F1mix · MIX · 0…100 · 100 · 1
 F1level · LEVEL · 0…100 · 100 · 1
 F2on · ON · 0…1 · 0 · 1
-F2type · TYPE · 0…6 · 0 · 1
+F2type · TYPE · 0…8 · 0 · 1
 F2cut · CUTOFF · 0…100 · 75 · 1
 F2res · RES · 0…100 · 10 · 1
 F2drive · DRIVE · 0…100 · 0 · 1
@@ -847,7 +860,7 @@ lfo6Phase · PHASE · 0…360 · 0 · 1
 macro1 · M1 FILT · 0…100 · 0 · 1
 macro2 · M2 RATE · 0…100 · 0 · 1
 macro3 · M3 TIGHT · 0…100 · 0 · 1
-macro4 · M4 NOISE · 0…100 · 0 · 1
+macro4 · M4 LIBRE · 0…100 · 0 · 1
 macro5 · M5 BODE · 0…100 · 0 · 1
 macro6 · M6 DELAY · 0…100 · 0 · 1
 macro7 · M7 REV · 0…100 · 0 · 1
@@ -1555,12 +1568,11 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-546 parámetros de 29 familias en v151. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+572 parámetros de 29 familias en v165. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
-#### Vigilio Synth · synth · 283
+#### Vigilio Synth · synth · 309
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Aon | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | Amode | MOTOR | number | 0 a 3 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL | No | No |
 | Awave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
@@ -1577,7 +1589,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Alevel | LEVEL | number | 0 a 100 | 1 | 65 | — | No | Sí |
 | Aphase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
 | Arand | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
-| Awarp | WARP | number | 0 a 4 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal | No | No |
+| Awarp | WARP | number | 0 a 5 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal · 5 = Hard Sync | No | No |
 | Aamount | AMOUNT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Aroute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
 | AmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
@@ -1603,7 +1615,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Blevel | LEVEL | number | 0 a 100 | 1 | 65 | — | No | Sí |
 | Bphase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
 | Brand | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
-| Bwarp | WARP | number | 0 a 4 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal | No | No |
+| Bwarp | WARP | number | 0 a 5 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal · 5 = Hard Sync | No | No |
 | Bamount | AMOUNT | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | Broute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
 | BmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
@@ -1629,7 +1641,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Clevel | LEVEL | number | 0 a 100 | 1 | 65 | — | No | Sí |
 | Cphase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
 | Crand | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
-| Cwarp | WARP | number | 0 a 4 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal | No | No |
+| Cwarp | WARP | number | 0 a 5 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal · 5 = Hard Sync | No | No |
 | Camount | AMOUNT | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | Croute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
 | CmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
@@ -1640,31 +1652,48 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | CgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
 | CgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
 | oscQuality | Calidad de osciladores | number | 0 a 1 | 1 | 0 | — | No | No |
+| grainSeed | GRAIN SEED | number | 0 a 65535 | 1 | 0 | — | No | No |
 | wtInterpolation | Interpolación wavetable | number | 0 a 1 | 1 | 0 | — | No | No |
 | outputClean | Salida del Synth | number | 0 a 1 | 1 | 0 | 0 = Procesada · 1 = Limpia | No | No |
 | driveOversampling | Oversampling de Drive y salida | number | 0 a 2 | 1 | 0 | 0 = 1× · 1 = 2× · 2 = 4× | No | No |
 | comp3b | Compresión 3 bandas | number | 0 a 1 | 1 | 0 | — | No | No |
 | bodeSingleSide | Modo BODE | number | 0 a 1 | 1 | 0 | 0 = Modulación en anillo · 1 = Desplazamiento de frecuencia | No | No |
+| bodeAlignSsb | Alinear SSB | number | 0 a 1 | 1 | 0 | — | No | No |
 | AsamplePlay | Reproducción Sample | number | 0 a 1 | 1 | 0 | — | No | No |
 | AsampleRoot | Raíz del audio (MIDI) | number | 0 a 127 | 1 | 60 | — | No | No |
 | AsampleLoopStart | Inicio del loop % | number | 0 a 99 | 0.25 | 0 | — | No | No |
 | AsampleLoopEnd | Fin del loop % | number | 1 a 100 | 0.25 | 100 | — | No | No |
+| AformantShift | FORMANT | number | -12 a 12 | 0.1 | 0 | — | No | No |
+| AspectralFocus | TONAL | number | 0 a 100 | 1 | 0 | — | No | No |
+| AspectralFreeze | Freeze | number | 0 a 1 | 1 | 0 | — | No | No |
+| AgrnStereo | STEREO | number | 0 a 100 | 1 | 0 | — | No | No |
+| AgrnSnap | TRANSIENT | number | 0 a 100 | 1 | 0 | — | No | No |
 | AspectralSource | Fuente espectral | number | 0 a 1 | 1 | 0 | — | No | No |
 | BsamplePlay | Reproducción Sample | number | 0 a 1 | 1 | 0 | — | No | No |
 | BsampleRoot | Raíz del audio (MIDI) | number | 0 a 127 | 1 | 60 | — | No | No |
 | BsampleLoopStart | Inicio del loop % | number | 0 a 99 | 0.25 | 0 | — | No | No |
 | BsampleLoopEnd | Fin del loop % | number | 1 a 100 | 0.25 | 100 | — | No | No |
+| BformantShift | FORMANT | number | -12 a 12 | 0.1 | 0 | — | No | No |
+| BspectralFocus | TONAL | number | 0 a 100 | 1 | 0 | — | No | No |
+| BspectralFreeze | Freeze | number | 0 a 1 | 1 | 0 | — | No | No |
+| BgrnStereo | STEREO | number | 0 a 100 | 1 | 0 | — | No | No |
+| BgrnSnap | TRANSIENT | number | 0 a 100 | 1 | 0 | — | No | No |
 | BspectralSource | Fuente espectral | number | 0 a 1 | 1 | 0 | — | No | No |
 | CsamplePlay | Reproducción Sample | number | 0 a 1 | 1 | 0 | — | No | No |
 | CsampleRoot | Raíz del audio (MIDI) | number | 0 a 127 | 1 | 60 | — | No | No |
 | CsampleLoopStart | Inicio del loop % | number | 0 a 99 | 0.25 | 0 | — | No | No |
 | CsampleLoopEnd | Fin del loop % | number | 1 a 100 | 0.25 | 100 | — | No | No |
+| CformantShift | FORMANT | number | -12 a 12 | 0.1 | 0 | — | No | No |
+| CspectralFocus | TONAL | number | 0 a 100 | 1 | 0 | — | No | No |
+| CspectralFreeze | Freeze | number | 0 a 1 | 1 | 0 | — | No | No |
+| CgrnStereo | STEREO | number | 0 a 100 | 1 | 0 | — | No | No |
+| CgrnSnap | TRANSIENT | number | 0 a 100 | 1 | 0 | — | No | No |
 | CspectralSource | Fuente espectral | number | 0 a 1 | 1 | 0 | — | No | No |
 | matrixDetail | Resolución Matrix | number | 0 a 1 | 1 | 0 | — | No | No |
-| bModAMode | B→A | number | 0 a 2 | 1 | 0 | 0 = B→A OFF · 1 = FM B→A · 2 = RM B→A | No | No |
-| bModADepth | B→A | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| bModAMode | B/C→A | number | 0 a 8 | 1 | 0 | 0 = B→A OFF · 1 = FM B→A · 2 = RM B→A · 3 = AM B→A · 4 = PM B→A · Sine · 5 = FM C→A · 6 = RM C→A · 7 = AM C→A · 8 = PM C→A · Sine | No | No |
+| bModADepth | DEPTH | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | F1on | ON | number | 0 a 1 | 1 | 0 | — | No | No |
-| F1type | TYPE | number | 0 a 6 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH · 4 = FORMANT · 5 = COMB · 6 = DUAL RES | No | No |
+| F1type | TYPE | number | 0 a 8 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH · 4 = FORMANT · 5 = COMB · 6 = DUAL RES · 7 = COMB FB + · 8 = COMB FB − | No | No |
 | F1cut | CUTOFF | number | 0 a 100 | 1 | 75 | — | Sí | Sí |
 | F1res | RES | number | 0 a 100 | 1 | 10 | — | No | Sí |
 | F1drive | DRIVE | number | 0 a 100 | 1 | 0 | — | No | Sí |
@@ -1673,7 +1702,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | F1mix | MIX | number | 0 a 100 | 1 | 100 | — | No | Sí |
 | F1level | LEVEL | number | 0 a 100 | 1 | 100 | — | No | Sí |
 | F2on | ON | number | 0 a 1 | 1 | 0 | — | No | No |
-| F2type | TYPE | number | 0 a 6 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH · 4 = FORMANT · 5 = COMB · 6 = DUAL RES | No | No |
+| F2type | TYPE | number | 0 a 8 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH · 4 = FORMANT · 5 = COMB · 6 = DUAL RES · 7 = COMB FB + · 8 = COMB FB − | No | No |
 | F2cut | CUTOFF | number | 0 a 100 | 1 | 75 | — | No | Sí |
 | F2res | RES | number | 0 a 100 | 1 | 10 | — | No | Sí |
 | F2drive | DRIVE | number | 0 a 100 | 1 | 0 | — | No | Sí |
@@ -1689,8 +1718,18 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | subRoute | ROUTE | number | 0 a 2 | 1 | 0 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
 | noiseOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
 | noiseLevel | LEVEL | number | 0 a 100 | 1 | 10 | — | No | Sí |
-| noiseColor | COLOR | number | 0 a 100 | 1 | 70 | — | No | No |
+| noiseColor | COLOR | number | 0 a 100 | 1 | 70 | — | No | Sí |
 | noiseRoute | ROUTE | number | 0 a 2 | 1 | 0 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
+| noiseType | Textura | number | 0 a 8 | 1 | 0 | 0 = White · 1 = Pink · 2 = Brown · 3 = Blue · 4 = Vinyl · 5 = Air · 6 = Metallic · 7 = Digital · 8 = WAV | No | No |
+| noisePitch | PITCH | number | -36 a 36 | 0.1 | 0 | — | No | Sí |
+| noisePan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
+| noiseWidth | WIDTH | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| noisePhase | START | number | 0 a 99 | 1 | 0 | — | No | No |
+| noiseRandom | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
+| noiseSeed | SEED | number | 0 a 65535 | 1 | 0 | — | No | No |
+| noiseKeytrack | KEY | number | 0 a 1 | 1 | 0 | — | No | No |
+| noiseLoop | LOOP | number | 0 a 1 | 1 | 1 | — | No | No |
+| noiseDirect | DIRECT | number | 0 a 1 | 1 | 0 | — | No | No |
 | attack | ATK | number | 0 a 2000 | 1 | 5 | — | No | No |
 | hold | HOLD | number | 0 a 2000 | 1 | 0 | — | No | No |
 | decay | DEC | number | 10 a 3000 | 1 | 250 | — | No | No |
@@ -1781,7 +1820,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | macro1 | M1 FILT | number | 0 a 100 | 1 | 0 | — | Sí | No |
 | macro2 | M2 RATE | number | 0 a 100 | 1 | 0 | — | Sí | No |
 | macro3 | M3 TIGHT | number | 0 a 100 | 1 | 0 | — | Sí | No |
-| macro4 | M4 NOISE | number | 0 a 100 | 1 | 0 | — | Sí | No |
+| macro4 | M4 LIBRE | number | 0 a 100 | 1 | 0 | — | Sí | No |
 | macro5 | M5 BODE | number | 0 a 100 | 1 | 0 | — | No | No |
 | macro6 | M6 DELAY | number | 0 a 100 | 1 | 0 | — | No | No |
 | macro7 | M7 REV | number | 0 a 100 | 1 | 0 | — | No | No |
@@ -1795,7 +1834,6 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | distQ | Q | number | 0.5 a 12 | 0.1 | 1.9 | — | No | No |
 | distMix | MIX | number | 0 a 100 | 1 | 100 | — | No | Sí |
 | fxBodeOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
-| bodeAlignSsb | Alinear SSB | number | 0 a 1 | 1 | 0 | — | No | No |
 | bodeMono | MONO IN | number | 0 a 1 | 1 | 0 | — | No | No |
 | bodeShift | SHIFT | number | -500 a 500 | 1 | 28 | — | No | Sí |
 | bodeRange | RANGE | number | 1 a 4 | 1 | 1 | — | No | No |
@@ -1820,8 +1858,8 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | reverb | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | fxChorusOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | chorus | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| eqMidOn | Banda media | number | 0 a 1 | 1 | 0 | — | No | No |
 | fxEqOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
+| eqMidOn | Banda media | number | 0 a 1 | 1 | 0 | — | No | No |
 | eqLow | EQ LOW | number | -12 a 12 | 1 | 0 | — | No | No |
 | eqMidFreq | MID FREQ | number | 120 a 8000 | 1 | 850 | — | No | No |
 | eqMidGain | MID GAIN | number | -12 a 12 | 1 | 0 | — | No | No |
@@ -2019,15 +2057,15 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | fbMix | FB Mix | number · % | 0 a 100 | 1 | 45 | — | No | — |
 | outDb | Output | number · dB | -18 a 12 | 0.5 | -1.5 | — | Sí | — |
 | wet | Wet | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
-| mode | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode | No | — |
+| mode | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode · 8 = Tape Knee | No | — |
 | autoGain | autoGain | boolean | — | — | 1 | — | No | — |
 | osLive | — | string | — | — | "" | none = 1× · 2x = 2× · 4x = 4× | No | — |
 | matchLive | matchLive | boolean | — | — | false | — | No | — |
 | cleanFilters | cleanFilters | boolean | — | — | — | — | No | — |
 | preCut | Pre HP | number · Hz | 20 a 1200 | 10 | 20 | — | No | — |
 | postCut | Post LP | number · Hz | 1200 a 20000 | 200 | 20000 | — | No | — |
-| posMode | — | number | — | — | 1 | 0 = + Soft Clip · 1 = + Analog Tube · 2 = + Hard Clip · 3 = + Sine Fold · 4 = + Digital Step · 5 = + Asym Grit · 6 = + Even Bias · 7 = + Warm Diode | No | — |
-| negMode | — | number | — | — | 5 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode | No | — |
+| posMode | — | number | — | — | 1 | 0 = + Soft Clip · 1 = + Analog Tube · 2 = + Hard Clip · 3 = + Sine Fold · 4 = + Digital Step · 5 = + Asym Grit · 6 = + Even Bias · 7 = + Warm Diode · 8 = + Tape Knee | No | — |
+| negMode | — | number | — | — | 5 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode · 8 = - Tape Knee | No | — |
 | fbAmt | FB Amt | number · % | -90 a 90 | 1 | 52 | — | No | — |
 | fbDamp | Damp | number · Hz | 400 a 16000 | 100 | 4200 | — | No | — |
 | previewHq | Vista previa HQ | boolean | — | — | false | — | No | — |
@@ -2070,24 +2108,24 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | fbOn | Tuned Feedback post-suma | boolean | — | — | false | — | No | — |
 | outDb | Master | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
 | lowBip | Saturación bipolar independiente +/- banda LOW | boolean | — | — | false | — | No | — |
-| lowM | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode | No | — |
+| lowM | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode · 8 = Tape Knee | No | — |
 | lowW | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
 | midBip | Saturación bipolar independiente +/- banda MID | boolean | — | — | false | — | No | — |
-| midM | — | number | — | — | 1 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode | No | — |
+| midM | — | number | — | — | 1 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode · 8 = Tape Knee | No | — |
 | midW | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
 | highBip | Saturación bipolar independiente +/- banda HIGH | boolean | — | — | false | — | No | — |
-| highM | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode | No | — |
+| highM | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode · 8 = Tape Knee | No | — |
 | highW | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
 | dynamics | Compresión por banda | boolean | — | — | — | — | No | — |
-| lowNegM | — | number | — | — | 0 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode | No | — |
+| lowNegM | — | number | — | — | 0 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode · 8 = - Tape Knee | No | — |
 | lowNegD | -Drive dB | number | 0 a 24 | 1 | 0 | — | No | — |
 | lowThreshold | Thresh | number · dB | -60 a 0 | 1 | — | — | No | — |
 | lowRatio | Ratio | number · :1 | 1 a 12 | 0.25 | — | — | No | — |
-| midNegM | — | number | — | — | 5 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode | No | — |
+| midNegM | — | number | — | — | 5 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode · 8 = - Tape Knee | No | — |
 | midNegD | -Drive dB | number | 0 a 24 | 1 | 6 | — | No | — |
 | midThreshold | Thresh | number · dB | -60 a 0 | 1 | — | — | No | — |
 | midRatio | Ratio | number · :1 | 1 a 12 | 0.25 | — | — | No | — |
-| highNegM | — | number | — | — | 0 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode | No | — |
+| highNegM | — | number | — | — | 0 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode · 8 = - Tape Knee | No | — |
 | highNegD | -Drive dB | number | 0 a 24 | 1 | 0 | — | No | — |
 | highThreshold | Thresh | number · dB | -60 a 0 | 1 | — | — | No | — |
 | highRatio | Ratio | number · :1 | 1 a 12 | 0.25 | — | — | No | — |
@@ -2260,7 +2298,7 @@ En JSON usa el tipo exacto que publica el control. Por ejemplo, un índice de mo
 | --- | --- |
 | `F1type`, `F2type` | `0` LP, `1` HP, `2` BP, `3` Notch, `4` Formant, `5` Comb y `6` Dual Res. El Comb actual es *feed-forward*. |
 | `Aroute`, `Broute`, `Croute` | `0` Main, `1` F1, `2` F2. Enciende el filtro y comprueba qué oscilador llega a él. |
-| `bModAMode`, `bModADepth` | `0` apagado, `1` FM, `2` RM. La profundidad se expresa de `0` a `100`. Comprueba que ambos osciladores cubran la nota y su velocidad en el mapa. |
+| `bModAMode`, `bModADepth` | `0` apagado, `1` FM, `2` RM, `3` AM, `4` PM senoidal con A en WT. 5–8 eligen FM, RM, AM o PM desde C. La profundidad se expresa de `0` a `100`. Comprueba que ambos osciladores cubran la nota y su velocidad en el mapa. |
 | `compMB`, `comp3b` | Para usar el compresor interno de tres bandas, activa el módulo y configura `comp3b: 1`. `compMB` por sí solo ajusta el carácter del compresor de una banda. |
 | `bodeSingleSide` | `0` modulación en anillo, `1` desplazamiento SSB. La ruta SSB actual añade 255 muestras de retardo en la rama procesada. Compara bypass y mezcla parcial en mono antes de decidir la cantidad. |
 | `driveOversampling`, `matrixDetail`, `AmorphMode` | Oversampling de Drive de `0` a `2` (1×, 2×, 4×). `matrixDetail: 1` usa una cuadrícula adaptativa, según las rutas. `AmorphMode` acepta `0–4`. Escucha un cambio por vez y comprueba carga y transitorios. |
