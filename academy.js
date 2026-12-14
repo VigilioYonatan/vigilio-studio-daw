@@ -1,4 +1,4 @@
-/* Academy v166 */
+/* Academy v167 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -60,6 +60,7 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <h3 id="meaning" hidden>¿De qué trata?</h3><p id="why"></p>
 <div id="illustration" class="case" hidden><h3>Ejemplo</h3><p id="scene"></p></div>
 <div id="outcome" hidden><h3>Qué aprenderás</h3></div>
+<details id="foundation" hidden><summary>Antes de practicar</summary><p id="recall"></p><div id="links" class="row" style="flex-wrap:wrap"></div></details>
 <button type="button" id="toWorkshop" hidden>Ir al taller ↓</button>
 </section>
 <details class="classIntro" id="primer"><summary>Qué vas a aprender · paso a paso</summary>
@@ -876,12 +877,56 @@ $('toWorkshop').onclick=()=>{
  workshop.focus({preventScroll:true});
  revealLesson(workshop)
 };
+// A detour is optional. Keep the learner's location and do not preload the other courses.
+const detours=[];
+function studyLink(c,i,back=false){
+ const previous=detours.at(-1);
+ if(back&&previous){
+  detours.pop();
+  if(previous.destination!==previous.course)prefs.last[previous.destination]=previous.savedIndex
+ }else if(!back)detours.push({course,index,mode,level:$('level').value,destination:c,savedIndex:prefs.last[c]??0});
+ const target=back?previous:{course:c,index:i,mode:0,level:''};
+ if(!target)return;
+ mode=target.mode;$('mode').selectedIndex=mode;
+ prefs.last[target.course]=target.index;
+ switchCourse(target.course);
+ if(target.level){$('level').value=target.level;if(courses[course])list(target.index)}
+}
+// Listening and performing an actual workflow action are separate milestones.
+// Historical completions remain valid even when a lesson gains a new practical check.
+function verifyPractice(box,mem,requirement){
+ let output=box.querySelector('[data-proof]');
+ if(!output){
+  output=document.createElement('small');output.dataset.proof='';
+  output.setAttribute('role','status');output.style.display='block';
+  box.querySelector('[id$="-step"]').after(output)
+ }
+ const [met,hint]=requirement||[true,''];
+ if(mem.rehearsed&&met)mem.free=true;
+ const message=!hint?'':mem.free?'✓ Práctica registrada':met?'✓ Aplicación registrada · completa la escucha y la bitácora.':'Aplicación pendiente · '+hint;
+ if(output.textContent!==message)output.textContent=message;
+ output.hidden=!message;
+}
+function foundation(active){
+ const group=$('foundation'),links=$('links'),back=detours.at(-1);
+ links.replaceChildren();group.hidden=!active||(!row.prep&&!back);
+ if(group.hidden)return;
+ group.open=!!back;
+ const link=(caption,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=caption;b.onclick=fn;links.append(b)};
+ text('recall',row.prep?.note||'Puedes volver a la clase que estabas preparando.');
+ if(back)link('↩ Volver a '+codes[back.course]+' · '+(back.index+1),()=>studyLink(0,0,true));
+ for(const [code,n,name] of row.prep?.refs||[]){
+  const c=codes.indexOf(code);
+  link((prefs.done[c+'-'+(n-1)]?'✓ ':'Repasar ')+code+' · '+n+' · '+name,()=>studyLink(c,n-1));
+ }
+}
 function primer(label='',tip='',target='',styleLesson){
  const panel=$('primer');
  const [intro,example,scene,outcome,glossaryOverride]=primers.get(codes[course])?.[index]||[row.why];
  const style=label&&Number.isInteger(styleLesson)?primers.get(codes[course])?.[styleLesson-1]:null;
  const lesson=style?[style[0],style[2],style[3]]:Array.isArray(styleLesson)?styleLesson:!label&&scene?[intro,scene,outcome]:null;
  const opening=$('opening');
+ foundation(!label&&mode!==2);
  for(const id of ['meaning','illustration','outcome','toWorkshop'])$(id).hidden=!lesson;
  opening.style.marginBottom=lesson?'':'10px';
  text('scene',lesson?.[1]||'');
@@ -920,6 +965,7 @@ function primer(label='',tip='',target='',styleLesson){
  'Elige Sine, activa BPM y prueba Rate en 1/4 con T y el puntillo apagados. Mantén una nota durante cuatro pulsos.',
  'Cambia a 1/8 sin tocar la cantidad. Luego vuelve a 1/4 y reduce solo la cantidad. ¿Qué cambia en cada caso?']:
  demo?row.steps.slice(0,2):
+ course>=6&&course<=9?row.steps:
  course<=2?[example,...row.pair.map((x,i)=>'Escucha '+(i?'B':'A')+' · '+x.label.replace(/^[AB] · /,'')),row.listen]:
  [...row.pair.map((x,i)=>'Escucha '+(i?'B':'A')+' · '+x.label.split(' · '+row.listen)[0].replace(/^[AB] · /,'')),...(course===4||course===9?['Describe el resultado con tus palabras y elige la versión que sirve mejor al objetivo.']:[row.steps[1]])];
  $('firstSteps').replaceChildren(...[...new Set(steps.filter(Boolean))].map(s=>make('li',s)));
@@ -980,7 +1026,7 @@ function choose(i){
   $('theory').hidden=false;
   // Give each workshop its own subtree so a delayed callback cannot update the next lesson.
   const box=document.createElement('div');$('theory').append(box);
-  theory=workshop({box,row,special,index,prefs,key,tools,save,stop,markStar,
+  theory=workshop({box,row,special,index,prefs,key,tools,save,stop,markStar,verifyPractice,
    context:()=>ctx??=new AudioContext(),find:()=>{$('project').open=true;$('find').click()},
    finish:()=>{
     if(host.hidden||!box.isConnected)return;
@@ -991,7 +1037,7 @@ function choose(i){
  }
  if(course>=4&&course<=9&&theory){
   text('practiceText',row.steps.join('\n\n'));text('task',row.task);text('challenge',row.challenge);text('listen',row.listen);
-  text('detail',row.listen+'\n\nMaterial original para ampliar en tu propia sesión. Los valores y nombres de panel pueden variar.\n'+row.detail);
+  text('detail',course>=6?[row.prep?.note,row.listen,row.steps[2]].filter(Boolean).join('\n\n'):row.listen+'\n\nMaterial original para ampliar en tu propia sesión. Los valores y nombres de panel pueden variar.\n'+row.detail);
  }
  if(course===3&&theory){text('listen','Escucha · '+row.steps[2]);text('practiceText',row.steps.join('\n\n'));text('task',row.task);text('challenge',row.challenge);text('detail','En Vigilio Synth · '+row.nativeTip+([21,33,34].includes(index)?'':'\n\nContexto del material original · '+row.detail))}
  text('videoTitle',row.refs?'YouTube · '+row.refs.length+' referencias':'YouTube · Refuerzo en español · '+guideVideo()[2]);
@@ -1069,7 +1115,7 @@ window.vdCourse=data=>{
  }
  courses[n]=data;if(n===course&&!host.hidden)list(prefs.last[n])
 };
-tabs.forEach((id,i)=>$(id).onclick=()=>switchCourse(i));
+tabs.forEach((id,i)=>$(id).onclick=()=>{detours.length=0;switchCourse(i)});
 $('mode').onchange=()=>{mode=$('mode').selectedIndex;if(courses[course])list(index)};
 $('level').onchange=()=>{if(courses[course])list()};
 $('lesson').onchange=()=>{if($('lesson').value)choose(+$('lesson').value)};

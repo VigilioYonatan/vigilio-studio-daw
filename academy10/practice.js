@@ -1,4 +1,4 @@
-/* Academy v166 */
+/* Academy v167 */
 'use strict';
 (() => {
  const nav=$('nav'),course=$('course'),panel='<section class="panel learn">';
@@ -8,7 +8,43 @@
  const jumpToLab=k=>{activeLab=k;setView('labs')};
  const history=()=>S.recent||[];
  const totals=()=>Object.values(v4State()).filter(r=>r.done).length;
- const route=[1,7,66,21,61,137,138,139,140,101,141,142,187,71,126,172,200];
+ const route=[1,7,21,61,66,71,101,137,138,139,140,141,142,187];
+ // Una fila por decena. Los números son clases (desde 1), nunca índices de S.done.
+ const bases=`0 1 1 3 3 5 6 7 3 3,9
+10 6,11 12 12,13 14 2 2,16 17 18 18
+19,20 1,5,10 7,12,13 22,23 3 25 25 26,27 1 4,29
+29,30 4,29 20,30 6,30 4,29 4,5 30,34 14,18 18,38 16,30
+19,40 9,10 21,24 4,9 41,44 21,33 43,46 40,41 45,47,48 49
+45,48 7,10 23 23,22 23 14,24,55 11,56 54 23,37 14,23
+22,60 18,20 62 19,20 18,64 21,62 27,46,66 22,24,51 42,68 35,55
+5,25,47 35,36 28 31,36 20,28,42 8,14 5,29 37,77 40,78 34,43
+32,75 36,47 40,21 15,42 55,56 43,62 31,79 59,87 28,87 32,77
+32,36 33,40 46,92 39,64 41,48 41 44,48 48,51 40,51,98 50,68,99
+51,68 27,101 55,68 56,103 55,104 105 13,14 56,107 55,56 57,109
+6,60 58,60 69,112 17,18 17,114 17,18 64,94 66,67,68 99 40,79
+87,120 73,87 59,121 37,122 80,88 87,120 81,90 75,90 47,91 91,129
+33,92 80,131 93,132 27,47 36,82 25,28 136 137 26,137 137,138,139
+136,137 26,27 25,26 71 102,140 102,145 27,136 147 98,120 100,101,148,149
+9,97 51,151 95,152 151,152 68,151 57,151 42,51 99,155 153,154 8,52
+107,160 56,107 58,77,112 104,108,163 84,157 85,165 84,118 69,167 75,134 75,83
+98,149 76,77 29,172 78,79,173 149,174 21,172 99,171 128,129,177 118,177 89,177
+62,85,177 121,141,177 118,140,145 134,163 102,184 177,178 101,136,147 155,187 66,188 148,189
+98,158 149,169 95,171 175,193 153,157 101,165,187 159,160,191 175,192 173,194,198 150,196,197,199`.split(/\s+/).map(v=>v==='0'?[]:v.split(',').map(Number));
+ function learningOrder(ids){
+  const seen=new Set(),order=[];
+  function visit(n){
+   if(seen.has(n)||S.done[n-1]||!bases[n-1])return;
+   seen.add(n);bases[n-1].forEach(visit);order.push(n)
+  }
+  ids.forEach(visit);return order.length?order:[...new Set(ids)]
+ }
+ const reviewStack=[];
+ function recall(n){
+  const refs=bases[n-1];
+  if(!refs.length)return '<p class="note">Punto de partida · solo necesitas escuchar.</p>';
+  return '<details id="recall10"><summary>Antes de practicar · '+refs.map(i=>esc(LESSONS[i-1].title)).join(' · ')+'</summary>'+
+   refs.map(i=>'<p><button data-recall="'+i+'">'+(S.done[i-1]?'✓ ':'')+i+' · '+esc(LESSONS[i-1].title)+'</button> '+esc(lessonMeaning[i-1])+'</p>').join('')+'</details>'
+ }
  const checkpoint=[50,100,150,200];
  const titles=['Toca un motivo de oído y conserva el pulso','Transcribe ocho compases y toca dos versiones','Reconstruye una referencia y explica tres diferencias','Convierte la referencia en una obra propia'];
  const tools=()=>{try{return parent.vdAcademyTools}catch{return null}};
@@ -168,6 +204,126 @@
   }))
  }
  blindLab=listeningTest;
+ // Acotar solo el acceso desde la clase. La pestaña de laboratorios conserva todos sus modos.
+ window.practiceLesson10=n=>{
+  window.guidedLesson10=n;
+  try{jumpToLab(labKey(LESSONS[n-1].lab))}
+  finally{window.guidedLesson10=0}
+ };
+ function guidedPractice(n){
+  const l=LESSONS[n-1],host=$('labBody');
+  const info=document.createElement('section');info.className='learn';
+  info.innerHTML='<h3>'+n+' · '+esc(l.title)+'</h3><p>'+esc(l.method)+'</p><p>'+esc(l.task)+'</p>';
+  if(n<=25&&![2,3,7,16].includes(n))host.replaceChildren();
+  host.prepend(info);
+  const row=document.createElement('div'),out=document.createElement('p');
+  row.className='row';out.className='tip';out.setAttribute('role','status');
+  const button=(label,fn,parent=row)=>{
+   const b=document.createElement('button');b.textContent=label;b.onclick=fn;parent.append(b);return b
+  };
+  const done=document.createElement('div');done.className='row';info.append(done);
+  button('Volver a clase',()=>jump(n-1),done);
+  if(n<=25)button('Laboratorio completo',()=>openLab(activeLab),done);
+  if(n>25)return;
+  const play=fn=>{stopAudio();audio();fn()};
+  const hear=(notes,d=.44)=>play(()=>notes.forEach((note,i)=>tone(note,.04+i*d,d*.8,'triangle',.43)));
+  if(n===2||n===16){
+   if(n===16){
+    info.append(row);for(const bpm of [60,90,120])button('▶ '+bpm+' BPM',()=>play(()=>{for(let i=0;i<12;i++)drum(2,i*60/bpm,.55)}));
+    info.insertAdjacentHTML('beforeend','<p>Elige una velocidad y pulsa TAP nueve veces. Deja el botón Clic para el ejercicio de pulso interno. Pulsa Reiniciar entre referencias.</p>')
+   }
+   return
+  }
+  if(n===3||n===7){
+   $('earType').value=n===3?'Dirección':'Intervalos';
+   $('earType').parentElement.hidden=true;$('v4EarType')?.closest('.tile')?.remove();
+   host.querySelector('h2').textContent=n===3?'¿Sube, baja o se repite?':'Unísono, tercera mayor, quinta justa u octava';
+   host.querySelector('h2 + p').textContent='Escucha diez pares. Responde antes de pedir el siguiente. Busca ocho aciertos.';
+   return
+  }
+  info.append(row,out);
+  button('▶ A',()=>demo(l,false));button('▶ B',()=>demo(l,true));out.textContent=demoDescription(n-1);
+  const keys=document.createElement('div');keys.className='row';info.append(keys);
+  const noteName=v=>['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'][v%12]+(Math.floor(v/12)-1);
+  if(n===1||n===22){
+   button('Solo bajo',()=>play(()=>[36,36,41,43].forEach((v,i)=>tone(v,i*.65,.52,'sine',.52))));
+   if(n===1){
+    button('Solo golpes',()=>play(()=>{for(let i=0;i<4;i++)drum(0,i*.65,.55)}));
+    button('Solo melodía',()=>play(()=>[72,76,74,79].forEach((v,i)=>tone(v,i*.65,.3,'triangle',.55))))
+   }
+  }else if(n===5){
+   for(const v of [57,69,81])button(noteName(v)+' · '+(220*2**((v-57)/12))+' Hz',()=>hear([v]),keys)
+  }else if(n===4||n===9||n===10){
+   let target=[],answer=[],ready=0;
+   const replay=()=>{answer=[];hear(target);ready=ctx.currentTime+target.length*.44+(n===9?3:0);out.textContent=n===10?'Dibuja una flecha por cada cambio. Toca las notas para comprobar.':'Escucha, espera y toca lo que recuerdas.'};
+   const pool=n===4?[55,56,57,58,59]:[60,62,64,65,67,69];
+   const next=size=>{target=Array.from({length:size},()=>pool[Math.floor(Math.random()*pool.length)]);replay()};
+   button('Nuevo',()=>next(n===4?1:n===9?3:4));if(n===9)button('Cinco notas',()=>next(5));
+   button('Repetir',()=>target.length&&replay());
+   for(const v of pool)button(noteName(v),()=>{
+    if(!target.length){hear([v]);out.textContent='Pulsa Nuevo para empezar.';return}
+    if(ctx.currentTime<ready){out.textContent=n===9?'Deja pasar tres segundos después de escuchar.':'Espera al final del ejemplo.';return}
+    hear([v]);answer.push(v);
+    if(answer.length<target.length){out.textContent=answer.map(noteName).join(' · ');return}
+    const ok=answer.every((a,i)=>a===target[i]),shape=target.slice(1).map((a,i)=>a>target[i]?'↑':a<target[i]?'↓':'→');
+    out.textContent=(ok?'✓ Coincide. ':'Revisa · ')+target.map(noteName).join(' · ')+' '+shape.join(' ');
+    score(l.title,ok);target=[];answer=[]
+   },keys)
+  }else if(n===6||n===8){
+   let first=null;
+   for(let v=60;v<=79;v++)button(noteName(v),()=>{
+    if(first===null){first=v;hear([v]);out.textContent='Desde '+noteName(v)+' · elige la segunda tecla.';return}
+    const delta=v-first,ok=n===8?delta===7:delta===1||delta===2;
+    hear([first,v]);out.textContent=(ok?'✓ ':'')+noteName(first)+' → '+noteName(v)+' · '+delta+' semitonos'+(delta===2?' (un tono)':'');first=null
+   },keys)
+  }else if(n===11){
+   for(const v of [71,72])button('Final en '+noteName(v),()=>hear([60,64,67,71,v]))
+  }else if(n>=12&&n<=15){
+   const patterns={12:[0,2,4,5,7,9,11,12],13:[0,2,3,5,7,8,10,12],14:[0,4,7,0],15:[0,2,4,7,9]};
+   for(const root of (n===13||n===15?[60,57]:[60,62,65,67]))button('Desde '+noteName(root),()=>{
+    const values=(n===15&&root===57?[0,3,5,7,10]:patterns[n]).map(v=>root+v);
+    hear(values);out.textContent=values.map(noteName).join(' → ');keys.replaceChildren();
+    for(const note of new Set(values))button(noteName(note),()=>hear([note]),keys)
+   })
+  }else if(n===17){
+   for(const size of [3,4])button(size+'/4 · 90 BPM',()=>{
+    demo(l,size===4);keys.replaceChildren();
+    for(let i=0;i<12/size;i++){
+     const group=document.createElement('span');group.className='tile';
+     group.innerHTML='<b>1</b> 2 3'+(size===4?' 4':'');keys.append(group)
+    }
+    out.textContent=12/size+' grupos · marca el 1 sin acelerar.'
+   })
+  }else if(n>=18&&n<=21){
+   let values=Array(8).fill(0);
+   const draw=()=>{
+    keys.replaceChildren();
+    values.forEach((level,i)=>{
+     const label=(Math.floor(i*4/values.length)+1)+(values.length===8&&i%2?' y':values.length===16?'·'+(i%4+1):'');
+     const b=button(label+' '+['–','●','▲'][level],()=>{values[i]=n===20?(level===1?2:1):1-level;draw();keys.children[i].focus()},keys);
+     b.classList.toggle('on',!!level);b.setAttribute('aria-pressed',String(!!level))
+    })
+   };
+   if(n===18)for(const div of [4,8,16])button('1/'+div,()=>{values=Array(div).fill(1);draw()});
+   if(n!==21)values=Array(n===19?4:8).fill(1);draw();
+   button('▶ Mi patrón',()=>play(()=>values.forEach((v,i)=>{if(v)drum(2,i*2/values.length,v===2?.95:.42)})));
+   if(n===21)button('Comprobar',()=>{
+    const ok=values.join('')==='10010010';score(l.title,ok);
+    out.textContent=ok?'✓ Coincide con B.':'Revisa los golpes en 1, 2 y (entre 2 y 3) y 4.'
+   });
+   out.textContent=n===20?'Pulsa una casilla para alternar golpe normal ● y acentuado ▲.':'Pulsa las casillas para alternar sonido y silencio.'
+  }else if(n===23){
+   for(const v of [60,65,67])for(const third of [4,3])button(noteName(v)+(third===4?' mayor':' menor'),()=>{
+    play(()=>chord([v,v+third,v+7],.04,.85));out.textContent='Distancias desde la primera nota · 0, '+third+', 7 semitonos.'
+   },keys)
+  }else if(n===24){
+   for(let i=0;i<4;i++)button('Posición '+(i+1),()=>{
+    const v=[60,60,65,67][i];play(()=>chord([v,v+4,v+7],.04,.65))
+   },keys)
+  }else if(n===25){
+   for(const [label,w,g] of [['Seno','sine',.4],['Triángulo','triangle',.45],['Sierra','sawtooth',.25]])button(label,()=>play(()=>tone(69,.04,.75,w,g)),keys)
+  }
+ }
  const oldLab=renderLabs;
  renderLabs=()=>{
   oldLab();
@@ -175,6 +331,7 @@
   const sel=document.createElement('select');sel.setAttribute('aria-label','Laboratorio');
   LABS.forEach(([k,title],i)=>sel.add(new Option((i+1)+' · '+title,k)));sel.value=activeLab;
   sel.onchange=()=>openLab(sel.value);menu.replaceChildren(sel);
+  if(window.guidedLesson10){guidedPractice(window.guidedLesson10);if(window.guidedLesson10<=25)return}
   if(activeLab==='reference'){
    mount($('labBody'),panel+'<h3>De la hipótesis al sonido</h3><p>Escucha el ataque y después el cuerpo. ¿Cambia la altura o solo el brillo?</p><button id="rebuild10">Reconstruir en cuatro pistas</button></section>');
    for(const [name,get] of [['A',()=>refBuffer],['B',()=>replicaBuffer]]){
@@ -219,7 +376,7 @@ El oído relativo identifica notas por su relación con un sonido conocido.
 La memoria inmediata mantiene unos instantes una frase en tu mente para poder repetirla.
 El contorno es la silueta de una melodía al subir, bajar o repetir una altura.
 La tónica es la nota que se siente como lugar de descanso dentro de una tonalidad.
-La escala mayor alterna tonos y semitonos. Entre los grados 3 y 4 y entre 7 y 8 hay un semitono.
+La escala mayor alterna tonos y semitonos. Entre la tercera y la cuarta nota y entre la séptima y la octava hay un semitono.
 La menor natural tiene tercera, sexta y séptima un semitono más bajas que la mayor de la misma tónica.
 Un grado es la posición de una nota dentro de la escala contando desde la tónica.
 Una escala pentatónica tiene cinco notas distintas por octava. Do, Re, Mi, Sol y La forman una pentatónica mayor.
@@ -424,16 +581,16 @@ El registro cómodo es la zona donde puedes cantar la frase con facilidad.|La re
 Un orden agrupa cuerdas que se tocan juntas. Su afinación depende del instrumento.|El ataque determina cómo entran en vibración las cuerdas del orden.|El mapa relaciona cada combinación de orden y traste con una altura.|Rasguear cruza varios órdenes para definir un acento rítmico.|Un acorde organiza varias alturas entre los órdenes disponibles.|La melodía debe distinguirse aunque una pulsación mueva dos cuerdas.|El trémolo repite ataques para sostener el sonido percibido.|Un apagado corta la resonancia en un momento elegido.|El lenguaje de cada tradición se oye en los patrones y acentos de sus intérpretes.|Arreglar para el instrumento reparte melodía, ritmo y soporte entre sus registros.
 El teclado indica cuándo tocar y el motor genera el audio.|Una envolvente cambia un parámetro durante el ataque, el sostenimiento y la salida.|El filtro da más o menos presencia a determinadas frecuencias.|La afinación fija alturas y la polifonía limita las voces simultáneas.|Un LFO es un oscilador de baja frecuencia. Al conectarlo a un control lo mueve de forma repetida. Rate fija la velocidad, Shape la forma y Amount el recorrido.|MIDI comunica notas y gestos de control al instrumento.|FM varía la frecuencia mediante una señal y una wavetable permite recorrer formas de onda.|Los efectos procesan el sonido generado. El orden cambia lo que recibe cada etapa.|Una secuencia organiza notas o valores de control a lo largo del tiempo.|Preparar un sonido para directo implica decidir qué gestos podrás manejar mientras tocas.`.split('\n').map(line=>line.split('|'));
  const musicalExamples=`Una mezcla contiene bombo, bajo y melodía. En la primera escucha destaca la melodía. Al seguir el bajo se descubre una respuesta que antes parecía parte de la batería.
-A 60 BPM cada pulso dura un segundo. Si el clic calla cuatro tiempos y regresa donde lo esperabas, mantuviste la cuenta por dentro.
+Imagina pasos regulares. Si el clic se calla durante cuatro pasos y regresa donde lo esperabas, mantuviste la cuenta por dentro.
 Do y Sol al mismo volumen se diferencian por la altura. Subir el volumen de Do no lo convierte en Sol.
 Dos tonos puros muy cercanos producen una pulsación que se hace más lenta cuando una se acerca a la otra.
 La a 220 Hz y La a 440 Hz comparten nombre. La segunda vibra el doble de rápido y suena una octava más arriba.
 En el piano, Mi y Fa están juntos. Entre Do y Re hay otra tecla, Do sostenido. El segundo recorrido mide dos semitonos.
 Do–Mi abarca cuatro semitonos y Do–Sol siete. Con el mismo Do inicial, el segundo salto llega más alto.
-Do–Mi y Sol–Si empiezan en lugares distintos, pero ascienden la misma distancia, una tercera mayor.
+Re–La y Mi–Si empiezan en lugares distintos. Los dos pares ascienden siete semitonos, una quinta justa.
 Una frase corta termina en una pausa. Si todavía puedes cantar sus últimas tres notas, conservas una huella inmediata del sonido.
 Do–Sol–Mi–Fa sube, baja y vuelve a subir. Otra melodía puede dibujar ese mismo camino con notas diferentes.
-En una frase en Do mayor, terminar en Si puede dejar una pregunta abierta. Llegar después a Do suele dar sensación de descanso.
+En la frase Do–Mi–Sol–Si, terminar en Si puede dejar una pregunta abierta. Llegar después a Do suele dar sensación de descanso.
 En Do mayor, los pasos Mi–Fa y Si–Do son más cortos que Do–Re. Esa distribución se conserva al cambiar de tonalidad.
 La menor natural y Do mayor usan las mismas teclas blancas, pero la frase puede encontrar reposo en La en vez de Do.
 En Do mayor, los grados 1, 3 y 5 son Do, Mi y Sol. En Sol mayor son Sol, Si y Re.
@@ -526,7 +683,7 @@ Una transcripción de ocho compases puede quedar correcta en alturas y fallar en
 Una base que parecía un solo bajo puede contener un sub sostenido y una capa media recortada. Por separado se entiende qué aporta cada parte.
 La intro tiene dos capas, el estribillo cinco y el descanso vuelve a una. El dibujo ayuda a explicar el contraste aunque el volumen apenas cambie.
 Un acorde de seis notas en registro grave puede sonar confuso. Subir dos voces una octava permite distinguirlas mejor.
-En Re menor 9, Fa y Do conservan la tercera y la séptima. Si el bajo ya toca Re, esas voces resumen buena parte de la armonía.
+Con Re–Fa–La–Do, retira Do. Queda Re–Fa–La, una tríada menor. La séptima añade color a esa base.
 Sobre Re menor 7, Mi añade la novena y Sol la oncena. Cada extensión aporta un matiz distinto sobre la misma base.
 En Sol13, Mi es la trecena. En Sol7 con novena bemol, La bemol puede bajar a Sol cuando el acorde resuelve en Do.
 Re dórico y Re menor natural comparten la tónica. El primero contiene Si natural y el segundo Si bemol.
@@ -652,8 +809,30 @@ Una misma tecla MIDI puede disparar una onda de sierra o una sinusoidal según e
   [/ataque|articulaci|legato|staccato|duración|envolvente|fraseo|silencio|apagado/i,'Ataque · cómo aparece la nota|Sostén · qué ocurre mientras dura|Salida · cómo enlaza con la siguiente'],
   [/filtro|oscilador|timbre|fm y wavetable|efecto|saturación|compresión|reverb/i,'Fuente · sonido que entra|Parámetro · ajuste que vas a variar|Resultado · diferencia que puedes oír al comparar']
  ];
- function keyIdeas10(title){
-  const line=concepts10.find(([re])=>re.test(title))?.[1];
+ const firstTerms=[
+  'Capa · parte que puedes seguir por separado|Mezcla · varias partes sonando juntas',
+  'Pulso · latido regular|Clic · sonido que te ayuda a mantenerlo',
+  'Altura · grave o agudo|Intensidad · fuerte o suave',
+  'Referencia · nota que quieres igualar|Desvío · cuánto te separas de ella',
+  'Frecuencia · vibraciones por segundo, en Hz|Octava · duplicar o dividir la frecuencia entre dos',
+  'Semitono · salto a la tecla vecina|Tono · dos semitonos',
+  'Unísono · misma altura|Tercera mayor · cuatro semitonos|Quinta justa · siete semitonos|Octava · doce semitonos',
+  'Referencia · primera nota conocida|Intervalo · distancia que vas a reproducir',
+  'Memoria inmediata · retener unos sonidos durante una pausa',
+  'Contorno · recorrido de las notas|Flechas · sube, baja o se mantiene',
+  'Tónica · nota que se siente como punto de descanso',
+  'Escala · notas ordenadas|Patrón · secuencia de saltos que puedes repetir',
+  'Menor natural · patrón de pasos 2, 1, 2, 2, 1, 2, 2 en semitonos',
+  'Grado · lugar de una nota en la escala|Primer grado · tónica',
+  'Pentatónica · escala de cinco notas distintas',
+  'BPM · pulsos por minuto|Intervalo de tiempo · segundos entre dos marcas',
+  'Compás · grupo de pulsos|Uno · primer pulso de cada grupo',
+  'Subdividir · repartir un pulso en partes iguales|Corcheas · dos por negra|Semicorcheas · cuatro por negra',
+  'Silencio · tiempo que cuentas aunque no toques',
+  'Acento · golpe que destaca entre los demás'
+ ];
+ function keyIdeas10(title,lesson){
+  const line=firstTerms[lesson]||concepts10.find(([re])=>re.test(title))?.[1];
   if(!line)return '';
   return '<dl>'+line.split('|').map(x=>{
    const [name,role]=x.split(' · ');return '<dt>'+esc(name)+'</dt><dd>'+esc(role)+'</dd>';
@@ -674,10 +853,18 @@ Una misma tecla MIDI puede disparar una onda de sierra o una sinusoidal según e
   const example=instrumentExamples[routeIndex][v4Lesson];
   const guide=keyIdeas10(t[0])+'<ol><li>Escucha o toca una primera versión a un ritmo cómodo.</li><li>'+esc(t[v4Level+1])+'</li><li>Compara las dos tomas. ¿Qué cambió?</li></ol><b>Recuerda</b> '+esc(t[5]);
   heading.insertAdjacentHTML('afterend',opening10(intro,example,t[v4Level+1],guide));
+  const prior=v4Level? [v4Level-1,v4Lesson] : v4Lesson?[0,v4Lesson-1]:null;
+  if(prior){
+   const [level,topic]=prior,base=ACADEMIES[routeIndex].topics[topic];
+   const ref=document.createElement('details');
+   ref.innerHTML='<summary>Repasar · '+esc(v4Labels[level])+' · '+esc(base[0])+'</summary><p>'+esc(base[level+1])+'</p><button>Abrir práctica anterior</button>';
+   ref.querySelector('button').onclick=()=>{stopAudio();v4Level=level;v4Lesson=topic;renderRoutes()};
+   heading.nextElementSibling.append(ref)
+  }
  };
  function brief10(l){
-  const guide=keyIdeas10(current===139?'LFO':l.title)+'<p>'+esc(l.example)+'</p><ol><li>'+esc(l.method)+'</li><li>'+esc(l.task)+'</li><li>'+esc(l.passage)+'</li></ol><p>'+esc(l.error)+'</p><b>Recuerda</b> '+esc(l.memo);
-  return opening10(lessonMeaning[current],musicalExamples[current],l.goal,guide);
+  const guide=keyIdeas10(current===139?'LFO':l.title,current)+'<p>'+esc(l.example)+'</p><ol><li>'+esc(l.method)+'</li><li>'+esc(l.task)+'</li><li>'+esc(l.passage)+'</li></ol><p>'+esc(l.error)+'</p><b>Recuerda</b> '+esc(l.memo);
+  return opening10(lessonMeaning[current],musicalExamples[current],l.goal,guide)+recall(current+1);
  }
  const oldLesson=renderLesson;
  renderLesson=()=>{
@@ -689,6 +876,14 @@ Una misma tecla MIDI puede disparar una onda de sierra o una sinusoidal según e
    '<h2>'+esc(l.title)+'</h2>'+brief10(l)+'<div class="row"><button id="hear10">1 · Oír A</button><button id="hearB">2 · Oír B</button><button id="lab10" class="primary">3 · Practicar</button></div><p id="tip10" class="note">'+esc(l.method)+'</p>'+
    '<details><summary>Reto sin pistas</summary>'+esc(l.task)+'<p>Repite sin guía con otro ritmo o registro. '+esc(l.passage)+'</p></details>'+
    (id<0?'':'<button id="finish10">Proyecto · '+titles[id]+'</button>')+'</section>');
+  if(reviewStack.length&&reviewStack.at(-1).to!==n)reviewStack.length=0;
+  if(reviewStack.length){
+   const back=document.createElement('button');back.id='return10';back.textContent='↩ Volver a la clase '+reviewStack.at(-1).from;
+   back.onclick=()=>jump(reviewStack.pop().from-1);$('quick').prepend(back)
+  }
+  $('quick').querySelectorAll('[data-recall]').forEach(b=>b.onclick=()=>{
+   const to=+b.dataset.recall;reviewStack.push({from:n,to});jump(to-1)
+  });
   const mode=document.createElement('select');mode.setAttribute('aria-label','Cómo aprender');
   ['Aprender','Escuchar a ciegas','Practicar','Desafío','Reconstruir'].forEach(x=>mode.add(new Option(x)));
   $('quick').querySelector('.concept10').after(mode);
@@ -761,9 +956,19 @@ Una misma tecla MIDI puede disparar una onda de sierra o una sinusoidal según e
   const mins=[5,10,15,20,30,45,60];pick('minutes10',mins.map(x=>x+' min'));
   const paths=[['Repaso',[(recommended?.lesson??current)+1,7,83,151]],['Bass Music',route],['Productor electrónico',[1,66,54,136,137,138,187]],['Neurofunk y DnB',[21,61,66,67,140,187]],['Dubstep y Colour Bass',[54,71,137,140,141,187]],['Músico andino',[90,91,127,128,129,130]],['Guitarrista',[31,7,74,121,125]],['Pianista',[7,11,54,111,161]],['Baterista',[21,66,83,131,132,133]],['Compositor',[11,51,54,61,161,200]],['Interpretación',[31,74,81,90,91,126,172]],['Transcripción',[45,51,54,61,101]],['Sorpresa',[1+Math.floor(Math.random()*200)]]];
   pick('path10',paths.map(x=>x[0]));
+  $('start10').parentElement.insertAdjacentHTML('afterend','<label>Orden <select id="order10"><option>Aprender paso a paso</option><option>Repasar directamente</option></select></label><p class="note" id="preview10"></p>');
+  function schedule(){
+   const ids=paths[+$('path10').value][1],minutes=mins[+$('minutes10').value];
+   const queue=$('order10').selectedIndex?[...new Set(ids)]:learningOrder(ids);
+   const list=queue.slice(0,Math.ceil(minutes/5));
+   $('preview10').textContent='En esta sesión · '+list.map(n=>n+' '+LESSONS[n-1].title).join(' → ');
+   return {list,minutes}
+  }
+  for(const id of ['minutes10','order10','path10'])$(id).onchange=schedule;
+  schedule();
   act('start10',()=>{
-   const [title,list]=paths[+$('path10').value],minutes=mins[+$('minutes10').value];
-   const pending=list.filter(n=>!S.done[n-1]);session={list:(title==='Repaso'||!pending.length?list:pending).slice(0,Math.ceil(minutes/5)),i:0,end:Date.now()+minutes*60000};
+   const {list,minutes}=schedule();
+   session={list,i:0,end:Date.now()+minutes*60000};
    runStep()
   });
   const limits=[15,15,15,10,10,10,10,10,5],points=S.rating??=limits.map(()=>0);
@@ -826,6 +1031,8 @@ Una misma tecla MIDI puede disparar una onda de sierra o una sinusoidal según e
    const select=(title,items)=>{const sel=document.createElement('select');sel.setAttribute('aria-label',title);items.forEach(([k,v])=>sel.add(new Option(k,v)));controls.append(sel);return sel};
    const wave=select('Timbre',[['Suave','sine'],['Triangular','triangle'],['Sierra','sawtooth']]);
    const direction=k==='interval'?select('Dirección',[['Ascendente',1],['Descendente',-1],['Simultáneo',0]]):null;
+   const range=direction?select('Intervalos disponibles',[['Cuatro de esta clase',0],['Práctica libre · todos',1]]):null;
+   const initial=[0,4,7,12];
    const root=k==='interval'?select('Raíz',[['Raíz al azar',0],...Array.from({length:12},(_,i)=>[N(i+60),i+60])]):null;
    const piano=(notes=[])=>{
     const svg=$('chart10');svg.innerHTML='';
@@ -834,13 +1041,13 @@ Una misma tecla MIDI puede disparar una onda de sierra o una sinusoidal según e
     pool.forEach((v,i)=>key(v,i*35,33,80,false));[1,3,6,8,10].forEach((v,i)=>key(v,[25,60,130,165,200][i],19,48,true))
    };
    if(direction){
-    piano();direction.onchange=root.onchange=()=>{seq=[];piano();say('Pulsa Nuevo.')};
+    direction.hidden=true;piano();direction.onchange=root.onchange=()=>{seq=[];piano();say('Pulsa Nuevo.')};
     const lib=document.createElement('details');mount(lib,'<summary>Escuchar por semitonos</summary>');controls.append(lib);
     intervals.forEach((label,i)=>action(i+' · '+label,()=>{play();seq=[];rootNote=+root.value||60;tone(rootNote);tone(rootNote+(+direction.value||1)*i,+direction.value?.45:0);piano([0,i])},lib))
    }
    const listen=()=>{const c=play();imagining=false;generation=audioEpoch;seq.forEach((v,i)=>tone(rootNote+v*(Number(direction?.value)||1),.04+(direction?.value==='0'?0:i*.42),.33,wave.value,.45));ready=c.currentTime+.41+(direction?.value==='0'?0:(seq.length-1)*.42);answer=[];if(direction)piano();else bars(seq.map((v,i)=>[i/seq.length,0,24]));say('Escucha hasta el final. Después elige '+(k==='interval'?'la distancia.':'las notas en orden.'))};
    action('▶ Nuevo',()=>{
-    const miss=rounds.find(r=>!r.ok),opts=hard?intervals.map((_,i)=>i):[3,4,5,7,12];
+    const opts=range?.selectedIndex?intervals.map((_,i)=>i):initial,miss=rounds.find(r=>!r.ok&&opts.includes(+r.key.split(' · ')[1]));
     help=0;rootNote=k==='interval'?(+root.value||52+Math.floor(Math.random()*14)):60;
     seq=k==='interval'?[0,miss&&Math.random()<.5?+miss.key.split(' · ')[1]:opts[Math.floor(Math.random()*opts.length)]]:Array.from({length:size()},()=>pool[Math.floor(Math.random()*pool.length)]);
     listen()
@@ -869,7 +1076,17 @@ Una misma tecla MIDI puede disparar una onda de sierra o una sinusoidal según e
     const id=practiceKey+' · '+(k==='interval'?seq[1]:seq.length);
     if(direction)piano(seq);else bars(seq.map((v,j)=>[j/seq.length,12-v,25]),13);
     say((ok?'✓ Correcto. ':'Revisa. ')+seq.map(v=>N(rootNote+v*(Number(direction?.value)||1))).join(' → ')+(k==='interval'?' · '+intervals[seq[1]]:'')+' · '+(n===45&&help?'con ayuda':score(id,ok)));seq=[]
-   },grid));say('Pulsa Nuevo para iniciar.');return
+   },grid));
+   if(direction){
+    const choices=controls.querySelectorAll('details button');
+    range.onchange=()=>{
+     const free=!!range.selectedIndex;
+     direction.hidden=!free;direction.selectedIndex=0;direction.onchange();
+     Array.from(grid.children).forEach((b,i)=>{b.hidden=choices[i].hidden=!free&&!initial.includes(i)})
+    };
+    range.onchange()
+   }
+   say('Pulsa Nuevo para iniciar.');return
   }
   if(k==='layers'||k==='poly'||k==='swing'||k==='wind'){
    let muted=new Set();

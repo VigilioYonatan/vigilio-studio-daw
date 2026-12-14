@@ -60,7 +60,7 @@ async function checkAnalysis(page){
 async function checkGateway(browser){
  const fs=require('node:fs'),path=require('node:path');
  const studio=require('node:http').createServer((req,res)=>{
-  const file=req.url==='/'?'index.html':req.url==='/vigilio-help.js'?'vigilio-help.js':null;
+  const file=req.url==='/'?'index.html':req.url==='/vigilio-help.js'?'vigilio-help.js':req.url==='/vigilio-synth-lab.js'?'vigilio-synth-lab.js':null;
   if(!file){res.writeHead(404).end();return;}
   res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8');
   fs.createReadStream(path.join(__dirname,'..',file)).pipe(res);

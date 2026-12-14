@@ -253,7 +253,18 @@ PRISM_BREAK.vdawpack
 
 ### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
 
-**Textura, modulación y EQ · v166**
+**Synth Lab · v167**
+
+Abre Lab junto a Banco. Probar renderiza una nota aislada. Confirma el resultado con el mixer y con acordes en la tesitura real. Deshacer recupera el estado anterior del Synth.
+
+- Stepper controla niveles por paso. Performer añade formas y curvas dibujables. En Matrix arrastra STEP o PERF a una perilla. Prueba `["PERF","F1cut",35]` con A pasando por F1 activo, corte a 40, patrón de ocho pasos y división 1/8. Los bancos A y B pueden alternarse. La probabilidad se calcula al construir el ciclo y se repite con la misma semilla.
+- En Operadores, la fila modula a la columna. Empieza con Op 2 → 1, ratio 2 y FM 30. Compara con PM sobre seno y con RM. Usa salidas individuales bajas, vigila picos y deja suficiente cola en ENV 1. Cada ciclo incluye retardo filtrado.
+- En Parciales selecciona ADDITIVE para dibujar amplitudes y fases de H1 a H32. En SPECTRAL usa audio con raíz conocida y desactiva Freeze para recorrerlo. Textura es una estimación por niveles vecinos. Warp 2 se aplica a WT después del primer procesamiento.
+- En MULTI ordena zonas de nota y velocidad MIDI. Gana la primera que coincide. Guarda audio y proyecto en .vdawpack. El banco de presets sueltos no transporta esas muestras.
+- MCP admite `{"name":"synth.lab","args":{"trackId":"ID_REAL","section":"PERF","values":{"rate":3,"count":4,"steps":[[{"value":80,"shape":2}]]}}}`. Asigna después con synth.route. Las divisiones 0–5 son blanca, negra, corchea, semicorchea, fusa y tresillo de corcheas. Las secciones STEP, PERF, ops, A, B, C aceptan cambios parciales. Azones, Bzones y Czones sustituyen la lista completa con assetId, root, low, high, vmin y vmax. Usa synth.patch para activar el motor correspondiente. Conserva patch.lab y patch.modPatch al editar.
+- En Piano Roll la línea de la tónica se repite por octava. Resaltar controla el fondo de escala y Fold oculta filas. Los pads mantienen sus nombres.
+
+**Textura, modulación y EQ · v167**
 
 - En Synth → Matrix → Modular puedes encadenar hasta ocho módulos por voz. IN contiene la mezcla antes de ENV 1. A, B, C, SUB y NOISE toman señal antes de los filtros. F1 y F2 toman las salidas de filtros activos. Solo se admiten conexiones hacia delante. El último módulo es la salida. Usa «Probar FM paralela» en un rack vacío y compara ON/OFF con notas nuevas. Los envíos directos del sub y el ruido siguen independientes.
 - GLOBAL → Matrix → Audio · voz (matrixDetail 2) genera señales por voz para LFO y ENV en controles continuos compatibles. Cuesta más CPU en algunos sonidos. Usa 1 para bloques densos o con automatización externa. Los cambios de forma de onda, el movimiento entre frames y los efectos globales mantienen su propia resolución. Comprueba siempre notas nuevas tras cambiar las rutas.
@@ -1574,13 +1585,13 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-581 parámetros de 30 familias en v166. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+581 parámetros de 30 familias en v167. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 309
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | Aon | ON | number | 0 a 1 | 1 | 1 | — | No | No |
-| Amode | MOTOR | number | 0 a 3 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL | No | No |
+| Amode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Awave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
 | Aoct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
 | Asemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
@@ -1606,7 +1617,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | AgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
 | AgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
 | Bon | ON | number | 0 a 1 | 1 | 0 | — | No | No |
-| Bmode | MOTOR | number | 0 a 3 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL | No | No |
+| Bmode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Bwave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
 | Boct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
 | Bsemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
@@ -1632,7 +1643,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | BgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
 | BgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
 | Con | ON | number | 0 a 1 | 1 | 0 | — | No | No |
-| Cmode | MOTOR | number | 0 a 3 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL | No | No |
+| Cmode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Cwave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
 | Coct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
 | Csemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |

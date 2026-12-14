@@ -4,12 +4,16 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
 (async()=>{
  const browser=await chromium.launch();
  try{
-  const page=await openStudio(browser,1440,900,false);
-  const stats=await page.evaluate(async()=>{
+  // Release offline audio contexts between batches on memory-constrained machines.
+  const patches=new Set(),phrases=new Set(),rows=[];
+  const batch=16;
+  for(let start=0,total=Infinity;start<total;start+=batch){
+   const page=await openStudio(browser,1440,900,false);
+   const result=await page.evaluate(async({start,batch})=>{
    const bank=VigilioSynthBank,api=s3SerumApi;
    const check=(ok,msg)=>{if(!ok)throw Error(msg);};
    const matrix=api.productionMatrix(),patches=new Set(),phrases=new Set(),rows=[];
-   for(const e of bank.list()){
+   for(const e of bank.list().slice(start,start+batch)){
     const s=bank.state(e),notes=bank.demo(e),id=e.id;
     const opt={seed:56,variation:80,lock:['volume','pitch','sub','envelope'],macros:{M1:18}};
     const v=bank.state(e,opt);
@@ -37,9 +41,15 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
     check(Number.isFinite(peak)&&Number.isFinite(rms)&&rms>.0001,id+' defective audio');
     rows.push({id,master:s.patch.master,peak:db(peak),rms:db(rms),hash:h,ms:Math.round(performance.now()-t)});
    }
-   return {rows,patches:patches.size,phrases:phrases.size};
-  });
-  const {rows}=stats;
+   return {rows,patches:[...patches],phrases:[...phrases],total:bank.list().length};
+  },{start,batch});
+   await page.close();
+   total=result.total;
+   rows.push(...result.rows);
+   result.patches.forEach(x=>patches.add(x));
+   result.phrases.forEach(x=>phrases.add(x));
+  }
+  const stats={patches:patches.size,phrases:phrases.size};
   if(process.argv.includes('--levels'))console.log(JSON.stringify(rows.map(x=>[x.id,x.master,x.peak,x.rms])));
   console.log({count:rows.length,patches:stats.patches,phrases:stats.phrases,hashes:new Set(rows.map(x=>x.hash)).size,peak:Math.max(...rows.map(x=>x.peak)),rms:[Math.min(...rows.map(x=>x.rms)),Math.max(...rows.map(x=>x.rms))],ms:rows.reduce((n,x)=>n+x.ms,0)});
   assert.equal(rows.length,174);assert.equal(stats.patches,174);assert.equal(stats.phrases,174);

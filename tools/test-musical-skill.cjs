@@ -84,6 +84,7 @@ async function run(){
    const url=new URL(route.request().url());
    if(url.origin!=='http://127.0.0.1')return route.abort();
    if(url.pathname==='/')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
+   if(url.pathname==='/vigilio-synth-lab.js')return route.fulfill({path:path.join(root,'vigilio-synth-lab.js')});
    if(url.pathname==='/vigilio-help.js')return route.fulfill({path:path.join(root,'vigilio-help.js')});
    return route.fulfill({status:404});
   });
