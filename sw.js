@@ -1,6 +1,6 @@
 /* Offline assets and user-approved updates for Vigilio DAW */
 const CACHE_PREFIX = 'vigilio-studio-';
-const VERSION = 167;
+const VERSION = 168;
 const CACHE_NAME = CACHE_PREFIX + 'v' + VERSION;
 const STATE_CACHE = CACHE_PREFIX + 'installation';
 const STATE_URL = new URL('./.vigilio-installation', self.registration.scope).href;
@@ -11,7 +11,7 @@ const LAB_URL = new URL("./vigilio-synth-lab.js", APP_URL).href;
 const BANK_URL = new URL("./vigilio-synth-bank.js", self.registration.scope).href;
 const NATIVE_BANK_URL = new URL("./vigilio-native-bank.js", self.registration.scope).href;
 // Optional lessons join this release only after the user opens them.
-const LESSONS = new Set(['academy.js','academy-01.js','academy-02.js','academy-03.js','academy-03.5.js','academy-04.js','academy-05.js','academy-06.js','academy-07.js','academy-08.js','academy-09.js','academy10/course.html','academy10/practice.js','academy10/practice.css'].map(file=>new URL(file,APP_URL).href));
+const LESSONS = new Set(['theory.html','academy.js','academy-01.js','academy-02.js','academy-03.js','academy-03.5.js','academy-04.js','academy-05.js','academy-06.js','academy-07.js','academy-08.js','academy-09.js','academy10/course.html','academy10/practice.js','academy10/practice.css'].map(file=>new URL(file,APP_URL).href));
 const CORE_ASSETS = [
   APP_URL, HELP_URL, BANK_URL, NATIVE_BANK_URL, LAB_URL,
   ...['manifest.webmanifest','vigilio-produccion-musical.md',
@@ -31,7 +31,7 @@ async function matchesRelease(response, version) {
 async function verifyAsset(url, response, version) {
   if (!response?.ok) return false;
   if (/\/academy(?:-0(?:[1-9]|3\.5))?\.js$/.test(url)) return (await response.clone().text()).startsWith('/* Academy v'+version+' */');
-  if (url.includes('/academy10/')) return (await response.clone().text()).startsWith((url.endsWith('.html')?'<!--':'/*')+' Academy v'+version+' ');
+  if (url.endsWith('/theory.html') || url.includes('/academy10/')) return (await response.clone().text()).startsWith((url.endsWith('.html')?'<!--':'/*')+' Academy v'+version+' ');
   if (url === APP_URL) return matchesRelease(response, version);
   if (url === LAB_URL) return (await response.clone().text()).startsWith("/* Vigilio Synth Lab v"+version+" */");
   if (url === NATIVE_BANK_URL) return (await response.clone().text()).startsWith('/* Vigilio · Bancos nativos v'+version+'.');
@@ -53,7 +53,7 @@ async function verifyAsset(url, response, version) {
 async function isComplete(name) {
   const version = Number(/^vigilio-studio-v(\d+)$/.exec(name || '')?.[1]);
   if (!Number.isInteger(version)) return false;
-  const assets = (version<163?[...CORE_ASSETS,...LESSONS]:CORE_ASSETS).filter(url => (version >= 167 || url !== LAB_URL) && (version >= 161 || !url.includes('/academy10/')) && (version >= 160 || !url.endsWith('/academy-09.js')) && (version >= 159 || !url.endsWith('/academy-08.js')) && (version >= 149 || !/\/academy-0[567]/.test(url)) && (version >= 147 || !/\/academy-0[34]/.test(url)) && (version >= 145 || !/\/academy(?:-0[12])?\.js$/.test(url)) && (version >= 127 || url !== HELP_URL) && (version >= 142 || url !== BANK_URL) && (version >= 143 || url !== NATIVE_BANK_URL));
+  const assets = (version<163?[...CORE_ASSETS,...LESSONS]:CORE_ASSETS).filter(url => (version >= 168 || !url.endsWith('/theory.html')) && (version >= 167 || url !== LAB_URL) && (version >= 161 || !url.includes('/academy10/')) && (version >= 160 || !url.endsWith('/academy-09.js')) && (version >= 159 || !url.endsWith('/academy-08.js')) && (version >= 149 || !/\/academy-0[567]/.test(url)) && (version >= 147 || !/\/academy-0[34]/.test(url)) && (version >= 145 || !/\/academy(?:-0[12])?\.js$/.test(url)) && (version >= 127 || url !== HELP_URL) && (version >= 142 || url !== BANK_URL) && (version >= 143 || url !== NATIVE_BANK_URL));
   const responses = await Promise.all(assets.map(url => caches.match(url,{cacheName:name})));
   const valid = await Promise.all(responses.map((response,i) => verifyAsset(assets[i],response,version)));
   return valid.every(Boolean);
@@ -192,8 +192,8 @@ self.addEventListener('fetch', event => {
           return response;
         }
       }catch{/* Offline or incomplete deployment. Never mix assets from two releases. */}
-      if(key.endsWith('/course.html'))return new Response(
-        '<!doctype html><html lang="es"><meta charset="utf-8"><style>body{font:14px/1.5 system-ui;background:#101720;color:#e4f6ff}button{font:inherit;padding:8px}</style><p>Dominio musical aún no está disponible aquí. Conéctate para abrir el módulo por primera vez.</p><button onclick="location.reload()">Reintentar</button></html>',
+      if(key.endsWith('/theory.html') || key.endsWith('/course.html'))return new Response(
+        '<!doctype html><html lang="es"><meta charset="utf-8"><style>body{font:14px/1.5 system-ui;background:#101720;color:#e4f6ff}button{font:inherit;padding:8px}</style><p>Esta ruta aún no está disponible aquí. Conéctate para abrir el módulo por primera vez.</p><button onclick="location.reload()">Reintentar</button></html>',
         {status:503,headers:{'Content-Type':'text/html;charset=utf-8'}});
       return Response.error();
     }
