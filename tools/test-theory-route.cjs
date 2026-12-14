@@ -9,7 +9,7 @@ const path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('n
   p.setDefaultTimeout(7000);
   await p.goto(pathToFileURL(path.resolve(__dirname,'../theory.html')).href);
   if(process.env.SCREEN)await p.screenshot({path:process.env.SCREEN});
-  assert.deepEqual(await p.evaluate(()=>levels.map(g=>g.rows.length)),[28,36,24,40,12]);
+  assert.deepEqual(await p.evaluate(()=>levels.map(g=>g.rows.length)),[40,40,24,40,12]);
   const failed=await p.evaluate(()=>{
    const failures=[];
    for(const l of lessons){
@@ -31,7 +31,7 @@ const path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('n
    return failures;
   });
   assert.deepEqual(failed,[]);
-  console.log('140 lessons, 280 distinct-within-pair PCM renders, 420 choices, MIDI lengths OK');
+  console.log('156 lessons, 312 distinct-within-pair PCM renders, 468 choices, MIDI lengths OK');
   await p.click('#a');await p.click('#stop');
   assert.equal(await p.evaluate(()=>seen.size),0);
   for(const key of ['a','b','x']){
@@ -50,6 +50,61 @@ const path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('n
   const download=p.waitForEvent('download');await p.click('#midi');
   const midi=fs.readFileSync(await (await download).path());
   assert.equal(midi.toString('ascii',0,4),'MThd');
+  const checks=await p.evaluate(async()=>{
+   const open=id=>{history.replaceState(null,'','#'+id);openLesson()};
+   const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+   check(new Set(lessons.map(l=>l.id)).size===156,'duplicate id');
+   for(const [id,beats,unit] of [['metro',3,2],['compuesto',6,3],['senior-26',7,3]]){
+    open(id);
+    const data=makeMidi(item.b,item.bpm);
+    check(data[24]===88&&data[26]===beats&&data[27]===unit,id+' time signature');
+   }
+   for(const id of ['sol','fa','becuadro']){
+    open(id);chart(item.b);
+    check($('visual').querySelectorAll('g[data-beat]').length===item.b[0].length,id+' notes');
+   }
+   open('quintas');check($('circle').querySelectorAll('button').length===12,'fifths');
+   for(const [id,[bars]] of Object.entries(projects)){
+    open(id);
+    record().ear=true;record().edit=true;
+    check(!passed(item),id+' unedited project');
+    for(let i=0;duration(work)<bars*4&&i<5;i++)$('repeat').click();
+    check(!passed(item),id+' exact repetition');
+    const copy=clone(work),[top,lower,lead]=copy;
+    if(id==='base-28'){
+     lead.at(-1).d=.5;lead.at(-1).p='G5';lead.push({p:'r',d:.5,v:82});
+    }else if(id==='inter-36'){
+     lower[1].p='F2';top.at(-1).p='G5';
+    }else if(id==='avanzado-24'){
+     top.at(-2).p='F2';lower.at(-1).p='F4+Ab4+C5';
+    }else{
+     top[12].p='r';top[52].p='G';top[84].p='r';top[123].p='A';
+    }
+    commitEdit(copy,[0,0]);
+    check(passed(item),id+' missing '+JSON.stringify(projectChecks(id,work)));
+    $('undo').click();check(!passed(item),id+' undo');
+    commitEdit(copy,[0,0]);open('base-2');open(id);
+    check(passed(item)&&JSON.stringify(work)===JSON.stringify(copy),id+' draft');
+   }
+   const pending=prepare(work,174,1,-1);
+   check(job,'worker not started');const arr=await pending;
+   check(arr.some(Boolean)&&arr.every(Number.isFinite),'long render');
+   const second=prepare(work,174,1,-1);stop();check(await second===null,'cancel');
+   open('base-1');return true;
+  });
+  assert.ok(checks);
+  console.log('Meters, staves, fifths, four project rubrics, undo, drafts and background rendering OK');
+  await p.evaluate(()=>{location.hash='sol'});
+  await p.waitForFunction(()=>item.id==='sol');
+  await p.click('#b');
+  await p.waitForFunction(()=>document.querySelector('#visual .lit')&&document.querySelector('#strip .lit'));
+  await p.click('#stop');
+  assert.equal(await p.locator('.lit').count(),0);
+  await p.evaluate(()=>{location.hash='base-6'});
+  await p.waitForFunction(()=>item.id==='base-6');
+  await p.locator('#visual button').last().click();
+  assert.equal(await p.evaluate(()=>current[0].length),16);
+  await p.click('#stop');
   for(const width of [320,390,768,1040]){
    await p.setViewportSize({width,height:740});
    assert.deepEqual(await p.evaluate(()=>{

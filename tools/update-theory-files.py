@@ -40,13 +40,13 @@ function missionReady(){
 
 def patch(source, level):
     if 'id="vigilio-theory-route"' in source:
-        return source
+        return source.replace("Ampliar teoría · 140 clases", "Ampliar teoría · 156 clases", 1)
     if "</h1>" not in source:
         raise ValueError(f"Missing title in {level}")
     link = (f'<p id="vigilio-theory-route"><a href="./{ROUTE}#{level}-1" '
             'target="_blank" rel="noopener" style="display:inline-block;padding:10px 15px;'
             'background:#80efc6;color:#10212c;font-weight:700;border-radius:9px">'
-            'Ampliar teoría · 140 clases y retos de oído ↗</a></p>')
+            'Ampliar teoría · 156 clases y retos de oído ↗</a></p>')
     source = source.replace("</h1>", "</h1>" + link, 1)
     if level == "base":
         source = source.replace("El tempo conecta piano roll, LFO, delay y drums.",

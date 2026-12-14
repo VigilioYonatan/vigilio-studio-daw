@@ -1,4 +1,4 @@
-/* Academy v168 */
+/* Academy v169 */
 /* Theory studio · times are sixteenth notes, pitches and velocity use MIDI units. */
 window.vdTheory=function({box,row,index,prefs,key,tools,save,stop,context,find,markStar,finish,review}){
  const chapters=[
@@ -153,7 +153,7 @@ window.vdTheory=function({box,row,index,prefs,key,tools,save,stop,context,find,m
  #theory .map button{min-width:14px;padding:0;border-radius:3px;min-height:23px}
  #theory .map button[aria-pressed=true]{background:var(--c);color:#09131e;border-color:transparent}
  </style>
- <p><a id="t-route" href="./theory.html" target="_blank" rel="noopener" style="color:inherit;font-weight:bold;text-decoration:underline">Abrir ruta completa de teoría ↗</a><br><small>140 clases · Básico a Senior y trucos · nueva pestaña</small></p>
+ <p><a id="t-route" href="./theory.html" target="_blank" rel="noopener" style="color:inherit;font-weight:bold;text-decoration:underline">Abrir ruta completa de teoría ↗</a><br><small>156 clases · Básico a Senior y trucos · nueva pestaña</small></p>
  <details id="t-learn"><summary>01 · Mira y construye</summary><p>${why}</p><p>${row.detail}</p>
  <b>En tu música</b><p>${apply}</p><button id="t-begin">Practicar ahora ↓</button></details>
  <details id="t-lab"><summary>02 · Taller interactivo <span id="t-score"></span></summary>
