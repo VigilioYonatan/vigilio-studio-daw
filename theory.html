@@ -1,4 +1,4 @@
-<!-- Academy v170 -->
+<!-- Academy v171 -->
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
@@ -49,6 +49,28 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 .inStudio .row{gap:5px}
 .inStudio #stop{margin-left:0}
 .inStudio #roll{max-height:260px}
+#figures h2{margin:12px 0 6px;color:var(--mint)}#figures h2:first-child{margin-top:0}
+#figures details{padding:0;border:0;border-top:1px solid var(--line);border-radius:0;margin:0;background:none}
+#figures summary{padding:10px 0;color:var(--blue)}
+#figures table{border-collapse:collapse;width:100%;font-size:12px;margin-bottom:10px;font-variant-numeric:tabular-nums}
+#figures :is(th,td){padding:5px 2px;text-align:left;border-bottom:1px solid var(--line)}
+#figures svg{display:inline-block;vertical-align:middle;width:19px;height:33px;margin-right:3px;color:var(--mint)}
+#figures .signature,#figures .metrics{display:flex;gap:10px;align-items:center;margin:9px 0}
+#figures .signature strong{background:#17344a;color:#98dbff;font:700 23px/1 system-ui;padding:8px 14px;border-radius:8px}
+#figures .row>*{flex:1;min-width:65px}#figures :is(input,select){width:100%;display:block}
+#figures .metrics span{flex:1;padding:8px;background:#19293d;color:#bcd1e9;font-size:12px;border-radius:6px}
+#figures .metrics b{display:block;font-size:19px;color:var(--mint)}
+#figures .tiles{display:flex;gap:1px;height:14px;margin:4px 0 9px}
+#figures .tiles i{flex:1;background:#68cbb0;border-radius:2px}
+#figures .tiles i.accent{background:#efbc69}
+#attacks button{width:100%;margin-bottom:6px;text-align:left}
+#attacks .tiles{margin:6px 0 0}
+#miniRoll{background:#09121d;border-radius:6px;overflow:auto;padding:8px 0;font-size:12px}
+#miniRoll .lane{display:grid;grid-template-columns:30px 1fr 1fr;line-height:25px;text-align:center}
+#miniRoll .bar{position:relative;border-left:1px solid #92b4d1;border-bottom:1px solid #283948;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--step) - 1px),#415064 calc(var(--step) - 1px) var(--step))}
+#miniRoll i{position:absolute;top:4px;bottom:4px;background:#75d9bc;border-radius:3px;box-shadow:inset 0 0 0 1px #102432}
+#miniRoll i.lit{background:#ffbc63}
+#figures #simRule{padding:9px;border-left:3px solid var(--mint);background:#112d2b;margin-top:9px}
 </style>
 <main>
 <header><strong><b>V</b> &nbsp; Vigilio Academy &nbsp; / &nbsp; Teoría musical</strong><small id="total"></small></header>
@@ -58,6 +80,45 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 <div class="layout">
 <article>
 <section><div class="tag" id="topic"></div><h1 id="title"></h1><h2>¿Qué es?</h2><p id="intro"></p><h2>Qué vas a aprender</h2><p id="focus"></p></section>
+<section id="figures" hidden>
+<h2>Cómo leer el compás</h2>
+<p>La indicación de compás (<b>Time Signature</b>) organiza el tiempo en grupos que se repiten. Piensa en una caja que llenas con figuras o silencios.</p>
+<div class="signature"><strong>2<br>4</strong><span>Arriba · el numerador dice cuántas unidades caben.<br>Abajo · el denominador identifica la figura que vale una unidad.</span></div>
+<p>En 2/4 caben dos negras por compás. El 2 no indica cuántos compases tiene la canción.</p>
+<details><summary>Figuras y equivalencias</summary>
+<p>En 4/4 tomamos la negra como pulso. La columna central muestra el denominador que representa cada figura. La última indica su duración en negras.</p>
+<table><thead><tr><th>Figura</th><th>Denom.</th><th>Pulsos</th></tr></thead><tbody id="figureRows"></tbody></table>
+<p>Una redonda dura lo mismo que 2 blancas, 4 negras, 8 corcheas, 16 semicorcheas, 32 fusas o 64 semifusas.</p>
+</details>
+<details><summary>Compara siete compases</summary>
+<p>Cada fila ocupa un compás. Todos usan la misma escala de tiempo y el mismo tempo de negra. Cada bloque representa una unidad del denominador.</p>
+<div id="meterBars"></div>
+<p>4/4, 3/4, 2/4 y 6/8 son habituales. El 4/4 predomina en la música popular moderna. En 6/8 solemos sentir dos pulsos principales de tres corcheas cada uno. Prueba a contar <b>UNO</b> dos tres <b>CUATRO</b> cinco seis.</p>
+</details>
+<h2>Simulador de Piano Roll</h2>
+<p>El <b>compás</b> agrupa las unidades de tiempo. El <b>Grid</b> divide el tiempo para colocar notas con precisión. Los <b>BPM</b> indican la velocidad según el pulso de referencia. Aquí contamos negras por minuto.</p>
+<div class="row"><label>Compás<select id="simMeter"></select></label><label>Grid<select id="simGrid"></select></label><label>BPM ♩<input id="simBpm" type="number" min="40" max="220" value="100"></label></div>
+<div class="metrics" aria-live="polite"><span>Negras / compás<b id="simQuarters"></b></span><span>Grid / compás<b id="simCells"></b></span></div>
+<div id="miniRoll" role="img"></div>
+<p class="soft" id="simInfo"></p>
+<div class="row"><button id="simPlay">▶ Oír dos compases</button><button id="simStop">■ Parar</button></div>
+<p id="simStatus" role="status"></p>
+<p>Prueba a cambiar solo el Grid de 1/16 a 1/8. Las ocho casillas de 2/4 pasan a cuatro. La música conserva su duración y sus ataques.</p>
+<details><summary>Cómo leer el dibujo</summary>
+<p>De abajo arriba cambia la altura (Do, Re, Mi). De izquierda a derecha avanza el tiempo. Cada bloque empieza con un ataque y su ancho muestra cuánto dura la nota MIDI.</p>
+<p>Los números superiores identifican los compases. Las líneas finas marcan el Grid. Incluso un Piano Roll vacío tiene compás. Comprueba el Time Signature del proyecto para identificarlo, porque el número de casillas depende también del Grid.</p>
+<p>Estos controles solo afectan al ejemplo. Se incluyen 4/16 y 2/16 para practicar aunque el menú del proyecto no los ofrezca.</p>
+</details>
+<details><summary>Un pulso, distintos ataques</summary>
+<p>El pulso es el latido regular. Una subdivisión lo reparte en partes más pequeñas. El ataque es el inicio de una nota y la duración es el tiempo que ocupa.</p>
+<p>Pulsa cada fila. Todas duran una negra al tempo del simulador.</p><div id="attacks"></div>
+</details>
+<details><summary>Qué Grid elegir al producir</summary>
+<p>Empieza con una división cómoda. Aumenta la precisión si necesitas colocar un ataque entre líneas. El Grid puede diferir del denominador.</p>
+<table><thead><tr><th>Compás</th><th>Inicio</th><th>Más precisión</th></tr></thead><tbody id="gridTips"></tbody></table>
+</details>
+<p id="simRule"><b>Para recordar</b> · Compás para agrupar, Grid para colocar, BPM para la velocidad y figuras para la duración musical.</p>
+</section>
 <section>
 <h2>Escucha y compara</h2>
 <div class="row"><button id="a">▶ A · Inicio</button><button id="b">▶ B · Cambio</button><button id="stop">■ Parar</button></div>
@@ -101,7 +162,7 @@ base-2|Cuatro propiedades del sonido|La altura indica si es grave o agudo, la du
 base-3|Pulso y ritmo|El pulso es la referencia regular que sigues con la mano. El ritmo reparte sonidos y huecos sobre esa referencia. En B mantén la mano en movimiento aunque falte un sonido.|C C C C|C C:.5 C:.5 r C|Cuenta cuatro pasos iguales. En el segundo caben dos ataques. El tercero sigue existiendo aunque esté vacío.||El pulso continúa incluso cuando dejas un hueco. El ritmo decide cuándo entras.
 base-4|Tempo y BPM|El tempo indica la velocidad del pulso. BPM significa pulsos por minuto. A 60 hay uno cada segundo. B toca dos sonidos en el espacio de uno sin acelerar el reloj.|C C C C|C:.5 C:.5 C:.5 C:.5 C:.5 C:.5 C:.5 C:.5|Escucha A a 120 y B a 60. Compara después ambos a 90 para separar cantidad de notas y velocidad.|90|Más golpes dentro de cada pulso pueden dar sensación de rapidez al mismo tempo.
 base-5|Compás y primer tiempo|Un compás agrupa pulsos. En el 4/4 que usaremos cuentas UNO dos tres cuatro. El inicio se repite en el quinto pulso del ejemplo, aunque la música puede acentuar otros lugares.|C C C C C C C C|C!110 C!52 C!52 C!52 C!110 C!52 C!52 C!52|Di UNO en los dos acentos. Evita añadir una pausa entre grupos.||En 4/4 vuelve a contar uno después de cuatro. Un acento te puede ayudar a situarte.
-base-6|Figuras y subdivisión|En 4/4 una negra ocupa un pulso, una blanca dos y una redonda cuatro. Dos corcheas o cuatro semicorcheas caben en un pulso. Observa el ancho de los bloques.|C:2 C:2|C C:.5 C:.5 C:.25 C:.25 C:.25 C:.25 C|Cuenta cuatro pulsos mientras cambia la cantidad de ataques. Prueba la redonda para oír una nota que ocupa el compás entero.||Un pulso de 4/4 admite una negra, dos corcheas o cuatro semicorcheas.
+base-6|Figuras y subdivisión|En 4/4 una negra ocupa un pulso, una blanca dos y una redonda cuatro. Dos corcheas o cuatro semicorcheas caben en un pulso. Observa el ancho de los bloques.|C:2 C:2|C C:.5 C:.5 C:.25 C:.25 C:.25 C:.25 C|Cuenta cuatro pulsos mientras cambia la cantidad de ataques. Prueba la redonda para oír una nota que ocupa el compás entero.||En 4/4, una negra, dos corcheas o cuatro semicorcheas ocupan un pulso. El compás agrupa, el Grid guía la colocación, los BPM fijan la velocidad y la figura indica la duración musical.
 base-7|Silencios y espacio|Un silencio dura tiempo medible. Si retiras un ataque, el siguiente puede conservar su posición. En el dibujo el hueco del tercer pulso deja respirar el final.|C C C C|C C r C|Di el tercer pulso en voz baja y vuelve en el cuarto. Evita adelantar el regreso.||El hueco también se cuenta. Respétalo para que el siguiente sonido entre en su sitio.
 base-8|Acentos|Un acento destaca un ataque. Aquí lo hacemos con la fuerza de la nota, llamada velocidad MIDI. Los números mayores producen ataques más fuertes en este instrumento.|C!110 C!50 C!50 C!50|C!50 C!110 C!50 C!110|Aplaude únicamente los golpes fuertes de B. El pulso sigue igual.||Para destacar un golpe puedes tocarlo más fuerte o bajar la intensidad de los vecinos.
 base-9|Reconocer la batería|El bombo es un golpe grave, la caja combina golpe y ruido y el plato cerrado produce un tic corto. En B se superponen tres filas. Lee de izquierda a derecha.|K S K S|K r K r/r S r S/H:.5 H:.5 H:.5 H:.5 H:.5 H:.5 H:.5 H:.5|Escucha una fila por vez y luego la mezcla. Localiza la caja en los tiempos dos y cuatro.||Identifica primero el bombo y la caja. Los platos te ayudan a seguir las divisiones pequeñas.
@@ -416,7 +477,9 @@ function record(){return done[item.id]??={}}
 function save(){
  try{localStorage.setItem(storageKey,JSON.stringify(done))}catch{$('storage').textContent='No se pudo guardar. Copia tus apuntes antes de salir.'}
 }
+function clearSim(){$('miniRoll').querySelector('.lit')?.classList.remove('lit')}
 function stop(){
+ clearSim();$('simStatus').textContent='';
  generation++;cancelRender();cancelAnimationFrame(frame);
  if(player){player.onended=null;player.stop();player.disconnect();player=null}
  $('hidden').hidden=true;$('roll').hidden=$('strip').hidden=false;$('visual').hidden=!$('visual').childElementCount;clearKeys();
@@ -432,30 +495,43 @@ function updateEar(){
  for(const k of ['a','b'])$(k).textContent=(seen.has(k)?'✓ ':'▶ ')+(k==='a'?'A · Inicio':'B · Cambio');
  $('x').disabled=seen.size!==2;$('guessA').disabled=$('guessB').disabled=!revealed;
 }
-async function play(tracks,kind){
+async function play(tracks,kind,practiceBpm){
  stop();
- const token=generation,blind=kind==='x',keyOnly=kind==='tecla',track=blind||keyOnly?-1:solo();
+ const token=generation,blind=kind==='x',keyOnly=kind==='tecla'||!!practiceBpm,track=blind||keyOnly?-1:solo();
  if(blind){revealed=false;updateEar();$('hidden').hidden=false;$('roll').hidden=$('strip').hidden=$('visual').hidden=true}
  else if(!keyOnly)chart(tracks);
  try{
   ctx??=new AudioContext();
   await ctx.resume();if(token!==generation)return;
   if(track>=tracks.length)throw Error('Esta pista solo está en la otra versión. Selecciona Todas para comparar.');
-  const bpm=speed(),pcm=await prepare(tracks,bpm,$('tone').selectedIndex,track);
+  const bpm=practiceBpm||speed(),pcm=await prepare(tracks,bpm,$('tone').selectedIndex,track);
   if(!pcm||token!==generation)return;
   if(!pcm.some(n=>n!==0))throw Error('La selección está en silencio. Elige todas las pistas o añade notas.');
   const buffer=ctx.createBuffer(1,pcm.length,44100);buffer.copyToChannel(pcm,0);
   const node=ctx.createBufferSource();node.buffer=buffer;node.connect(ctx.destination);player=node;
-  $('listen').textContent=blind?'X · escucha hasta el final':kind.toUpperCase()+(initial()&&item.num<4?'':' · '+speed()+' BPM')+(track>=0?' · pista aislada, el reto usa todas':'');
+  const status=$(practiceBpm?'simStatus':'listen');
+  status.textContent=blind?'X · escucha hasta el final':kind.toUpperCase()+(initial()&&item.num<4?'':' · '+bpm+' BPM')+(track>=0?' · pista aislada, el reto usa todas':'');
   node.onended=()=>{
    if(token!==generation)return;
    node.disconnect();player=null;cancelAnimationFrame(frame);$('head').hidden=true;clearKeys();
    if(track<0&&['a','b'].includes(kind))seen.add(kind);
    if(blind)revealed=true;
-   updateEar();$('listen').textContent=blind?'Elige A o B.':'Fin de la escucha';
+   updateEar();clearSim();status.textContent=blind?'Elige A o B.':'Fin de la escucha';
   };
   const begin=ctx.currentTime;node.start(begin);
   if(!blind){
+   if(practiceBpm){
+    if(kind==='compases'){
+     let last=-1;
+     const pulse=()=>{
+      const index=Math.floor((ctx.currentTime-begin)*bpm/60/tracks[0][0].d);
+      if(last!==index){clearSim();$('miniRoll').querySelector('[data-hit="'+index+'"]')?.classList.add('lit');last=index}
+      frame=requestAnimationFrame(pulse)
+     };
+     pulse()
+    }
+    return
+   }
    const light=lights(tracks,track);
    const head=$('head'),roll=$('roll');head.hidden=keyOnly;
    function tick(){
@@ -467,7 +543,7 @@ async function play(tracks,kind){
     frame=requestAnimationFrame(tick);
    }tick();
   }
- }catch(e){stop();$('listen').textContent=e.message}
+ }catch(e){stop();$(practiceBpm?'simStatus':'listen').textContent=e.message}
 }
 const colors=['#78e6bc','#88b9ff','#edb17d','#d5a3ff'];
 const meterFor=tracks=>{
@@ -483,7 +559,7 @@ function diagram(tracks){
  if(item.id==='base-6'||item.id==='ligar'){
   panel.textContent='Un compás de 4/4 · elige cómo dividirlo';
   const controls=document.createElement('div');controls.className='row';
-  for(const [n,name] of [[1,'Redonda'],[2,'Blancas'],[4,'Negras'],[8,'Corcheas'],[16,'Semicorcheas']]){
+  for(const [n,name] of [[1,'Redonda'],[2,'Blancas'],[4,'Negras'],[8,'Corcheas'],[16,'Semicorcheas'],[32,'Fusas'],[64,'Semifusas']]){
    const b=document.createElement('button');b.textContent=n+' · '+name;
    b.onclick=()=>{
     const phrase=Array.from({length:n},()=>({p:'C4',d:4/n,v:82}));
@@ -830,8 +906,77 @@ function refresh(){
   options:Array.from($('lesson').options,o=>[o.value,o.text]),count,max:group.rows.length,
   total:$('total').textContent,first:item===lessons[0],last:item===lessons.at(-1)})
 }
+// One local grid unit is 1/grid of a whole note. The audio clock counts quarters.
+function setupFigures(){
+ const panel=$('figures');
+ panel.hidden=item.id!=='base-6';
+ if(panel.hidden||panel.dataset.ready)return;
+ panel.dataset.ready='1';
+ const names=['Redonda','Blanca','Negra','Corchea','Semicorchea','Fusa','Semifusa'];
+ const meters=['4/4','3/4','2/4','6/8','7/8','4/16','2/16'];
+ const fmt=n=>n.toLocaleString('es-ES',{maximumFractionDigits:4});
+ const tiles=(n,width=100,accents=[])=>'<div class="tiles" aria-hidden="true" style="width:'+width+'%">'+
+  Array.from({length:n},(_,i)=>'<i class="'+(accents.includes(i)?'accent':'')+'"></i>').join('')+'</div>';
+ // Draw the stems and flags explicitly so the smallest figures work without a music font.
+ names.forEach((name,i)=>{
+  const d=2**i;
+  const flags=Array.from({length:Math.max(0,i-2)},(_,j)=>'<path d="M11 '+(2+j*5)+' q8 5 6 11" fill="none"/>').join('');
+  const icon='<svg viewBox="0 0 20 34" aria-hidden="true" stroke="currentColor" stroke-width="1.7"><ellipse cx="6" cy="'+(i?28:17)+'" rx="5" ry="3.3" transform="rotate(-18 6 '+(i?28:17)+')" fill="'+(i<2?'none':'currentColor')+'"/>'+(i?'<path d="M11 28V2"/>':'')+flags+'</svg>';
+  $('figureRows').insertAdjacentHTML('beforeend','<tr><td>'+icon+name+'</td><td>'+d+'</td><td>'+fmt(4/d)+'</td></tr>');
+  if(d>=4)$('simGrid').add(new Option('1/'+d,d));
+ });
+ for(const m of meters){
+  $('simMeter').add(new Option(m,m));
+  const [n,d]=m.split('/').map(Number),unit=names[Math.log2(d)].toLowerCase();
+  $('meterBars').insertAdjacentHTML('beforeend','<b>'+m+'</b> · '+n+' '+unit+'s'+tiles(n,100*n/d,m==='6/8'?[0,3]:[0]));
+  const fine=d===4?(n===4?'1/8, 1/16, 1/32':'1/8, 1/16'):d===8?'1/16, 1/32':'1/32, 1/64';
+  $('gridTips').insertAdjacentHTML('beforeend','<tr><td>'+m+'</td><td>1/'+d+'</td><td>'+fine+'</td></tr>');
+ }
+ $('simMeter').value='2/4';$('simGrid').value='16';
+ const tempo=()=>Math.round(Math.min(220,Math.max(40,+$('simBpm').value||100)));
+ let phrase;
+ function update(){
+  const [n,d]=$('simMeter').value.split('/').map(Number),q=n*4/d,cells=q*Number($('simGrid').value)/4;
+  $('simQuarters').textContent=fmt(q);$('simCells').textContent=fmt(cells);
+  $('simInfo').textContent=fmt(q*60/tempo())+' s por compás · '+(Number.isInteger(cells)?cells+' divisiones completas.':'La última división queda incompleta.')+(n===6?' Dos grupos de tres corcheas.':'');
+  const notes=['C4','D4','E4'],group=n===6?[0,3]:n===7?[0,2,4]:[0];
+  phrase=Array.from({length:n*2},(_,i)=>({p:notes[i%3],d:4/d,v:group.includes(i%n)?108:65}));
+  const roll=$('miniRoll'),lit=roll.querySelector('.lit')?.dataset.hit;roll.style.setProperty('--step',100/cells+'%');
+  roll.setAttribute('aria-label','Dos compases de '+n+'/'+d+' con '+fmt(cells)+' unidades de Grid por compás. '+n+' ataques por compás.');
+  roll.innerHTML='<div class="lane"><span></span><b>1</b><b>2</b></div>';
+  for(const k of [2,1,0]){
+   const lane=document.createElement('div');lane.className='lane';
+   lane.innerHTML='<span>'+['Do','Re','Mi'][k]+'</span>';
+   for(let bar=0;bar<2;bar++){
+    const cell=document.createElement('div');cell.className='bar';
+    for(let i=0;i<n;i++){
+     const j=bar*n+i;
+     if(phrase[j].p!==notes[k])continue;
+     const block=document.createElement('i');
+     block.dataset.hit=j;if(String(j)===lit)block.className='lit';block.style.left=100*i/n+'%';block.style.width=100/n+'%';cell.append(block)
+    }
+    lane.append(cell)
+   }
+   roll.append(lane)
+  }
+ }
+ for(const id of ['simGrid','simMeter','simBpm'])$(id).onchange=()=>{
+  if(id!=='simGrid')stop();
+  $('simBpm').value=tempo();update()
+ };
+ $('simPlay').onclick=()=>play([phrase],'compases',tempo());
+ $('simStop').onclick=stop;
+ for(const n of [1,2,4,8]){
+  const button=document.createElement('button');
+  button.innerHTML='▶ '+n+' '+names[2+Math.log2(n)].toLowerCase()+(n===1?' · 1 ataque':'s · '+n+' ataques')+tiles(n);
+  button.onclick=()=>play([Array.from({length:n},()=>({p:'C4',d:1/n,v:82}))],'ataques',tempo());
+  $('attacks').append(button)
+ }
+ update()
+}
 function openLesson(id){
  stop();item=lessons.find(l=>l.id===(typeof id==='string'?id:location.hash.slice(1)))||lessons[0];
+ setupFigures();
  const group=item.group;
  $('levels').replaceChildren(...levels.map(g=>{
   const b=document.createElement('button');b.textContent=g.title+' · '+g.rows.length;b.setAttribute('aria-pressed',g===group);

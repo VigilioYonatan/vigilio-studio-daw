@@ -102,8 +102,10 @@ const path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('n
   assert.equal(await p.locator('.lit').count(),0);
   await p.evaluate(()=>{location.hash='base-6'});
   await p.waitForFunction(()=>item.id==='base-6');
-  await p.locator('#visual button').last().click();
-  assert.equal(await p.evaluate(()=>current[0].length),16);
+  for(const n of [16,32,64]){
+   await p.locator('#visual button').filter({hasText:new RegExp('^'+n+' ')}).click();
+   assert.equal(await p.evaluate(()=>current[0].length),n);
+  }
   await p.click('#stop');
   for(const width of [320,390,768,1040]){
    await p.setViewportSize({width,height:740});

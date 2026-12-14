@@ -10,6 +10,29 @@ const assert=require('node:assert/strict');
   const before=await page.evaluate(()=>JSON.stringify(VigilioDAW.getProject()));
   await page.click('#vdAcademy');await current('base-1');
   assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/academy-01.js'))),false);
+  await panel('lesson').selectOption('base-6');await current('base-6');
+  const f=page.frames().find(frame=>frame.name()==='vdTheoryInline');
+  assert.equal(await body('simCells').textContent(),'8');
+  assert.equal(await f.locator('#figureRows tr').count(),7);
+  await body('simPlay').click();await f.waitForFunction(()=>player);
+  assert.equal(await f.evaluate(()=>player.buffer.duration),2.4);
+  await body('simStop').click();
+  await f.evaluate(()=>document.querySelectorAll('#figures details').forEach(el=>el.open=true));
+  assert.ok(await f.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  for(const [n,d] of [[4,4],[3,4],[2,4],[6,8],[7,8],[4,16],[2,16]]){
+   await body('simMeter').selectOption(n+'/'+d);
+   for(const grid of [4,8,16,32,64]){
+    await body('simGrid').selectOption(String(grid));
+    assert.equal(Number((await body('simCells').textContent()).replace(',','.')),n*grid/d);
+    assert.equal(await f.locator('#miniRoll i').count(),2*n);
+   }
+  }
+  await body('simBpm').fill('120');await body('simBpm').press('Enter');
+  for(const button of await f.locator('#attacks button').all()){
+   await button.click();await f.waitForFunction(()=>player);
+   assert.equal(await f.evaluate(()=>player.buffer.duration),.5);
+   await f.evaluate(()=>stop());
+  }
   const groups={base:40,inter:40,avanzado:24,senior:40,trucos:12};
   for(const [id,count] of Object.entries(groups)){
    await panel('level').selectOption(id);await current(id+'-1');
