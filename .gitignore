@@ -5,3 +5,4 @@
 *.vdawpack
 *.vstudio.zip
 node_modules/
+/debug.log
