@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
  try{
  const p=await openStudio(b,1440,900,false);p.on('pageerror',e=>console.error(e.message));
  await p.click('#vdAcademy');
- const ui=p.locator('#vdLearn');await ui.locator('#a').waitFor();
+ const ui=p.locator('#vdLearn');await p.click('#routeWorkshops');await ui.locator('#a').waitFor();
  await p.evaluate(()=>{
   const load=window.vdCourse;
   window.vdCourse=d=>{

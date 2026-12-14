@@ -3,14 +3,14 @@ const pw=require(process.env.VD_PW||'playwright');
 
 const requests=[];
 const fs=require('fs'),path=require('path'),server=require('http').createServer((req,res)=>{
- if(req.url.startsWith('/academy'))requests.push(req.url);
+ if(req.url.startsWith('/academy')||req.url==='/theory.html')requests.push(req.url);
  if(/^\/academy-audio\/03(?:\.5)?\/[1-9]\d{0,2}\.js$/.test(req.url)&&fs.existsSync('.'+req.url)){
   res.setHeader('Content-Type','application/javascript');fs.createReadStream('.'+req.url).pipe(res);return
  }
  const sub=new URL(req.url,'http://localhost').pathname.match(/^\/academy10\/(course\.html|practice\.(js|css)|voice\/[\w-]+\.mp3)$/);
  if(sub&&fs.existsSync('academy10/'+sub[1])){res.setHeader('content-type',{'html':'text/html','js':'application/javascript','css':'text/css','mp3':'audio/mpeg'}[sub[1].split('.').pop()]);fs.createReadStream('academy10/'+sub[1]).pipe(res);return}
  const file=path.basename(new URL(req.url,'http://localhost').pathname)||'index.html';
- if(!/^(?:index\.html|sw\.js|manifest\.webmanifest|vigilio-produccion-musical\.md|(?:vigilio-|academy)[a-z0-9.-]*\.js|[a-z0-9.-]+\.png)$/i.test(file)){res.writeHead(404).end();return}
+ if(!/^(?:index\.html|theory\.html|sw\.js|manifest\.webmanifest|vigilio-produccion-musical\.md|(?:vigilio-|academy)[a-z0-9.-]*\.js|[a-z0-9.-]+\.png)$/i.test(file)){res.writeHead(404).end();return}
  let name=file.endsWith('.png')?'assets/brand/'+file:file;
  if(!fs.existsSync(name)){console.log('missing',name);res.writeHead(404).end();return}
  res.setHeader('content-type',file.endsWith('js')?'application/javascript':file.endsWith('html')?'text/html':'application/octet-stream');fs.createReadStream(name).pipe(res)
@@ -23,8 +23,13 @@ console.log(await p.evaluate(async()=>{await navigator.serviceWorker.register('.
 await p.reload();
 assert.deepEqual(requests,[],'No tutorial requests during installation');
 await p.evaluate(()=>{const btn=document.getElementById('vdAcademy');btn.click();btn.click()});
-await p.waitForSelector('#t-go',{state:'attached'});
-assert.deepEqual(requests,['/academy.js','/academy-01.js']);
+await p.waitForSelector('#routeHost iframe[data-current]',{state:'attached'});
+assert.deepEqual(requests,['/academy.js','/theory.html']);
+await p.context().setOffline(true);
+await p.locator('#one').evaluate(el=>el.click());
+await p.waitForSelector('#routeHost iframe[data-current]',{state:'attached'});
+assert.equal(await p.locator('#vdLearn #lesson option').count(),40);
+await p.context().setOffline(false);
 await p.locator('#sound').evaluate(b=>b.click());await p.waitForSelector('#sd-style',{state:'attached'});
 assert.deepEqual(requests.slice(2),['/academy-03.5.js']);
 const roll=p.locator('#vdLearn');

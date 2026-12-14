@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');
     return orig.apply(this,args)
    }
   });
-  await p.click('#vdAcademy');
+  await p.click('#vdAcademy');await p.click('#routeWorkshops');
   for(const [tab,count,ready] of [['one',24,'t-go'],['two',100,'c-go'],['arr',50,'ar-play'],['sound',100,'sd-go']]){
    if(tab!=='one')await p.click('#'+tab);
    await p.waitForSelector('#'+ready,{state:'attached'});

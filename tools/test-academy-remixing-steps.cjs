@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
  const b=await chromium.launch();
  try{
  const p=await openStudio(b,1280,820,false);
- await p.click('#vdAcademy');await p.waitForSelector('#t-go',{state:'attached'});
+ await p.click('#vdAcademy');await p.waitForSelector('#routeHost iframe[data-current]',{state:'attached'});
  await p.evaluate(()=>{
   // Shorten only the audible wait. Render full PCM and exercise the actual ended event.
   const start=AudioBufferSourceNode.prototype.start;

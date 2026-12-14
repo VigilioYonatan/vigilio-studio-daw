@@ -1,4 +1,4 @@
-<!-- Academy v169 -->
+<!-- Academy v170 -->
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
@@ -32,6 +32,23 @@ small,label,.soft{font-size:14px;color:var(--muted)}.tag{font-size:12px;color:va
 textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState{color:#ffdc93;font-size:14px;margin-top:9px;overflow-wrap:anywhere}
 #stop{margin-left:auto}#stage{margin:14px 0 6px}#hidden{padding:30px;color:var(--blue);background:#0c1420;text-align:center} [hidden]{display:none!important}
 @media(max-width:880px){.layout{grid-template-columns:minmax(0,1fr);gap:0}main{padding-top:10px}nav button{padding:7px;font-size:13px}button{min-height:44px}}
+.inStudio{background:#171c26;font:13px/1.5 system-ui,sans-serif;overflow:hidden}
+.inStudio main{width:100%;padding:0;display:flow-root}
+.inStudio main>header,.inStudio #levels,.inStudio #progress,.inStudio #stage{display:none}
+.inStudio .layout{margin:0;display:block}
+.inStudio :is(section,details){padding:10px;border-radius:9px;margin-bottom:9px;overflow-wrap:anywhere}
+.inStudio :is(button,input,select,textarea){font-size:12px;min-height:34px;padding:6px 8px;min-width:0}
+.inStudio :is(small,label,.soft,.counts b,#criteria,#listen,#editState,#feedback){font-size:12px}
+.inStudio h1{font-size:18px;letter-spacing:-.2px}
+.inStudio h2{font-size:14px;color:var(--mint);margin-bottom:5px}
+.inStudio .tag{font-size:11px;letter-spacing:.4px}
+.inStudio #visual{padding:5px}
+.inStudio #strip button{min-width:39px}
+.inStudio #circle button{padding:1px;width:31px;font-size:11px}
+.inStudio #circle output{font-size:12px}
+.inStudio .row{gap:5px}
+.inStudio #stop{margin-left:0}
+.inStudio #roll{max-height:260px}
 </style>
 <main>
 <header><strong><b>V</b> &nbsp; Vigilio Academy &nbsp; / &nbsp; Teoría musical</strong><small id="total"></small></header>
@@ -243,6 +260,10 @@ trucos-12|Última vuelta con aire|Para señalar un cambio de sección basta a ve
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+const inStudio=window.parent!==window&&window.name==='vdTheoryInline';
+const studioOrigin=location.protocol==='file:'?'*':location.origin;
+const notifyStudio=data=>parent.postMessage({type:'vdTheory',...data},studioOrigin);
+if(inStudio)document.body.classList.add('inStudio');
 const levels=[], lessons=[], drums={K:36,S:38,H:42}, sounds={K:'Bombo',S:'Caja',H:'Charles',r:'Silencio'};
 const noteNames='C C# D D# E F F# G G# A A# B'.split(' ');
 const label=p=>sounds[p]||p.split('+').join(' · ');
@@ -791,7 +812,11 @@ function guess(k){
  stop();revealed=false;answer=Math.random()<.5?'a':'b';updateEar();
 }
 function passed(l){return !!(done[l.id]?.ear&&done[l.id]?.edit&&(!projects[l.id]||done[l.id].project))}
-function go(l){if(l)location.hash=l.id}
+function go(l){
+ if(!l)return;
+ if(inStudio)openLesson(l.id);
+ else location.hash=l.id
+}
 function refresh(){
  save();const group=item.group;
  const count=group.rows.filter(passed).length;
@@ -800,9 +825,13 @@ function refresh(){
  $('earTag').textContent='01 · Oído'+(record().ear?' ✓':'');
  $('fixTag').textContent='02 · Edición'+(record().edit?' ✓':'');
  $('lesson').replaceChildren(...group.rows.map(l=>new Option((passed(l)?'✓ ':'')+l.num+' · '+l.title,l.id,false,l===item)));
+ if(inStudio)notifyStudio({id:item.id,level:group.id,
+  levels:levels.map(g=>[g.id,g.title+' · '+g.rows.length]),
+  options:Array.from($('lesson').options,o=>[o.value,o.text]),count,max:group.rows.length,
+  total:$('total').textContent,first:item===lessons[0],last:item===lessons.at(-1)})
 }
-function openLesson(){
- stop();item=lessons.find(l=>l.id===location.hash.slice(1))||lessons[0];
+function openLesson(id){
+ stop();item=lessons.find(l=>l.id===(typeof id==='string'?id:location.hash.slice(1)))||lessons[0];
  const group=item.group;
  $('levels').replaceChildren(...levels.map(g=>{
   const b=document.createElement('button');b.textContent=g.title+' · '+g.rows.length;b.setAttribute('aria-pressed',g===group);
@@ -833,7 +862,31 @@ $('mine').onclick=()=>play(work,'mi versión');$('trial').onclick=()=>play(quiz.
 $('stop').onclick=stop;$('notes').oninput=()=>{record().notes=$('notes').value;save()};
 $('original').onclick=()=>{$('tempo').value=item.bpm;$('tone').selectedIndex=1;$('solo').value=-1;invalidate();chart(item.a)};
 for(const id of ['tempo','tone','solo'])$(id).onchange=()=>{$('tempo').value=Math.round(speed());invalidate()};
-window.addEventListener('hashchange',openLesson);window.addEventListener('pagehide',stop);
-openLesson();
+window.addEventListener('pagehide',stop);
+if(inStudio){
+ const main=document.querySelector('main');
+ const observer=new ResizeObserver(()=>notifyStudio({height:Math.ceil(main.getBoundingClientRect().height)}));
+ observer.observe(main);
+ window.addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==(location.protocol==='file:'?'null':location.origin)||e.data?.type!=='vdTheory')return;
+  const {action,value}=e.data;
+  if(action==='stop')stop();
+  if(action==='lesson')go(lessons.find(l=>l.id===value));
+  if(action==='move'&&Math.abs(value)===1)go(lessons[lessons.indexOf(item)+value]);
+  if(action==='level'){
+   const group=levels.find(g=>g.id===value);
+   if(group)go(group.rows.find(l=>!passed(l))||group.rows[0])
+  }
+ });
+ window.addEventListener('keydown',e=>{
+  if(!e.repeat&&(e.key==='Escape'||e.altKey&&e.code==='KeyU')){
+   e.preventDefault();notifyStudio({close:true})
+  }
+ });
+ openLesson(location.hash.slice(1))
+}else{
+ window.addEventListener('hashchange',openLesson);
+ openLesson()
+}
 </script>
 </html>

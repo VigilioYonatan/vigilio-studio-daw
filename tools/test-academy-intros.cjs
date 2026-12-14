@@ -7,12 +7,12 @@ const assert=require('node:assert/strict');
   p.on('pageerror',e=>errors.push(e.message));
   await p.click('#vdAcademy');
   const root=p.locator('#vdLearn');
-  await root.locator('#t-go').waitFor({state:'attached'});
+  await p.click('#routeWorkshops');await root.locator('#t-go').waitFor({state:'attached'});
   await root.locator('#mode').selectOption({index:1});
   let count=0,variants=0;
   for(const id of ['one','two','arr','sound','production','mixing','mastering','remixing','identity','workflow']){
    const prev=await root.locator('#lesson option').first().textContent();
-   await root.locator('#'+id).evaluate(b=>b.click());
+   if(id!=='one')await root.locator('#'+id).evaluate(b=>b.click());
    if(id!=='one')await p.waitForFunction(before=>{
     const label=document.querySelector('#vdLearn').shadowRoot.getElementById('lesson').options[0]?.text;
     return label&&label!==before&&/^1 /.test(label);

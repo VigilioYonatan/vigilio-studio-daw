@@ -117,8 +117,10 @@ const path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('n
   console.log('Blind listening, progress, editing, MIDI download and four widths OK');
   const studio=await openStudio(browser,390,844,true);
   await studio.click('#vdAcademy');
-  await studio.waitForSelector('#t-route',{state:'attached'});
-  assert.equal(await studio.locator('#t-route').getAttribute('href'),'./theory.html');
+  const ui=studio.locator('#vdLearn'),inline=ui.frameLocator('#routeHost iframe');
+  await inline.locator('#title').filter({hasText:'Vibración y altura'}).waitFor();
+  assert.deepEqual(await ui.locator('#level option').allTextContents(),['Básico · 40','Intermedio · 40','Avanzado · 24','Senior · 40','Trucos · 12']);
+  assert.equal(studio.context().pages().length,1);
   assert.deepEqual(errors,[]);
   console.log('DAW entry OK');
  }finally{await browser.close()}

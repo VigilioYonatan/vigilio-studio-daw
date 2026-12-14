@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
  try{
   const p=await openStudio(b,1280,800,false);
   await p.click('#vdAcademy');
-  await p.waitForSelector('#t-go',{state:'attached'});
+  await p.click('#routeWorkshops');await p.waitForSelector('#t-go',{state:'attached'});
   const ui=p.locator('#vdLearn'),el=id=>ui.locator('#'+id);
   await el('mixing').click();
   await el('mx-own').waitFor({state:'attached'});

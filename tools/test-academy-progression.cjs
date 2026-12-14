@@ -22,7 +22,7 @@ graph.forEach((group,i)=>group.split(',').forEach(n=>assert.ok(i?+n>0&&+n<=i:n==
  const b=await chromium.launch();
  try{
   const p=await openStudio(b,1160,780,false);
-  await p.click('#vdAcademy');await p.waitForSelector('#t-go',{state:'attached'});
+  await p.click('#vdAcademy');await p.click('#routeWorkshops');await p.waitForSelector('#t-go',{state:'attached'});
   const root=p.locator('#vdLearn'),button=id=>root.locator('#'+id).evaluate(el=>el.click());
   for(const [id,code] of [['mastering','06'],['remixing','07'],['identity','08'],['workflow','09']]){
    await button(id);

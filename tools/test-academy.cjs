@@ -8,11 +8,11 @@ const assert=require('node:assert/strict');
  p.on('pageerror',e=>console.error(e.message));
  const ui=p.locator('#vdLearn');
  console.log(w,await p.locator('#vdAcademy').boundingBox(),errors.slice(0,2));
- await p.click('#vdAcademy');await ui.locator('#a').waitFor();
+ await p.click('#vdAcademy');await p.click('#routeWorkshops');await ui.locator('#a').waitFor();
  console.log(await ui.boundingBox());
  const before=await p.evaluate(()=>VigilioDAW.getProject().tracks.length);
  for(const [course,count] of [['one',24],['two',100]]){
- await ui.locator('#'+course).click();await p.waitForFunction(n=>document.querySelector('#vdLearn').shadowRoot.querySelector('#lesson').length===n,count);
+ if(course!=='one')await ui.locator('#'+course).click();await p.waitForFunction(n=>document.querySelector('#vdLearn').shadowRoot.querySelector('#lesson').length===n,count);
  if(w===1440)await ui.evaluate(async(host,count)=>{
  const $=id=>host.shadowRoot.getElementById(id);
  for(let i=0;i<count;i++){
@@ -65,8 +65,9 @@ const assert=require('node:assert/strict');
  await ui.locator('#a').click();await ui.locator('#b').click();
  await ui.locator('#answers button').first().waitFor();
  await ui.locator('#answers button').evaluateAll(bs=>{for(const btn of bs)if(btn.isConnected)btn.click()});
- assert.match(await ui.locator('#prompt').innerText(),/contratiempos/);
- await ui.locator('#answers button').filter({hasText:'Se retrasan'}).click();
+ // Composition 36 moves G#4 from step 29 to 27. Both examples have zero swing.
+ assert.match(await ui.locator('#prompt').innerText(),/G#4.*paso 29/);
+ await ui.locator('#answers button').filter({hasText:'Más temprano'}).click();
  assert.match(await ui.locator('#prompt').innerText(),/Paso 5/);
  await p.close()
  }

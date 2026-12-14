@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
  try{
  const p=await openStudio(b,390,844,true);
  await p.click('#vdAcademy');
- await p.waitForSelector('#t-go',{state:'attached'});
+ await p.click('#routeWorkshops');await p.waitForSelector('#t-go',{state:'attached'});
  const results=await p.evaluate(async()=>{
  const r=document.querySelector('#vdLearn').shadowRoot,$=id=>r.getElementById(id),click=id=>$(id).click(),set=(id,v)=>{$(id).value=v;$(id).oninput()};
  const before=JSON.stringify(VigilioDAW.getProject());
@@ -52,6 +52,7 @@ const assert=require('node:assert/strict');
  await p.reload();await p.waitForFunction(()=>window.__vdIdbRestored);
  await p.evaluate(()=>document.querySelector('#vdAcademy').click());
  const panel=p.locator('#vdLearn');
+ await panel.locator('#routeWorkshops').evaluate(button=>button.click());
  await panel.locator('#t-score').waitFor({state:'attached'});
  assert.match(await panel.locator('#score').textContent(),/24 talleres/);
  assert.deepEqual(errors,[]);

@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
  const b=await chromium.launch();
  try{
  const p=await openStudio(b,1280,800,false);
- const ui=p.locator('#vdLearn');await p.click('#vdAcademy');await ui.locator('#a').waitFor();
+ const ui=p.locator('#vdLearn');await p.click('#vdAcademy');await ui.locator('#routeHost iframe[data-current]').waitFor();
  await p.evaluate(()=>{
   const start=AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start=function(when,at,len){

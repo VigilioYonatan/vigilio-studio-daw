@@ -11,7 +11,7 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
   await p.waitForFunction(()=>document.querySelector('#vdAcademy').title.includes('no disponible'));
   assert.equal(await p.locator('#vdLearn').count(),0);
   await p.keyboard.press('Alt+u');
-  await p.waitForSelector('#t-go',{state:'attached'});
+  await p.waitForSelector('#routeHost iframe[data-current]',{state:'attached'});
   const ui=p.locator('#vdLearn');
   await ui.locator('#arr').click();
   await p.waitForSelector('#ar-play',{state:'attached'});

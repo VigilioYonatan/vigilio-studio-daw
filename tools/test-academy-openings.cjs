@@ -6,11 +6,11 @@ const assert=require('node:assert/strict');
  try{
   const p=await openStudio(browser,360,740,true);
   await p.click('#vdAcademy');
-  await p.waitForSelector('#t-go',{state:'attached'});
+  await p.click('#routeWorkshops');await p.waitForSelector('#t-go',{state:'attached'});
   const ui=p.locator('#vdLearn');
   let count=0;
   for(const [id,total] of [['one',24],['two',100],['arr',50],['sound',100],['production',40],['mixing',50],['mastering',50],['remixing',50],['identity',50],['workflow',50]]){
-   await ui.locator('#'+id).evaluate(el=>el.click());
+   if(id!=='one')await ui.locator('#'+id).evaluate(el=>el.click());
    await p.waitForFunction(([id,total])=>{
     const root=document.getElementById('vdLearn').shadowRoot;
     return root.getElementById('lesson').length===total&&

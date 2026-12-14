@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
  try{
   const p=await openStudio(b,1050,760,false);
   await p.click('#vdAcademy');
-  await p.waitForSelector('#t-go',{state:'attached'});
+  await p.click('#routeWorkshops');await p.waitForSelector('#t-go',{state:'attached'});
   await p.evaluate(()=>{
    const register=window.vdCourse;
    window.vdCourse=rows=>{
