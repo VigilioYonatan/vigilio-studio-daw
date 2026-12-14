@@ -1,4 +1,4 @@
-/* Academy v163 */
+/* Academy v164 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -23,6 +23,15 @@ button[aria-pressed=true],.go{background:#135749;color:#d2fff5;border-color:#45c
 main{padding:12px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .row,nav,p,details{margin:0 0 10px}nav>* , .fill{flex:1}select{width:100%;text-overflow:ellipsis}
 #title{margin:7px 0 4px;font-size:16px;line-height:1.3}small{font-size:11px}#pitch{white-space:nowrap;min-width:36px;text-align:center}#layer{flex:1}#confirm{width:100%}progress{width:100%;height:6px;accent-color:#42dcb7}
+#opening{overflow-wrap:anywhere;line-height:1.55}
+#opening h3{margin:0 0 3px;font-size:12px;color:#99edda}
+#opening p{margin:0}
+#opening .case{margin:10px 0;padding:9px 11px;border-radius:6px;background:#192f43;color:#e9f5ff;border-left:3px solid #80c8ff}
+#opening .case h3{color:#aedaff}
+#opening #outcome{padding-bottom:10px}
+#opening button{width:100%;margin-bottom:9px}
+#theory:focus-visible{outline:2px solid #82dfcf;outline-offset:2px}
+#stage[hidden],#stage:empty{display:none}
 #stage{display:flex;gap:6px;align-items:center;margin-bottom:8px}#stage b{border-radius:50%;height:22px;width:22px;text-align:center;background:#364459;color:white}#stage .past{background:#126457}#stage .now{background:#ffca70;color:#201700}
 #prompt{padding:10px;background:#132c3b;color:#e4f6ff;border-left:3px solid #59cafa;border-radius:6px;margin-bottom:10px}
 details{border:1px solid #72859b66;border-radius:8px;padding:9px}summary{cursor:pointer;font-weight:650}summary+*{margin-top:8px}p:last-child{margin-bottom:0}
@@ -46,10 +55,16 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <select id="lesson" aria-label="Clase"></select>
 <div class="row"><progress class="fill" id="progress"></progress><small id="score"></small></div>
 <section id="content">
-<div id="stage"></div><small id="duration" hidden></small><h2 id="title"></h2><p id="why"></p>
+<small id="duration" hidden></small><h2 id="title"></h2>
+<section id="opening" aria-labelledby="title">
+<h3 id="meaning" hidden>¿De qué trata?</h3><p id="why"></p>
+<div id="illustration" class="case" hidden><h3>Ejemplo</h3><p id="scene"></p></div>
+<div id="outcome" hidden><h3>Qué aprenderás</h3></div>
+<button type="button" id="toWorkshop" hidden>Ir al taller ↓</button>
+</section>
 <details class="classIntro" id="primer"><summary>Qué vas a aprender · paso a paso</summary>
 <p id="objective"></p><dl id="vocabulary"></dl><h4 id="firstTitle"></h4><ol id="firstSteps"></ol><p id="extraExample"></p><div class="memory"><b>Recuerda</b> <span id="takeaway"></span></div></details>
-<section id="theory" hidden></section><div id="classPath"><div id="prompt" role="status"></div>
+<div id="stage"></div><section id="theory" tabindex="-1" aria-label="Taller de la clase" hidden></section><div id="classPath"><div id="prompt" role="status"></div>
 <div id="answers"></div>
 <section id="lab">
 <nav><button id="a">▶ A</button><button id="b">▶ B</button><button id="stop">■ Parar</button></nav>
@@ -787,7 +802,17 @@ for(const event of ['pointerup','keyup','change'])document.addEventListener(even
 },true);
 // Each lazy course registers its explanations in the same order as its lessons.
 const primers=new Map();
-window.vdPrimer=(code,lines)=>primers.set(code,lines.split('\n').map(line=>line.split('|')));
+// Rows hold definition, optional exercise, worked example and learning outcome.
+window.vdPrimer=(code,lines,glossaries=[],styles='')=>{
+ const lessons=lines.split('\n').map(line=>line.split('|'));
+ // Styles continue the numbered curriculum but have their own workshop selector.
+ if(styles)for(const line of styles.split('\n')){
+  const [definition,example,goal]=line.split('|');
+  lessons.push([definition,'',example,goal])
+ }
+ for(const [numbers,terms] of glossaries)for(const n of numbers)lessons[n-1][4]=terms;
+ primers.set(code,lessons)
+};
 const concepts=[
  [/lfo|wobble/i,'Rate · velocidad del ciclo, por segundo o en relación al tempo|Shape · cómo recorre el camino, suave o a saltos|Amount · cuánto se aleja el control de su valor inicial|Destino · el control que recibe el movimiento, por ejemplo Cutoff'],
  [/mono y portamento|glide/i,'Mono · una nota a la vez|Porta · tiempo de deslizamiento entre notas|Legato · enlace al solapar teclas'],
@@ -841,14 +866,37 @@ const basics=[
  'Firma · detalle que reconoces en varias obras|Variación · cambio que mantiene ese detalle',
  'Objetivo · resultado concreto para esta sesión|Criterio de cierre · prueba de que ya puedes avanzar'
 ];
-function primer(label='',tip='',target=''){
+// Keep the lesson visible independently of the optional guide or the saved exercise.
+function revealLesson(el){
+ const main=root.querySelector('main');
+ main.scrollTop+=el.getBoundingClientRect().top-main.getBoundingClientRect().top-10;
+}
+$('toWorkshop').onclick=()=>{
+ const workshop=$('theory');
+ workshop.focus({preventScroll:true});
+ revealLesson(workshop)
+};
+function primer(label='',tip='',target='',styleLesson){
  const panel=$('primer');
+ const [intro,example,scene,outcome,glossaryOverride]=primers.get(codes[course])?.[index]||[row.why];
+ const style=label&&Number.isInteger(styleLesson)?primers.get(codes[course])?.[styleLesson-1]:null;
+ const lesson=style?[style[0],style[2],style[3]]:Array.isArray(styleLesson)?styleLesson:!label&&scene?[intro,scene,outcome]:null;
+ const opening=$('opening');
+ for(const id of ['meaning','illustration','outcome','toWorkshop'])$(id).hidden=!lesson;
+ opening.style.marginBottom=lesson?'':'10px';
+ text('scene',lesson?.[1]||'');
+ if(lesson)$('outcome').append($('objective'));
+ else panel.querySelector('summary').after($('objective'));
+ panel.querySelector('summary').textContent=lesson?'Conceptos clave y guía paso a paso':'Qué vas a aprender · paso a paso';
  panel.hidden=mode===2;
+ $('stage').hidden=!!label;
+ text('title',label||row.title);
+ $('why').hidden=false;text('why',lesson?lesson[0]:label?tip:intro);
+ if(lesson)text('objective',lesson[2]);
  if(panel.hidden)return;
- const [intro,example]=primers.get(codes[course])?.[index]||[row.why];
  const title=label||row.title;
  const lfo=!label&&course===3&&[21,33,34].includes(index);
- const terms=(concepts.find(([re])=>re.test(title))?.[1]||basics[course]).split('|');
+ const terms=(style?.[4]||!label&&glossaryOverride||concepts.find(([re])=>re.test(title))?.[1]||basics[course]).split('|');
  const make=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;return el};
  const glossary=$('vocabulary');
  glossary.replaceChildren();
@@ -864,10 +912,8 @@ function primer(label='',tip='',target=''){
  }
  const aims={21:'Hacer que una sola nota cambie de brillo a ritmo y distinguir ese movimiento de un cambio de volumen.',33:'Pasar de un cambio por pulso a dos sin aumentar la profundidad.',34:'Distinguir un barrido suave de un salto entre dos estados a la misma velocidad.'};
  const aim=label?target:demo&&aims[index]||([6,7].includes(course)?row.why:course===5?'Reconocer el efecto de este cambio en la mezcla. '+row.why:row.goal);
- text('title',label||row.title);
- $('why').hidden=false;text('why',label?tip:intro);
- text('objective',aim);
- const steps=label?(demo?['Escucha Base en el taller de sonido.','En Mi C, usa Guía para construir el cambio y vuelve a escuchar.']:['Escucha el punto de partida del taller antes de cambiar el ajuste.','Compara las dos versiones y señala en qué momento notas la diferencia.']):
+ if(!lesson)text('objective',aim);
+ const steps=label?(demo?['Escucha Base en el taller de sonido.','En Mi C, usa Guía para ajustar '+target+'. '+tip]:['Escucha el punto de partida del taller antes de cambiar el ajuste.',...(style?[target,tip]:[]),'Compara las dos versiones y señala en qué momento notas la diferencia.']):
  lfo?['En una pista de prueba abre Vigilio Synth. Empieza en INIT y elige una sierra en OSC A.',
  'Enciende el filtro 1 en paso bajo y comprueba que recibe A. Baja Cutoff hasta que el sonido pierda brillo.',
  'Arrastra la pestaña LFO 1 a Cutoff. En Matrix comprueba la ruta y prueba una cantidad positiva, por ejemplo +30.',
@@ -879,13 +925,13 @@ function primer(label='',tip='',target=''){
  $('firstSteps').replaceChildren(...[...new Set(steps.filter(Boolean))].map(s=>make('li',s)));
  text('firstTitle',lfo?'Pruébalo en Vigilio Synth':demo?'En el taller de sonido':course<=2?'Prueba y compara A / B':'En el taller de esta clase');
  text('extraExample',!label&&demo&&example||'');$('extraExample').hidden=!$('extraExample').textContent;
- text('takeaway',label?(demo?'Vuelve a Base para separar el gesto del timbre original.':'Repite el cambio de oído antes de mirar el ajuste.'):
+ text('takeaway',style?tip:label?(demo?'Vuelve a Base para separar el gesto del timbre original.':'Repite el cambio de oído antes de mirar el ajuste.'):
  lfo?'Rate cambia la velocidad y Amount el recorrido. Sin destino o con cantidad cero, el LFO puede moverse en pantalla sin modificar el sonido.':
  demo?row.nativeTip:course<=2?row.why:row.listen);
  $('primer').open=mode===1;
 }
 let specialRefs=null;
-function special(label,topic,target){
+function special(label,topic,target,styleLesson){
  specialRefs=null;
  if(label&&course!==3){
   const starts=course===6?[16568,11339,7789,2378,7218,5332,12533,7789,11339,10726,9412,3608]:course===4?[9287,1295,11339,14660,5332,9412,3948,15860,6506,16568,14024,4607]:[16568,11339,9412,10726,4607,1120,1295,7789,11070,5332,14024,14660];
@@ -897,7 +943,8 @@ function special(label,topic,target){
  $('why').hidden=!!label;
  $('video').open=false;$('player').replaceChildren();
  $('video').hidden=course===3&&!!label;
- text('title',label||row.goal);primer(label,topic,target);
+ primer(label,topic,target,styleLesson);
+ if(theory&&course>=3&&course<=9)revealLesson($('title'));
  root.querySelector('footer').hidden=!!label;
 }
 function choose(i){
@@ -949,7 +996,12 @@ function choose(i){
  if(course===3&&theory){text('listen','Escucha · '+row.steps[2]);text('practiceText',row.steps.join('\n\n'));text('task',row.task);text('challenge',row.challenge);text('detail','En Vigilio Synth · '+row.nativeTip+([21,33,34].includes(index)?'':'\n\nContexto del material original · '+row.detail))}
  text('videoTitle',row.refs?'YouTube · '+row.refs.length+' referencias':'YouTube · Refuerzo en español · '+guideVideo()[2]);
  primer();$('explain').open=false;
- if(course<2)select(step?1:0);guide();score();markStar();save()
+ if(course<2)select(step?1:0);guide();score();markStar();save();
+ if(course<=9){
+  const main=root.querySelector('main');
+  if(main.scrollTop||$('outcome').getBoundingClientRect().bottom>main.getBoundingClientRect().bottom)
+   revealLesson(main.clientHeight>=490?$('lesson'):$('title'))
+ }
 }
 function list(preferred){
  theory?.dispose?.();stop();theory=null;$('theory').hidden=true;$('theory').replaceChildren();

@@ -1,4 +1,4 @@
-/* Academy v163 */
+/* Academy v164 */
 window.vdRemix=function({box,row,index,prefs,tools,stop,context,save,finish,special}){
  const SONGS=[
 ['Glass Horizon','Pop',100,53,[0,8,3,10],[0,3,7,10,7,3,2,0]],['Afterglow Circuit','House',126,57,[0,5,8,7],[0,7,3,7,8,5,2,7]],['Blue Signal','Trance',138,54,[0,10,8,10],[7,10,12,7,3,5,7,2]],['Concrete Echo','Techno',135,50,[0,1,0,7],[0,0,1,7,0,3,1,0]],['Static Bloom','Dubstep',140,48,[0,3,8,7],[0,7,0,3,8,7,3,0]],['Silver Thread','DnB',174,55,[0,8,5,7],[7,3,10,8,5,3,2,0]],['Night Pocket','Hip Hop',87,51,[0,5,3,7],[3,7,10,7,5,3,2,0]],['Slow Lantern','R&B',92,56,[0,8,5,7],[7,10,12,10,8,5,3,2]]];
@@ -182,7 +182,7 @@ window.vdRemix=function({box,row,index,prefs,tools,stop,context,save,finish,spec
  <b>07 · Taller de remix</b><nav><select aria-label="Clase y especialidades" id="rx-class"></select></nav>
  <div id="rx-tip"></div><progress id="rx-progress" max="5"></progress><div id="rx-step"></div>
  <nav><button id="rx-a">▶ A · Inicio</button><button id="rx-b">▶ B · Objetivo</button><button id="rx-c">▶ C · Extremo</button></nav>
- <div id="rx-focus"></div><canvas id="rx-shape" width="600" height="158" aria-label="Esquema editable desde los controles de la mesa"></canvas>
+ <div id="rx-focus"></div><small id="rx-legend"></small><canvas role="img" id="rx-shape" width="600" height="158" aria-label="Esquema editable desde los controles de la mesa"></canvas>
  <nav><button id="rx-guide">Usar B</button><button id="rx-own">▶ Mi remix</button><button id="rx-loop">↻ Loop</button><button id="rx-stop">■ Parar</button></nav>
  <nav><select id="rx-monitor" aria-label="Escucha"></select><select id="rx-match" aria-label="Nivel"></select></nav>
  <div id="rx-msg" role="status"></div><div style="position:relative"><i id="rx-cursor" hidden style="position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none"></i><canvas id="rx-map" width="660" height="244" aria-label="Amplitud de seis pistas a lo largo del ejemplo"></canvas></div>
@@ -197,7 +197,7 @@ window.vdRemix=function({box,row,index,prefs,tools,stop,context,save,finish,spec
  <small>Dos filas de ocho pasos por compás. Activa los bombos de la batería nueva. Para oír los cortes sube Reordenar.</small>
  <div class="steps" id="rx-grid"></div><div id="rx-notes"></div></details>
  <details><summary>Laboratorio de sonido</summary><div id="rx-controls"></div></details>
- <details><summary>Arreglo · 64 compases</summary><div id="rx-arr"></div><button id="rx-full">▶ Escuchar arreglo</button></details>
+ <details><summary>Arreglo · 64 compases</summary><canvas id="rx-sections" width="600" height="158" aria-label="Nivel por sección (%)"></canvas><div id="rx-arr"></div><button id="rx-full">▶ Escuchar arreglo</button></details>
  <details><summary>Audio local y resampling · G0–G5</summary>
  <small>Usa un compás propio. Se toma hasta un compás al tempo actual y se ajusta por velocidad, lo que también cambia el tono. Sustituye Vocal en tu mesa. No separa una mezcla. Para reconstruir notas de una grabación usa Audio a MIDI del DAW.</small>
  <small>Las impresiones se conservan hasta cambiar de clase. Se mezcla a mono. El formante solo actúa sobre la voz sintética.</small><input type="file" accept="audio/*" id="rx-file"><nav><button id="rx-print">Imprimir mesa → Vocal</button><button id="rx-clear">Quitar audio</button></nav><nav id="rx-bank"></nav><div id="rx-input"></div>
@@ -297,7 +297,7 @@ window.vdRemix=function({box,row,index,prefs,tools,stop,context,save,finish,spec
     c.fillRect(138+j*4,20+i*40-h/2,3,1+h)
    }
   });
-  if(!r)return;
+  if(!r){$('spectrum').getContext('2d').clearRect(0,0,560,118);return}
   const x=$('spectrum').getContext('2d'),a=r.pcm[0],start=Math.max(0,a.findIndex(v=>Math.abs(v)>.03));
   x.clearRect(0,0,560,118);
   const spectrum=new Float32Array(80);
@@ -318,8 +318,12 @@ window.vdRemix=function({box,row,index,prefs,tools,stop,context,save,finish,spec
    stop();const t=ticket,mode=+$('monitor').value;
    await context().resume();valid(t);text('msg','Preparando '+k+'…');
    const r=await make(p,t,bars,pick,external);valid(t);
-   if(['A','B','X'].includes(k)){graph(null);text('stats','Prueba a ciegas · mediciones ocultas.');$('spectrum').width=560;previousSpectrum=null;last=null}
-   else{graph(r);last=r.stats}text('msg','▶ '+k.toUpperCase());
+   if(['A','B','X'].includes(k)){graph(null);inspect();text('stats','Prueba a ciegas · mediciones ocultas.');$('spectrum').width=560;previousSpectrum=null;last=null}
+   else{
+    graph(r);last=r.stats;
+    const version=['a','b','c'].includes(k)?k.toUpperCase():k==='own'?'Mi remix':k;
+    inspect(p[l.key],p,version,external)
+   }text('msg','▶ '+k.toUpperCase());
    sound(r,mode,+$('match').value,()=>{
     if(ticket!==t)return;
     text('msg','✓ '+k);
@@ -344,36 +348,137 @@ window.vdRemix=function({box,row,index,prefs,tools,stop,context,save,finish,spec
   const wrap=document.createElement('label'),x=document.createElement('input'),v=document.createElement('input');
   Object.assign(x,{type:'range',min,max,value:obj[k]});Object.assign(v,{type:'number',min,max,value:x.value});v.style.width='62px';v.setAttribute('aria-label',label+' · valor');
   x.setAttribute('aria-label',label);
-  x.oninput=()=>v.value=x.value;
+  x.oninput=()=>{v.value=x.value;if(k===l.key&&obj===state)inspect(+x.value)};
   v.onchange=()=>{x.value=v.value===''?def:v.value;x.onchange()};
   x.onchange=()=>{change(()=>obj[k]=+x.value);const next=obj===state.levels?$('mixer').querySelectorAll('input[type=range]')[k]:parent.querySelectorAll('input')[+x.dataset.pos];next?.focus({preventScroll:true})};
   x.dataset.pos=parent.querySelectorAll('input').length;
   x.ondblclick=()=>{x.value=def;x.onchange()};wrap.append(label,x,v);parent.append(wrap)
  }
 
- function diagram(warp=state.warp){
-  const c=$('shape').getContext('2d'),key=l.key;
-  c.clearRect(0,0,600,158);c.font='19px system-ui';
-  const curve=['warp','anchors','offset','slice','fade','stutter'].includes(key),energy=['build','variation','space','duck','drums','bpm'].includes(key);
-  c.fillStyle='#e1f2ff';c.fillText(curve?'Voz · posición de lectura por corte':energy?'Arreglo · nivel por sección (%)':'Altura del motivo · ocho notas',12,24);
-  if(curve){
-   for(let i=0;i<8;i++){
-    const u=(i+.5)/8,x=20+70*i,at=u+warp*.0035*Math.min(u,1-u)*2+state.anchors*.0007*Math.sin(u*Math.PI*4)-state.offset*state.bpm/240000;
-    const k=((Math.floor(at*8)%8)+8)%8,source=state.slice>=50?state.slices[k]:k;
-    c.strokeStyle='#65ddc2';c.beginPath();c.moveTo(51+source*70,66);c.lineTo(x+31,116);c.stroke();
-    c.fillStyle='#88adfd';c.fillText(source+1,x+23,143);c.fillText(i+1,x+23,56)
-   }
-  }else if(energy){
-   state.sections.forEach((v,i)=>{const x=15+i*82;c.fillStyle=['#7cb6fb','#bd9aff','#65ddc2','#ffb658'][[0,1,2,3,1,2,0][i]];c.fillRect(x,125-v*.78,76,v*.78);c.fillText(['Intro','Build','Drop','Break','Build','Drop','Outro'][i],x,150)})
-  }else{
-   state.notes.forEach((v,i)=>{c.fillStyle='#70e3c7';c.fillRect(17+i*71,109-v*4,65,9);c.fillText(tools.name(SONGS[state.song][3]+state.transpose+12+v),17+i*71,146)})
-  }
+ function arrangement(){
+  const c=$('sections').getContext('2d');
+  c.clearRect(0,0,600,158);c.font='18px system-ui';
+  state.sections.forEach((v,i)=>{
+   const x=15+i*82;c.fillStyle=['#7cb6fb','#bd9aff','#65ddc2','#ffb658'][[0,1,2,3,1,2,0][i]];
+   c.fillRect(x,125-v*.78,76,v*.78);c.fillText(v+'%',x,116-v*.78);
+   c.fillText(['Intro','Build','Drop','Break','Build','Drop','Salida'][i],x,150)
+  })
  }
- function inspect(warp=state.warp){
-  const a=$('shape'),c=a.getContext('2d');
-  diagram(warp);
-  if(l.key!=='warp')return;
-  c.fillStyle='#ffbf68';c.beginPath();c.arc(300+warp*2.1,87,9,0,2*Math.PI);c.fill()
+ // Didactic model of the selected control. The meters below use the rendered audio.
+ function inspect(value=state[l.key],p=state,version='Mi remix',external=file){
+  const a=$('shape'),c=a.getContext('2d'),key=l.key,song=SONGS[p.song],mix=value/100;
+  const legend={
+   build:'Azul · ruido añadido. Verde · nivel relativo del bajo.',
+   slice:'Arriba · orden inicial. Abajo · secuencia elegida. Las líneas indican la mezcla.',
+   drums:'Arriba · patrón original. Abajo · nuevo. Los cuadros indican dónde caen los golpes.',
+   double:'Azul · toma directa. Verde · copia retrasada.',
+   bpm:'Arriba · tempo de origen. Abajo · tempo elegido.',
+   warp:'Azul · lectura base. Verde · ajustada. Arrastra el punto ámbar para editar Mi remix.',
+   anchors:'Azul · lectura base. Verde · ajustada.',
+   offset:'Azul · lectura base. Verde · ajustada.',
+   stutter:'Azul · avance normal. Verde · repeticiones.',
+   pitch:'Azul · sin desplazar. Verde · notas de la voz sintética.',
+   harmony:'Azul · sin desplazar. Verde · nuevas raíces.',
+   transpose:'Azul · sin desplazar. Verde · motivo transpuesto.',
+   formant:'Azul · referencia. Verde · resonancias del modelo sintético.'
+  };
+  text('legend','Esquema · '+version+' · '+(external&&['pitch','formant'].includes(key)?'La figura ilustra el modelo sintético. El audio local cambia por velocidad y no usa el control de formantes.':legend[key]||controls[key][0]+' '+value));
+  const mint='#70e3c7',blue='#91baff',gold='#ffbf68';
+  c.clearRect(0,0,600,158);c.font='18px system-ui';c.lineWidth=3;
+  function label(s,x=12,y=23,color='#e1f2ff',width=575){c.fillStyle=color;c.fillText(s,x,y,width)}
+  function title(s){
+   label(s);a.setAttribute('aria-label',version+' · '+s+' · '+controls[key][0]+' '+value)
+  }
+  function line(fn,color=mint){
+   c.strokeStyle=color;c.beginPath();
+   for(let i=0;i<=560;i++)c.lineTo(20+i,137-90*fn(i/560));
+   c.stroke()
+  }
+  function bar(x,y,w,h,col=mint){c.fillStyle=col;c.fillRect(x,y,w,h)}
+  if(key==='drums'){
+   title('Bombo y caja · peso de cada patrón en un compás');
+   const four=['House','Techno'].includes(song[1]),half=[2,7,8,9,10].includes(p.genre);
+   const rows=[four?[0,4,8,12]:[0,8],[4,12],p.pattern,p.genre===12?[3,6,11,14]:half?[8]:[4,12]];
+   rows.forEach((hits,i)=>{
+    const y=34+i*30,col=i<2?blue:mint;
+    label((i%2?'Caja ':'Bombo ')+(i<2?100-value:value)+'%',10,y+19,col,115);
+    for(let j=0;j<16;j++){
+     const x=132+j*29;bar(x,y,25,23,j%4?'#263849':'#42556a');
+     if(hits.includes(j)){c.globalAlpha=.25+.75*(i<2?1-mix:mix);bar(x,y,25,23,col);c.globalAlpha=1}
+    }
+   })
+  }else if(key==='bpm'){
+   title('Cuatro pulsos · '+Math.round(60000/value)+' ms entre golpes');
+   for(const [rate,y,col] of [[song[2],49,blue],[value,109,mint]]){
+    label(rate+' BPM',14,y+17,col);
+    for(let j=0;j<4;j++)bar(127+j*11000/rate,y,9,30,col)
+   }
+  }else if(['warp','offset','anchors'].includes(key)){
+   const {warp,offset,anchors}={...p,[key]:value};
+   title('Lectura de la voz · sin ajuste / con ajuste · compás 1');
+   const base=t=>p.genre===2?t/2:t;
+   line(t=>.16+.68*base(t),blue);
+   line(t=>.16+.68*(base(t)+warp*.0035*Math.min(t,1-t)*2+anchors*.0007*Math.sin(t*4*Math.PI)-offset*p.bpm/240000),mint);
+   if(key==='warp'){c.fillStyle=gold;c.beginPath();c.arc(300+warp*2.1,87,9,0,2*Math.PI);c.fill()}
+  }else if(key==='slice'){
+   title('Cortes · directo '+(100-value)+'% y reordenado '+value+'%');
+   for(let i=0;i<8;i++){
+    const x=51+70*i;
+    for(const [src,weight,col] of [[i,1-mix,blue],[p.slices[i],mix,mint]]){
+     c.globalAlpha=weight;c.strokeStyle=col;c.beginPath();c.moveTo(51+src*70,64);c.lineTo(x,117);c.stroke();c.globalAlpha=1
+    }
+    label(i+1,x-5,54,blue);label(p.slices[i]+1,x-5,144,mint)
+   }
+  }else if(['pitch','transpose','harmony'].includes(key)){
+   const chord=key==='harmony',ns=chord?p.chords:p.notes,root=song[3]+(key==='transpose'?0:p.transpose)+(chord?0:12);
+   title((chord?'Raíces de acordes':key==='pitch'?'Voz sintética':'Motivo')+' · original / cambio de '+value+' st');
+   const min=Math.min(...ns)+Math.min(value,0),span=Math.max(12,Math.max(...ns)+Math.max(0,value)-min),w=568/ns.length;
+   ns.forEach((n,i)=>{
+    const x=16+i*w;
+    for(const [shift,col] of [[0,blue],[value,mint]])bar(x,113-75*(n+shift-min)/span,w-6,7,col);
+    label(tools.name(root+n+value),x,146,mint,w-4)
+   })
+  }else if(key==='formant'){
+   const f=2**(value/12);
+   title('Voz sintética · resonancias cerca de '+Math.round(820*f)+' y '+Math.round(2100*f)+' Hz');
+   for(const [factor,col] of [[1,blue],[f,mint]])line(t=>{
+    const w=4200*t/factor;
+    return .92/(1+((w-820)/185)**2)+.48/(1+((w-2100)/300)**2)
+   },col)
+  }else if(key==='double'){
+   title('Voz directa y copia · retraso '+p.delay+' ms · copia '+value+'%');
+   bar(20,47,8,90,blue);bar(20+p.delay*6.8,137-90*mix,8,90*mix,mint);
+  }else if(key==='growl'){
+   const depth=([1,6].includes(p.genre)?5:3)*mix;
+   title('Bajo · forma de onda con modulación de fase');
+   line(t=>{const x=t*4*Math.PI;return .5+.48*Math.tanh(Math.sin(x+depth*Math.sin(3*x))+.6*Math.sin(1.02*x))})
+  }else if(key==='fade'){
+   title('Volumen en cada corte · bordes de '+value+' ms');
+   line(t=>value?Math.min(1,Math.min(t,1-t)*30000/p.bpm/value):1)
+  }else if(key==='grain'){
+   title('Granos · ventana de '+p.size+' ms · mezcla '+value+'%');
+   line(t=>mix*Math.sin(4*Math.PI*t)**2)
+  }else if(key==='stutter'){
+   title('Último paso de cada pulso · lectura directa y repetida');
+   line(t=>t,blue);c.globalAlpha=mix;line(t=>(4*t%1)/4);c.globalAlpha=1
+  }else if(key==='build'){
+   title('Transición · ruido que sube y bajo que cede');
+   line(t=>mix*t,blue);line(t=>1-.72*mix*t)
+  }else if(['duck','response','space','variation'].includes(key)){
+   title(({duck:'Sub · recuperación en cada pulso',response:'Bajo · cuándo entra la respuesta',space:'Bajo · huecos al final del pulso',variation:'Lead · acentos en el compás alterno'})[key]);
+   line(t=>{
+    const pos=Math.min(15.999,16*t);
+    if(key==='duck')return 1-mix*Math.exp(-2*(pos%4));
+    if(key==='response')return pos%8>=4?mix:0;
+    if(key==='space')return pos%4>2.25?1-mix:1;
+    return (1+mix*(Math.floor(pos)%2?1:-1))/2
+   })
+  }else{
+   const [name,min,max]=controls[key];
+   title(({lead:'Melodía principal',vocal:'Nivel de la voz',leak:'Batería que se filtra en la voz',voiceBass:'Voz a un cuarto de velocidad en el bajo',second:'Segundo motivo junto al principal',spectral:'Resonancia añadida a la voz'})[key]+' · '+value+(min<0?' dB':'%'));
+   bar(20,65,560,26,'#293d53');bar(20,65,560*(value-min)/(max-min),26);
+   label(min,20,129);label(name,202,129,mint);label(max,538,129)
+  }
  }
  $('shape').onpointerdown=e=>{
   if(l.key!=='warp')return;
@@ -382,11 +487,11 @@ window.vdRemix=function({box,row,index,prefs,tools,stop,context,save,finish,spec
  $('shape').onpointermove=e=>{
   if(!e.currentTarget.hasPointerCapture(e.pointerId))return;
   const b=e.currentTarget.getBoundingClientRect(),x=$('focus').querySelector('input');
-  x.value=Math.round(((e.clientX-b.left)/b.width*600-300)/2.1);x.oninput();inspect(+x.value)
+  x.value=Math.round(((e.clientX-b.left)/b.width*600-300)/2.1);x.oninput()
  };
  $('shape').onpointerup=e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))$('focus').querySelector('input').onchange()};
  function paint(){
-  inspect();
+  inspect();arrangement();
   for(const k of ['focus','controls','notes','arr','mixer','grid','grade'])$(k).replaceChildren();
   for(const [k,[label,min,max,def]] of Object.entries(controls))slider($(k===l.key?'focus':'controls'),label,state,k,min,max,def);
   $('song').value=state.song;$('genre').value=state.genre;$('undo').disabled=!history.length;
@@ -420,7 +525,7 @@ window.vdRemix=function({box,row,index,prefs,tools,stop,context,save,finish,spec
  $('original').onclick=()=>hear('Fuente',{...state,...defaults,bpm:SONGS[state.song][2],notes:SONGS[state.song][5],chords:SONGS[state.song][4],genre:0,drums:0,levels:Array(6).fill(0),mute:[],solo:[],sections:Array(7).fill(100)},4);
  $('guide').onclick=()=>change(()=>state[l.key]=l.b);
  $('reset').onclick=()=>change(()=>state=preset(id,'a'));
- $('undo').onclick=()=>{stop();mem.state=state=history.pop();paint()};
+ $('undo').onclick=()=>{stop();mem.state=state=history.pop();last=null;graph(null);text('stats','Ajuste restaurado · escucha Mi remix para medirlo.');paint()};
  $('stop').onclick=stop;$('loop').onclick=()=>{press('loop',loop=!loop);if(src){if(!loop)src.loop=false;else stop()}};
  $('song').onchange=()=>change(()=>{state.song=+$('song').value;state.notes=SONGS[state.song][5].slice();state.chords=SONGS[state.song][4].slice()});
  $('genre').onchange=()=>change(()=>Object.assign(state,style(+$('genre').value)));
@@ -428,7 +533,7 @@ window.vdRemix=function({box,row,index,prefs,tools,stop,context,save,finish,spec
  $('log').oninput=()=>{mem.log=$('log').value;verify()};
 
  function use(data,label){
-  stop();file=data;text('input',label);$('bank').replaceChildren();
+  stop();file=data;last=previousSpectrum=null;graph(null);inspect();text('stats','Nueva fuente · escucha Mi remix para medirla.');text('input',label);$('bank').replaceChildren();
   bank.forEach((a,i)=>button($('bank'),'G'+i,()=>use(a,'Fuente G'+i)));
   $('print').disabled=bank.length>=6
  }
@@ -502,7 +607,7 @@ window.vdRemix=function({box,row,index,prefs,tools,stop,context,save,finish,spec
  function select(){
   stop();id=+$('class').value?50+(+$('class').value):base;l=lessons[id-1];mem=progress[id]??={};
   state=mem.state||preset(id,'a');history=[];loop=false;press('loop',false);$('share').checked=false;
-  special(id>50?$('class').selectedOptions[0].textContent:'',l.tip,'Prueba este ajuste en el taller · '+controls[l.key][0]+' de '+l.a+' a '+l.b);
+  special(id>50?$('class').selectedOptions[0].textContent:'',l.tip,'Prueba este ajuste en el taller · '+controls[l.key][0]+' de '+l.a+' a '+l.b,id);
   $('shape').style.touchAction=l.key==='warp'?'none':'auto';text('tip',l.tip+(l.key==='warp'?' Arrastra el punto ámbar o usa la barra.':''));text('memo',`${controls[l.key][0]} · de ${l.a} a ${l.b}. ${l.tip}`);
   $('log').value=mem.log||'';$('monitor').value=0;$('clear').click();$('case').onchange();
   text('stats','Escucha para ver la amplitud de las seis pistas.');graph(null);last=previousSpectrum=null;$('spectrum').width=560;
@@ -529,56 +634,75 @@ window.vdRemix=function({box,row,index,prefs,tools,stop,context,save,finish,spec
  select();
  return {stop:halt,example,check(){},complete:()=>progress[base]?.free,agent:()=>$('share').checked?{academyRemix:summary()}:undefined}
 };
-window.vdPrimer?.('07', `Un remix reinterpreta material existente con otra intención. Decide qué rasgo seguirá reconociendo quien conoce el original.
-La anatomía de un tema describe qué función cumplen la voz, el ritmo, la armonía y las secciones que los presentan.
-BPM cuenta pulsos por minuto. Identificar el pulso correcto permite alinear canciones aunque una se sienta al doble de velocidad.
-La tonalidad da una sensación de centro y la escala organiza alturas alrededor de él. Comprueba las notas largas de la voz sobre el bajo.
-El fraseo organiza entradas, acentos y descansos en unidades musicales. Una voz puede empezar antes del primer pulso.
-Un stem reúne una parte de la producción. Una acapella contiene la voz separada del acompañamiento.
-Warp ajusta el tiempo interno del audio. Anclar golpes a la rejilla permite que una grabación siga otro tempo.
-Pitch es la altura que percibes. Transponer desplaza las notas un intervalo conservando sus distancias relativas.
-Sampling reutiliza un fragmento grabado y slicing lo divide en piezas que puedes recolocar.
-Reconstruir la batería consiste en decidir qué acentos conservar y cuáles cambiar para darle otro impulso a la voz.
-Una nueva línea de bajo cambia el apoyo armónico y rítmico. Escucha cómo se relaciona con las notas largas del original.
-En una versión Dancefloor el gancho original puede ocupar el primer plano sobre una batería y un bajo nuevos.
-Limpiar una voz significa reducir distracciones sin arrancar consonantes, respiraciones expresivas o finales de palabra.
-Un vocal chop es un recorte de voz usado como nota o golpe. La vocal aporta altura y la consonante marca el ataque.
-El timing vocal decide dónde caen las sílabas respecto al ritmo. A veces importa más la llegada de la vocal que el inicio del archivo.
-Superponer voces permite reforzar o responder a una línea principal. Dos ataques casi juntos pueden restar claridad.
-Rearmonizar es cambiar los acordes bajo la misma melodía. Una nota estable puede convertirse en tensión sobre otro acorde.
-Transformar el hook es variar la idea más reconocible manteniendo una pista de su origen, como el ritmo.
-Pasar del pop al Dancefloor implica encajar el fraseo cantado en una base nueva y preparar la llegada del estribillo.
-Pasar de House a DnB cambia el reparto de acentos del bombo y la caja. La velocidad de la voz se puede decidir aparte.
-Una lectura Neurofunk de un tema Dubstep puede conservar la llamada del bajo y responderle con otra articulación y batería.
-Una versión Halftime puede conservar la cadencia del rap mientras abre huecos entre acentos fuertes.
-Dos drops alternativos dan respuestas distintas a la misma preparación. Compara cuál prolonga mejor la idea original.
-Un build prepara la expectativa y una transición enlaza dos bloques. Un fragmento de voz puede hacer ambos trabajos.
-Un mashup superpone elementos de canciones distintas. Comprueba el encaje de notas y frases además del tempo.
-Un remix intermedio combina producción nueva y referencias reconocibles en un recorrido que funciona por sí mismo.
-El warp avanzado distingue ataques que conviene mantener definidos de tramos sostenidos que toleran más estiramiento.
-Los formantes son zonas de resonancia que ayudan a reconocer una voz. Cambiarlos altera su carácter aunque mantengas la nota.
-Resamplear una voz fija su procesamiento en un nuevo audio. Puedes cortar el eco sin volver a tocar la grabación original.
-La síntesis granular recompone audio con fragmentos muy pequeños. Al superponer sílabas puedes convertirlas en un fondo continuo.
-El procesamiento espectral trabaja sobre el reparto de frecuencias y su evolución, por ejemplo prolongando un color de la voz.
-Una muestra puede convertirse en bajo si encuentras una parte estable, la llevas al registro grave y controlas su envolvente.
-El resampling Neurofunk encadena diseño, grabación y recorte para construir gestos de bajo que se contestan.
-Reconstruir el ritmo es cambiar cuándo aparecen las piezas originales para que sugieran otro patrón.
-Glitch convierte microcortes, repeticiones y huecos en acentos deliberados dentro de una frase.
-Llamada y respuesta reparte una idea entre dos protagonistas. Un corte de voz puede dejar una pregunta para el bajo.
-Una rearmonización avanzada puede cambiar la función de la misma nota en distintos momentos del recorrido armónico.
-El segundo drop recupera una señal conocida y altera su desenlace. Así puedes sorprender sin perder la conexión.
-Mezclar un remix exige integrar material que ya trae efectos y dinámica con pistas recién producidas.
-Un remix avanzado transforma varias dimensiones a la vez y conserva al menos una señal clara del tema de partida.
-En una versión Dancefloor terminada debes distinguir la melodía original incluso durante el punto de mayor energía.
-En una versión Neurofunk, la identidad original puede sobrevivir en el ritmo de una frase reinterpretada por los bajos.
-En una versión Halftime, la distancia entre golpes permite conservar la respiración del original en otra base.
-Una VIP es otra interpretación de una producción propia. Una edición para DJ adapta entradas, salidas o puntos de mezcla.
-Sin pistas separadas, cada corte arrastra otros sonidos de la mezcla. Elige fragmentos donde el elemento buscado ya destaque.
-La separación asistida puede dejar restos de otros instrumentos. Revisa los bordes y las consonantes antes de usar el resultado.
-Tu identidad aparece en decisiones que repites al reinterpretar materiales distintos, como un tipo de respuesta rítmica.
-Trabajar con un plazo obliga a decidir pronto qué parte conservar y cuánto tiempo reservar para revisar la exportación.
-Antes de entregar, identifica el origen del material y documenta qué usos se han autorizado y cuáles están pendientes.
-Un portfolio de remixes permite comparar cómo transformaste materiales diferentes y qué decisiones personales los conectan.`);
+window.vdPrimer?.('07', `Un remix reinterpreta material existente con otra intención. Decide qué rasgo seguirá reconociendo quien conoce el original.||Una canción pop puede conservar la curva de su melodía y recibir una batería rota. Aunque cambie la forma de bailar, todavía puedes reconocer el estribillo.|Identificar qué rasgo del original conservarás y qué parte vas a transformar.
+La anatomía de un tema describe qué función cumplen la voz, el ritmo, la armonía y las secciones que los presentan.||Una voz puede presentar la melodía y un sintetizador repetirla en el descanso. Al retirar uno de los dos se descubre quién sostiene el gancho en cada tramo.|Separar el papel de cada capa dentro de la canción.
+BPM significa pulsos por minuto. Mide la velocidad del pulso y ayuda a entender cómo encajan dos canciones con ritmos distintos.||A 100 BPM una negra dura 600 ms. A 174 BPM dura unos 345 ms. En el motivo sintético puedes cambiar la velocidad sin mover sus notas en el teclado.|Distinguir el cambio de duración del cambio de altura.
+La tonalidad da una sensación de centro y la escala organiza alturas alrededor de él. Comprueba las notas largas de la voz sobre el bajo.||Un Mi largo encaja en Do mayor y en La menor. El bajo y los acordes ayudan a entender qué nota se siente como reposo en cada versión.|Reconocer si el choque de una voz viene de su afinación o del acorde que la acompaña.
+El fraseo organiza entradas, acentos y descansos en unidades musicales. Una voz puede empezar antes del primer pulso.||Una consonante puede anticiparse al primer pulso y la vocal fuerte caer justo en él. Alinear solo el borde de la grabación puede desplazar el acento.|Encontrar la entrada musical de la frase antes de recolocarla.
+Un stem es un archivo separado de una parte de la producción, por ejemplo la batería completa. Una acapella contiene la voz sin el acompañamiento.||Con la voz separada puedes cambiar la batería y conservar las respiraciones. Si la toma contiene restos de caja, también se oirán en las pausas de la nueva base.|Reconocer qué se puede editar de forma independiente y qué permanece unido.
+Warp ajusta el tiempo interno del audio. Anclar golpes a la rejilla permite que una grabación siga otro tempo.||Si el primer y último golpe ya encajan, un ancla intermedia permite mover una sílaba atrasada sin desplazar los extremos de la frase.|Distinguir una corrección local de mover todo el clip.
+Pitch es la altura que percibes. Transponer desplaza las notas un intervalo conservando sus distancias relativas.||Subir Do–Mi–Sol dos semitonos produce Re–Fa♯–La. Las distancias se conservan. Subir solo la voz cambia su relación con los acordes.|Distinguir la transposición del conjunto de un ajuste exclusivo de la voz.
+Sampling reutiliza un fragmento grabado y slicing lo divide en piezas que puedes recolocar.||Una frase dividida en ocho partes puede empezar por el tercer corte y luego volver al primero. La grabación se reconoce, pero cambia su acento.|Relacionar cada fragmento de origen con su nueva posición.
+Reconstruir la batería consiste en decidir qué acentos conservar y cuáles cambiar para darle otro impulso a la voz.||Un bombo en cada negra da un apoyo regular. Al retirar algunos y adelantar otro, la misma melodía parece caminar de otra manera.|Repartir los golpes de una nueva batería conservando una referencia de la voz.
+Una nueva línea de bajo cambia el apoyo armónico y rítmico. Escucha cómo se relaciona con las notas largas del original.||Una nota grave estable sostiene la armonía mientras el bajo medio gana movimiento al final de cada frase. Ese relevo cambia el carácter sin mover la raíz.|Separar el apoyo del sub del gesto que aporta el bajo medio.
+En una versión Dancefloor el gancho original puede ocupar el primer plano sobre una batería y un bajo nuevos.||Una frase cantada se mantiene al frente de una batería nueva a 174 BPM. Un pequeño descanso al final del estribillo deja espacio a la siguiente entrada.|Rehacer la base de un tema sin esconder su gancho.
+Limpiar una voz significa reducir distracciones sin arrancar consonantes, respiraciones expresivas o finales de palabra.||Un resto de batería bajo la voz puede chocar con la caja nueva. El taller permite variar una fuga añadida a una voz sintética para reconocer ese problema.|Distinguir una fuga del acompañamiento de una consonante que conviene conservar.
+Un vocal chop es un recorte de voz usado como nota o golpe. La vocal aporta altura y la consonante marca el ataque.||Una vocal larga cortada en trozos puede responder a una frase completa. Cambiar dos sílabas de lugar modifica el ritmo aunque el acorde siga igual.|Transformar recortes vocales en una respuesta melódica.
+El timing vocal decide dónde caen las sílabas respecto al ritmo. A veces importa más la llegada de la vocal que el inicio del archivo.||Una frase desplazada 30 ms entra siempre un poco tarde. Si cada compás se retrasa más, es probable que haya también una diferencia de tempo.|Distinguir un desfase constante de una deriva progresiva.
+Superponer voces permite reforzar o responder a una línea principal. Dos ataques casi juntos pueden restar claridad.||Una segunda voz con unos milisegundos de retardo puede dar espesor a la principal. Si comparten demasiado material, la suma mono puede debilitar parte del tono.|Dosificar una copia vocal y comprobar si mantiene su cuerpo en mono.
+Rearmonizar es cambiar los acordes bajo la misma melodía. Una nota estable puede convertirse en tensión sobre otro acorde.||Un Sol sostenido por la voz es la quinta de Do mayor y la tercera de Mi menor. La melodía se queda en su sitio mientras cambia su color.|Elegir un acompañamiento que respete las notas importantes del original.
+El hook o gancho es el fragmento que recuerdas de la canción. Transformarlo consiste en cambiar algo de su forma y conservar una pista de su origen.||Una llamada de cuatro notas puede quedar intacta mientras la respuesta pasa a un bajo más áspero. El comienzo conocido une el remix con su fuente.|Reconocer qué parte del gancho admite más cambios.
+Pasar del pop al Dancefloor implica encajar el fraseo cantado en una base nueva y preparar la llegada del estribillo.||Un estribillo pop puede entrar sobre un ritmo más rápido si sus acentos coinciden con los pulsos fuertes. El espacio después de la última palabra sigue contando.|Adaptar la velocidad de la base sin perder la respiración del gancho.
+Pasar de House a DnB cambia el reparto de acentos del bombo y la caja. La velocidad de la voz se puede decidir aparte.||En House, un bombo a negras suele marcar los cuatro tiempos. Una batería de DnB puede dejar huecos entre bombos y apoyar la caja en 2 y 4.|Cambiar el patrón rítmico y escuchar qué ocurre con el fraseo original.
+Una lectura Neurofunk de un tema Dubstep puede conservar la llamada del bajo y responderle con otra articulación y batería.||Una llamada grave de Dubstep se reconoce por su ataque. Una respuesta con movimiento más rápido encima de una base DnB le da otra dirección.|Conservar una idea del bajo y cambiar su articulación para Neurofunk.
+Una versión Halftime puede conservar la cadencia del rap mientras abre huecos entre acentos fuertes.||Dos pulsos a 174 BPM ocupan lo mismo que uno a 87. Es posible contar rápido y seguir sintiendo la cadencia lenta de la frase vocal.|Relacionar el doble tempo con los acentos espaciados del Halftime.
+Dos drops alternativos dan respuestas distintas a la misma preparación. Compara cuál prolonga mejor la idea original.||Después de la misma subida, una versión sostiene el bajo y otra lo interrumpe para contestar. La expectativa es la misma y cambia el desenlace.|Comparar dos llegadas manteniendo fija la preparación.
+Un build prepara la expectativa y una transición enlaza dos bloques. Un fragmento de voz puede hacer ambos trabajos.||Al acercarse la entrada, el bajo puede retirarse mientras aumenta un ruido de transición. El regreso del grave marca el final de la espera.|Repartir la tensión entre lo que se añade y lo que se retira.
+Un mashup superpone elementos de canciones distintas. Comprueba el encaje de notas y frases además del tempo.||Dos canciones pueden tener los mismos BPM y aun así chocar si sus notas largas piden acordes distintos. Una segunda melodía suave permite oír el conflicto.|Comprobar si dos motivos encajan por ritmo, centro tonal y espacio.
+Un remix intermedio combina producción nueva y referencias reconocibles en un recorrido que funciona por sí mismo.||Una voz doblada sobre una batería nueva puede mantener el motivo original. Otra versión más despejada ayuda a decidir cuánto refuerzo necesita.|Integrar voz, acompañamiento y base en una versión que se sostenga por sí misma.
+El warp avanzado distingue ataques que conviene mantener definidos de tramos sostenidos que toleran más estiramiento.||Una grabación puede empezar y terminar a tiempo, pero adelantarse y retrasarse por dentro. Varios puntos de ajuste permiten repartir la corrección entre tramos.|Detectar qué pulsos se desvían y qué ataques interesa proteger.
+Los formantes son zonas de resonancia que ayudan a reconocer una voz. Cambiarlos altera su carácter aunque mantengas la nota.||Una misma nota puede sonar más abierta o más pequeña si cambian sus zonas de resonancia. El ejemplo modifica dos regiones de una voz sintetizada.|Distinguir el color de la vocal de su altura fundamental.
+Resamplear una voz fija su procesamiento en un nuevo audio. Puedes cortar el eco sin volver a tocar la grabación original.||Al grabar una voz ya procesada, una sílaba grave puede convertirse en una capa de bajo. El taller ilustra el cambio mezclando una lectura más lenta de la fuente.|Reconocer qué rasgos de la voz siguen presentes al cambiar su función.
+La síntesis granular recompone audio con fragmentos muy pequeños. Al superponer sílabas puedes convertirlas en un fondo continuo.||Una vocal dividida en ventanas muy breves puede parecer un pulso repetido o un fondo con textura. El tamaño y la dispersión cambian esa continuidad.|Oír cómo la reorganización de granos altera una frase.
+El procesamiento espectral modifica cómo se reparte el sonido entre frecuencias. El taller se centra en la resonancia selectiva, una forma sencilla de destacar una zona.||Una resonancia estrecha puede destacar una parte de una sílaba y hacerla más musical. Aquí se explora ese cambio de color con un resonador.|Reconocer qué zona del sonido sobresale después del procesamiento.
+Una muestra puede convertirse en bajo si encuentras una parte estable, la llevas al registro grave y controlas su envolvente.||Una vocal reproducida a un cuarto de su velocidad baja dos octavas. Mezclada con el bajo puede aportar un color reconocible que no tiene una senoide.|Transformar parte de una muestra en textura grave y controlar cuánto se mezcla.
+El resampling Neurofunk encadena diseño, grabación y recorte para construir gestos de bajo que se contestan.||Un gruñido de bajo puede imprimirse, recortarse y volver como respuesta en otra vuelta. Con cada generación puede ganar textura y perder definición.|Decidir qué transformación merece convertirse en la siguiente fuente.
+Reconstruir el ritmo es cambiar cuándo aparecen las piezas originales para que sugieran otro patrón.||Una frase que parecía continua cambia de carácter cuando la batería coloca el segundo bombo entre pulsos. El motivo vocal puede quedarse igual.|Crear otro impulso con los acentos de la batería.
+Glitch convierte microcortes, repeticiones y huecos en acentos deliberados dentro de una frase.||Si la última semicorchea de un pulso se divide en repeticiones cortas, una sola sílaba se convierte en un redoble. Demasiadas repeticiones pueden ocultar la palabra.|Ubicar los microcortes donde ayudan a marcar el ritmo.
+La llamada y la respuesta son dos gestos que se contestan. Un corte de voz puede dejar una pregunta para el bajo.||Un bajo grave plantea una llamada y una respuesta más aguda ocupa el hueco siguiente. Si los dos atacan juntos cuesta distinguir el intercambio.|Dibujar turnos entre el material original y el sonido nuevo.
+Una rearmonización avanzada puede cambiar la función de la misma nota en distintos momentos del recorrido armónico.||Una nota que se mantiene sobre varios acordes puede pasar de reposo a tensión. Por ejemplo, Do es raíz de Do mayor y séptima menor de Re menor séptima.|Seguir la función de las notas largas al sustituir el fondo armónico.
+El segundo drop recupera una señal conocida y altera su desenlace. Así puedes sorprender sin perder la conexión.||El segundo drop puede repetir el arranque y cambiar los últimos acentos del bajo. El primer gesto recuerda el original y el segundo señala la novedad.|Variar el desarrollo sin perder la conexión entre los dos drops.
+Mezclar un remix exige integrar material que ya trae efectos y dinámica con pistas recién producidas. El taller utiliza una bajada rítmica del sub para abrir espacio.||Un sub continuo puede ocultar los golpes de la nueva base. Una reducción breve en cada pulso deja espacio al ritmo sin tener que bajar todo el bajo.|Escuchar cómo se integra el material nuevo con lo que ya estaba procesado.
+Un remix avanzado transforma varias dimensiones a la vez y conserva al menos una señal clara del tema de partida.||Dos drops pueden compartir el mismo color de bajo y tener distinta densidad. La diferencia en los huecos hace reconocible el segundo sin empezar otra canción.|Combinar cambios de ritmo y timbre alrededor de un motivo común.
+En una versión Dancefloor terminada debes distinguir la melodía original incluso durante el punto de mayor energía.||Cuando llegan todas las capas, el sintetizador puede reforzar la melodía cantada o cubrirla. Un ajuste de nivel decide cuál queda delante.|Conservar un gancho claro durante la sección más intensa del remix.
+En una versión Neurofunk, la identidad original puede sobrevivir en el ritmo de una frase reinterpretada por los bajos.||Un pequeño recorte de la frase inicial puede convivir con un bajo que cambia de textura. La conexión con el original puede estar en las entradas de las sílabas.|Dar movimiento al bajo y comprobar cuánto se sigue entendiendo del motivo.
+En una versión Halftime, la distancia entre golpes permite conservar la respiración del original en otra base.||El bajo puede callar al final de cada pulso para dejar pasar la voz. Con más hueco, el mismo golpe de caja parece ocupar más espacio.|Regular la duración de la respuesta sin perder el peso del Halftime.
+Una VIP es otra interpretación de una producción propia. Una edición para DJ adapta entradas, salidas o puntos de mezcla.||Una versión propia puede cambiar el segundo drop. Una edición para mezclar puede mantenerlo y ampliar los compases rítmicos del comienzo y del final.|Elegir entre reinterpretar una producción y facilitar su uso en una sesión de DJ.
+Sin pistas separadas, cada corte arrastra otros sonidos de la mezcla. Elige fragmentos donde el elemento buscado ya destaque.||Si voz y batería comparten el mismo archivo, cortar la sílaba también arrastra parte del ritmo. El ejemplo simula esa fuga y permite distinguirla de la voz.|Elegir fragmentos aprovechables y reconocer cuándo falta una fuente aislada.
+La IA puede sugerir cambios de arreglo o ayudar a separar fuentes. Aquí se ensaya una respuesta musical alternativa. Separar la voz de una mezcla es otra tarea.||Una IA puede sugerir otra respuesta de bajo. Comparar la idea con el mismo gancho permite decidir si mejora el diálogo. El taller funciona sin enviar audio a un agente.|Probar una recomendación de forma controlada y conservar tu criterio.
+Tu identidad aparece en decisiones que repites al reinterpretar materiales distintos, como un tipo de respuesta rítmica.||Una resonancia breve al final de cada llamada puede ser una firma propia. Si la misma textura aparece en cada pulso, puede ocultar el gancho ajeno.|Incorporar un rasgo personal manteniendo reconocible el material original.
+Trabajar con un plazo obliga a decidir pronto qué parte conservar y cuánto tiempo reservar para revisar la exportación.||Con una hora disponible puedes reservar el último tramo para escuchar la exportación. Comparar solo dos variaciones evita consumir ese tiempo buscando otra respuesta.|Priorizar decisiones y dejar tiempo para verificar la entrega.
+Antes de entregar, identifica el origen del material y documenta qué usos se han autorizado y cuáles están pendientes.||Una sesión puede sonar terminada y seguir teniendo una voz de procedencia pendiente. Una ficha con fuente, autorización y versión evita confundir el archivo de prueba con el aprobado.|Separar la revisión técnica del audio de la documentación sobre sus usos.
+Un portfolio de remixes permite comparar cómo transformaste materiales diferentes y qué decisiones personales los conectan.||Tres lecturas de una misma melodía pueden compartir el gancho y transformar de forma distinta la batería, el bajo y el espacio. El contraste muestra tus decisiones.|Presentar varias reinterpretaciones y explicar qué conservaste en cada una.`, [
+ [[1,2,12,18,19,23,24,26,38,40,41,44,46,47,48,50,52,59,61],"Hook · parte que recuerdas|Ancla · rasgo del original que se mantiene|Variación · detalle que transforma la frase"],
+ [[3,5,7,10,15,20,22,27,34,43,53,55,60],"Pulso · latido regular|Tempo · velocidad de ese pulso|Desfase · distancia temporal respecto a la entrada esperada"],
+ [[4,8,17,25,37],"Tónica · nota que se percibe como reposo|Intervalo · distancia entre alturas|Transposición · desplazamiento conjunto de notas"],
+ [[6,13,16,39,45,49,51],"Voz directa · interpretación principal|Fuga · sonido de otra parte que quedó en la toma|Capa · señal que se combina con la voz"],
+ [[9,14,29,30,32,33,35,54,57,62],"Fuente · audio que alimenta el proceso|Ventana · tramo que se vuelve a leer|Repetición · regreso de un fragmento"],
+ [[11,21,36,42,56],"Sub · soporte más grave|Midbass · cuerpo y textura por encima del sub|Respuesta · gesto que contesta a la primera frase"],
+ [[28,31,58],"Fundamental · frecuencia base de una nota periódica|Resonancia · región del espectro que se destaca|Timbre · color que distingue dos sonidos"]
+], `Una versión Liquid DnB puede dar continuidad a la voz con acordes sostenidos y una segunda capa suave.|Un doble discreto ensancha el final de la frase, pero demasiado nivel duplica las consonantes.|Reforzar la voz manteniendo comprensibles sus finales.
+En Jump Up, los golpes de bajo breves pueden responderse sobre un patrón de batería rápido.|Una voz grave ocupa el comienzo y otra más corta remata antes de la caja.|Alternar respuestas que mantengan legible el pulso.
+Una versión Deep DnB se puede construir con tensión y pocos elementos simultáneos.|Al acortar el bajo al final del pulso queda sitio para la cola de los acordes.|Distinguir la profundidad musical de una acumulación de capas.
+Una reinterpretación Neurofunk puede desarrollar el color de un bajo en varias generaciones de audio.|Una primera versión conserva el ataque y una segunda acentúa el gruñido. La más agresiva puede perder parte de la articulación.|Decidir qué movimiento de bajo merece conservarse al volver a grabar.
+El Halftime experimental permite que algunos pulsos interiores se desplacen sobre una base estable.|El comienzo del compás permanece fijo mientras la lectura vocal se adelanta en un tramo y se atrasa en otro.|Escuchar cuánta desviación rítmica admite la frase.
+Un remix de Dubstep puede convertir la respuesta grave en un segundo protagonista.|Una réplica más aguda destaca si la llamada deja un hueco. Cuando ambas coinciden cuesta distinguirlas.|Separar la llamada del growl y su respuesta en el tiempo.
+En Riddim, una repetición breve puede variar una célula sin cambiar su identidad.|Una sílaba se divide en cuatro ataques en el último tramo del pulso. El golpe siguiente vuelve a sonar completo.|Identificar qué parte del ritmo cambia con la microrepetición.
+En Colour Bass, una resonancia afinada aporta color a una textura tomada del original.|El filtro destaca una frecuencia relacionada con la raíz del acorde mientras el sub sostiene el fondo.|Oír el aporte de la resonancia sin confundirlo con la nota del bajo.
+En Complextro el interés puede venir del intercambio rápido de timbres.|La segunda vuelta alterna acentos del lead y del bajo mientras la melodía mantiene su dibujo.|Renovar la densidad del patrón sin cortar el hilo del gancho.
+Una adaptación al reguetón reorganiza los apoyos alrededor del dembow.|La caída momentánea del sub en cada pulso deja espacio para el bombo mientras la voz mantiene su intención.|Encontrar un equilibrio entre la voz original y el nuevo empuje rítmico.
+Una versión de chicha o cumbia puede traducir la melodía original a un punteo.|Una línea sintética de ataques cortos permite ensayar el motivo antes de pasarlo a la guitarra del DAW.|Regular la presencia de la línea y decidir qué parte puede contestar a la voz.
+Una versión de fusión andina puede combinar el fraseo de un viento con una textura vocal electrónica.|Un recorte granular aporta fondo mientras una línea aguda conserva el contorno del motivo.|Separar la textura de acompañamiento de la melodía que interpretarías con vientos.`);
 window.vdCourse([{"vis":"rmx_identity","title":"Qué es Remixing","level":"B","goal":"Identificar el ancla reconocible y cambiarle su función musical separa un remix real de pegar un beat encima.","why":"Conservar un ancla reconocible y cambiar su función.","listen":"Remix = 1 ancla reconocible (voz/motivo) + función musical completamente nueva.","detail":"Observa qué ocurre dentro del estudio de remixing. Arriba ves los 6 stems del Original (100 BPM): A es el tema fuente íntegro; B reconstruye batería, bajo y acordes DnB a 174 BPM manteniendo la frase vocal como ancla; C silencia la voz y el lead destruyendo la identidad del remix.\n\nEvita este fallo habitual: Copiar la pista entera del artista original y limitarse a poner encima un loop de batería DnB.\n\nConsejo de producción: antes de abrir un sinte o distorsión, define en una línea qué ancla hará que cualquier oyente reconozca la obra (frase vocal, motivo melódico o stab); el resto del remix existe para servir a esa huella.\n\nTruco rápido: Pulsa C en Escucha Activa para notar cómo, al mutear la voz (stem 0) y el lead, solo queda una base genérica sin parentesco con el tema.","quiz":[["Escuchas la variante C donde la batería y los bajos DnB suenan potentes, pero la voz y el lead están en −30 dB. ¿Por qué falla como remix?",["Porque desaparece el ancla reconocible del tema original y queda una pista genérica sin identidad.","Porque un remix oficial requiere conservar exactamente el bajo y la batería originales.","Porque el tempo de 174 BPM siempre impide reconocer melodías pop."],"El principio central del remixing es conservar un motivo identificable mientras recontextualizas su base rítmica, armónica o tímbrica."]],"pair":[{"label":"A: Original Glass Horizon (Pop 100 BPM · 4 compases).","offset":0.28629166666666983,"duration":5.399999999999999},{"label":"B: Remix DnB 174 BPM conservando Hook vocal reconocible.","offset":0.30995866666666594,"duration":5.400000000000006}],"steps":["Escucha A sin mirar la pantalla e identifica los dos elementos que más definen a Glass Horizon (contorno vocal y armonía).","Reproduce B y ve muteando stems individuales en Stem Mixer hasta comprobar qué pista sostiene el ancla.","En tu sesión W cambia el género o el patrón de batería y deja una breve reseña explicando qué ancla preservaste."],"refs":[["aWzURqSRPSI",0,"Ableton / Side Brain — How to remix a track in Ableton Live","Observa cómo Side Brain extrae una idea ancla en Ableton Live para reconstruir el resto desde cero."],["zxTbDawu9n8",0,"The Prodigy — Voodoo People (Pendulum Remix)","Clásico histórico: escucha cómo Pendulum conserva el riff y el grito icónicos de The Prodigy dentro de un monstruo DnB."]],"task":"Escucha A sin mirar la pantalla e identifica los dos elementos que más definen a Glass Horizon (contorno vocal y armonía).","challenge":"En tu sesión W cambia el género o el patrón de batería y deja una breve reseña explicando qué ancla preservaste.","time":"6–8 min"},
 {"vis":"rmx_layers","title":"Anatomía de una canción","level":"B","goal":"Separar funciones (pulso, sub, midbass, armonía, motivo) te permite sustituir stems sin ahogar el hook.","why":"Separar funciones musicales de nombres de instrumentos.","listen":"Separa 6 funciones claras: 1 sola protagonista por momento; evita apilar acordes y midbass sobre la voz.","detail":"Observa qué ocurre dentro del estudio de remixing. En Stem Mixer ves las 6 funciones independientes: A entierra la voz en −12 dB bajo bajos y acordes competidores; B deja la voz al frente (−3 dB) con sub y midbass equilibrados; C amontona todos los acompañamientos en −1 dB ahogando el centro.\n\nEvita este fallo habitual: Mezclar o arreglar en Solo durante minutos y luego sorprenderte cuando el hook se hunde en el drop.\n\nConsejo de producción: los instrumentos no se organizan por nombre sino por función (Pulso, Peso Sub, Cuerpo Mid, Relleno Armónico, Hook Protagonista); jamás pongas dos pistas peleando por ser la voz principal en el mismo instante.\n\nTruco rápido: En Stem Mixer usa el botón S (Solo) para oír la función de cada canal y vuelve rápido a contexto para verificar si al quitarlo el hook respira.","quiz":[["Tu remix suena enorme en solo de Midbass y Acordes, pero en la mezcla completa desaparece la sílaba inicial de la voz. ¿Cuál es el diagnóstico correcto?",["Hay superposición de funciones en el registro medio; necesitas bajar o ceder espacio en faders antes de añadir EQ.","Falta comprimir más el canal master con un limitador fuerte.","Hay que duplicar la pista vocal hacia la izquierda y derecha al 100 %."],"El balance de funciones en faders resuelve la mayoría de conflictos de protagonismo antes de tocar efectos."]],"pair":[{"label":"A: Hook enterrado (−12 dB vocal bajo acordes altos).","offset":0.28741666666666454,"duration":5.400000000000006},{"label":"B: Balance de 6 funciones con hueco claro para la voz.","offset":0.28912466666666525,"duration":5.399999999999999}],"steps":["En Stem Mixer activa Solo por turnos en Vocal, Drums, Sub, Midbass, Acordes y Lead para anotar su rol exacto.","Carga A y sube gradualmente el fader de Vocal de −12 dB a −3 dB mientras escuchas la claridad del motivo.","Silencia Acordes en el compás de respuesta y observa cuánto espacio gana instantáneamente la melodía."],"refs":[["w9HaN3pGuAQ",274,"dBs Institute — DC Breaks 'Von Dutch' Bootleg (Drums 4:34)","En el breakdown de DC Breaks mira cómo separan claramente el papel de drums, bajos, pads y hook vocal."],["eHKZy_b6QJI",0,"Matrix & Futurebound ft. Baby Blue — Magnetic Eyes","Referencia Dancefloor: escucha cómo cada instrumento cede el medio exacto cada vez que entra la vocal de Baby Blue."]],"task":"En Stem Mixer activa Solo por turnos en Vocal, Drums, Sub, Midbass, Acordes y Lead para anotar su rol exacto.","challenge":"Silencia Acordes en el compás de respuesta y observa cuánto espacio gana instantáneamente la melodía.","time":"7–9 min"},
 {"vis":"rmx_tempo","title":"BPM y tempo","level":"B","goal":"Distinguir relación 1:1 frente a 1:2 (ej. 87→174) evita acelerar la voz como ardilla o destruir su pocket.","why":"Alinear pulsos y escoger la relación métrica correcta.","listen":"87 BPM -> 174 BPM usa relación 1:2 (duración vocal natural); comprueba primer ataque y compás final.","detail":"Observa qué ocurre dentro del estudio de remixing. En Warp Studio comparamos Night Pocket (87 BPM): A introduce un BPM fuente equivocado derivando al compás 3; B aplica relación métrica 1:2 exacta para que 87 encaje a 174 BPM conservando fraseo natural; C fuerza 1:1 duplicando velocidad al 200 %.\n\nEvita este fallo habitual: Aceptar el número de BPM entero que calcula el navegador o DAW sin verificar si al compás 8 ya se adelantó la frase.\n\nConsejo de producción: en Drum and Bass casi todo tema entre 80 y 95 BPM (Hip Hop, R&B, Reggaeton, Rock medio) funciona en Halftime/1:2 a 160–190 BPM conservando su duración humana; verificar el primer acento y el cuarto compás detecta cualquier deriva decimal.\n\nTruco rápido: Pulsa Analizar fuente en Warp Studio para estimar periodicidad, luego alterna Relación 1:1 frente a 1:2 en C y B para oír la diferencia brutal en el pocket.","quiz":[["Importas un acapella original a 87 BPM dentro de una sesión Drum and Bass a 174 BPM y la configuras en relación 1:1. ¿Qué ocurre?",["Se acelera al doble de velocidad (50 % de duración) perdiendo el fraseo natural que habría encajado perfecto en relación 1:2.","Permanece automáticamente en 87 BPM sin ningún desplazamiento.","Cambia su tonalidad exactamente en +2 semitonos sin acelerar el ritmo."],"87 × 2 = 174 BPM: cada tiempo del original equivale a dos tiempos del proyecto DnB (relación doble 1:2)."]],"pair":[{"label":"A: BPM fuente mal medido (88 % -> deriva fuera de grid).","offset":0.29691666666666017,"duration":5.400000000000006},{"label":"B: Fuente 87 BPM -> 174 BPM con relación 1:2 exacta.","offset":0.288041666666664,"duration":5.399999999999999}],"steps":["Calcula cuántos segundos duran 4 compases a 87 BPM (11,03 s) frente a 174 BPM en relación 1:2 (idénticos 11,03 s por 8 compases).","Cambia Relación de pulsos entre 1:1 y 1:2 en W sobre la canción Night Pocket (87 BPM) y escucha el carácter de la vocal.","Mueve BPM fuente a 76,5 intencionalmente para sentir la deriva progresiva y devuélvelo exactamente a 87 BPM."],"refs":[["w9HaN3pGuAQ",65,"dBs Institute — DC Breaks 'Von Dutch' Bootleg (Extracción & Tempo 1:05)","Cap. 1:05: observa cómo DC Breaks encuentra dos transientes lejanos y decide la relación temporal de su bootleg."],["QaSG0dwaW1g",0,"Noisia — Tentacles (Ivy Lab Remix)","Referencia maestra a ~86–87 percibido sobre 172–174 BPM: pocket lento y peso gigante."]],"task":"Calcula cuántos segundos duran 4 compases a 87 BPM (11,03 s) frente a 174 BPM en relación 1:2 (idénticos 11,03 s por 8 compases).","challenge":"Mueve BPM fuente a 76,5 intencionalmente para sentir la deriva progresiva y devuélvelo exactamente a 87 BPM.","time":"7–9 min"},

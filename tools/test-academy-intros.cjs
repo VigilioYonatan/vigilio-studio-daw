@@ -48,15 +48,36 @@ const assert=require('node:assert/strict');
   await module10.goto(require('node:url').pathToFileURL(process.cwd()+'/academy10/course.html').href);
   const total=await module10.evaluate(()=>{
    let n=0;
+   const examples=new Set();
    function check(q){
     const card=document.querySelector(q+' .concept10');
-    if(card)card.querySelector('details').open=true;
+    if(!card||card.hidden||!card.clientWidth)throw Error(q+' missing introduction '+n);
+    let end=card.getBoundingClientRect().top;
+    for(const sel of ['.meaning10','.example10 p','.goal10','summary']){
+     const el=card.querySelector(sel),rect=el.getBoundingClientRect();
+     if(!rect.width||rect.top<end-1||el.textContent.trim().length<8)throw Error(q+' '+n+' '+sel);
+     end=rect.bottom;
+    }
+    const first=document.querySelector(q+(q==='#quick'?' #hear10':' #v4CinemaScreen'));
+    if(first.getBoundingClientRect().top<end-1)throw Error('Practice before opening '+n);
+    if(q==='#quick'&&[153,158].includes(current)&&!$('hearB').textContent.includes('Comprobar'))throw Error('Unlabelled memory replay');
+    const example=card.querySelector('.example10 p').textContent;
+    if(q==='#quick'||v4Level===0){
+     if(examples.has(example))throw Error('Repeated example '+n);
+     examples.add(example)
+    }
+    if(q==='#v4LessonPanel'){
+     const demo=v4Demo(routeIndex,v4Lesson,v4Level);
+     if(!$('v4CinCaption').textContent.includes(demo.caption)||!$('v4RouteCanvas').width)throw Error('Instrument diagram '+n)
+    }
+    card.querySelector('details').open=true;
     if(!card||card.textContent.includes('undefined')||card.scrollWidth>card.clientWidth+2)throw Error(q+' '+n);
     n++;
    }
    for(let i=0;i<200;i++){jump(i);check('#quick')}
    setView('routes');
    for(routeIndex=0;routeIndex<15;routeIndex++)for(v4Lesson=0;v4Lesson<10;v4Lesson++)for(v4Level=0;v4Level<4;v4Level++){renderRoutes();check('#v4LessonPanel')}
+   if(examples.size!==350)throw Error('Unexpected number of concrete examples');
    return n;
   });
   assert.equal(total,800);assert.deepEqual(errors,[]);console.log('Lesson introductions OK',count+total,variants,'variants');

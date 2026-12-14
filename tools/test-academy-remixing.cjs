@@ -13,7 +13,9 @@ const assert=require('node:assert/strict');
    async function play(v){
     audio=null;await q(v).onclick();
     if(!audio)throw Error(q('msg').textContent);
-    const data=audio; q('stop').click();return data
+    const data=audio;
+    if(['a','b','c'].includes(v)&&!q('shape').getAttribute('aria-label').startsWith(v.toUpperCase()+' · '))issues.push(['diagram',v]);
+    q('stop').click();return data
    }
    for(let i=1;i<=62;i++){
     go(i);r.getElementById('rx').querySelectorAll('details').forEach(d=>d.open=true);
