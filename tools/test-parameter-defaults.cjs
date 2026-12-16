@@ -65,7 +65,7 @@ async function checkFactoryReset(page,control,initial){
    const root=document.querySelector(selector),items=[];
    for(const card of root.querySelectorAll('.vd-devcard[data-devtype]')){
     const type=card.dataset.devtype;
-    const node=card.querySelector(type==='rack'?'[data-rackch]':type==='eq8'?'[data-eqg]':'[data-devp]');
+    const node=card.querySelector(type==='rack'?'[data-rackch]':type==='eq8'?'[data-eqf]':'[data-devp]');
     if(!node)throw Error('No control for '+type);
     const value=node.value;
     node.value=+value===+node.max?node.min:node.max;
@@ -83,16 +83,20 @@ async function checkFactoryReset(page,control,initial){
   for(const [id,type,value] of changed){
    await page.evaluate(({id,type,value})=>{
    const card=document.querySelector('[data-devid="'+id+'"].vd-devcard');
-   const node=card.querySelector(type==='rack'?'[data-rackch]':type==='eq8'?'[data-eqg]':'[data-devp]');
+   const node=card.querySelector(type==='rack'?'[data-rackch]':type==='eq8'?'[data-eqf]':'[data-devp]');
    node.value=value;node.dispatchEvent(new Event('input',{bubbles:true}));
    },{id,type,value});
   }
   await settle(page);
   assert.deepEqual((await report()).filter(x=>x[1]||x[2]),[]);
   const card=page.locator('#vdChainHost .vd-devcard[data-devtype=eq8]').first();
+  assert.equal(await card.locator('[data-eqg]').count(),0,'HP does not have gain');
   for(const [attr,init] of [['eqf',30],['eqq',.71]]){
    await checkFactoryReset(page,card.locator('[data-'+attr+']'),init);
   }
+  await card.locator('[data-eqsel$=":2"]').evaluate(el=>el.click());await settle(page);
+  await checkFactoryReset(page,card.locator('[data-eqg]'),0);
+  await card.locator('[data-eqsel$=":0"]').evaluate(el=>el.click());await settle(page);
   assert.equal(await card.locator('[data-vd-param-edited]').count(),0);
   const pan=page.locator('#vdChainHost [data-rackch$=":pan"]');
   await checkFactoryReset(page,pan.nth(0),-.15);
