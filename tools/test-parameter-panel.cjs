@@ -6,8 +6,9 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
  const page=await openStudio(browser,1500,960,false);
  await page.evaluate(()=>{
   const app=VigilioDAW;
-  app.loadTemplate('dnb');
-  const p=app.getProject(),i=p.tracks.findIndex(t=>p.serumStates[t.id]?.patch.Apos===72);
+  app.loadTemplate('empty_master');
+  document.getElementById('vdAddSerumBtn').click();
+  const p=app.getProject(),i=0;
   app.selectTrack(i);
   app.openFloatingPlugin(i,'inst_'+p.tracks[i].id,{layout:{width:1380,height:840,userResized:true}});
  });
@@ -41,6 +42,7 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
  assert.deepEqual(await box(),manual);
  await panel.locator('.vd-param-restore').first().click();await settle(page);
  assert.equal(await trigger.count(),0);
+ assert.equal(await page.evaluate(()=>s3SerumApi.patch.Apos),67);
  await page.close();
 
  // Test the shared panel from a different device, with real touch events.

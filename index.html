@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v172">
+<meta name="vigilio-release" content="v173">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -516,12 +516,15 @@ body[data-theme="light"] .vd-rec-btn{color:#B91C1C!important}
 #vdResourceUi{box-sizing:border-box;width:7.7ch}
 #vdResourceRam{box-sizing:border-box;width:15.5ch;border-left:1px solid var(--vd-border)}
 .vd-resource-dot{display:grid;place-items:center;width:1.4ch;height:1.4em;flex:none;font-weight:900;color:var(--vd-muted)}
-#vdResourcePanel{width:min(350px,calc(100vw - 16px));min-width:0;padding:10px;gap:8px;box-sizing:border-box;white-space:normal}
+#vdResourcePanel{width:min(372px,calc(100vw - 16px));min-width:0;max-height:min(74vh,610px);padding:10px;gap:8px;box-sizing:border-box;white-space:normal}
 #vdResourcePanel h3{font-size:12px;margin:0}
 .vd-resource-detail{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:0;font-size:11px;gap:6px 8px}
 .vd-resource-detail dt{margin:0;color:var(--vd-muted)}
-.vd-resource-detail dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;border-radius:3px;padding:0 3px}
+.vd-resource-detail dd{margin:0;max-width:162px;overflow-wrap:anywhere;text-align:right;font-variant-numeric:tabular-nums;border-radius:3px;padding:0 3px}
 .vd-resource-profile{display:flex;align-items:center;gap:6px;border-top:1px solid var(--vd-border);padding-top:7px;font-size:11px;font-weight:700;cursor:pointer}
+#vdResourcePanel>*{flex-shrink:0}
+#vdPlaybackProfile{margin-left:auto;max-width:60%;font-size:11px}
+#vdResourceVoices{max-width:154px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vd-resource-note{margin:0;color:var(--vd-muted);font-size:10.4px;line-height:1.4}
 .vd-resource-value[data-level="warn"],.vd-resource-dot[data-level="warn"],.vd-resource-detail [data-level="warn"]{color:#FCD34D;background:rgba(245,158,11,.18)}
 .vd-resource-value[data-level="crit"],.vd-resource-dot[data-level="crit"],.vd-resource-detail [data-level="crit"]{color:#FECACA;background:rgba(239,68,68,.24)}
@@ -3482,9 +3485,8 @@ body[data-theme="light"]{--vd-param-mark:#006c58}
 .vd-param-head.active{cursor:grabbing}
 .vd-param-head:is(:hover,.active)::before{background-image:radial-gradient(circle,var(--vd-param-mark) 1.2px,transparent 1.4px)}
 .vd-param-head:focus-visible{outline:2px solid var(--vd-param-mark);outline-offset:-3px}
-.vd-param-head small,.vd-param-empty,.vd-param-source{color:var(--vd-muted)}
+.vd-param-head small,.vd-param-empty{color:var(--vd-muted)}
 .vd-param-head small{margin-left:auto;text-align:right;overflow-wrap:anywhere}
-.vd-param-source{font-size:10px;line-height:1.2}
 .vd-param-list{padding:3px 12px 8px}
 .vd-param-row{display:flex;align-items:center;gap:6px;padding:8px 0}
 .vd-param-row+.vd-param-row{border-top:1px solid var(--vd-border)}
@@ -4175,11 +4177,22 @@ function vdBindDeviceButton(button,onPress) {
         <dt data-i18n="perf.schedule">Programación de audio</dt><dd id="vdResourceAudio">—</dd>
         <dt>Fuentes activas / eventos tarde</dt><dd id="vdResourceEvents">—</dd>
         <dt>Latencia base / salida · PDC máx.</dt><dd id="vdResourceLatency">—</dd>
+        <dt data-i18n="perf.cuts">Cortes · últimos 5 s / total</dt><dd id="vdResourceCuts">—</dd>
+        <dt data-i18n="perf.voices">Synth · más voces activas</dt><dd id="vdResourceVoices">—</dd>
+        <dt data-i18n="perf.active">Perfil solicitado al iniciar</dt><dd id="vdResourceActive">—</dd>
         <dt>Versión del motor</dt><dd>37</dd>
        </dl>
-       <label class="vd-resource-profile"><input type="checkbox" role="switch" id="vdStablePlayback"><span data-i18n="perf.profile">Reproducción estable</span></label>
+       <label class="vd-resource-profile"><span data-i18n="perf.profile">Perfil de audio</span>
+        <select id="vdPlaybackProfile" aria-describedby="vdResourceProfileHint">
+         <option value="auto">Auto</option><option value="live">Live</option>
+         <option value="balanced">Balanced · 20 ms</option><option value="studio">Studio · 40 ms</option>
+         <option value="heavy">Heavy · 80 ms</option>
+        </select>
+       </label>
+       <p id="vdResourceProfileHint" class="vd-resource-note" data-i18n="perf.profileHint">Auto adapta el búfer al abrir. Live prioriza el teclado. Más búfer da más margen y más latencia.</p>
+       <button type="button" id="vdRehearsal" aria-describedby="vdRehearsalHint">Preparar sintes desde el cursor</button>
+       <p class="vd-resource-note" id="vdRehearsalHint" data-i18n="perf.cacheHint">Solo Arrangement. Fija las variaciones aleatorias al repetir. No modifica la exportación.</p>
        <button id="vdDiskListenOpen" type="button">Escucha por bloques</button>
-       <p id="vdResourceProfileHint" class="vd-resource-note" data-i18n="perf.profileHint">Ajusta la preparación de eventos y solicita un búfer de salida mayor. Conserva el sobremuestreo elegido.</p>
        <p class="vd-resource-note" data-i18n="perf.note">Son mediciones de Vigilio. El CPU y la RAM totales se consultan en el sistema. Un aviso de programación no confirma un corte del driver.</p>
       </section>
      </div>
@@ -9512,8 +9525,11 @@ function delaySeconds(p,ms,bpm){
 }
 function graphFor(c,p,chainOverride=null,clipOptions=null){
  const transport=!!clipOptions?.transport;
- // The stable Arrangement profile changes the monitor graph only.
+ // Transport chains are immutable for the life of a clip. Interactive graphs
+ // retain all modules for editing. Never bypass an inserted effect based on
+ // its initial gain: its mix may be automated later in the same clip.
  const order=Array.isArray(chainOverride)?chainOverride:Array.isArray(p?._fxChain)?p._fxChain:p===patch?s2State.fxChain:legacySynthFx;
+ const inserted=name=>!transport||order.includes(name);
  const wetPath=(name,gain,automated=false)=>!transport||(order.includes(name)&&(gain!==0||automated));
  const startFxOsc=osc=>{
   const t=clipOptions?.offlineWindow?c.currentTime:0;
@@ -9525,152 +9541,174 @@ function graphFor(c,p,chainOverride=null,clipOptions=null){
  };
  let input=c.createGain(), direct=c.createGain(), out=c.createGain(), an=transport?null:c.createAnalyser();
  // Distortion module (Pre/Post filter + WaveShaper + Dry/Wet Mix)
- let dIn=c.createGain(), dDry=c.createGain(), dWet=c.createGain(), dOut=c.createGain();
- let dPre=c.createBiquadFilter(), dPost=c.createBiquadFilter(), dist=c.createWaveShaper();
- if(p.oscQuality)dist.oversample='4x';
- dPre.type='bandpass'; dPre.frequency.value=clamp(p.distFreq||425,40,16000); dPre.Q.value=clamp(p.distQ||1.9,0.5,12);
- dPost.type='lowpass'; dPost.frequency.value=clamp(p.distFreq||425,40,16000); dPost.Q.value=clamp(p.distQ||1.9,0.5,12);
- let effDistOn=(p.fxDistOn??1)&&p.dist>0.1;
- dist.curve=curve(effDistOn?p.dist/100:0,p.distType||0,p.distStack||1);
- let dm=effDistOn?(p.distMix??100)/100:0;
- dDry.gain.value=1-dm; dWet.gain.value=dm;
- let fm=p.distFilterMode||0;
- dIn.connect(dDry).connect(dOut);
- if(wetPath('DISTORTION',dm,clipOptions?.automatesDistortion)){
-  if(fm===1)dIn.connect(dPre).connect(dist).connect(dWet).connect(dOut);
-  else if(fm===2)dIn.connect(dist).connect(dPost).connect(dWet).connect(dOut);
-  else dIn.connect(dist).connect(dWet).connect(dOut);
+ let dIn,dDry,dWet,dOut,dPre,dPost,dist;
+ if(inserted('DISTORTION')){
+  dIn=c.createGain(), dDry=c.createGain(), dWet=c.createGain(), dOut=c.createGain();
+  dPre=c.createBiquadFilter(), dPost=c.createBiquadFilter(), dist=c.createWaveShaper();
+  if(p.oscQuality)dist.oversample='4x';
+  dPre.type='bandpass'; dPre.frequency.value=clamp(p.distFreq||425,40,16000); dPre.Q.value=clamp(p.distQ||1.9,0.5,12);
+  dPost.type='lowpass'; dPost.frequency.value=clamp(p.distFreq||425,40,16000); dPost.Q.value=clamp(p.distQ||1.9,0.5,12);
+  let effDistOn=(p.fxDistOn??1)&&p.dist>0.1;
+  dist.curve=curve(effDistOn?p.dist/100:0,p.distType||0,p.distStack||1);
+  let dm=effDistOn?(p.distMix??100)/100:0;
+  dDry.gain.value=1-dm; dWet.gain.value=dm;
+  let fm=p.distFilterMode||0;
+  dIn.connect(dDry).connect(dOut);
+  if(wetPath('DISTORTION',dm,clipOptions?.automatesDistortion)){
+   if(fm===1)dIn.connect(dPre).connect(dist).connect(dWet).connect(dOut);
+   else if(fm===2)dIn.connect(dist).connect(dPost).connect(dWet).connect(dOut);
+   else dIn.connect(dist).connect(dWet).connect(dOut);
+  }
  }
 
  // Bode Shifter module (Ring mod / Pitch shift + short feedback delay)
- let bIn=c.createGain(), bDry=c.createGain(), bWet=c.createGain(), bOut=c.createGain();
- let bDel=c.createDelay(0.4), bFb=c.createGain(), bBlur=c.createBiquadFilter();
- let bOsc=c.createOscillator(), bRing=c.createGain();
- const shift=(p.bodeShift??28)*(p.bodeRange||1);
- bOsc.type='sine'; bOsc.frequency.value=Math.abs(shift);
- bRing.gain.value=0; bOsc.connect(bRing.gain);
- bDel.delayTime.value=clamp((p.bodeDelay??12)/1000,0,0.35);
- bFb.gain.value=clamp((p.bodeFeed??18)/100,0,0.85);
- bBlur.type='lowpass'; bBlur.frequency.value=14000-(p.bodeBlur??15)*105;
- let bm=(p.fxBodeOn&&(p.bodeMix||0)>0)?(p.bodeMix/100):0;
- const bodeWet=wetPath('BODE',bm), bodeStarted=bodeWet&&(!clipOptions||bm>0);
- const bSource=bodeWet&&p.bodeMono?c.createGain():bIn;
- if(bSource!==bIn){
-  bSource.channelCount=1;bSource.channelCountMode='explicit';
-  bIn.connect(bSource);
- }
- const bodeQuadrature=bodeWet&&p.bodeSingleSide?makeBodeQuadrature(c,bSource,bOsc,shift):null;
- if(bodeStarted){
-  if(bodeQuadrature){
-   const start=c.currentTime;
-   bOsc.start(start);
-   bodeQuadrature.sin.start(start);
-  }else startFxOsc(bOsc);
- }
- bDry.gain.value=1-bm; bWet.gain.value=bm;
- const bDryDelay=p.fxBodeOn&&p.bodeAlignSsb&&bodeQuadrature?c.createDelay(.02):null;
- if(bDryDelay){
-  bDryDelay.delayTime.value=255/c.sampleRate;
-  bIn.connect(bDryDelay).connect(bDry);
- }else bIn.connect(bDry);
- bDry.connect(bOut);
- if(bodeWet){
-  if(bodeQuadrature)bodeQuadrature.sum.connect(bDel);
-  else bSource.connect(bRing).connect(bDel);
-  bDel.connect(bBlur).connect(bWet).connect(bOut);
-  if(bFb.gain.value>0)bDel.connect(bFb).connect(bDel);
+ let bIn,bDry,bWet,bOut,bDel,bFb,bBlur,bOsc,bRing,bodeWet,bodeStarted,bSource,bodeQuadrature,bDryDelay;
+ if(inserted('BODE')){
+  bIn=c.createGain(), bDry=c.createGain(), bWet=c.createGain(), bOut=c.createGain();
+  bDel=c.createDelay(0.4), bFb=c.createGain(), bBlur=c.createBiquadFilter();
+  bOsc=c.createOscillator(), bRing=c.createGain();
+  const shift=(p.bodeShift??28)*(p.bodeRange||1);
+  bOsc.type='sine'; bOsc.frequency.value=Math.abs(shift);
+  bRing.gain.value=0; bOsc.connect(bRing.gain);
+  bDel.delayTime.value=clamp((p.bodeDelay??12)/1000,0,0.35);
+  bFb.gain.value=clamp((p.bodeFeed??18)/100,0,0.85);
+  bBlur.type='lowpass'; bBlur.frequency.value=14000-(p.bodeBlur??15)*105;
+  let bm=(p.fxBodeOn&&(p.bodeMix||0)>0)?(p.bodeMix/100):0;
+  bodeWet=wetPath('BODE',bm), bodeStarted=bodeWet&&(!clipOptions||bm>0);
+  bSource=bodeWet&&p.bodeMono?c.createGain():bIn;
+  if(bSource!==bIn){
+   bSource.channelCount=1;bSource.channelCountMode='explicit';
+   bIn.connect(bSource);
+  }
+  bodeQuadrature=bodeWet&&p.bodeSingleSide?makeBodeQuadrature(c,bSource,bOsc,shift):null;
+  if(bodeStarted){
+   if(bodeQuadrature){
+    const start=c.currentTime;
+    bOsc.start(start);
+    bodeQuadrature.sin.start(start);
+   }else startFxOsc(bOsc);
+  }
+  bDry.gain.value=1-bm; bWet.gain.value=bm;
+  bDryDelay=p.fxBodeOn&&p.bodeAlignSsb&&bodeQuadrature?c.createDelay(.02):null;
+  if(bDryDelay){
+   bDryDelay.delayTime.value=255/c.sampleRate;
+   bIn.connect(bDryDelay).connect(bDry);
+  }else bIn.connect(bDry);
+  bDry.connect(bOut);
+  if(bodeWet){
+   if(bodeQuadrature)bodeQuadrature.sum.connect(bDel);
+   else bSource.connect(bRing).connect(bDel);
+   bDel.connect(bBlur).connect(bWet).connect(bOut);
+   if(bFb.gain.value>0)bDel.connect(bFb).connect(bDel);
+  }
  }
 
  // Legacy shelves with an opt-in mid band.
- let eqL=c.createBiquadFilter(), eq=c.createBiquadFilter();
- eqL.type='lowshelf'; eqL.frequency.value=160; eqL.gain.value=p.fxEqOn?(p.eqLow||0):0;
- eq.type='highshelf'; eq.frequency.value=2500; eq.gain.value=p.fxEqOn?(p.eq||0):0;
- const eqMid=p.eqMidOn?c.createBiquadFilter():null;
- const eqMidMaxHz=Math.min(8000,c.sampleRate*.45);
- if(eqMid){
-  eqMid.type='peaking'; eqMid.Q.value=1;
-  eqMid.frequency.value=clamp(p.eqMidFreq??850,120,eqMidMaxHz);
-  eqMid.gain.value=p.fxEqOn?clamp(p.eqMidGain??0,-12,12):0;
-  eqL.connect(eqMid).connect(eq);
- }else eqL.connect(eq);
+ let eqL,eq,eqMid,eqMidMaxHz;
+ if(inserted('EQ')){
+  eqL=c.createBiquadFilter(), eq=c.createBiquadFilter();
+  eqL.type='lowshelf'; eqL.frequency.value=160; eqL.gain.value=p.fxEqOn?(p.eqLow||0):0;
+  eq.type='highshelf'; eq.frequency.value=2500; eq.gain.value=p.fxEqOn?(p.eq||0):0;
+  eqMid=p.eqMidOn?c.createBiquadFilter():null;
+  eqMidMaxHz=Math.min(8000,c.sampleRate*.45);
+  if(eqMid){
+   eqMid.type='peaking'; eqMid.Q.value=1;
+   eqMid.frequency.value=clamp(p.eqMidFreq??850,120,eqMidMaxHz);
+   eqMid.gain.value=p.fxEqOn?clamp(p.eqMidGain??0,-12,12):0;
+   eqL.connect(eqMid).connect(eq);
+  }else eqL.connect(eq);
+ }
 
  // Compressor (+ OTT Multiband boost)
- let comp=c.createDynamicsCompressor(), compG=c.createGain();
- let cAmt=p.fxCompOn?(p.comp||0):0;
- comp.threshold.value=-cAmt*(p.compMB?0.52:0.4);
- comp.ratio.value=1+cAmt*(p.compMB?0.14:0.09);
- compG.gain.value=p.fxCompOn?Math.pow(10,(p.compGain||0)/20):1;
- const comp3b=p.comp3b&&p.fxCompOn&&order.includes('COMPRESSOR')?synthMultibandCompressor(c,compG):null;
- if(comp3b)comp3b.setAmount(cAmt);
- else comp.connect(compG);
+ let comp,compG,comp3b;
+ if(inserted('COMPRESSOR')){
+  comp=c.createDynamicsCompressor(), compG=c.createGain();
+  let cAmt=p.fxCompOn?(p.comp||0):0;
+  comp.threshold.value=-cAmt*(p.compMB?0.52:0.4);
+  comp.ratio.value=1+cAmt*(p.compMB?0.14:0.09);
+  compG.gain.value=p.fxCompOn?Math.pow(10,(p.compGain||0)/20):1;
+  comp3b=p.comp3b&&p.fxCompOn&&order.includes('COMPRESSOR')?synthMultibandCompressor(c,compG):null;
+  if(comp3b)comp3b.setAmount(cAmt);
+  else comp.connect(compG);
+ }
 
  // FX Filter module
- let fxFIn=c.createGain(), fxFDry=c.createGain(), fxFWet=c.createGain(), fxFOut=c.createGain();
- let fxFilt=c.createBiquadFilter();
- fxFilt.type=types[p.fxFiltType||0]||'lowpass'; fxFilt.frequency.value=clamp(p.fxFiltCut||1800,20,16000); fxFilt.Q.value=clamp(p.fxFiltRes||1.5,0.5,14);
- let ffm=p.fxFiltOn?(p.fxFiltMix??100)/100:0;
- fxFDry.gain.value=1-ffm; fxFWet.gain.value=ffm;
- fxFIn.connect(fxFDry).connect(fxFOut);
- if(wetPath('FILTER FX',ffm))fxFIn.connect(fxFilt).connect(fxFWet).connect(fxFOut);
+ let fxFIn,fxFDry,fxFWet,fxFOut,fxFilt;
+ if(inserted('FILTER FX')){
+  fxFIn=c.createGain(), fxFDry=c.createGain(), fxFWet=c.createGain(), fxFOut=c.createGain();
+  fxFilt=c.createBiquadFilter();
+  fxFilt.type=types[p.fxFiltType||0]||'lowpass'; fxFilt.frequency.value=clamp(p.fxFiltCut||1800,20,16000); fxFilt.Q.value=clamp(p.fxFiltRes||1.5,0.5,14);
+  let ffm=p.fxFiltOn?(p.fxFiltMix??100)/100:0;
+  fxFDry.gain.value=1-ffm; fxFWet.gain.value=ffm;
+  fxFIn.connect(fxFDry).connect(fxFOut);
+  if(wetPath('FILTER FX',ffm))fxFIn.connect(fxFilt).connect(fxFWet).connect(fxFOut);
+ }
 
  // Delay (Stereo / Ping-Pong + integrated LPF)
- let dlIn=c.createGain(), dlOut=c.createGain();
- const delayMax=p.delaySync?3.01:1.2;
- let delay=c.createDelay(delayMax), delayR=c.createDelay(delayMax), fb=c.createGain(), fbR=c.createGain(), wet=c.createGain(), dlFilt=c.createBiquadFilter();
- const initialLeft=p.delayTime??220,initialRight=p.delayLink?initialLeft:(p.delayR??245);
- delay.delayTime.value=delaySeconds(p,initialLeft);
- delayR.delayTime.value=delaySeconds(p,initialRight);
- fb.gain.value=clamp((p.feedback??25)/100,0,0.85); fbR.gain.value=fb.gain.value;
- dlFilt.type='lowpass'; dlFilt.frequency.value=clamp(p.delayFreq||2400,100,16000); dlFilt.Q.value=clamp(p.delayQ||1.2,0.5,10);
- wet.gain.value=(p.fxDelayOn??1)?(p.delay||0)/100*.6:0;
- dlIn.connect(dlOut);
- const delayWet=wetPath('DELAY',wet.gain.value,clipOptions?.automatesDelay);
- let pL,pR,dlSplit,dlMerge;
- if(delayWet){
-  dlFilt.connect(wet).connect(dlOut);
-  if(p.delayMode===1){
-   dlIn.connect(delay).connect(dlFilt);
-   pL=c.createStereoPanner(); pR=c.createStereoPanner();
-   pL.pan.value=-0.75; pR.pan.value=0.75;
-   delay.connect(fb).connect(delayR).connect(fbR).connect(delay);
-   delay.connect(pL).connect(wet); delayR.connect(pR).connect(wet);
-  }else if(p.delayLink&&transport){
-   // Linked delays need only one stereo path during playback.
-   dlIn.connect(delay).connect(dlFilt);
-   delay.connect(fb).connect(delay);
-  }else{
-   dlIn.channelCount=2;dlIn.channelCountMode='explicit';
-   dlSplit=c.createChannelSplitter(2);dlMerge=c.createChannelMerger(2);
-   dlIn.connect(dlSplit);
-   dlSplit.connect(delay,0);dlSplit.connect(delayR,1);
-   delay.connect(fb).connect(delay);delayR.connect(fbR).connect(delayR);
-   delay.connect(dlMerge,0,0);delayR.connect(dlMerge,0,1);
-   dlMerge.connect(dlFilt);
+ let dlIn,dlOut,delay,delayR,fb,fbR,wet,dlFilt,delayWet,pL,pR,dlSplit,dlMerge;
+ if(inserted('DELAY')){
+  dlIn=c.createGain(), dlOut=c.createGain();
+  const delayMax=p.delaySync?3.01:1.2;
+  delay=c.createDelay(delayMax), delayR=c.createDelay(delayMax), fb=c.createGain(), fbR=c.createGain(), wet=c.createGain(), dlFilt=c.createBiquadFilter();
+  const initialLeft=p.delayTime??220,initialRight=p.delayLink?initialLeft:(p.delayR??245);
+  delay.delayTime.value=delaySeconds(p,initialLeft);
+  delayR.delayTime.value=delaySeconds(p,initialRight);
+  fb.gain.value=clamp((p.feedback??25)/100,0,0.85); fbR.gain.value=fb.gain.value;
+  dlFilt.type='lowpass'; dlFilt.frequency.value=clamp(p.delayFreq||2400,100,16000); dlFilt.Q.value=clamp(p.delayQ||1.2,0.5,10);
+  wet.gain.value=(p.fxDelayOn??1)?(p.delay||0)/100*.6:0;
+  dlIn.connect(dlOut);
+  delayWet=wetPath('DELAY',wet.gain.value,clipOptions?.automatesDelay);
+  if(delayWet){
+   dlFilt.connect(wet).connect(dlOut);
+   if(p.delayMode===1){
+    dlIn.connect(delay).connect(dlFilt);
+    pL=c.createStereoPanner(); pR=c.createStereoPanner();
+    pL.pan.value=-0.75; pR.pan.value=0.75;
+    delay.connect(fb).connect(delayR).connect(fbR).connect(delay);
+    delay.connect(pL).connect(wet); delayR.connect(pR).connect(wet);
+   }else if(p.delayLink&&transport){
+    // Linked delays need only one stereo path during playback.
+    dlIn.connect(delay).connect(dlFilt);
+    delay.connect(fb).connect(delay);
+   }else{
+    dlIn.channelCount=2;dlIn.channelCountMode='explicit';
+    dlSplit=c.createChannelSplitter(2);dlMerge=c.createChannelMerger(2);
+    dlIn.connect(dlSplit);
+    dlSplit.connect(delay,0);dlSplit.connect(delayR,1);
+    delay.connect(fb).connect(delay);delayR.connect(fbR).connect(delayR);
+    delay.connect(dlMerge,0,0);delayR.connect(dlMerge,0,1);
+    dlMerge.connect(dlFilt);
+   }
   }
  }
 
  // Convolve / Reverb (with Damping LPF + multi-IR)
- let convIn=c.createGain(), convOut=c.createGain();
- let rv=c.createGain(), rvDamp=c.createBiquadFilter();
- rvDamp.type='lowpass'; rvDamp.frequency.value=clamp(p.convDamp||6800,400,16000);
- rv.gain.value=(p.fxConvOn??1)?(p.reverb||0)/100*.55:0;
- convIn.connect(convOut);
- let conv;
- if(wetPath('CONVOLVE',rv.gain.value,clipOptions?.automatesReverb)&&(!clipOptions||rv.gain.value>0||(p.fxConvOn!==0&&clipOptions.automatesReverb))){
-  conv=c.createConvolver();
-  conv.buffer=serumReverbImpulse(c,p,!!clipOptions&&!clipOptions.offlineWindow);
-  convIn.connect(conv).connect(rvDamp).connect(rv).connect(convOut);
+ let convIn,convOut,rv,rvDamp,conv;
+ if(inserted('CONVOLVE')){
+  convIn=c.createGain(), convOut=c.createGain();
+  rv=c.createGain(), rvDamp=c.createBiquadFilter();
+  rvDamp.type='lowpass'; rvDamp.frequency.value=clamp(p.convDamp||6800,400,16000);
+  rv.gain.value=(p.fxConvOn??1)?(p.reverb||0)/100*.55:0;
+  convIn.connect(convOut);
+  if(wetPath('CONVOLVE',rv.gain.value,clipOptions?.automatesReverb)&&(!clipOptions||rv.gain.value>0||(p.fxConvOn!==0&&clipOptions.automatesReverb))){
+   conv=c.createConvolver();
+   conv.buffer=serumReverbImpulse(c,p,!!clipOptions&&!clipOptions.offlineWindow);
+   convIn.connect(conv).connect(rvDamp).connect(rv).connect(convOut);
+  }
  }
 
  // Chorus
- let chIn=c.createGain(), chOut=c.createGain();
- let cd=c.createDelay(.06), cw=c.createGain(), cl=c.createOscillator(), cg=c.createGain();
- cd.delayTime.value=.018; cl.frequency.value=.7; cg.gain.value=.005; cl.connect(cg).connect(cd.delayTime);
- cw.gain.value=(p.fxChorusOn??1)?(p.chorus||0)/100*.5:0;
- const chorusWet=wetPath('CHORUS',cw.gain.value), chorusStarted=chorusWet&&(!clipOptions||cw.gain.value>0);
- if(chorusStarted)startFxOsc(cl);
- chIn.connect(chOut);
- if(chorusWet)chIn.connect(cd).connect(cw).connect(chOut);
+ let chIn,chOut,cd,cw,cl,cg,chorusWet,chorusStarted;
+ if(inserted('CHORUS')){
+  chIn=c.createGain(), chOut=c.createGain();
+  cd=c.createDelay(.06), cw=c.createGain(), cl=c.createOscillator(), cg=c.createGain();
+  cd.delayTime.value=.018; cl.frequency.value=.7; cg.gain.value=.005; cl.connect(cg).connect(cd.delayTime);
+  cw.gain.value=(p.fxChorusOn??1)?(p.chorus||0)/100*.5:0;
+  chorusWet=wetPath('CHORUS',cw.gain.value), chorusStarted=chorusWet&&(!clipOptions||cw.gain.value>0);
+  if(chorusStarted)startFxOsc(cl);
+  chIn.connect(chOut);
+  if(chorusWet)chIn.connect(cd).connect(cw).connect(chOut);
+ }
 
  // Dynamic Reorderable Chain Wiring
  const chainMap={
@@ -9711,7 +9749,7 @@ function graphFor(c,p,chainOverride=null,clipOptions=null){
    const anSrc=c.createAnalyser(); anSrc.fftSize=128; anSrc.connect(tapSink); mixTaps[k]=anSrc;
   }
  }
- const result={bodeFeedback:bodeWet&&bFb.gain.value>0,input,direct,dist,dPre,dPost,dDry,dWet,bOsc,bodeQuadrature,bDel,bFb,bBlur,bDry,bDryDelay,bWet,eqL,eq,eqMid,eqMidMaxHz,comp,comp3b,compG,fxFilt,fxFDry,fxFWet,delay,delayR,fb,fbR,wet,dlFilt,rv,rvDamp,cw,out,an,mixTaps,transport};
+ const result={bodeFeedback:!!bodeWet&&bFb.gain.value>0,input,direct,dist,dPre,dPost,dDry,dWet,bOsc,bodeQuadrature,bDel,bFb,bBlur,bDry,bDryDelay,bWet,eqL,eq,eqMid,eqMidMaxHz,comp,comp3b,compG,fxFilt,fxFDry,fxFWet,delay,delayR,fb,fbR,wet,dlFilt,rv,rvDamp,cw,out,an,mixTaps,transport};
  if(transport||(typeof OfflineAudioContext!=='undefined'&&!(c instanceof OfflineAudioContext))){
   // Keep each clip's own feedback and dynamics until its signal has decayed.
   const feedbackTail=(period,gain)=>period*(1+(gain>0?Math.ceil(Math.log(1e-6)/Math.log(gain)):0));
@@ -10160,7 +10198,7 @@ function scheduleGraphAutomation(c,sg,basePatch,routes,t0,dur,evalAtFn,flags={})
   const res=evalAtFn(ti)||{}, ep={...basePatch,...(res.patch||{})}, el=Math.max(0,ti-t0);
   const sr=(pm,val)=>{if(!pm)return;try{if(idx===0)pm.setValueAtTime(val,ti);else pm.linearRampToValueAtTime(val,ti);}catch{}};
   if(nRev&&sg.rv&&ep.fxConvOn!==0)sr(sg.rv.gain,clamp(modValue('reverb',ep,rts,el,100,60)/100*0.55,0,1));
-  if(nTime&&ep.fxDelayOn!==0){
+  if(nTime&&sg.delay&&ep.fxDelayOn!==0){
    const seconds=delaySeconds(ep,modValue('delayTime',ep,rts,el,100,60),sg.delayTempoAt?.(ti));
    sr(sg.delay.delayTime,seconds);
    if(ep.delayLink)sr(sg.delayR.delayTime,seconds);
@@ -11092,13 +11130,13 @@ function updateModPills(){const norm=s=>s==='LFO'?'LFO1':s;const _actSrc=(typeof
 const _s2BgCache={envSig:'',envCv:null,lfoSig:'',lfoCv:null};
 function _s2OwnerSnapshot(){
  const tid=typeof window._vdGetLoadedSerumTrackId==='function'?window._vdGetLoadedSerumTrackId():null;
- const ac=ctx||window.__vdCtx||window.vdGetMasterCtx?.()||null;
+ const ac=ctx||window.__vdCtx||null;
  const tNow=ac?ac.currentTime:0;
  const pg=typeof window._vdGetPlayGen==='function'?window._vdGetPlayGen():0;
  return (tid&&window.vdLiveTelemetry?.getActiveTrackSnapshot)?window.vdLiveTelemetry.getActiveTrackSnapshot(tid,tNow,pg):null;
 }
 function s2LiveCtxState(snapOverride=null){
- const ac=ctx||window.__vdCtx||window.vdGetMasterCtx?.()||null;
+ const ac=ctx||window.__vdCtx||null;
  const t=ac?ac.currentTime:0;
  const localFirst=[...activeVoices].find(v=>!v.off);
  const snap=snapOverride||_s2OwnerSnapshot();
@@ -12612,7 +12650,7 @@ function drawDisplays(){
 document.addEventListener('change',e=>{const dr=document.getElementById('vdSerumHost');if(!dr||!dr.contains(e.target))return;let k=e.target.dataset.param;if(k)set(k,e.target.type==='checkbox'?+e.target.checked:+e.target.value)});document.getElementById('vdSerumHost')?.addEventListener('click',event=>{
  const button=event.target.closest('button[data-param][aria-pressed]');
  if(button)set(button.dataset.param,+vdPressDeviceButton(button));
-});document.addEventListener('pointerdown',e=>{let dial=e.target.closest('.dial');if(!dial||e.button!==0)return;e.preventDefault();let k=dial.parentElement.dataset.knob,d=D[k],start=e.clientY,v=patch[k];dial.focus();dial.setPointerCapture(e.pointerId);let move=ev=>set(k,v+(start-ev.clientY)*(d.max-d.min)/150);let up=()=>{dial.removeEventListener('pointermove',move);dial.removeEventListener('pointerup',up);dial.removeEventListener('pointercancel',up)};dial.addEventListener('pointermove',move);dial.addEventListener('pointerup',up);dial.addEventListener('pointercancel',up)});document.addEventListener('dblclick',e=>{let el=e.target.closest('.dial');if(el){let k=el.parentElement.dataset.knob;set(k,D[k].val)}});document.addEventListener('wheel',e=>{let el=e.target.closest('.dial');if(el&&e.altKey){e.preventDefault();let k=el.parentElement.dataset.knob;set(k,patch[k]-Math.sign(e.deltaY)*D[k].step)}},{passive:false});document.addEventListener('keydown',e=>{let el=e.target.closest('.dial');if(el&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();let k=el.parentElement.dataset.knob;set(k,e.key==='Home'?D[k].min:e.key==='End'?D[k].max:patch[k]+(['ArrowUp','ArrowRight'].includes(e.key)?1:-1)*D[k].step)}});/* S2PAR_CTX_START */document.addEventListener('contextmenu',e=>{let el=e.target.closest('.dial');if(el){e.preventDefault();let k=el.parentElement.dataset.knob;const actSrc=(typeof s2State!=='undefined'&&typeof s2State.lfoTab==='number'&&s2State.lfoTab>=1&&s2State.lfoTab<=6)?('LFO'+s2State.lfoTab):'LFO1';if(modDest.includes(k)){if(typeof assignModRoute==='function')assignModRoute(actSrc,k,40);else{routes.push([actSrc,k,40]);matrix();refresh();updateAudio();}}else if($('knobHint'))$('knobHint').textContent='Este destino no está disponible en la matriz didáctica.'}});/* S2PAR_CTX_END */
+});document.addEventListener('pointerdown',e=>{let dial=e.target.closest('.dial');if(!dial||e.button!==0)return;e.preventDefault();let k=dial.parentElement.dataset.knob,d=D[k],start=e.clientY,v=patch[k];dial.focus();dial.setPointerCapture(e.pointerId);let move=ev=>set(k,v+(start-ev.clientY)*(d.max-d.min)/150);let up=()=>{dial.removeEventListener('pointermove',move);dial.removeEventListener('pointerup',up);dial.removeEventListener('pointercancel',up)};dial.addEventListener('pointermove',move);dial.addEventListener('pointerup',up);dial.addEventListener('pointercancel',up)});document.addEventListener('dblclick',e=>{let el=e.target.closest('.dial');if(el){let k=el.parentElement.dataset.knob;set(k,initSaw[k]??D[k].val)}});document.addEventListener('wheel',e=>{let el=e.target.closest('.dial');if(el&&e.altKey){e.preventDefault();let k=el.parentElement.dataset.knob;set(k,patch[k]-Math.sign(e.deltaY)*D[k].step)}},{passive:false});document.addEventListener('keydown',e=>{let el=e.target.closest('.dial');if(el&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();let k=el.parentElement.dataset.knob;set(k,e.key==='Home'?D[k].min:e.key==='End'?D[k].max:patch[k]+(['ArrowUp','ArrowRight'].includes(e.key)?1:-1)*D[k].step)}});/* S2PAR_CTX_START */document.addEventListener('contextmenu',e=>{let el=e.target.closest('.dial');if(el){e.preventDefault();let k=el.parentElement.dataset.knob;const actSrc=(typeof s2State!=='undefined'&&typeof s2State.lfoTab==='number'&&s2State.lfoTab>=1&&s2State.lfoTab<=6)?('LFO'+s2State.lfoTab):'LFO1';if(modDest.includes(k)){if(typeof assignModRoute==='function')assignModRoute(actSrc,k,40);else{routes.push([actSrc,k,40]);matrix();refresh();updateAudio();}}else if($('knobHint'))$('knobHint').textContent='Este destino no está disponible en la matriz didáctica.'}});/* S2PAR_CTX_END */
 let clip=[],selected=-1,edit=false,history=[],future=[],keyBase=60,rollGeom;function defaultClip(i){if(i===85)return [[0,3,65,40],[4,3,65,80],[8,3,65,120],[16,3,65,40],[20,3,65,80],[24,3,65,120]];if([89,90].includes(i))return [[0,32,53,100]];if(i===83)return [[0,12,29,100],[16,12,25,100]];let low=/sub|bass|reese|growl|wobble|portamento/i.test(rows[i].title),n=low?41:65;if([15,16,17,18,32,33,34].includes(i))return [[0,12,n,100],[16,12,n,100]];if([6,7,8,9,10,11,12,13,14,24,25,26,27,28,31,39,40,43,45,46,47].includes(i))return [[0,12,n,100],[16,12,n+3,100]];if(i===37)return [[0,3,n,40],[4,3,n,70],[8,3,n,100],[12,3,n,127],[16,3,n,40],[20,3,n,70],[24,3,n,100],[28,3,n,127]];if(i===38)return [[0,8,n,100],[8,8,n+7,100],[16,8,n+3,100],[24,8,n,100]];if(i===49||i===48)return [[0,16,65,90],[0,16,68,90],[0,16,72,90],[16,16,61,90],[16,16,65,90],[16,16,68,90]];return [[0,6,n,105],[8,3,n+3,85],[12,3,n+7,110],[16,6,n,100],[24,3,n+5,75],[28,3,n,110]]}function remember(){history.push(clone(clip));if(history.length>80)history.shift();future=[]}function restore(){clip=defaultClip(lesson);selected=-1;drawRoll()}
 function drawRoll(){if(!$('snap')||!$('roll'))return;let canvas=$('roll'),g=canvas.getContext('2d'),bar=+$('bars').value,step=+$('snap').value,w=+$('zoom').value,x=58,h=17,hi=84,lo=48,range=$('range').value;if(range==='low'){hi=60;lo=24}else if(range==='high'){hi=108;lo=72}else if(range==='all'){hi=127;lo=0}else if(range==='auto'&&clip.length){hi=Math.min(127,Math.max(...clip.map(n=>n[2]))+7);lo=Math.max(0,Math.min(...clip.map(n=>n[2]))-7)}let scale=$('scale').value,sc=scale==='minor'?[0,1,3,5,7,8,10]:scale==='major'?[0,2,4,5,7,9,10]:Array.from({length:12},(_,i)=>i),pitches=[];for(let n=hi;n>=lo;n--)if(!$('fold').checked||sc.includes(n%12))pitches.push(n);canvas.width=x+bar*16*w;canvas.height=26+pitches.length*h;rollGeom={x,w,h,pitches,bar};g.fillStyle=__sv('input-bg');g.fillRect(0,0,canvas.width,canvas.height);g.font='11px system-ui';for(let [i,n] of pitches.entries()){let y=26+i*h;g.fillStyle=names[n%12].includes('#')?__sv('border'):__sv('border');if(!sc.includes(n%12))g.fillStyle=__sv('input-bg');g.fillRect(x,y,canvas.width-x,h-1);g.fillStyle=names[n%12].includes('#')?__sv('input-bg'):__sv('text');g.fillRect(0,y,x-1,h-1);g.fillStyle=names[n%12].includes('#')?__sv('hl'):__sv('border');g.fillText(nn(n),8,y+12)}for(let j=0;j<=bar*16;j+=Math.min(1,step)){let xx=x+j*w;g.strokeStyle=j%16===0?__sv('muted'):j%4===0?__sv('border-hi'):__sv('border');g.beginPath();g.moveTo(xx,26);g.lineTo(xx,canvas.height);g.stroke();if(j%4===0&&j<bar*16){g.fillStyle=__sv('text');g.fillText(`${Math.floor(j/16)+1}.${j%16/4+1}`,xx+3,17)}}for(let [i,[p,d,n,v]] of clip.entries()){let row=pitches.indexOf(n);if(row<0||p>=bar*16)continue;let yy=26+row*h;g.fillStyle=i===selected?__sv('amber'):__sv('hl');g.fillRect(x+p*w+1,yy+2,Math.min(d,bar*16-p)*w-2,h-4);if(d*w>32){g.fillStyle=__sv('border');g.fillText(nn(n),x+p*w+4,yy+12)}}if(playStep>=0){g.strokeStyle=__sv('text');g.beginPath();g.moveTo(x+playStep*w,26);g.lineTo(x+playStep*w,canvas.height);g.stroke()}let vc=$('vel');vc.width=canvas.width;vc.height=74;let vg=vc.getContext('2d');vg.fillStyle=__sv('input-bg');vg.fillRect(0,0,vc.width,74);vg.fillStyle=__sv('text');vg.fillText('VEL',10,20);for(let [i,[p,d,n,v]] of clip.entries()){if(p>=bar*16)continue;let yy=70-v/127*62;vg.fillStyle=i===selected?__sv('amber'):__sv('hl');vg.fillRect(x+p*w+2,yy,5,70-yy);vg.fillRect(x+p*w,yy,9,4)}$('transport').textContent=playStep<0?'Detenido':`${Math.floor(playStep/16)+1}.${Math.floor(playStep%16/4)+1}`;;refreshDock()}
 function drawRollSafe(){if(typeof refreshDock==='function')try{refreshDock();}catch{}}
@@ -13151,7 +13189,9 @@ const noteNm=p=>NAMES[((p%12)+12)%12]+(Math.floor(p/12)+(window.vdGetOctaveOffse
 const drawer=$u('s3SerumDrawer'), serumWrap=$u('s3SerumWrap'), utilPanel=$u('s3uPanel'), statusEl=$u('s3BridgeStatus');
 const msg=s=>{if(statusEl)statusEl.textContent=s;};
 
-let M={gainDb:0,width:100,bassMono:true,bassHz:120,invL:false,invR:false,mono:false,satMode:'soft',satDrive:0,ceilDb:-1.0,subOnly:false,msMode:'stereo'};
+const masterDefaults={gainDb:0,width:100,bassMono:true,bassHz:120,invL:false,invR:false,mono:false,satMode:'soft',satDrive:0,ceilDb:-1,limiterOn:true,limRelease:55,subOnly:false,msMode:'stereo'};
+const masterControls={GainDb:'gainDb',Width:'width',BassMono:'bassMono',BassFreq:'bassHz',PhaseInvL:'invL',PhaseInvR:'invR',MonoBtn:'mono',SatMode:'satMode',SatDrive:'satDrive',CeilDb:'ceilDb',LimiterOn:'limiterOn',LimiterRelease:'limRelease',SubOnly:'subOnly',MsMode:'msMode'};
+let M={...masterDefaults};
 const chains=new WeakMap();
 let activeAc=null, activeChain=null, refOsc=null, refGain=null, monSrc=null, monGain=null, meterRaf=0, specHold=null, clipHold=false;
 
@@ -13789,6 +13829,10 @@ function syncUi(){
  $u('s3uLimiterRelease').value=M.limRelease??55;
  $u('s3uMsMode').value=M.msMode||'stereo';
  $u('s3uSubOnly').classList.toggle('active',Boolean(M.subOnly));
+ for(const [suffix,key] of Object.entries(masterControls)){
+  const def=masterDefaults[key];
+  $u('s3u'+suffix)?.toggleAttribute('data-vd-param-edited',(M[key]??def)!==def);
+ }
  if(activeChain)applyChainParams(activeChain);
  const sg=$u('s3uSyncGrid');
  if(sg){
@@ -13822,7 +13866,7 @@ $u('s3uPhaseInvR')?.addEventListener('click',()=>{M.invR=!M.invR;upd();});
 $u('s3uSubOnly')?.addEventListener('click',()=>{M.subOnly=!M.subOnly;upd();});
 $u('s3uCal18')?.addEventListener('click',()=>{M.gainDb=-18;upd(true);msg('Utility calibrado a −18 dB.');});
 $u('s3uCal6')?.addEventListener('click',()=>{M.gainDb=-6;upd(true);msg('Utility calibrado a −6 dB.');});
-$u('s3uMasterReset')?.addEventListener('click',()=>{M={gainDb:0,width:100,bassMono:true,bassHz:120,invL:false,invR:false,mono:false,satMode:'soft',satDrive:0,ceilDb:-1.0,limiterOn:true,limRelease:55,devices:M.devices,subOnly:false,msMode:'stereo'};upd(true);msg('Master Utility reiniciado.');});
+$u('s3uMasterReset')?.addEventListener('click',()=>{M={...masterDefaults,devices:M.devices};upd(true);msg('Master Utility reiniciado.');});
 $u('s3uSpecReset')?.addEventListener('click',()=>{specHold=null;clipHold=false;drawIdle();});
 $u('s3uClipLed')?.addEventListener('click',()=>{clipHold=false;if($u('s3uClipLed')){$u('s3uClipLed').classList.remove('hot');$u('s3uClipLed').querySelector('b').textContent='OK';}});
 $u('s3uRefBtn')?.addEventListener('click',toggleRef);
@@ -14880,6 +14924,7 @@ const PreferenceRegistry={
  showBeatLines:prefFlag('appearance',true,'grid'),
  followPlay:prefFlag('workspace',true,'follow'),
  stablePlayback:prefFlag('audio',false,'playback-profile'),
+ playbackProfile:prefEnum('audio','auto',['auto','live','balanced','studio','heavy'],'playback-profile'),
  compactWorkspace:prefFlag('workspace',false,'layout'),
  autoFloatPlugins:prefFlag('workspace',false),
  autoRestoreSession:prefFlag('session',true),
@@ -14927,6 +14972,7 @@ function decodePrefs(raw){
  return {version,saved};
 }
 function normalizePrefs(saved={}){
+ if(saved.stablePlayback===true&&saved.playbackProfile===undefined)saved={...saved,playbackProfile:'studio'};
  return Object.fromEntries(Object.entries(PreferenceRegistry).map(([key,entry])=>
   [key,entry.normalize(saved[key])??structuredClone(entry.default)]));
 }
@@ -15252,8 +15298,18 @@ const VD_I18N = {
   "perf.pcm":"Audio PCM del Media Pool",
   "perf.buffer":"Caché de audio",
   "perf.schedule":"Programación de audio",
-  "perf.profile":"Reproducción estable",
-  "perf.profileHint":"Ajusta la preparación de eventos y solicita un búfer de salida mayor. Conserva el sobremuestreo elegido.",
+  "perf.profile":"Perfil de audio",
+  "perf.cuts":"Cortes · últimos 5 s / total",
+  "perf.voices":"Synth · más voces activas",
+  "perf.active":"Perfil solicitado al iniciar",
+  "perf.profileHint":"Auto adapta el búfer al abrir. Live prioriza el teclado. Más búfer da más margen y más latencia.",
+  "perf.tryBuffer":"Cortes recientes. Prueba Studio o Heavy.",
+  "perf.tryFreeze":"Cortes recientes. Revisa Freeze en pistas exigentes.",
+  "perf.makeCache":"Preparar sintes desde el cursor",
+  "perf.cancelCache":"Cancelar preparación",
+  "perf.clearCache":"Liberar sintes",
+  "perf.cacheHint":"Solo Arrangement · hasta 64 MiB. Repite desde el mismo punto. Fija las variaciones aleatorias. Al editar, reinicia la reproducción. Exporta desde el original.",
+  "perf.noCache":"Sin clips Synth aptos desde el cursor.",
   "perf.reload":"Reabre Vigilio para solicitar el nuevo búfer.",
   "perf.underruns":"Cortes de salida · {ms} ms acumulados",
   "perf.note":"Son mediciones de Vigilio. El CPU y la RAM totales se consultan en el sistema. Un aviso de programación no confirma un corte del driver.",
@@ -15387,8 +15443,18 @@ const VD_I18N = {
   "perf.pcm":"PCM in the Media Pool",
   "perf.buffer":"Audio buffer cache",
   "perf.schedule":"Audio scheduling",
-  "perf.profile":"Stable playback",
-  "perf.profileHint":"Adjusts event preparation and requests a larger output buffer while retaining the chosen oversampling.",
+  "perf.profile":"Audio profile",
+  "perf.cuts":"Underruns · last 5 s / total",
+  "perf.voices":"Synth · most active voices",
+  "perf.active":"Profile requested at launch",
+  "perf.profileHint":"Auto adapts the buffer on startup. Live favors keyboard response. Larger buffers add headroom and latency.",
+  "perf.tryBuffer":"Recent underruns. Try Studio or Heavy.",
+  "perf.tryFreeze":"Recent underruns. Consider freezing demanding tracks.",
+  "perf.makeCache":"Prepare synths from cursor",
+  "perf.cancelCache":"Cancel preparation",
+  "perf.clearCache":"Clear synth cache",
+  "perf.cacheHint":"Arrangement only · up to 64 MiB. Replay from the same point. Random variations stay fixed. Edits revert to live synthesis. Export uses the original.",
+  "perf.noCache":"No eligible synth clips from the cursor.",
   "perf.reload":"Reopen Vigilio to request the new buffer.",
   "perf.underruns":"Audio underruns · {ms} ms total",
   "perf.note":"These are Vigilio measurements. Check your system for total CPU and RAM. A scheduling warning does not confirm a driver dropout.",
@@ -15538,8 +15604,18 @@ const VD_I18N = {
   "perf.pcm":"PCM du Media Pool",
   "perf.buffer":"Cache des tampons audio",
   "perf.schedule":"Planification audio",
-  "perf.profile":"Lecture stable",
-  "perf.profileHint":"Ajuste la préparation des événements et demande un tampon de sortie plus grand, avec le suréchantillonnage sélectionné.",
+  "perf.profile":"Profil audio",
+  "perf.cuts":"Coupures · 5 s / total",
+  "perf.voices":"Synth · plus de voix actives",
+  "perf.active":"Profil demandé au départ",
+  "perf.profileHint":"Auto adapte le tampon au démarrage. Live privilégie le clavier. Un tampon plus grand augmente la marge et la latence.",
+  "perf.tryBuffer":"Coupures récentes. Essayez Studio ou Heavy.",
+  "perf.tryFreeze":"Coupures récentes. Pensez à geler les pistes lourdes.",
+  "perf.makeCache":"Préparer les synthés à partir du curseur",
+  "perf.cancelCache":"Annuler la préparation",
+  "perf.clearCache":"Vider le cache",
+  "perf.cacheHint":"Arrangement · 64 Mio max. Relancez du même point. Variations aléatoires figées. Les modifications et les exports utilisent le synthé original.",
+  "perf.noCache":"Aucun clip de synthé compatible après le curseur.",
   "perf.reload":"Rouvrez Vigilio pour demander le nouveau tampon.",
   "perf.underruns":"Coupures audio · {ms} ms au total",
   "perf.note":"Ces mesures concernent Vigilio. Consultez le système pour le CPU et la RAM. Un retard ne confirme pas une coupure du pilote.",
@@ -15689,8 +15765,18 @@ const VD_I18N = {
   "perf.pcm":"PCM no Media Pool",
   "perf.buffer":"Cache de áudio",
   "perf.schedule":"Agendamento de áudio",
-  "perf.profile":"Reprodução estável",
-  "perf.profileHint":"Ajusta a preparação de eventos e solicita um buffer de saída maior, mantendo a sobreamostragem escolhida.",
+  "perf.profile":"Perfil de áudio",
+  "perf.cuts":"Cortes · 5 s / total",
+  "perf.voices":"Synth · mais vozes ativas",
+  "perf.active":"Perfil solicitado ao iniciar",
+  "perf.profileHint":"Auto adapta o buffer ao abrir. Live prioriza o teclado. Um buffer maior aumenta a margem e a latência.",
+  "perf.tryBuffer":"Cortes recentes. Tente Studio ou Heavy.",
+  "perf.tryFreeze":"Cortes recentes. Considere congelar faixas pesadas.",
+  "perf.makeCache":"Preparar sintetizadores do cursor",
+  "perf.cancelCache":"Cancelar preparação",
+  "perf.clearCache":"Liberar cache",
+  "perf.cacheHint":"Arrangement · até 64 MiB. Repita do mesmo ponto. Fixa variações aleatórias. Edições e exportação usam o original.",
+  "perf.noCache":"Sem clipes Synth compatíveis a partir do cursor.",
   "perf.reload":"Reabra o Vigilio para solicitar o novo buffer.",
   "perf.underruns":"Cortes de áudio · {ms} ms no total",
   "perf.note":"Estas são medições do Vigilio. Consulte o sistema para CPU e RAM totais. Um aviso de agendamento não confirma corte no driver.",
@@ -15840,8 +15926,18 @@ const VD_I18N = {
   "perf.pcm":"媒体池 PCM 音频",
   "perf.buffer":"音频缓冲缓存",
   "perf.schedule":"音频调度",
-  "perf.profile":"稳定播放",
-  "perf.profileHint":"调整事件预备并请求更大的输出缓冲区，保留所选的过采样设置。",
+  "perf.profile":"音频配置",
+  "perf.cuts":"中断 · 近 5 秒 / 总计",
+  "perf.voices":"合成器 · 活跃声部最多",
+  "perf.active":"启动时请求的配置",
+  "perf.profileHint":"Auto 在启动时调整缓冲区。Live 优先考虑键盘响应。更大的缓冲区提供更多余量和延迟。",
+  "perf.tryBuffer":"最近有中断，请尝试 Studio 或 Heavy。",
+  "perf.tryFreeze":"最近有中断，请考虑冻结负载较高的轨道。",
+  "perf.makeCache":"从光标处准备合成器",
+  "perf.cancelCache":"取消准备",
+  "perf.clearCache":"清除合成器缓存",
+  "perf.cacheHint":"仅限编曲 · 最多 64 MiB。从同一位置重放。随机变化固定。编辑和导出使用原始合成器。",
+  "perf.noCache":"光标之后没有合适的合成器片段。",
   "perf.reload":"重新打开 Vigilio 以请求新的缓冲设置。",
   "perf.underruns":"音频中断 · 累计 {ms} 毫秒",
   "perf.note":"这些是 Vigilio 的测量值。请在系统中查看 CPU 和内存总量。调度警告不代表驱动已断音。",
@@ -19508,8 +19604,8 @@ const vdParameterChanges=(()=>{
  const views=new WeakMap();
  const pending=new Set();
  const envelopeLabels={ATK:'Ataque',HOLD:'Hold',DEC:'Decay',SUS:'Sustain',REL:'Release'};
- const ignored=new Set(['pitchBend','modWheel','matrixDetail','audition','sel','scTrack','audioKey','followTrack','midiTrack']);
- const deviceControls='[data-devp],[data-devps],[data-devpc],[data-devtog],[data-devpsv],[data-devpwr],[data-pwin-pwr],[data-ampmodel]';
+ const ignored=new Set(['preset','selZoneIdx','subTab','pitchBend','modWheel','matrixDetail','audition','sel','scTrack','audioKey','followTrack','midiTrack']);
+ const deviceControls='[data-devp],[data-devps],[data-devpc],[data-devtog],[data-devpsv],[data-devpwr],[data-pwin-pwr],[data-ampmodel],[data-shapercv],[data-rackmac],[data-rackch],[data-rackcomp],[data-rackchmute],[data-rackchsolo]';
  const eqFields=new Map([
   ['eqbon','on'],['eqtype','t'],['eqtg','tg'],['eqdyn','dynOn'],['eqdthr','dynThresh'],
   ['eqdrng','dynRange'],['eqf','f'],['eqg','g'],['eqq','q']
@@ -19556,14 +19652,41 @@ const vdParameterChanges=(()=>{
   if(lfo)return ['lfotab',lfo[1]||'1','LFO'];
   return null;
  }
- function synthLabel(key){
-  const g=group(key), d=window.s3SerumApi?.D?.[key];
+ const synthSections=[
+  [/^sub/,'Sub'],[/^noise/,'Noise'],[/^macro/,'Macros'],[/^(fxDist|dist)/,'Distorsión'],
+  [/^(fxBode|bode)/,'Bode'],[/^(fxDelay|delay|feedback)/,'Delay'],[/^(fxConv|conv|reverb)/,'Reverb'],
+  [/^(fxChorus|chorus)/,'Chorus'],[/^(fxEq|eq)/,'EQ'],[/^(fxComp|comp)/,'Compresor'],
+  [/^fxFilt/,'Filtro FX'],[/^(mono|legato|poly|glide|pbRange)/,'Voces'],[/^(master|outputClean|driveOversampling)/,'Salida']
+ ];
+ const readable={SEM:'Semitonos (SEM)',OCT:'Octava (OCT)',FIN:'Afinación fina (FIN)',DEPTH:'Profundidad (DEPTH)',
+  ON:'Activación',RES:'Resonancia',TYPE:'Tipo',CUTOFF:'Frecuencia de corte (CUTOFF)',LEVEL:'Nivel',WIDTH:'Ancho estéreo',
+  AMOUNT:'Cantidad',MIX:'Mezcla',RATE:'Velocidad (RATE)',SHAPE:'Forma',RAND:'Fase aleatoria',MAIN:'Nivel principal'};
+ function synthLabel(key,patch){
+  const g=group(key),d=window.s3SerumApi?.D?.[key];
   if(key.startsWith('modCurves.'))return (g?g[2]+' '+g[1]+' · ':'')+'Curva';
   if(key==='routes')return 'Matriz de modulación';
-  if(key==='fxChain')return 'Orden de efectos';
+  if(key==='fxChain')return 'Cadena de efectos';
   if(key==='oscMap')return 'Rango MIDI de osciladores';
-  const section=g?g[2]+' '+g[1]:key.match(/^[ABC](?=[a-z])/)?.[0];
-  return (section?section+' · ':'')+(envelopeLabels[d?.label]&&g?.[0]==='envtab'?envelopeLabels[d.label]:d?.label||prettify(key));
+  if(key==='outputClean')return 'Salida del Synth';
+  if(key==='bModAMode'||key==='bModADepth'){
+   const mode=patch?.bModAMode||0;
+   const route=mode?['FM','RM','AM','PM'][(mode-1)%4]+' · OSC '+(mode>4?'C':'B')+' → OSC A':'OSC B/C → OSC A';
+   return route+' · '+(key==='bModAMode'?'Tipo de modulación':readable.DEPTH);
+  }
+  const osc=key.match(/^([ABC])(?=[a-z])/),filter=key.match(/^F([12])/);
+  const section=g?g[2]+' '+g[1]:osc?'OSC '+osc[1]:filter?'Filtro '+filter[1]:synthSections.find(([re])=>re.test(key))?.[1];
+  const label=(g?.[0]==='envtab'&&envelopeLabels[d?.label])||readable[d?.label]||d?.label||prettify(key);
+  return (section?section+' · ':'')+label;
+ }
+ function deviceLabel(type,key,label){
+  const band=type==='mb'&&key.match(/^(low|mid|high)([A-Z].*)$/);
+  if(band)return ({low:'Graves',mid:'Medios',high:'Agudos'})[band[1]]+' · '+({G:'Ganancia',D:'Drive',W:'Mezcla',M:'Modo',Threshold:'Umbral'}[band[2]]||prettify(band[2]));
+  const chain=key.match(/^chain\.(\d+)\.(.+)$/);
+  if(chain)return 'Cadena '+(+chain[1]+1)+' · '+prettify(chain[2]);
+  if(key.startsWith('macro.'))return 'Macro '+(+key.slice(6)+1);
+  if(type==='eq8'&&eqIndex(key)>=0)return 'EQ Eight · Banda '+(eqIndex(key)+1);
+  const name=INTERNAL_DEVICE_REGISTRY.get(type)?.name||type;
+  return name+' · '+({enabled:'Activación',pts:'Curva',autoGain:'Auto-Gain',mode:'Modo',depth:readable.DEPTH,threshold:'Umbral'}[key]||label||prettify(key));
  }
  function scalars(params={}){
   return Object.fromEntries(Object.entries(params||{}).filter(([key,value])=>
@@ -19585,8 +19708,16 @@ const vdParameterChanges=(()=>{
   return values;
  }
  function deviceValues(device){
-  const params=device.params||{};
-  return {...scalars(params),enabled:!!device.on,
+  const params=device.params||{},extra={};
+  if(device.type==='rack'){
+   params.macros?.forEach((m,i)=>{extra['macro.'+i]=m.val??50;});
+   params.chains?.forEach((ch,i)=>{
+    for(const field of ['vol','pan','drive','lpf','mute','solo','compress']){
+     extra['chain.'+i+'.'+field]=field==='vol'?Math.round((ch.vol??1)*100):ch[field]??false;
+    }
+   });
+  }
+  return {...scalars(params),...extra,enabled:!!device.on,
    ...(device.type==='eq8'?Object.fromEntries((params.bands||[]).slice(0,8).map((band,index)=>[eqBandKey(index),band])):{}),
    ...(device.type==='shaper'&&Array.isArray(params.pts)?{pts:params.pts}:{})};
  }
@@ -19596,52 +19727,42 @@ const vdParameterChanges=(()=>{
   values.synthDesign=[pad.synthModel||'',...(DRUM_DESIGN[pad.synthModel]||[]).map((spec,i)=>pad.synthControls?.[i]??spec[3])];
   return values;
  }
- const synthPresets={init:'INIT Saw',lead:'Supersaw 7v',reese:'Reese S+',sub:'Sub Clean',pluck:'Pluck DnB',pad:'Warm Pad'};
  function defaults(key,read){
   if(!defaultsCache.has(key))defaultsCache.set(key,read());
   return defaultsCache.get(key);
  }
- function synthDefaults(track){
-  const id=track.parameterPresetId;
-  if(typeof id==='string'&&id.startsWith('bank:')&&window.VigilioSynthBank){
-   const bank=window.VigilioSynthBank,entry=bank.find(id.slice(5));
-   try{
-    if(entry)return {source:'Banco · '+entry.label,values:synthValues(bank.state(entry,track.synthBankOptions))};
-    if(id==='bank:local'&&track.synthBankBase)return {source:'Mi banco',values:synthValues(bank.validateState(track.synthBankBase))};
-   }catch{/* An older or foreign project may have no usable baseline. */}
-  }
-  if(typeof id==='string'&&Object.hasOwn(synthPresets,id)){
-   return defaults('synth:'+id,()=>({source:'Preset · '+synthPresets[id],values:synthValues(makeSerumPreset(id))}));
-  }
-  const recipe=typeof id==='string'&&id.startsWith('recipe:')?id.slice(7):'';
-  if(recipe&&Object.hasOwn(SERUM_QUICK_RECIPES,recipe)){
-   return defaults('synth:recipe:'+recipe,()=>({source:'Preset · '+recipe,values:synthValues(SERUM_QUICK_RECIPES[recipe])}));
-  }
-  return defaults('synth:factory',()=>({source:'Fábrica',values:synthValues(makeSerumPreset('init'))}));
+ // Factory settings drive the UI. Project references remain separate for round trips.
+ function synthDefaults(){
+  return defaults('synth:factory',()=>({source:'INIT Saw',values:synthValues(makeSerumPreset('init'))}));
  }
- function deviceDefaults(device){
+ function deviceDefaults(device,tr){
   const {type}=device;
   if(!deviceDspAvailable(device))return null;
-  const preset=device.params?.preset;
-  const presets=type==='amp'?AMP_PRESETS:type==='mb'?MB_PRESETS:null;
-  if(presets&&typeof preset==='string'&&Object.hasOwn(presets,preset)){
-   return defaults('device:'+type+':'+preset,()=>{
-    const template=makeDefaultDevice(type);
-    template.params={...template.params,...presets[preset],preset};
-    return {source:'Preset · '+preset,values:deviceValues(template)};
-   });
-  }
-  return defaults('device:'+type,()=>{
+  const guitar=type==='amp'&&tr?.pluginId==='vguitar';
+  const bypass=(tr?.kind==='serum'&&['eq8','comp'].includes(type)||tr?.kind==='midi'&&type==='eq8')&&tr.devices.find(d=>d.type===type)===device;
+  return defaults('device:'+type+':'+(guitar?'guitar':bypass?'bypass':'standard'),()=>{
    const template=makeDefaultDevice(type);
-   return template?{source:'Fábrica',values:deviceValues(template)}:null;
+   if(guitar)Object.assign(template.params,AMP_PRESETS['Chicha Limena']);
+   if(bypass)template.on=false;
+   const values=deviceValues(template);
+   if(type==='comp')values.scMode='curve';
+   if(type==='midifx')Object.assign(values,{scaleRegister:'legacy',arpTiming:'fit'});
+   if(type==='sat')values.cleanFilters=false;
+   if(type==='trackfx')values.revPre=0;
+   if(type==='deesser')values.mode='split';
+   if(type==='mb'){
+    Object.assign(values,{dynamics:false,dynAtk:12,dynRel:120});
+    for(const band of ['low','mid','high']){values[band+'Threshold']=-22;values[band+'Ratio']=2;}
+   }
+   return {source:'Fábrica',values};
   });
  }
  function instrumentDefaults(id){
   if(!VINST_CATALOG.some(model=>model.id===id))return null;
-  return defaults('instrument:'+id,()=>({source:'Fábrica',values:scalars(makeDefaultVInstParams(id))}));
+  return defaults('instrument:'+id,()=>({source:'Fábrica',values:{...(id==='vsampler'?{transpose:0,fineCents:0}:{}),...scalars(makeDefaultVInstParams(id))}}));
  }
  function padDefaults(index){
-  return defaults('pad:'+index,()=>({source:'Fábrica',values:padValues(normalizeDrumPad({},index))}));
+  return defaults('pad:'+index,()=>({source:'Fábrica',values:padValues(normalizeDrumPad(DEFAULT_PAD_DEF[index],index))}));
  }
  function savedBase(owner,slot,values){
   const base=Object.assign(Object.create(null),copy(values));
@@ -19671,8 +19792,8 @@ const vdParameterChanges=(()=>{
    if(!Object.keys(owner.parameterReferences).length)delete owner.parameterReferences;
   }
  }
- function difference(base,values,source,sharedOnly=false){
-  const keys=sharedOnly?Object.keys(values).filter(key=>Object.hasOwn(base,key)):new Set([...Object.keys(base),...Object.keys(values)]);
+ function difference(base,values,source){
+  const keys=new Set([...Object.keys(base),...Object.keys(values)]);
   const changed=new Map();
   for(const key of keys){
    const previous=base[key]??null,current=values[key]??null;
@@ -19701,15 +19822,28 @@ const vdParameterChanges=(()=>{
   slots.set(slot,rec);
   return rec;
  }
- function compare(rec,values=rec.read()){
-  const changed=difference(rec.base,values,'Guardada');
-  persistEdits(rec.owner,rec.slot,changed);
-  const reference=rec.getDefaults();
-  if(reference){
-   const fromDefaults=difference(reference.values,values,reference.source,true);
-   for(const [key,change] of fromDefaults)if(!changed.has(key))changed.set(key,change);
+ const eqOptional={dynOn:false,dynThresh:-18,dynRange:-6};
+ function factoryChanges(reference,values){
+  const items=new Map();
+  if(!reference)return items;
+  for(const [key,value] of Object.entries(values)){
+   const has=Object.hasOwn(reference.values,key);
+   // A custom curve overrides the built-in shape. No other unknown field is resettable.
+   if(!has&&!key.startsWith('modCurves.'))continue;
+   let base=has?reference.values[key]:null,current=value;
+   if(eqIndex(key)>=0){
+    base={...eqOptional,...base};current={...eqOptional,...current};
+    if(Object.keys(eqLabels).every(prop=>same(base[prop],current[prop])))continue;
+   }
+   if(typeof base==='boolean'&&(current===1||current===0))current=!!current;
+   if(typeof current==='boolean'&&(base===1||base===0))base=!!base;
+   if(!same(base,current))items.set(key,{base,current,source:reference.source});
   }
-  rec.items=changed;
+  return items;
+ }
+ function compare(rec,values=rec.read()){
+  persistEdits(rec.owner,rec.slot,difference(rec.base,values,'Guardada'));
+  rec.items=factoryChanges(rec.getDefaults(),values);
  }
  function captureOperation(project,entry){
   const {op,args}=entry;
@@ -19782,10 +19916,17 @@ const vdParameterChanges=(()=>{
     control.toggleAttribute('data-vd-param-edited',!!change&&(!prop||!same(change.base?.[prop],change.current?.[prop])));
     continue;
    }
-   control.toggleAttribute('data-vd-param-edited',!!change);
+   if(key==='synthDesign'){
+    const index=el.dataset.drumDesign;
+    const fallback=index==null?change?.base?.[0]:DRUM_DESIGN[change?.current?.[0]]?.[+index]?.[3];
+    control.toggleAttribute('data-vd-param-edited',!!change&&!same(change.current[index==null?0:+index+1],fallback));
+    continue;
+   }
+   const choice=el.dataset.vimod??el.dataset.devpsv?.split(':')[2];
+   control.toggleAttribute('data-vd-param-edited',!!change&&(choice==null||String(change.current)===choice));
    if(!rec.aliases.has(key)||el instanceof HTMLSelectElement){
     const label=control.querySelector('.vd-knob-label,.vd-knob-lbl,.klabel')?.textContent.trim()||
-     el.labels?.[0]?.textContent.trim()||el.title?.trim();
+     el.getAttribute('aria-label')||(!el.matches('select')&&el.labels?.[0]?.textContent.trim());
     const unit=control.dataset.unit||(rec.slot==='synth'&&group(key)?.[0]==='envtab'?(key==='sustain'||/^e[2-4]s$/.test(key)?'%':'ms'):'');
     const options=el instanceof HTMLSelectElement?new Map(Array.from(el.options,o=>[o.value,o.textContent.trim()])):null;
     if(label||unit||options)rec.aliases.set(key,{label,unit,options});
@@ -19885,6 +20026,15 @@ const vdParameterChanges=(()=>{
    window.visualViewport?.removeEventListener('scroll',placePanel);
   }
  });
+ function synthText(key,value,meta){
+  if(meta?.options?.has(String(value)))return format(value,meta);
+  if(/^lfo[2-6]?Shape$/.test(key))return ['Seno','Triángulo','Cuadrada','Sierra','Personalizada'][value]??format(value);
+  if(key==='bModADepth'||/^lfo[2-6]?Depth$/.test(key))return value+' %';
+  if(group(key)?.[0]==='envtab'&&typeof value==='number')return value+(key==='sustain'||/^e[2-4]s$/.test(key)?' %':' ms');
+  const d=window.s3SerumApi?.D?.[key];
+  if(d?.min===0&&d.max===1&&d.step===1)return value?'Activado':'Desactivado';
+  return format(value,meta);
+ }
  function eqBandText(key,value){
   if(key==='t')return eqTypes[value]||format(value);
   if(key==='tg')return value==='S'?'Side':'Mid';
@@ -19896,17 +20046,18 @@ const vdParameterChanges=(()=>{
   const {rec}=opened;
   const body=textNode('div','vd-param-list');
   if(!rec.items.size)body.append(textNode('p','vd-param-empty','Los parámetros coinciden con la referencia.'));
-  const sources=new Set(Array.from(rec.items.values(),change=>change.source));
+  const source=rec.getDefaults()?.source||'Fábrica';
   for(const [key,change] of rec.items){
    const meta=rec.aliases.get(key);
    const row=textNode('div','vd-param-row');
    const info=textNode('div','vd-param-info');
-   const title=rec.slot==='synth'?rec.label(key):meta?.label||rec.label(key);
+   const title=rec.label(key,meta?.label);
    info.append(textNode('strong','',title));
-   const original=format(change.base,meta), current=format(change.current,meta);
+   const describe=value=>rec.slot==='synth'?synthText(key,value,meta):format(value,meta);
+   const original=describe(change.base), current=describe(change.current);
    const pair=textNode('span','vd-param-pair',original+' → '+current);
    if(key==='synthDesign'&&change.base?.[0]!==change.current?.[0])pair.textContent=(change.base?.[0]||'Original')+' → '+(change.current?.[0]||'Original');
-   else if(key==='fxChain')pair.textContent=(change.base||[]).join(' › ')+' → '+(change.current||[]).join(' › ');
+   else if(key==='fxChain')pair.textContent=((change.base||[]).join(' › ')||'Vacía')+' → '+((change.current||[]).join(' › ')||'Vacía');
    else if(key.startsWith('modCurves.'))pair.textContent=(change.base?'Personalizada':'Original')+' → '+(change.current?'Editada':'Original');
    else if(details(change.base)&&details(change.current)&&original===current)pair.textContent='Cambió la configuración';
    if(rec.owner.type==='eq8'&&eqIndex(key)>=0){
@@ -19915,7 +20066,7 @@ const vdParameterChanges=(()=>{
      info.append(textNode('span','vd-param-pair',label+' · '+eqBandText(field,change.base?.[field]??null)+' → '+eqBandText(field,change.current?.[field]??null)));
     }else info.append(textNode('span','vd-param-pair','Cambió la configuración de la banda'));
    }else info.append(pair);
-   if(sources.size>1)info.append(textNode('small','vd-param-source',change.source));
+   row.dataset.changeKey=key;
    row.append(info);
    const available=Array.from(opened.root.querySelectorAll(opened.selector)).some(el=>opened.key(el)===key)||!!(rec.slot==='synth'&&group(key)&&!details(change.current));
    if(available){
@@ -19926,20 +20077,16 @@ const vdParameterChanges=(()=>{
    }
    const restore=textNode('button','vd-param-restore','Restaurar');
    restore.type='button';restore.setAttribute('aria-label','Restaurar '+title+' · '+change.source);
-   restore.title='Restaurar '+original+' · '+change.source;
+   restore.title=details(change.base)?'Restaurar '+title+' · '+source:'Restaurar '+original+' · '+source;
    restore.onclick=()=>{
     const view=opened;
     const base=copy(change.base);
-    const fallback=change.source!=='Guardada',before=rec.base[key];
-    if(fallback)rec.base[key]=copy(base);
-    try{rec.write(key,base,view);}
-    finally{if(fallback&&!same(rec.read()[key]??null,base))rec.base[key]=before;}
+    rec.write(key,base,view);
     queue(rec);
     if(!view.trigger.isConnected&&isOpen())panel.hidePopover();
    };
    row.append(restore);body.append(row);
   }
-  const source=sources.size===1?sources.values().next().value:'Referencia';
   caption.textContent=source+' → actual';
   if(grip.nextElementSibling)grip.nextElementSibling.replaceWith(body);
   else panel.append(body);
@@ -19954,7 +20101,7 @@ const vdParameterChanges=(()=>{
    const count=String(size);
    if(view.badge.textContent!==count){
     view.badge.textContent=count;
-    const label=size===1?'Ver 1 cambio de parámetro':'Ver '+count+' cambios de parámetros';
+    const label=(size===1?'Ver 1 cambio de parámetro':'Ver '+count+' cambios de parámetros')+' respecto a '+(rec.getDefaults()?.source||'fábrica');
     trigger.setAttribute('aria-label',label);
     trigger.title=label;
    }
@@ -20042,7 +20189,7 @@ const vdParameterChanges=(()=>{
     refreshFloatingPluginBodies();
    }
    scheduleAutosave();
-  },synthLabel,()=>synthDefaults(tr));
+  },key=>synthLabel(key,P.serumStates[tr.id]?.patch),synthDefaults);
  }
  function synth(tr,root=$('vdSerumHost'),head=root?.querySelector('.synthtop')){
   attach(root,head,synthRecord(tr),synthControls,el=>el.dataset.knob||el.dataset.param||el.dataset.s2mParam,
@@ -20056,7 +20203,12 @@ const vdParameterChanges=(()=>{
     const bandIndex=isEq?eqIndex(key):-1;
     if(bandIndex>=0&&(!d.params.bands?.[bandIndex]||!value))return;
     pushHistory();
-    if(bandIndex>=0)d.params.bands[bandIndex]=value;
+    if(bandIndex>=0)Object.assign(d.params.bands[bandIndex],value);
+    else if(key.startsWith('chain.')){
+     const [,index,prop]=key.split('.');
+     const chain=d.params.chains?.[index];
+     if(chain)chain[prop]=prop==='vol'?value/100:value;
+    }else if(key.startsWith('macro.'))applyRackMacroValue(tr,d,Number(key.slice(6)),value);
     else if(key==='enabled'){d.on=value;applyDevicePower(d);}
     else if(value===null)delete d.params[key];
     else d.params[key]=value;
@@ -20065,10 +20217,16 @@ const vdParameterChanges=(()=>{
      restartActivePlaybackPreservingState();
     }
     renderDeviceChain();scheduleAutosave();
-   },key=>isEq&&eqIndex(key)>=0?'Banda '+(eqIndex(key)+1):({enabled:'Activación',pts:'Curva',autoGain:'Auto-Gain',mode:'Modo'}[key]||prettify(key)),()=>deviceDefaults(d));
+   },(key,label)=>deviceLabel(d.type,key,label),()=>deviceDefaults(d,tr));
   attach(root,head,rec,isEq?deviceControls+','+eqControls:deviceControls,el=>{
    const a=el.dataset, id=a.devp||a.devps||a.devpc||a.devtog||a.devpsv;
    if(a.devpwr===d.id||el.hasAttribute('data-pwin-pwr'))return 'enabled';
+   if(a.shapercv)return 'pts';
+   if(a.rackmac)return 'macro.'+a.rackmac.split(':')[1];
+   if(a.rackch||a.rackchmute||a.rackchsolo||a.rackcomp){
+    const [,index,field]=(a.rackch||a.rackchmute||a.rackchsolo||a.rackcomp).split(':');
+    return 'chain.'+index+'.'+(field||(a.rackcomp?'compress':a.rackchmute?'mute':'solo'));
+   }
    if(isEq){
     if(a.eqsel)return eqBandKey(Number(a.eqsel.split(':').at(-1)));
     if(a.eqag)return 'autoGain';
@@ -20085,11 +20243,11 @@ const vdParameterChanges=(()=>{
    if(value===null)delete tr.pluginParams[key];
    else tr.pluginParams[key]=value;
    renderDeviceChain();scheduleAutosave();
-  },prettify,()=>instrumentDefaults(tr.pluginId));
+  },(key,label)=>(VINST_CATALOG.find(v=>v.id===tr.pluginId)?.name||tr.name)+' · '+(label||prettify(key)),()=>instrumentDefaults(tr.pluginId));
   attach(root,head,rec,nativeControls,el=>el.dataset.vip||el.dataset.vipnum||el.dataset.visel||el.dataset.vitog||(el.dataset.vimod?'model':null));
  }
  function drum(tr,index){
-  const selector=Object.keys(padKeys).map(id=>'#'+id).join(',')+',#vdPadDesigner';
+  const selector=Object.keys(padKeys).map(id=>'#'+id).join(',')+',#vdPadDesigner,[data-drum-design]';
   const rec=record(tr,'pad:'+index,()=>padValues(P.drumRacks[tr.id]?.[index]),(key,value)=>{
    if(!P.tracks.includes(tr))return;
    const pad=P.drumRacks[tr.id]?.[index];
@@ -20106,8 +20264,8 @@ const vdParameterChanges=(()=>{
     if(key==='trimEnd'&&pad.trimEnd<=pad.trimStart+2)pad.trimStart=Math.max(0,pad.trimEnd-2);
    }
    renderDrumPads();scheduleAutosave();
-  },key=>key==='synthDesign'?'Diseño del pad':prettify(key),()=>padDefaults(index));
-  attach($('vdDevDrum'),$('vdPadTitle')?.closest('h4')?.parentElement,rec,selector,el=>el.id==='vdPadDesigner'?'synthDesign':padKeys[el.id]);
+  },(key,label)=>'Pad '+(index+1)+' · '+(key==='synthDesign'?'Diseño':key.startsWith('fx.')?'FX · '+prettify(key):label||prettify(key)),()=>padDefaults(index));
+  attach($('vdDevDrum'),$('vdPadTitle')?.closest('h4')?.parentElement,rec,selector,el=>el.matches('#vdPadDesigner,[data-drum-design]')?'synthDesign':padKeys[el.id]);
  }
  function mountChain(host,tr){
   const devices=new Map(tr.devices.map(d=>[d.id,d]));
@@ -20129,27 +20287,30 @@ const vdParameterChanges=(()=>{
   const control=view&&node.closest(view.selector);
   const key=control&&view.key(control);
   if(!key)return null;
-  const base=view.rec.base;
-  const eqField=view.rec.owner.type==='eq8'&&Object.keys(vdHelpEq).find(field=>control.dataset[field]!==undefined);
-  if(eqField&&eqIndex(key)>=0){
-   const property=vdHelpEq[eqField]==='enabled'?'on':vdHelpEq[eqField];
-   return {value:view.rec.owner.params?.bands?.[eqIndex(key)]?.[property],reference:base[key]?.[property]};
+  const base=view.rec.getDefaults()?.values;
+  if(!base||!Object.hasOwn(base,key))return null;
+  const change=view.rec.items.get(key);
+  if(eqIndex(key)>=0){
+   const field=Array.from(eqFields.keys()).find(k=>Object.hasOwn(control.dataset,k));
+   const prop=eqFields.get(field);
+   if(!prop)return null;
+   return {value:view.rec.owner.params?.bands?.[eqIndex(key)]?.[prop]??eqOptional[prop],reference:base[key]?.[prop]??eqOptional[prop]};
   }
-  const value=view.rec.items.get(key)?.value??base[key];
-  if(value&&typeof value==='object')return null;
-  return {value,reference:Object.hasOwn(base,key)?base[key]:undefined};
+  const value=change?.current??base[key];
+  if(details(value))return null;
+  return {value,reference:base[key]};
  }
  // Read-only Academy view. Comparing must never create saved references.
  function lessonChanges(tr){
   const groups=[];
   function collect(title,family,reference,values){
    if(!reference)return;
-   const changes=difference(reference.values,values,reference.source,true);
+   const changes=factoryChanges(reference,values);
    groups.push({title,family,source:reference.source,items:Array.from(changes,([key,{base,current}])=>({key,label:prettify(key),base,current}))});
   }
   if(tr?.pluginId)collect(tr.name,tr.pluginId,instrumentDefaults(tr.pluginId),scalars(tr.pluginParams||{}));
   if(tr?.kind==='drum')for(const [i,pad] of (P.drumRacks[tr.id]||[]).entries())collect(pad.name||'Pad '+(i+1),'drum',padDefaults(i),padValues(pad));
-  for(const dev of tr?.devices||[])collect(dev.type,dev.type,deviceDefaults(dev),deviceValues(dev));
+  for(const dev of tr?.devices||[])collect(dev.type,dev.type,deviceDefaults(dev,tr),deviceValues(dev));
   return groups;
  }
  return {lessonChanges,synth,drum,mountChain,mountFloating,reset,captureOperation,helpReference,
@@ -20397,7 +20558,7 @@ function buildNativeDeviceBody(d){
    <div class="vd-fx-knobs">
     ${renderKnobHtml({label:'Freq',value:Math.round(b.f),def:100,min:20,max:19500,step:1,unit:'Hz',small:true,attrs:`data-eqf="${d.id}"`})}
     ${renderKnobHtml({label:'Gain',value:b.g,def:0,min:-18,max:18,step:0.2,unit:'dB',bip:true,prec:1,small:true,attrs:`data-eqg="${d.id}"`})}
-    ${renderKnobHtml({label:'Q',value:b.q,def:1,min:0.25,max:10,step:0.05,unit:'q',prec:2,small:true,attrs:`data-eqq="${d.id}"`})}
+    ${renderKnobHtml({label:'Q',value:b.q,def:1,min:0.25,max:10,step:0.01,unit:'q',prec:2,small:true,attrs:`data-eqq="${d.id}"`})}
    </div>
    ${b.dynOn?`<div class="row" style="gap:4px;font-size:9px;color:var(--vd-muted);justify-content:space-between;margin-top:2px"><span>Dyn Thr <input type="number" min="-42" max="0" step="1" value="${Math.round(b.dynThresh??-18)}" data-eqdthr="${d.id}" style="width:42px;font-size:9px">dB</span><span>Rng <input type="number" min="-18" max="12" step="1" value="${Math.round(b.dynRange??-6)}" data-eqdrng="${d.id}" style="width:40px;font-size:9px">dB</span></div>`:''}
   </div>`;
@@ -20434,7 +20595,7 @@ function buildNativeDeviceBody(d){
     ${renderKnobHtml({label:'Release',value:p.release,def:140,min:20,max:800,step:10,unit:'ms',small:true,attrs:`data-devp="${d.id}:release"`})}
     ${renderKnobHtml({label:'Makeup',value:p.makeup,def:0,min:-6,max:18,step:0.5,unit:'dB',bip:true,prec:1,small:true,attrs:`data-devp="${d.id}:makeup"`})}
     ${renderKnobHtml({label:'Knee',value:p.knee??6,def:6,min:0,max:30,step:1,unit:'dB',small:true,attrs:`data-devp="${d.id}:knee"`})}
-    ${renderKnobHtml({label:'SC Depth',value:Math.round((curTr?.scDepth??0)*100),def:45,min:0,max:100,step:1,unit:'%',small:true,attrs:`data-compscdepth="${d.id}"`})}
+    ${renderKnobHtml({label:'SC Depth',value:Math.round((curTr?.scDepth??0)*100),def:0,min:0,max:100,step:1,unit:'%',small:true,attrs:`data-compscdepth="${d.id}"`})}
     ${renderKnobHtml({label:'Dry/Wet',value:p.mix,def:100,min:0,max:100,step:1,unit:'%',small:true,attrs:`data-devp="${d.id}:mix"`})}
    </div>
   </div>`;
@@ -20497,7 +20658,7 @@ function buildNativeDeviceBody(d){
    <canvas class="vd-fx-cv" id="vdTransCv_${d.id}" width="220" height="84"></canvas>
    <div class="row" style="justify-content:space-between"><span class="vd-vi-tag">ENVELOPE SHAPER</span><span class="mono" style="font-size:9.5px;color:var(--vd-muted)">PUNCH · BODY</span></div>
    <div class="vd-fx-knobs">
-    ${renderKnobHtml({label:'Attack',value:p.attack,def:0,min:-100,max:100,step:2,unit:'%',bip:true,small:true,attrs:`data-devp="${d.id}:attack"`})}
+    ${renderKnobHtml({label:'Attack',value:p.attack,def:0,min:-100,max:100,step:1,unit:'%',bip:true,small:true,attrs:`data-devp="${d.id}:attack"`})}
     ${renderKnobHtml({label:'Sustain',value:p.sustain,def:0,min:-100,max:100,step:2,unit:'%',bip:true,small:true,attrs:`data-devp="${d.id}:sustain"`})}
     ${renderKnobHtml({label:'Snap',value:p.freq,def:1800,min:400,max:6000,step:50,unit:'Hz',small:true,attrs:`data-devp="${d.id}:freq"`})}
     ${renderKnobHtml({label:'Mix',value:p.mix??100,def:100,min:0,max:100,step:1,unit:'%',small:true,attrs:`data-devp="${d.id}:mix"`})}
@@ -20724,7 +20885,7 @@ function buildNativeDeviceBody(d){
        </select>`).join('')}</div>
       <div class="vd-fx-knobs" style="grid-template-columns:repeat(4,minmax(0,1fr))">
        ${renderKnobHtml({label:'Vol',value:Math.round((ch.vol??1)*100),def:100,min:0,max:150,step:1,unit:'%',small:true,attrs:`data-rackch="${d.id}:${ci}:vol"`})}
-       ${renderKnobHtml({label:'Pan',value:ch.pan??0,def:0,min:-1,max:1,step:0.02,unit:'pan1',bip:true,small:true,attrs:`data-rackch="${d.id}:${ci}:pan"`})}
+       ${renderKnobHtml({label:'Pan',value:ch.pan??0,def:0,min:-1,max:1,step:0.01,unit:'pan1',bip:true,small:true,attrs:`data-rackch="${d.id}:${ci}:pan"`})}
        ${renderKnobHtml({label:'Drive',value:ch.drive??0,def:0,min:0,max:24,step:0.5,unit:'dB',prec:1,small:true,attrs:`data-rackch="${d.id}:${ci}:drive"`})}
        ${renderKnobHtml({label:'LPF',value:ch.lpf??18000,def:18000,min:350,max:19500,step:50,unit:'Hz',small:true,attrs:`data-rackch="${d.id}:${ci}:lpf"`})}
       </div>
@@ -23054,7 +23215,7 @@ function addVInstTrack(pluginId, customModel=null,{starter=false}={}){
  P.tracks.push({
   id, name:meta.name, kind:'vinst', pluginId, pluginParams:pp,
   color:useDef?(cfg.color||col):col, vol:useDef?(cfg.vol??0.86):(VINST_START_VOLUME[pluginId]??0.86), pan:useDef?(cfg.pan??0):0, mute:false, solo:false, arm:true, busId:null,
-  sendA:useDef?(cfg.sendA??0.08):(pluginId==='vbass'?0.03:0.14), sendB:useDef?(cfg.sendB??0.08):(pluginId==='vguitar'?0.14:0.06),
+  sendA:useDef?(cfg.sendA??0.08):defaultSend({kind:'vinst',pluginId},'A'), sendB:useDef?(cfg.sendB??0.08):defaultSend({kind:'vinst',pluginId},'B'),
   cutoff:useDef?(cfg.cutoff??18000):18000, eqLow:0, eqMid:0, eqHigh:0, scSource:null, scDepth:0, autoOpen:false,
   devices:devs, instFolded:false, automation:{vol:[],pan:[],cutoff:[],sendA:[],sendB:[]}
  });
@@ -23610,7 +23771,7 @@ window.vdTickInstPlayVisuals = function(curBar, tm){
  const hosts = document.querySelectorAll('[data-vi-track]');
  if(!hosts.length) return;
  const spb = tm?.stepsPerBar || 16;
- const ctx = window.__vdCtx||window.vdGetMasterCtx?.()||null;
+ const ctx = window.__vdCtx||null;
  const tNow = ctx?ctx.currentTime:0;
  const pg = typeof window._vdGetPlayGen==='function'?window._vdGetPlayGen():0;
  hosts.forEach(host=>{
@@ -24609,8 +24770,8 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
     ${vk('Decay','decay',20,2000,10,'ms',0,false,true)}
     ${vk('Sustain','sustain',5,100,1,'%',0,false,true)}
     ${vk('Release','release',30,1800,10,'ms',0,false,true)}
-    ${vk('Filter LPF','filterCut',250,17500,100,'Hz',0,false,true)}
-    ${vk('Resonance','filterRes',0.5,10,0.2,'q',1,false,true)}
+    ${vk('Filter LPF','filterCut',250,17500,50,'Hz',0,false,true)}
+    ${vk('Resonance','filterRes',0.5,10,0.1,'q',1,false,true)}
    </div>
    <div class="vd-vs-togs">
     ${vsw('rrMode','Round-Robin')}${p.rrMode?vsw('rrIndependent','RR por grupo de zonas'):''}${vsw('loopOn','Loop Sustain')}${vsw('strictZones','Solo zonas coincidentes')}${vsw('loopStartXfade','Crossfade desde inicio del recorte')}
@@ -25412,7 +25573,7 @@ function renderPluginsInspector(){
    await saveProjectFile();
   }
   pushHistory();
-  UI.serumAudioCache.clear(); _stretchCache.clear(); _liveDevNodes.clear();
+  clearRehearsal();UI.serumAudioCache.clear(); _stretchCache.clear(); _liveDevNodes.clear();
   P = buildRegionalTemplate(item.id);
   if($('vdTemplateSel')) $('vdTemplateSel').value = item.id;
   UI.prRoot = item.root; UI.prScale = item.scale;
@@ -25545,7 +25706,7 @@ const _vdLiveTelemetry=(()=>{
    const now=performance.now();
    if(now-_lastManTick>=32){
     _lastManTick=now;
-    const ctx=window.__vdCtx||window.vdGetMasterCtx?.()||null;
+    const ctx=window.__vdCtx||null;
     const tNow=ctx?ctx.currentTime:0;
     window.s3SerumApi?.syncLiveVisuals?.();
     window.vdTickMirrorSerums?.(tNow,playbackState.posBar,getTimeSigMetrics(P));
@@ -25667,7 +25828,7 @@ const _vdLiveTelemetry=(()=>{
   }
   const m=manual.get(trackId);
   let hasManual=false;
-  const ctxRef=window.__vdCtx||window.vdGetMasterCtx?.()||null;
+  const ctxRef=window.__vdCtx||null;
   const baseCtxNow=ctxRef?ctxRef.currentTime:nowCtx;
   if(m&&m.size){
    const nowPerf=performance.now();
@@ -25766,12 +25927,48 @@ window.vdSyncCanvasHD=window.vdSyncCanvasHD||function(cv,cssW=null,cssH=null,max
  return {g,w,h,dpr};
 };
 
-let playbackContextStable=false;
-window.vdGetMasterCtx=function(){
+// The browser chooses its actual device buffer once, when the context is created.
+// Keep the running graph (including live inputs, FX tails and recordings) intact.
+const playbackHints=Object.freeze({live:0,balanced:.02,studio:.04,heavy:.08});
+const playbackRecoveryKey='vd_output_recovery_v1';
+let activePlaybackProfile=null;
+function playbackRecovery(){
+ try{
+  const previous=JSON.parse(sessionStorage.getItem(playbackRecoveryKey));
+  if(previous?.until>Date.now()&&['studio','heavy'].includes(previous.profile))return previous.profile;
+ }catch{}
+ return null;
+}
+function choosePlaybackProfile(proj){
+ if(PREFS.playbackProfile!=='auto')return PREFS.playbackProfile;
+ const recovery=playbackRecovery();
+ if(recovery)return recovery;
+ // Heuristic for the initial buffer only. Never reduce voices or oversampling.
+ let synths=0,instruments=0;
+ for(const track of proj?.tracks||[]){
+  if(track.frozen||track.mute)continue;
+  if(track.kind==='serum')synths++;
+  if(track.kind==='vinst')instruments++;
+ }
+ return synths>=5||synths+instruments>=10?'studio':synths+instruments>=2?'balanced':'live';
+}
+function stableTransport(){
+ const mode=activePlaybackProfile||PREFS.playbackProfile;
+ return mode==='studio'||mode==='heavy';
+}
+window.vdGetMasterCtx=function(project=P){
  if(!window.__vdCtx){
   const AC=window.AudioContext||window.webkitAudioContext;
-  window.__vdCtx=PREFS.stablePlayback?new AC({latencyHint:0.04}):new AC();
-  playbackContextStable=!!PREFS.stablePlayback;
+  const mode=choosePlaybackProfile(project);
+  const latencyHint=playbackHints[mode];
+  try{
+   window.__vdCtx=latencyHint?new AC({latencyHint}):new AC();
+   activePlaybackProfile=mode;
+  }catch(error){
+   if(!latencyHint||(!(error instanceof TypeError)&&error.name!=='NotSupportedError'))throw error;
+   window.__vdCtx=new AC();
+   activePlaybackProfile='live';
+  }
  }
  return window.__vdCtx;
 };
@@ -25815,10 +26012,16 @@ window.__vdOpenMasterDevices=()=>{
    const button=(label,fn)=>{
     const el=document.createElement('button');el.type='button';el.textContent=label;el.onclick=fn;return el;
    };
-   const field=(host,label,value,min,max,step,update)=>{
+   const field=(host,label,value,min,max,step,update,initial)=>{
     const wrap=document.createElement('label'),el=document.createElement('input');
     el.type='number';el.value=value;el.min=min;el.max=max;el.step=step;el.style.width='64px';
-    el.addEventListener('change',()=>{const v=el.valueAsNumber;if(Number.isFinite(v))update(clamp(v,min,max));});
+    const mark=()=>el.toggleAttribute('data-vd-param-edited',Number.isFinite(initial)&&Number.isFinite(el.valueAsNumber)&&Math.abs(el.valueAsNumber-initial)>1e-7);
+    el.addEventListener('input',mark);
+    el.addEventListener('change',()=>{
+     if(Number.isFinite(el.valueAsNumber)){el.value=clamp(el.valueAsNumber,min,max);update(el.valueAsNumber);}
+     mark();
+    });
+    mark();
     wrap.append(label+' ',el);host.append(wrap);
    };
    const redraw=()=>{
@@ -25832,12 +26035,13 @@ window.__vdOpenMasterDevices=()=>{
      up.disabled=i===0;down.disabled=i===devices.length-1;
      row.append(button(d.on?'Activo':'Bypass',()=>{d.on=!d.on;redraw();}),up,down,button('Quitar',()=>{devices.splice(i,1);redraw();}));
      box.append(heading,row);
-     for(const [k,label,min,max,step] of MASTER_DEVICE_TYPES[d.type].fields)field(box,label,d.params[k],min,max,step,v=>d.params[k]=v);
+     const initial=makeDefaultDevice(d.type).params;
+     for(const [k,label,min,max,step] of MASTER_DEVICE_TYPES[d.type].fields)field(box,label,d.params[k],min,max,step,v=>d.params[k]=v,initial[k]);
      if(d.type==='eq8'){
-      const tonal=[d.params.bands[1],d.params.bands[3],d.params.bands[6]];
-      tonal.forEach((band,j)=>{
-       field(box,['Graves','Medios','Agudos'][j]+' (dB)',band.g,-18,18,.5,v=>{band.g=v;band.on=v!==0;});
-       field(box,['Frecuencia grave','Frecuencia media','Frecuencia aguda'][j],band.f,20,20000,1,v=>{band.f=v;});
+      [1,3,6].forEach((index,j)=>{
+       const band=d.params.bands[index],base=initial.bands[index];
+       field(box,['Graves','Medios','Agudos'][j]+' (dB)',band.g,-18,18,.5,v=>{band.g=v;band.on=v!==0;},base.g);
+       field(box,['Frecuencia grave','Frecuencia media','Frecuencia aguda'][j],band.f,20,20000,1,v=>{band.f=v;},base.f);
       });
      }
      list.append(box);
@@ -26096,7 +26300,7 @@ function queueWaveformWork(){
    }
   }
   queueWaveformWork();
- },PREFS.stablePlayback&&playbackState.playing?75:20);
+ },stableTransport()&&playbackState.playing?75:20);
 }
 function waveformForPixels(asset,pixels){
  const L=asset.channels?.[0];
@@ -26233,7 +26437,7 @@ function hasBufferForKey(ctx,keyObjOrStr){
 }
 function invalidateCtxAssetBuffers(assetId, keepRev=null){
  try{
-  const ctx=window.vdGetMasterCtx?.();
+  const ctx=window.__vdCtx;
   if(!ctx)return;
   const sm=_getCtxRevMap(ctx);
   const pfx='a:'+assetId+':';
@@ -28778,7 +28982,7 @@ function _vdCommitLoadedProject(obj,nextPool,msgText,val){
  P=obj;
  _loadedSerumTrackId=null;
  migrateProjectSchema(P);
- UI.serumAudioCache.clear(); _stretchCache.clear(); _liveDevNodes.clear();
+ clearRehearsal();UI.serumAudioCache.clear(); _stretchCache.clear(); _liveDevNodes.clear();
  if(typeof closeAllFloatingPlugins==='function')closeAllFloatingPlugins();
  if(typeof clearLibPreviewCaches==='function')clearLibPreviewCaches();
  if(window.__vdUtilApi&&P.master)window.__vdUtilApi.setConfig({devices:[],limiterOn:true,limRelease:55,...P.master});
@@ -28848,7 +29052,7 @@ async function loadProjectPackage(file,opts={}){
    if(!pathToIds.has(path))pathToIds.set(path,[]);
    pathToIds.get(path).push(aid);
   }
-  const nextPool=new Map(),ctx=window.vdGetMasterCtx();
+  const nextPool=new Map(),ctx=window.vdGetMasterCtx(opts.readSelection?P:obj);
   if(!opts.readSelection&&ctx.state==='suspended')try{await ctx.resume();}catch{}
   const paths=[...pathToIds.keys()];
   for(let i=0;i<paths.length;i++){
@@ -29020,7 +29224,7 @@ async function loadProjectFile(file,opts={}){
  obj.tsNum=clamp(Math.round(obj.tsNum||4),2,16);
  obj.tsDen=[2,4,8,16].includes(obj.tsDen)?obj.tsDen:4;
  const nextPool=new Map();
- const ctx=window.vdGetMasterCtx();
+ const ctx=window.vdGetMasterCtx(obj);
  if(obj.assetsPacked){
   for(const [id,meta] of Object.entries(obj.assetsPacked)){
    const b64Use=meta?.origB64||meta?.wavB64;
@@ -29058,7 +29262,7 @@ function guardUnsavedChanges(onProceed){
 function applyNewProjectObject(proj, msgText='Nuevo proyecto cargado', tplId=null){
  stopPlayback(false);
  _sessActiveClips.clear(); _sessStoppedTracks.clear(); _sessQueuedClips.clear();
- UI.serumAudioCache.clear(); _stretchCache.clear(); _liveDevNodes.clear();
+ clearRehearsal();UI.serumAudioCache.clear(); _stretchCache.clear(); _liveDevNodes.clear();
  if(typeof clearLibPreviewCaches==='function')clearLibPreviewCaches();
  P=proj;
  if(typeof closeAllFloatingPlugins==='function')closeAllFloatingPlugins();
@@ -29203,7 +29407,7 @@ window.__vdSerumWtBridge={
  invalidateTrack(){
   const tr=P.tracks.find(t=>t.id===_loadedSerumTrackId)||P.tracks[UI.selTrack];
   if(tr)invalidateTrackSerumCache(tr);
-  try{window.vdGetMasterCtx?.().__s2WaveCache?.clear?.();}catch{}
+  try{window.__vdCtx?.__s2WaveCache?.clear?.();}catch{}
  }
 };
 function promoteSerumRamWavetables(){
@@ -29526,7 +29730,7 @@ function renderSingleSerumMirror(root, nowCtx, playGen){
 window.vdTickMirrorSerums=function(nowCtx=0, curBar=0, tm=null){
  const roots=document.querySelectorAll('.vd-s2m-root[data-s2m-track]');
  if(!roots.length)return;
- const ctx=window.__vdCtx||window.vdGetMasterCtx?.()||null;
+ const ctx=window.__vdCtx||null;
  const tNow=ctx?ctx.currentTime:nowCtx;
  roots.forEach(root=>{
   if(root.offsetParent===null||root.closest('.vd-devcard.folded,.vd-pwin.minimized,.vd-pwin.shaded,.hidden'))return;
@@ -31591,7 +31795,7 @@ const _clipMidiEventCache=new Map();
 function freezeArrangementClips(proj,ti){
  return proj.clips.filter(c=>c.track===ti&&c.kind==='midi'&&!c.muted&&!c.arrMuted&&!c.sessionOnly);
 }
-function freezeArrangementSignature(proj,tr,clips){
+function instrumentMediaRevisions(proj,tr){
  const state=proj.serumStates?.[tr.id];
  const mediaIds=window.VigilioSynthLab.refs(state?.patch);
  for(const osc of ['A','B','C','N']){
@@ -31599,7 +31803,10 @@ function freezeArrangementSignature(proj,tr,clips){
   if(state?.patch?.[osc+'wtId'])mediaIds.push(state.patch[osc+'wtId']);
  }
  for(const zone of tr.pluginParams?.zones||[])if(zone.assetId)mediaIds.push(zone.assetId);
- const revs=mediaIds.map(id=>[id,projectMedia(proj).has(id)?getAssetRev(projectMedia(proj).get(id)):null]);
+ return mediaIds.map(id=>[id,projectMedia(proj).has(id)?getAssetRev(projectMedia(proj).get(id)):null]);
+}
+function freezeArrangementSignature(proj,tr,clips){
+ const state=proj.serumStates?.[tr.id],revs=instrumentMediaRevisions(proj,tr);
  const synthAuto=Object.fromEntries(Object.entries(tr.automation||{}).filter(([key])=>/^macro[1-8]$|^modWheel$/.test(key)));
  const json=JSON.stringify([proj.bpm,proj.tsNum,proj.tsDen,proj.tempoMap,_projectRenderState.get(proj)?.swing??UI.prSwing,
   tr.kind,tr.pluginId,tr.pluginParams,tr.midiFx,synthAuto,state,revs,
@@ -31607,6 +31814,116 @@ function freezeArrangementSignature(proj,tr,clips){
  let hash=2166136261;
  for(let i=0;i<json.length;i++)hash=Math.imul(hash^json.charCodeAt(i),16777619);
  return json.length+':'+(hash>>>0);
+}
+// Optional listening cache, before the track mixer. No project assets, undo entries
+// or export data. Exact range match: seeking into a clip must re-trigger its notes.
+const rehearsalBuffers=new Map(),rehearsalLimit=64*1024*1024;
+let rehearsalJob=null;
+function clearRehearsal(){
+ if(rehearsalJob)rehearsalJob.cancelled=true;
+ rehearsalBuffers.clear();
+}
+function rehearsalSignature(project,tr,c){
+ const patch=project.serumStates?.[tr.id];
+ const automation=SERUM_AUTO_FIELDS.map(([key])=>tr.automation?.[key]);
+ return JSON.stringify([tr.id,project.bpm,project.tsNum,project.tsDen,project.tempoMap,
+  project.musicalSeed,UI.prSwing,patch,automation,_midiFxSig(tr),instrumentMediaRevisions(project,tr),c]);
+}
+function rehearsalFor(ctx,project,tr,c,lo,hi){
+ const entry=rehearsalBuffers.get(c);
+ if(!entry||entry.lo!==lo||entry.hi!==hi||entry.buffer.sampleRate!==ctx.sampleRate)return null;
+ if(entry.signature!==rehearsalSignature(project,tr,c)){
+  rehearsalBuffers.delete(c);
+  return null;
+ }
+ return entry.buffer;
+}
+function rehearsalCandidates(project,from,end){
+ const items=[];
+ for(const clip of project.clips){
+  const track=project.tracks[clip.track];
+  if(track?.kind!=='serum'||track.frozen||track.mute||clip.kind!=='midi'||clip.muted||clip.arrMuted||clip.sessionOnly)continue;
+  const lo=Math.max(from,clip.start),hi=Math.min(end,clip.start+clip.len);
+  if(hi<=lo||!clip.notes?.length||clip.notes.length>512)continue;
+  const patch=project.serumStates[track.id]?.patch;
+  if(!patch)continue;
+  const duration=barToSec(hi,project)-barToSec(lo,project);
+  if(!(duration>0&&duration<=30))continue;
+  const lanes=['A','B','C'].reduce((sum,o)=>sum+(patch[o+'on']?patch[o+'uni']||1:0),0);
+  const weight=(lanes+1)*clip.notes.length*(1+(patch.driveOversampling||0));
+  items.push({clip,track,lo,hi,duration,weight,lanes});
+ }
+ return items.sort((a,b)=>a.lo-b.lo||b.weight-a.weight);
+}
+async function renderRehearsalClip(project,item,rate,remaining){
+ const {clip,track,lo,hi,duration}=item;
+ const frames=Math.ceil(rate*(duration+4));
+ if(frames*8>remaining)return null;
+ const tm=getTimeSigMetrics(project);
+ const spb=clip.tsNum>0&&clip.tsDen>0?getClipTimeSigMetrics(clip,project).stepsPerBar:tm.stepsPerBar;
+ const swing=Number(clip.grooveAmt==null||clip.grooveAmt===''?UI.prSwing||0:clip.grooveAmt)/100*.45;
+ // Offline scheduling retains all voices of this clip until rendering ends.
+ const noteCount=getCachedClipMidiEvents(track,clip,spb).length;
+ if(noteCount>512||noteCount*Math.max(1,item.lanes)>768)return null;
+ const oc=new OfflineAudioContext(2,frames,rate),offlineWindow={clips:new Set()};
+ try{
+  const events=iterateClipAudio(oc,project,clip,track,{inN:oc.destination},lo,hi,0,tm.secPerBar,spb,swing,true,[],{offlineWindow});
+  for(const event of events){void event;}
+  // A long release or feedback tail must never be cropped to fit the cache.
+  const state=offlineWindow.clips.values().next().value;
+  if(!state?.finished||!Number.isFinite(state.disposeAt)||state.disposeAt>frames/rate)return null;
+  const audio=await startOfflineRender(oc);
+  let last=-1;
+  for(let ch=0;ch<audio.numberOfChannels;ch++){
+   const pcm=audio.getChannelData(ch);
+   for(let i=0;i<pcm.length;i++){
+    if(!Number.isFinite(pcm[i]))return null;
+    if(pcm[i]!==0)last=Math.max(last,i);
+   }
+  }
+  // Reclaim only exact digital silence after the clip. Protect quiet tails.
+  if(last<0||last>=frames-128)return null;
+  const keep=Math.max(Math.ceil(duration*rate),last+1);
+  if(frames-keep<rate)return audio;
+  const compact=oc.createBuffer(2,keep,rate);
+  for(let ch=0;ch<2;ch++)compact.copyToChannel(audio.getChannelData(ch).subarray(0,keep),ch);
+  return compact;
+ }finally{ sweepSerumClips(offlineWindow.clips,true); }
+}
+async function prepareRehearsal(refresh){
+ if(rehearsalJob||playbackState.playing||playbackState.preparing||playbackState.recording||recStarting||diskListening)return;
+ syncCurrentTrackSerum();
+ const project=P,gen=_playGen;
+ const start=playbackState.posBar,end=arrangementPassEnd(project,start);
+ const candidates=rehearsalCandidates(project,start,end);
+ if(!candidates.length)return toast(window.vdT('perf.noCache'));
+ const rate=window.vdGetMasterCtx().sampleRate;
+ clearRehearsal();
+ const token=rehearsalJob={done:0,total:candidates.length};
+ const valid=()=>!token.cancelled&&rehearsalJob===token&&P===project&&gen===_playGen&&!playbackState.recording&&!recStarting&&!diskListening;
+ let remaining=rehearsalLimit;
+ try{
+  refresh();
+  for(const item of candidates){
+   if(!valid()||rehearsalBuffers.size>=24||remaining<rate*4*8)break;
+   const {track,clip,lo,hi}=item;
+   if(project.tracks[clip.track]!==track||!project.clips.includes(clip))continue;
+   const signature=rehearsalSignature(project,track,clip);
+   if(signature.length>256*1024)continue;
+   const buffer=await renderRehearsalClip(project,item,rate,remaining);
+   if(!valid())break;
+   if(buffer&&signature===rehearsalSignature(project,track,clip)){
+    rehearsalBuffers.set(clip,{lo,hi,signature,buffer});
+    remaining-=audioBufferBytes(buffer);
+   }
+   token.done++;
+   await _yieldSlice();
+  }
+  if(valid()&&!rehearsalBuffers.size)toast(window.vdT('perf.noCache'));
+ }finally{
+  if(rehearsalJob===token)rehearsalJob=null;
+  refresh();
+ }
 }
 function getIndexedProjectClipsByTrack(proj){
  const clips=proj?.clips||[], tracks=proj?.tracks||[];
@@ -31792,6 +32109,21 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    }
    return;
   }
+  if(!offline&&proj===P&&opts.incremental&&!playbackState.sessionMode&&!playbackState.clipPreview&&
+     !playbackState.recording&&!recStarting&&!tr.frozen&&rehearsalBuffers.has(c)){
+   const buffer=rehearsalFor(ctx,proj,tr,c,lo,hi);
+   if(buffer){
+    const src=ctx.createBufferSource();
+    src.buffer=buffer;
+    src.connect(strip.inN);
+    src.start(tAt(lo));
+    trackAudioSource(sources,src);
+    _trackStripPushSrc(strip,src);
+    window.vdLiveTelemetry?.pushAudioSpan({trackId:tr.id,tStart:tAt(lo),tEnd:tAt(hi),label:c.name,clipId:c.id,playGen:_playGen});
+    window.__vdPerfStats.rehearsalHits=(window.__vdPerfStats.rehearsalHits||0)+1;
+    return;
+   }
+  }
   const cached=offline||hasTM||opts.incremental||c.playMidiExpression?null:UI.serumAudioCache.get(clipSerumCacheKey(tr,c,proj.bpm));
   if(cached&&!offline){
    const buf=bufferForCtx(ctx,cached.channels,cached.sr,cached.channels);
@@ -31817,7 +32149,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
       ?{...sAuto.basePatch,_tempoBpm:hasTM?getTempoEventAtBar(proj,lo).bpm:proj.bpm}
       :sAuto.basePatch;
      sg=api.graphFor(ctx,fxPatch,st.fxChain,clipOptions);
-     if(fxPatch.delaySync&&hasTM){
+     if(sg.delay&&fxPatch.delaySync&&hasTM){
       const changes=proj.tempoMap.filter(m=>m.bar>lo&&m.bar<hi).sort((a,b)=>a.bar-b.bar)
        .map(m=>({at:tAt(m.bar),bpm:getTempoEventAtBar(proj,m.bar).bpm}));
       sg.delayTempoAt=time=>{
@@ -32329,7 +32661,7 @@ function pumpCompletedAudioCleanup(){
  sweepLiveMixerPasses();
 }
 function purgeAudioCaches(notify=true){
- UI.serumAudioCache.clear();
+ clearRehearsal();UI.serumAudioCache.clear();
  _stretchCache.clear();
  const mc=window.__vdCtx;
  if(mc){
@@ -32797,7 +33129,7 @@ function armSessionSwapTimer(ti, clip, targetBar, targetCtxTime, myGen){
  const project=P;
  const isQueued=()=>P===project&&myGen===_playGen&&playbackState.playing&&playbackState.sessionMode&&
   _sessQueuedClips.get(ti)?.seq===seq;
- const lead=PREFS.stablePlayback?0.12:0.045;
+ const lead=stableTransport()?0.12:0.045;
  warmQueuedSessionAudio(ctx,project,[clip],isQueued,targetCtxTime-lead);
  const delayMs=Math.max(8,(targetCtxTime-ctx.currentTime-lead)*1000);
  const timerId=setTimeout(()=>{
@@ -32831,9 +33163,9 @@ function playbackPrepEndBar(proj,startBar,endBar,seconds){
  return Math.min(endBar,startBar+PLAY_PREP_WINDOW_BARS,secToBar(barToSec(startBar,proj)+seconds,proj));
 }
 function playbackPrepSeconds(){
- return PREFS.stablePlayback?4.5:2.5;
+ return stableTransport()?4.5:2.5;
 }
-const _yieldSlice=()=>(typeof scheduler?.yield==='function')?scheduler.yield():new Promise(r=>setTimeout(r,0));
+const _yieldSlice=()=>(typeof globalThis.scheduler?.yield==='function')?scheduler.yield():new Promise(r=>setTimeout(r,0));
 
 function collectRequiredAudioJobsForWindow(ctx,proj,winStartBar,winEndBar,opts={}){
  const jobs=[], byKey=new Map();
@@ -33065,7 +33397,7 @@ function scheduleNextWindowLookaheadPrep(ctx,proj,nextStartBar,pass){
   const passPos=secToBar(passStartSec+Math.max(0,ctx.currentTime-pass.when),proj);
   const from=Math.max(nextStartBar,passPos);
   if(from>=pass.endBar)return;
-  const wEnd=playbackPrepEndBar(proj,from,pass.endBar,PREFS.stablePlayback?6:4);
+  const wEnd=playbackPrepEndBar(proj,from,pass.endBar,stableTransport()?6:4);
   const queue=collectRequiredAudioJobsForWindow(ctx,proj,from,wEnd,{audibleOnly:true,passStartBar:pass.startBar,passEndBar:pass.endBar});
   if(queue.length&&window.__vdLastPlayPrepMetrics)window.__vdLastPlayPrepMetrics.lookaheadScheduled=true;
   try{await warmPlaybackJobs(queue,isCurrent,PERF_COLD_PREFETCH_BYTES);}
@@ -33073,7 +33405,7 @@ function scheduleNextWindowLookaheadPrep(ctx,proj,nextStartBar,pass){
   if(isCurrent())scheduleNextWindowLookaheadPrep(ctx,proj,wEnd,pass);
  };
  const secondsUntil=pass.when+barToSec(nextStartBar,proj)-passStartSec-ctx.currentTime;
- playbackState.lookaheadTimer=setTimeout(prepWindow,Math.max(45,(secondsUntil-(PREFS.stablePlayback?2.5:1.5))*1000));
+ playbackState.lookaheadTimer=setTimeout(prepWindow,Math.max(45,(secondsUntil-(stableTransport()?2.5:1.5))*1000));
 }
 
 async function prepareTransportStart(ctx,proj,startBar,prepEndBar,generation,opts){
@@ -33171,8 +33503,8 @@ function pumpTransportEvents(ctx,pending,gen,session=false,pass=null){
  if(pass&&ctx.currentTime>=pass.nextWhen){clearArrangementPassJobs(pass);return;}
  pruneEndedSources(playbackState.activeSources);
  // Prefetch media ahead of time, but avoid holding multiple beats of DSP graphs open.
- const lookahead=!session&&playbackState.stableArrangementBudget?0.24:
-  PREFS.stablePlayback?0.95:ARRANGEMENT_LOOKAHEAD_SEC;
+ const lookahead=!session&&playbackState.stableArrangementBudget?playbackState.stableArrangementBudget:
+  stableTransport()?0.95:ARRANGEMENT_LOOKAHEAD_SEC;
  const deadline=ctx.currentTime+lookahead;
  const workUntil=performance.now()+10;
  while(pending.length){
@@ -33278,7 +33610,8 @@ async function startPlayback(fromBar=null,opts={}){
  if(revRet)try{revRet.gain.setValueAtTime(P.master?.revMix??0.22,stNow);}catch{}
  if(dlRet)try{dlRet.gain.setValueAtTime(P.master?.dlMix??0.18,stNow);}catch{}
  playbackState.playing=true; playbackState.paused=false;
- playbackState.stableArrangementBudget=!!PREFS.stablePlayback;
+ // Reserve at least four base-latency intervals when the output uses a large buffer.
+ playbackState.stableArrangementBudget=stableTransport()?clamp((ctx.baseLatency||0)*4,.24,.48):0;
  playbackState.startBar=stBar;
  playbackState.startBarSec=barToSec(stBar,P);
  playbackState.startCtxTime=stNow;
@@ -33288,7 +33621,7 @@ async function startPlayback(fromBar=null,opts={}){
  window.s3SerumApi?.wakeAnalyser?.();
 
  const tm=getTimeSigMetrics(P,stBar), secPerBar=tm.secPerBar;
- const startLead=PREFS.stablePlayback?0.32:(opts.seek?0.16:ARRANGEMENT_START_LEAD_SEC);
+ const startLead=stableTransport()?0.32:(opts.seek?0.16:ARRANGEMENT_START_LEAD_SEC);
  let firstWhen=ctx.currentTime+startLead;
  if($('vdPreChk')?.checked&&fromBar===null&&!wasPaused){
   const beatS=secPerBar/tm.beatsPerBar;
@@ -33335,7 +33668,7 @@ async function startPlayback(fromBar=null,opts={}){
    if(_activePrepTrace){prep.metrics.schedColdBuffers=_activePrepTrace.schedColdBuffers;prep.metrics.warmHits=_activePrepTrace.warmHits;}
    _activePrepTrace=null;
   }
-  const prepareTime=Math.max(when,nextWhen-ARRANGEMENT_LOOP_LEAD_SEC);
+  const prepareTime=Math.max(when,nextWhen-Math.max(ARRANGEMENT_LOOP_LEAD_SEC,playbackState.stableArrangementBudget));
   const leadMs=Math.max(12,(prepareTime-ctx.currentTime)*1000);
   playbackState.timerId=setTimeout(()=>{
    if(!playbackState.playing||myGen!==_playGen)return;
@@ -33368,7 +33701,7 @@ async function startPlayback(fromBar=null,opts={}){
  tickPlayhead();
 }
 
-function getCurrentPlaybackBar(ctx=window.vdGetMasterCtx?.()){
+function getCurrentPlaybackBar(ctx=window.__vdCtx){
  const previous=playbackState.previousArrangementPass;
  if(previous&&ctx&&ctx.currentTime<playbackState.startCtxTime){
   return secToBar(previous.barSec+Math.max(0,ctx.currentTime-previous.time),P);
@@ -33412,6 +33745,7 @@ function stopPlayback(resetPos=true, opts={}){
  pendingArrangementSeek=null;
  lastPlaybackDelay=null;
  lastPlaybackScheduleError=null;
+ finishOutputRun?.();
  ++_playGen;
  playbackState.previousArrangementPass=null;
  for(const pass of playbackState.arrangementActivePasses||[])clearArrangementPassJobs(pass);
@@ -33437,7 +33771,7 @@ function stopPlayback(resetPos=true, opts={}){
  for(const s of playbackState.activeSources)try{s.stop();s.disconnect();}catch{}
  playbackState.activeSources.length=0;
  playbackState.activeTrackNodes=[];
- const ctx=window.vdGetMasterCtx?.();
+ const ctx=window.__vdCtx;
  if(ctx){
   scheduleIdleMediaCacheTrim(ctx);
   ctx.__s2LiveAutoQueue=[];
@@ -35133,7 +35467,7 @@ function addTrack(kind='serum',{skipHistory=false,skipClip=false}={}){
  const nm=kind==='drum'?'Drum Rack '+(idx+1):kind==='audio'?'Audio '+(idx+1):kind==='bus'?'Grupo Bus '+(idx+1):kind==='midi'?'MIDI · '+(idx+1):'Vigilio Synth · '+(idx+1);
  const devs=cfg?.devices?cfg.devices.map(d=>({...JSON.parse(JSON.stringify(d)),id:'dev_'+uid()})):defaultDevicesForKind(kind);
  if(!cfg&&(kind==='midi'||kind==='serum'))for(const d of devs)if(d.type!=='midifx')d.on=false;
- P.tracks.push({id,name:nm,kind,color:cfg?.color||col,vol:cfg?.vol??0.86,pan:cfg?.pan??0,mute:false,solo:false,arm:kind!=='bus',busId:null,sendA:cfg?.sendA??(kind==='serum'||kind==='midi'?0:0.1),sendB:cfg?.sendB??(kind==='serum'||kind==='midi'?0:0.08),cutoff:cfg?.cutoff??18000,eqLow:0,eqMid:0,eqHigh:0,scSource:null,scDepth:0,autoOpen:false,devices:devs,instFolded:false,automation:{vol:[],pan:[],cutoff:[],sendA:[],sendB:[]}});
+ P.tracks.push({id,name:nm,kind,color:cfg?.color||col,vol:cfg?.vol??0.86,pan:cfg?.pan??0,mute:false,solo:false,arm:kind!=='bus',busId:null,sendA:cfg?.sendA??defaultSend({kind},'A'),sendB:cfg?.sendB??defaultSend({kind},'B'),cutoff:cfg?.cutoff??18000,eqLow:0,eqMid:0,eqHigh:0,scSource:null,scDepth:0,autoOpen:false,devices:devs,instFolded:false,automation:{vol:[],pan:[],cutoff:[],sendA:[],sendB:[]}});
  if(kind==='drum')P.drumRacks[id]=makeDefaultDrumRack();
  if(kind==='serum'){
   if(!cfg?.serumState)Object.assign(P.tracks[idx],{parameterPresetId:'init',serumLabel:'INIT Saw'});
@@ -39180,7 +39514,7 @@ function launchSessionScene(si){
  const quant=Number($('vdSessQuantSel')?.value??1);
  const target=quant>0?Math.ceil((currentBar+0.02)/quant)*quant:currentBar;
  const when=ctx.currentTime+Math.max(0.012,barToSec(target,P)-barToSec(currentBar,P));
- const lead=PREFS.stablePlayback?0.12:0.045;
+ const lead=stableTransport()?0.12:0.045;
  const isCurrent=()=>P===project&&launchGen===_playGen&&launchSeq===_sessSceneLaunchSeq&&playbackState.playing&&playbackState.sessionMode;
  const timerId=setTimeout(()=>{
   if(_sessSceneTimer!==timerId)return;
@@ -39235,7 +39569,7 @@ function renderSession(){
     <label>VOL<input class="vd-fader" type="range" min="0" max="1.5" step="0.01" value="${t.vol}" data-svol="${ti}"></label>
     <div class="vd-sess-knobs">
      ${renderKnobHtml({label:'Pan',value:t.pan||0,def:0,min:-1,max:1,step:0.01,unit:'pan1',bip:true,small:true,attrs:`data-span="${ti}"`})}
-     ${renderKnobHtml({label:'Send A',value:t.sendA||0,def:0.1,min:0,max:1,step:0.01,unit:'pct',small:true,attrs:`data-ssnda="${ti}"`})}
+     ${renderKnobHtml({label:'Send A',value:t.sendA||0,def:defaultSend(t,'A'),min:0,max:1,step:0.01,unit:'pct',small:true,attrs:`data-ssnda="${ti}"`})}
     </div>
    </div>
   </div>`;
@@ -39604,8 +39938,8 @@ function renderMixer(){
    <label>${esc(T('mix.out','Salida'))}<select data-mxbus="${i}" style="width:100%;font-size:10px;padding:2px 4px">${busOpts}</select></label>
    <div class="vd-mix-knobs">
     ${renderKnobHtml({label:'Pan',value:t.pan||0,def:0,min:-1,max:1,step:0.01,unit:'pan1',bip:true,small:true,attrs:`data-mxp="${i}"`})}
-    ${renderKnobHtml({label:'Send Rev',value:t.sendA||0,def:0.1,min:0,max:1,step:0.01,unit:'pct',small:true,attrs:`data-mxa1="${i}"`})}
-    ${renderKnobHtml({label:'Send Del',value:t.sendB||0,def:0.08,min:0,max:1,step:0.01,unit:'pct',small:true,attrs:`data-mxa2="${i}"`})}
+    ${renderKnobHtml({label:'Send Rev',value:t.sendA||0,def:defaultSend(t,'A'),min:0,max:1,step:0.01,unit:'pct',small:true,attrs:`data-mxa1="${i}"`})}
+    ${renderKnobHtml({label:'Send Del',value:t.sendB||0,def:defaultSend(t,'B'),min:0,max:1,step:0.01,unit:'pct',small:true,attrs:`data-mxa2="${i}"`})}
     ${renderKnobHtml({label:'Sidechain',value:t.scDepth||0,def:0,min:0,max:1,step:0.01,unit:'pct',small:true,attrs:`data-mxsc="${i}"`})}
    </div>
    <div class="row" style="gap:3px">
@@ -43483,7 +43817,7 @@ function wireAllUI(){
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')_flushPersist();});
  makeFloatingPanelsDraggable();
  document.querySelectorAll('[data-vd-tpl]').forEach(b=>b.onclick=()=>{
-  pushHistory(); UI.serumAudioCache.clear(); _stretchCache.clear(); _liveDevNodes.clear();
+  pushHistory(); clearRehearsal();UI.serumAudioCache.clear(); _stretchCache.clear(); _liveDevNodes.clear();
   if(typeof clearLibPreviewCaches==='function')clearLibPreviewCaches(); P=buildTemplate(b.dataset.vdTpl); if(typeof closeAllFloatingPlugins==='function')closeAllFloatingPlugins(); renderPoolList(); selectInitialClip(); $('vdManualModal').classList.add('hidden'); syncAfterStateChange('Plantilla cargada: '+b.dataset.vdTpl,{kind:'ok'}); flushAutosaveNow();
  });
 
@@ -44810,7 +45144,7 @@ function getCommandPaletteItems(){
   VINST_CATALOG.forEach(m=>items.push({cat:'Instrumento',name:'Añadir '+m.name+' ('+m.sub+')',key:'',run:()=>addVInstTrack(m.id)}));
  }
  if(typeof REGIONAL_GROOVES!=='undefined'){
-  REGIONAL_GROOVES.forEach(g=>items.push({cat:'Sesión Regional',name:'Plantilla: '+g.name+' ('+g.bpm+' BPM)',key:'',run:()=>{pushHistory();UI.serumAudioCache.clear();_stretchCache.clear();_liveDevNodes.clear();P=buildRegionalTemplate(g.id);if($('vdTemplateSel'))$('vdTemplateSel').value=g.id;UI.prRoot=g.root;UI.prScale=g.scale;selectInitialClip();syncAfterStateChange();setDockMode('chain');toast('Plantilla: '+g.name);if(typeof flushAutosaveNow==='function')flushAutosaveNow();}}));
+  REGIONAL_GROOVES.forEach(g=>items.push({cat:'Sesión Regional',name:'Plantilla: '+g.name+' ('+g.bpm+' BPM)',key:'',run:()=>{pushHistory();clearRehearsal();UI.serumAudioCache.clear();_stretchCache.clear();_liveDevNodes.clear();P=buildRegionalTemplate(g.id);if($('vdTemplateSel'))$('vdTemplateSel').value=g.id;UI.prRoot=g.root;UI.prScale=g.scale;selectInitialClip();syncAfterStateChange();setDockMode('chain');toast('Plantilla: '+g.name);if(typeof flushAutosaveNow==='function')flushAutosaveNow();}}));
  }
  Object.keys(FX_CHAIN_PRESETS).forEach(nm=>items.push({cat:'FX Chain',name:'Cargar Chain: '+nm,key:'',run:()=>applyFxChainPreset(nm)}));
  Object.keys(getCustomFxChains()).forEach(nm=>items.push({cat:'FX Chain',name:'Mi Chain: '+nm,key:'',run:()=>applyFxChainPreset(nm)}));
@@ -46630,6 +46964,11 @@ function knobGeometry(val, min, max, bip=false){
  return {arcD, nx, ny};
 }
 
+function defaultSend(tr,side){
+ if(tr.kind==='serum'||tr.kind==='midi')return 0;
+ if(tr.kind==='vinst')return side==='A'?(tr.pluginId==='vbass'?0.03:0.14):(tr.pluginId==='vguitar'?0.14:0.06);
+ return side==='A'?0.1:0.08;
+}
 function renderKnobHtml({label, value, def=0, min=0, max=100, step=1, unit='%', bip=false, prec=0, attrs='', id='', small=false}){
  const v = clamp(Number(value??def), Number(min), Number(max));
  const g = knobGeometry(v, min, max, bip);
@@ -46637,7 +46976,10 @@ function renderKnobHtml({label, value, def=0, min=0, max=100, step=1, unit='%', 
  const idAttr = id ? `id="${esc(id)}"` : '';
  const outIdAttr = id ? `id="${esc(id)}Out"` : '';
  const cls = small ? 'vd-knob vd-knob-sm' : 'vd-knob';
- return `<div class="${cls}" data-min="${min}" data-max="${max}" data-step="${step}" data-def="${def}" data-unit="${esc(unit)}" data-bip="${bip?1:0}" data-prec="${prec}" title="${esc(label)}: arrastra vertical (Shift=fino) · doble clic=reset · rueda">`
+ // Mixer and session controls don't belong to an instrument's changes panel.
+ const independent=/^data-(mx|smxp|span|ssnda|compscdepth)/.test(attrs)||/^vdM/.test(id);
+ const marker=independent?' data-vd-standalone'+(Math.abs(v-def)>1e-7?' data-vd-param-edited':''):'';
+ return `<div class="${cls}"${marker} data-min="${min}" data-max="${max}" data-step="${step}" data-def="${def}" data-unit="${esc(unit)}" data-bip="${bip?1:0}" data-prec="${prec}" title="${esc(label)}: arrastra vertical (Shift=fino) · doble clic=reset · rueda">`
   +`<span class="vd-knob-lbl">${esc(label)}</span>`
   +`<div class="vd-knob-dial">`
   +`<svg class="vd-knob-svg" viewBox="0 0 40 40" aria-hidden="true">`
@@ -46659,6 +47001,9 @@ function syncKnobWrap(wrap, rawVal){
  const rng=w.querySelector('.vd-knob-rng');
  const v = clamp(rawVal!==undefined ? Number(rawVal) : Number(rng?.value??0), mn, mx);
  if(rng && Number(rng.value)!==v) rng.value=String(v);
+ if(w.hasAttribute('data-vd-standalone')||w.dataset.kwrap?.startsWith('vdAe')&&w.dataset.kwrap!=='vdAeLen'){
+  w.toggleAttribute('data-vd-param-edited',Math.abs(v-Number(w.dataset.def))>1e-7);
+ }
  const g=knobGeometry(v, mn, mx, bip);
  w.querySelector('.vd-knob-arc')?.setAttribute('d', g.arcD);
  const pin=w.querySelector('.vd-knob-pin');
@@ -46704,7 +47049,9 @@ function syncKnobWrap(wrap, rawVal){
   const dial=e.target.closest('.vd-knob-dial'); if(!dial)return;
   const w=dial.closest('.vd-knob'); if(!w)return;
   e.preventDefault();
-  setVal(w, Number(w.dataset.def??0), true);
+  const input=w.querySelector('.vd-knob-rng');
+  const factory=input&&vdParameterChanges.helpReference(input)?.reference;
+  setVal(w, Number(factory??w.dataset.def??0), true);
  });
  document.addEventListener('wheel', e=>{
   const dial=e.target.closest('.vd-knob-dial'); if(!dial)return;
@@ -46979,7 +47326,7 @@ function getTopMenuItems(id){
  if(id==='archivo') return [
   {label:T('m.file.newDlg','Nuevo proyecto…'),run:()=>{if(typeof openNewProjectModal==='function')openNewProjectModal();}},
   {label:T('m.file.newDef','Nuevo con mi set predeterminado'),key:'Ctrl+N',run:()=>{
-   const doLoad=()=>{pushHistory();UI.serumAudioCache.clear();_stretchCache.clear();_liveDevNodes.clear();P=loadDefaultStartProject();if(typeof closeAllFloatingPlugins==='function')closeAllFloatingPlugins();renderPoolList();selectInitialClip();if(typeof markProjectClean==='function')markProjectClean();syncAfterStateChange(T('msg.defLoaded','Set predeterminado cargado'));if(typeof flushAutosaveNow==='function')flushAutosaveNow();};
+   const doLoad=()=>{pushHistory();clearRehearsal();UI.serumAudioCache.clear();_stretchCache.clear();_liveDevNodes.clear();P=loadDefaultStartProject();if(typeof closeAllFloatingPlugins==='function')closeAllFloatingPlugins();renderPoolList();selectInitialClip();if(typeof markProjectClean==='function')markProjectClean();syncAfterStateChange(T('msg.defLoaded','Set predeterminado cargado'));if(typeof flushAutosaveNow==='function')flushAutosaveNow();};
    if(typeof guardUnsavedChanges==='function')guardUnsavedChanges(doLoad); else doLoad();
   }},
   {label:T('m.file.newTpl','Nuevo desde Plantilla seleccionada'),run:()=>{const v=$('vdTemplateSel')?.value||'empty';if(typeof createNewProjectBySpec==='function')createNewProjectBySpec(v);}},
@@ -50613,7 +50960,7 @@ window.VigilioDAW={
   playing:playbackState.playing,preparing:!!playbackState.preparing,seeking:pendingArrangementSeek?.bar??null,paused:playbackState.paused,sessionMode:playbackState.sessionMode,
   posBar:playbackState.posBar,startBar:playbackState.startBar,startBarSec:playbackState.startBarSec,
   playGen:_playGen,activeSourceCount:(()=>{
-   const ctx=window.vdGetMasterCtx?.();
+   const ctx=window.__vdCtx;
    const sources=new Set(playbackState.activeSources.filter(src=>!src._ended));
    if(playbackState.sessionMode){
     for(const list of playbackState.sessTrackSources.values())for(const src of list)if(!src._ended)sources.add(src);
@@ -50637,7 +50984,7 @@ window.VigilioDAW={
  previewLibItem,
  insertLibItemToTimeline,
  sendLibItemToPad,
- loadTemplate:tpl=>{if(diskListening?.compact)throw Error('Vuelve a edición para cargar una plantilla.');stopPlayback(false);_sessActiveClips.clear();_sessStoppedTracks.clear();_sessQueuedClips.clear();UI.serumAudioCache.clear();_stretchCache.clear();_liveDevNodes.clear();if(typeof clearLibPreviewCaches==='function')clearLibPreviewCaches();P=buildTemplate(tpl);UI.undoStack.length=0;UI.redoStack.length=0;if(typeof closeAllFloatingPlugins==='function')closeAllFloatingPlugins();if($('vdTemplateSel'))$('vdTemplateSel').value=tpl;renderPoolList();selectInitialClip();markProjectClean();syncAfterStateChange();flushAutosaveNow();},
+ loadTemplate:tpl=>{if(diskListening?.compact)throw Error('Vuelve a edición para cargar una plantilla.');stopPlayback(false);_sessActiveClips.clear();_sessStoppedTracks.clear();_sessQueuedClips.clear();clearRehearsal();UI.serumAudioCache.clear();_stretchCache.clear();_liveDevNodes.clear();if(typeof clearLibPreviewCaches==='function')clearLibPreviewCaches();P=buildTemplate(tpl);UI.undoStack.length=0;UI.redoStack.length=0;if(typeof closeAllFloatingPlugins==='function')closeAllFloatingPlugins();if($('vdTemplateSel'))$('vdTemplateSel').value=tpl;renderPoolList();selectInitialClip();markProjectClean();syncAfterStateChange();flushAutosaveNow();},
  purgeAudioCaches, validateProjectSchema, isProjectDirty, markProjectClean, noteName, noteWithMidi,
  addTrack, flushAutosaveNow, playAlertSound:playStudioAlertSound,
  setOctaveStd:std=>{PREFS.octaveStd=std==='c3'?'c3':'c4';savePrefs();applyThemePrefs(true);if(typeof renderDrumPads==='function')renderDrumPads();},
@@ -50797,15 +51144,67 @@ window.VigilioDAW={
  getMascotApi:()=>window.vdMascotApi
 };
 
+// Playback statistics belong to the device context, not to an individual Play.
+// Sample deltas per transport generation. Retain the last run after Stop.
+let finishOutputRun;
+function measureOutputRun(run,ctx,gen,now){
+ const seconds=ctx?.playbackStats?.underrunDuration;
+ if(!Number.isFinite(seconds)||seconds<0)return null;
+ if(!run||run.ctx!==ctx||run.gen!==gen||seconds<run.last){
+  return {ctx,gen,base:seconds,last:seconds,samples:[],recentMs:0,totalMs:0,suggested:false};
+ }
+ const delta=seconds-run.last;
+ run.last=seconds;
+ const samples=run.samples;
+ if(delta>0)samples.push({at:now,seconds:delta});
+ while(samples.length&&now-samples[0].at>=5000)samples.shift();
+ run.recentMs=Math.round(samples.reduce((sum,s)=>sum+s.seconds,0)*1000);
+ run.totalMs=Math.round((seconds-run.base)*1000);
+ return run;
+}
+function rememberPlaybackPressure(run){
+ if(!run||run.suggested||run.recentMs<80||run.samples.length<2||
+    PREFS.playbackProfile!=='auto'||activePlaybackProfile==='heavy')return;
+ run.suggested=true;
+ const profile=activePlaybackProfile==='studio'?'heavy':'studio';
+ try{sessionStorage.setItem(playbackRecoveryKey,JSON.stringify({profile,until:Date.now()+1800000}));}catch{}
+}
+// Only inspect already allocated voices while the panel is open. This is a
+// polyphony indicator, not a CPU attribution or a reason to mute anything.
+function busiestLiveSynth(ctx){
+ if(!ctx||!playbackState.playing)return '';
+ const counts=new Map(),now=ctx.currentTime;
+ let best=0,id;
+ for(const clip of liveSerumClips){
+  if(clip.ctx!==ctx||clip.forceStop)continue;
+  let n=counts.get(clip.trackId)||0;
+  for(const voice of clip.voices)if(voice.t<=now&&now<voice.endTime)n++;
+  counts.set(clip.trackId,n);
+  if(n>best){best=n;id=clip.trackId;}
+ }
+ const track=best&&P.tracks.find(t=>t.id===id);
+ return track?best+' · '+track.name:'';
+}
 function wirePlaybackResources(){
  $('vdDiskListenOpen')?.addEventListener('click',openDiskListening);
  const button=$('vdResourceBtn'), panel=$('vdResourcePanel'), ui=$('vdResourceUi'), ram=$('vdResourceRam');
  const dot=$('vdResourceDot'), uiDetail=$('vdResourceUiDetail'), ramDetail=$('vdResourceRamDetail');
- const pcm=$('vdResourcePcm'), buffersValue=$('vdResourceBuffer'), audio=$('vdResourceAudio'), profile=$('vdStablePlayback'), hint=$('vdResourceProfileHint');
+ const pcm=$('vdResourcePcm'), buffersValue=$('vdResourceBuffer'), audio=$('vdResourceAudio'), profile=$('vdPlaybackProfile'), hint=$('vdResourceProfileHint');
+ const rehearsal=$('vdRehearsal');
  const interval=1500, displayTime=5000;
  let observer=null, timer=0, watching=false, sampledAt=0, occupied=0, longest=0;
  let uiReading=null, uiHold=0, uiLevel=0;
- let outputAudio=null;
+ let outputAudio=null,lateBase=0,lateTotal=0;
+ const cuts=$('vdResourceCuts'),voices=$('vdResourceVoices'),active=$('vdResourceActive');
+ const profileName=mode=>mode[0].toUpperCase()+mode.slice(1);
+ const sampleTransport=now=>{
+  const playing=playbackState.playing;
+  if(!playing)return;
+  outputAudio=measureOutputRun(outputAudio,window.__vdCtx,_playGen,now);
+  rememberPlaybackPressure(outputAudio);
+  lateTotal=Math.max(0,(window.__vdPerfStats.lateAudioEvents||0)-lateBase);
+ };
+ finishOutputRun=()=>sampleTransport(performance.now());
  const tr=(key,vars)=>window.vdT(key,'',vars);
  const unit=(bytes)=>Math.round(bytes/1048576)+' MiB';
  const state=(node,level)=>{node.dataset.level=['ok','warn','crit'][level];};
@@ -50839,17 +51238,9 @@ function wirePlaybackResources(){
   const delay=lastPlaybackDelay?.gen===_playGen&&playbackState.playing&&now-lastPlaybackDelay.at<=displayTime?lastPlaybackDelay.ms:0;
   const audioFailed=lastPlaybackScheduleError?.gen===_playGen&&playbackState.playing&&now-lastPlaybackScheduleError.at<=displayTime;
   const ctx=window.__vdCtx;
-  const missed=ctx?.playbackStats?.underrunDuration;
-  if(playbackState.playing&&Number.isFinite(missed)){
-   if(outputAudio?.ctx!==ctx||outputAudio.gen!==_playGen||missed<outputAudio.last){
-    outputAudio={ctx,gen:_playGen,base:missed,last:missed,at:-Infinity};
-   }else if(missed>outputAudio.last){
-    outputAudio.last=missed;
-    outputAudio.at=now;
-   }
-  }else outputAudio=null;
-  const underrunMs=outputAudio?Math.round((outputAudio.last-outputAudio.base)*1000):0;
-  const outputWarning=underrunMs>0&&now-outputAudio.at<=displayTime;
+  sampleTransport(now);
+  const underrunMs=outputAudio?.recentMs||0;
+  const outputWarning=playbackState.playing&&underrunMs>0;
   const audioLevel=audioFailed||delay>=80||outputWarning?2:delay?1:0;
   const seeking=pendingArrangementSeek!==null||playbackState.preparing;
   const level=Math.max(uiLevel,ramLevel,audioLevel);
@@ -50858,15 +51249,19 @@ function wirePlaybackResources(){
   dot.textContent=level?'!':seeking?'…':'·';
   state(ui,uiLevel);state(ram,ramLevel);state(dot,level);
   const status=level===2?'perf.high':level===1?'perf.warning':seeking?'perf.preparing':'perf.title';
-  const outputText=underrunMs?tr('perf.underruns',{ms:underrunMs}):'';
+  const outputText=outputWarning?tr('perf.underruns',{ms:outputAudio.totalMs}):'';
   button.setAttribute('aria-label',(outputWarning?outputText:tr(status))+' · '+ui.textContent+' · '+ram.textContent);
   if(panel.classList.contains('hidden'))return;
   uiDetail.textContent=uiReading?uiReading.share+'% · '+uiReading.longest+' ms':'—';
   ramDetail.textContent=memory+(rate!==null?' · '+Math.round(rate*100)+'%':'');
   const schedulerStatus=audioFailed?tr('perf.scheduleFailed'):delay?tr('perf.late',{ms:delay}):'';
-  audio.textContent=seeking?tr('perf.preparing'):[outputText,schedulerStatus].filter(Boolean).join(' · ')||
+  audio.textContent=seeking?tr('perf.preparing'):schedulerStatus||
    tr(playbackState.playing?'perf.ready':'perf.idle');
-  state(uiDetail,uiLevel);state(ramDetail,ramLevel);state(audio,audioLevel);
+  state(uiDetail,uiLevel);state(ramDetail,ramLevel);state(audio,audioFailed||delay>=80?2:delay?1:0);
+  cuts.textContent=outputAudio?(playbackState.playing?underrunMs+' ms':'—')+' / '+outputAudio.totalMs+' ms':'—';
+  state(cuts,outputWarning?2:0);
+  voices.textContent=voices.title=busiestLiveSynth(ctx)||'—';
+  active.textContent=ctx&&activePlaybackProfile?profileName(activePlaybackProfile):'—';
   const buffers=new Set();
   let pcmBytes=0;
   for(const asset of MediaPool.values()){
@@ -50884,28 +51279,49 @@ function wirePlaybackResources(){
    for(const buf of cache?.values()||[])cachedBytes+=audioBufferBytes(buf);
   }
   for(const chunk of UI.serumAudioCache.values())cachedBytes+=cachedPcmBytes(chunk);
+  let preparedBytes=0;
+  for(const {buffer} of rehearsalBuffers.values())preparedBytes+=audioBufferBytes(buffer);
+  cachedBytes+=preparedBytes;
+  rehearsal.disabled=!!(rehearsalJob?.cancelled||playbackState.playing||playbackState.preparing||playbackState.recording||recStarting||diskListening);
+  rehearsal.textContent=rehearsalJob?tr('perf.cancelCache')+' · '+rehearsalJob.done+'/'+rehearsalJob.total:
+   preparedBytes?tr('perf.clearCache')+' · '+rehearsalBuffers.size+' clips · '+unit(preparedBytes):tr('perf.makeCache');
   for(const chunk of _stretchCache.values()){
    for(const channel of Array.isArray(chunk)?chunk:chunk.channels)cachedBytes+=channel.byteLength;
   }
   buffersValue.textContent=unit(cachedBytes);
   const src=window.VigilioDAW.getPlaybackState().activeSourceCount;
-  $('vdResourceEvents').textContent=src+' / '+(window.__vdPerfStats.lateAudioEvents||0);
+  $('vdResourceEvents').textContent=src+' / '+lateTotal;
   const format=sec=>Number.isFinite(sec)?Math.round(sec*1000)+' ms':'—';
   const pdc=Math.max(0,...P.tracks.map(t=>getTrackPathLatencyMs(t,P)));
   $('vdResourceLatency').textContent=format(ctx?.baseLatency)+' / '+format(ctx?.outputLatency)+' · '+pdc.toFixed(1)+' ms';
-  hint.textContent=tr('perf.profileHint')+(ctx&&playbackContextStable!==PREFS.stablePlayback?' '+tr('perf.reload'):'');
+  const mode=choosePlaybackProfile(P);
+  const pending=ctx&&activePlaybackProfile!==mode;
+  const advice=outputWarning?tr(activePlaybackProfile==='heavy'?'perf.tryFreeze':'perf.tryBuffer'):'';
+  hint.textContent=[advice,pending?profileName(mode)+' · '+tr('perf.reload'):'',tr('perf.profileHint')].filter(Boolean).join(' ');
  };
- let lastStatus='';
+ let lastStatus='',runGen=-1;
  updatePlaybackResourceStatus=()=>{
-  const status=[playbackState.playing,playbackState.preparing,pendingArrangementSeek!==null].join(':');
+  const status=[_playGen,playbackState.playing,playbackState.preparing,pendingArrangementSeek!==null].join(':');
   if(status===lastStatus)return;
+  if(playbackState.playing&&runGen!==_playGen){
+   runGen=_playGen;
+   lateBase=window.__vdPerfStats.lateAudioEvents||0;
+   lateTotal=0;outputAudio=null;
+  }
   lastStatus=status;refresh();
  };
- profile.checked=!!PREFS.stablePlayback;
- profile.addEventListener('change',()=>{
-  PreferenceManager.set('stablePlayback',profile.checked);
+ rehearsal.addEventListener('click',()=>{
+  if(rehearsalJob||rehearsalBuffers.size){clearRehearsal();refresh();return;}
+  prepareRehearsal(refresh).catch(error=>toast(tr('perf.noCache')+' · '+error.message,{kind:'warn'}));
  });
- PreferenceManager.subscribe('audio',keys=>{if(keys.includes('stablePlayback')){profile.checked=PREFS.stablePlayback;refresh();}});
+ profile.value=PREFS.playbackProfile;
+ profile.addEventListener('change',()=>{
+  const mode=profile.value;
+  PreferenceManager.update({playbackProfile:mode,stablePlayback:mode==='studio'||mode==='heavy'});
+ });
+ PreferenceManager.subscribe('audio',keys=>{if(keys.includes('playbackProfile')){
+  profile.value=PREFS.playbackProfile;refresh();
+ }});
  new MutationObserver(()=>{if(!panel.classList.contains('hidden'))refresh();}).observe(panel,{attributes:true,attributeFilter:['class']});
  if(window.PerformanceObserver?.supportedEntryTypes?.includes('longtask')){
   observer=new PerformanceObserver(list=>{if(!document.hidden)noteLongTasks(list.getEntries());});
@@ -57854,7 +58270,7 @@ const VS_LIMIT={archive:512*1048576,download:128*1048576,project:192*1048576,ass
 const VS_JOURNAL='vd_studio_restore_journal',VS_PENDING='vd_studio_restore_pending',VS_HISTORY='vd_studio_backup_history';
 const VS_GROUPS={
  profile:['Perfil y bienvenida',['personalProfile','personalOnboarding','personalStartup','personalTips']],
- settings:['Preferencias',['agentClient','lang','menuMode','octaveStd','showBeatLines','followPlay','compactWorkspace','autoFloatPlugins','autoRestoreSession','preserveOrigMedia','alertSound','soloMode','soloInPlace','stablePlayback','defaultTemplate']],
+ settings:['Preferencias',['agentClient','lang','menuMode','octaveStd','showBeatLines','followPlay','compactWorkspace','autoFloatPlugins','autoRestoreSession','preserveOrigMedia','alertSound','soloMode','soloInPlace','stablePlayback','playbackProfile','defaultTemplate']],
  workspaces:['Espacios de trabajo',['adaptiveWorkspace','workspaceLastValid','workspaceLayouts','workspaceActive','workspaceDefault','workspace','workspaceEditing']],
  appearance:['Temas, fuentes y fondos',['theme','accentPreset','accentCustom','accentForce','gridContrast','appearanceVisual','appearanceLibrary']],
  interaction:['Cursores, sonidos y experiencias',['cursorVisual','cursorLibrary','interactionVisual','interactionLibrary','mascot']],

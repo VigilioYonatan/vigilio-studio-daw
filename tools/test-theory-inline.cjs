@@ -10,7 +10,156 @@ const assert=require('node:assert/strict');
   const before=await page.evaluate(()=>JSON.stringify(VigilioDAW.getProject()));
   await page.click('#vdAcademy');await current('base-1');
   assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/academy-01.js'))),false);
+  await panel('lesson').selectOption('base-5');await current('base-5');
+  const beatFrame=page.frames().find(frame=>frame.name()==='vdTheoryInline');
+  assert.equal(await body('beatCount').locator('tr').count(),9);
+  assert.deepEqual(await body('beatRoll').locator('i').allTextContents(),['1','2','3','4','1','2','3','4']);
+  await beatFrame.evaluate(()=>document.querySelectorAll('#downbeat details').forEach(el=>el.open=true));
+  assert.ok(await beatFrame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  for(const id of ['beatPlay','beatFlat','beatEven','beatGap','beatKit']){
+   await body(id).click();await beatFrame.waitForFunction(()=>player);
+   const hits=await beatFrame.evaluate(()=>{
+    const pcm=player.buffer.getChannelData(0);
+    return Array.from({length:player.buffer.duration*2},(_,i)=>
+     pcm.subarray(i*22050,i*22050+3000).reduce((v,s)=>Math.max(v,Math.abs(s)),0));
+   });
+   assert.equal(hits.length,id==='beatGap'?18:16);
+   if(id==='beatGap')assert.ok(hits[7]>0&&hits[8]===0&&hits[9]===0&&hits[10]>0);
+   if(id==='beatKit')assert.ok(hits.every(h=>h>0));
+   if(id==='beatPlay')assert.ok(hits[0]>hits[4]&&hits[4]>hits[2]&&hits[8]===hits[0]);
+   if(id==='beatFlat')assert.equal(hits[0],hits[2]);
+   await body(id==='beatKit'?'kitStop':id==='beatGap'?'gapStop':'beatStop').click();
+   assert.equal(await body('beatRoll').locator('.lit').count(),0);
+  }
+  await panel('lesson').selectOption('ligar');await current('ligar');
+  assert.equal(await beatFrame.evaluate(()=>item.num),13);
+  await beatFrame.evaluate(()=>document.querySelectorAll('#tieLab details').forEach(el=>el.open=true));
+  assert.ok(await beatFrame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  assert.equal(await body('dotValues').locator('tr').count(),5);
+  assert.equal(await body('tieCells').locator('tr').count(),6);
+  const tieLength=body('tieLength');
+  assert.equal(await tieLength.inputValue(),'3');
+  await body('tieGrid').selectOption('16');
+  assert.equal(await tieLength.inputValue(),'6');
+  await tieLength.fill('3');
+  await body('tieGrid').selectOption('8');
+  assert.equal(await tieLength.inputValue(),'1.5');
+  await body('tieAudition').click();await beatFrame.waitForFunction(()=>player);
+  assert.equal(await beatFrame.evaluate(()=>player.buffer.duration),.75);
+  await tieLength.fill('6');
+  await body('tieGrid').selectOption('16');
+  assert.equal(await tieLength.inputValue(),'12');
+  await body('tieAudition').click();await beatFrame.waitForFunction(()=>player);
+  assert.equal(await beatFrame.evaluate(()=>player.buffer.duration),3);
+  for(const [i,at] of [1,1.5,null].entries()){
+   await body('tieCompare').locator('button').nth(i).click();
+   await beatFrame.waitForFunction(()=>player&&document.querySelector('#tieCompare i'));
+   assert.ok(await beatFrame.evaluate(at=>{
+    const pcm=player.buffer.getChannelData(0);
+    if(pcm.length!==88200)return false;
+    for(const t of [1,1.5]){
+     const j=t*44100;
+     const rms=Math.sqrt(pcm.slice(j-16,j+16).reduce((sum,v)=>sum+v*v,0)/32);
+     if((rms<.005)!==(t===at))return false;
+    }
+    return true;
+   },at),'retrigger at '+at);
+  }
+  await body('tieStop').click();
+  assert.equal(await body('tieCompare').locator('i').count(),0);
+  await panel('lesson').selectOption('base-10');await current('base-10');
+  await beatFrame.evaluate(()=>document.querySelectorAll('#pulseLab details').forEach(el=>el.open=true));
+  assert.ok(await beatFrame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  for(let i=0;i<4;i++){
+   await body('pulseCounts').locator('button').nth(i).click();
+   await beatFrame.waitForFunction(()=>player&&pulseDemo);
+   assert.equal(await beatFrame.evaluate(()=>player.buffer.length),44100);
+   assert.equal(await beatFrame.evaluate(()=>pulseDemo.targets.length),i+1);
+  }
+  for(const [code,n] of Object.entries({'1/4':4,'1/4T':6,'1/8':8,'1/8T':12,'1/16':16,'1/16T':24,'1/32':32,'1/32T':48,trap:22})){
+   await body('pulseSelect').selectOption(code);
+   await body('pulsePlay').click();
+   await beatFrame.waitForFunction(()=>player&&document.querySelector('#pulseGrid i.lit'));
+   assert.equal(await body('pulseGrid').locator('i').count(),n);
+   assert.ok(await beatFrame.evaluate(()=>{
+    const pcm=player.buffer.getChannelData(0);
+    const kick=render([[{p:'K',d:1,v:96}]],60,1);
+    const hat=render([[{p:'H',d:.5,v:80}]],60,1);
+    const counts=$('pulseSelect').value==='trap'?[4,6,8,4]:[document.querySelectorAll('#pulseGrid i').length];
+    const steps=counts.flatMap((n,i)=>Array.from({length:n},(_,j)=>Math.round(44100*(i+j*(4/counts.length)/n))));
+    const expected=new Float32Array(176400);
+    for(let beat=0;beat<4;beat++)expected.set(kick,beat*44100);
+    for(const at of steps)for(let k=0;k<Math.min(3000,hat.length);k++)expected[at+k]+=hat[k];
+    return pcm.length===176400&&steps.concat([0,44100,88200,132300]).every(at=>Math.abs(pcm[at+100]-expected[at+100])<.00001);
+   }),code);
+   await body('pulseStop').click();
+   assert.equal(await body('pulseLab').locator('.lit').count(),0);
+  }
+  for(const [id,group] of [['hear34',2],['hear68',3]]){
+   await body(id).click();await beatFrame.waitForFunction(()=>player&&pulseDemo);
+   assert.ok(await beatFrame.evaluate(n=>{
+    const pcm=player.buffer.getChannelData(0);
+    return pcm.length===132300&&Array.from({length:6},(_,i)=>Math.abs(pcm[i*22050+200]/pcm[200]-(i%n ? .4 : 1))<.0001).every(Boolean);
+   },group));
+  }
+  await panel('lesson').selectOption('base-9');await current('base-9');
+  assert.ok(await beatFrame.evaluate(()=>!player&&!pulseDemo&&$('pulseLab').hidden));
+  const pads=body('kitGrid').locator('[data-step]');
+  assert.equal(await pads.count(),24);
+  assert.match(await body('kitTotal').textContent(),/^12 ataques/);
+  assert.ok(await beatFrame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  const soloHits=[];
+  for(const key of ['K','S','H']){
+   await body('kitSounds').locator('[data-voice="'+key+'"]').click();
+   await beatFrame.waitForFunction(()=>player&&player.buffer.duration<.4);
+   soloHits.push(await beatFrame.evaluate(()=>player.buffer.getChannelData(0)[200]));
+   await body('kitGrid').locator('[data-voice="'+key+'"] .laneName button').click();
+   await beatFrame.waitForFunction(()=>player&&player.buffer.duration>2);
+   const steps=await beatFrame.evaluate(()=>{
+    const pcm=player.buffer.getChannelData(0);
+    return Array.from({length:8},(_,i)=>pcm.subarray(i*14700,i*14700+1000).some(n=>n!==0)?i:-1).filter(i=>i>=0)
+   });
+   assert.deepEqual(steps,{K:[0,4],S:[2,6],H:[0,1,2,3,4,5,6,7]}[key]);
+  }
+  assert.equal(new Set(soloHits).size,3);
+  await body('kitMix').click();
+  await beatFrame.waitForFunction(()=>document.querySelectorAll('#kitGrid .lit').length===3);
+  await body('kitHalt').click();
+  assert.equal(await body('kitGrid').locator('.lit').count(),0);
+  for(const n of [1,3,5,7])await pads.nth(n).click();
+  assert.match(await body('kitTotal').textContent(),/^8 ataques/);
+  await body('kitClear').click();await body('kitMix').click();
+  assert.match(await body('kitStatus').textContent(),/Activa una casilla/);
+  await body('kitReset').click();
+  assert.match(await body('kitTotal').textContent(),/^12 ataques/);
+  await panel('lesson').selectOption('base-8');await current('base-8');
+  const bars=body('velocityRoll').locator('input');
+  const velocities=()=>bars.evaluateAll(nodes=>nodes.map(n=>n.valueAsNumber));
+  assert.deepEqual(await velocities(),Array(8).fill(80));
+  await beatFrame.evaluate(()=>{
+   document.querySelectorAll('#accents details').forEach(el=>el.open=true);
+   const original=AudioContext.prototype.createGain;
+   AudioContext.prototype.createGain=function(){return window.lastGain=original.call(this)};
+  });
+  assert.ok(await beatFrame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await body('velB').click();
+  await beatFrame.waitForFunction(()=>velocityBus&&document.querySelector('#velocityRoll .lit'));
+  assert.deepEqual(await velocities(),[110,50,50,50,110,50,50,50]);
+  await bars.nth(3).press('End');
+  await beatFrame.waitForFunction(()=>document.querySelector('#velocityRoll label:nth-of-type(4).lit')&&Math.abs(lastGain.gain.value-1.27)<.001);
+  await body('velStop').click();
+  assert.ok(await beatFrame.evaluate(()=>!velocityBus&&!player&&!document.querySelector('#velocityRoll .lit')));
+  await bars.nth(3).press('Home');
+  assert.equal((await velocities())[3],1);
+  await body('velA').click();
+  assert.deepEqual(await velocities(),Array(8).fill(80));
+  for(const [i,pattern] of [[0,[110,50,50,50]],[1,[110,50,110,50]],[2,[50,110,50,110]],[3,[50,50,50,110]]]){
+   await body('velPatterns').locator('button').nth(i).click();
+   assert.deepEqual(await velocities(),pattern.concat(pattern));
+  }
+  await beatFrame.waitForFunction(()=>velocityBus);
   await panel('lesson').selectOption('base-6');await current('base-6');
+  assert.ok(await beatFrame.evaluate(()=>!player&&!velocityBus&&$('accents').hidden));
   const f=page.frames().find(frame=>frame.name()==='vdTheoryInline');
   assert.equal(await body('simCells').textContent(),'8');
   assert.equal(await f.locator('#figureRows tr').count(),7);
