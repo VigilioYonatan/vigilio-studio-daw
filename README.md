@@ -185,6 +185,20 @@ Nine built-in instruments you can play and edit from MIDI tracks. Click any scre
 
 Hover over a control or reach it with the keyboard to read its purpose in **Info View**. Supported controls show their current and reference values. The **ⓘ** button in a device header opens its guide with a starting point and a listening exercise. Use the topic selector to browse the instruments, effects, and production tools.
 
+### Editing and monitoring shortcuts
+
+| Action | Control |
+|---|---|
+| Open the main menu | In compact mode, move to the top edge. Use **F10**, **Alt+M**, or **⋮ → Menú principal** on touch screens. |
+| Select several track headers | **Ctrl/Cmd + click** toggles individual tracks. **Shift + click** selects a range. Use the **M · S · R** counter for group actions. |
+| Audition one track temporarily | Hold **Alt** while pressing its **S** button. Release to restore the previous monitoring state. |
+| Clear track solos | Click **S ×** or press **Alt+Shift+S**. Right-click **S** for Solo Safe or to recall the previous selection. |
+| Edit a standard rotary control | Drag vertically, hold **Shift** for fine adjustments, or use **Alt + wheel**. Focus the knob and press **Enter** to type a value or **Home** to reset. |
+| Automate a supported parameter | Right-click its control. **Shift + right-click** keeps the original menu. The **∿** button opens shape and block tools. |
+| Edit a block | Drag the colored strip to move it, **Ctrl/Cmd + drag** to copy, or drag its right edge to stretch. Right-click to link, split or mute. |
+
+**Read** plays the existing curves. **Touch** writes points when you adjust supported controls during Arrangement playback. **Latch** continues writing the last value until you stop, change modes or reach a block boundary. **Off** suspends live automation reading. Offline exports still use the saved curves. Track volume automation covers 0–100%. Clip following is optional and limited to moves and copies within the same track.
+
 ## Run Locally
 
 You need a desktop browser and Python 3 to serve the app on localhost. The static app runs without a build step or package installation.
