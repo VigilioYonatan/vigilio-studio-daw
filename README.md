@@ -12,7 +12,7 @@
 <p align="center">
   <strong><a href="https://vigilioyonatan.github.io/vigilio-studio-daw/">Open Vigilio Studio</a></strong>
   · <a href="vigilio-produccion-musical.md">Production Guide (Spanish)</a>
-  · <a href="skills/">Audio Recreation Skill (Spanish)</a>
+  · <a href="skills/">Audio &amp; Video Skills (Spanish)</a>
   · <a href="#run-locally">Run Locally</a>
   · <a href="#demos">Demos</a>
   · <a href="#native-instruments">Instruments</a>
@@ -242,6 +242,10 @@ Give your agent the [music production skill](vigilio-produccion-musical.md) so i
 ### Recreate audio from a reference
 
 Start with the [Spanish setup guide and example prompt](skills/README.md). The [audio recreation skill](skills/vigilio-recrear-audio/SKILL.md) covers transcription, vocal chops, editable instrument layers, Drum Rack routing, arrangement and loudness-matched comparisons. Keep the whole folder together for its nine reference guides and two optional Python tools. The files run locally with your agent. Opening the DAW in a browser does not install them.
+
+### Record a vertical production video
+
+Use the [Vigilio video editing skill](skills/vigilio-editar-video/SKILL.md) to show how a project sounds and plays. It covers instrument close-ups, synchronized Arrangement scrolling, short Piano Roll inserts, cover artwork, karaoke and export checks. See the [Spanish example prompt](skills/README.md#editar-un-video-vertical) to get started.
 
 ### Keep Agent Context Small
 

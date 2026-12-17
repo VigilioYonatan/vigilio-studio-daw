@@ -1,4 +1,17 @@
-# Recrear música por capas en Vigilio Studio
+# Skills de Vigilio Studio
+
+- [Recrear música por capas](vigilio-recrear-audio/SKILL.md) convierte una referencia en una sesión editable.
+- [Editar un video vertical](vigilio-editar-video/SKILL.md) muestra cómo se toca y produce esa sesión.
+
+## Editar un video vertical
+
+Conserva la carpeta completa [vigilio-editar-video](vigilio-editar-video/). Puedes pedir a tu agente que abra el archivo directamente o invocar `$vigilio-editar-video` si la instalaste. El navegador no instala la skill al abrir el DAW.
+
+> Lee `skills/vigilio-editar-video/SKILL.md`. Usa mi proyecto y la portada adjunta. Graba las tomas antes de editar. Prioriza la guitarra y los vientos que se escuchan. Muestra el arreglo a velocidad real, las perillas y solo un par de ejemplos del Piano Roll. Usa el audio de Vigilio. Coloca la portada debajo del título y luego en la esquina. Si hay voces claras, añade karaoke debajo del título fijo. Entrega un máster y una versión vertical para móvil con fundido final. Conserva la sesión y los videos anteriores.
+
+Consulta la [guía de captura](vigilio-editar-video/references/captura.md) y las [pruebas de exportación](vigilio-editar-video/references/entrega.md). Los proyectos, grabaciones e imágenes permanecen en tu carpeta de trabajo privada.
+
+## Recrear música por capas en Vigilio Studio
 
 [Abrir la skill](vigilio-recrear-audio/SKILL.md) · [Abrir Vigilio Studio](https://vigilioyonatan.github.io/vigilio-studio-daw/) · [Volver al repositorio](../README.md)
 
