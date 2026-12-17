@@ -1587,7 +1587,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-581 parámetros de 30 familias en v167. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+583 parámetros de 30 familias en v179. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 309
 
@@ -1922,7 +1922,9 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | sendA | — | number | 0 a 100 | — | — | — | No | — |
 | sendB | — | number | 0 a 100 | — | — | — | No | — |
 
-#### V-Chicha Guitar · vguitar · 11
+En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afinación inicial en cents. Usa cero para conservar la respuesta anterior. En V-Sampler ajusta nivel y afinación por zona desde Mapa. Con RR por grupo se respeta la numeración RR. En Vigilio Synth el LFO Free sigue una fase compartida, mientras Retrig comienza al atacar la nota.
+
+#### V-Chicha Guitar · vguitar · 13
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1936,7 +1938,9 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | stringNoise | — | number | 0 a 100 | — | 24 | — | No | — |
 | gain | — | number | 0 a 120 | — | 85 | — | No | — |
 | pluckPrecision | Afinación precisa | boolean | — | — | false | — | No | — |
-| pickSnap | — | number | 0 a 100 | — | 45 | — | No | — |
+| pickSnap | Pick Snap | number · % | 0 a 100 | 1 | 45 | — | No | — |
+| bodyMix | Cuerpo | number · % | 0 a 100 | 1 | 0 | — | No | — |
+| pluckBend | Tensión | number · ct | 0 a 35 | 1 | 0 | — | No | — |
 
 #### V-Andes Winds · vwinds · 8
 
@@ -2015,8 +2019,8 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | decay | Decay | number · ms | 20 a 2000 | 10 | 280 | — | No | — |
 | sustain | Sustain | number · % | 5 a 100 | 1 | 82 | — | No | — |
 | release | Release | number · ms | 30 a 1800 | 10 | 320 | — | No | — |
-| filterCut | Filter LPF | number · Hz | 250 a 17500 | 100 | 12500 | — | No | — |
-| filterRes | Resonance | number · q | 0.5 a 10 | 0.2 | 1.2 | — | No | — |
+| filterCut | Filter LPF | number · Hz | 250 a 17500 | 50 | 12500 | — | No | — |
+| filterRes | Resonance | number · q | 0.5 a 10 | 0.1 | 1.2 | — | No | — |
 | loopXfadeMs | loopXfadeMs | number | 0 a 40 | — | 8 | — | No | — |
 | gain | — | number | 0 a 120 | — | 88 | — | No | — |
 
@@ -2093,7 +2097,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| attack | Attack | number · % | -100 a 100 | 2 | 25 | — | No | — |
+| attack | Attack | number · % | -100 a 100 | 1 | 25 | — | No | — |
 | sustain | Sustain | number · % | -100 a 100 | 2 | -10 | — | No | — |
 | mix | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
 | freq | Snap | number · Hz | 400 a 6000 | 50 | 1800 | — | No | — |
@@ -2104,11 +2108,11 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | dlTime | Delay T | number · ms | 30 a 900 | 5 | 240 | — | No | — |
 | dlFb | Feedbk | number · % | 0 a 75 | 1 | 28 | — | No | — |
-| dlMix | Del Mix | number · % | 0 a 85 | 1 | 18 | — | No | — |
-| revMix | Rev Mix | number · % | 0 a 85 | 1 | 16 | — | No | — |
-| hiCut | HiCut | number · Hz | 1000 a 16000 | 100 | 7200 | — | No | — |
+| dlMix | Del Mix | number · % | 0 a 85 | 1 | 18 | — | Sí | — |
+| revMix | Rev Mix | number · % | 0 a 85 | 1 | 16 | — | Sí | — |
+| hiCut | HiCut | number · Hz | 1000 a 16000 | 100 | 7200 | — | Sí | — |
 | revPre | Rev Pre | number · ms | 0 a 250 | 1 | — | — | No | — |
-| room | Espacio | string | — | — | "classic" | classic = Classic · room = Room · plate = Plate · hall = Hall | No | — |
+| room | Espacio | string | — | — | "classic" | classic = Classic · room = Room · plate = Plate · hall = Hall · wood = Estudio · Madera | No | — |
 | duck | Duck | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 
 #### Multiband 3B · mb · 39
