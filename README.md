@@ -12,6 +12,7 @@
 <p align="center">
   <strong><a href="https://vigilioyonatan.github.io/vigilio-studio-daw/">Open Vigilio Studio</a></strong>
   · <a href="vigilio-produccion-musical.md">Production Guide (Spanish)</a>
+  &middot; <a href="docs/audio-v181.md">Audio v181 (Spanish)</a>
   · <a href="skills/">Audio &amp; Video Skills (Spanish)</a>
   · <a href="#run-locally">Run Locally</a>
   · <a href="#demos">Demos</a>
