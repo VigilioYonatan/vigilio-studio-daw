@@ -12,6 +12,7 @@
 <p align="center">
   <strong><a href="https://vigilioyonatan.github.io/vigilio-studio-daw/">Open Vigilio Studio</a></strong>
   · <a href="vigilio-produccion-musical.md">Production Guide (Spanish)</a>
+  · <a href="skills/">Audio Recreation Skill (Spanish)</a>
   · <a href="#run-locally">Run Locally</a>
   · <a href="#demos">Demos</a>
   · <a href="#native-instruments">Instruments</a>
@@ -237,6 +238,10 @@ Give your agent the [music production skill](vigilio-produccion-musical.md) so i
 3. Use **Client configuration (Configuración del cliente)** to set up your MCP client, grant the permissions you need, and ask for a specific musical change.
 
 > Create an eight-bar drum and bass groove at 174 BPM. Use Drum Rack for the kick, snare, and hats, and Vigilio Synth for a Reese bass. Keep the patterns as MIDI and show me the plan before applying it.
+
+### Recreate audio from a reference
+
+Start with the [Spanish setup guide and example prompt](skills/README.md). The [audio recreation skill](skills/vigilio-recrear-audio/SKILL.md) covers transcription, vocal chops, editable instrument layers, Drum Rack routing, arrangement and loudness-matched comparisons. Keep the whole folder together for its nine reference guides and two optional Python tools. The files run locally with your agent. Opening the DAW in a browser does not install them.
 
 ### Keep Agent Context Small
 
