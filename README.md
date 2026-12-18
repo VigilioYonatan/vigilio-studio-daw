@@ -115,6 +115,21 @@ Open **Banco** in a device. Use **Escuchar** to audition a phrase and **A/B** to
 - **120 effect presets** across 12 devices. Check the gain in context after loading, as preview levels are adjusted for comparison.
 - Add a Huayno, Chicha or Neurofunk ensemble on new tracks routed to a bus at your project tempo.
 
+### Audio alignment and project compatibility
+
+Use **Agent Studio → Diagnóstico → Revisar rutas y fase** to check the active project without changing it. The **PDC** button in Device Chain opens the selected track. The report lists insert and bus delays in samples, filters targeted while off, and stored Drive settings with no Distortion in the Synth FX chain. These are configuration checks. Listen before enabling an effect that was intentionally left out.
+
+| Control | What to listen for |
+| --- | --- |
+| Synth → Forma → Basic Shapes | Pick Sine, Tri, Saw or Square on a wavetable oscillator. Warp, modulation and FX still shape the result. |
+| Synth → Global → Fase → Precisión | Compare a sustained low note with filter Mix at 50%. Re-trigger after changing the mode. |
+| Saturator and Multiband → PDC, Live=WAV | Align the parallel signal paths and match oversampling between playback and WAV. Higher oversampling costs more CPU. |
+| EQ Eight → Auto-G → 256 pt | Estimates average filter power on a logarithmic grid. Verify the gain by ear on the actual mix. |
+| Glue Comp → Clean | New inserts start at 0 dB makeup. Classic retains its built-in gain behavior. |
+| V-Sampler → Crossfade desde inicio del recorte | Prevent the loop crossfade from borrowing sound before the trim start. |
+
+For an older project, keep the original file, change one setting at a time and export a copy. The read-only production query `audio.audit` accepts an optional `trackId`. Run `node tools/test-audio-precision.cjs` with Playwright to check the new signal paths, sample boundaries, diagnostics and Freeze timing.
+
 ### Modular sound design and level editing
 
 - Open **Vigilio Synth → Matrix → Modular** on a fresh patch. Choose **Probar FM paralela**, play a note, then disable the rack and play it again. Up to eight slots can branch from the original voice (IN), an oscillator, a filter output or an earlier slot. The last slot feeds the amplitude envelope. Direct sends stay independent. Re-trigger the note to hear structural changes.
