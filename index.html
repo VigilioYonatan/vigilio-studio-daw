@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v196">
+<meta name="vigilio-release" content="v197">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1317,6 +1317,12 @@ input.vd-fader::-moz-range-thumb{width:11px;height:15px;border-radius:3px;backgr
 .vd-pwr{width:19px;height:19px;padding:0;justify-content:center;border-radius:999px;font-size:10px;background:var(--vd-btn-bg);border-color:var(--vd-border);color:var(--vd-muted)}
 .vd-pwr.on{background:var(--vd-active-bg);border-color:var(--vd-hl);color:var(--vd-active-fg);box-shadow:0 0 8px color-mix(in srgb,var(--vd-hl) 40%,transparent)}
 .vd-dev-addcard{flex:none;width:196px;max-height:100%;overflow:auto;background:var(--vd-app);border:1px dashed var(--vd-border-hi);border-radius:8px;padding:6px 7px;display:grid;gap:4px;align-content:start}
+.vd-macro-bank>div{padding:5px 3px;border-bottom:1px solid var(--vd-border-hi)}
+.vd-macro-bank>div>div{display:flex;align-items:center;gap:6px}
+.vd-macro-bank>div button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-size:11px}
+.vd-macro-bank output{font:11px monospace;color:var(--vd-cyan)}
+.vd-macro-bank input{width:100%;accent-color:#51daca;cursor:ew-resize}
+.vd-macro-bank input:disabled{cursor:default;opacity:.55}
 .vd-dev-addcard span{font-size:10px;font-weight:700;color:var(--vd-muted);text-transform:uppercase;letter-spacing:.06em}
 .vd-dev-addgrid{display:grid;gap:3px}
 .vd-dev-addgrid button{font-size:10px;padding:3px 6px;justify-content:flex-start}
@@ -6354,8 +6360,11 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Drum Rack.** Elige Kick, Snare, Hi-Hat o Tom / Perc en un pad sintetizado. Para un kick a 48 Hz, empieza con poco click y un barrido corto. Ajusta decay con el sub sonando. **Original del kit** vuelve al modelo anterior.
 - **Synth.** Formant, Comb y Dual Res están en F1 y F2. Para un Reese, prueba Formant con modulación leve de cutoff y compara a nivel semejante. En Global, **Matrix Adaptativa** sirve para movimientos rápidos. Comprueba la carga en el tramo más denso.
 - **Guitarra y bajo.** Afinación precisa activa la cuerda de retardo fraccional y Pick Snap. Cromático MIDI conserva la octava escrita en el bajo. Comprueba afinación antes de aplicar drive.
-- **LFO universal.** En la cadena de la pista, abre **LFO universal** o haz clic derecho en una perilla compatible. Usa **+ Vincular** para mover varios destinos con un mismo ciclo y **+ LFO** para ritmos independientes. Cada pista admite 24 LFO con hasta 32 destinos por LFO. Elige una división o Hz, ajusta profundidad, fase y rango, y pulsa **Aplicar y seguir** para escuchar los cambios. El botón **LFO** del carril abre ese destino. Sigue disponible el menú anterior con Mayús y clic derecho.
-- **Ejemplo de bajo.** Activa la banda 3 de EQ Eight y mueve su frecuencia entre 220 y 1200 Hz a 1/8. Vincula la ganancia de otra banda de pico de +2 a −2 dB. Baja Depth si el cambio tapa las notas. La línea turquesa muestra la combinación del carril y los LFO. La curva original sigue editable. Para comprobarlo compara con el LFO desactivado al mismo nivel.
+- **LFO universal.** En la cadena de la pista, abre **LFO · Macros · Shaper** o haz clic derecho en una perilla compatible. Usa **+ Vincular** para mover varios destinos con un mismo ciclo y **+ LFO** para ritmos independientes. Cada pista admite 24 moduladores entre LFO, macros y Shapers, con hasta 32 destinos por modulador. Elige una división o Hz, ajusta profundidad, fase y rango, y pulsa **Aplicar y seguir** para escuchar los cambios. El botón **MOD** del carril abre ese destino. Sigue disponible el menú anterior con Mayús y clic derecho.
+- **Ejemplo de bajo.** Activa la banda 3 de EQ Eight y mueve su frecuencia entre 220 y 1200 Hz a 1/8. Vincula la ganancia de otra banda de pico de +2 a −2 dB. Baja Depth si el cambio tapa las notas. La línea turquesa muestra la combinación del carril y los moduladores. La curva original sigue editable. Para comprobarlo compara con el LFO desactivado al mismo nivel.
+- **Macros configurables.** Haz clic derecho sobre el primer control y elige **Vincular macro**. Dale un nombre, busca la segunda perilla y pulsa **+ Vincular**. Ajusta Desde y Hasta en las unidades de cada destino. Invierte un recorrido con ⇄. Para abrir el filtro sin subir demasiado el nivel, prueba Cutoff de 400 a 6000 Hz y Volumen de 75 a 60 %. Comprueba los extremos y el centro. Los controles originales conservan sus valores de base.
+- **Interpretación.** Pulsa **Aplicar** para ver las macros en la cadena. Arrastra el deslizador de una macro manual. Los parámetros continuos estáticos compatibles responden durante el gesto. Las rutas programadas y los instrumentos se actualizan al soltar. **Carril** guarda los cambios y abre la automatización de la macro. Si aparece MOD, ajusta el carril o el modulador que la controla. Duplicar crea otra macro independiente con los mismos destinos. Los desplazamientos se suman y se limitan al rango de cada destino.
+- **Shaper universal.** En **Shaper** elige una forma inicial y una duración, por ejemplo Gate a 1 compás. Añade o mueve puntos, ajusta el nivel y la curva del tramo siguiente o marca **Escalón**. Mayús libera la rejilla y el clic derecho elimina puntos interiores. Puedes trabajar con hasta 65 puntos por ciclo, deshacer cambios de forma, invertir niveles o reproducir la curva al revés. Ajusta Smooth para suavizar cortes. Vincula el resultado al destino o a una macro de la misma pista. Los LFO también pueden mover macros. Para evitar ciclos, una macro solo controla parámetros finales.
 - **Alcance.** Por nota y Por golpe se evalúan al ataque de los eventos del arreglo. Las rutas continuas actúan sobre el procesador habilitado, según el modo, la banda y el modelo. La columna Modulable de las tablas describe la matriz de Vigilio Synth. Para el LFO universal usa los destinos de la pista, incluidos los de cada banda del EQ. Escucha el proyecto en Read. Off suspende la lectura en reproducción. La exportación conserva la automatización del proyecto.
 - **Automatización.** describeTrackAutomation(indice) expone destinos conectados al DSP. Guarda v entre 0 y 1 en los puntos y consulta el rango físico y la escala en el registro. Usa el ID estable del efecto. Prueba el valor al iniciar en mitad de un carril.
 - **V-Amp.** Usa Salida para igualar el volumen de comparación. **DSP alineado** activa bypass directo de Wah, Fuzz 4× y mezcla compensada de Phaser.
@@ -7478,7 +7487,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-745 parámetros de 35 familias en v196. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+745 parámetros de 35 familias en v197. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 315
 
@@ -21643,6 +21652,7 @@ function renderDeviceChain(){
   host.appendChild(c);
  });
 
+ renderMacroBank(host,tr);
  // 4) "+ Device" & FX Chain Presets quick card at end of chain
  const addC=document.createElement('div');
  addC.className='vd-dev-addcard';
@@ -21650,7 +21660,7 @@ function renderDeviceChain(){
  const presetNames=typeof FX_CHAIN_PRESETS!=='undefined'?Object.keys(FX_CHAIN_PRESETS):[];
  const trLatMs=getTrackLatencyMs(tr);
  addC.innerHTML=`<div class="row" style="justify-content:space-between;gap:4px"><span>+ Dispositivo Audio / MIDI</span><button type="button" id="vdTrackPdcBadge" class="mono" style="font-size:9px;color:var(--vd-cyan)" title="Ver ruta de audio, avisos y latencia de la pista y sus buses">PDC ${trLatMs.toFixed(1)}ms ↗</button></div>
-  <button type="button" id="vdModOpen" class="cyan" style="padding:5px 6px" title="Automatización y LFO de esta pista">∿ LFO universal · ${tr.modulators?.length||0}</button>
+  <button type="button" id="vdModOpen" class="cyan" style="padding:5px 6px" title="Modulación de esta pista · LFO, macros y Shaper">∿ LFO · Macros · Shaper · ${tr.modulators?.length||0}</button>
   <div class="vd-dev-addgrid">
    ${DEVICE_CATALOG.map(m=>`<button type="button" data-adddev="${m.type}" data-help="dev_${m.type}">${esc(m.name)}</button>`).join('')}
   </div>
@@ -31909,6 +31919,7 @@ function padMovement(track,project,rack){
 }
 function getAutoDefaultNorm(tr,field){
  if(!field||field==='vol')return tr?.vol??0.8;
+ if(field.startsWith('macro:'))return tr?.modulators?.find(m=>m.kind==='macro'&&'macro:'+m.id===field)?.value??.5;
  if(field==='pan')return clamp(((tr?.pan||0)+1)/2,0,1);
  if(field==='serum:pitchBend')return .5;
  if(field==='cutoff')return clamp(((tr?.cutoff??18000)-200)/17800,0,1);
@@ -32044,6 +32055,9 @@ function serumTempoClock(project,useTempoMap=true){
   return {_tempoBpm:getTempoEventAtBar(project,startBar).bpm,_tempoBeats:beatsAt,_songSeconds:start,_labBeat:segments.reduce((b,x)=>x.sec<=start?x.beats+(start-x.sec)*x.bpm/60:b,0)};
  };
 }
+function macroAutomation(tr){
+ return VigilioMod.macroSpecs(tr.modulators).map(m=>tr.automation?.[m.id]);
+}
 function collectSerumClipAuto(tr,cStart,cLen,patch,routes,project=P){
  const mod=VigilioMod.compile(tr,project,k=>k.startsWith('serum:'));
  const auto=tr?.automation||{}, api=window.s3SerumApi, D=api?.D||{};
@@ -32055,7 +32069,7 @@ function collectSerumClipAuto(tr,cStart,cLen,patch,routes,project=P){
   if(move||points?.length){
    activeFields.push({fld,sk,base,move,pts:points?.length?points.slice().sort((a,b)=>a.bar-b.bar):[]});
    flags[sk||'pitchBend']=true;
-   if(move)flags.modHz=mod.fastest;
+   if(move)flags.modHz=Math.min(60,mod.fastest);
   }
  }
  if(!activeFields.length){
@@ -32081,7 +32095,7 @@ function collectSerumClipAuto(tr,cStart,cLen,patch,routes,project=P){
   const relKnots=pts.filter(pt=>pt.bar>=cStart-0.01&&pt.bar<=cStart+cLen+0.01).map(pt=>[Number((pt.bar-cStart).toFixed(4)),Number(pt.v.toFixed(4)),pt.curve||0,pt.shape||'']);
   return [fld,samp,relKnots];
  });
- return {hasAny:true,flags,basePatch,fingerprint:JSON.stringify(mod?[fpObj,tr.modulators,cStart,project.tempoMap]:fpObj),evalAtBar};
+ return {hasAny:true,flags,basePatch,fingerprint:JSON.stringify(mod?[fpObj,tr.modulators,macroAutomation(tr),cStart,project.tempoMap]:fpObj),evalAtBar};
 }
 function clipSerumCacheKey(tr,c,bpm){
  const st=P.serumStates[tr.id]||{}, mfs=(tr.devices||[]).filter(d=>d.type==='midifx'&&d.on).map(d=>d.params||null);
@@ -32426,24 +32440,7 @@ function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=
 function valueAtAuto(pts,bar,def){
  return valueAtSortedAuto(pts?.slice().sort((a,b)=>a.bar-b.bar),bar,def);
 }
-function valueAtSortedAuto(s,bar,def){
- if(!s?.length)return def;
- if(bar<=s[0].bar)return s[0].v;
- let lo=1,hi=s.length;
- while(lo<hi){const mid=(lo+hi)>>>1;if(s[mid].bar<bar)lo=mid+1;else hi=mid;}
- const i=lo;
- if(i<s.length){
-   if(bar===s[i].bar)return s[i].v;
-   const previous=s[i-1];
-   if(previous.shape==='step')return previous.v;
-   let u=clamp((bar-previous.bar)/(s[i].bar-previous.bar||1),0,1);
-   const cv=previous.curve||0;
-   if(previous.shape==='s')u=u*u*(3-2*u);
-   else if(cv!==0)u=Math.pow(u,cv>0?(1+cv*2.2):(1/(1-cv*2.2)));
-   return s[i-1].v+(s[i].v-s[i-1].v)*u;
- }
- return s[s.length-1].v;
-}
+function valueAtSortedAuto(s,bar,def){return VigilioMod.valueAtSortedAuto(s,bar,def);}
 
 const SIDECHAIN_PRESETS={
  short:{label:'Corto',syncMode:'sync',syncDiv:'1/8',ms:120,pts:[{x:0,y:0.9,c:0},{x:0.03,y:0,c:-0.35},{x:0.42,y:0.78,c:0.15},{x:1,y:1,c:0}]},
@@ -33762,7 +33759,7 @@ function instrumentMediaRevisions(proj,tr){
 }
 function freezeArrangementSignature(proj,tr,clips){
  const state=proj.serumStates?.[tr.id],revs=instrumentMediaRevisions(proj,tr);
- const synthAuto=Object.fromEntries(Object.entries(tr.automation||{}).filter(([key])=>/^macro[1-8]$|^modWheel$|^(serum|inst|pad):/.test(key)));
+ const synthAuto=Object.fromEntries(Object.entries(tr.automation||{}).filter(([key])=>/^macro[1-8]$|^modWheel$|^(serum|inst|pad|macro):/.test(key)));
  const json=JSON.stringify([proj.bpm,proj.tsNum,proj.tsDen,proj.tempoMap,_projectRenderState.get(proj)?.swing??UI.prSwing,
   tr.kind,tr.pluginId,tr.pluginParams,tr.midiFx,synthAuto,tr.modulators,state,revs,
   clips.map(({track,name,color,_sessPlaced,...clip})=>clip)]);
@@ -33781,6 +33778,7 @@ function clearRehearsal(){
 function rehearsalSignature(project,tr,c){
  const patch=project.serumStates?.[tr.id];
  const automation=SERUM_AUTO_FIELDS.map(([key])=>tr.automation?.[key]);
+ automation.push(...macroAutomation(tr));
  return JSON.stringify([tr.id,project.bpm,project.tsNum,project.tsDen,project.tempoMap,
   project.musicalSeed,UI.prSwing,patch,automation,tr.modulators,_midiFxSig(tr),instrumentMediaRevisions(project,tr),c]);
 }
@@ -34413,6 +34411,15 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
  const scheduleParam=(param,pts,def,mapFn=v=>v,mod,field)=>{
   const points=(!offline&&UI.autoOff)||!pts?.length?null:pts.slice().sort((a,b)=>a.bar-b.bar);
   const move=mod?.bind(field,def);
+  if(move&&!points&&!mod.rates.get(field)){
+   param.setValueAtTime(mapFn(move(startBar)),when);
+   if(!offline){
+    const bindings=mod.manual??=new Map();
+    if(!bindings.has(field))bindings.set(field,[]);
+    bindings.get(field).push({param,mapFn,def,when});
+   }
+   return;
+  }
   if(move&&endBar>startBar){
    const start=hasTM?t0Ref:startBar*sec;
    // Isolate the live curve from manual .value and setTargetAtTime edits.
@@ -34564,7 +34571,7 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   if(an){an.fftSize=256;(UI.mixPreMeter?scG:muteSoloG).connect(an);}
   const detectorTap=detectorInputs.get(i);
   const ownedNodes=[inN,eqL,eqM,eqH,lpf,scG,fader,panN,retGateG,preRetGate,sAG,sBG,an,detectorTap,...tapNodes];
-  trackStripNodes.push({modSources:mod?.sources,inN,scG,fader,panN,detectorTap,muteSoloG,retGateG,preRetGate,muteGates,eqL,eqM,eqH,sAG,sBG,an,devMap,ownedNodes,directFrames,revFrames,dlFrames,busId:t.busId,dryAudible,userAudible:aud.userAudible??dryAudible,returnsAudible:aud.returnsAudible});
+  trackStripNodes.push({modManual:mod?.manual,modSources:mod?.sources,inN,scG,fader,panN,detectorTap,muteSoloG,retGateG,preRetGate,muteGates,eqL,eqM,eqH,sAG,sBG,an,devMap,ownedNodes,directFrames,revFrames,dlFrames,busId:t.busId,dryAudible,userAudible:aud.userAudible??dryAudible,returnsAudible:aud.returnsAudible});
  }
  // One lookup per graph. MIDI and choke state stay on the rack. Each channel owns its own inserts.
  for(let i=reused;i<proj.tracks.length;i++){
@@ -37656,7 +37663,7 @@ function collectInstrumentAutomationControls(tr){
   list.push(`Cutoff LPF (${tr.automation.cutoff.length} punto${tr.automation.cutoff.length===1?'':'s'})`);
  }
  const devIds=new Set(trackAutomationDevices(tr).map(d=>d.id));
- for(const l of tr.modulators||[])if(l.targets.some(r=>/^(serum|inst|pad):/.test(r.field)))list.push('LFO de instrumento');
+ for(const l of tr.modulators||[])if(l.targets.some(r=>/^(serum|inst|pad):/.test(r.field)))list.push('Modulación de instrumento');
  for(const [ak,pts] of Object.entries(tr.automation||{})){
   if(/^(serum|inst|pad):/.test(ak)&&pts?.length)list.push(ak+' · '+pts.length+' puntos');
   if(!ak.startsWith('dev:')||!Array.isArray(pts)||!pts.length)continue;
@@ -38433,7 +38440,8 @@ function noteAutomation(tr,project){
   const pluginParams={...tr.pluginParams};
   for(const {d,base,move,pts} of active){
    const v=valueAtSortedAuto(pts,bar,base);
-   pluginParams[d.key]=deviceAutoValue(d,move?move(bar,v):v);
+   const value=deviceAutoValue(d,move?move(bar,v):v);
+   pluginParams[d.key]=tr.pluginId==='vguitar'&&d.key==='pickup'?Math.round(value):value;
   }
   return pluginParams;
  };
@@ -38446,6 +38454,7 @@ function describeTrackAutomation(track,project=P){
   {id:'sendA',label:'Send Rev',unit:'%',min:0,max:100,scale:'linear'},
   {id:'sendB',label:'Send Del',unit:'%',min:0,max:100,scale:'linear'}
  ];
+ if(track?.modulators?.length)base.push(...VigilioMod.macroSpecs(track.modulators));
  if(track?.kind==='drum')for(const pad of project.drumRacks?.[track.id]||[])base.push(...padTargets(pad));
  if(track?.kind==='vinst')base.push(...noteTargets(track.pluginId));
  if(track?.kind==='serum')for(const [id,label,key] of SERUM_AUTO_FIELDS){
@@ -38522,10 +38531,70 @@ function automationControl(target){
  const spec=t&&describeTrackAutomation(t).find(a=>a.id===k);
  if(spec)return {t,k,spec};
 }
-function openTrackModulation(t,field){
+// Only static AudioParams can follow a live gesture without rebuilding the
+// graph. Scheduled curves and sampled note events refresh once on release.
+function renderMacroBank(host,t){
+ const macros=VigilioMod.macroSpecs(t.modulators);
+ if(!macros.length)return;
+ const card=document.createElement('div');
+ card.className='vd-dev-addcard vd-macro-bank';
+ const edit=document.createElement('button');
+ edit.type='button';edit.className='mint';edit.textContent='Macros · Editar destinos';
+ edit.onclick=()=>openTrackModulation(t,null,'macro');card.append(edit);
+ for(const {id,label} of macros){
+  const m=t.modulators.find(l=>l.kind==='macro'&&'macro:'+l.id===id);
+  const row=document.createElement('div');
+  const reading=t.automation?.[id]?.length||VigilioMod.mapped(t,id);
+  row.innerHTML=`<div><button type="button" title="Editar macro"></button><output></output></div>
+   <input type="range" min="0" max="100" step="0.1" aria-label="${esc(label)}">`;
+  const input=row.querySelector('input'),out=row.querySelector('output'),name=row.querySelector('button');
+  name.textContent=m.name||label;name.onclick=()=>openTrackModulation(t,id);
+  input.value=m.value*100;
+  input.disabled=!!reading||!m.on;
+  input.title=reading?'Controlado por carril o modulación. Clic derecho para ver el carril.':'Arrastra para ajustar. Clic derecho para automatizar.';
+  out.textContent=!m.on?'OFF':reading?'MOD':input.value+' %';
+  row.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();revealAutomation(t,id);};
+  let preview;
+  input.oninput=()=>{
+   out.textContent=input.value+' %';
+   if(!playbackState.playing||UI.autoOff||playbackState.recording||!t.modulators.includes(m))return;
+   const now=window.vdGetMasterCtx?.()?.currentTime;
+   if(!Number.isFinite(now))return;
+   if(!preview){
+    preview=[];
+    // Other static macros on the same field still contribute their offsets.
+    const compiled=VigilioMod.compile(t,P);
+    for(const strip of getLiveTrackStrips(P.tracks.indexOf(t)))for(const r of m.targets){
+     if(!r.on)continue;
+     for(const {param,mapFn,def,when} of strip.modManual?.get(r.field)||[]){
+      const rest=(compiled?.fields.get(r.field)||[]).reduce((sum,b)=>sum+b.depth*(b.r.lo+(b.r.hi-b.r.lo)*b.get(0)-def),def);
+      preview.push({param,mapFn,when,rest,delta:m.depth*(r.hi-r.lo)});
+     }
+    }
+   }
+   for(const {param,mapFn,when,rest,delta} of preview){
+    const value=mapFn(clamp(rest+delta*(+input.value/100-m.value),0,1));
+    if(Number.isFinite(value))param.setTargetAtTime(value,Math.max(when,now),.005);
+   }
+  };
+  input.onchange=()=>{
+   preview=null;
+   if(!P.tracks.includes(t)||!t.modulators.includes(m))return;
+   if(playbackState.recording||diskListening?.compact){
+    input.value=m.value*100;out.textContent=input.value+' %';toast('Detén la grabación o vuelve al proyecto en edición.');return;
+   }
+   if(m.value===+input.value/100)return;
+   pushHistory();m.value=+input.value/100;
+   autoFinish(t);
+  };
+  card.append(row);
+ }
+ host.append(card);
+}
+function openTrackModulation(t,field,mode){
  if(!t||!P.tracks.includes(t))return;
  if(t.kind==='serum')syncCurrentTrackSerum();
- VigilioMod.open({track:t,field,specs:describeTrackAutomation(t),project:P,
+ VigilioMod.open({track:t,field,mode,specs:describeTrackAutomation(t),project:P,
   base:k=>getAutoDefaultNorm(t,k),position:()=>playbackState.posBar||0,
   save(list){
    if(!P.tracks.includes(t)||playbackState.recording||diskListening?.compact){
@@ -38533,9 +38602,17 @@ function openTrackModulation(t,field){
    }
    if(JSON.stringify(t.modulators||[])===JSON.stringify(list))return true;
    pushHistory();
+   const ids=new Set(VigilioMod.macroSpecs(list).map(m=>m.id));
+   for(const {id} of VigilioMod.macroSpecs(t.modulators))if(!ids.has(id)){
+    if(t.automation)delete t.automation[id];
+    if(t.laneHeights)delete t.laneHeights[id];
+    if(t.autoRegions)t.autoRegions=t.autoRegions.filter(r=>r.field!==id);
+    if(t.autoLanes)t.autoLanes=t.autoLanes.filter(k=>k!==id);
+    if(UI.autoField===id)UI.autoField='vol';
+   }
    if(list.length)t.modulators=list;else delete t.modulators;
    autoFinish(t);
-   const btn=$('vdModOpen');if(btn&&P.tracks[UI.selTrack]===t)btn.textContent='∿ LFO universal · '+list.length;
+   const btn=$('vdModOpen');if(btn&&P.tracks[UI.selTrack]===t)btn.textContent='∿ LFO · Macros · Shaper · '+list.length;
    if(t.frozen)toast('Descongela la pista para escuchar los cambios del instrumento.');
    else if(UI.autoOff)toast('Activa Read para escuchar la modulación.');
   },
@@ -38569,7 +38646,10 @@ function onAutoControlMenu(e){
  const over=k==='vol'&&t.vol>1;
  window.__vdShowContextMenu(e,[
   {label:spec.label+' · '+t.name,disabled:true},
-  {label:VigilioMod.mapped(t,k)?'Editar LFO…':'Vincular LFO…',run:()=>openTrackModulation(t,k)},
+  ...[['lfo','LFO'],['macro','macro'],['shaper','Shaper']].map(([mode,name])=>({
+   label:(t.modulators?.some(l=>(l.kind||'lfo')===mode&&l.targets.some(r=>r.field===k))?'Editar ':'Vincular ')+name+'…',
+   run:()=>openTrackModulation(t,k,mode)
+  })),
   {label:t.automation?.[k]?.length?'Mostrar automatización':'Crear carril de automatización',run:()=>openLane()},
   {label:over?'Punto fuera del rango 0–100 %':'Punto en el cursor',disabled:over||region?.muted,run:()=>openLane('point')},
   {label:'Insertar forma…',disabled:region?.muted,run:()=>openLane('shape')},
@@ -39251,7 +39331,7 @@ function renderTrackHeads(){
   const allOpts=visLanes.length?getTrackAutoOptions(tr):[];
   const autoRowsHtml=visLanes.length?(`<div class="vd-th-auto-stack">`+visLanes.map((fld,li)=>{
    const optsHtml=allOpts.map(([k,lb])=>`<option value="${esc(k)}" ${fld===k?'selected':''}>${esc(lb)}</option>`).join('');
-   return `<div class="vd-th-auto-row" style="height:${laneHeight(tr,fld)}px"><span tabindex="0" role="separator" aria-label="Ajustar altura de automatización" title="Arrastra para cambiar la altura · doble clic restaura" data-lane-size="${esc(fld)}"></span><button type="button" aria-label="Formas y bloques de automatización" title="Formas y bloques de automatización" class="vd-mini-btn" data-autotools="${esc(fld)}">∿</button><button type="button" aria-label="LFO universal" title="LFO universal · la línea turquesa muestra el resultado combinado" class="vd-mini-btn ${VigilioMod.mapped(tr,fld)?'mint':''}" data-lane-mod="${esc(fld)}" style="font-size:8px;padding:0">LFO</button><select aria-label="Carril ${li+1}" data-tautofield="${i}" data-autolane="${li}">${optsHtml}</select>${li===0?`<button type="button" class="vd-mini-btn" data-tautoadd="${i}" title="Añadir otra línea de automatización (+A)">+</button>`:''}<button type="button" class="vd-mini-btn" data-tautorem="${i}:${li}" title="Quitar línea de automatización">−</button></div>`;
+   return `<div class="vd-th-auto-row" style="height:${laneHeight(tr,fld)}px"><span tabindex="0" role="separator" aria-label="Ajustar altura de automatización" title="Arrastra para cambiar la altura · doble clic restaura" data-lane-size="${esc(fld)}"></span><button type="button" aria-label="Formas y bloques de automatización" title="Formas y bloques de automatización" class="vd-mini-btn" data-autotools="${esc(fld)}">∿</button><button type="button" aria-label="LFO, macros y Shaper" title="Modulación · la línea turquesa muestra el resultado combinado" class="vd-mini-btn ${VigilioMod.mapped(tr,fld)?'mint':''}" data-lane-mod="${esc(fld)}" style="font-size:8px;padding:0">MOD</button><select aria-label="Carril ${li+1}" data-tautofield="${i}" data-autolane="${li}">${optsHtml}</select>${li===0?`<button type="button" class="vd-mini-btn" data-tautoadd="${i}" title="Añadir otra línea de automatización (+A)">+</button>`:''}<button type="button" class="vd-mini-btn" data-tautorem="${i}:${li}" title="Quitar línea de automatización">−</button></div>`;
   }).join('')+`</div>`):'';
   html+=`<div class="vd-th ${UI.selTrack===i?'selected':''} ${isKbdTarget?'kbd-target':''} ${tr.autoOpen?'auto-open':''} ${isExpanded?'is-expanded':''} ${tr.frozen?'frozen':''} ${tr.kind==='bus'?'is-bus':''} ${isChild?'is-bus-child':''} ${isChildHidden?'bus-child-hidden':''}" style="--tr-col:${tr.color};--vd-trh:${trBaseH}px;--vd-trh-eff:${effH}px;border-left-color:${tr.color}" tabindex="0" data-th="${i}" data-trid="${tr.id}" data-trackinfo="${i}" draggable="true">
    <div class="vd-th-body"><span class="vd-level-line" aria-hidden="true"></span>
@@ -39348,7 +39428,7 @@ function renderTrackHeads(){
   e.preventDefault();e.stopPropagation();
   const trackIdx=Number(select.dataset.tautofield),field=select.value;
   window.__vdShowContextMenu?.(e,[
-   {label:'LFO universal…',run:()=>openTrackModulation(P.tracks[trackIdx],field)},
+   {label:'LFO, macros y Shaper…',run:()=>openTrackModulation(P.tracks[trackIdx],field)},
    {label:'Copiar carril de automatización',disabled:!P.tracks[trackIdx]?.automation?.[field]?.length,run:()=>copyTrackAutomation(trackIdx,field)},
    {label:'Pegar y reemplazar carril',disabled:!automationClipboard?.length,run:()=>pasteTrackAutomation(trackIdx,field)}
   ]);
@@ -39836,7 +39916,7 @@ function _paintArrRegion(cv, g, rx0, ry0, rx1, ry1, W, totalH, ys, tm, pal, trac
   g.beginPath(); g.moveTo(x0,y+h); g.lineTo(x1,y+h); g.stroke();
   if(lanes&&lanes.length){
    const laneMod=VigilioMod.compile(tr,P,k=>lanes.includes(k));
-   const laneNames=laneMod?new Map(describeTrackAutomation(tr).map(d=>[d.id,d.label])):null;
+   const laneNames=laneMod||lanes.some(k=>k.startsWith('macro:'))?new Map(describeTrackAutomation(tr).map(d=>[d.id,d.label])):null;
    lanes.forEach((fld,li)=>{
     const slot=ys[i].layout[li],laneTop=y+trBaseH+slot.top;
     if(laneTop+slot.h<y0||laneTop>y1)return;
@@ -39883,7 +39963,7 @@ function _paintArrRegion(cv, g, rx0, ry0, rx1, ry1, W, totalH, ys, tm, pal, trac
     if(x0<=scrollX+80&&!autoRegions(tr,fld).some(r=>r.start*zoom<scrollX+100&&r.end*zoom>scrollX)){
      g.fillStyle=col; g.font='bold 8.5px ui-monospace,Consolas,monospace';
      const name=laneNames?.get(fld)||fld.replace(/^serum:/,'');
-     g.fillText((motion?'LFO · ':'')+name,Math.max(4,scrollX+4),laneTop+10);
+     g.fillText((motion?'MOD · ':'')+name,Math.max(4,scrollX+4),laneTop+10);
     }
     // Curves stay precise at every zoom. Coalesce only the visual handles.
     let prevHandle=-Infinity;
@@ -43481,6 +43561,7 @@ function planRackMerge(tr){
     c.notes.some(n=>n.s<0||n.s>=c.len*steps||n.prob!=null&&n.prob!==100||n.d<=0));
   if(pitches.size!==1||!pad||unsupported||rack.some(other=>other!==pad&&(other.wavAssetId||other.layers?.length))||track.frozen||drumChannels(track).length||
     track.devices?.some(d=>d.type==='midifx')||track.automation&&Object.keys(track.automation).some(k=>k.startsWith('pad:'))||
+    track.modulators?.some(l=>l.targets.some(r=>r.field.startsWith('pad:')))||
     (pad.outTarget||'track')!=='track'||pad.mute||rack.some(p=>p.solo)||P.scenes?.some(sc=>sc.slots?.[track.id]))
    throw Error('Revisa «'+track.name+'». Solo se unen pistas de un sonido con clips MIDI simples, sin muestras adicionales, loops, enlaces, MIDI FX ni rutas especiales.');
   return {track,clips,pitch,pad};
@@ -63720,21 +63801,27 @@ function vdCommitSessionData(source,pool,index,destination,parts,bar){
    if(id)ids.set(device.id,id);
   }
   const supported=new Set(describeTrackAutomation(next).map(field=>field.id));
+  const incoming=VigilioMod.sanitize(from.modulators),macros=new Map();
+  for(const l of incoming)if(l.kind==='macro'){
+   const key='macro:'+l.id;
+   if(supported.has(key))l.id=VigilioMod.makeId();
+   macros.set(key,'macro:'+l.id);supported.add('macro:'+l.id);
+  }
+  const importedField=k=>k.startsWith('macro:')?macros.get(k):vdLibraryDeviceKey(k,ids);
   next.automation={...destination.automation};
   let count=0;
   for(const [key,points] of Object.entries(from.automation||{})){
-   const mapped=vdLibraryDeviceKey(key,ids);
+   const mapped=importedField(key);
    if(!supported.has(mapped)||!Array.isArray(points)||!points.length)continue;
    const valid=points.filter(point=>Number.isFinite(point?.bar)&&point.bar>=0&&Number.isFinite(point.v));
    if(!valid.length)continue;
    next.automation[mapped]=valid.map(point=>({...structuredClone(point),v:clamp(point.v,0,1),bar:point.bar+bar})).sort((a,b)=>a.bar-b.bar);
    count++;
   }
-  const incoming=VigilioMod.sanitize(from.modulators);
   for(const l of incoming){
-   l.targets=l.targets.map(r=>({...r,field:vdLibraryDeviceKey(r.field,ids)})).filter(r=>supported.has(r.field));
-   if(!l.targets.length)continue;
-   if((next.modulators?.length||0)>=24)throw Error('No caben más LFO en la pista de destino.');
+   l.targets=l.targets.map(r=>({...r,field:importedField(r.field)})).filter(r=>supported.has(r.field));
+   if(!l.targets.length&&!l.kind)continue;
+   if((next.modulators?.length||0)>=24)throw Error('No caben más moduladores en la pista de destino.');
    next.modulators=[...(next.modulators||[]),l];count++;
   }
   if(!count&&!parts.fx&&!parts.clips&&!parts.routing)throw Error('No hay carriles compatibles que importar.');

@@ -83,7 +83,62 @@ async function run(){
    check(!VigilioMod.compile({...t,modulators:[{...t.modulators[0],depth:0}]},project),'depth');
    const ctx=new OfflineAudioContext(1,1000,48000);
    VigilioMod.schedule(ctx.createGain().gain,clock,1,420,.053,bar=>Math.sin(bar));
-   return {a,seek,b,live,amp};
+   // One Shaper drives an automatable macro, including inverse and nested destinations.
+   const macro={kind:'macro',name:'Space',value:.6,id:'space',targets:[route('vol',.1,.9),route('pan',1,0),route(inside,.2,.5)]};
+   const shaper={kind:'shaper',points:[[0,0],[.5,1],[1,0]],rate:'1/4',targets:[route('macro:space')]};
+   const mt={...t,modulators:[shaper,macro]};
+   const compile=tr=>VigilioMod.compile(tr,project);
+   const m=compile(mt);
+   check(m.bind('pan',.5)(0)===1&&m.bind('pan',.5)(.125)===0,'inverse macro');
+   check(Math.abs(m.bind(inside,0)(.0625)-.35)<1e-6,'nested mix');
+   const manual={...mt,devices:[],modulators:[macro]};
+   check(Math.abs(compile(manual).bind('vol',.7)(.4)-.58)<1e-6,'manual macro');
+   const automated={...manual,automation:{'macro:space':[{bar:0,v:0},{bar:.125,v:1}]}};
+   check(compile(automated).bind('vol',.7)(.0625)===.5,'macro automation');
+   const testAudio={...manual,modulators:[{...macro,targets:[macro.targets[0]]},shaper]};
+   const macroRms=await render(testAudio),macroLive=await render(testAudio,0,true);
+   check(macroRms[1]>macroRms[0]*3&&macroRms.every((x,i)=>Math.abs(x-macroLive[i])<1e-5),'Shaper graph '+macroRms+' '+macroLive);
+   const stationary=await render({...testAudio,modulators:testAudio.modulators.slice(0,1)});
+   check(stationary.every(v=>v>.02&&v<.04),'constant macro '+stationary);
+   const macroLane=await render({...automated,modulators:testAudio.modulators.slice(0,1)});
+   check(macroLane[1]>macroLane[0]*3,'macro lane audio');
+   const cpM=copyMixerTrack(mt);
+   check(cpM.modulators[1].targets[2].field!==inside&&compile(cpM).bind('vol',.5)(.125)>.89,'copy macro');
+   const sanitized=VigilioMod.sanitize([{...macro,targets:[route('macro:space')]},macro,{kind:'shaper',points:[[NaN,2]]}]);
+   check(!sanitized[0].targets.length&&sanitized[0].id!==sanitized[1].id&&sanitized[2].points.length===3,'route safety');
+   const pulse=compile({...mt,modulators:[{...shaper,points:[[0,.2,0,true],[.5,1],[1,0]]},macro]}).bind('vol',.5);
+   check(pulse(.124)<.27&&pulse(.125)>.89,'step timing');
+   const seekMod=VigilioMod.compile(mt,{...project,bpm:137});
+   async function curve(start,frames){
+    const c=new OfflineAudioContext(1,frames,48000),s=c.createConstantSource();
+    s.connect(c.destination);
+    VigilioMod.schedule(s.offset,seekMod,start,frames/48000,0,seekMod.bind('vol',.7),'vol');
+    s.start();return (await c.startRendering()).getChannelData(0);
+   }
+   const whole=await curve(0,93745),part=await curve(.277,48000);
+   const difference=part.reduce((max,v,i)=>Math.max(max,Math.abs(v-whole[13296+i])),0);
+   check(difference<.0001,'partial bounce '+difference);
+
+   // Sample a running browser audio graph, keeping its output silent.
+   const realtime=new AudioContext({sampleRate:48000});
+   let span;
+   try{
+    await realtime.resume();
+    const src=realtime.createConstantSource(),capture=realtime.createAnalyser(),mute=realtime.createGain();
+    capture.fftSize=32768;mute.gain.value=0;
+    src.connect(capture).connect(mute).connect(realtime.destination);
+    const when=realtime.currentTime+.025;
+    VigilioMod.schedule(src.offset,seekMod,0,3,when,seekMod.bind('vol',.7),'vol');
+    src.start(when);
+    const until=Date.now()+4000;
+    while(realtime.currentTime<when+.59&&Date.now()<until)await new Promise(r=>setTimeout(r,30));
+    const data=new Float32Array(capture.fftSize);
+    capture.getFloatTimeDomainData(data);
+    const values=data.slice(-Math.round(realtime.sampleRate*.48));
+    span=[Math.min(...values),Math.max(...values)];
+    check(span[0]>.09&&span[0]<.15&&span[1]>.85&&span[1]<.91,'running graph '+span);
+   }finally{await realtime.close();}
+   return {a,seek,b,live,amp,macroRms,difference,span};
   }));
   await p.evaluate(()=>{
    const t=test.P().tracks[0];test.UI.selTrack=0;
@@ -95,7 +150,11 @@ async function run(){
    knob.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:450,clientY:400}));
   });
   await p.getByText('Vincular LFO…',{exact:true}).first().click();
+  // A device ID can contain the digit 4. Search for the specific band key.
   await p.locator('#vmSearch').fill('band 4');
+  assert(await p.locator('#vmDest option').evaluateAll(opts=>opts.length>0&&opts.every(o=>o.value.includes(':band4'))));
+  await p.locator('#vmSearch').fill('band4F');
+  assert.match(await p.inputValue('#vmDest'),/:band4F$/);
   await p.locator('#vmMap').click();
   assert.equal(await p.locator('#vmRoutes .dest').count(),2);
   await p.selectOption('#vmRate','1/8T');
@@ -114,6 +173,41 @@ async function run(){
   await p.locator('#vdModOpen').evaluate(btn=>btn.click());
   await p.selectOption('#vmDest','pan');await p.locator('#vmLane').click();
   assert(await p.evaluate(()=>test.P().tracks[0].autoLanes.includes('pan')));
+  await p.evaluate(()=>test.openTrackModulation(test.P().tracks[0],'vol','macro'));
+  await p.fill('#vmLabel','Tensión');
+  await p.selectOption('#vmDest','cutoff');await p.click('#vmMap');
+  await p.locator('.dest button[title="Invertir rango"]').last().click();
+  await p.locator('#vmBank input').evaluate(el=>{el.value=75;el.dispatchEvent(new Event('input'));});
+  await p.click('#vmCopy');await p.fill('#vmLabel','Brillo');
+  if(process.env.VD_CAPTURE)await p.locator('#vdModPanel').screenshot({path:process.env.VD_CAPTURE+'.macro.png'});
+  await p.click('#vmDel');
+  await p.click('#vmNewshaper');
+  await p.fill('#vmLabel','Respira');
+  await p.selectOption('#vmPreset','Rebote');
+  await p.fill('#vmSearch','Tensión');await p.click('#vmMap');
+  const bnd=await p.locator('#vmPlot').boundingBox();
+  await p.mouse.click(bnd.x+bnd.width*.5,bnd.y+45);
+  assert.equal(await p.locator('#vmPoint option').count(),7);
+  await p.check('#vmHold');await p.click('#vmUndo');
+  assert.equal(await p.isChecked('#vmHold'),false);
+  await p.click('#vmRedo');assert(await p.isChecked('#vmHold'));
+  await p.click('#vmReverse');await p.click('#vmReverse');
+  if(process.env.VD_CAPTURE)await p.locator('#vdModPanel').screenshot({path:process.env.VD_CAPTURE+'.shape.png'});
+  await p.setViewportSize({width:360,height:780});await settle(p);
+  assert(await p.locator('#vdModPanel').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+  await p.click('#vmNewmacro');
+  assert(await p.locator('#vdModPanel').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+  await p.locator('#vmBank button[title*="automatización"]').click();
+  await settle(p);
+  await p.setViewportSize({width:1440,height:900});
+  const id=await p.evaluate(()=>{
+   const t=test.P().tracks[0],m=t.modulators.find(m=>m.kind==='macro'),s=t.modulators.find(m=>m.kind==='shaper');
+   if(m.value!==.75||m.targets.length!==2||m.targets[1].lo<=m.targets[1].hi||s.targets[0].field!=='macro:'+m.id||s.points.length!==7)throw Error(JSON.stringify([m,s]));
+   return 'macro:'+m.id;
+  });
+  await p.locator('[data-lane-mod="'+id+'"]').first().evaluate(b=>b.click());
+  assert.equal(await p.inputValue('#vmLabel'),'Tensión');
+  await p.click('#vmCancel');
   assert(await p.evaluate(async()=>{
    const api=VigilioDAW,t=test.P().tracks[0];
    const pkg=await api.exportProjectPackage({quiet:true,forceBlobDownload:true,autoDownload:false,useSavePicker:false,incompletePolicy:'abort'});
@@ -126,6 +220,32 @@ async function run(){
   await p.locator('#vmDel').click();
   await p.locator('#vmCancel').click();
   assert(await p.evaluate(()=>test.P().tracks[0].modulators.some(l=>l.targets.some(r=>r.field==='pan'))));
+  // Manual bank controls work outside the editor and respect active modulation.
+  assert(await p.evaluate(()=>{
+   const t=test.P().tracks[0];
+   const m=t.modulators.find(l=>l.kind==='macro');
+   const shape=t.modulators.find(l=>l.kind==='shaper');
+   test.renderDeviceChain();
+   const slider=()=>document.querySelector('.vd-macro-bank input');
+   if(!slider()?.disabled)return false;
+   shape.on=false;test.renderDeviceChain();
+   const input=slider();
+   if(input.disabled)return false;
+   input.value=19;input.dispatchEvent(new Event('input'));input.dispatchEvent(new Event('change'));
+   return m.value===.19;
+  }));
+  await p.evaluate(id=>{
+   const t=test.P().tracks[0];
+   (t.automation??={})[id]=[{bar:0,v:.1}];
+   (t.laneHeights??={})[id]=82;
+   test.openTrackModulation(t,id);
+  },id);
+  p.once('dialog',d=>d.accept());
+  await p.click('#vmDel');await p.click('#vmSave');
+  assert(await p.evaluate(id=>{
+   const t=test.P().tracks[0];
+   return !t.autoLanes.includes(id)&&!t.automation[id]&&!t.laneHeights[id]&&!t.modulators.some(m=>m.targets.some(r=>r.field===id));
+  },id));
   const output=await p.evaluate(async()=>{
    const a=VigilioDAW;
    const results={};
@@ -146,11 +266,18 @@ async function run(){
      peaks[j]=Math.max(peaks[j],Math.abs(chans[0][n]));
     }
     results[type]=peaks;
+    t.modulators=[{kind:'macro',id:'gate',value:.5,targets:[{field,lo:0,hi:.85}]},
+     {kind:'shaper',rate:'1 compás',points:[[0,0,0,true],[.5,1,0,true],[1,1]],targets:[{field:'macro:gate',lo:0,hi:1}]}];
+    const out=await a.renderMasterAudioBuffer(24,48000,{mode:'premaster',range:'loop',includeReturns:false});
+    results[type+' shaped']=[0,48000].map(i=>out.chans[0].subarray(i,i+11000).reduce((p,x)=>Math.max(p,Math.abs(x)),0));
    }
    return results;
   });
   console.log('48 kHz instrument peaks',output);
-  for(const [k,peaks] of Object.entries(output))assert(peaks[0]>.001&&peaks[0]>peaks[1]*2,k);
+  for(const [k,peaks] of Object.entries(output)){
+   const [loud,quiet]=k.endsWith(' shaped')?[peaks[1],peaks[0]]:peaks;
+   assert(loud>.001&&loud>quiet*2,k);
+  }
   assert.deepEqual(errors,[]);
   console.log('Modulation audio, clock, nested targets, UI and lanes OK');
  }finally{await b.close();}
