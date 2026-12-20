@@ -1,0 +1,15 @@
+V-Piano · C5 Stereo
+
+Source recordings: Salamander Grand Piano V3 by Alexander Holm.
+Yamaha C5 recorded in stereo. Source and credits:
+https://sfzinstruments.github.io/pianos/salamander/
+https://github.com/sfzinstruments/SalamanderGrandPiano/tree/3382bf9496bba2486f5ab0de55a264d1dfc38404
+
+Licensed under Creative Commons Attribution 3.0 Unported (CC BY 3.0).
+https://creativecommons.org/licenses/by/3.0/
+
+Adaptation for Vigilio Studio: selected 30 roots at layers 4, 9 and 15,
+trimmed starts and tails, applied fades and level calibration, and encoded
+48 kHz stereo MP3 VBR. The synthesized piano also uses spectral estimates
+from these recordings. No endorsement is implied.
+Retain this attribution when redistributing the samples.

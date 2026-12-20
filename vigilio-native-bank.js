@@ -1,8 +1,8 @@
-/* Vigilio · Bancos nativos v187. No PCM or project data in catalogue entries. */
+/* Vigilio · Bancos nativos v188. No PCM or project data in catalogue entries. */
 window.VigilioNativeBank=(()=>{
 'use strict';
 const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const names={vorchestra:'V-Orchestral Strings',vwoodwinds:'V-Woodwinds',vbrass:'V-Brass',bassharm:'V-Bass Harmonics',rider:'V-Rider',vguitar:'V-Chicha Guitar',vwinds:'V-Andes Winds',vstrings:'V-Andes Strings',vkeys:'V-Cumbia Keys',vbass:'V-Latin Bass',vperc:'V-Percussion',vsampler:'V-Sampler',drum:'Drum Rack',amp:'V-Amp',eq8:'EQ Eight',comp:'Glue Comp',gate:'Gate',deesser:'De-Esser',sat:'Saturator',trans:'Transient Shaper',mb:'Multiband',trackfx:'Delay y reverb',util:'Utility',shaper:'Shaper',colour:'Colour Resonator'};
+const names={vpiano:'V-Piano',vorchestra:'V-Orchestral Strings',vwoodwinds:'V-Woodwinds',vbrass:'V-Brass',bassharm:'V-Bass Harmonics',rider:'V-Rider',vguitar:'V-Chicha Guitar',vwinds:'V-Andes Winds',vstrings:'V-Andes Strings',vkeys:'V-Cumbia Keys',vbass:'V-Latin Bass',vperc:'V-Percussion',vsampler:'V-Sampler',drum:'Drum Rack',amp:'V-Amp',eq8:'EQ Eight',comp:'Glue Comp',gate:'Gate',deesser:'De-Esser',sat:'Saturator',trans:'Transient Shaper',mb:'Multiband',trackfx:'Delay y reverb',util:'Utility',shaper:'Shaper',colour:'Colour Resonator'};
 const styles={
  score:['Cinemático',78],pulse:['Pulso orquestal',118],jazz:['Jazz',112],chamber:['Música de cámara',82],
  ch:['Chicha peruana',100],sel:['Cumbia amazónica',108],nor:['Cumbia norteña',98],hu:['Huayno',98],aya:['Huayno ayacuchano',92],cus:['Carnaval cusqueño',112],pun:['Sikuri · Puno',104],yar:['Yaraví',72],and:['Fusión andina',96],car:['Carnaval andino',115],rom:['Cumbia romántica',94],bac:['Bachata',128],bol:['Bolero',84],fun:['Funk latino',106],vil:['Cumbia villera',92],sal:['Salsa',103],mer:['Merengue',132],reg:['Reggaetón',94],pop:['Pop latino',105],cumb:['Cumbia peruana',102],
@@ -44,6 +44,7 @@ function phrase(e,take=0){
   if(hit){hit.v=Math.max(hit.v,v);return}
   notes.push({s,p,d:Math.min(16-s,d),v,...(art?{art}:{})})}
  function hits(pattern,p,v,d=.55){steps(pattern).forEach((s,j)=>add(s,p,d,v-(j%2)*12+(s%3)))}
+ if(f==='vpiano')return window.VigilioPiano.phrase(g,i);
  if(f==='vorchestra')return window.VigilioOrchestralStrings.phrase(m,g);
  if(f==='vwoodwinds')return window.VigilioWoodwinds.phrase(m,g);
  if(f==='vbrass'){
@@ -190,6 +191,7 @@ function list(){
    }
   }
  }
+ if(window.VigilioPiano)entries.push(...window.VigilioPiano.catalogue());
  for(const [family,[labels,fn]] of Object.entries(recipes))labels.split('|').forEach((title,i)=>{
   entries.push({id:family+'.fx.'+(i+1),family,genre:names[family],title,fx:true,bpm:100,params:fn(i)})
  });
@@ -279,6 +281,7 @@ const hints={
  comp:'La prueba usa el detector interno. Verifica el sidechain externo en tu mezcla.',
  trackfx:'Conservar mezcla mantiene Delay Mix y Rev Mix. Escucha la cola entre frases.',
  vguitar:'Compara el ataque de la púa y el tiempo de rasgueo. Puedes sumar V-Amp desde la cadena de efectos.',
+ vpiano:'Escucha el ataque con distintas velocidades. Prueba CC64, CC66 y CC67 para los tres pedales.',
  vorchestra:'Cámara para líneas ligadas, Cinemático para crescendos y Pulso para spiccato. Combina gestos en Art y dibuja CC11 en el Piano Roll.',
  vwoodwinds:'Tono real. Jazz para frases con caída, Cámara para ligar y trinar o Funk para ataques cortos. CC2 controla el soplo y CC11 el nivel.',
  vbrass:'Tono real. Elige Salsa para ataques, Bolero para legato o Funk para cortes. Edita el gesto por nota con Art.',

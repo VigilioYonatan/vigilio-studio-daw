@@ -665,6 +665,7 @@ Ajusta estos valores desde los controles del DAW o en una copia del JSON. Conser
 |---|---|
 | Vigilio Synth | Elige forma, wavetable o modo, posición, afinación y ruta del oscilador. Añade unison, detune, ancho y mezcla solo hasta separar el bajo medio. Ajusta ataque, hold, decay, sustain y release con la duración real de notas. Modula cutoff o wavetable con LFO, envolvente o macro y revisa que los extremos de la modulación sean utilizables. Mantén centrado el sub. En FX, empieza por los módulos que tengan una función clara. |
 | V-Chicha Guitar | Elige modelo y pastilla. Equilibra Pick Bright y Sustain con la caja y el güiro. Ajusta Strum para el rasgueo y usa trémolo, vibrato y ruido de cuerda con intención. En un punteo, comprueba que el ataque se distinga sin ocupar todo el click del kick. Si el patch trae amp, equilibra su salida, gabinete y efectos escuchando el conjunto. |
+| V-Piano | Escucha un acorde suave y fuerte. En el Piano Roll usa CC64 para sostener y levanta el pedal al cambiar de armonía. CC66 captura solo las teclas que ya suenan al pisarlo. CC67 suaviza los próximos ataques. |
 | V-Orchestral Strings | Compara Violín y Sección de violines en tono de concierto. En el Piano Roll usa Art por nota. Une dos notas para un portamento continuo o un glissando por semitonos. CC2 mueve la presión del arco, CC11 la expresión, CC1 el vibrato y CC74 la posición. |
 | V-Woodwinds | Elige una madera y toca en tono de concierto. Prueba un saxo, una flauta, un clarinete o una caña doble. En Piano Roll mantén una nota y elige un trino de medio tono o tono entero en Art. Baja Gesto para acelerarlo. Dibuja CC2 para el soplo y CC11 para el nivel. |
 | V-Brass | Toca en tono de concierto. Banco ofrece frases por registro. Art en el Piano Roll prevalece sobre el gesto de pista. Usa CC2 para soplo y brillo, CC11 para nivel y CC1 para vibrato. |
@@ -1548,6 +1549,7 @@ Trabaja primero en clips de 2 a 4 compases. Usa Session para escuchar alternativ
 | Vigilio Synth · `serum` | Crea un sub de fundamental estable y otro patch para el medio. En el medio varía posición de wavetable, modulación y tiempo de caída entre pregunta y respuesta. Evalúa el resultado con el sub en mono. |
 | Drum Rack · `drum` | Crea kick, caja, ghost y hat como pads separados. Usa síntesis para el cuerpo y una muestra con un ataque distinto cuando ayude. Corrige nivel, afinación y duración de cada pad antes de procesar el bus. |
 | V-Chicha Guitar · `vguitar` | Compón una línea de punteo con dos terminaciones. Variar el ataque y la duración entre notas ligadas y apagadas ayuda a expresar la frase. Coloca el espacio en la cola de la respuesta. |
+| V-Piano · `vpiano` | Usa `native.bank` para elegir entre 60 sonidos. En `instrument.configure` ajusta `model`, `curve`, `dynamics` y `release`. En `midi.expression` usa `pedal`, `sostenuto` y `soft`. CC64 de 1 a 63 da medio pedal y 64–127 sostiene. Las muestras son opcionales. El mapa manual usa C4 = MIDI 60. |
 | V-Orchestral Strings · `vorchestra` | Busca en `native.bank` los géneros `chamber`, `score` y `pulse`. En `instrument.configure` elige `violin`, `viola`, `cello`, `doubleBass`, `electricViolin`, `violins`, `violas`, `cellos`, `basses` u `orchestra`. En `midi.add` usa `art` para sustain, legato, staccato, spiccato, pizzicato, tremolo, portamento, glissando, harmonics, colLegno, ponticello o tasto. El tutti dobla la altura escrita según el registro. Escribe las voces del acorde en MIDI. |
 | V-Woodwinds · `vwoodwinds` | Busca `native.bank` por `family: vwoodwinds` y géneros `jazz`, `chamber` o `fun`. En `instrument.configure` usa `altoSax`, `tenorSax`, `baritoneSax`, `sopranoSax`, `flute`, `clarinet`, `bassClarinet`, `piccoloFlute`, `oboe`, `bassoon` o `englishHorn`. Para `midi.add` usa `art` por nota con sustain, legato, staccato, marcato, scoop, fall, growl, flutter, trillHalf, trillWhole o doit. |
 | V-Brass · `vbrass` | Metales sintetizados. Busca `native.bank` por `family: vbrass` y `genre: sal`, `bol` o `fun`. Elige modelo con `instrument.configure`. En `midi.expression`, `breath` (CC2) o presión de canal modulan el soplo, `expression` (CC11) el nivel y `timbre` (CC74) el brillo. En `midi.add` usa `art` por nota para sustain, staccato, marcato, legato, scoop, fall, doit, growl, flutter, shake o rip. |
@@ -1593,7 +1595,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-655 parámetros de 33 familias en v187. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+691 parámetros de 34 familias en v188. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 315
 
@@ -1956,6 +1958,47 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | pickSnap | Pick Snap | number · % | 0 a 100 | 1 | 45 | — | No | — |
 | bodyMix | Cuerpo | number · % | 0 a 100 | 1 | 0 | — | No | — |
 | pluckBend | Tensión | number · ct | 0 a 35 | 1 | 0 | — | No | — |
+
+#### V-Piano · vpiano · 36
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| model | Instrumento | string | — | — | "concert" | concert · studio · upright · felt · cinema · honky · tine · reed · egrand · digital · toy · prepared | No | — |
+| curve | Respuesta | string | — | — | "normal" | normal · soft · hard · custom | No | — |
+| poly | Polifonía | string | — | — | "64" | 32 · 64 · 128 · 256 | No | — |
+| repedal | Repedal | boolean | — | — | true | — | No | — |
+| bright | Brillo | number | 0 a 100 | 1 | 52 | — | No | — |
+| body | Cuerpo | number | 0 a 100 | 1 | 52 | — | No | — |
+| lid | Tapa | number | 0 a 100 | 1 | 63 | — | No | — |
+| decay | Duración | number | 20 a 160 | 1 | 100 | — | No | — |
+| gain | Ganancia | number | 0 a 120 | 1 | 72 | — | No | — |
+| dynamics | Dinámica | number | 0 a 100 | 1 | 74 | — | No | — |
+| hammer | Dureza | number | 0 a 100 | 1 | 53 | — | No | — |
+| strike | Impacto | number | 5 a 38 | 1 | 13 | — | No | — |
+| attack | Ataque | number · ms | 1 a 65 | 1 | 3 | — | No | — |
+| release | Salida | number · ms | 35 a 1400 | 1 | 215 | — | No | — |
+| stiffness | Rigidez | number | 0 a 100 | 1 | 50 | — | No | — |
+| unison | Unísono | number | 0 a 100 | 1 | 55 | — | No | — |
+| resonance | Simpatía | number | 0 a 100 | 1 | 44 | — | No | — |
+| stretch | Stretch | number · ct | -25 a 45 | 1 | 9 | — | No | — |
+| tune | La 4 | number · Hz | 415 a 466 | 0.1 | 440 | — | No | — |
+| action | Martillo | number | 0 a 100 | 1 | 28 | — | No | — |
+| keyNoise | Teclas | number | 0 a 100 | 1 | 18 | — | No | — |
+| damper | Apagador | number | 0 a 100 | 1 | 22 | — | No | — |
+| pedalNoise | Pedal | number | 0 a 100 | 1 | 14 | — | No | — |
+| half | Medio pedal | number | 0 a 100 | 1 | 60 | — | No | — |
+| width | Estéreo | number | 0 a 100 | 1 | 72 | — | No | — |
+| room | Sala | number | 0 a 100 | 1 | 22 | — | No | — |
+| distance | Distancia | number | 0 a 100 | 1 | 22 | — | No | — |
+| air | Ambiente | number | 0 a 100 | 1 | 24 | — | No | — |
+| balance | Perspectiva | number | -100 a 100 | 1 | 0 | — | No | — |
+| pickup | Pastilla | number | 0 a 100 | 1 | 51 | — | No | — |
+| drive | Drive | number | 0 a 100 | 1 | 12 | — | No | — |
+| tremolo | Trémolo | number | 0 a 100 | 1 | 23 | — | No | — |
+| rate | Velocidad | number · Hz | 1 a 12 | 0.1 | 4.2 | — | No | — |
+| chorus | Chorus | number | 0 a 100 | 1 | 19 | — | No | — |
+| sampleMix | Muestras | number | 0 a 100 | 1 | 70 | — | No | — |
+| touch | Curva | number | -90 a 90 | 1 | 0 | — | No | — |
 
 #### V-Orchestral Strings · vorchestra · 18
 
