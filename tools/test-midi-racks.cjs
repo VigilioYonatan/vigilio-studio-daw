@@ -1,7 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
 const html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.VigilioDAW={',
- 'window.mrt={P:()=>P,UI,rackKeyDown,toggleFreezeTrack,MediaPool,collectRequiredAudioJobsForWindow,buildGraph,setDockMode,startSessionPlayback,renderDeviceChain,openNoteRack,MR,STUDIO_SCALES,migrateProjectSchema,rackInstrument,applyTrackMidiFx,getIndexedProjectClipsByTrack,getCachedClipMidiEvents,encodeProjectMidi,parseMidiFileDetailed,shaperNoteHits,clipPreviewProject,_vdActiveLive,playbackState,scheduleSessionTrackPass,stopSessionTrackSources,_sessActiveClips,_sessStoppedTracks,computeAllTrackAudibility,_sessPendingEvents,gen:()=>_playGen};window.VigilioDAW={');
+ 'window.mrt={P:()=>P,UI,captureHeldPianoPedals,getTrackLatencyMs,rackKeyDown,toggleFreezeTrack,MediaPool,collectRequiredAudioJobsForWindow,buildGraph,setDockMode,startSessionPlayback,renderDeviceChain,openNoteRack,MR,STUDIO_SCALES,migrateProjectSchema,rackInstrument,applyTrackMidiFx,getIndexedProjectClipsByTrack,getCachedClipMidiEvents,encodeProjectMidi,parseMidiFileDetailed,shaperNoteHits,clipPreviewProject,_vdActiveLive,playbackState,scheduleSessionTrackPass,stopSessionTrackSources,_sessActiveClips,_sessStoppedTracks,computeAllTrackAudibility,_sessPendingEvents,gen:()=>_playGen};window.VigilioDAW={');
 async function run(){
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
  try{
@@ -129,6 +129,8 @@ async function run(){
     const jobs=options=>mrt.collectRequiredAudioJobsForWindow(offline,sampled,0,2,options).map(x=>x.estBytes);
     const arr=jobs({}),session=jobs({sessionClips:[clip],isSession:true,audibleOnly:true});
     check(arr.length===1&&arr[0]===sample.channels[0].byteLength&&session.join()===arr.join(),'session sample prefetch '+arr+' vs '+session);
+    sampler.frozen=true;sampler.frozenAssetIds=[{continuous:true,rackPrint:true,assetId:'arrangement-only'}];
+    check(jobs({sessionClips:[clip],isSession:true,audibleOnly:true}).join()===arr.join(),'warm frozen layer in Session');
    }finally{mrt.MediaPool.delete(testAsset);}
    const s=mrt.playbackState,old=mrt.P(),base=old.tracks.length;
    old.tracks.push(a,b,c);mrt._sessActiveClips.set(base,clip.id);
@@ -172,6 +174,23 @@ async function run(){
     check(times.every(([,p],i)=>p===[60,64,67][i%3]),'live arp restarts at step '+times.findIndex(([,p],i)=>p!==[60,64,67][i%3]));
     mrt._vdActiveLive.get('long').stop();
     check(!next&&!heldNotes.size,'live arp timer or notes leaked');
+    const prev={playing:s.playing,startCtxTime:s.startCtxTime,startBarSec:s.startBarSec,previousArrangementPass:s.previousArrangementPass};
+    const bpm=old.bpm,loop=old.loopOn,readOff=mrt.UI.autoOff;
+    try{
+     Object.assign(s,{playing:true,startCtxTime:0,startBarSec:0,previousArrangementPass:null});
+     old.tempoMap=[];old.bpm=120;old.loopOn=false;mrt.UI.autoOff=false;
+     clock.currentTime=0;times.length=0;
+     b.instrumentRack=rack([{target:'',start:64}],true);
+     b.automation['select:instrumentRack']=[{bar:0,v:0,shape:'step'},{bar:4,v:1,shape:'step'},{bar:8,v:0,shape:'step'},{bar:12,v:1}];
+     mrt.rackKeyDown('rest',b,60,111,{});
+     for(let i=0;i<140&&next&&clock.currentTime<24.1;i++)next();
+     check(times[0]?.[0]===8&&times[0]?.[1]===67&&times.some(([t])=>Math.abs(t-24)<.002)&&!times.some(([t])=>t>=16&&t<24),
+      'held arp did not resume after a silent selector window '+JSON.stringify([times[0],times.at(-1)]));
+    }finally{
+     mrt._vdActiveLive.get('rest')?.stop();mrt._vdActiveLive.delete('rest');
+     Object.assign(s,prev);old.bpm=bpm;old.loopOn=loop;mrt.UI.autoOff=readOff;
+     delete b.instrumentRack;delete b.automation['select:instrumentRack'];
+    }
    }finally{
     Object.assign(window,original);old.tempoMap=tempo;s.posBar=bar;delete b.midiRack;mrt._vdActiveLive.delete('long');
    }
@@ -295,6 +314,29 @@ async function run(){
    testKeyboard.send(0x83,60,0);
    check(voices.size===2,'MIDI channel isolation');
    testKeyboard.disconnect();check(!voices.size,'port disconnected');
+   const pianoInput=P.tracks.find(t=>t.pluginId==='vpiano');
+   const pedals=()=>{const cc=[];VigilioPiano.snapshotPedals(pianoInput,(_,k,v)=>cc.push([k,v]));return cc;};
+   const send=data=>window.__vdInjectMidiTest({currentTarget:{name:'Controller',id:'pedals'},data});
+   mrt.UI.selTrack=P.tracks.indexOf(pianoInput);
+   send([0xb2,64,127]);
+   check(pedals().length===1,'piano pedal');
+   mrt.UI.selTrack=ti;
+   send([0xb2,64,0]);
+   check(!pedals().length,'piano still sustained after track switch');
+   host.instrumentRack.chains.push({...chain,target:pianoInput.id});
+   send([0xb2,67,127]);send([0xb2,66,127]);
+   check(pedals().length===2,'layered piano soft and sostenuto');
+   const state=mrt.playbackState,oldRec={recording:state.recording,recMidiTrackIdx:state.recMidiTrackIdx,recPianoPedals:state.recPianoPedals};
+   Object.assign(state,{recording:true,recMidiTrackIdx:ti,recPianoPedals:[]});
+   try{
+    mrt.captureHeldPianoPedals(host);
+    mrt.UI.selTrack=idx;
+    send([0xb2,121,0]);
+    check(!pedals().length,'reset layer pedals');
+    check(state.recPianoPedals.map(e=>e.data.join('/')).join()==='66/127,67/127,121/0'&&state.recPianoPedals.every(e=>e.status===178),'record pedals across track switch');
+   }finally{Object.assign(state,oldRec);mrt.UI.selTrack=ti;}
+   host.instrumentRack.chains.pop();
+   check(!voices.size,'MIDI pedal test leaked voices');
    const layer=P.tracks[idx];
    await mrt.toggleFreezeTrack(idx,{tailSec:.1});
    const print=layer.frozenAssetIds?.[0];
@@ -305,6 +347,13 @@ async function run(){
    check(list().length===1&&list()[0].kind==='audio','no doubled MIDI');
    chain.shift=5;
    check(list().length===1&&list()[0].kind==='midi','stale freeze bypassed');
+   const patch=P.serumStates[dest].patch;
+   const align=patch.phaseAlign,clean=patch.outputClean;
+   patch.phaseAlign=1;patch.outputClean=0;
+   const expected=mrt.getTrackLatencyMs({...layer,frozen:false},P,48000);
+   const actual=mrt.getTrackLatencyMs(layer,P,48000);
+   check(actual===expected&&actual>0,'stale print latency '+actual+' expected '+expected);
+   patch.phaseAlign=align;patch.outputClean=clean;
    chain.shift=0;
    check(list()[0].kind==='audio','restore print');
    await D.startPlayback(0);const freezePeak=await read();
@@ -333,7 +382,30 @@ async function run(){
    check(pianoClips().length===1&&pianoClips()[0].kind==='audio','nested freeze');
    middle.instrumentRack.chains[1].shift=7;
    check(pianoClips()[0].kind==='midi','nested print invalidation');
-   return {arrangement,session,freezePeak};
+   await mrt.toggleFreezeTrack(piano);
+   await mrt.toggleFreezeTrack(restoredLayer);
+   restored.bpm=120;restored.tempoMap=[];restored.bars=2;
+   const main=restored.tracks.indexOf(root);
+   restored.clips=[0,1].map(i=>({id:'sustain'+i,track:main,start:i,len:1,kind:'midi',name:'CC64',
+    notes:i?[]:[{p:53,s:8,d:3,v:110}],playMidiExpression:true,
+    midiExpression:[{bar:i?.55:.1,status:176,data:[64,i?0:127]}]}));
+   const pianoGates=[],play=VigilioPiano.play;
+   VigilioPiano.play=(...args)=>{pianoGates.push(args[7]?.pedal?.end);return play(...args)};
+   try{await mrt.toggleFreezeTrack(piano,{tailSec:.1});}finally{VigilioPiano.play=play;}
+   const channels=mrt.MediaPool.get(restored.tracks[piano].frozenAssetIds[0].assetId).channels;
+   const peak=t=>channels[0].subarray(t*48000,(t+.1)*48000).reduce((v,f)=>Math.max(v,Math.abs(f)),0);
+   check(pianoGates[0]===1.55&&peak(2.7)>.0001,'sustain ended at bar '+pianoGates+' peak '+peak(2.7));
+   // A changed upstream CC must bypass the stale print without losing the shared pedal.
+   restored.clips[1].midiExpression[0].bar=.4;
+   const resumed=[];
+   VigilioPiano.play=(...args)=>{resumed.push(args[7]?.pedal?.end);return play(...args)};
+   try{
+    const oc=new OfflineAudioContext(2,48000,48000);
+    mrt.buildGraph(oc,restored,1.05,1.48,0,oc.destination,{offline:true,onlyTrackIdx:piano,includeReturns:false,premaster:true});
+    const audio=await oc.startRendering();
+    check(resumed.includes(1.4)&&audio.getChannelData(0).some(v=>Math.abs(v)>.0001),'seek into sustain after upstream edit '+resumed);
+   }finally{VigilioPiano.play=play;}
+   return {arrangement,session,freezePeak,pianoGates,heldPeak:peak(2.7),resumed};
   }));
   assert.deepEqual(errors,[]);
   console.log('MIDI racks, nested routing, stems, Session, simulated Web MIDI, selector, editor, layer freeze and package OK');
