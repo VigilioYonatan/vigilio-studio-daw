@@ -27,6 +27,34 @@ async function run(){
    const input=[{s:0,d:4,p:60,v:100}];
    const clip={id:'c1',start:0,track:0,kind:'midi',len:1,notes:input};
    const project={...mrt.P(),tracks:[a,b,c],clips:[clip],bpm:120,tsNum:4,tsDen:4,bars:2,tempoMap:[],master:{},serumStates:{},drumRacks:{}};
+   const process=(chain,data=input)=>fx({...a,midiRack:rack([chain])},data,clip,16,project);
+   const fixed={on:true,low:80,high:80},echo={on:true,count:3,feedback:50,rate:.5,shift:7,gate:50};
+   const all={dynamics:fixed,random:{on:true,chance:100,direction:1,choices:1,step:12},
+    lengthFx:{on:true,rate:1/3,gate:75},echo};
+   const gesture={...input[0],channel:3,art:'slide',from:57};
+   const four=process(all,[gesture]);
+   check(four.map(e=>[e.p,e.s,e.d,e.v,e.from]).join()==='72,0,1,80,69,79,2,1,40,76,86,4,1,20,83,93,6,1,10,90','four processors '+JSON.stringify(four));
+   check(four.every(e=>e.channel===3&&e.art==='slide')&&gesture.v===100&&gesture.p===60,'immutable source + articulation');
+   check(process({dynamics:{on:true,low:127,high:1}})[0].v===28,'reverse velocity');
+   check(process({dynamics:{on:true,curve:60}})[0].v>100,'curve');
+   check(process({lengthFx:{on:true,relative:1,gate:50}})[0].d===2,'relative gate');
+   check(process({arp:'up',arpRate:.25,lengthFx:{on:true,rate:.125}}).every(e=>e.d===.5),'length after arp');
+   const seq=Array.from({length:16},(_,s)=>({...gesture,s})),variation=seed=>process({random:{on:true,seed,chance:100}},seq).map(x=>x.p).join();
+   check(variation(2)===variation(2)&&variation(2)!==variation(3),'seeded variation');
+   check(process({random:{on:true,chance:0}})[0].p===60,'zero chance');
+   check(process({...all,echo:{...echo,wet:1}},[{...gesture,s:13.5}])[0].d===.5,'clip truncates echo');
+   check(process(all,[{...gesture,s:14}]).length===1,'no echo at clip end');
+   check(process({echo},[{...gesture,p:126}]).length===1,'no clipped echo pitch');
+   check(process({echo:{...echo,shift:0}})[0].d===2,'same-pitch retrigger');
+   const safe=rack([{echo:{on:true,rate:0,count:1e8},dynamics:{low:0,high:-10},random:{step:0}}]).chains[0];
+   check(safe.echo.count===8&&safe.echo.rate===.5&&safe.random.step===1&&safe.dynamics.low===1,'normalize ranges');
+   a.midiRack=rack([all]);
+   check(await midi(true)==='72,79,86,93'&&await midi(false)==='60','processed vs dry export');
+   check(notes(a,clip,16,project).length===4,'cached echo');
+   a.midiRack.chains[0].echo.count=1;
+   check(notes(a,clip,16,project).length===2,'cache invalidation');
+   check(mrt.shaperNoteHits(project,0,{postFx:true,note:79,velocity:1}).length===1,'echo shaper');
+   delete a.midiRack;
    const highNotes=(p,params)=>fx({...a,midiRack:rack([params])},[{...input[0],p}]).map(n=>n.p).join();
    check(highNotes(126,{chord:'fifth'})==='126','omit out-of-range fifth');
    check(highNotes(120,{chord:'fifth'})==='120,127','valid upper boundary');
@@ -113,6 +141,15 @@ async function run(){
     const buffer=(await oc.startRendering()).getChannelData(0);
     return Math.sqrt(buffer.reduce((s,v)=>s+v*v,0)/buffer.length);
    }
+   const prevRack=a.midiRack;
+   a.midiRack=rack([{...all,echo:{...echo,wet:1}}]);
+   for(const live of [true,false]){
+    const ctx=new OfflineAudioContext(2,48000,48000);
+    mrt.buildGraph(ctx,project,0,.5,0,ctx.destination,{offline:!live,premaster:true,includeReturns:false,onlyTrackIdx:1});
+    const data=(await ctx.startRendering()).getChannelData(0);
+    check(data.every(Number.isFinite)&&!data.subarray(0,11000).some(v=>Math.abs(v)>1e-6)&&data.subarray(12000,19500).some(v=>Math.abs(v)>.0001),'wet echo onset, live graph '+live);
+   }
+   a.midiRack=prevRack;
    const low=await render(false,1),high=await render(false,2);
    check(low>.0005&&high<1e-6,'stems '+low+' '+high);
    a.instrumentRack.chains[1].min=80;
@@ -167,6 +204,16 @@ async function run(){
     window.clearTimeout=()=>{next=null;};
     window.vdLiveNoteOn=(id,p)=>{times.push([clock.currentTime,p]);heldNotes.add(id);};
     window.vdLiveNoteOff=id=>heldNotes.delete(id);
+    b.midiRack=rack([{lengthFx:{on:true,rate:.25},echo:{...echo,count:5,rate:4,feedback:90}}]);
+    mrt.rackKeyDown('short',b,60,111,{});
+    original.vdLiveNoteOff('short');
+    for(let i=0;i<23&&next&&mrt._vdActiveLive.size;i++)next();
+    check(times.length===6&&times.every(([t],i)=>Math.abs(t-i*1.6)<.002)&&!heldNotes.size&&!mrt._vdActiveLive.size,'finite clock and detached tail '+JSON.stringify(times));
+    clock.currentTime=0;times.length=0;
+    mrt.rackKeyDown('stop',b,60,111,{});
+    original.vdLiveNoteOff('stop',{force:true});
+    check(!next&&!heldNotes.size&&!mrt._vdActiveLive.size,'panic cancels pending taps');
+    clock.currentTime=0;times.length=0;
     b.midiRack=rack([{chord:'triad',arp:'up',arpRate:.5}]);
     mrt.rackKeyDown('long',b,60,111,{});
     for(let i=0;i<75&&next;i++)next();
@@ -213,7 +260,7 @@ async function run(){
   const click=async action=>p.click('#vdNoteRack [data-do="'+action+'"]');
   await p.evaluate(()=>VigilioDAW.setOctaveStd('c3'));
   await show('midiRack');
-  assert.equal(await p.locator('#nrResult').innerText(),'C3');
+  assert.equal(await p.locator('#nrResult').innerText(),'C1'); // first pad of the drum track
   assert.match(await p.locator('#vdNoteRack [data-do="split"]').innerText(),/C3/);
   await p.evaluate(()=>{
    const inject=data=>testKeyboard.send(...data);
@@ -223,11 +270,32 @@ async function run(){
   assert.equal(await p.inputValue('#nrVel'),'86');
   assert.match(await p.innerText('#nrInput'),/Keys · Canal 3/);
   await p.fill('#nrPitch','60');await p.fill('#nrVel','100');
+  await p.fill('#nrPitch','36');await click('test');
+  assert(await p.evaluate(()=>[...mrt._vdActiveLive.keys()].some(k=>k.startsWith('rackPreview_'))&&!mrt.P().tracks[mrt.UI.selTrack].midiRack),'draft audition');
+  await click('test');
+  assert(await p.evaluate(()=>!mrt._vdActiveLive.size),'stop draft');
+  await p.fill('#nrPitch','60');
   await click('add');
   await p.selectOption('#vdNoteRack [data-k="chord"]','triad');
   await click('split');await settle(p);
+  const panel=k=>p.click('#vdNoteRack [data-panel="'+k+'"]');
+  const field=k=>p.locator('#vdNoteRack [data-fx="'+k+'"]');
+  await p.check('#nrFxOn');await field('curve').fill('50');
+  await panel('random');await p.check('#nrFxOn');await click('seed');
+  await field('chance').fill('0');
+  await panel('lengthFx');await p.check('#nrFxOn');
+  await field('relative').selectOption('1');assert(await field('rate').isDisabled());
+  await field('gate').fill('50');
+  await panel('echo');await p.check('#nrFxOn');
+  await field('count').fill('2');await field('shift').fill('12');
+  assert.match(await p.innerText('#nrSummary'),/9 notas.*Duración 0.5/);
+  assert.equal(await p.locator('#nrNotes rect').count(),9);
   if(process.env.VD_CAPTURE)await p.locator('#vdNoteRack').screenshot({path:process.env.VD_CAPTURE+'.midi.png'});
-  await click('apply');await show('instrumentRack');
+  await click('test');
+  assert.match(await p.innerText('#nrInput'),/pads asignados/);
+  await p.fill('#nrPitch','36');await click('test');
+  await click('apply');assert(await p.evaluate(()=>!mrt._vdActiveLive.size),'apply cancels preview');
+  await show('instrumentRack');
   await p.selectOption('#nrNew','vpiano');await click('new');await click('vel');
   await p.check('#nrNested');
   if(process.env.VD_CAPTURE)await p.locator('#vdNoteRack').screenshot({path:process.env.VD_CAPTURE+'.instrument.png'});
@@ -243,10 +311,19 @@ async function run(){
    mrt.UI.selTrack=project.tracks.findIndex(tr=>tr.id===host.id);
    mrt.setDockMode('chain');mrt.renderDeviceChain();
    const t=project.tracks.find(tr=>tr.id===host.id),layer=t.instrumentRack.chains[1];
+   const route=t.midiRack.chains[1];
+   if(!route.dynamics.on||route.dynamics.curve!==50||route.random.seed!==2||route.random.chance!==0||
+      route.lengthFx.relative!==1||route.echo.count!==2||route.echo.shift!==12||t.midiRack.chains[0].echo)throw Error('FX package');
    return t.midiRack.chains[1].chord==='triad'&&layer.nested&&layer.min===81&&project.tracks.find(x=>x.id===layer.target)?.pluginId==='vpiano';
   }));
   await p.setViewportSize({width:360,height:780});
   await settle(p);
+  await show('midiRack');
+  for(const id of ['dynamics','random','lengthFx','echo']){
+   await panel(id);
+   assert(await p.locator('#vdNoteRack').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'mobile '+id);
+  }
+  await click('close');
   await show('instrumentRack');
   assert(await p.locator('#vdNoteRack').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'mobile layout');
   await click('new');await click('close');
@@ -310,6 +387,12 @@ async function run(){
    inject([0xB0,123,0]);check(!voices.size,'all notes off');
    D.stopPlayback();mrt.UI.autoOff=false;
    delete host.automation['select:instrumentRack'];chain.start=0;
+   host.midiRack=mrt.MR.normalize({chains:[{echo:{on:true,count:3}}]},false);
+   testKeyboard.send(0x93,60,110);testKeyboard.send(0x83,60,0);
+   check([...voices.keys()].some(k=>k.includes('_tail_')),'short key leaves echo tail');
+   testKeyboard.send(0xb3,123,0);
+   check(!voices.size,'hardware all notes off cancels tails');
+   delete host.midiRack;
    testKeyboard.send(0x93,60,110);testKeyboard.send(0x94,60,109);
    testKeyboard.send(0x83,60,0);
    check(voices.size===2,'MIDI channel isolation');
