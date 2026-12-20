@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v198">
+<meta name="vigilio-release" content="v199">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -4285,6 +4285,37 @@ function vdBindDeviceButton(button,onPress) {
 .vd-devcard[data-devtype="eq8"],.vd-devcard[data-devtype="rack"]{--vd-fx-card-width:352px}
 .vd-devcard[data-devtype="mb"]{--vd-fx-card-width:390px}
 .vd-devcard[data-devtype="shaper"]{--vd-fx-card-width:368px}
+
+.vd-note-racks{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px}
+.vd-note-racks button{padding:5px 2px;font-size:10px}
+#vdNoteRack{width:min(868px,96vw);padding:0;box-sizing:border-box;max-height:93dvh;background:#101720;border:1px solid #39495a;border-radius:12px;color:#eef5fc;font:12px system-ui;box-shadow:0 25px 100px #000b;color-scheme:dark}
+#vdNoteRack::backdrop{background:#040913ad}
+#vdNoteRack :is(header,footer,.nr-line){display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#vdNoteRack :is(header,footer){padding:12px 16px;background:#18212d}
+#vdNoteRack strong{display:block;font-size:17px}
+#vdNoteRack small,#vdNoteRack p{color:#a2b4c7;line-height:1.5}
+#vdNoteRack header div,#vdNoteRack footer [data-do=remove]{margin-right:auto}
+#vdNoteRack main{display:grid;grid-template-columns:minmax(245px,34%) 1fr;gap:1px;background:#344256}
+#vdNoteRack section{min-width:0;background:#101720;padding:15px;display:flex;flex-direction:column;gap:13px}
+#vdNoteRack section+section{background:#141d29}
+#vdNoteRack label{color:#b6c6d8;font-size:11px}
+#vdNoteRack :is(input,select,button){box-sizing:border-box;min-width:0;max-width:100%;font:inherit;accent-color:#58e6cd}
+#vdNoteRack :is(select,input:not([type=checkbox],[type=range]),button){padding:6px 8px;border-radius:5px}
+#vdNoteRack label :is(select,input[type=number]){display:block;width:100%;margin-top:5px}
+#vdNoteRack .nr-line :is(select,input){flex:1 1 80px;width:0}
+#vdNoteRack .nr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}
+#vdNoteRack .fx{grid-template-columns:repeat(auto-fit,minmax(106px,1fr))}
+#vdNoteRack .check{grid-template-columns:78px 78px minmax(0,1fr);align-items:center;background:#0c121d;padding:10px;border-radius:7px}
+#vdNoteRack output{color:#58e6cd;font:12px/1.5 monospace;overflow-wrap:anywhere}
+#vdNoteRack .nr-list{display:grid;gap:5px}
+#vdNoteRack .nr-list button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:7px;padding:9px}
+#vdNoteRack .nr-list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vdNoteRack [aria-pressed=true]{background:#163849;border-color:#39bfff}
+#vdNoteRack i{position:relative;height:4px;background:#344457;grid-column:1/-1}
+#vdNoteRack u{position:absolute;inset-block:0;background:#7991af}
+#vdNoteRack .hit u{background:#58e6cd}
+@media(max-width:680px){#vdNoteRack main{grid-template-columns:100%}#vdNoteRack section{padding:10px}#vdNoteRack .nr-list{max-height:145px;overflow:auto}#vdNoteRack .check{grid-template-columns:1fr 1fr}#vdNoteRack .check output{grid-column:1/-1}#vdNoteRack footer{position:sticky;bottom:0}}
+
 .vd-devcard[data-devtype="midifx"]{--vd-fx-card-width:290px}
 .vd-devcard[data-devtype="amp"]{--vd-fx-card-width:484px}
 .vd-devcard[data-devtype]>.vd-dev-body{scrollbar-gutter:stable}
@@ -6379,8 +6410,12 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Interpretación.** Pulsa **Aplicar** para ver las macros en la cadena. Arrastra el deslizador de una macro manual. Los parámetros continuos estáticos compatibles responden durante el gesto. Las rutas programadas y los instrumentos se actualizan al soltar. **Carril** guarda los cambios y abre la automatización de la macro. Si aparece MOD, ajusta el carril o el modulador que la controla. Duplicar crea otra macro independiente con los mismos destinos. Los desplazamientos se suman y se limitan al rango de cada destino.
 - **Shaper universal.** En **Shaper** elige una forma inicial y una duración, por ejemplo Gate a 1 compás. Añade o mueve puntos, ajusta el nivel y la curva del tramo siguiente o marca **Escalón**. Mayús libera la rejilla y el clic derecho elimina puntos interiores. Puedes trabajar con hasta 65 puntos por ciclo, deshacer cambios de forma, invertir niveles o reproducir la curva al revés. Ajusta Smooth para suavizar cortes. Vincula el resultado al destino o a una macro de la misma pista. Los LFO también pueden mover macros. Para evitar ciclos, una macro solo controla parámetros finales.
 - **Envelope Follower.** En Modulación → Follower selecciona una fuente previa a los efectos, en la misma pista o en otra pista de instrumento o audio. Usa Pico para ataques o RMS para cuerpo. Filtra el detector y ajusta sensibilidad, ataque, hold y release. Para bajar el bajo con cada kick, elige la pista del kick y vincula Volumen de 75 a 35 %. La gráfica ilustra un pulso de prueba. El detector usa AudioWorklet y actúa directamente sobre destinos continuos de mezcla y efectos. Para un instrumento o pad usa Imprimir en un carril. Esta acción analiza la selección o el loop de hasta 120 segundos y guarda una copia editable. No sustituye puntos existentes. Si cambias la fuente, vuelve a imprimir en un tramo libre.
-- **Shaper MIDI.** Cambia Transporte a Shaper MIDI, elige la pista del arreglo y filtra por número MIDI y velocity mínima. Con una curva de 1/4, cada nota válida vuelve al principio de la forma. Al terminar vuelve al valor base o repite si activas Repetir. No recibe directamente el teclado externo mientras tocas.
+- **Shaper MIDI.** Cambia Transporte a Shaper MIDI, elige la pista del arreglo y filtra por número MIDI y velocity mínima. Con una curva de 1/4, cada nota válida vuelve al principio de la forma. Al terminar vuelve al valor base o repite si activas Repetir. Puedes elegir Notas del clip o Después de MIDI FX y capas. Para evitar ciclos, un Shaper MIDI que mueve el selector de notas toma el disparo de las notas originales para ese destino. El disparo del Shaper usa Arrangement y no recibe directamente el teclado externo mientras tocas.
 - **Variaciones.** En Macro configura los controles, escribe un nombre y pulsa Capturar. Cada destino admite una curva lineal, rápida o progresiva. Conserva hasta 16 variaciones de valores manuales por pista. Recuperar cambia el borrador. Pulsa Aplicar para guardar y escuchar. Los carriles conservan la prioridad.
+- **Instrument Rack.** En Device Chain abre Instrument Rack, junto a Modulación. Desde una pista de piano, crea V-Orchestral Strings o vincula una pista existente. Usa Capas para oírlas juntas o Dividir por fuerza para tocar piano con velocity 1–80 y cuerdas con 81–127. Dividir en Do4 envía 0–59 a la primera ruta y 60–127 a la segunda. Prueba MIDI indica el destino de una nota a la entrada del rack. Pulsa Aplicar y toca el teclado o reproduce el clip.
+- **Mezcla de capas.** Hay hasta ocho destinos distintos por rack, contando el propio instrumento. Cada pista conserva mezclador, efectos, automatización y clips. Los controles Solo y Silenciar dentro del rack afectan únicamente al envío de notas. Al retirar el rack se conservan las pistas. Los envíos se hacen una vez. Una capa procesa sus MIDI FX sin reenviar las notas a otro Instrument Rack. Desactiva las conexiones antes de congelar. En una pista MIDI vacía se propone un Synth nuevo al aplicar. Puedes elegir otra pista antes de guardar.
+- **MIDI Effect Rack.** Los MIDI FX en serie procesan primero la entrada. Después pasan las notas por hasta ocho rutas paralelas antes del Instrument Rack. Cada ruta admite zona de teclado y velocity, transposición, fuerza de salida, escala, acorde y arpegio. Prueba una ruta directa y otra a +12 con arpegio ascendente de 1/8. Sin escala, la tríada del rack es mayor. Activa Unir ataques coincidentes para conservar la mayor velocity y duración si dos rutas disparan la misma nota a la vez. Volcar MIDI escribe las notas en el clip y desactiva el procesamiento MIDI de la pista. Exportar MIDI con efectos incluye las capas. La exportación sin procesar conserva la interpretación original.
+- **Selectores.** En cada rack usa Aplicar + carril o busca Selector en Modulación. El selector de 0 a 127 elige las zonas de las rutas en cada ataque. El fundido reduce la velocity fuera de la zona. En el arreglo se leen el carril, las macros, el LFO y el Shaper. En la prueba manual se utiliza el valor guardado del selector. Revisa el nivel de salida cuando varias capas coincidan.
 - **Parallel FX Rack.** Puedes crear hasta 8 cadenas con 8 efectos compatibles en serie por cadena. Abre Parámetros para ajustar el efecto, usa las flechas para cambiar el orden y ON para comparar. Copiar añade una rama silenciada con identificadores nuevos. Para fundir dos cadenas activa Chain Selector. Prueba De 0 a 32 en la primera y De 96 a 127 en la segunda, con Fade 64 en ambas. Automatiza el selector de 0 a 127. Vigila el nivel cuando se sumen varias ramas.
 - **Alcance.** Por nota y Por golpe se evalúan al ataque de los eventos del arreglo. Las rutas continuas actúan sobre el procesador habilitado, según el modo, la banda y el modelo. La columna Modulable de las tablas describe la matriz de Vigilio Synth. Para el LFO universal usa los destinos de la pista, incluidos los de cada banda del EQ. Escucha el proyecto en Read. Off suspende la lectura en reproducción. La exportación conserva la automatización del proyecto.
 - **Automatización.** describeTrackAutomation(indice) expone destinos conectados al DSP. Guarda v entre 0 y 1 en los puntos y consulta el rango físico y la escala en el registro. Usa el ID estable del efecto. Prueba el valor al iniciar en mitad de un carril.
@@ -7504,7 +7539,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-747 parámetros de 35 familias en v198. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+747 parámetros de 35 familias en v199. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 315
 
@@ -14991,6 +15026,7 @@ drawIdle(); syncUi();
 <script src="./vigilio-orchestral-strings.js"></script>
 <script src="./vigilio-instrument-art.js"></script>
 <script src="./vigilio-modulation.js"></script>
+<script src="./vigilio-midi-racks.js"></script>
 <script src="./vigilio-performance.js"></script>
 <script src="./vigilio-guitar-pro.js"></script>
 <script src="./vigilio-piano.js"></script>
@@ -19250,7 +19286,7 @@ function applySingleMidiFx(mf,notes){
  const out=[];
  for(const n of notes){
   const q=quantizeNoteToScale(n.p,root,scName,fullRange);
-  const stp=d=>scaleDegreePitch(q,d,root,scName,bound);
+  const stp=d=>mf.parallel&&scName==='off'?bound(q+({2:4,4:7,6:11,8:14})[d]):scaleDegreePitch(q,d,root,scName,bound);
   let chordArr=[q];
   if(p.chord==='fifth')chordArr=[q,bound(q+7)];
   else if(p.chord==='triad')chordArr=[q,stp(2),stp(4)];
@@ -19299,14 +19335,115 @@ function applySingleMidiFx(mf,notes){
  return out;
 }
 
-function applyTrackMidiFx(tr,notes){
- const mfs=(tr.devices||[]).filter(d=>d.type==='midifx'&&d.on&&deviceDspAvailable(d));
- if(!mfs.length)return notes;
- let cur=notes;
- for(const mf of mfs)cur=applySingleMidiFx(mf,cur);
- return cur;
+const MR=window.VigilioMidiRacks;
+const layerRoute=Symbol('Vigilio Instrument Rack');
+// Sample selectors at note-on. Read raw MIDI for selector triggers
+// to prevent feedback between post-rack triggers and the selectors.
+function selectorAt(tr,key,clip,spb,project){
+ const rack=tr[key];
+ if(!MR.enabled(rack)||!clip||!project)return;
+ const id='select:'+key,points=tr.automation?.[id];
+ let mod;
+ if(VigilioMod.mapped(tr,id)){
+  const modulators=tr.modulators.map(m=>m.postFx?{...m,postFx:false}:m);
+  mod=VigilioMod.compile({...tr,modulators},project,k=>k===id);
+ }
+ const base=rack.selector/127,move=mod?.bind(id,base);
+ if(!points?.length&&!move)return;
+ const lane=points?.slice().sort((a,b)=>a.bar-b.bar);
+ return step=>{
+  const bar=clip.start+step/spb;
+  const value=valueAtSortedAuto(lane,bar,base);
+  return Math.round((move?move(bar,value):value)*127);
+ };
 }
-
+function serialMidi(tr,notes,at){
+ if(!notes.length)return notes;
+ for(const d of tr.devices||[])if(d.type==='midifx'&&d.on&&deviceDspAvailable(d))notes=applySingleMidiFx(d,notes);
+ return MR.midi(tr.midiRack,notes,applySingleMidiFx,at);
+}
+function applyTrackMidiFx(tr,notes,c,spb,project){
+ const route=c?.[layerRoute],host=route?.host||tr,r=host.instrumentRack;
+ const result=serialMidi(host,notes,selectorAt(host,'midiRack',c,spb,project));
+ if(!MR.enabled(r)||host.frozen)return result;
+ const filtered=MR.zone(r,route?.chain||r.chains.find(b=>!b.target),result,selectorAt(host,'instrumentRack',c,spb,project));
+ return route?serialMidi(tr,filtered,selectorAt(tr,'midiRack',c,spb,project)):filtered;
+}
+function routedClip(clip,route){
+ return {...clip,id:'layer/'+route.host.id+'/'+route.i+'/'+clip.id,track:route.i,[layerRoute]:{...route,originalId:clip.id}};
+}
+function layerIndex(proj,base){
+ // One hop only. Never write to the original clip or feed a routed clip back into a rack.
+ let result=base;
+ const changed=new Set();
+ for(const [i,clips] of base){
+  const host=proj.tracks[i];
+  if(!host?.instrumentRack)continue;
+  for(const route of MR.routes(host,proj.tracks)){
+   if(result===base)result=new Map(base);
+   if(!changed.has(route.i)){
+    changed.add(route.i);
+    result.set(route.i,(base.get(route.i)||[]).slice());
+   }
+   const list=result.get(route.i);
+   for(const c of clips)if(c.kind==='midi')list.push(routedClip(c,route));
+  }
+ }
+ for(const i of changed)result.get(i).sort((a,b)=>a.start-b.start||a.len-b.len);
+ return result;
+}
+function rackInstrument({id,name,kind,type},index,parent){
+ const synth=kind==='serum',plugin=synth?{parameterPresetId:'init',serumLabel:'INIT Saw'}:{pluginId:type,pluginParams:makeDefaultVInstParams(type)};
+ const track={id,name,kind,...plugin,color:apNewTrackColor(index),vol:Math.min(.65,VINST_START_VOLUME[type]??.65),pan:0,mute:false,solo:false,arm:false,busId:parent.busId||null,
+  sendA:0,sendB:0,cutoff:18000,eqLow:0,eqMid:0,eqHigh:0,scSource:null,scDepth:0,autoOpen:false,
+  devices:[makeDefaultDevice('midifx')],instFolded:false,automation:{vol:[],pan:[],cutoff:[],sendA:[],sendB:[]}};
+ return {track,synth:synth?makeSerumPreset('init'):null};
+}
+function openNoteRack(tr,inst){
+ if(!MR.playable(tr))return;
+ MR.open({tr,tracks:P.tracks,inst,scales:STUDIO_SCALES,roots:NOTE_NAMES,esc,
+  create:[['synth','Vigilio Synth'],...VINST_CATALOG.map(m=>[m.id,m.name])],
+  probe:(r,notes)=>MR.midi(r,notes,applySingleMidiFx),lane:key=>revealAutomation(tr,'select:'+key),
+  save(key,data,newTracks){
+   if(!P.tracks.includes(tr)||tr.frozen||diskListening?.compact||playbackState.recording){
+    toast('Vuelve a la pista editable y detén la grabación antes de aplicar.');return false;
+   }
+   const layers=newTracks.map((spec,i)=>rackInstrument(spec,P.tracks.length+i,tr));
+   pushHistory();
+   if(data)tr[key]=data;
+   else{
+    const field='select:'+key;
+    delete tr[key];
+    if(tr.automation)delete tr.automation[field];
+    if(tr.laneHeights)delete tr.laneHeights[field];
+    if(tr.autoLanes)tr.autoLanes=tr.autoLanes.filter(k=>k!==field);
+    if(tr.autoRegions)tr.autoRegions=tr.autoRegions.filter(r=>r.field!==field);
+    for(const l of tr.modulators||[])l.targets=l.targets.filter(r=>r.field!==field);
+    if(UI.autoField===field)UI.autoField='vol';
+   }
+   for(const {track,synth} of layers){
+    P.tracks.push(track);
+    if(synth)P.serumStates[track.id]=synth;
+   }
+   clearRehearsal();
+   renderDeviceChain();autoFinish(tr);
+   return true;
+  }});
+}
+function renderNoteRacks(host,tr){
+ if(!MR.playable(tr))return;
+ const box=document.createElement('div');
+ box.className='vd-note-racks';
+ for(const [key,label] of [['midiRack','MIDI Effect Rack'],['instrumentRack','Instrument Rack']]){
+  const r=tr[key],btn=document.createElement('button');
+  btn.type='button';btn.dataset.noteRack=key;
+  btn.textContent=(r?'':'+ ')+label+(r?' · '+(r.on?r.chains.length:'OFF'):'');
+  btn.className=MR.enabled(r)?'mint':'';
+  btn.onclick=()=>openNoteRack(tr,key==='instrumentRack');
+  box.append(btn);
+ }
+ host.querySelector('#vdModOpen').after(box);
+}
 // Env-follower Rectifier + Gate / DeEsser WaveShaper Helpers (Live & Offline deterministic)
 let _vdAbsCurve=null;
    // Rectify before summing for a stereo-linked detector, including opposite polarity inputs.
@@ -19541,7 +19678,7 @@ function attachDynEqBand(ctx,tapNode,bf,b,stopSec=0,version=1,sidechainInput=nul
    const spb=getClipTimeSigMetrics(clip,proj).stepsPerBar;
    const expression=playbackMidiExpression(clip);
    const clipSwing=source.kind==='drum'?0:clip.grooveAmt!=null&&clip.grooveAmt!==''?Number(clip.grooveAmt)*.0045:swing;
-   for(const note of getCachedClipMidiEvents(source,clip,spb)){
+   for(const note of getCachedClipMidiEvents(source,clip,spb,proj)){
     if(note.muted||!Number.isInteger(note.p)||note.p<0||note.p>127)continue;
     if(!passesMidiProbability(proj,clip,note))continue;
     const step=note.s+(Math.round(note.s)%2===1?clipSwing*.25:0);
@@ -21708,6 +21845,7 @@ function renderDeviceChain(){
   </select>
   <button type="button" id="vdSaveFxChainBtn" class="cyan" style="font-size:10px;padding:3px 6px">Guardar Chain</button>`;
  addC.querySelector('#vdModOpen').onclick=()=>openTrackModulation(tr);
+ renderNoteRacks(addC,tr);
  addC.querySelector('#vdTrackPdcBadge').onclick=()=>openSignalReport(tr.id);
  host.appendChild(addC);
 
@@ -22728,13 +22866,18 @@ function wireChainCardEvents(host,tr){
  host.querySelectorAll('[data-midibake]').forEach(b=>b.onclick=()=>{
   const c=getPrimarySelectedClip();
   if(!c||c.kind!=='midi')return toast('Selecciona un clip MIDI para volcar MIDI FX');
-  const spb=typeof getTimeSigMetrics==='function'?getTimeSigMetrics(P).stepsPerBar:16;
+  const spb=getClipTimeSigMetrics(c,P).stepsPerBar;
   const raw=expandClipNotesForLength(c,spb);
-  const baked=applyTrackMidiFx(tr,raw);
+  if(P.tracks[c.track]!==tr||MR.enabled(tr.instrumentRack))return toast('Selecciona un clip de esta pista y desactiva su Instrument Rack antes de volcar.');
+  const baked=applyTrackMidiFx(tr,raw,c,spb,P);
   if(!baked.length)return;
-  pushHistory(); c.notes=baked.map(n=>({...n}));
+  if(P.clips.some(x=>x!==c&&x.track===c.track&&x.kind==='midi')&&
+     !confirm('Volcar aplica las notas a este clip y desactiva los MIDI FX de la pista. También cambiará la reproducción de sus otros clips. ¿Continuar?'))return;
+  pushHistory(); c.notes=baked.map(n=>({...n,id:uid()}));
+  if(tr.midiRack)tr.midiRack.on=false;
+  c.loopClip=false;c.offset=0;delete c.midiLink;
   devs.forEach(x=>{if(x.type==='midifx')x.on=false;});
-  drawAll(); renderDeviceChain(); scheduleAutosave();
+  renderDeviceChain();autoFinish(tr);
   toast('MIDI FX volcado al clip ('+baked.length+' notas)');
  });
  host.querySelectorAll('[data-rackmac]').forEach(el=>el.oninput=()=>{
@@ -23621,7 +23764,7 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    const meta=triggerVInstNote(ctx,tr,midi,vel,when,dur,gate,{...opts,liveSources:nodes,_captured:true});
    if(nodes.length){
     gate.connect(destNode);
-    const entry={gate,nodes,trackId:tr.id,stopAt:meta.stop,expression:meta};
+    const entry={gate,nodes,trackId:opts.sessionOwner??tr.id,stopAt:meta.stop,expression:meta};
     window.__vdRegisterLiveVoice(ctx,entry);
     nodes[0].onended=()=>_vdLiveVoiceCtxMap.get(ctx)?.delete(entry);
    }
@@ -28911,17 +29054,19 @@ function encodeProjectMidi(proj,{applyMidiFx=false}={}){
  }
  writeTrack(conductor);
  const defaultSteps=getTimeSigMetrics(proj).stepsPerBar;
+ const renderClips=applyMidiFx?getIndexedProjectClipsByTrack({...proj,tracks:proj.tracks.map(t=>t.frozen?{...t,frozen:false}:t)}):null;
  proj.tracks.forEach((tr,ti)=>{
   if(tr.kind==='audio'||tr.kind==='bus')return;
   const nm=encoder.encode([...(tr.name||'MIDI')].slice(0,24).join(''));
   const events=[{tick:0,order:-1,bytes:[255,3,nm.length,...nm]}];
   const ch=tr.kind==='drum'?9:(ti%15>=9?ti%15+1:ti%15);
-  for(const c of proj.clips){
+  for(const c of renderClips?(renderClips.get(ti)||[]):proj.clips){
    if(c.track!==ti||c.kind!=='midi'||c.muted||c.arrMuted||c.sessionOnly)continue;
+   if(applyMidiFx&&tr.kind==='midi'&&MR.enabled(tr.instrumentRack))continue;
    const steps=c.tsNum&&c.tsDen?getClipTimeSigMetrics(c,proj).stepsPerBar:defaultSteps;
    for(const e of clipMidiExpression(c))events.push({tick:map.toTick(c.start+e.bar),order:-0.5,bytes:[e.status,...e.data]});
    const notes=expandClipNotesForLength(c,steps);
-   for(const n of applyMidiFx?applyTrackMidiFx(tr,notes):notes){
+   for(const n of applyMidiFx?applyTrackMidiFx(tr,notes,c,steps,proj):notes){
     if(n.muted)continue;
     const start=c.start+n.s/steps,end=Math.min(c.start+c.len,start+n.d/steps);
     if(end<=start)continue;
@@ -29346,6 +29491,8 @@ function migrateProjectSchema(obj){
   if(t.instFolded===undefined)t.instFolded=false;
   if(!t.automation)t.automation={vol:[],pan:[],cutoff:[],sendA:[],sendB:[]};
   if(t.modulators)t.modulators=VigilioMod.sanitize(t.modulators);
+  if(t.midiRack)t.midiRack=MR.normalize(t.midiRack,false,STUDIO_SCALES);
+  if(t.instrumentRack)t.instrumentRack=MR.normalize(t.instrumentRack,true,STUDIO_SCALES);
   if(t.autoRegions!=null)t.autoRegions=Array.isArray(t.autoRegions)?t.autoRegions.filter(r=>r?.id&&typeof r.field==='string'&&Number.isFinite(r.start)&&Number.isFinite(r.end)&&r.start>=0&&r.end-r.start>=.001&&(!r.muted||Array.isArray(r.stored)&&r.stored.every(p=>Number.isFinite(p?.v)&&Number.isFinite(p?.bar)))):[];
   if(t.laneHeights&&typeof t.laneHeights!=='object')delete t.laneHeights;
   if(t.kind==='drum'&&obj.drumRacks&&Array.isArray(obj.drumRacks[t.id])){
@@ -32083,6 +32230,7 @@ function padMovement(track,project,rack){
 }
 function getAutoDefaultNorm(tr,field){
  if(!field||field==='vol')return tr?.vol??0.8;
+ if(field.startsWith('select:'))return (tr?.[field.slice(7)]?.selector??0)/127;
  if(field.startsWith('macro:'))return tr?.modulators?.find(m=>m.kind==='macro'&&'macro:'+m.id===field)?.value??.5;
  if(field==='pan')return clamp(((tr?.pan||0)+1)/2,0,1);
  if(field==='serum:pitchBend')return .5;
@@ -32225,7 +32373,7 @@ function midiModSignature(project,tr){
  if(!tr?.modulators?.some(m=>m.midi&&m.on&&m.targets?.length))return;
  return tr.modulators.filter(m=>m.midi&&m.on&&m.targets.length).map(l=>{
   const src=project.tracks.findIndex(t=>t.id===(l.source||tr.id));
-  return src<0?[]:collectSidechainTriggerEvents(project,src,0,project.bars,{minVel:l.velocity,midiOnly:true,note:l.note});
+  return src<0?[]:shaperNoteHits(project,src,l);
  });
 }
 function macroAutomation(tr){
@@ -32271,11 +32419,11 @@ function collectSerumClipAuto(tr,cStart,cLen,patch,routes,project=P){
  return {hasAny:true,flags,basePatch,fingerprint:JSON.stringify(mod?[fpObj,tr.modulators,macroAutomation(tr),midiModSignature(project,tr),cStart,project.tempoMap]:fpObj),evalAtBar};
 }
 function clipSerumCacheKey(tr,c,bpm){
- const st=P.serumStates[tr.id]||{}, mfs=(tr.devices||[]).filter(d=>d.type==='midifx'&&d.on).map(d=>d.params||null);
+ const st=P.serumStates[tr.id]||{};
  const p=st.patch||{};
  const wtSig=window.VigilioSynthLab.refs(p).map(id=>id+':'+(MediaPool.get(id)?._rev||0)).join(',')+'|'+['A','B','C','N'].map(o=>{const sample=MediaPool.get(p[o+'smpId']);const id=p[o+'wtId']||'';return `${id}:${id?(MediaPool.get(id)?._rev||1):0}:${p[o+'wtFrames']||16}:${p[o+'wtCycle']||0}:${p[o+'wtNorm']??1}:${sample?getAssetRev(sample):0}`;}).join('|');
  const sAuto=collectSerumClipAuto(tr,c.start,c.len,p,st.routes||[]);
- return tr.id+':'+c.id+':'+bpm+':'+(P.tsNum||4)+'/'+(P.tsDen||4)+':'+c.len+':'+(c.loopClip?c.loopLen:0)+':'+JSON.stringify(c.notes)+':'+JSON.stringify(st)+':'+wtSig+':'+JSON.stringify(mfs)+':'+sAuto.fingerprint;
+ return tr.id+':'+c.id+':'+bpm+':'+(P.tsNum||4)+'/'+(P.tsDen||4)+':'+c.len+':'+(c.loopClip?c.loopLen:0)+':'+JSON.stringify(c.notes)+':'+JSON.stringify(st)+':'+wtSig+':'+_midiFxSig(tr,c)+':'+sAuto.fingerprint;
 }
 
 async function renderSerumClipOffline(tr,c,bpm,sr=22050){
@@ -32295,7 +32443,7 @@ async function renderSerumClipOffline(tr,c,bpm,sr=22050){
  if(sAuto.hasAny&&api.scheduleGraphAutomation){
   api.scheduleGraphAutomation(oc,sg,sAuto.basePatch,st.routes||[],0,c.len*sec,tSec=>sAuto.evalAtBar(tToBar(tSec)),sAuto.flags);
  }
- for(const n of applyTrackMidiFx(tr,expandClipNotesForLength(c,spb))){
+ for(const n of applyTrackMidiFx(tr,expandClipNotesForLength(c,spb),c,spb,P)){
   if(n.muted)continue;
   const t0=(n.s/spb)*sec, nd=Math.max(0.05,(n.d/spb)*sec);
   if(t0>=dur)continue;
@@ -32661,8 +32809,30 @@ function _scPadMatches(rack, n, padFilter){
  return true;
 }
 
-VigilioMod.bindMidi((proj,i,l)=>collectSidechainTriggerEvents(proj,i,0,Math.max(1,proj.bars||1),
- {minVel:l.velocity,midiOnly:true,note:l.note}));
+function shaperNoteHits(proj,i,l){
+ const end=Math.max(1,proj.bars||1);
+ if(!l.postFx)return collectSidechainTriggerEvents(proj,i,0,end,{minVel:l.velocity,midiOnly:true,note:l.note});
+ const tr=proj.tracks[i],hits=new Set();
+ if(!tr||tr.mute)return [];
+ const baseSwing=_projectRenderState.get(proj)?.swing??UI.prSwing??0;
+ // Read only raw MIDI here. The freeze cache key can itself depend on this Shaper.
+ const base=new Map();
+ for(const c of proj.clips)if(c.kind==='midi'&&!c.muted&&!c.arrMuted&&!c.sessionOnly){
+  if(!base.has(c.track))base.set(c.track,[]);
+  base.get(c.track).push(c);
+ }
+ for(const c of layerIndex(proj,base).get(i)||[]){
+  const spb=getClipTimeSigMetrics(c,proj).stepsPerBar;
+  const swing=tr.kind==='drum'?0:(c.grooveAmt==null||c.grooveAmt===''?baseSwing:+c.grooveAmt)*.0045;
+  for(const n of getCachedClipMidiEvents(tr,c,spb,proj)){
+   if(n.muted||n.v<l.velocity||l.note>=0&&n.p!==l.note||!passesMidiProbability(proj,c,n))continue;
+   const bar=c.start+(n.s+(Math.round(n.s)%2===1?swing*.25:0))/spb;
+   if(bar>=0&&bar<end&&bar<c.start+c.len)hits.add(bar);
+  }
+ }
+ return [...hits].sort((a,b)=>a-b);
+}
+VigilioMod.bindMidi(shaperNoteHits);
 function collectSidechainTriggerEvents(proj, scTrackIdx, startBar, endBar, opts={}){
  const visited=opts.visited||new Set();
  const scTr=proj?.tracks?.[scTrackIdx];
@@ -33198,7 +33368,7 @@ function passesMidiProbability(project,clip,note){
   return ((legacy%100+100)%100)<probability;
  }
  let hash=seed;
- const id=String(clip.id??'')+'|'+String(note.id??'');
+ const id=String(clip[layerRoute]?.originalId??clip.id??'')+'|'+String(note.id??'');
  for(let i=0;i<id.length;i++)hash=Math.imul(hash^id.charCodeAt(i),16777619);
  hash=mixMidiNumber(hash,note.s);
  hash=Math.imul(hash^((note.p<<8)|(note.channel??0)),0x85ebca6b);
@@ -33936,6 +34106,7 @@ function instrumentMediaRevisions(proj,tr){
 function freezeArrangementSignature(proj,tr,clips){
  const state=proj.serumStates?.[tr.id],revs=instrumentMediaRevisions(proj,tr);
  const synthAuto=Object.fromEntries(Object.entries(tr.automation||{}).filter(([key])=>/^macro[1-8]$|^modWheel$|^(serum|inst|pad|macro):/.test(key)));
+ if(tr.midiRack)synthAuto.midiRack=[tr.midiRack,tr.automation?.['select:midiRack']];
  const json=JSON.stringify([proj.bpm,proj.tsNum,proj.tsDen,proj.tempoMap,_projectRenderState.get(proj)?.swing??UI.prSwing,
   tr.kind,tr.pluginId,tr.pluginParams,tr.midiFx,synthAuto,tr.modulators,midiModSignature(proj,tr),state,revs,
   clips.map(({track,name,color,_sessPlaced,...clip})=>clip)]);
@@ -33954,7 +34125,7 @@ function clearRehearsal(){
 function rehearsalSignature(project,tr,c){
  const patch=project.serumStates?.[tr.id];
  const automation=SERUM_AUTO_FIELDS.map(([key])=>tr.automation?.[key]);
- automation.push(...macroAutomation(tr),midiModSignature(project,tr));
+ automation.push(...macroAutomation(tr),midiModSignature(project,tr),tr.automation?.['select:midiRack'],tr.automation?.['select:instrumentRack']);
  return JSON.stringify([tr.id,project.bpm,project.tsNum,project.tsDen,project.tempoMap,
   project.musicalSeed,UI.prSwing,patch,automation,tr.modulators,_midiFxSig(tr),instrumentMediaRevisions(project,tr),c]);
 }
@@ -34073,7 +34244,7 @@ function getIndexedProjectClipsByTrack(proj){
  }
  const freezeKey=JSON.stringify([...continuous].map(([ti,entry])=>[ti,entry.assetId]));
  const prev=_projClipIndexWM.get(proj);
- if(prev&&prev.source===clips&&prev.sig===h&&prev.len===clips.length&&prev.trLen===tracks.length&&prev.freezeKey===freezeKey)return prev.byTrack;
+ if(prev&&prev.source===clips&&prev.sig===h&&prev.len===clips.length&&prev.trLen===tracks.length&&prev.freezeKey===freezeKey)return layerIndex(proj,prev.byTrack);
  const byTrack=new Map();
  for(let i=0;i<clips.length;i++){
   const c=clips[i];
@@ -34090,13 +34261,21 @@ function getIndexedProjectClipsByTrack(proj){
  }
  for(const arr of byTrack.values())arr.sort((a,b)=>(a.start-b.start)||(a.len-b.len));
  _projClipIndexWM.set(proj,{source:clips,sig:h,len:clips.length,trLen:tracks.length,freezeKey,byTrack});
- return byTrack;
+ return layerIndex(proj,byTrack);
 }
-function _midiFxSig(tr){
+function _midiFxSig(tr,c){
  const fx=(tr?.devices||[]).filter(d=>d.type==='midifx'&&d.on&&deviceDspAvailable(d));
+ const route=c?.[layerRoute];
+ if(tr.instrumentRack||tr.midiRack||route)return JSON.stringify([fx.map(d=>d.params),tr.midiRack,tr.instrumentRack,route&&_midiFxSig(route.host),route?.chain]);
  return fx.length?JSON.stringify(fx.map(d=>d.params||{})):'0';
 }
-function getCachedClipMidiEvents(tr, c, spb){
+function getCachedClipMidiEvents(tr, c, spb,proj=P,read=true){
+ const host=c?.[layerRoute]?.host;
+ if(read&&(tr.midiRack||tr.instrumentRack||host)){
+  const dynamic=t=>t&&(t.automation?.['select:midiRack']?.length||t.automation?.['select:instrumentRack']?.length||
+   t.modulators?.some(m=>m.targets?.some(r=>r.field.startsWith('select:'))));
+  if(dynamic(tr)||dynamic(host))return applyTrackMidiFx(tr,expandClipNotesForLength(c,spb),c,spb,proj).sort((a,b)=>a.s-b.s||a.p-b.p);
+ }
  const notes=c?.notes||[];
  let h=2166136261^notes.length^(c?.loopClip?0x5a5a:0);
  for(const value of [c?.len,c?.offset,c?.loopLen,c?.loopStartBar,c?.transpose,spb])h=mixMidiNumber(h,value);
@@ -34108,7 +34287,7 @@ function getCachedClipMidiEvents(tr, c, spb){
   if(tr.pluginId==='vguitarpro')for(const val of [n.from,n.string,n.bend,n.vibrato])h=mixMidiNumber(h,val??-999);
   if(n.art)for(let i=0;i<n.art.length;i++)h=Math.imul(h^n.art.charCodeAt(i),16777619);
  }
- const fxSig=_midiFxSig(tr);
+ const fxSig=_midiFxSig(tr,c);
  const key=(c?.id||'')+'|'+spb+'|'+fxSig;
  const prev=_clipMidiEventCache.get(key);
  if(prev&&prev.sig===h){
@@ -34116,7 +34295,7 @@ function getCachedClipMidiEvents(tr, c, spb){
   return prev.sortedNotes;
  }
  if(window.__vdPerfStats)window.__vdPerfStats.clipCacheMisses=(window.__vdPerfStats.clipCacheMisses||0)+1;
- const expanded=applyTrackMidiFx(tr,expandClipNotesForLength(c,spb)).slice().sort((a,b)=>(a.s-b.s)||(a.p-b.p));
+ const expanded=applyTrackMidiFx(tr,expandClipNotesForLength(c,spb),c).slice().sort((a,b)=>(a.s-b.s)||(a.p-b.p));
  if(_clipMidiEventCache.size>=512)_clipMidiEventCache.delete(_clipMidiEventCache.keys().next().value);
  _clipMidiEventCache.set(key,{sig:h,sortedNotes:expanded});
  return expanded;
@@ -34165,7 +34344,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
   }
  }else if(c.kind==='midi'&&tr.kind==='drum'){
   const rack=proj.drumRacks[tr.id]||makeDefaultDrumRack();
-  const sortedNotes=getCachedClipMidiEvents(tr,c,spb);
+  const sortedNotes=getCachedClipMidiEvents(tr,c,spb,proj,offline||!UI.autoOff);
   const padMap=new Map();
   if(Array.isArray(rack))for(const pd of rack)if(pd&&pd.note!==undefined)padMap.set(pd.note|0,pd);
   const lastChokeVoice=new Map();
@@ -34258,7 +34437,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
     return;
    }
   }
-  const cached=offline||UI.autoOff||hasTM||opts.incremental||c.playMidiExpression?null:UI.serumAudioCache.get(clipSerumCacheKey(tr,c,proj.bpm));
+  const cached=offline||UI.autoOff||hasTM||opts.incremental||c.playMidiExpression||tr.midiRack||tr.instrumentRack||c[layerRoute]?null:UI.serumAudioCache.get(clipSerumCacheKey(tr,c,proj.bpm));
   if(cached&&!offline){
    const buf=bufferForCtx(ctx,cached.channels,cached.sr,cached.channels);
    const src=ctx.createBufferSource(), g=ctx.createGain();
@@ -34307,7 +34486,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
        sg.an.connect(strip.inN);
       }
      }else{
-      clipState=trackLiveSerumClip(ctx,tr.id,sg,strip);
+      clipState=trackLiveSerumClip(ctx,opts.sessionOwner??tr.id,sg,strip);
      }
      if(sAuto.hasAny&&api.scheduleGraphAutomation){
       const tToBar=tSec=>hasTM?secToBar(t0Ref+Math.max(0,tSec-when),proj):(startBar+(tSec-when)/sec);
@@ -34319,7 +34498,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
     const voiceAuto=api.compileVoiceAutomation(routes,sAuto.flags);
     const channelPlans=new Map();
     const tempo=serumTempoClock(proj,hasTM);
-    const notes=getCachedClipMidiEvents(tr,c,spb);
+    const notes=getCachedClipMidiEvents(tr,c,spb,proj,offline||!UI.autoOff);
     const tToBar=tSec=>hasTM?secToBar(t0Ref+Math.max(0,tSec-when),proj):(startBar+(tSec-when)/sec);
     for(const n of notes){
      if(n.muted)continue;
@@ -34397,7 +34576,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
   const pedals=opts.pianoPedals??(tr.pluginId==='vpiano'?VigilioPiano.timeline(proj,c,clipMidiExpression):null);
   const expression=playbackMidiExpression(c);
   const isGuitar=tr.pluginId==='vguitarpro';
-  const procNotes=getCachedClipMidiEvents(tr,c,spb);
+  const procNotes=getCachedClipMidiEvents(tr,c,spb,proj,offline||!UI.autoOff);
   const noteAt=offline||!UI.autoOff?noteAutomation(tr,proj):null;
   const guitarMap=isGuitar?VigilioGuitar.plan(tr.pluginParams,procNotes):null;
   let lastStep=-999, chordIdx=0;
@@ -34418,7 +34597,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    }
    const locBpm=hasTM?getTempoEventAtBar(proj,nb).bpm:proj.bpm;
    const elapsed=Math.max(0,t0-tAt(nb));
-   const noteOpts={bpm:locBpm,chordIdx,offline,art:n.art||'',elapsed,position:nb,channel:n.channel??0,slideFrom:n.from};
+   const noteOpts={bpm:locBpm,chordIdx,offline,art:n.art||'',elapsed,position:nb,channel:n.channel??0,slideFrom:n.from,sessionOwner:opts.sessionOwner};
    if(isGuitar)Object.assign(noteOpts,{finger:guitarMap.get(n),fixed:!!n.string,bend:n.bend,vibrato:n.vibrato});
    if(gesture){noteOpts.pedal=gesture;noteOpts.keyOff=tAt(off)}
    if((isGuitar||expressiveInstrument(tr.pluginId))&&expression.size){
@@ -34430,7 +34609,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    if(noteParams)noteOpts.noteParams=noteParams;
    let trigMeta=null;
    if(!offline&&!pedals&&!isGuitar&&!expressiveInstrument(tr.pluginId)&&typeof window.__vdCaptureLiveAudioNodes==='function'){
-    window.__vdCaptureLiveAudioNodes(ctx,null,tr.id,t0+dur+1.8,()=>{trigMeta=triggerVInstNote(ctx,tr,n.p,n.v,t0,dur,strip.inN,noteOpts);});
+    window.__vdCaptureLiveAudioNodes(ctx,null,opts.sessionOwner??tr.id,t0+dur+1.8,()=>{trigMeta=triggerVInstNote(ctx,tr,n.p,n.v,t0,dur,strip.inN,noteOpts);});
    }else{
     trigMeta=triggerVInstNote(ctx,tr,n.p,n.v,t0,dur,strip.inN,noteOpts);
    }
@@ -34479,13 +34658,18 @@ function computeAllTrackAudibility(proj=P, opts={}){
    }
   }
  }
+ // An empty Session cell stops its own clip, not the instrument receiving MIDI.
+ const sessionLayers=new Set();
+ if(!offline&&isSession)for(const i of _sessActiveClips.keys()){
+  if(!_sessStoppedTracks.has(i))for(const {i:dest} of MR.routes(tracks[i],tracks))sessionLayers.add(dest);
+ }
  const entersBus=id=>id===onlyBusId||busAncestors(byId.get(id),byId).some(bus=>bus.id===onlyBusId);
  const busRevMatchBase=onlyBusId!==null&&entersBus(proj?.master?.revOut);
  const busDlMatchBase=onlyBusId!==null&&entersBus(proj?.master?.dlOut);
  return tracks.map((t,i)=>{
   const busRevMatch=busRevMatchBase&&!t.mute;
   const busDlMatch=busDlMatchBase&&!t.mute;
-  const sessStopped=!offline&&isSession&&_sessStoppedTracks.has(i);
+  const sessStopped=!offline&&isSession&&_sessStoppedTracks.has(i)&&!sessionLayers.has(i);
   const manual=opts.manualInput&&(t.padSlot!=null||['serum','vinst','drum'].includes(t.kind));
   const selected=manual||!soloAny||soloed(t)||parents[i].some(bus=>soloedBusIds.has(bus.id));
   const passesSolo=selected||neededBusIds.has(t.id);
@@ -34717,7 +34901,7 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   const preRetGate=t.sendAPre||t.sendBPre?ctx.createGain():null;
   if(preRetGate){preRetGate.gain.value=retGateG.gain.value;scG.connect(preRetGate);}
   // Extra strips start flat, without a second 18 kHz filter on the original sound.
-  const mod=offline||!UI.autoOff?VigilioMod.compile(t,proj,k=>!k.startsWith('serum:')&&(!k.startsWith('inst:')||devMap.guitar?.has(k.split(':')[2]))&&!k.startsWith('pad:')):null;
+  const mod=offline||!UI.autoOff?VigilioMod.compile(t,proj,k=>!k.startsWith('select:')&&!k.startsWith('serum:')&&(!k.startsWith('inst:')||devMap.guitar?.has(k.split(':')[2]))&&!k.startsWith('pad:')):null;
   if(!bypassDevices&&glueReady.has(ctx))VigilioMod.attachFollowers(ctx,t,proj,mod,detectorInputs);
   if(devMap.guitar&&(offline||!UI.autoOff))for(const [key,connections] of devMap.guitar){
    const d=noteTargets(t.pluginId).find(x=>x.key===key);
@@ -35482,6 +35666,12 @@ function scheduleSessionTrackPass(ctx,ti,clip,whenCtx,myGen){
  const route={rIn:revConv,dL:dlNodeL,onlyTrackIdx:null,onlyBusId:null,trackStripNodes:playbackState.activeTrackNodes,mBus:masterIn,incremental:true};
  const events=iterateClipAudio(ctx,P,clip,tr,strip,clip.start,clip.start+clip.len,whenCtx,sec,spb,swingAmt,false,tSrcs,route);
  _sessPendingEvents.push({time:whenCtx,events,trackIdx:ti});
+ if(clip.kind==='midi')for(const layer of MR.routes(tr,P.tracks)){
+  const out=playbackState.activeTrackNodes[layer.i];
+  if(!out)continue;
+  const child=iterateClipAudio(ctx,P,routedClip(clip,layer),P.tracks[layer.i],out,clip.start,clip.start+clip.len,whenCtx,sec,spb,swingAmt,false,tSrcs,{...route,sessionOwner:tr.id});
+  _sessPendingEvents.push({time:whenCtx,events:child,trackIdx:ti});
+ }
  clearTimeout(playbackState.sessionClipTimer);
  playbackState.sessionClipTimer=setTimeout(()=>pumpTransportEvents(ctx,_sessPendingEvents,myGen,true),0);
  // Unified Drawable / Legacy Sidechain Scheduler in Session Mode (shared with Arrangement & Offline!)
@@ -35700,7 +35890,7 @@ function collectRequiredAudioJobsForWindow(ctx,proj,winStartBar,winEndBar,opts={
     const bytes=asset.channels[0].length*asset.channels.length*4;
     pushJob(prio,spec.key,()=>padPcmBuffer(ctx,pad,asset,getAssetChannels(asset,!!pad.reverse),asset.sr||SR,true,spec),bytes,when);
    };
-   for(const note of getCachedClipMidiEvents(tr,c,spb)){
+   for(const note of getCachedClipMidiEvents(tr,c,spb,proj)){
     const bar=c.start+note.s/spb;
     if(bar>=high)break;
     if(bar<low||note.muted||note.prob===0)continue;
@@ -38641,6 +38831,9 @@ function describeTrackAutomation(track,project=P){
   {id:'sendA',label:'Send Rev',unit:'%',min:0,max:100,scale:'linear'},
   {id:'sendB',label:'Send Del',unit:'%',min:0,max:100,scale:'linear'}
  ];
+ for(const [key,label] of [['midiRack','MIDI Effect Rack'],['instrumentRack','Instrument Rack']]){
+  if(track?.[key])base.push({id:'select:'+key,label:label+' · Selector',min:0,max:127,unit:'',scale:'linear'});
+ }
  if(track?.modulators?.length)base.push(...VigilioMod.macroSpecs(track.modulators));
  if(track?.kind==='drum')for(const pad of project.drumRacks?.[track.id]||[])base.push(...padTargets(pad));
  if(track?.kind==='vinst')base.push(...noteTargets(track.pluginId));
@@ -42063,6 +42256,54 @@ function renderPianoRoll(opts={}){
 }
 
 const _vdActiveLive=new Map();
+// One pending timer per held input. Keep ownership of every voice until
+// key-up, including asynchronous instruments that are still preparing.
+function rackKeyDown(kid,tr,midi,vel,opts){
+ const ctx=window.vdGetMasterCtx(),active=new Set();
+ const handle={kind:'rack',trackId:tr.id,stop(){
+  clearTimeout(handle.timer);
+  for(const key of active)window.vdLiveNoteOff(key);
+  active.clear();
+ },get metas(){return [...active].flatMap(k=>_vdActiveLive.get(k)?.metas||[]);}};
+ _vdActiveLive.set(kid,handle);
+ const span=64,step=15/P.bpm;
+ const events=[];
+ function append(track,c){
+  const input=[{s:0,d:span,p:midi,v:vel}];
+  for(const e of applyTrackMidiFx(track,input,c)){
+   if(e.s>=span||e.muted)continue;
+   const key='rack_'+uid();
+   const held=e.s===0&&e.d>=span;
+   events.push({key,at:e.s,track,e,held});
+   if(!held)events.push({key,at:Math.min(span,e.s+e.d)});
+  }
+ }
+ if(MR.target(tr))append(tr);
+ for(const route of MR.routes(tr,P.tracks))append(P.tracks[route.i],{[layerRoute]:route});
+ events.sort((a,b)=>a.at-b.at||Number(!!a.e)-Number(!!b.e));
+ let anchor=ctx.currentTime,i=0,repeated=false;
+ function tick(){
+  if(_vdActiveLive.get(kid)!==handle)return;
+  const now=ctx.currentTime;
+  while(i<events.length&&anchor+events[i].at*step<=now+.001){
+   const {key,at,track,e,held}=events[i++];
+   if(!e){if(active.delete(key))window.vdLiveNoteOff(key);continue;}
+   if(held&&repeated||!P.tracks.includes(track)||!held&&anchor+(at+e.d)*step<=now)continue;
+   active.add(key);
+   window.vdLiveNoteOn(key,e.p,{...opts,track,vel:e.v,rackChild:true});
+  }
+  if(i===events.length){
+   if(!events.some(x=>x.e&&!x.held))return;
+   i=0;repeated=true;anchor+=span*step;
+   if(anchor<now-span*step)anchor=now;
+  }
+  handle.timer=setTimeout(tick,Math.max(1,(anchor+events[i].at*step-now)*1000));
+ }
+ if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+ tick();
+ return handle.metas[0];
+}
+
 function resolveTargetTrack(opts={}){
  if(opts?.track)return opts.track;
  const idx=(typeof opts?.trackIdx==='number'&&opts.trackIdx>=0)?clamp(opts.trackIdx,0,Math.max(0,P.tracks.length-1)):UI.selTrack;
@@ -42121,6 +42362,12 @@ function previewMidiNote(midi,ms=220,opts={},prepared=false){
  const vel=clamp(opts?.vel??105,1,127);
  if(!prepared&&!opts.academy)recordCaptureNote(midi,vel);
  const tr=resolveTargetTrack(opts); if(!tr)return;
+ if(!prepared&&!opts.academy&&(MR.enabled(tr.midiRack)||MR.enabled(tr.instrumentRack))){
+  const key='probe_'+uid();
+  rackKeyDown(key,tr,midi,vel,opts);
+  setTimeout(()=>window.vdLiveNoteOff(key),Math.max(90,ms||220));
+  return;
+ }
  const ctx=window.vdGetMasterCtx(); ensureMasterRouting(ctx);
  const pending=!prepared&&pendingMonitorFx(ctx,tr);
  if(pending){
@@ -42133,7 +42380,7 @@ function previewMidiNote(midi,ms=220,opts={},prepared=false){
   return;
  }
  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
- const evs=applyTrackMidiFx(tr,[{p:midi,s:0,d:1,v:vel}]);
+ const evs=opts.rackChild?[{p:midi,s:0,d:1,v:vel}]:applyTrackMidiFx(tr,[{p:midi,s:0,d:1,v:vel}]);
  const durMs=Math.max(90,ms||220);
  if(tr.kind==='serum'&&window.s3SerumApi?.graphFor){
   const floatOwner=typeof getSingletonFloatOwner==='function'?getSingletonFloatOwner('vdDevSerum'):null;
@@ -42202,7 +42449,8 @@ window.vdLiveNoteOn=function(keyId,midi,opts={},prepared=false){
  if(_vdActiveLive.has(kid))return;
  const vel=clamp(opts?.vel??105,1,127);
  const tr=resolveTargetTrack(opts); if(!tr)return;
- if(!prepared)recordCaptureNote(midi,vel,kid,opts.channel,{string:opts.guitarString,art:opts.art,from:opts.slideFrom});
+ if(!prepared&&!opts.rackChild)recordCaptureNote(midi,vel,kid,opts.channel,{string:opts.guitarString,art:opts.art,from:opts.slideFrom});
+ if(!opts.rackChild&&(MR.enabled(tr.midiRack)||MR.enabled(tr.instrumentRack)))return rackKeyDown(kid,tr,midi,vel,opts);
  const ctx=window.vdGetMasterCtx(); ensureMasterRouting(ctx);
  const pending=!prepared&&pendingMonitorFx(ctx,tr);
  if(pending){
@@ -42220,11 +42468,12 @@ window.vdLiveNoteOn=function(keyId,midi,opts={},prepared=false){
   return;
  }
  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
- const evs=applyTrackMidiFx(tr,[{p:midi,s:0,d:1,v:vel}]);
+ const evs=opts.rackChild?[{p:midi,s:0,d:1,v:vel}]:applyTrackMidiFx(tr,[{p:midi,s:0,d:1,v:vel}]);
  const pitches=evs.map(x=>x.p);
  if(tr.kind==='serum'&&window.s3SerumApi){
   const floatOwner=typeof getSingletonFloatOwner==='function'?getSingletonFloatOwner('vdDevSerum'):null;
-  const canUsePrimary=(_loadedSerumTrackId===tr.id)||(!floatOwner||floatOwner===tr.id);
+  // Additional synth layers must never replace the visible patch or its held keys.
+  const canUsePrimary=(_loadedSerumTrackId===tr.id)||(!opts.rackChild&&(!floatOwner||floatOwner===tr.id));
   if(canUsePrimary){
    if(_loadedSerumTrackId!==tr.id&&typeof loadTrackSerumIntoUi==='function'){syncCurrentTrackSerum();loadTrackSerumIntoUi(tr);}
    try{window.s3SerumApi.ensureAudio?.();refreshSynthMonitor();}catch(_){}
@@ -42315,6 +42564,7 @@ window.vdLiveNoteOff=function(keyId,opts={}){
  if(typeof recordCaptureNoteOff==='function')recordCaptureNoteOff(kid);
  const h=_vdActiveLive.get(kid); if(!h)return;
  _vdActiveLive.delete(kid);
+ if(h.kind==='rack'){h.stop();return;}
  (h.pitches||[]).forEach((p,idx)=>window.vdLiveTelemetry?.setManual(h.trackId,kid+'_'+idx,p,false));
  if(h.kind==='serum_mirror'){
   const tRel=h.ctx?h.ctx.currentTime:0;
@@ -47680,7 +47930,7 @@ function wireAllUI(){
   const focusedWindow=UI.focusWinKey?FLOATING_WINS.get(UI.focusWinKey):null;
   if(UI.focusTrackId&&(!UI.focusWinKey||(focusedWindow&&!focusedWindow.minimized&&!focusedWindow.shaded&&focusedWindow.el.isConnected))){
    const ft=P.tracks.find(t=>t.id===UI.focusTrackId);
-   if(ft&&(ft.kind==='serum'||ft.kind==='drum'||ft.kind==='vinst'))return {tr:ft, fromFocus:true};
+   if(ft&&(MR.target(ft)||ft.kind==='midi'&&MR.enabled(ft.instrumentRack)))return {tr:ft, fromFocus:true};
   }
   const _sh=$('vdSerumHost');
   const serumActive=!!(_sh&&_sh.offsetParent!==null&&(UI.focusPane==='serum'||!!document.activeElement?.closest?.('#vdSerumHost')));
@@ -47692,7 +47942,7 @@ function wireAllUI(){
   }
   if(UI.qwertyOn){
    const st=P.tracks[UI.selTrack];
-   if(st&&(st.kind==='serum'||st.kind==='drum'||st.kind==='vinst'))return {tr:st, fromFocus:false};
+   if(st&&(MR.target(st)||st.kind==='midi'&&MR.enabled(st.instrumentRack)))return {tr:st, fromFocus:false};
   }
   return null;
  }
@@ -47749,6 +47999,16 @@ function wireAllUI(){
  function startQwertyVoice(code, offset,prepared=false){
   const tgt=resolveQwertyTarget(); if(!tgt)return;
   const tr=tgt.tr;
+  if((MR.enabled(tr.midiRack)||MR.enabled(tr.instrumentRack))&&(tr.kind==='drum'||tr.pluginId==='vperc')){
+   const bank=tr.kind==='drum'?P.drumRacks[tr.id]:VPERC_ARTICULATIONS;
+   const note=bank?.[offset%bank.length]?.note;
+   if(note!=null){
+    const liveId='qwerty:'+code;
+    window.vdLiveNoteOn(liveId,note,{track:tr,vel:qVel});
+    heldQ.set(code,{kind:'live',trackId:tr.id,liveId});
+   }
+   return;
+  }
   if(!prepared&&(tr.kind==='drum'||tr.pluginId==='vperc')){
    const ctx=window.vdGetMasterCtx(),load=pendingMonitorFx(ctx,tr);
    if(load){
@@ -48203,7 +48463,7 @@ function wireAllUI(){
   }
   const key=source+d1;
   if(cmd===0x90&&d2>0){
-   if(!tr||!['serum','drum','vinst'].includes(tr.kind))return;
+   if(!tr||!MR.target(tr)&&!(tr.kind==='midi'&&MR.enabled(tr.instrumentRack)))return;
    if(state.notes.has(d1))window.vdLiveNoteOff(key);
    state.sustained.delete(d1);
    state.notes.add(d1);
@@ -49294,6 +49554,8 @@ const freezeJobs=new WeakSet();
 async function toggleFreezeTrack(trackIdx=UI.selTrack,opts={}){
  const project=P, tr=project.tracks[trackIdx];
  if(!tr||(tr.kind!=='serum'&&tr.kind!=='vinst'))return toast('Freeze aplica a pistas Synth o Instrumentos Nativos');
+ if(!tr.frozen&&(MR.enabled(tr.instrumentRack)||P.tracks.some(t=>MR.routes(t,P.tracks).some(r=>r.i===trackIdx))))
+  return toast('Desactiva el Instrument Rack que conecta esta pista antes de congelar.');
  if(freezeJobs.has(tr))return;
  if(tr.frozen){
   pushHistory();
@@ -50035,6 +50297,11 @@ function clipPreviewProject({project,clip}){
  // Share PCM, notes and device definitions. Only the selected path needs inserts.
  const source=project.tracks[clip.track];
  const needed=new Set([source.id,project.master?.revOut,project.master?.dlOut]);
+ for(const route of MR.routes(source,project.tracks)){
+  const dest=project.tracks[route.i];
+  needed.add(dest.id);
+  if(dest.kind==='drum')for(const pad of project.tracks)if(pad.busId===dest.id&&pad.padSlot!=null)needed.add(pad.id);
+ }
  if(source.kind==='drum')for(const channel of project.tracks)if(channel.busId===source.id&&channel.padSlot!=null)needed.add(channel.id);
  if(source.kind==='drum')for(const pad of project.drumRacks?.[source.id]||[]){
   if(pad.outTarget?.startsWith('bus:'))needed.add(pad.outTarget.slice(4));
@@ -53411,6 +53678,7 @@ function vdLibrarySelectMaterial(source,choice){
   if(!track||included.has(index))return;
   included.add(index);
   follow(indexById.get(track.busId));
+  for(const c of track.instrumentRack?.chains||[])if(c.target)follow(indexById.get(c.target));
   for(const m of track.modulators||[])if(m.source&&(m.midi||m.kind==='follow'))follow(indexById.get(m.source));
   vdLibraryTrackReferences(track,(state,key)=>follow(resolveTrackReference(source.tracks,track,state,key)));
   if(track.kind==='drum')source.tracks.forEach((t,j)=>{if(t.padSlot!=null&&t.busId===track.id)follow(j);});
@@ -53508,6 +53776,7 @@ function vdLibraryCommitMaterial({project:source,pool},bar,destination,chainOnly
  for(const [index,track] of newTracks.entries()){
   const oldId=track.id;
   track.id=ids.get(oldId);
+  for(const c of track.instrumentRack?.chains||[])if(c.target)c.target=ids.get(c.target)||'missing';
   for(const m of track.modulators||[])if(m.source&&ids.has(m.source))m.source=ids.get(m.source);
   track.busId=ids.get(track.busId)??null;
   const rack=source.drumRacks[oldId],synth=source.serumStates[oldId];

@@ -1,4 +1,4 @@
-/* Vigilio Modulation v198 */
+/* Vigilio Modulation v199 */
 window.VigilioMod=(()=>{
  'use strict';
  const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -76,7 +76,7 @@ window.VigilioMod=(()=>{
     const scenes=(Array.isArray(l.scenes)?l.scenes:[]).slice(0,16).filter(v=>cleanName(v?.name)).map(v=>({name:cleanName(v.name),value:num(v.value,.5)}));
     return {...meta,kind:'macro',scenes,name:cleanName(l.name),id,value:num(l.value,.5)};
    }
-   if(kind(l)==='shaper')Object.assign(meta,{kind:'shaper',name:cleanName(l.name),source,midi:!!l.midi,repeat:!!l.repeat,
+   if(kind(l)==='shaper')Object.assign(meta,{kind:'shaper',name:cleanName(l.name),source,midi:!!l.midi,postFx:!!l.postFx,repeat:!!l.repeat,
     note:Math.round(num(l.note,-1,-1,127)),velocity:Math.round(num(l.velocity,1,1,127)),points:points(l.points),grid:[0,4,8,12,16,24,32,64].includes(l.grid)?l.grid:16});
    return {...meta,shape:Object.hasOwn(waves,l.shape)?l.shape:'sine',rate:l.rate==='Hz'||Object.hasOwn(divisions,l.rate)?l.rate:'1/4',
     hz:num(l.hz,1,.01,20),phase:num(l.phase,0),offset:num(l.offset,0,-1),jitter:num(l.jitter,0),smooth:num(l.smooth,0),
@@ -545,6 +545,13 @@ window.VigilioMod=(()=>{
    const [vel,repeat]=controls.querySelectorAll('input');
    vel.value=l.velocity;vel.onchange=()=>{l.velocity=num(vel.valueAsNumber,1,1,127);render();};
    repeat.checked=l.repeat;repeat.onchange=()=>{l.repeat=repeat.checked;};
+   const tap=document.createElement('select');
+   tap.id='vmMidiTap';tap.setAttribute('aria-label','Punto de disparo MIDI');
+   option(tap,'input','Notas del clip');
+   option(tap,'post','Después de MIDI FX y capas');
+   tap.value=l.postFx?'post':'input';
+   tap.onchange=()=>{l.postFx=tap.value==='post';};
+   controls.append(tap);
    return;
   }
   const detect=document.createElement('select');detect.id='vmDetect';detect.setAttribute('aria-label','Detector');
