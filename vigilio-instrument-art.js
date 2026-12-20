@@ -1,4 +1,4 @@
-/* Vigilio Instrument Art v193 */
+/* Vigilio Instrument Art v194 */
 window.VigilioInstrumentArt=(()=>{
 'use strict';
 // All artwork is local. Gradients have instance-specific IDs because the dock,
@@ -264,15 +264,80 @@ function percussion(group){
  ];
  return `<svg class="va-drum" viewBox="0 0 144 72" aria-hidden="true"><defs>${gradient(id+'s',palettes.steel,true)+gradient(id+'w',palettes.maple,group!==1)}</defs>${bodies[group]}</svg>`;
 }
+const keysModels={
+ m1piano:{name:'M1 Piano',tone:'#76e9ce',panel:'#37434e',engine:'PIANO · FM'},
+ organ:{name:'Organ',tone:'#ffbb70',panel:'#80442b',engine:'ÓRGANO'},
+ accordion:{name:'Acordeón',tone:'#ff909a',panel:'#941c35',engine:'FUELLE'},
+ brass:{name:'Brass',tone:'#ffd670',panel:'#96632a',engine:'DOBLE SIERRA'},
+ lead:{name:'Villera Lead',tone:'#5cd7ff',panel:'#1d537b',engine:'LEAD · 3 OSC'},
+ strings:{name:'Strings',tone:'#c4afff',panel:'#59427e',engine:'ENSAMBLE'}
+};
+function keysArt(key){
+ const {tone,panel}=keysModels[key],id='kc'+ ++serial;
+ const paint=k=>'url(#'+id+k+')';
+ const rect=(x,y,w,h,c,r=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+ const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+ const metal=paint('s'),dark=paint('d'),wood=paint('w'),pearl=paint('p'),ivory=paint('i');
+ const keys=(x,y,w,h,n)=>`<g transform="translate(${x} ${y})">${rect(-1,-2,n*7*w+2,h+4,'#08080b')}
+  ${repeat(n*7,i=>`<rect data-kpc="${[0,2,4,5,7,9,11][i%7]}" x="${w*i}" y="0" width="${w-.65}" height="${h}" rx="1" fill="${ivory}"/>`)}
+  ${repeat(n*7,i=>[2,6].includes(i%7)?'':`<rect data-kpc="${[1,3,0,6,8,10,0][i%7]}" x="${w*(i+.66)}" y="0" width="${w*.61}" height="${h*.63}" rx=".9" fill="${dark}"/>`)}</g>`;
+ const display=(x,y,w,h)=>rect(x-2,y-2,w+4,h+4,'#080c0f',3)+rect(x,y,w,h,tone)+
+  `<path d="M${x+4} ${y+3}h${w*.58}m-${w*.58} 3h${w*.37}" stroke="#172e36" stroke-width="2"/>`+
+  repeat(14,i=>rect(x+4+i*(w-7)/14,y+h-5,(w-9)/18,2,'#124043'));
+ const dial=(x,y,r)=>dot(x,y+1,r+1,'#090c10')+dot(x,y,r,metal)+dot(x,y,r-1,'#262730')+rect(x-.65,y-r,1.3,4,tone);
+ const bank=(x,y,n)=>repeat(n,i=>rect(x+i*8,y,6,4,i===1?tone:'#89919b')+rect(x+i*8,y+6,6,4,'#11151a'));
+ let art;
+ if(key==='accordion'){
+  art=`<g transform="translate(19 0)">
+   <g class="kc-folds">${rect(63,13,142,78,'#260b15',4)}
+    ${repeat(18,i=>`<path d="M${65+i*7.7} 14l3 5v64l-3 7 7.4-5V18z" fill="#a42841" stroke="#e87d79" stroke-width=".8"/>`)}
+    ${repeat(3,i=>rect(65,23+27*i,138,3,'#2d121b'))}
+    <path fill="none" stroke="#ebc5a1" stroke-width="1.5" d="M70 24l64 51 64-51M70 76l64-51 64 51"/>
+   </g>
+   <g class="kc-manual">${rect(4,6,71,91,pearl,10)+rect(9,10,33,83,metal,3)}
+    <g transform="translate(39 12) rotate(90)">${keys(0,0,5.6,27,2)}</g>
+    ${rect(45,11,23,81,'#37161d',8)+repeat(12,i=>rect(48,16+i*6,17,2,metal))}
+    ${repeat(3,i=>rect(51,32+i*14,10,11,ivory,3)+dot(56,37+i*14,2,'#5e2827'))}
+   </g>
+   ${rect(198,6,60,91,pearl,10)+rect(207,10,42,83,'#411621',8)+repeat(5,i=>repeat(10,j=>dot(212+i*8,17+j*7.3+(i%2)*3,2.65,ivory)))}
+  </g>`;
+ }else{
+  const organ=key==='organ',piano=key==='m1piano',side=organ||key==='strings'?wood:dark;
+  let controls;
+  if(organ){
+   controls=repeat(8,i=>rect(26+10*i,19,8,20,i<3?'#eb6b32':ivory)+rect(27+10*i,30,6,2,'#311410'))+
+    repeat(5,i=>rect(125+i*12,14,7,27,'#241b19')+`<g data-kbar="${i}">${rect(124+i*12,15,9,10,i===2?dark:ivory)}</g>`)+
+    dial(204,28,10)+dot(249,28,17,'#180f0e')+
+    `<g class="kc-rotor">${repeat(6,i=>`<path transform="rotate(${60*i} 249 28)" d="M249 28q-4-9 5-13l6 5z" fill="${metal}"/>`)}${dot(249,28,4,tone)}</g>`;
+  }else if(piano){
+   controls=bank(28,21,9)+display(116,17,62,20)+bank(195,21,6)+dial(260,27,11);
+  }else if(key==='lead'){
+   controls=repeat(4,i=>dial(38+i*22,26,8))+display(126,16,46,20)+bank(189,21,6)+
+    repeat(3,i=>rect(248+i*10,15,4,23,'#11161a')+rect(246+i*10,18+i*5,8,5,metal));
+  }else{
+   controls=repeat(6,i=>rect(31+i*10,15,4,23,'#161017')+rect(29+i*10,16+(i*7)%15,8,5,ivory))+
+    (key==='brass'?repeat(4,i=>dial(113+i*22,26,9)):bank(110,21,9))+repeat(7,i=>rect(206+i*10,17,8,19,i%3?ivory:tone));
+  }
+  art=rect(8,9,284,89,'#08090e',6)+rect(14,9,272,38,panel,4)+rect(15,10,270,1,'#ffffff70')+
+   rect(16,43,268,2,tone)+rect(6,7,12,90,side,4)+rect(282,7,12,90,side,4)+
+   repeat(2,i=>dot(12+276*i,15,1.8,metal)+dot(12+276*i,89,1.8,metal))+
+   controls+rect(21,53,19,35,'#18191f',3)+repeat(2,i=>rect(24+8*i,57,5,25,dark,2)+rect(24+8*i,74-i*10,5,2,tone))+
+   keys(43,50,11.2,42,3);
+ }
+ return `<svg class="va-art kc-art" viewBox="0 0 300 104" aria-hidden="true">
+ <defs>${gradient(id+'s',palettes.steel)+gradient(id+'d',['#08090b','#131519','#303741','#535860'])+gradient(id+'w',palettes.maple,true)+gradient(id+'p',['#52091c','#a3152c','#e54656','#ffc1b1'],true)}
+ <linearGradient id="${id}i" x2="0" y2="1"><stop stop-color="#837870"/><stop offset=".18" stop-color="#e8ddd0"/><stop offset=".91" stop-color="#fffbed"/><stop offset="1" stop-color="#988b7d"/></linearGradient></defs>
+ ${art}</svg>`;
+}
 function bowX(contact=47){return 150+.18*contact}
-const names={vwinds:'V-Andes Winds',vbrass:'V-Brass',vwoodwinds:'V-Woodwinds',vorchestra:'V-Orchestral Strings',vpiano:'V-Piano'};
+const names={vkeys:'V-Cumbia Keys',vwinds:'V-Andes Winds',vbrass:'V-Brass',vwoodwinds:'V-Woodwinds',vorchestra:'V-Orchestral Strings',vpiano:'V-Piano'};
 function header(pid){
  return `<div class="va-head"><strong>${names[pid]}</strong><button type="button" data-va-browse aria-expanded="false"><svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>Galería</button></div><div class="va-gallery" hidden></div>`;
 }
 // Render cards on demand. A selection follows the host's undo and save path.
 function bind(host,pid,models){
  const toggle=host.querySelector('[data-va-browse]'),gallery=host.querySelector('.va-gallery'),select=host.querySelector('[data-visel=model]');
- if(!toggle||!gallery||(!select&&pid!=='vwinds'))return;
+ if(!toggle||!gallery||(!select&&pid!=='vwinds'&&pid!=='vkeys'))return;
  const selected=()=>select?.value??host.querySelector('[data-vimod].active')?.dataset.vimod;
  function close(){
   gallery.hidden=true;gallery.replaceChildren();
@@ -282,7 +347,7 @@ function bind(host,pid,models){
   if(!gallery.hidden)return close();
   gallery.innerHTML=Object.entries(models).map(([key,m])=>{
    const name=pid==='vpiano'?m[0]:m.name;
-   return `<button type="button" data-va-model="${key}" aria-label="${name}" aria-pressed="${selected()===key}">${pid==='vwinds'?windPreview(key):draw(pid,key,m,{},true)}<span>${name}</span></button>`;
+   return `<button type="button" data-va-model="${key}" aria-label="${name}" aria-pressed="${selected()===key}">${pid==='vwinds'?windPreview(key):pid==='vkeys'?keysArt(key):draw(pid,key,m,{},true)}<span>${name}</span></button>`;
   }).join('');
   gallery.hidden=false;
   toggle.setAttribute('aria-expanded','true');
@@ -301,5 +366,5 @@ function bind(host,pid,models){
  };
  gallery.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}};
 }
-return {draw,header,bind,bowX,stringStage,percussion,windStage,windModels};
+return {draw,header,bind,bowX,stringStage,percussion,windStage,windModels,keysArt,keysModels};
 })();

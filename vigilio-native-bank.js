@@ -1,4 +1,4 @@
-/* Vigilio · Bancos nativos v193. No PCM or project data in catalogue entries. */
+/* Vigilio · Bancos nativos v194. No PCM or project data in catalogue entries. */
 window.VigilioNativeBank=(()=>{
 'use strict';
 const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -131,7 +131,7 @@ function settings(e){
  case 'vguitar':return {model:m,pickup:m==='spanish'?0:g==='ch'||g==='nor'?2:i%3,pickBright:tone,sustain:[72,36,85,64,58,47][k],strumMs:k===1?15:5+i,tremolo:k===2?64:g==='ch'?25:0,vibrato:warm?42:k===4?36:12+i,stringNoise:10+i,pluckPrecision:true,pickSnap:tone};
  case 'vwinds':return {model:m,breath:(warm?43:22)+i*3+({hu:0,aya:3,cus:6,pun:9,car:12,yar:-4,and:-5}[g]??0),chiff:k===2?17:bright?73:46+i,vibrato:m==='toyo'?5:warm?52-i:18+3*i,glide:m==='zampona'?0:warm?36:5+i,trill:false,hocket:m==='zampona'||g==='pun'};
  case 'vstrings':return {model:m,strumPattern:['huayno','repique','pluck','cumbia','repique'][k],detune:24+4*i+color,body:warm?82:70-i*3,bright:tone,gliss:m==='arpa'&&k===4};
- case 'vkeys':return {model:m,cutoff:2300+tone*88,musette:m==='accordion'?55+i*3:18+i,chorus:warm?45:8+i*2,attack:m==='strings'?66+i:3+i,release:m==='strings'?680:120+i*23+color*8};
+ case 'vkeys':return {model:m,...(m==='organ'?{keysHarmonics:false}:{}),cutoff:2300+tone*88,musette:m==='accordion'?55+i*3:18+i,chorus:warm?45:8+i*2,attack:m==='strings'?66+i:3+i,release:m==='strings'?680:120+i*23+color*8};
  case 'vbass':return {model:m,pickup:warm?28:48+i*6,pickAtk:m==='pick'?76:28+i*5,tone:750+(bright?2400:600)+i*270+color*55,decay:[640,420,380,190,460][k],subBoost:g==='reg'?55:20+i*4};
  case 'vperc':return {tune:(color%5)-2,humanize:[12,23,18,25,30,8,16,22][i],punch:({cumb:46,ch:54,sel:60,hu:39,car:63,sal:51,mer:66,bac:35,reg:58}[g]??43)+i*4,gain:80+i};
  case 'vsampler':return {useStarter:true,bank:m,filterCut:[12600,3900,2250,6100,1450,10200][k],filterRes:[.8,1.2,.6,2.2,1.4,3][k]};

@@ -671,7 +671,7 @@ Ajusta estos valores desde los controles del DAW o en una copia del JSON. Conser
 | V-Brass | Toca en tono de concierto. Banco ofrece frases por registro. Art en el Piano Roll prevalece sobre el gesto de pista. Usa CC2 para soplo y brillo, CC11 para nivel y CC1 para vibrato. |
 | V-Andes Winds | Ajusta aire, chiff, vibrato y glide según articulación. Da variación a notas largas y deja respirar frases. El trino y el hocket sirven si la frase los necesita. |
 | V-Andes Strings | Elige charango o arpa. Ajusta doble cuerda, cuerpo, brillo, nivel y patrón de rasgueo o gliss según el modelo. Si ya hay guitarra brillante, compara ambos en mezcla antes de subir brillo. |
-| V-Cumbia Keys | Selecciona modelo. Ajusta cutoff, musette, chorus, ataque, release y nivel. Un órgano de tumbao debe dejar hueco entre contratiempos. Usa el ataque y release con la duración de las notas. |
+| V-Cumbia Keys | En Galería elige uno de los seis modelos. El órgano clásico conserva el timbre previo. En Tiradores regula 16′, 8′, 5⅓′, 4′ y 2′ de 0 a 8. Prueba 8′ solo y abre 16′ para añadir la octava grave. Los cinco a cero silencian el órgano. Vibrato mueve la afinación. En piano y órgano activa Ataque variable para regular la entrada. Los cambios se oyen al tocar de nuevo. |
 | V-Latin Bass | Ajusta tipo de ataque, pastilla, tono LPF, decay y Sub Lock. Escucha afinación y articulación en mono con kick. El sub del bajo y el sub de un Vigilio Synth deben tener papeles definidos cuando comparten registro. |
 | V-Percussion Engine | Selecciona groove y articulaciones, ajusta afinación, punch y Humanize/Round-Robin. En chicha, deja espacio al güiro y separa cáscara, rim y golpe fuerte con velocidad y posición. |
 | V-Sampler | Elige banco o importa WAV reales. Configura nota raíz, Keyzones, velocity layers, Round-Robin y loop. Ajusta ADSR, cutoff, resonancia, nivel y crossfade tras comprobar graves, medios, agudos y transiciones entre zonas. Guarda o empaqueta los medios asociados. |
@@ -1596,7 +1596,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-740 parámetros de 35 familias en v193. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+742 parámetros de 35 familias en v194. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 315
 
@@ -2151,18 +2151,22 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | gain | Nivel | number · % | 20 a 120 | 1 | 86 | — | No | — |
 | gliss | Glissando Arpa | boolean | — | — | false | — | No | — |
 
-#### V-Cumbia Keys · vkeys · 8
+#### V-Cumbia Keys · vkeys · 10
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | — | string | — | — | "m1piano" | m1piano · organ · accordion · brass · lead · strings | No | — |
 | cutoff | Cutoff | number · Hz | 400 a 14500 | 100 | 7200 | — | No | — |
-| musette | Musette | number · % | 0 a 100 | 1 | 42 | — | No | — |
-| attack | Attack | number · ms | 2 a 400 | 1 | 8 | — | No | — |
+| musette | Musette / Vibrato | number · % | 0 a 100 | 1 | 42 | — | No | — |
+| attack | Ataque | number · ms | 2 a 400 | 1 | 8 | — | No | — |
 | release | Release | number · ms | 40 a 1500 | 10 | 380 | — | No | — |
-| chorus | Chorus | number · % | 0 a 100 | 1 | 35 | — | No | — |
+| chorus | Detune / Ensamble | number · % | 0 a 100 | 1 | 35 | — | No | — |
 | gain | Nivel | number · % | 20 a 120 | 1 | 84 | — | No | — |
-| keysAttackMode | Usar Attack en Piano/Organ | boolean | — | — | — | — | No | — |
+| keysAttackMode | Ataque variable | boolean | — | — | — | — | No | — |
+| keysHarmonics | Tiradores independientes | boolean | — | — | true | — | No | — |
+| bendIn | Bend inicial | number · % | -12 a 12 | 1 | -3 | — | No | — |
+
+En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladores principales durante 20 ms. Al reproducir la pista, su pantalla muestra la forma de onda del mezclador. La gráfica de Brass representa la serie ideal de una sierra. En Strings, el ataque mínimo es 90 ms y la cola mínima es 350 ms. En Acordeón el ataque mínimo es 18 ms. La cola se limita a 180 ms en Organ, 220 ms en Acordeón y Lead y 250 ms en Brass.
 
 #### V-Latin Bass · vbass · 8
 

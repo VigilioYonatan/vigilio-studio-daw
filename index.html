@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v193">
+<meta name="vigilio-release" content="v194">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2650,9 +2650,64 @@ body[data-theme="light"] .vd-arpa-frame{background:linear-gradient(180deg,#9A5B2
 
 /* V-Cumbia Keys Model Panel */
 .vd-vk-panel{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 7px;background:var(--vd-panel);border:1px solid var(--vd-border);border-radius:6px}
-.vd-drawbars{display:flex;gap:5px;align-items:flex-end}
-.vd-drawbar{display:grid;justify-items:center;gap:2px;font-family:var(--vd-mono);font-size:8px;color:var(--vd-muted)}
-.vd-drawbar input[type="range"]{writing-mode:vertical-lr;direction:rtl;width:14px;height:46px;accent-color:var(--vd-hl);cursor:pointer}
+@container (min-width:505px){.kc-wrap .va-gallery:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (min-width:340px) and (max-width:504px){.kc-wrap .va-gallery:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kc-wrap .vd-vi-models button.active{background:var(--br)!important;border-color:var(--br)!important;color:#16131a!important}
+.kc-stage{display:grid;grid-template-columns:1.45fr 1fr 1.04fr;align-items:center;gap:12px;min-width:0;padding:7px 12px;border:1px solid #404651;border-radius:9px;background:radial-gradient(ellipse at 20% 0,color-mix(in srgb,var(--br) 15%,transparent),transparent 58%),linear-gradient(#20242c,#101219);box-shadow:inset 0 1px #fff1,inset 0 -3px #0004}
+.kc-stage>*{min-width:0}
+.kc-art{filter:drop-shadow(0 4px 3px #000a)}
+.kc-lcd,.kc-plot{display:grid;align-content:center;gap:5px;height:80px;padding:9px 11px;border:1px solid #41444c;border-radius:6px;color:var(--br);background:repeating-linear-gradient(#0002 0 1px,transparent 1px 3px),color-mix(in srgb,var(--br) 7%,#070a10);box-shadow:inset 0 3px 7px #000a,0 1px #ffffff18;font:700 11px var(--vd-mono)}
+.kc-lcd>div{display:flex;align-items:center;justify-content:space-between;letter-spacing:1px;font-size:10px}
+.kc-lcd i{width:6px;height:6px;border-radius:50%;background:#52555b}
+.kc-lcd strong{font-size:16px;color:#fafbfc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.kc-lcd small,.kc-plot small{font:500 10px var(--vd-mono);color:#cbd8e4}
+.kc-plot{justify-items:center;gap:3px;padding:4px}
+.kc-plot svg{width:100%;height:50px;background:repeating-linear-gradient(90deg,#cee3ff0b 0 1px,transparent 1px 10%),repeating-linear-gradient(#cee3ff0b 0 1px,transparent 1px 25%)}
+.kc-actions{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.kc-actions span{font-size:10px;color:var(--vd-muted)}
+.kc-actions>span{margin-left:auto}
+.kc-actions button{font-size:10px;min-height:23px;padding:2px 7px}
+.kc-actions [data-vktumbao],.kc-actions button[aria-pressed=true]{color:var(--br);border-color:color-mix(in srgb,var(--br) 55%,#111)}
+.kc-stops{display:flex;gap:3px;justify-content:space-evenly;padding:4px;border:1px solid #433832;background:linear-gradient(#181410,#32251e);box-shadow:inset 0 2px 5px #0009;border-radius:6px}
+.kc-stops label{display:grid;justify-items:center;gap:2px;font:10px var(--vd-mono);color:#f7e7d3}
+.kc-stops output{color:var(--br);font-weight:bold}
+.kc-stops input[type=range]{appearance:none;writing-mode:vertical-lr;direction:rtl;touch-action:none;margin:0;padding:0;width:23px;height:64px;border:0;cursor:ns-resize;background:linear-gradient(90deg,transparent 31%,#000 32% 66%,transparent 67%),repeating-linear-gradient(#af8467 0 1px,transparent 1px 7px);background-size:100% 100%,14px 57px;background-repeat:no-repeat;background-position:center;--cap:#ffefd3}
+.kc-stops label:first-child input{--cap:#d48453}
+.kc-stops label:nth-child(3) input{--cap:#525968}
+.kc-stops input::-webkit-slider-thumb{appearance:none;width:22px;height:13px;border-radius:3px;border:1px solid #0006;background:linear-gradient(#fff7,transparent 30%,#0002 50%,#0004 74%,#0007 75%),var(--cap);box-shadow:0 2px 3px #0009}
+.kc-stops input::-moz-range-thumb{width:21px;height:12px;border-radius:3px;background:var(--cap)}
+.kc-stops input:focus-visible{outline:1px solid var(--br)}
+.kc-art .hit{fill:var(--br);stroke:#fff;stroke-width:.65}
+.playing .kc-lcd i{background:var(--br);box-shadow:0 0 7px var(--br)}
+@media (prefers-reduced-motion:no-preference){
+ .kc-manual,.kc-folds{transition:transform .24s ease-out;transform-origin:204px 48px}
+ .kc-stage.playing .kc-folds{transform:scaleX(1.12)}
+ .kc-stage.playing .kc-manual{transform:translateX(-16px)}
+ .kc-stage.playing.rotating .kc-rotor{transform-origin:249px 28px;animation:kc-spin var(--rotor) linear infinite}
+}
+@keyframes kc-spin{to{transform:rotate(360deg)}}
+@container (max-width:590px){
+ .kc-stage{grid-template-columns:1fr minmax(145px,42%);gap:6px;padding:6px}
+ .kc-stage .kc-art{max-height:72px}
+ .kc-stage .kc-lcd{height:auto;padding:5px 8px}
+ .kc-stage .kc-lcd strong{font-size:13px}
+ .kc-stage>:last-child{grid-column:1/-1}
+ .kc-stage .kc-plot{height:auto}
+ .kc-stage .kc-plot svg{height:34px}
+ .kc-actions>span{display:none}
+}
+@container (min-width:340px) and (max-width:590px){
+ .kc-wrap .kc-stage{grid-template-columns:1fr 44%;gap:4px 8px;padding:5px}
+ .kc-wrap .kc-stage .kc-art{height:47px}
+ .kc-wrap .kc-stage>:last-child{grid-column:2;grid-row:1/3}
+ .kc-wrap .kc-lcd{gap:1px;padding:4px 7px}
+ .kc-wrap .kc-plot{height:94px;text-align:center}
+ .kc-wrap .kc-plot svg{height:52px}
+ .kc-wrap .vd-vi-models button{font-size:10px;min-height:21px;padding:2px 5px}
+ .kc-wrap .vd-vi-top{gap:2px}
+ .kc-wrap .vd-vi-top .row button{padding:2px 5px;font-size:10px}
+}
+@container (max-width:310px){.kc-stage{grid-template-columns:1fr}.kc-stage .kc-lcd{justify-items:center}.kc-lcd i{margin-left:6px}}
 
 /* V-Percussion Interactive Stage Zones + 16-Articulation Explorer & MIDI Learn */
 [data-insttype="vperc"] .vd-vi-wrap{padding:5px 8px;gap:5px}
@@ -6481,7 +6536,7 @@ Ajusta estos valores desde los controles del DAW o en una copia del JSON. Conser
 | V-Brass | Toca en tono de concierto. Banco ofrece frases por registro. Art en el Piano Roll prevalece sobre el gesto de pista. Usa CC2 para soplo y brillo, CC11 para nivel y CC1 para vibrato. |
 | V-Andes Winds | Ajusta aire, chiff, vibrato y glide según articulación. Da variación a notas largas y deja respirar frases. El trino y el hocket sirven si la frase los necesita. |
 | V-Andes Strings | Elige charango o arpa. Ajusta doble cuerda, cuerpo, brillo, nivel y patrón de rasgueo o gliss según el modelo. Si ya hay guitarra brillante, compara ambos en mezcla antes de subir brillo. |
-| V-Cumbia Keys | Selecciona modelo. Ajusta cutoff, musette, chorus, ataque, release y nivel. Un órgano de tumbao debe dejar hueco entre contratiempos. Usa el ataque y release con la duración de las notas. |
+| V-Cumbia Keys | En Galería elige uno de los seis modelos. El órgano clásico conserva el timbre previo. En Tiradores regula 16′, 8′, 5⅓′, 4′ y 2′ de 0 a 8. Prueba 8′ solo y abre 16′ para añadir la octava grave. Los cinco a cero silencian el órgano. Vibrato mueve la afinación. En piano y órgano activa Ataque variable para regular la entrada. Los cambios se oyen al tocar de nuevo. |
 | V-Latin Bass | Ajusta tipo de ataque, pastilla, tono LPF, decay y Sub Lock. Escucha afinación y articulación en mono con kick. El sub del bajo y el sub de un Vigilio Synth deben tener papeles definidos cuando comparten registro. |
 | V-Percussion Engine | Selecciona groove y articulaciones, ajusta afinación, punch y Humanize/Round-Robin. En chicha, deja espacio al güiro y separa cáscara, rim y golpe fuerte con velocidad y posición. |
 | V-Sampler | Elige banco o importa WAV reales. Configura nota raíz, Keyzones, velocity layers, Round-Robin y loop. Ajusta ADSR, cutoff, resonancia, nivel y crossfade tras comprobar graves, medios, agudos y transiciones entre zonas. Guarda o empaqueta los medios asociados. |
@@ -7406,7 +7461,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-740 parámetros de 35 familias en v193. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+742 parámetros de 35 familias en v194. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 315
 
@@ -7961,18 +8016,22 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | gain | Nivel | number · % | 20 a 120 | 1 | 86 | — | No | — |
 | gliss | Glissando Arpa | boolean | — | — | false | — | No | — |
 
-#### V-Cumbia Keys · vkeys · 8
+#### V-Cumbia Keys · vkeys · 10
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | — | string | — | — | "m1piano" | m1piano · organ · accordion · brass · lead · strings | No | — |
 | cutoff | Cutoff | number · Hz | 400 a 14500 | 100 | 7200 | — | No | — |
-| musette | Musette | number · % | 0 a 100 | 1 | 42 | — | No | — |
-| attack | Attack | number · ms | 2 a 400 | 1 | 8 | — | No | — |
+| musette | Musette / Vibrato | number · % | 0 a 100 | 1 | 42 | — | No | — |
+| attack | Ataque | number · ms | 2 a 400 | 1 | 8 | — | No | — |
 | release | Release | number · ms | 40 a 1500 | 10 | 380 | — | No | — |
-| chorus | Chorus | number · % | 0 a 100 | 1 | 35 | — | No | — |
+| chorus | Detune / Ensamble | number · % | 0 a 100 | 1 | 35 | — | No | — |
 | gain | Nivel | number · % | 20 a 120 | 1 | 84 | — | No | — |
-| keysAttackMode | Usar Attack en Piano/Organ | boolean | — | — | — | — | No | — |
+| keysAttackMode | Ataque variable | boolean | — | — | — | — | No | — |
+| keysHarmonics | Tiradores independientes | boolean | — | — | true | — | No | — |
+| bendIn | Bend inicial | number · % | -12 a 12 | 1 | -3 | — | No | — |
+
+En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladores principales durante 20 ms. Al reproducir la pista, su pantalla muestra la forma de onda del mezclador. La gráfica de Brass representa la serie ideal de una sierra. En Strings, el ataque mínimo es 90 ms y la cola mínima es 350 ms. En Acordeón el ataque mínimo es 18 ms. La cola se limita a 180 ms en Organ, 220 ms en Acordeón y Lead y 250 ms en Brass.
 
 #### V-Latin Bass · vbass · 8
 
@@ -22799,7 +22858,7 @@ function makeDefaultVInstParams(pluginId,existing=false){
  if(expressiveInstrument(pluginId))return {...expressiveInstrument(pluginId).defaults,natural:pluginId==='vorchestra'||!existing};
  if(pluginId==='vwinds')return {model:'quena',breath:34,chiff:58,vibrato:48,vibSpeed:100,vibRise:220,glide:42,trill:false,hocket:false,gain:88};
  if(pluginId==='vstrings')return {model:'charango',strumPattern:'huayno',detune:45,body:68,bright:76,gliss:false,gain:86};
- if(pluginId==='vkeys')return {model:'m1piano',cutoff:7200,musette:42,attack:8,release:380,chorus:35,gain:84};
+ if(pluginId==='vkeys')return {model:'m1piano',keysHarmonics:!existing,bendIn:-3,cutoff:7200,musette:42,attack:8,release:380,chorus:35,gain:84};
  if(pluginId==='vbass')return {model:'finger',pickup:55,pickAtk:48,tone:2400,decay:650,subBoost:42,gain:90,chromatic:false};
  if(pluginId==='vperc')return {tune:0,room:18,humanize:35,punch:55,gain:92,grooveStyle:'chicha'};
  if(pluginId==='vsampler')return {bank:'quena_multi',stretchMode:'classic',stretchPct:100,attack:12,decay:280,sustain:82,release:320,filterCut:12500,filterRes:1.2,loopOn:false,loopStartXfade:!existing,loopXfadeMs:8,rrMode:true,gain:88,zones:[],useStarter:false,octStd:'c4',selZoneIdx:0,subTab:'quick'};
@@ -22903,6 +22962,26 @@ function _getCabIR(ctx, model='twin'){
  if(bag.irs.size>=12) bag.irs.delete(bag.irs.keys().next().value);
  bag.irs.set(key,buf);
  return buf;
+}
+// Five footage stops above a 16' fundamental. Keep absolute amplitudes:
+// normalization would turn a lone stop at 1 into the same level as 8.
+const keysStops=[8,7,6,4,5];
+function keysRegistration(p){
+ return keysStops.map((fallback,i)=>{
+  const n=p.drawbars?.[i];
+  return Number.isFinite(n)?clamp(Math.round(n),0,8):fallback;
+ });
+}
+function keysOrganWave(ctx,bars){
+ const bag=_getCtxBag(ctx),cache=bag.keysWaves??=new Map();
+ const id=bars.join('');
+ if(cache.has(id))return cache.get(id);
+ const imag=new Float32Array(9);
+ [1,2,3,4,8].forEach((bin,i)=>imag[bin]=[.23,.39,.24,.2,.14][i]*(bars[i]/8)**1.4);
+ const wave=ctx.createPeriodicWave(new Float32Array(9),imag,{disableNormalization:true});
+ if(cache.size>=48)cache.delete(cache.keys().next().value);
+ cache.set(id,wave);
+ return wave;
 }
 function _getHarmWave(ctx, key, amps){
  const bag = _getCtxBag(ctx);
@@ -23651,6 +23730,8 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
   const cut = clamp(p.cutoff??7200, 350, 15000);
   const mus = clamp((p.musette??42)/100, 0, 1);
   const atk = clamp((p.attack??8)/1000, 0.002, 0.5);
+  const bars=m==='organ'&&p.keysHarmonics===true?keysRegistration(p):null;
+  if(bars&&!bars.some(Boolean))return {pid:'vkeys',model:m,midi,vel,art};
   const keysAttack=p.keysAttackMode?Math.min(atk,dSec*.85):.005;
   const rel = clamp((p.release??380)/1000, 0.04, 1.8);
   const chAmt = clamp((p.chorus??35)/100, 0, 1);
@@ -23679,8 +23760,8 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
   }else if(m==='organ'){
    // Chicha Organ (KORG M1 Organ / Farfisa): Drawbars + 3rd Harmonic Key-Click + Rotary Vibrato
    const o = ctx.createOscillator(), percH = ctx.createOscillator(), percG = ctx.createGain();
-   o.setPeriodicWave(_getHarmWave(ctx, 'm1org', [1, 0.85, 0.68, 0.42, 0.25, 0.32, 0.12, 0.24, 0.1]));
-   o.frequency.value = freq;
+   o.setPeriodicWave(bars?keysOrganWave(ctx,bars):_getHarmWave(ctx, 'm1org', [1, 0.85, 0.68, 0.42, 0.25, 0.32, 0.12, 0.24, 0.1]));
+   o.frequency.value = bars?freq/2:freq;
    percH.type = 'sine'; percH.frequency.value = freq * 3;
    percG.gain.setValueAtTime(gainAmt*(0.16 + vNorm*0.26), t0);
    percG.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.044);
@@ -23688,7 +23769,7 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    if(mus > 0.05){
     const rl = ctx.createOscillator(), rg = ctx.createGain();
     rl.frequency.value = 4.5 + mus*3.5; rg.gain.value = 14*mus;
-    rl.connect(rg).connect(o.detune); rl.start(t0); rl.stop(t0+dSec+rel+0.05);
+    rl.connect(rg).connect(o.detune); rl.start(t0); rl.stop(t0+dSec+(bars ? .25 : rel+.05));
    }
    // Key Click transient
    const ck = ctx.createBufferSource(), ckF = ctx.createBiquadFilter(), ckG = ctx.createGain();
@@ -23736,11 +23817,12 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    env.gain.setValueAtTime(0.001, t0); env.gain.linearRampToValueAtTime(gainAmt*0.86, t0+Math.min(atk,dSec*.85));
    env.gain.setValueAtTime(gainAmt*0.78, t0+dSec); env.gain.exponentialRampToValueAtTime(0.0008, t0+dSec+Math.min(0.25,rel));
   }else if(m==='lead'){
-   // Cumbia Villera / Triton Synth Lead: Marked Square + Saw presence + 5th harmonic sheen + Vibrato
+   // The entry bend affects the two principal oscillators over 20 ms.
+   const startRatio=1+clamp(Number.isFinite(p.bendIn)?p.bendIn:-3,-12,12)/100;
    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), o3 = ctx.createOscillator();
    o1.type='square'; o2.type='sawtooth'; o3.type='triangle';
-   o1.frequency.setValueAtTime(freq*0.97, t0); o1.frequency.exponentialRampToValueAtTime(freq, t0+0.020);
-   o2.frequency.setValueAtTime(freq*0.97, t0); o2.frequency.exponentialRampToValueAtTime(freq, t0+0.020);
+   o1.frequency.setValueAtTime(freq*startRatio, t0); o1.frequency.exponentialRampToValueAtTime(freq, t0+0.020);
+   o2.frequency.setValueAtTime(freq*startRatio, t0); o2.frequency.exponentialRampToValueAtTime(freq, t0+0.020);
    o3.frequency.value = freq*2; o2.detune.value = 8 + chAmt*10;
    const g1=ctx.createGain(), g2=ctx.createGain(), g3=ctx.createGain();
    g1.gain.value=0.46; g2.gain.value=0.38; g3.gain.value=0.14;
@@ -24734,8 +24816,8 @@ const VINST_MINI_RECIPES = {
  vkeys:{
   title:'Organ Tumbao / Acordeón Musette (Dm · 92 BPM)',
   tip:'Órgano Chicha con percusión armónica 3ra, o Acordeón con respiración de fuelle.',
-  tweakLabel:'Musette / Lead 65%',
-  applyTweak:p=>{if(p.model==='accordion')p.musette=68;else p.model='lead';p.cutoff=7800;},
+  tweakLabel:'Musette 68% / Lead',
+  applyTweak:p=>{if(p.model==='accordion'){p.musette=68;delete p.accReg;}else p.model='lead';p.cutoff=7800;},
   notes:[{p:74,s:0,d:1.8,v:104},{p:77,s:2,d:1.8,v:112},{p:81,s:4,d:3.2,v:120},{p:79,s:8,d:1.8,v:98},{p:77,s:10,d:1.8,v:104},{p:74,s:12,d:3.8,v:116}]
  },
  vbass:{
@@ -24943,6 +25025,113 @@ function _applyFretBoardSync(host, tid, tbl, activeSet, chordFrets, maxFret=12){
 }
 
 // Live Instrument Visual Dispatcher (updates both Docked Chain & Floating Windows without re-mounting!)
+function refreshKeysPanel(host,params){
+ const stage=host.querySelector('.kc-stage');
+ if(!stage)return;
+ const p={...makeDefaultVInstParams('vkeys',true),...params},m=stage.dataset.kc;
+ const amount=clamp(p.chorus,0,100)/100,mus=clamp(p.musette,0,100)/100;
+ const rate=mus>.05?4.5+mus*3.5:0;
+ stage.style.setProperty('--rotor',rate?1/rate+'s':'0s');
+ stage.classList.toggle('rotating',!!rate);
+ const bars=keysRegistration(p);
+ const stops=m==='organ'&&p.keysHarmonics===true;
+ stage.querySelectorAll('[data-kbar]').forEach((g,i)=>g.setAttribute('transform','translate(0 '+(stops?(8-bars[i])*2:8)+')'));
+ stage.querySelectorAll('[data-vkdraw]').forEach((el,i)=>{
+  el.value=bars[i];el.nextElementSibling.textContent=bars[i];
+ });
+ host.querySelectorAll('[data-vkreg]').forEach(b=>{
+  const [det,cut]={musette:[62,6800],brillante:[38,10800],violin:[14,8400]}[b.dataset.vkreg];
+  const active=p.musette===det&&p.cutoff===cut;
+  b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));
+ });
+ const detune=m==='accordion'?6+mus*18:m==='lead'?8+amount*10:m==='strings'?9+amount*14:7+amount*10;
+ const details={
+  m1piano:'FM 2.002× · '+(p.keysAttackMode?p.attack:5)+' ms',
+  organ:stops&&!bars.some(Boolean)?'Registros a cero':'Vibrato '+rate.toFixed(2)+' Hz · '+Math.round(rate?14*mus:0)+' ct',
+  accordion:'3 lengüetas · ±'+detune.toFixed(1)+' ct',
+  brass:'2 voces · ±'+detune.toFixed(1)+' ct',
+  strings:'3 voces · ±'+detune.toFixed(1)+' ct',
+  lead:'Bend '+Number(p.bendIn)+'% · 20 ms'
+ };
+ stage.querySelector('[data-kdetail]').textContent=details[m];
+ if(stops)return;
+ // Schematic views of synthesis parameters, not spectrum measurements.
+ const curve=stage.querySelector('[data-kcurve]'),label=stage.querySelector('.kc-plot small');
+ let d='',caption='';
+ const line=fn=>Array.from({length:171},(_,x)=>(x?'L':'M')+(x+5)+' '+fn(x).toFixed(1)).join('');
+ if(m==='brass'){
+  caption='Armónicos de sierra · 1/n';
+  for(let i=1;i<=16;i++)d+='M'+(i*10)+' 51v-'+(46/i);
+ }else if(m==='accordion'){
+  caption='Afinación · Musette';
+  for(const x of [90-2.6*detune,90,90+2.6*detune])d+='M'+x+' 50v-'+(x===90?45:30);
+ }else if(m==='organ'){
+  caption='Vibrato · ½ segundo';
+  d=line(x=>27-Math.sin(x/170*Math.PI*rate)*mus*21);
+ }else if(m==='lead'){
+  caption='Bend de entrada · 20 ms';
+  d=line(x=>27-1.8*p.bendIn*Math.max(0,1-x/108));
+ }else{
+  caption=m==='strings'?'Envolvente · 3 voces':'Envolvente de amplitud';
+  const a=m==='strings'?Math.max(90,p.attack):p.keysAttackMode?p.attack:5;
+  const tail=m==='strings'?Math.max(350,p.release):p.release*.65;
+  const end=170*600/(600+tail)+5,peak=5+(end-5)*a/600;
+  d=`M5 50 L${peak} 5 ${m==='strings'?`L${end} 8 Q${end} 50 175 50`:'Q'+(peak+8)+' 48 175 50'}`;
+ }
+ curve.setAttribute('d',d);label.textContent=caption;
+}
+// Reuse the mixer's 256-sample tap, at most 24 frames/s per visible lead.
+// When there is no live mixer graph the plot shows the entry bend instead.
+function syncKeysScope(stage,an,params){
+ if(stage.dataset.kc!=='lead'||(an&&stage.offsetParent===null))return;
+ if(!an){
+  if(stage._scope){
+   stage._scope=null;
+   refreshKeysPanel(stage.parentElement,params);
+  }
+  return;
+ }
+ const now=performance.now();
+ if(stage._scope&&now-stage._scope.at<41.67)return;
+ if(!stage._scope||stage._scope.data.length!==an.fftSize){
+  stage._scope={data:new Float32Array(an.fftSize),curve:stage.querySelector('[data-kcurve]'),label:stage.querySelector('.kc-plot small')};
+ }
+ const osc=stage._scope;
+ osc.at=now;
+ an.getFloatTimeDomainData(osc.data);
+ let d='';
+ for(let i=0;i<osc.data.length;i+=2){
+  const y=27-clamp(osc.data[i]*54,-25,25);
+  d+=(i?'L':'M')+Math.round(i*180/osc.data.length)+' '+y.toFixed(1);
+ }
+ osc.curve.setAttribute('d',d);
+ if(osc.label.textContent!=='Osciloscopio · pista')osc.label.textContent='Osciloscopio · pista';
+}
+function syncKeysVisual(host,notes,an,params){
+ const stage=host.querySelector('.kc-stage');
+ if(!stage)return;
+ syncKeysScope(stage,notes?.size?an:null,params);
+ if(!notes?.size&&stage._keysSig==='')return;
+ const pitches=Array.from(notes||[]).sort((a,b)=>a-b),sig=pitches.join(',');
+ if(stage._keysSig!==sig){
+  stage._keysSig=sig;
+  stage.classList.toggle('playing',!!pitches.length);
+  const chord=pitches.length>=3?detectChordName(pitches.map(p=>({p}))):'';
+  const names=pitches.map(noteName).join(' ');
+  const out=stage.querySelector('[data-knotes]');
+  out.textContent=(chord&&!chord.includes(' (')?chord+' · ':'')+(names||'En reposo');
+  out.title=out.textContent;
+  const octave=12*Math.floor((pitches[0]||60)/12);
+  const span=stage.dataset.kc==='accordion'?24:36;
+  const lit=new Set(pitches.map(n=>(n-octave)%span));
+  const count=Object.create(null);
+  stage.querySelectorAll('[data-kpc]').forEach(el=>{
+   const pc=+el.dataset.kpc;
+   el.classList.toggle('hit',lit.has(pc+12*(count[pc]||0)));
+   count[pc]=(count[pc]||0)+1;
+  });
+ }
+}
 function _syncInstSurfaceDom(host, tr, activeSet, lastMidi, info={}){
  if(!host || !tr) return;
  if(host.closest('.vd-devcard.folded,.vd-pwin.minimized,.vd-pwin.shaded,.hidden')) return;
@@ -24961,6 +25150,7 @@ function _syncInstSurfaceDom(host, tr, activeSet, lastMidi, info={}){
   if(notes)writeInstrumentReadout(notes,activeSet?.size?[...activeSet].map(m=>noteName(m)).join(' · '):'En reposo');
  }
  if(pid==='vguitarpro')VigilioGuitar.visual(host,tr,activeSet,lastMidi,info);
+ if(pid==='vkeys')syncKeysVisual(host,activeSet,info.keysTap,tr.pluginParams);
  if(pid==='vpiano')VigilioPiano.visual(host,tr,activeSet,lastMidi,info);
  if(expressiveInstrument(pid)){
   const marker=host.querySelector('.br-range i'),label=host.querySelector('[data-br-note]');
@@ -25122,6 +25312,7 @@ window.vdTickInstPlayVisuals = function(curBar, tm){
    }
   }
   _syncInstSurfaceDom(host, tr, activeSet, lastM, {
+   keysTap:tr.pluginId==='vkeys'?playbackState.activeTrackNodes[ti]?.an:null,
    step:activeStep,
    vel:pv?.vel||105,
    hocketSide:pv?.hocketSide||pv?.meta?.hocketSide||'',
@@ -25885,42 +26076,47 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
  }
 
  if(pid==='vkeys'){
-  const mods = [['m1piano','M1 Piano'],['organ','Organ'],['accordion','Acordeón'],['brass','Brass'],['lead','Villera Lead'],['strings','Strings']];
-  const mDesc = p.model==='accordion' ? `Fuelle Acordeón · Musette ${p.musette??42}%` : p.model==='m1piano' ? 'M1 Piano 16\' · Ataque percusivo contratiempo' : p.model==='lead' ? 'Villera / Triton Lead · Glide entrada' : p.model==='organ' ? 'M1 / Farfisa Organ · Drawbars & Rotary' : 'KORG M1 + Triton';
-  const dBars = Array.isArray(p.drawbars)&&p.drawbars.length===5 ? p.drawbars : [8,7,6,4,5];
-  const regMode = p.accReg || 'musette';
-  const modelPanel = !floating ? '' : (p.model==='organ'
-   ? `<div class="vd-vk-panel"><div><b style="font-size:10px;color:var(--vd-text)">Drawbars de Órgano Chicha</b><div style="font-size:9px;color:var(--vd-muted)">Ajusta brillo y armónicos</div></div><div class="vd-drawbars">${[['16\'',0],['8\'',1],['5⅓\'',2],['4\'',3],['2\'',4]].map(([lbl,di])=>`<label class="vd-drawbar"><input type="range" min="0" max="8" value="${dBars[di]}" data-vkdraw="${di}"><span>${lbl}</span></label>`).join('')}</div></div>`
-   : p.model==='accordion'
-   ? `<div class="vd-vk-panel"><span style="font-size:10px;font-weight:700;color:var(--vd-text)">Registros de Fuelle</span><div class="vd-seg">${[['musette','Musette'],['brillante','Brillante'],['violin','Violín']].map(([rk,rl])=>`<button type="button" class="${regMode===rk?'active':''}" data-vkreg="${rk}">${rl}</button>`).join('')}</div></div>`
-   : '');
-  return `<div class="vd-vi-wrap" data-help="vinst_vkeys" data-vi-track="${tr.id}">
+  const models=VigilioInstrumentArt.keysModels;
+  const m=Object.hasOwn(models,p.model)?p.model:'m1piano',model=models[m];
+  const piano=m==='m1piano',organ=m==='organ',acc=m==='accordion',lead=m==='lead',strings=m==='strings';
+  const toggleAttack=piano||organ;
+  const knobs=[vk('Cutoff','cutoff',400,14500,100,'Hz')];
+  if(organ||acc)knobs.push(vk(organ?'Vibrato':'Musette','musette',0,100,1,'%'));
+  if(lead||strings||m==='brass')knobs.push(vk(strings?'Ensamble':'Detune','chorus',0,100,1,'%'));
+  if(lead)knobs.push(vk('Bend inicial','bendIn',-12,12,1,'%',0,true));
+  if(!toggleAttack||p.keysAttackMode)knobs.push(vk('Ataque','attack',strings?90:acc?18:2,400,1,'ms'));
+  const maxRelease={organ:180,accordion:220,lead:220,brass:250}[m]||1500;
+  knobs.push(vk('Release','release',strings?350:40,maxRelease,10,'ms'),vk('Nivel','gain',20,120,1,'%'));
+  const bars=keysRegistration(p);
+  const stops=organ&&p.keysHarmonics===true?`<div class="kc-stops">${["16′","8′","5⅓′","4′","2′"].map((label,i)=>`<label><b>${label}</b>
+    <input aria-label="Registro ${label}" type="range" min="0" max="8" step="1" value="${bars[i]}" data-vkdraw="${i}"><output>${bars[i]}</output>
+   </label>`).join('')}</div>`:'';
+  return `<div class="vd-vi-wrap va-native kc-wrap" data-help="vinst_vkeys" data-vi-track="${esc(tr.id)}" style="--br:${model.tone}">
+   ${VigilioInstrumentArt.header('vkeys')}
    <div class="vd-vi-top">
-    <div class="vd-vi-models">${mods.map(([k,l])=>`<button type="button" class="${p.model===k?'active':''}" data-vimod="${k}">${l}</button>`).join('')}</div>
+    <div class="vd-vi-models">${Object.entries(models).map(([k,v])=>`<button type="button" class="${m===k?'active':''}" data-vimod="${k}" aria-pressed="${m===k}">${v.name}</button>`).join('')}</div>
     <div class="row" style="gap:4px">
-     ${!floating?`<button type="button" class="pri" data-viopenfloat="inst_${tr.id}" style="padding:2px 8px;font-size:9.8px;font-weight:700">Ver instrumento</button>`:''}
+     ${!floating?`<button type="button" class="pri" data-viopenfloat="inst_${esc(tr.id)}">Ampliar</button>`:''}
      ${audBtn(69,'Probar '+noteName(69))}
     </div>
    </div>
-   <div class="vd-vk-stage">
-    <div class="row" style="justify-content:space-between">
-     <span class="mono" style="font-size:9.5px;color:var(--vd-hl)">${esc(mDesc)}</span>
-     <div class="row" style="gap:4px">
-      ${p.model==='accordion'?`<button type="button" class="cyan" data-vksus="1" style="padding:2px 6px;font-size:9.2px">Sostener Acorde</button>`:''}
-      <button type="button" class="cyan" data-vktumbao="1" style="padding:2px 6px;font-size:9.2px">${p.model==='lead'?'Frase Lead':'Tumbao Contratiempo'}</button>
-     </div>
+   <div class="kc-stage" data-kc="${m}">
+    ${VigilioInstrumentArt.keysArt(m)}
+    <div class="kc-lcd">
+     <div>${model.engine} <i></i></div>
+     <strong data-knotes>En reposo</strong>
+     <small data-kdetail></small>
     </div>
-    ${modelPanel}
+    ${stops||`<div class="kc-plot"><svg viewBox="0 0 180 54" aria-hidden="true"><path data-kcurve fill="none" stroke="currentColor" stroke-width="1.8"/></svg><small></small></div>`}
    </div>
-   <div class="vd-vi-knobs" style="--vi-cols:6">
-    ${vk('Cutoff','cutoff',400,14500,100,'Hz')}
-    ${vk('Musette','musette',0,100,1,'%')}
-    ${vk('Chorus','chorus',0,100,1,'%')}
-    ${vk('Attack','attack',2,400,1,'ms')}
-    ${vk('Release','release',40,1500,10,'ms')}
-    ${vk('Nivel','gain',20,120,1,'%')}
+   <div class="kc-actions">
+    ${organ?`<button type="button" aria-pressed="${p.keysHarmonics===true}" data-vitog="keysHarmonics" title="Alternar timbre clásico y cinco registros independientes">${p.keysHarmonics?'Tiradores':'Clásico'} ⇄</button>`:''}
+    ${toggleAttack?vsw('keysAttackMode','Ataque variable'):''}
+    ${acc?`<div class="vd-seg">${[['musette','Musette'],['brillante','Brillante'],['violin','Violín']].map(([rk,rl])=>`<button type="button" data-vkreg="${rk}">${rl}</button>`).join('')}</div><button type="button" data-vksus="1">Sostener Dm</button>`:''}
+    <span>Ajustes desde la siguiente nota</span>
+    <button type="button" data-vktumbao="1">▶ ${lead?'Frase lead':'Tumbao'}</button>
    </div>
-   ${(p.model==='m1piano'||p.model==='organ'||!p.model)?vsw('keysAttackMode','Usar Attack en Piano/Organ'):''}
+   <div class="vd-vi-knobs" style="--vi-cols:${knobs.length}">${knobs.join('')}</div>
    ${buildMiniRecipeStripHtml('vkeys', tr)}
    ${buildSharedKeybedHtml(tr, {floating})}
   </div>`;
@@ -26319,6 +26515,11 @@ function wireVInstCardEvents(host, tr){
   });
  }
  const artwork=tr.pluginId==='vpiano'?VigilioPiano:expressiveInstrument(tr.pluginId);
+ if(tr.pluginId==='vkeys'){
+  VigilioInstrumentArt.bind(host,'vkeys',VigilioInstrumentArt.keysModels);
+  refreshKeysPanel(host,p);
+  syncKeysVisual(host,_vdInstLiveNotes.get(tr.id));
+ }
  if(tr.pluginId==='vwinds')VigilioInstrumentArt.bind(host,'vwinds',VigilioInstrumentArt.windModels);
  if(artwork)VigilioInstrumentArt.bind(host,tr.pluginId,artwork.models);
  if(tr.pluginId==='vpiano')VigilioPiano.bind(host,tr,{Zip:VdawZipReader,pool:MediaPool,tracks:()=>P.tracks,uid,computePeaks,renderPoolList,current:()=>P.tracks.includes(tr),recordPianoPedal,toast,renderTrackHeads,pushHistory,rerenderAll,scheduleAutosave,playNativeDemo,loadFilesIntoVSampler});
@@ -26336,12 +26537,16 @@ function wireVInstCardEvents(host, tr){
  });
  host.querySelectorAll('[data-vimod]').forEach(b=>b.onclick=()=>{
   pushHistory(); p.model = b.dataset.vimod;
-  rerenderAll();
+  rerenderAll(); scheduleAutosave();
  });
  host.querySelectorAll('[data-vip]').forEach(el=>el.oninput=()=>{
   const key = el.dataset.vip, val = +el.value;
   p[key] = val;
   if(tr.pluginId==='vpiano'||tr.pluginId==='vguitarpro'||expressiveInstrument(tr.pluginId))updateExpressionControl(tr,key,val);
+  if(tr.pluginId==='vkeys'){
+   if(key==='cutoff'||key==='musette')delete p.accReg;
+   document.querySelectorAll(`[data-vi-track="${tr.id}"]`).forEach(view=>refreshKeysPanel(view,p));
+  }
   if(tr.pluginId==='vguitarpro'&&key==='capo'){
    document.querySelectorAll(`[data-vi-track="${tr.id}"]`).forEach(surface=>VigilioGuitar.refreshCapo(surface,tr));
   }
@@ -26683,20 +26888,24 @@ function wireVInstCardEvents(host, tr){
   pushHistory(); p.pickup = Math.round(clamp((e.clientX-r.left)/Math.max(1,r.width),0,1)*100);
   rerenderAll();
  });
- host.querySelectorAll('[data-vkdraw]').forEach(inp=>inp.oninput=()=>{
-  if(!Array.isArray(p.drawbars)||p.drawbars.length!==5) p.drawbars=[8,7,6,4,5];
-  p.drawbars[+inp.dataset.vkdraw] = +inp.value;
-  const hiMean = (p.drawbars[2]+p.drawbars[3]+p.drawbars[4])/24;
-  p.cutoff = Math.round(2200 + hiMean*11200);
-  p.musette = Math.round(25 + (p.drawbars[4]/8)*55);
-  scheduleAutosave();
+ host.querySelectorAll('[data-vkdraw]').forEach(inp=>{
+  let editing=false;
+  inp.oninput=()=>{
+   if(!editing){pushHistory();editing=true;}
+   const bars=keysRegistration(p);
+   bars[+inp.dataset.vkdraw]=+inp.value;
+   p.drawbars=bars;
+   document.querySelectorAll(`[data-vi-track="${tr.id}"]`).forEach(view=>refreshKeysPanel(view,p));
+   scheduleAutosave();
+  };
+  inp.onchange=inp.onblur=()=>{editing=false;};
  });
  host.querySelectorAll('[data-vkreg]').forEach(b=>b.onclick=()=>{
   pushHistory(); const rk = b.dataset.vkreg; p.accReg = rk;
   if(rk==='musette'){ p.musette=62; p.cutoff=6800; }
   else if(rk==='brillante'){ p.musette=38; p.cutoff=10800; }
   else { p.musette=14; p.cutoff=8400; }
-  rerenderAll();
+  rerenderAll(); scheduleAutosave();
  });
  host.querySelectorAll('[data-vksus]').forEach(b=>b.onclick=()=>{
   [62,65,69].forEach(m=>{ const kid='skb_'+tr.id+'_k_'+m; window.vdLiveNoteOn?.(kid, m, {trackIdx:ti, track:tr, vel:106}); setTimeout(()=>window.vdLiveNoteOff?.(kid), 1300); });
@@ -43854,7 +44063,7 @@ const VD_HELP={
  vinst_vbrass:['V-Brass · Metales','Selecciona un metal y toca a altura de concierto. En Piano Roll elige Art por nota. Dibuja CC2 para cambiar el soplo y CC11 para nivel. CC1 controla vibrato, CC74 brillo y Bend ±2 semitonos. El registro naranja es orientativo.','',''],
  vinst_vwinds:['V-Andes Winds (Quena / Zampoña)','Silueta viva de digitación o tubos trenzados Ira/Arca + teclado compartido con pulsación sostenida real.','',''],
  vinst_vstrings:['V-Andes Strings (Charango / Arpa)','5 órdenes dobles de Charango o tablero de 2 manos del Arpa Andina sincronizado al teclado de pista.','',''],
- vinst_vkeys:['V-Cumbia Keys (KORG M1 / Villera)','Foco adaptativo por modelo (Musette/Sostener en Acordeón, Tumbao en Piano/Organ/Brass) + teclado compartido.','',''],
+ vinst_vkeys:['V-Cumbia Keys','Abre la galería para elegir un modelo. En Organ, Tiradores separa los cinco registros y Clásico recupera el timbre anterior. Los ajustes de síntesis se aplican a la siguiente nota.','',''],
  vinst_vbass:['V-Latin Bass','Balance interactivo Neck ↔ Bridge, Sub Lock y teclado directo a la pista de bajo.','',''],
  vinst_vperc:['V-Percussion Engine (16 Pads)','Dispara o edita grooves separados (Escuchar groove vs + Clip nuevo vs Reemplazar clip) sin sobrescribir clips por accidente.','',''],
  vinst_vsampler:['V-Sampler Engine Pro','Alterna Rápida (onda + asas de loop), Mapa (Nota×Vel) y Sonido (ADSR+Filtro) con diagnóstico de zona/RR activo.','',''],
@@ -43885,7 +44094,7 @@ const VD_HELP={
  vinst_vguitar:['V-Chicha Guitar (Waveguide + Strat 60s + Española)','5 modelos de guitarra (Clean, Chicha con Auto-Tremolo, Psicodélica, Muted y Española Nylon) con selector de pastillas y strum en cascada.','',''],
  vinst_vwinds:['V-Andes Winds (Quena · Zampoña · Quenacho · Antara · Toyo)','Vientos andinos con ataque de caña Chiff, aire Breath, vibrato retardado, Glide andino, Trino Huayno y Trenzado Ira/Arca estéreo.','',''],
  vinst_vstrings:['V-Andes Strings (Charango 5 Órdenes + Arpa Andina)','Charango con doble cuerda y rasgueo automático (Huayno/Repique/Cumbia) + Arpa Andina con split de 2 manos y glissando pentatónico.','',''],
- vinst_vkeys:['V-Cumbia Keys (KORG M1 + TRITON)','6 bancos clásicos: M1 Piano 16\', Organ Drawbar, Acordeón Musette, Synth Brass, Villera/Triton Lead y Strings estéreo.','',''],
+ vinst_vkeys:['V-Cumbia Keys','Abre la galería para elegir un modelo. En Organ, Tiradores separa los cinco registros y Clásico recupera el timbre anterior. Los ajustes de síntesis se aplican a la siguiente nota.','',''],
  vinst_vbass:['V-Latin Bass (Jazz Bass Finger · Pick · Synth)','Bajo eléctrico con balance de pastillas Neck↔Bridge, ataque de púa cumbiero, Synth Bass Villera y Sub Lock mono.','',''],
  vinst_vperc:['V-Percussion Engine (16 Articulaciones + Round-Robin)','Güiro de 3 golpes, Timbales + Cáscara, Congas Open/Slap/Mute, Bongó, Cowbell, Maracas, Bombo Andino y Chajchas con grooves listos.','',''],
  vinst_vsampler:['V-Sampler Engine (Multisampler estilo Kontakt)','Carga tus propios WAV locales (auto-mapea nota, velocity y Round-Robin por nombre) o usa los bancos starter con ADSR y filtro LPF.','',''],
@@ -56088,7 +56297,7 @@ const vigilioProduction=(()=>{
   vguitarpro:VigilioGuitar.spec, vpiano:VigilioPiano.spec, vbrass:VigilioBrass.spec, vwoodwinds:VigilioWoodwinds.spec, vorchestra:VigilioOrchestralStrings.spec,
   vwinds:{model:['quena','quenacho','zampona','antara','toyo'],breath:[0,100],chiff:[0,100],vibrato:[0,100],vibSpeed:[50,180],vibRise:[5,600],glide:[0,100],trill:true,hocket:true,gain:[0,120]},
   vstrings:{model:['charango','arpa'],strumPattern:['huayno','repique','cumbia','pluck'],detune:[0,100],body:[0,100],bright:[0,100],gain:[0,120],gliss:true},
-  vkeys:{model:['m1piano','organ','accordion','brass','lead','strings'],cutoff:[400,14500],musette:[0,100],attack:[2,400],release:[40,1500],chorus:[0,100],gain:[20,120],keysAttackMode:true},
+  vkeys:{model:['m1piano','organ','accordion','brass','lead','strings'],cutoff:[400,14500],musette:[0,100],attack:[2,400],release:[40,1500],chorus:[0,100],gain:[20,120],keysAttackMode:true,keysHarmonics:true,bendIn:[-12,12]},
   vbass:{model:['finger','pick','synth'],pickup:[0,100],pickAtk:[0,100],tone:[200,8000],decay:[60,1200],subBoost:[0,100],gain:[20,120],chromatic:true},
   vperc:{humanize:[0,100],punch:[0,100],gain:[0,120]},
   vsampler:{stretchMode:['classic','tones','beats','texture','complex'],stretchPct:[50,200],rrMode:true,rrIndependent:true,strictZones:true,useStarter:true,loopOn:true,loopStartXfade:true,transpose:[-24,24],fineCents:[-100,100],attack:[2,500],decay:[20,900],sustain:[5,100],release:[30,1800],filterCut:[250,17500],filterRes:[.5,10],loopXfadeMs:[0,40],gain:[0,120]}
@@ -56505,10 +56714,18 @@ const vigilioProduction=(()=>{
   const d=makeDefaultVInstParams(type),spec=fields(instrumentSpec[type]);
   const template={id:'__vd_control_schema',kind:'vinst',pluginId:type,name:'Parámetros',pluginParams:d};
   const variants=type==='vguitar'?[{model:'spanish',pluckPrecision:true}]:type==='vstrings'?[{model:'arpa'}]:
-   type==='vkeys'?[{model:'accordion'},{model:'strings'},{model:'organ'}]:type==='vsampler'?[{rrMode:true,subTab:'sound'}]:[];
+   type==='vkeys'?[{model:'accordion'},{model:'strings'},{model:'organ',keysAttackMode:true},{model:'lead'},{model:'brass'}]:type==='vsampler'?[{rrMode:true,subTab:'sound'}]:[];
   try{
    for(const params of [{},...variants])collectControls(buildVInstBodyHtml({...template,pluginParams:{...d,...params}},{floating:true}),'instrument',spec);
   }finally{_vdGuitarUiMem.delete(template.id);}
+  // Individual models limit their envelopes, but the published controls span all six.
+  if(type==='vkeys'){
+   Object.assign(spec.release,{min:40,max:1500});
+   Object.assign(spec.attack,{min:2,max:400});
+   spec.musette.label='Musette / Vibrato';
+   spec.chorus.label='Detune / Ensamble';
+   spec.keysHarmonics.label='Tiradores independientes';
+  }
   if(type==='vguitarpro'){
    for(const [id,[label,,,,unit]] of Object.entries(VigilioGuitar.controls))Object.assign(spec[id],{label,step:1,unit:unit||''});
   }
