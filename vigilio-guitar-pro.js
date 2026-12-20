@@ -1,4 +1,4 @@
-/* Vigilio Guitar Pro v194 */
+/* Vigilio Guitar Pro v195 */
 window.VigilioGuitar=(()=>{
 'use strict';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),pid='vguitarpro';
@@ -112,8 +112,18 @@ function readPattern(p){
  }
  return r;
 }
+function chordLabel(r){return Array.isArray(r.frets)?'Manual':keys[r.root]+r.quality}
+function progression(r){
+ return (Array.isArray(r.sequence)?r.sequence:[]).slice(0,8).filter(x=>x&&Number.isInteger(x.root)&&x.root>=0&&x.root<12&&Object.hasOwn(chords,x.quality));
+}
 function shape(p,r){
  const open=strings(p),pcs=chords[r.quality].map(i=>(i+r.root)%12),bass=pcs[r.inversion%pcs.length];
+ if(Array.isArray(r.frets)){
+  return open.flatMap((n,i)=>{
+   const f=r.frets[i];
+   return Number.isInteger(f)&&f>=0&&f<=profile(p)[2]-p.capo?[{p:n+f,string:i+1,fret:f}]:[];
+  }).reverse();
+ }
  let best=[],score=-1e6;
  for(let pos=r.position;pos<=Math.min(profile(p)[2]-p.capo,r.position+9);pos++){
   // Open chords often skip the lowest string. Try each viable bass
@@ -140,20 +150,26 @@ function shape(p,r){
  return best;
 }
 function pattern(p,r,bpm,spb){
- const grip=shape(p,r),step=4/rates[r.grid],out=[];
+ const seq=progression(r),step=4/rates[r.grid],out=[];
+ const grips=seq.length?seq.map(x=>shape(p,x)):[shape(p,r)];
  for(let bar=0;bar<r.bars;bar++){
+  const grip=grips[bar%grips.length];
   for(let i=0;i*step<spb-.001;i++){
    const k=i%r.steps.length,c=r.steps[k],over=r.detail?.[k]||{};
    if(c==='·')continue;
    const up=c==='U'||c==='V',dead=c==='X'||c==='S'||c==='T',finger='123'.includes(c);
    const hit=up?[...grip].reverse():grip;
-   const row=dead||c==='B'?hit.slice(0,1):finger?hit.slice(-Number(c))[0]?[hit.slice(-Number(c))[0]]:[]:hit;
+   const matches=x=>!over.mask||String(over.mask).includes(String(x.string));
+   const row=dead?hit.filter(matches).slice(0,1):c==='B'?hit.slice(0,1):finger?hit.slice(-Number(c))[0]?[hit.slice(-Number(c))[0]]:[]:hit;
    const art=({X:'dead',P:'palmMute',S:'stop',T:'bodyTap',F:'flamenco',R:'ring',B:'finger'})[c]||(finger?'finger':up?'up':'down');
    const offset=(i%2?r.swing/300:0)*step+Math.sin(i*12+bar)*r.human*.00065;
    const v=Number(over.velocity)||('AV'.includes(c)?113:c==='X'?80:91);
-   row.filter(x=>!over.mask||String(over.mask).includes(String(x.string))).forEach((x,j)=>{
-    const lag=clamp(Number(over.gap??p.strumMs)||0,0,50)*bpm/15000;
-    const at=clamp(i*step+offset+Math.min(step*.73,j*lag),0,spb-.02);
+   const selected=row.filter(matches);
+   const first=clamp(i*step+offset,0,spb-.02);
+   const available=Math.max(0,Math.min(step*.73,(i+1)*step-first-.01,spb-first-.02));
+   const lag=Math.min(clamp(Number(over.gap??p.strumMs)||0,0,50)*bpm/15000,available/Math.max(1,selected.length-1));
+   selected.forEach((x,j)=>{
+    const at=first+j*lag;
     const d=dead?.39:c==='R'?step*2:step*.96;
     out.push({s:bar*spb+at,p:x.p,string:x.string,art,d:Math.min(d,spb-at),v:clamp(Math.round(v-j*2+Math.sin(i*7+j)*r.human*.05),1,127)});
    });
@@ -367,7 +383,7 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  automation(wheel.offset,'bend',x=>(x-8192)/8192*200);add(wheel);
  automation(expression.gain,'expression',x=>x/127);
  automation(tone.frequency,'timbre',x=>toneHz(x/1.27));
- const from=Number.isFinite(at.from)?at.from:Math.max(0,n+(art==='pull'?2:-2));
+ const from=Number.isFinite(at.from)?at.from:Number.isFinite(o.slideFrom)?o.slideFrom:Math.max(0,n+(art==='pull'?2:-2));
  const glide=Math.min(gate*.85,p.slide*.001),delta=clamp(o.bend??p.bend,-12,12)*100;
  const pitchPath=art==='slide'?[[0,(from-n)*100],[glide,0]]:art==='legato'?[[0,(from-n)*100],[Math.min(.027,glide),0]]:art==='bend'?[[0,0],[Math.min(.08,gate*.12),0],[Math.min(gate*.72,.38),delta]]:
   art==='prebend'?[[0,delta],[Math.min(gate*.72,.38),0]]:art==='return'?[[0,0],[Math.min(gate*.35,.26),delta],[Math.min(gate*.52,.44),delta],[Math.min(gate*.9,.67),0]]:
@@ -751,11 +767,12 @@ function fretboard(p,open,grip){
  }).join('')).join('')+'<b></b>'+Array.from({length:m[2]-p.capo+1},(_,f)=>'<small>'+([0,3,5,7,9,12,15,17,19,21,24].includes(f)?f:'')+'</small>').join('')+'</div></div>';
 }
 function bindNeck(host,tr){
+ const strumming=!!host.querySelector('.gp-live');
  host.querySelectorAll('[data-gpn]').forEach(b=>{
   const key='gp_'+tr.id+'_'+b.dataset.string+'_'+b.dataset.gpn;
   const start=()=>window.vdLiveNoteOn(key,+b.dataset.gpn,{track:tr,guitarString:+b.dataset.string});
   const end=()=>window.vdLiveNoteOff(key);
-  b.onpointerdown=e=>{if(e.button===0){b.setPointerCapture(e.pointerId);start()}};
+  if(!strumming)b.onpointerdown=e=>{if(e.button===0){b.setPointerCapture(e.pointerId);start()}};
   b.onlostpointercapture=b.onpointercancel=b.onpointerup=b.onblur=end;
   b.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)start()}};
   b.onkeyup=end;
@@ -856,6 +873,11 @@ function panel(tr,p,{vk,vsw,keys:bed,clip,floating}){
  u.step=Math.min(u.step,r.steps.length-1);
  const detail=r.detail?.[u.step]||{},tag=r.steps[u.step];
  const chordsMenu=Object.fromEntries(Object.keys(chords).map(x=>[x,x||'Mayor']));
+ const seq=progression(r);
+ const manual=row(select('mode','Tocar',{brush:'Rasguear',edit:'Editar acorde',solo:'Solo · Slide / Bend'},u.mode||'brush','data-gpmode')+
+  btn('strokeD','↓ Abajo','data-sweep="down"')+btn('strokeU','↑ Arriba','data-sweep="up"')+
+  btn('palm','Palm mute · M','data-palm aria-pressed="'+!!u.mute+'"')+
+  btn('auto','Restablecer acorde')+'<output>'+safe(chordLabel(r))+'</output>');
  const body=[
  ()=>row(menu('sensor','Pastilla'),menu('position','Posición'),menu('tuning','Afinación'),vsw('split','Split'),vsw('invert','Invertir'))+
  (p.tuning==='Custom'?row(...open.map((n,i)=>field('S'+(i+1),'<input data-open="'+i+'" type="number" min="24" max="84" value="'+(n-p.capo)+'">'))):'')+
@@ -864,16 +886,21 @@ function panel(tr,p,{vk,vsw,keys:bed,clip,floating}){
  ()=>row(select('picking','Técnica',{auto:'Auto',...arts},p.picking),menu('division','Repiques'),menu('quality','Calidad'))+
  knobs('vibrato speed bend slide mute tremolo accent ampTrem rate strumMs')+
  '<p>Usa Art en el Piano Roll para cada nota. Repiques controla la intensidad de los ataques repetidos. Amp trem modula el volumen. Bend MIDI ±2 st · CC1 vibrato · CC11 expresión · CC74 tono.</p>',
- ()=>row(select('root','Raíz',{...keys},r.root,'data-gpr'),select('quality','Acorde',chordsMenu,r.quality,'data-gpr'),
+ ()=>'<div class="gp-live" tabindex="0">'+manual+'<p>'+(
+ u.mode==='edit'?'Toca un traste para incluirlo. Repite para apagar esa cuerda.':
+ u.mode==='solo'?'Arrastra en horizontal para deslizar y en vertical para doblar la nota hasta ±2 semitonos.':
+ 'Barre las cuerdas en ambos sentidos. Con el mástil enfocado usa ↑ ↓ y M. Mayús invierte el primer ataque.')+'</p></div>'+
+ row(select('root','Raíz',{...keys},r.root,'data-gpr'),select('quality','Acorde',chordsMenu,r.quality,'data-gpr'),
  num('inversion','Inversión',r.inversion,0,chords[r.quality].length-1),num('position','Posición',r.position,0,12),
  select('style','Patrón',names(Object.keys(patterns)),r.style,'data-gpr'),select('grid','Grid',names(Object.keys(rates)),r.grid,'data-gpr'))+
+ row(btn('append','+ Compás'),btn('undoChord','− Último'),btn('clearSeq','Vaciar secuencia'),'<span class="gp-sequence">'+(seq.length?'Un acorde por compás · '+seq.map(x=>safe(chordLabel(x))).join(' → '):'Acorde actual · '+safe(chordLabel(r)))+'</span>')+
  '<div class="gp-steps">'+[...r.steps].map((c,i)=>'<button type="button" data-step="'+i+'" data-stroke="'+safe(c)+'" aria-label="Paso '+(i+1)+' · '+safe(strokeNames[c]||c)+'" title="'+safe(strokeNames[c]||c)+'" aria-pressed="'+(u.step===i)+'"><small>'+(i+1)+'</small>'+({D:'↓',U:'↑',A:'↓!',V:'↑!',X:'×'}[c]||safe(c))+'</button>').join('')+'</div>'+
  row(select('symbol','Paso '+(u.step+1),strokeNames,tag,'data-gpr'),
  num('velocity','Velocity',detail.velocity||0,0,127),num('gap','Púa ms',detail.gap??p.strumMs,0,50),
  field('Cuerdas','<input data-gpr="mask" maxlength="8" placeholder="Todas" value="'+safe(detail.mask||'')+'">'),
  btn('double','×2 pasos'),btn('half','½ pasos'))+
  row(num('bars','Compases',r.bars,1,8),num('swing','Swing',r.swing,0,100),num('human','Variación',r.human,0,100),btn('play','▶ Escuchar'),btn('stop','■'),btn('insert','+ Insertar MIDI','class="pri"'))+
- '<p>'+keys[r.root]+r.quality+' · '+grip.map(x=>note(x.p)).join('  ')+(new Set(grip.map(x=>x.p%12)).size<chords[r.quality].length?' · Voicing incompleto, prueba otra posición.':'')+' · Velocity 0 usa el acento del patrón. El ciclo se repite dentro del compás.</p>',
+ '<p>'+safe(chordLabel(r))+' · '+grip.map(x=>note(x.p)).join('  ')+(!r.frets&&new Set(grip.map(x=>x.p%12)).size<chords[r.quality].length?' · Voicing incompleto, prueba otra posición.':'')+' · Velocity 0 usa el acento del patrón. El ciclo se repite dentro del compás.</p>',
  ()=>ampDiagram(p)+row(menu('amp','Amplificador'),menu('cab','Gabinete'),btn('ir','+ IR A'),btn('ir2','+ IR B'),'<input type="file" accept=".wav" hidden data-gp-ir>')+
  knobs('drive bass mid treble presence sag bias depth mic distance master')+
  (p.cab==='IR'?row(...[1,2].map(i=>btn('unir'+i,'× '+safe(p.zones?.find(z=>z.ir===i)?.name||'IR '+i))),field('Mezcla A / B','<input type="range" min="0" max="100" data-gp-blend value="'+safe(p.irBlend??50)+'">')):'')+
@@ -948,14 +975,36 @@ function bind(host,tr,api){
  bindNeck(host,tr);
  const render=()=>pattern(p,r,api.bpm,api.spb);
  action('demo',()=>api.listen(phrase()));action('stop',api.stop);
- action('play',()=>api.listen(render()));action('insert',()=>api.insert(render(),r.bars,keys[r.root]+r.quality+' · '+r.style));
+ action('play',()=>api.listen(render()));action('insert',()=>api.insert(render(),r.bars,progression(r).map(chordLabel).join(' – ')||chordLabel(r)+' · '+r.style));
  all('[data-step]',b=>b.onclick=()=>{u.step=+b.dataset.step;api.refresh()});
  const set=fn=>change(()=>{const next=structuredClone(r);fn(next);u.step=Math.min(u.step,next.steps.length-1);p.pattern=next});
  action('double',()=>{if(r.steps.length<=16)set(x=>{x.steps+=x.steps;for(const [k,v] of Object.entries(x.detail||{}))x.detail[+k+r.steps.length]=v})});
  action('half',()=>{if(r.steps.length>1)set(x=>{x.steps=x.steps.slice(0,Math.ceil(x.steps.length/2));for(const k of Object.keys(x.detail||{}))if(+k>=x.steps.length)delete x.detail[k]})});
+ const mode=one('[data-gpmode]');
+ if(mode){
+  VigilioPerformance.guitar(host,tr,shape(p,r),u,{
+   ...api.performance,
+   edit:(i,f)=>set(x=>{
+    const grip=shape(p,r);
+    x.frets=strings(p).map((_,j)=>grip.find(a=>a.string===j+1)?.fret??-1);
+    x.frets[i]=x.frets[i]===f?-1:f;
+   })
+  });
+  mode.onchange=()=>{u.mode=mode.value;api.refresh()};
+ }
+ action('auto',()=>set(x=>delete x.frets));
+ action('append',()=>set(x=>{
+  const seq=progression(x);
+  if(seq.length>=8)return;
+  seq.push({root:x.root,quality:x.quality,inversion:x.inversion,position:x.position,frets:x.frets});
+  x.sequence=seq;x.bars=seq.length;
+ }));
+ action('undoChord',()=>set(x=>{x.sequence=progression(x).slice(0,-1);x.bars=Math.max(1,x.sequence.length)}));
+ action('clearSeq',()=>set(x=>{delete x.sequence;x.bars=1}));
  all('[data-gpr]',el=>el.onchange=()=>set(x=>{
   const k=el.dataset.gpr,val=el.type==='number'?clamp(Math.round(+el.value),+el.min,+el.max):el.value;
   if(k==='style'){x.steps=patterns[val];x.detail={};x.grid=val==='Blues'?'1/8T':'1/8';u.step=0}
+  if(['root','quality','inversion','position'].includes(k))delete x.frets;
   if(k==='quality')x.inversion=0;
   if(k==='symbol')x.steps=x.steps.slice(0,u.step)+val+x.steps.slice(u.step+1);
   else if(['velocity','gap','mask'].includes(k)){x.detail??={};x.detail[u.step]={...x.detail[u.step],[k]:k==='mask'?val.replace(/[^1-8]/g,''):val}}

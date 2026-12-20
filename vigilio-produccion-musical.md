@@ -1596,7 +1596,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-742 parámetros de 35 familias en v194. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+745 parámetros de 35 familias en v195. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 315
 
@@ -2151,7 +2151,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | gain | Nivel | number · % | 20 a 120 | 1 | 86 | — | No | — |
 | gliss | Glissando Arpa | boolean | — | — | false | — | No | — |
 
-#### V-Cumbia Keys · vkeys · 10
+#### V-Cumbia Keys · vkeys · 11
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2163,12 +2163,15 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | chorus | Detune / Ensamble | number · % | 0 a 100 | 1 | 35 | — | No | — |
 | gain | Nivel | number · % | 20 a 120 | 1 | 84 | — | No | — |
 | keysAttackMode | Ataque variable | boolean | — | — | — | — | No | — |
+| rotary | Rotary | string | — | — | "off" | off · slow · fast | No | — |
 | keysHarmonics | Tiradores independientes | boolean | — | — | true | — | No | — |
 | bendIn | Bend inicial | number · % | -12 a 12 | 1 | -3 | — | No | — |
 
+En Organ, los tiradores cambian las notas mantenidas en directo. Rotary modula panorama e intensidad desde la siguiente nota.
+
 En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladores principales durante 20 ms. Al reproducir la pista, su pantalla muestra la forma de onda del mezclador. La gráfica de Brass representa la serie ideal de una sierra. En Strings, el ataque mínimo es 90 ms y la cola mínima es 350 ms. En Acordeón el ataque mínimo es 18 ms. La cola se limita a 180 ms en Organ, 220 ms en Acordeón y Lead y 250 ms en Brass.
 
-#### V-Latin Bass · vbass · 8
+#### V-Latin Bass · vbass · 10
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2179,7 +2182,11 @@ En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladore
 | decay | Decay | number · ms | 150 a 1500 | 20 | 650 | — | No | — |
 | subBoost | Sub Lock | number · % | 0 a 100 | 1 | 42 | — | No | — |
 | gain | Nivel | number · % | 20 a 120 | 1 | 90 | — | No | — |
+| fiveString | 5.ª cuerda B0 | boolean | — | — | false | — | No | — |
+| technique | Técnica | string | — | — | "normal" | normal · slap · pop · fretless · palmMute · slide | No | — |
 | chromatic | — | boolean | — | — | false | — | No | — |
+
+En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La articulación de la nota tiene prioridad sobre la de la pista. El modo Fretless simula el arrastre de entrada.
 
 #### V-Percussion Engine · vperc · 5
 
