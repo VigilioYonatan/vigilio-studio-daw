@@ -338,7 +338,7 @@ async function checkOccupiedRoll(page){
 }
 async function checkInstruments(page){
  await page.evaluate(()=>VigilioDAW.loadTemplate('empty_master'));
- for(const id of ['midi','drum','vguitar','vstrings','vwinds','vkeys','vbass','vperc','vsampler']){
+ for(const id of ['midi','drum','vguitar','vstrings','vwinds','vbrass','vwoodwinds','vkeys','vbass','vperc','vsampler']){
   const selector=id==='midi'?'#vdAddMidiBtn':id==='drum'?'#vdAddDrumBtn':'[data-addvinst="'+id+'"]';
   await click(page,selector);
   const p=await project(page),tr=p.tracks.at(-1);
@@ -366,7 +366,7 @@ async function checkInstruments(page){
  const demo=await project(page);
  assert.ok(demo.clips.some(c=>c.notes?.length>0));
  assert.ok(Object.values(demo.serumStates).some(st=>st.patch.Auni===7));
- console.log('MIDI, Drum Rack, 7 instruments, manual audition, strum cancellation and DnB template OK');
+ console.log('MIDI, Drum Rack, 8 instruments, manual audition, strum cancellation and DnB template OK');
 }
 (async()=>{
  const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});

@@ -139,6 +139,14 @@ For an older project, keep the original file, change one setting at a time and e
 
 ## Native Instruments
 
+**V-Woodwinds** offers eleven synthesized woodwinds at concert pitch. Open **Pistas → + V-Woodwinds → Banco** for 33 Jazz, Cámara and Funk patches. Play the same note on the four saxophones, two flutes, two clarinets or three double reeds to compare their tone. Use **Art** in Piano Roll to override the gesture on individual notes. **Trino** alternates with the note a half step or whole step above. Lower **Gesto** for a faster trill. CC2 and channel pressure control breath, CC11 controls expression, CC1 controls vibrato and CC74 controls brightness. Run `node tools/test-woodwinds.cjs` for the audio, pitch, MIDI, bank, responsive UI and save/load tests.
+
+**V-Brass** adds eleven synthesized brass profiles at concert pitch. Choose **Pistas → + V-Brass → Banco** to try 33 editable Salsa, Bolero and Funk patches. The shaded keys indicate the suggested range. Select a note and use **Art** in Piano Roll for individual gestures. CC2 (breath) and channel pressure control dynamics and brightness, CC11 controls level, CC1 vibrato and CC74 tone. Pitch bend spans two semitones in either direction. The synth uses no external samples.
+
+In a compact panel, switch between **Interpretación**, **Timbre** and **Fraseo**. Hold a note with Sustain and turn **Soplo** to hear both dynamics and brightness change. During arrangement playback a written MIDI control takes over at its first event on the note's channel. If a held note goes silent, check CC2, channel pressure and CC11.
+
+Run `node tools/test-brass.cjs` for the sound bank, offline audio and project round trip. Run `node tools/test-brass-live.cjs` for sustained notes, expression, the transport and narrow layouts. Both use the studio's Playwright Chromium setup.
+
 Open **Banco** in Vigilio Synth to audition 174 factory sounds across ten styles. Compare a candidate against your current patch with the same notes, change the eight macros, and save variations with a repeatable seed. Loading a factory patch can also insert its MIDI phrase and an optional effect. Colour Bass patches offer an editable MIDI guide for the Colour Resonator. Personal banks can be exported as JSON.
 
 Agents can query `synth.bank` with a genre and a small limit, then load one ID with `synth.preset`. See the [production guide](vigilio-produccion-musical.md#banco-de-vigilio-synth) for examples.

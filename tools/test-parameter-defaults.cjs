@@ -136,7 +136,7 @@ async function checkFactoryReset(page,control,initial){
   assert.equal(await marked(),false);
   await page.close();
  }
- console.log('Factory marks: saved reference, Synth, 19 devices, EQ reset, 7 instruments, Drum Rack');
+ console.log('Factory marks: saved reference, Synth, 19 devices, EQ reset, native instruments, Drum Rack');
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e,errors);process.exitCode=1});

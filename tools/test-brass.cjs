@@ -1,0 +1,108 @@
+// Run with the same Playwright / Chromium setup as test-instrument-start.cjs.
+const assert=require('node:assert/strict');
+const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
+async function testWind(wood=false){
+ const pid=wood?'vwoodwinds':'vbrass';
+ const browser=await chromium.launch();
+ try{
+  const page=await openStudio(browser,1410,880,false);
+  await page.evaluate(async pid=>{
+   const d=VigilioDAW;
+   d.loadTemplate('empty_master');
+   d.addVInstTrack(pid,null,{starter:true});
+   await s3SerumApi.ensureAudio();
+  },pid);
+  await settle(page);
+  const report=await page.evaluate(async pid=>{
+   const wood=pid==='vwoodwinds';
+   const d=VigilioDAW,b=wood?VigilioWoodwinds:VigilioBrass,bank=VigilioNativeBank;
+   const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+   check((await VigilioProduction.nativeBank({family:pid,limit:2})).total===33,'MCP bank');
+   check(bank.search({family:pid,query:wood?'saxofón':'trompeta'}).length===12,'Spanish search');
+   check(bank.search({family:pid,query:wood?'clarinet':'trombone'}).length===6,'English search');
+   let max=0,renders=0;
+   for(const sr of [44100,48000,96000]){
+    const hash=new Set();
+    for(const [model,m] of Object.entries(b.models)){
+     const ctx=new OfflineAudioContext(1,sr*5,sr),tr={id:'brass-test',kind:'vinst',pluginId:pid,pluginParams:{model}};
+     const arts=Object.keys(b.arts);
+     arts.forEach((art,i)=>d.triggerVInstNote(ctx,tr,m.root+5,107,i*.43,.32,ctx.destination,{offline:true,art}));
+     const samples=(await ctx.startRendering()).getChannelData(0);
+     const sig=new Set();
+     for(let j=0;j<arts.length;j++){
+      let peak=0,h=0;
+      const base=Math.round(sr*j*.43);
+      for(let i=0;i<sr*.42;i++){
+       const v=samples[base+i];
+       peak=Math.max(peak,Math.abs(v));h=Math.imul(h^Math.round(v*32768),16777619);
+      }
+      check(peak>.001&&peak<1,[model,arts[j],peak].join('/'));
+      sig.add(h);max=Math.max(max,peak);renders++;
+      if(!j)hash.add(h);
+     }
+     check(sig.size===11,'indistinguishable '+model);
+    }
+    check(hash.size===11,'duplicate profiles');
+   }
+   const oc=new OfflineAudioContext(1,24000,48000);
+   d.triggerVInstNote(oc,{pluginId:pid},63,90,0,.25,oc.destination,{art:'staccato',elapsed:.22,offline:true});
+   check((await oc.startRendering()).getChannelData(0).every(x=>x===0),'seek retriggers a finished note');
+   if(wood){
+    for(const e of bank.search({family:pid})){
+     const m=b.get(e.model);
+     for(const n of bank.detail(e).notes){
+      check(n.p>=m.lo&&n.p<=m.hi&&n.s+n.d<=16,'range '+e.id);
+      check(!n.art||Object.hasOwn(b.arts,n.art),'art '+e.id);
+     }
+    }
+   }
+   return {pid,max,renders};
+  },pid);
+  console.log(report);
+  assert.equal(report.renders,363);
+  const sel='.vd-brass [data-visel=model]';
+  assert.equal(await page.locator(sel+' option').count(),11);
+  await page.selectOption(sel,wood?'bassoon':'tuba');await settle(page);
+  assert.match(await page.locator('.vd-th-sub').first().innerText(),wood?/Fagot/:/Tuba/);
+  await page.locator('.vd-viewinst-btn[data-devfloat^=inst_]').click();await settle(page);
+  await page.selectOption(sel,wood?'englishHorn':'horn');await settle(page);
+  assert.equal(await page.locator('.vd-brass [data-vip]').count(),15);
+  assert.equal(await page.locator('.vd-brass [data-visel=style] option').count(),11);
+  await page.evaluate(async()=>{
+   const d=VigilioDAW,t=d.getProject().tracks.at(-1);
+   await window.vdLiveNoteOn('brass-held',60,{track:t,vel:104});
+   const ctrl=document.querySelector('.vd-brass [data-vip=pressure]');
+   ctrl.value='57';ctrl.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  await page.waitForFunction(()=>document.querySelector('.br-range i')?.hidden===false);
+  await page.evaluate(()=>window.vdLiveNoteOff('brass-held'));
+  await page.waitForFunction(()=>document.querySelector('.br-range i')?.hidden===true);
+  const saved=await page.evaluate(async()=>{
+   const d=VigilioDAW,p=d.getProject(),c=p.clips[0],t=p.tracks[c.track];
+   p.bpm=120;t.devices=[];t.sendA=t.sendB=0;
+   c.notes=[{p:60,s:0,d:15,v:104,art:'marcato',channel:2}];
+   c.playMidiExpression=true;
+   c.midiExpression=[[0,2,0],[.25,2,115],[.5,11,0],[.75,11,96]].map(([bar,cc,value])=>({bar,status:178,data:[cc,value]}));
+   const energy=async()=>{
+    const x=(await d.renderOffline(48000,1,{premaster:true})).getChannelData(0);
+    return [0,.5,1,1.5].map(sec=>Math.max(...x.slice((sec+.18)*48000,(sec+.32)*48000).map(Math.abs)));
+   };
+   const before=await energy();
+   const pack=await d.exportProjectPackage({autoDownload:false,useSavePicker:false,quiet:true});
+   if(!pack.ok)throw Error(pack.error);
+   const loaded=await d.loadProjectPackage(new File([pack.blob],'brass.vdawpack'),{quiet:true});
+   if(!loaded.ok)throw Error(loaded.error);
+   const project=d.getProject(),clip=project.clips[0];
+   return {before,after:await energy(),art:clip.notes[0].art,params:project.tracks[clip.track].pluginParams};
+  });
+  console.log(saved);
+  assert.deepEqual(saved.before,saved.after);
+  assert.equal(saved.params.model,wood?'englishHorn':'horn');assert.equal(saved.params.pressure,57);
+  assert.equal(saved.art,'marcato');
+  const [a,b,c,d]=saved.after;
+  assert.ok(a<1e-5&&b>.01&&c<1e-5&&d>.01,'CC2 / CC11 playback');
+  assert.deepEqual(errors,[]);
+ }finally{await browser.close()}
+}
+module.exports=testWind;
+if(require.main===module)testWind().catch(err=>{console.error(err);process.exitCode=1});

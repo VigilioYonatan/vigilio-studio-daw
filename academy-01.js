@@ -1,4 +1,4 @@
-/* Academy v183 */
+/* Academy v185 */
 /* Theory studio · times are sixteenth notes, pitches and velocity use MIDI units. */
 window.vdTheory=function({box,row,index,prefs,key,tools,save,stop,context,find,markStar,finish,review}){
  const chapters=[

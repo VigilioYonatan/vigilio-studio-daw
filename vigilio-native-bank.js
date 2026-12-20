@@ -1,14 +1,19 @@
-/* Vigilio · Bancos nativos v183. No PCM or project data in catalogue entries. */
+/* Vigilio · Bancos nativos v185. No PCM or project data in catalogue entries. */
 window.VigilioNativeBank=(()=>{
 'use strict';
 const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const names={bassharm:'V-Bass Harmonics',rider:'V-Rider',vguitar:'V-Chicha Guitar',vwinds:'V-Andes Winds',vstrings:'V-Andes Strings',vkeys:'V-Cumbia Keys',vbass:'V-Latin Bass',vperc:'V-Percussion',vsampler:'V-Sampler',drum:'Drum Rack',amp:'V-Amp',eq8:'EQ Eight',comp:'Glue Comp',gate:'Gate',deesser:'De-Esser',sat:'Saturator',trans:'Transient Shaper',mb:'Multiband',trackfx:'Delay y reverb',util:'Utility',shaper:'Shaper',colour:'Colour Resonator'};
+const names={vwoodwinds:'V-Woodwinds',vbrass:'V-Brass',bassharm:'V-Bass Harmonics',rider:'V-Rider',vguitar:'V-Chicha Guitar',vwinds:'V-Andes Winds',vstrings:'V-Andes Strings',vkeys:'V-Cumbia Keys',vbass:'V-Latin Bass',vperc:'V-Percussion',vsampler:'V-Sampler',drum:'Drum Rack',amp:'V-Amp',eq8:'EQ Eight',comp:'Glue Comp',gate:'Gate',deesser:'De-Esser',sat:'Saturator',trans:'Transient Shaper',mb:'Multiband',trackfx:'Delay y reverb',util:'Utility',shaper:'Shaper',colour:'Colour Resonator'};
 const styles={
+ jazz:['Jazz',112],chamber:['Música de cámara',82],
  ch:['Chicha peruana',100],sel:['Cumbia amazónica',108],nor:['Cumbia norteña',98],hu:['Huayno',98],aya:['Huayno ayacuchano',92],cus:['Carnaval cusqueño',112],pun:['Sikuri · Puno',104],yar:['Yaraví',72],and:['Fusión andina',96],car:['Carnaval andino',115],rom:['Cumbia romántica',94],bac:['Bachata',128],bol:['Bolero',84],fun:['Funk latino',106],vil:['Cumbia villera',92],sal:['Salsa',103],mer:['Merengue',132],reg:['Reggaetón',94],pop:['Pop latino',105],cumb:['Cumbia peruana',102],
  dnb:['DnB',174],dance:['Dancefloor DnB',174],neuro:['Neurofunk',174],liquid:['Liquid DnB',172],half:['Halftime',86],jump:['Jump Up',175],jungle:['Jungle',166],dub:['Dubstep',140],rid:['Riddim',145],col:['Colour Bass',150],house:['House',128],tech:['Techno',134]};
-const models={quena:'Quena',quenacho:'Quenacho',zampona:'Zampoña',toyo:'Toyo',antara:'Antara',chicha:'Chicha',clean:'Limpia',spanish:'Española',psychedelic:'Psicodélica',muted:'Apagada',charango:'Charango',arpa:'Arpa',organ:'Órgano',m1piano:'Piano',accordion:'Acordeón',brass:'Metales',lead:'Lead',strings:'Cuerdas',pick:'Púa',finger:'Dedos',synth:'Sintético',quena_multi:'Quena',charango_multi:'Charango',strat_multi:'Strat',cumbia_perc_multi:'Güiro y timbal'};
+const brassNames=Object.fromEntries(Object.entries(window.VigilioBrass?.models||{}).map(([id,m])=>[id,m.name]));
+const woodIds=Object.keys(window.VigilioWoodwinds?.models||{});
+const models={...brassNames,...Object.fromEntries(woodIds.map(id=>[id,window.VigilioWoodwinds.get(id).name])),quena:'Quena',quenacho:'Quenacho',zampona:'Zampoña',toyo:'Toyo',antara:'Antara',chicha:'Chicha',clean:'Limpia',spanish:'Española',psychedelic:'Psicodélica',muted:'Apagada',charango:'Charango',arpa:'Arpa',organ:'Órgano',m1piano:'Piano',accordion:'Acordeón',brass:'Metales',lead:'Lead',strings:'Cuerdas',pick:'Púa',finger:'Dedos',synth:'Sintético',quena_multi:'Quena',charango_multi:'Charango',strat_multi:'Strat',cumbia_perc_multi:'Güiro y timbal'};
 // Each row defines a repertoire, available models and performance profiles.
 const repertoire={
+ ...(woodIds.length?{vwoodwinds:['jazz','chamber','fun'].map(style=>[style,woodIds.length,...woodIds].join(' '))}:{}),
+ ...(Object.keys(brassNames).length?{vbrass:['sal','bol','fun'].map(style=>[style,Object.keys(brassNames).length,...Object.keys(brassNames)].join(' '))}:{}),
  vguitar:['ch 12 chicha clean','sel 10 psychedelic chicha','nor 8 clean muted','hu 8 spanish clean','rom 6 clean spanish','bac 6 spanish muted','bol 4 spanish','fun 6 muted clean'],
  vwinds:['hu 12 quena quenacho zampona','aya 6 quena quenacho','cus 6 antara quena','pun 8 zampona toyo','car 6 zampona antara','yar 6 quenacho quena','and 6 quena antara toyo'],
  vstrings:['hu 10 charango arpa','aya 8 arpa charango','cus 6 charango arpa','car 6 charango arpa','cumb 4 charango arpa','and 6 arpa charango'],
@@ -37,6 +42,15 @@ function phrase(e,take=0){
   if(hit){hit.v=Math.max(hit.v,v);return}
   notes.push({s,p,d:Math.min(16-s,d),v,...(art?{art}:{})})}
  function hits(pattern,p,v,d=.55){steps(pattern).forEach((s,j)=>add(s,p,d,v-(j%2)*12+(s%3)))}
+ if(f==='vwoodwinds')return window.VigilioWoodwinds.phrase(m,g);
+ if(f==='vbrass'){
+  const root=window.VigilioBrass.get(m).root;
+  const phrase=g==='sal'?[[0,0,1.7,109],[3,4,1,94],[6,7,1.8,115],[9,9,1.6,97],[12,7,3.6,115,'fall']]:
+   g==='bol'?[[0,7,4,86,'scoop'],[4,5,2,93],[6,4,4,85],[10,2,2,76],[12,0,3.9,94]]:
+   [[0,0,1,109],[2,3,1,87],[4,5,2,110,'growl'],[7,7,1,94],[10,10,1.5,108],[12,7,3.5,111,'doit']];
+  for(const [s,step,d,v,art] of phrase)add(s,root+step,d,v,art);
+  return notes;
+ }
  if(f==='drum'){
   const [kick,snare]={
    dnb:['0a','4c'],dance:['0a','4c'],neuro:['09','4c'],liquid:['0a','4c'],jump:['0a','4c'],jungle:['069','4c'],half:['0b','8'],dub:['0a','8'],rid:['04c','8'],col:['06','8'],reg:['048c','36be'],house:['048c','4c'],tech:['048c','4c']
@@ -90,6 +104,18 @@ function settings(e){
  const color=Object.keys(styles).indexOf(g);
  const tone=(warm?39:bright?67:53)+i*3+(color%6-2);
  switch(f){
+ case 'vwoodwinds':{
+  const {family}=window.VigilioWoodwinds.get(m);
+  const [attack,air,bright,vibrato]=({sax:[23,23,59,35],clarinet:[19,12,42,10],flute:[32,31,49,40],double:[27,17,43,26]})[family];
+  return {...window.VigilioWoodwinds.defaults,model:m,attack,air,bright,vibrato,...(g==='chamber'?
+   {style:'legato',attack:attack+13,bright:bright-10,pressure:64,delay:275,release:135,tongue:27}:
+   g==='fun'?{style:'staccato',attack:attack-8,bright:bright+17,pressure:88,vibrato:10,release:48,tongue:83}:
+   {style:'sustain',pressure:76,tongue:48,delay:185,air:air+5})};
+ }
+ case 'vbrass':return {...window.VigilioBrass.defaults,model:m,...(g==='sal'?
+  {style:'marcato',tongue:77,attack:16,bright:64,pressure:82,vibrato:12,release:57}:
+  g==='bol'?{style:'legato',tongue:26,attack:45,bright:39,pressure:66,vibrato:48,delay:310,air:28,release:128}:
+  {style:'staccato',attack:11,bright:74,tongue:84,pressure:91,growl:16,release:42})};
  case 'vguitar':return {model:m,pickup:m==='spanish'?0:g==='ch'||g==='nor'?2:i%3,pickBright:tone,sustain:[72,36,85,64,58,47][k],strumMs:k===1?15:5+i,tremolo:k===2?64:g==='ch'?25:0,vibrato:warm?42:k===4?36:12+i,stringNoise:10+i,pluckPrecision:true,pickSnap:tone};
  case 'vwinds':return {model:m,breath:(warm?43:22)+i*3+({hu:0,aya:3,cus:6,pun:9,car:12,yar:-4,and:-5}[g]??0),chiff:k===2?17:bright?73:46+i,vibrato:m==='toyo'?5:warm?52-i:18+3*i,glide:m==='zampona'?0:warm?36:5+i,trill:false,hocket:m==='zampona'||g==='pun'};
  case 'vstrings':return {model:m,strumPattern:['huayno','repique','pluck','cumbia','repique'][k],detune:24+4*i+color,body:warm?82:70-i*3,bright:tone,gliss:m==='arpa'&&k===4};
@@ -143,7 +169,8 @@ function list(){
    const [style,count,...modelsHere]=row.split(' '),[genre,bpm]=styles[style];
    for(let i=0;i<+count;i++){
     const model=modelsHere[i%modelsHere.length]||'',part=Math.floor(i/(modelsHere.length||1));
-    const title=[models[model],(profiles[family]||grooveNames)[part]].filter(Boolean).join(' · ');
+    const title=family==='vwoodwinds'?models[model]+' · '+({jazz:'Club',chamber:'Cámara',fun:'Síncopa'})[style]:
+     family==='vbrass'?models[model]+' · '+({sal:'Acento',bol:'Cantabile',fun:'Cortes'})[style]:[models[model],(profiles[family]||grooveNames)[part]].filter(Boolean).join(' · ');
     const e={id:family+'.'+style+'.'+(i+1),family,genre,bpm,style,model,index:i,part,title};
     const params=settings(e);
     const gain={vguitar:49,vwinds:63,vstrings:58,vkeys:36,vbass:49,vperc:29,vsampler:50}[family];
@@ -160,7 +187,7 @@ function list(){
 function search({family,query='',genre}={}){
  const words=norm(query).split(' ');
  return list().filter(e=>(!family||family===e.family)&&(!genre||e.style===genre||norm(genre)===norm(e.genre))&&
- words.every(w=>norm([e.title,e.genre,names[e.family],e.style,e.family==='vwinds'?'flauta peruana vientos andinos':'',e.family==='drum'?'batería drums':''].join(' ')).includes(w)))
+ words.every(w=>norm([e.title,e.genre,names[e.family],e.style,e.family==='vwoodwinds'?'maderas vientos '+window.VigilioWoodwinds.get(e.model).alias:e.family==='vbrass'?'metales '+window.VigilioBrass.get(e.model).alias:'',e.family==='vwinds'?'flauta peruana vientos andinos':'',e.family==='drum'?'batería drums':''].join(' ')).includes(w)))
 }
 function find(id){const e=list().find(x=>x.id===id);if(!e)throw Error('Preset de banco desconocido');return e}
 function detail(e,take=0){return {...e,notes:e.fx?[]:phrase(e,take)}}
@@ -241,6 +268,8 @@ const hints={
  comp:'La prueba usa el detector interno. Verifica el sidechain externo en tu mezcla.',
  trackfx:'Conservar mezcla mantiene Delay Mix y Rev Mix. Escucha la cola entre frases.',
  vguitar:'Compara el ataque de la púa y el tiempo de rasgueo. Puedes sumar V-Amp desde la cadena de efectos.',
+ vwoodwinds:'Tono real. Jazz para frases con caída, Cámara para ligar y trinar o Funk para ataques cortos. CC2 controla el soplo y CC11 el nivel.',
+ vbrass:'Tono real. Elige Salsa para ataques, Bolero para legato o Funk para cortes. Edita el gesto por nota con Art.',
  vwinds:'Chiff controla el soplo inicial. Deja espacio para respirar. En zampoña, hocket reparte las entradas entre voces.',
  vstrings:'En charango, cambia el rasgueo y escucha las cuerdas dobles. En arpa, compara el bordoneo y los agudos.',
  vkeys:'Escucha cuánto duran los acordes entre golpes. Ajusta el corte del filtro y la cola.',
