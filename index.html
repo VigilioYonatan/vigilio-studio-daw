@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v191">
+<meta name="vigilio-release" content="v192">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2272,7 +2272,6 @@ body[data-theme="light"] .vd-woodwinds .br-caption::before{border-color:#13776d}
 }
 @container (max-width:355px){
  .vd-orchestra .br-panel{grid-template-columns:1fr}
- .vd-orchestra .os-instrument{display:none}
 }
 .vd-brass [data-skbnote].br-out:not(.pressed,.latched){opacity:.58}
 .vd-brass .vd-vi-knobs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
@@ -2280,7 +2279,6 @@ body[data-theme="light"] .vd-woodwinds .br-caption::before{border-color:#13776d}
 .vd-pwin-body .vd-brass .vd-vi-knobs .vd-knob-lbl,.vd-pwin-body .vd-brass .vd-vi-knobs .vd-knob-val{font-size:10px}
 @container (max-width:355px){
  .vd-brass .br-panel{grid-template-columns:1fr}
- .vd-brass .br-panel svg{display:none}
  .vd-brass .vd-skb-bar button,.vd-brass .vd-skb-bar select{min-height:26px}
  .vd-brass .br-head label:first-child{flex-basis:100%}
 }
@@ -2293,6 +2291,71 @@ body[data-theme="light"] .vd-woodwinds .br-caption::before{border-color:#13776d}
  .vd-brass .vd-vi-knobs .vd-knob{min-width:0}
 }
 @container (max-width:260px){.vd-brass .vd-vi-knobs{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* Shared native instrument display. The gallery only exists while open. */
+.vp-shell{--br:#f3c888}
+.va-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 0 5px;border-bottom:1px solid #879ab330}
+.va-head strong{display:flex;align-items:center;gap:7px;color:var(--vd-text);font:800 13px system-ui;letter-spacing:.35px}
+.va-head strong::before{content:"";width:5px;height:16px;border-radius:4px;background:var(--br);box-shadow:0 0 9px color-mix(in srgb,var(--br) 35%,transparent)}
+.va-head button{display:flex;align-items:center;gap:6px;background:#161d26;border:1px solid #46505e;border-radius:6px;color:var(--br);font:600 11px system-ui;padding:5px 9px;min-height:26px;cursor:pointer}
+.va-head button:is(:hover,[aria-expanded=true]){border-color:var(--br);color:#fff}
+.va-gallery:not([hidden])~*{display:none!important}
+.va-gallery:not([hidden]){position:relative;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));max-height:min(54vh,448px);overflow:auto;scrollbar-width:thin;align-content:start}
+.va-gallery button{padding:6px 4px 8px;display:grid;gap:5px;justify-items:center;border:1px solid #38404c;color:#dfe6ef;border-radius:8px;background:radial-gradient(ellipse at 50% 36%,color-mix(in srgb,var(--br) 11%,#111923),#0d1119);font:600 11px system-ui;min-width:0;cursor:pointer}
+.va-gallery button:hover,.va-gallery button:focus-visible{border-color:var(--br);outline:1px solid var(--br);outline-offset:-2px}
+.va-gallery button[aria-pressed=true]{color:var(--br);border-color:var(--br);box-shadow:inset 0 0 0 1px var(--br)}
+.va-gallery button span{align-self:end}
+.va-art{display:block;width:100%;height:auto;max-height:100px;min-width:0;pointer-events:none}
+.va-gallery .va-art{height:81px}
+.vd-brass .br-panel,.vp-stage{border-radius:8px;background:radial-gradient(ellipse 48% 130% at 19% 45%,color-mix(in srgb,var(--br) 15%,transparent),transparent),linear-gradient(125deg,#0e131c,#161b25);border:1px solid color-mix(in srgb,var(--br) 24%,#182131)}
+.vd-brass .br-panel{padding:6px 12px;grid-template-columns:39% minmax(0,1fr);gap:14px}
+.vd-brass .br-panel .va-art,.vp-stage .va-art{display:block;filter:drop-shadow(0 4px 3px #0008);max-height:107px}
+.vd-brass .br-panel:has(.br-range i:not([hidden])){border-color:var(--br)}
+.vd-brass .br-scale{gap:5px;flex-wrap:wrap;font:11px/1.35 system-ui}
+.vd-brass .br-panel .br-scale:first-child b{font:700 14px system-ui}
+.vd-brass .br-scale [data-br-note]{font-family:monospace!important}
+.vd-brass .br-range{height:9px;margin:9px 0;background-color:#080e17;border-radius:2px}
+.vd-brass .br-range span{box-sizing:border-box;border-radius:2px}
+.vd-brass .br-range i{top:-3px;height:15px;box-shadow:0 0 6px var(--br)}
+.vd-brass .br-head select,.vp-shell select{border-radius:5px}
+.vd-brass .br-group,.vp-controls{padding:5px;background:linear-gradient(#212936,#171e29);border-radius:8px;border:1px solid #36414f}
+.vd-brass .br-group .br-caption{padding-left:4px;color:#d3deed}
+:is(.vd-brass .br-group,.vp-controls) .vd-knob{background:transparent;border-color:transparent;gap:2px}
+:is(.vd-brass .br-group,.vp-controls) .vd-knob:hover{background:#ffffff09;border-color:#ffffff29}
+:is(.vd-brass .br-group,.vp-controls) .vd-knob .vd-knob-lbl{color:#e1e9f3;font:600 10.5px system-ui}
+:is(.vd-brass .br-group,.vp-controls) .vd-knob:not([data-vd-param-edited]) .vd-knob-val{color:var(--br)!important;font:600 10px monospace}
+:is(.vd-brass .br-group,.vp-controls) .vd-knob-dial{background:radial-gradient(circle at 42% 29%,#818da2,#384351 40%,#111822 54%,transparent 58%);border-radius:50%}
+:is(.vd-brass .br-group,.vp-controls) .vd-knob-cap{fill:none;stroke:#7b8695}
+:is(.vd-brass .br-group,.vp-controls) .vd-knob-pin{stroke:#fff}
+:is(.vd-brass .br-group,.vp-controls) .vd-knob-arc{stroke:var(--br);stroke-width:2.7}
+:is(.vd-brass .br-group,.vp-controls) .vd-knob-trk{stroke:#0c1119}
+.vp-display{display:grid;grid-template-columns:43% minmax(0,1fr);align-items:center;gap:5px}
+.vp-frame{min-height:59px;gap:8px}
+.vp-frame .vp-strings{opacity:.74}
+.vp-frame output{overflow-wrap:anywhere}
+.vp-touch{align-content:center}
+.vp-shell .vp-tabs button[aria-pressed=true]{color:#271c11;background:var(--br)}
+@container(max-width:510px){
+ .vd-brass .br-panel{padding:5px 8px;gap:8px;grid-template-columns:37% minmax(0,1fr)}
+ .vd-brass .br-panel .br-scale:first-child b{font-size:12px}
+ .vd-brass .br-scale{font-size:10px}
+ .vd-brass .br-group{padding:3px}
+ .vd-brass .br-group .vd-knob{padding-inline:0}
+ .vp-display{grid-template-columns:1fr;gap:0}
+ .vp-display .va-art{max-height:80px}
+ .vp-display .vp-frame{min-height:38px}
+}
+@container(max-width:355px){
+ .vd-brass .br-panel{grid-template-columns:1fr}
+ .vd-brass .br-panel .va-art{max-height:53px}
+ .vd-brass .br-group .vd-knob .vd-knob-lbl{font-size:9px}
+ .va-head strong{font-size:11px}
+ .va-head button{padding:4px}
+}
+@container(max-width:280px){
+ .vp-stage{grid-template-columns:1fr}
+ .vp-touch{grid-template-columns:1fr 1fr;align-items:center}
+ .va-head{flex-wrap:wrap}
+}
 .vd-vi-wrap{padding:6px 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-content:start;min-width:0;max-width:100%}
 .vd-pwin-body .vd-vi-wrap,.vd-pwin-body .vd-amp-wrap{padding:3px 6px;gap:3px;min-width:0;max-width:100%}
 .vd-pwin-body .vd-vi-top{padding-bottom:2px}
@@ -7245,7 +7308,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-740 parámetros de 35 familias en v191. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+740 parámetros de 35 familias en v192. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 315
 
@@ -14716,6 +14779,7 @@ drawIdle(); syncUi();
 <script src="./vigilio-brass.js"></script>
 <script src="./vigilio-woodwinds.js"></script>
 <script src="./vigilio-orchestral-strings.js"></script>
+<script src="./vigilio-instrument-art.js"></script>
 <script src="./vigilio-guitar-pro.js"></script>
 <script src="./vigilio-piano.js"></script>
 <script src="./vigilio-native-bank.js"></script>
@@ -25410,16 +25474,6 @@ function buildFretboardStageHtml(tr, {tbl, frets=12, chordFrets=null, showChord=
  </div>`;
 }
 
-function orchestraDiagram(p){
- return `<svg class="os-instrument" viewBox="0 0 182 68" aria-hidden="true">
-  <path fill="#693e35" stroke="#efac72" stroke-width="1.5" d="M106 13C98 3 77 4 74 20L9 22Q1 22 2 33T11 43L74 46C78 62 97 63 106 54L109 58C105 43 125 43 124 58L129 55C148 72 176 59 176 34S149 -3 129 12L124 9C125 24 105 24 109 9Z"/>
-  <path d="M15 27L109 24V43L15 40ZM144 29L175 24V43L144 38Z" fill="#1a1423" stroke="#d1865d"/>
-  <path d="M109 16q-2-4 4-1t14 1q6-3 4-1M109 51q-2 4 4 1t14-1q6 3 4 1" stroke="#281622" stroke-width="2" fill="none"/>
-  <path d="M134 21V46" stroke="#f8c484" stroke-width="3"/>
-  ${[0,1,2,3].map(i=>`<path data-os-string="${i}" d="M8 ${29+i*3}L151 ${26+i*5}" stroke="#fce0b2" stroke-width=".8"/>`).join('')}
-  <g data-os-bow transform="translate(${104+.27*p.contact} 0)"><path d="M1 2L-3 65" stroke="#fff1db" stroke-width="2"/><path d="M-2 1L-7 65" stroke="#fb9a85" stroke-width="2"/><path d="M-7 55h5v9h-5z" fill="#e9ad63"/></g>
- </svg>`;
-}
 function orchestraReadout(host,tr,n,art){
  const api=VigilioOrchestralStrings,p=tr.pluginParams,m=api.get(p.model),a=api.section(m,n??m.root);
  const text=host.querySelector('[data-os-info]');
@@ -25441,18 +25495,7 @@ function expressivePanel(tr,p,floating,vk,audBtn){
  const strings=tr.pluginId==='vorchestra',wood=tr.pluginId==='vwoodwinds',name=strings?'V-Orchestral Strings':wood?'V-Woodwinds':'V-Brass';
  const {models,arts,controls,get}=expressiveInstrument(tr.pluginId),m=get(p.model);
  const opt=(key,id,label)=>`<option value="${id}" ${p[key]===id?'selected':''}>${label}</option>`;
- const trombone=m===models.tenorTrombone||m===models.bassTrombone;
- const woodIcon=wood&&({
-  sax:'M6 9h12l8-4q10-3 12 8l8 29q3 12 15 9t12-16l-2-9 6-9-25 7 9 5 2 10q1 6-4 7t-7-6l-8-30Q41-1 26 1l-8 4H6zM36 20l11-3M38 26l11-3M40 32l11-3',
-  flute:'M3 24h92v9H3zM17 24v9M24 24v9M9 27h4M32 22h52M34 21v6m8-6v6m8-6v6m8-6v6m8-6v6m8-6v6m8-6v6',
-  clarinet:'M4 27l13-3h45q18 0 29-9v26q-11-9-29-9H17L4 29zM18 23v10m5-10v10m38-10v10M30 19v8m7-8v8m7-8v8m7-8v8m-22-6h28',
-  double:m===models.bassoon?'M10 18q21-5 21 7v20q0 8 7 8h11q7 0 7-8V5H44v40h-5V23q0-14-18-10L10 16zM43 10h13M27 29h14m-14 6h14m-14 6h14':
-   'M3 28h14v-2l58-3q11-1 16-7v24q-5-6-16-7L17 30v-2M24 25v7m10-11v7m8-7v7m8-7v7m8-7v7m8-7v7M33 21h32'
- })[m.family];
- const icon=wood?woodIcon:trombone?'M3 17h86a5 5 0 0 1 0 10H14a7 7 0 0 0 0 14h19q18 0 29-11v22q-11-11-29-11M26 17v10m45 0V17':
- p.model==='horn'?'M42 12a20 20 0 1 1-1 0m1 6a14 14 0 1 0 1 0M6 5q4 19 19 18m28 3Q79 8 88 8L77 39q-10-9-22-4':
- ['tuba','euphonium'].includes(p.model)?'M30 4h42q-18 10-18 21v12a19 15 0 0 1-38 0V22a6 6 0 0 1 12 0v13a6 6 0 0 0 12 0v-9Q41 12 30 4m30 31h12V20h12M28 24h14M28 30h14':
- 'M3 19h52q24 0 37-15v40Q79 29 55 29H20a8 8 0 1 0 0 16h35a8 8 0 1 0 0-16M3 15v8m22-11v26m10-26v26m10-26v26M22 12h6m4 0h6m4 0h6';
+ const art=VigilioInstrumentArt.draw(tr.pluginId,Object.hasOwn(models,p.model)?p.model:Object.keys(models)[0],m,p);
  const pages=strings?[
   ['Arco',['pressure','speed','contact','friction','body']],
   ['Fraseo',['attack','release','vibrato','rate','glide']],
@@ -25471,11 +25514,12 @@ function expressivePanel(tr,p,floating,vk,audBtn){
  };
  const keys=buildSharedKeybedHtml(tr,{floating});
  return `<div class="vd-vi-wrap vd-brass${strings?' vd-orchestra':wood?' vd-woodwinds':''}" data-vi-track="${tr.id}" data-help="vinst_${tr.pluginId}">
+  ${VigilioInstrumentArt.header(tr.pluginId)}
   <div class="br-head"><label>${strings?'Instrumento':wood?'Madera':'Metal'}<select data-visel="model">${Object.entries(models).map(([id,a])=>opt('model',id,a.name)).join('')}</select></label>
   <label>Articulación<select data-visel="style">${Object.entries(arts).map(([id,name])=>opt('style',id,name)).join('')}</select></label>
   <button type="button" class="br-natural" data-vitog="natural" aria-pressed="${!!p.natural}" title="Variación de ataque y fraseo desde la siguiente nota">Natural</button>
   ${audBtn(m.root+7,'Probar')}${floating?'':`<button type="button" data-viopenfloat="inst_${tr.id}">Ampliar</button>`}</div>
-  <div class="br-panel">${strings?orchestraDiagram(p):`<svg aria-hidden="true" viewBox="0 0 98 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${icon}"/></svg>`}
+  <div class="br-panel">${art}
    <div><div class="br-scale"><b>${m.name}</b><b data-br-note>—</b></div>
    <div class="br-range"><span style="left:${(m.lo-24)/.84}%;width:${(m.hi-m.lo)/.84}%"></span><i hidden></i></div>
    <div class="br-scale"><span>Registro · ${noteName(m.lo)} – ${noteName(m.hi)}</span><span>${strings?(m.count===1?'Solista':m.count===3?'Sección':'Tutti'):'Tono real'}</span></div>
@@ -26209,6 +26253,8 @@ function wireVInstCardEvents(host, tr){
    }
   });
  }
+ const artwork=tr.pluginId==='vpiano'?VigilioPiano:expressiveInstrument(tr.pluginId);
+ if(artwork)VigilioInstrumentArt.bind(host,tr.pluginId,artwork.models);
  if(tr.pluginId==='vpiano')VigilioPiano.bind(host,tr,{Zip:VdawZipReader,pool:MediaPool,tracks:()=>P.tracks,uid,computePeaks,renderPoolList,current:()=>P.tracks.includes(tr),recordPianoPedal,toast,renderTrackHeads,pushHistory,rerenderAll,scheduleAutosave,playNativeDemo,loadFilesIntoVSampler});
  if(expressiveInstrument(tr.pluginId)){
   if(tr.pluginId==='vorchestra')orchestraReadout(host,tr,null);
@@ -26234,7 +26280,7 @@ function wireVInstCardEvents(host, tr){
    document.querySelectorAll(`[data-vi-track="${tr.id}"]`).forEach(surface=>VigilioGuitar.refreshCapo(surface,tr));
   }
   if(tr.pluginId==='vorchestra'&&key==='contact'){
-   document.querySelectorAll(`[data-vi-track="${tr.id}"] [data-os-bow]`).forEach(bow=>bow.setAttribute('transform','translate('+(104+.27*val)+' 0)'));
+   document.querySelectorAll(`[data-vi-track="${tr.id}"] [data-os-bow]`).forEach(bow=>bow.setAttribute('transform','translate('+(VigilioInstrumentArt.bowX(val))+' 0)'));
   }
   document.querySelectorAll(`[data-vi-track="${tr.id}"] [data-vip="${key}"]`).forEach(other=>{
    if(other!==el && typeof syncKnobWrap==='function') syncKnobWrap(other, val);

@@ -1,4 +1,4 @@
-/* Vigilio Piano v191 */
+/* Vigilio Piano v192 */
 window.VigilioPiano=(()=>{
 'use strict';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -655,8 +655,8 @@ function panel(tr,input,{vk,vsw,keys}){
   ()=>c5Panel(tr,zones)+'<div class="vp-row"><button data-vp-import '+(jobs.has(tr)||zones.some(z=>z?.bank===c5Bank)?'disabled':'')+'>+ WAV / FLAC</button><input hidden type="file" accept=".wav,.flac,audio/wav,audio/flac"  multiple data-vp-files><b>'+zones.length+' zonas</b><button data-vp-clear '+(!zones.length?'disabled':'')+'>Desvincular</button></div><p>Usa C4_v1_rr1.wav y C4_v2_rr2.wav. C4 = MIDI 60. Añade _rel para la salida. Las capas se ordenan por velocidad y las tomas rr se alternan. Sin archivo disponible suena el modelo.</p>'+knobs('sampleMix attack release gain')+
   (zones.length?'<details><summary>Mapa de notas</summary><div class="vp-map">'+zones.filter(Boolean).map(z=>note(z.rootMidi)+' · '+note(z.loKey)+'–'+note(z.hiKey)+' · V '+(+z.velLo)+'–'+(+z.velHi)+' · RR '+(+z.rr)+(z.keyUp?' · Salida':'')).join('<br>')+'</div></details>':'')
  ];
- return '<div class="vp-shell"><div class="vp-row">'+sel('model',models)+sel('poly',limits)+'<button data-vp-demo>▶ Frase</button></div>'+
- '<div class="vp-stage"><div class="vp-frame"><div class="vp-strings">'+bars+'</div><b>'+(zones.some(z=>z?.bank===c5Bank)&&m[1]==='Acústico'&&p.sampleMix?'C5 STEREO':m[1].toUpperCase())+' &nbsp; / &nbsp; '+m[0]+'</b><output data-vp-notes>A0 — C8</output></div>'+
+ return '<div class="vp-shell">'+VigilioInstrumentArt.header('vpiano')+'<div class="vp-row">'+sel('model',models)+sel('poly',limits)+'<button data-vp-demo>▶ Frase</button></div>'+
+ '<div class="vp-stage"><div class="vp-display">'+VigilioInstrumentArt.draw('vpiano',p.model,m,p)+'<div class="vp-frame"><div class="vp-strings">'+bars+'</div><b>'+(zones.some(z=>z?.bank===c5Bank)&&m[1]==='Acústico'&&p.sampleMix?'C5 STEREO':m[1].toUpperCase())+' &nbsp; / &nbsp; '+m[0]+'</b><output data-vp-notes>A0 — C8</output></div></div>'+
  '<div class="vp-touch"><svg viewBox="0 0 128 52" aria-label="Curva de velocidad"><path d="M0 24H128M64 0V50M0 48L128 2" stroke="#534739" fill="none"/><path data-vp-curve d="'+curvePath(p)+'" stroke="#eec481" stroke-width="2" fill="none"/><circle data-vp-dot cx="2" cy="48" r="3" fill="#74ffdb"/></svg>'+sel('curve',curves)+'</div></div>'+
  '<div class="vp-row">'+pedals+vsw('repedal','Repedal')+'</div><div class="vp-tabs">'+tabs.map((t,i)=>'<button aria-pressed="'+(i===ui.tab)+'" data-vp-tab="'+i+'">'+t+'</button>').join('')+'</div>'+
  sections[ui.tab]()+bankBar(ui)+'<details><summary>Cómo tocar</summary><p>Soft suaviza el ataque. Sostenuto recoge solo las teclas que ya pulsaste. Sustain prolonga todas las notas. Dibuja CC64 de 1 a 63 para medio pedal o desde 64 para sostener. Repedal permite recuperar una cola en 75 ms. Usa Curva en Espacio con respuesta Personalizada. El límite de voces se aplica por pista.</p></details>'+keys+'</div>';
