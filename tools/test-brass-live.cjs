@@ -78,6 +78,7 @@ async function testWindLive(wood=false){
    await page.setViewportSize({width,height:720});await settle(page);
    assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'horizontal overflow '+width);
    assert.equal(await panel.locator('.vd-knob:visible').count(),5);
+   assert.ok(await panel.evaluate(el=>el.querySelector('.vd-skb-keys').getBoundingClientRect().bottom<=el.closest('.vd-pwin').getBoundingClientRect().bottom+1),'keyboard cropped '+width);
    assert.ok(await panel.locator('[data-skbnote]').first().isVisible());
   }
   assert.deepEqual(errors,[]);

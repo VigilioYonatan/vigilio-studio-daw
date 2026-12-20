@@ -1,4 +1,4 @@
-/* Vigilio Wind Engine v185 */
+/* Vigilio Wind Engine v186 */
 window.VigilioWindEngine=(()=>{
 'use strict';
 const sharedControls={
@@ -20,8 +20,8 @@ const sharedControls={
 };
 function create({pid,models,arts,defaultModel,overrides={},spectrum,register}){
  const controls={...sharedControls,...overrides};
-const defaults={model:defaultModel,style:'sustain',...Object.fromEntries(Object.entries(controls).map(([k,c])=>[k,c[3]]))};
-const spec={model:Object.keys(models),style:Object.keys(arts),...Object.fromEntries(Object.entries(controls).map(([k,c])=>[k,c.slice(1,3)]))};
+const defaults={model:defaultModel,style:'sustain',natural:true,...Object.fromEntries(Object.entries(controls).map(([k,c])=>[k,c[3]]))};
+const spec={natural:true,model:Object.keys(models),style:Object.keys(arts),...Object.fromEntries(Object.entries(controls).map(([k,c])=>[k,c.slice(1,3)]))};
 const get=id=>Object.hasOwn(models,id)?models[id]:models[defaultModel];
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function sanitize(params){
@@ -35,15 +35,15 @@ function sanitize(params){
  return p;
 }
 const cache=new WeakMap();
-function wave(ctx,m,midi){
+function wave(ctx,m,midi,natural){
  let bag=cache.get(ctx);
  if(!bag)cache.set(ctx,bag=new Map());
- const band=register?register(m,midi):0;
- const key=register?m.name+band:m;
+ const band=register?register(m,midi,natural):0;
+ const key=register?m.name+'/'+band+(natural?'/n':''):m;
  if(!bag.has(key)){
   const re=new Float32Array(97),im=new Float32Array(97);
   for(let h=1;h<im.length;h++){
-   const amplitude=spectrum?spectrum(m,h,band):(h%2?1:m.even)*Math.pow(h,-m.slope);
+   const amplitude=spectrum?spectrum(m,h,band,natural):(h%2?1:m.even)*Math.pow(h,-m.slope);
    const phase=.56*Math.log(h)+.14*Math.sin(h*1.7);
    re[h]=amplitude*Math.sin(phase);
    im[h]=amplitude*Math.cos(phase);
@@ -60,6 +60,14 @@ function ramp(param,points,start,offset){
  param.setValueAtTime(next?a+(next[1]-a)*(offset-x)/(next[0]-x):a,start);
  for(i++;i<points.length;i++)param.linearRampToValueAtTime(points[i][1],start+points[i][0]-offset);
 }
+// A score position is stable across scheduling windows, preview and export.
+// Live keys instead use their own strike counter. Never jitter the MIDI grid.
+function variation(position,midi){
+ let h=Math.imul(Math.round(position*960),0x9e3779b1)^Math.imul(midi,0x85ebca6b);
+ h=Math.imul(h^(h>>>16),0x7feb352d);
+ h=Math.imul(h^(h>>>15),0x846ca68b);
+ return ((h^(h>>>16))>>>0)/2147483648-1;
+}
 function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  const p=sanitize(params),m=get(p.model),v=clamp((vel??100)/127,0,1);
  const art=Object.hasOwn(arts,opts.art)?opts.art:opts.art==='slide'?'scoop':p.style;
@@ -72,27 +80,39 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  // A live gesture has no known end until key-up. Keep its state
  // separate from the arrangement, which can be scheduled ahead.
  const sustained=opts.held&&!short;
+ const natural=p.natural===true;
  const key=opts.held?'windLive':'wind';
+ const position=natural?(opts.held?(state.strikes=(state.strikes||0)+1):opts.position??start-elapsed):0;
+ const strike=natural?variation(position,midi):0;
+ const breath=natural?variation(position,midi+137):0;
  const prev=state[key];
  if(!opts.held){meta.gateEnd=end;meta.stop=stop;}
  const join=linked&&prev&&prev.model===p.model&&start>prev.start+.001&&(Math.abs(start-prev.end)<.075||prev.end===Infinity)&&elapsed===0;
  const current={start,end:sustained?Infinity:end,midi,model:p.model};
+ const bind=natural&&join;
+ const transition=m.family==='clarinet'||m.family==='flute'?.013:.022;
+ if(bind&&!opts.held)prev.joinNext?.(start,transition);
  state[key]=current;
  const hz=440*Math.pow(2,(midi-69)/12),muted=p.model==='mutedTrumpet';
- const attack=Math.min(len*.48,Math.max(.003,p.attack*.001*m.rise*(1.32-.56*v)*(linked?.55:accent||short?.63:1)));
- const tongue=linked?0:p.tongue*.01;
+ const baseAttack=p.attack*.001*m.rise*(1.32-.56*v)*(linked?.55:accent||short?.63:1);
+ const attack=Math.min(len*.48,Math.max(.003,bind?transition:baseAttack*(1+.16*strike)));
+ const tongue=linked?0:p.tongue*.01*(1+.13*breath);
  const sax=m.family==='sax';
  const tone=ctx.createOscillator(),filter=ctx.createBiquadFilter(),body=ctx.createBiquadFilter(),bell=ctx.createBiquadFilter();
  const gateAmp=ctx.createGain(),flow=ctx.createGain(),exp=ctx.createGain(),master=ctx.createGain();
  const sources=[tone];
- tone.setPeriodicWave(wave(ctx,m,midi));
+ tone.setPeriodicWave(wave(ctx,m,midi,natural));
  tone.frequency.value=hz;
- const peak=(.06+.94*v**.81)*.49*(m.trim??1);
+ const peak=(.06+.94*v**.81)*.49*(m.trim??1)*(1+.033*breath);
  const accentGain=1+tongue*(accent?.58:.22);
- const entrance=sax&&!join?[[attack*.53,peak*(.19+.23*v)]]:[];
+ const entrance=sax&&!join?[[attack*.53,peak*(.19+.23*v)]]:
+  natural&&!bind?[[attack*.44,peak*(m.family==='flute'?.20:.34)]]:[];
  ramp(gateAmp.gain,[[0,0],...entrance,[attack,peak*accentGain],[Math.min(len,attack+.072),peak],...(sustained?[]:[[len,peak],[len+tail,0]])],start,elapsed);
  // The entrance pitch and the release gesture use separate detune offsets from MIDI bend.
- let cents=join?clamp((prev.midi-midi)*100,-700,700):-m.lip*p.lip*.02;
+ // Fingered changes generally settle quickly. Reserve wide glides for
+ // explicit gestures instead of sweeping through every intervening pitch.
+ const reach=bind?(sax?52:m.family?12:38):700;
+ let cents=join?clamp((prev.midi-midi)*100,-reach,reach):-m.lip*p.lip*.02*(1+.35*strike);
  if(art==='scoop')cents=-180;
  if(art==='rip')cents=-690;
  const gesture=Math.min(len*.76,p.bendTime/1000);
@@ -100,7 +120,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  // A separate, rounded trill alternates between the played pitch and
  // its upper neighbour. Start at the lower note, including after a seek.
  const trill=art==='trillHalf'?50:art==='trillWhole'?100:0;
- const pitch=[[0,cents],[Math.min(finish?(len-gesture)*.85:len*.91,art==='rip'||art==='scoop'?gesture:join?.039:attack*1.64),0]];
+ const pitch=[[0,cents],[Math.min(finish?(len-gesture)*.85:len*.91,art==='rip'||art==='scoop'?gesture:bind?transition:join?.039:attack*1.64),0]];
  if(finish&&!sustained)pitch.push([len-gesture,0],[len,art==='fall'?-535:475]);
  if(sax&&!join&&!finish&&art!=='scoop'){
   // Lip tension settles from slightly below the note with a soft overshoot.
@@ -128,7 +148,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  // The bore opens after the fundamental. A single contour drives
  // both the bright attack and the decay into the sustained tone.
  const lip=ctx.createGain();
- ramp(lip.gain,[[0,-.64],[attack*.45,-.39],[attack*1.13,.17+tongue*v*.49],
+ ramp(lip.gain,[[0,bind?-.09:-.64],[attack*.45,bind?-.03:-.39],[attack*1.13,bind?.03:.17+tongue*v*.49],
   [Math.min(len,attack+.094),0],...(sustained?[]:[[len,0],[len+tail,-.62]])],start,elapsed);
  const excite=ctx.createConstantSource();sources.push(excite);
  excite.offset.value=0;
@@ -143,7 +163,34 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  band.type='bandpass';band.frequency.value=freq(m.airHz??m.edge*1.12);band.Q.value=m.airQ??1.18;
  ramp(puff.gain,[[0,1+(m.chiff??6)*tongue],[attack,1+4*tongue],[Math.min(len,attack+.051),1]],start,elapsed);
  air.connect(band).connect(hiss).connect(puff).connect(gateAmp);
- gateAmp.connect(flow).connect(exp).connect(master).connect(out);
+ flow.connect(exp).connect(master).connect(out);
+ if(!natural)gateAmp.connect(flow);
+ else{
+  // Shape a breath independently from CC2, expression and note-off. A
+  // muted note must always remain silent.
+  const shape=ctx.createGain();
+  gateAmp.connect(shape).connect(flow);
+  const swell=Math.min(.46+.09*breath,len*.55);
+  const crest=swell*.28;
+  const arc=[[0,bind?.98:.91],[crest,.96+.02*strike],[swell,1.045]];
+  if(sustained)arc.push([1.25,.986],[2.7,1]);
+  else if(len>.2)arc.push([len*.81,.98],[len,.92],[len+tail,.61]);
+  ramp(shape.gain,arc,start,elapsed);
+  if(!opts.held){
+   current.joinNext=(at,fade)=>{
+    if(at>=stop||at<=start+.002)return;
+    // Keep the release of the old pitch out of the next note's sustain.
+    const gain=shape.gain;
+    if(typeof gain.cancelAndHoldAtTime==='function')gain.cancelAndHoldAtTime(at);
+    else{
+     gain.cancelScheduledValues(at);
+     ramp(gain,arc,at,at-start+elapsed);
+     gain.cancelScheduledValues(at+.00001);
+    }
+    gain.linearRampToValueAtTime(0,Math.min(stop,at+fade));
+   };
+  }
+ }
  // Breath turbulence also perturbs lip tension. Keep it slow and shallow.
  const motion=ctx.createBiquadFilter(),drift=ctx.createGain();
  motion.type='lowpass';motion.frequency.value=13;motion.Q.value=-3;
@@ -151,8 +198,16 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  const vib=ctx.createOscillator(),depth=ctx.createGain(),onset=ctx.createGain();
  sources.push(vib);
  vib.connect(depth).connect(onset).connect(tone.detune);
- const wait=art==='shake'?0:p.delay/1000;
+ const wait=art==='shake'?0:p.delay/1000*(1+.14*strike);
  ramp(onset.gain,[[0,0],[wait,0],[wait+(art==='shake'?.03:.18),1]],start,elapsed);
+ if(natural){
+  // Low-level turbulence breathes through the bore and softly varies the
+  // vibrato rate. Reuse the existing low-passed noise, without another LFO.
+  const rateDrift=ctx.createGain(),colourDrift=ctx.createGain();
+  rateDrift.gain.value=4.2;colourDrift.gain.value=m.family==='flute'?15:23;
+  motion.connect(rateDrift).connect(vib.frequency);
+  motion.connect(colourDrift).connect(body.gain);
+ }
  if(m.shimmer){
   // Vibrato nudges the body resonance in dB, keeping the amplitude
   // envelope and both breath/level gates independent and silent at zero.
@@ -172,7 +227,8 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  function setCutoff(set,force,bright){
   const cutoff=freq(hz*1.22+m.edge*(.05+.018*bright)*(.12+force**1.65*1.39)*(.42+v*.65));
   const opening=sax?freq(cutoff*(.55+.58*force)):cutoff;
-  set(filter.frequency,opening);set(excite.offset,opening);
+  const colour=opening*(1+.045*strike);
+  set(filter.frequency,colour);set(excite.offset,colour);
  }
  function update(values,time,initial=false){
   Object.assign(p,values);
@@ -186,7 +242,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   if(changed('pressure'))set(bell.gain,m.bite*(sax?.07+force*v*1.26:.42+force*.87));
   if(changed('lip'))set(drift.gain,(26+1.45*p.lip)*(m.drift??1));
   if(changed('body'))set(body.gain,(p.body-40)*.102+(m.resonance??0));
-  if(changed('air'))set(hiss.gain,p.air*.00165*(m.breath??1));
+  if(changed('air'))set(hiss.gain,p.air*.00165*(m.breath??1)*(1+.18*breath));
   if(changed('vibrato'))set(depth.gain,art==='shake'?94:p.vibrato*.46);
   if(changed('rate'))set(vib.frequency,art==='shake'?8.3:p.rate);
   if(changed('bend'))set(bend.offset,p.bend||0);
@@ -226,7 +282,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   fade.gain.setValueAtTime(0,start);fade.gain.linearRampToValueAtTime(1,start+.004);
  }
  for(const src of sources){
-  if(src===air)src.start(start,(midi*.037+elapsed)%air.buffer.duration);
+  if(src===air)src.start(start,(midi*.037+(natural?.71*(1+strike):0)+elapsed)%air.buffer.duration);
   else src.start(start);
   if(!sustained)src.stop(stop);
   opts.liveSources?.push(src);

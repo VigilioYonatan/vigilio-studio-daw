@@ -16,7 +16,7 @@ async function checkWoodwinds(){
    if(t.pluginId!=='vwoodwinds')throw Error('Wrong track');
    const synth=async(model,note,art='sustain')=>{
     const oc=new OfflineAudioContext(1,sr,sr);
-    d.triggerVInstNote(oc,{...t,pluginParams:{model,air:0,lip:0,vibrato:0,bendTime:135}},note,97,0,.9,oc.destination,{offline:true,art});
+    d.triggerVInstNote(oc,{...t,pluginParams:{model,natural:true,air:0,lip:0,vibrato:0,bendTime:135}},note,97,0,.9,oc.destination,{offline:true,art});
     return (await oc.startRendering()).getChannelData(0);
    };
    function harmonic(samples,freq){

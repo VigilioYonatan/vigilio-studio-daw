@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v185">
+<meta name="vigilio-release" content="v186">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2199,6 +2199,9 @@ body[data-theme="light"] .vd-vst-badge{background:#FEF3C7;color:#92400E;border-c
 .vd-brass .br-help summary{cursor:pointer;color:var(--vd-hl)}
 .vd-brass .br-help p{margin:5px 0}
 .vd-brass .br-head select,.vd-brass .br-head button{min-height:29px}
+.vd-brass .br-natural{padding:3px 6px;font-size:11px}
+.vd-brass .br-natural[aria-pressed=true]{color:var(--br);border-color:currentColor;background:#10202c}
+.vd-brass .br-natural[aria-pressed=true]::before{content:'✓ '}
 .vd-brass .br-head{align-items:flex-end}
 .vd-brass .br-head select{font-size:12px}
 .vd-brass .br-panel .br-scale:first-child b{font-size:12px}
@@ -2231,7 +2234,15 @@ body[data-theme="light"] .vd-woodwinds .br-caption::before{border-color:#13776d}
  .vd-brass .vd-skb-bar button,.vd-brass .vd-skb-bar select{min-height:26px}
  .vd-brass .br-head label:first-child{flex-basis:100%}
 }
-@container (max-width:305px){.vd-brass .vd-vi-knobs{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@container (min-width:261px) and (max-width:405px){
+ .vd-woodwinds [data-br-page="1"] .vd-vi-knobs{grid-template-columns:.82fr 1fr .87fr 1.43fr .88fr!important}
+}
+@container (max-width:305px){
+ .vd-brass .vd-vi-knobs{gap:2px}
+ .vd-pwin-body .vd-brass .vd-vi-knobs .vd-knob-lbl{font-size:8px;letter-spacing:0}
+ .vd-brass .vd-vi-knobs .vd-knob{min-width:0}
+}
+@container (max-width:260px){.vd-brass .vd-vi-knobs{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 .vd-vi-wrap{padding:6px 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-content:start;min-width:0;max-width:100%}
 .vd-pwin-body .vd-vi-wrap,.vd-pwin-body .vd-amp-wrap{padding:3px 6px;gap:3px;min-width:0;max-width:100%}
 .vd-pwin-body .vd-vi-top{padding-bottom:2px}
@@ -22192,7 +22203,7 @@ const SAMPLER_ARTICULATIONS={
 };
 function makeDefaultVInstParams(pluginId,existing=false){
  if(pluginId==='vguitar')return {model:'chicha',pickup:1,pickBright:72,sustain:74,strumMs:10,tremolo:0,vibrato:28,vibSpeed:100,vibRise:160,stringNoise:24,gain:85,pluckPrecision:false,pickSnap:45,bodyMix:0,pluckBend:0};
- if(windInstrument(pluginId))return {...windInstrument(pluginId).defaults};
+ if(windInstrument(pluginId))return {...windInstrument(pluginId).defaults,natural:!existing};
  if(pluginId==='vwinds')return {model:'quena',breath:34,chiff:58,vibrato:48,vibSpeed:100,vibRise:220,glide:42,trill:false,hocket:false,gain:88};
  if(pluginId==='vstrings')return {model:'charango',strumPattern:'huayno',detune:45,body:68,bright:76,gliss:false,gain:86};
  if(pluginId==='vkeys')return {model:'m1piano',cutoff:7200,musette:42,attack:8,release:380,chorus:35,gain:84};
@@ -24977,6 +24988,7 @@ function windPanel(tr,p,floating,vk,audBtn){
  return `<div class="vd-vi-wrap vd-brass${wood?' vd-woodwinds':''}" data-vi-track="${tr.id}" data-help="vinst_${tr.pluginId}">
   <div class="br-head"><label>${wood?'Madera':'Metal'}<select data-visel="model">${Object.entries(models).map(([id,a])=>opt('model',id,a.name)).join('')}</select></label>
   <label>Articulación<select data-visel="style">${Object.entries(arts).map(([id,name])=>opt('style',id,name)).join('')}</select></label>
+  <button type="button" class="br-natural" data-vitog="natural" aria-pressed="${!!p.natural}" title="Variación de ataque, soplo y legato desde la siguiente nota">Natural</button>
   ${audBtn(m.root+7,'Probar')}${floating?'':`<button type="button" data-viopenfloat="inst_${tr.id}">Ampliar</button>`}</div>
   <div class="br-panel"><svg aria-hidden="true" viewBox="0 0 98 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${icon}"/></svg>
    <div><div class="br-scale"><b>${m.name}</b><b data-br-note>—</b></div>
@@ -24986,6 +24998,7 @@ function windPanel(tr,p,floating,vk,audBtn){
   <div class="br-tools" role="group" aria-label="Controles de ${name}">${pages.map(([label],i)=>`<button type="button" data-br-tab="${i}" aria-pressed="${i===active}">${label}</button>`).join('')}</div>
   <div class="br-controls">${pages.map(([label,list],i)=>`<div class="br-group ${i===active?'current':''}" data-br-page="${i}" role="group" aria-label="${label}"><span class="br-caption">${label}</span><div class="vd-vi-knobs">${list.map(knob).join('')}</div></div>`).join('')}</div>
   <details class="br-help"><summary>Cómo tocar · articulaciones y controles MIDI</summary>
+   <p>Natural cambia ligeramente cada ataque y suaviza las notas ligadas. El ritmo se conserva. Desactívalo para recuperar el sonido anterior. Los proyectos antiguos se abren con Natural apagado.</p>
    <p>Las teclas tenues quedan fuera del registro sugerido. Las notas suenan en tono de concierto, incluso en ${wood?'los saxofones y clarinetes':'la trompeta en Si♭'}.</p>
    <p>Elige una nota en Piano Roll y cambia Art para darle su propio gesto. Normal usa la articulación de la pista. Con Legato, une dos notas. ${wood?'Gesto controla los deslizamientos y la velocidad de los trinos. El trino alterna con la nota superior a medio tono o un tono.':'Gesto ajusta Scoop, Rip, Fall y Doit.'}</p>
    <p>CC2 soplo · CC11 expresión · CC1 vibrato · CC74 brillo · Bend ±2 semitonos. Si la nota queda muda, revisa CC2 y CC11. Prueba un crescendo en CC2 manteniendo una sola nota.</p>
@@ -33165,7 +33178,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    }
    const locBpm=hasTM?getTempoEventAtBar(proj,nb).bpm:proj.bpm;
    const elapsed=Math.max(0,t0-tAt(nb));
-   const noteOpts={bpm:locBpm,chordIdx,offline,art:n.art||'',elapsed};
+   const noteOpts={bpm:locBpm,chordIdx,offline,art:n.art||'',elapsed,position:nb};
    if(windInstrument(tr.pluginId)&&expression.size){
     noteOpts.lanes=expression.get(n.channel??0);
     noteOpts.from=Math.max(startBar,nb)-c.start;

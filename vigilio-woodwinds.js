@@ -1,4 +1,4 @@
-/* Vigilio Woodwinds v185 */
+/* Vigilio Woodwinds v186 */
 window.VigilioWoodwinds=(()=>{
 'use strict';
 // Concert MIDI guides and synthesis targets. The range never clamps a note.
@@ -24,12 +24,21 @@ const models={
  bassoon:profile('double','Fagot','bassoon double reed',34,75,48,54,1.26,490,1600,4.7,2720,1.36,22,.96),
  englishHorn:profile('double','Corno inglés','english horn cor anglais double reed',52,83,60,66,1.16,985,2190,4.5,3370,1.12,17,.84)
 };
-// Three cached spectral bands per model. Resonances, attack and noise still
-// follow the exact played pitch, velocity and continuous expression.
-const register=(m,note)=>note<m.split-3?0:note<m.split+4?1:2;
-function spectrum(m,h,band){
+// Cross the register break gradually. Bound the cache to nine shapes per
+// profile even when the host feeds fractional note numbers.
+const register=(m,note,natural)=>natural?Math.min(2,Math.max(0,Math.round(note-m.split+4)/4)):
+ note<m.split-3?0:note<m.split+4?1:2;
+function spectrum(m,h,band,natural){
  if(h===1)return 1;
  const a=h**(-m.slope);
+ if(natural){
+  switch(m.family){
+   case 'clarinet':return a*(h%2?1.37-.13*band:band<=1?.09+.33*band:.42+.44*(band-1));
+   case 'flute':return a*(h===2?1.06+.27*band:.45+.21*band)*Math.exp(-.095*h);
+   case 'double':return a*(h<=5?1.64:.95)*(h===3?1.21:1)*(.92+.09*band);
+   case 'sax':return a*(h%2?1:1.2)*(h<=4?1.27:1.07)*(.9+.1*band);
+  }
+ }
  switch(m.family){
   case 'clarinet':return a*(h%2?1.37-.13*band:[.09,.42,.86][band]);
   case 'flute':return a*(h===2?.72+.21*band:.32+.16*band)*Math.exp(-.095*h);

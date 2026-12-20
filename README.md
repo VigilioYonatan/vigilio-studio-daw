@@ -139,6 +139,8 @@ For an older project, keep the original file, change one setting at a time and e
 
 ## Native Instruments
 
+**Natural** is enabled on new V-Woodwinds and V-Brass tracks. It shapes the attack, sustained breath and legato without moving MIDI events. Variation follows the note position so repeated exports are reproducible. Tracks saved before v186 open with Natural off. Switch it on next to **Probar** to hear it on the next note.
+
 **V-Woodwinds** offers eleven synthesized woodwinds at concert pitch. Open **Pistas → + V-Woodwinds → Banco** for 33 Jazz, Cámara and Funk patches. Play the same note on the four saxophones, two flutes, two clarinets or three double reeds to compare their tone. Use **Art** in Piano Roll to override the gesture on individual notes. **Trino** alternates with the note a half step or whole step above. Lower **Gesto** for a faster trill. CC2 and channel pressure control breath, CC11 controls expression, CC1 controls vibrato and CC74 controls brightness. Run `node tools/test-woodwinds.cjs` for the audio, pitch, MIDI, bank, responsive UI and save/load tests.
 
 **V-Brass** adds eleven synthesized brass profiles at concert pitch. Choose **Pistas → + V-Brass → Banco** to try 33 editable Salsa, Bolero and Funk patches. The shaded keys indicate the suggested range. Select a note and use **Art** in Piano Roll for individual gestures. CC2 (breath) and channel pressure control dynamics and brightness, CC11 controls level, CC1 vibrato and CC74 tone. Pitch bend spans two semitones in either direction. The synth uses no external samples.

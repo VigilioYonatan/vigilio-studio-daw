@@ -24,9 +24,9 @@ async function testWind(wood=false){
    for(const sr of [44100,48000,96000]){
     const hash=new Set();
     for(const [model,m] of Object.entries(b.models)){
-     const ctx=new OfflineAudioContext(1,sr*5,sr),tr={id:'brass-test',kind:'vinst',pluginId:pid,pluginParams:{model}};
+     const ctx=new OfflineAudioContext(1,sr*5,sr),tr={id:'brass-test',kind:'vinst',pluginId:pid,pluginParams:{model,natural:true}};
      const arts=Object.keys(b.arts);
-     arts.forEach((art,i)=>d.triggerVInstNote(ctx,tr,m.root+5,107,i*.43,.32,ctx.destination,{offline:true,art}));
+     arts.forEach((art,i)=>d.triggerVInstNote(ctx,tr,m.root+5,107,i*.43,.32,ctx.destination,{offline:true,art,position:0}));
      const samples=(await ctx.startRendering()).getChannelData(0);
      const sig=new Set();
      for(let j=0;j<arts.length;j++){
@@ -44,6 +44,17 @@ async function testWind(wood=false){
     }
     check(hash.size===11,'duplicate profiles');
    }
+   // Repeated strikes may vary, but a given score must be reproducible.
+   const strikes=async natural=>{
+    const oc=new OfflineAudioContext(1,48000,48000);
+    const tr={pluginId:pid,pluginParams:natural==null?{}:{natural}};
+    for(let i=0;i<2;i++)d.triggerVInstNote(oc,tr,65,96,i*.5,.25,oc.destination,{offline:true,art:'staccato',position:i});
+    return (await oc.startRendering()).getChannelData(0);
+   };
+   const old=await strikes(),bypass=await strikes(false),one=await strikes(true),two=await strikes(true);
+   check(old.every((x,i)=>x===bypass[i]),'legacy sound changed');
+   check(one.every((x,i)=>x===two[i]),'variation changed between renders');
+   check(one.subarray(0,7000).some((x,i)=>Math.abs(x-one[i+24000])>.001),'identical attacks');
    const oc=new OfflineAudioContext(1,24000,48000);
    d.triggerVInstNote(oc,{pluginId:pid},63,90,0,.25,oc.destination,{art:'staccato',elapsed:.22,offline:true});
    check((await oc.startRendering()).getChannelData(0).every(x=>x===0),'seek retriggers a finished note');
@@ -60,6 +71,12 @@ async function testWind(wood=false){
   },pid);
   console.log(report);
   assert.equal(report.renders,363);
+  const natural=page.locator('.vd-brass [data-vitog=natural]');
+  assert.equal(await natural.getAttribute('aria-pressed'),'true');
+  await natural.click();await settle(page);
+  assert.equal(await natural.getAttribute('aria-pressed'),'false');
+  await page.evaluate(()=>VigilioDAW.undo());await settle(page);
+  assert.equal(await natural.getAttribute('aria-pressed'),'true');
   const sel='.vd-brass [data-visel=model]';
   assert.equal(await page.locator(sel+' option').count(),11);
   await page.selectOption(sel,wood?'bassoon':'tuba');await settle(page);
@@ -97,6 +114,7 @@ async function testWind(wood=false){
   });
   console.log(saved);
   assert.deepEqual(saved.before,saved.after);
+  assert.equal(saved.params.natural,true);
   assert.equal(saved.params.model,wood?'englishHorn':'horn');assert.equal(saved.params.pressure,57);
   assert.equal(saved.art,'marcato');
   const [a,b,c,d]=saved.after;
