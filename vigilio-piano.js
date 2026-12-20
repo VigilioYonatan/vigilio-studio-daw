@@ -1,4 +1,4 @@
-/* Vigilio Piano v188 */
+/* Vigilio Piano v189 */
 window.VigilioPiano=(()=>{
 'use strict';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -192,6 +192,10 @@ function snapshotPedals(track,record){
 // Full offline graphs may span minutes. Connect only the audible window,
 // using the host's sample-clock queue. Direct renderers keep normal routing.
 const renders=new WeakMap();
+function queueVoice(ctx,start,stop,pan,dest){
+ if(!renders.has(ctx))renders.set(ctx,[]);
+ renders.get(ctx).push({start,stop,pan,dest});
+}
 function prepare(ctx){
  const pending=renders.get(ctx);
  renders.delete(ctx);
@@ -262,8 +266,7 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
  const filter=(type,f,q,to)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=clamp(f,18,ctx.sampleRate*.46);b.Q.value=q;b.connect(to);return b};
  const pan=ctx.createStereoPanner();pan.connect(dest);
  if(opts.offline&&ctx.length){
-  if(!renders.has(ctx))renders.set(ctx,[]);
-  renders.get(ctx).push({start,stop,pan,dest});
+  queueVoice(ctx,start,stop,pan,dest);
  }
  // Reserve headroom for wide, forte chords without compressing the touch curve.
  const trim=ep ? .0012 : .00088;
@@ -732,5 +735,5 @@ function bind(host,tr,api){
  const touch=host.querySelector('[data-vip="touch"]');
  touch?.addEventListener('input',()=>find('curve').setAttribute('d',curvePath({...p,touch:+touch.value})));
 }
-return {prepare,controlPage,models,controls,defaults,spec,params,velocity,hz,catalogue,phrase,parse,mapZones,zone,timeline,trackTimeline,gesture,play,pedal,snapshotPedals,bind,panel,visual,lights};
+return {prepare,queueVoice,controlPage,models,controls,defaults,spec,params,velocity,hz,catalogue,phrase,parse,mapZones,zone,timeline,trackTimeline,gesture,play,pedal,snapshotPedals,bind,panel,visual,lights};
 })();

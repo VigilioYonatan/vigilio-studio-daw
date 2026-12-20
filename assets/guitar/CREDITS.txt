@@ -1,0 +1,13 @@
+V-Guitar Pro / Optional guitar banks
+Selections from Tonejs Instruments by nbrosowsky.
+https://github.com/nbrosowsky/tonejs-instruments/tree/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5
+Samples licensed under Creative Commons Attribution 3.0 Unported.
+https://creativecommons.org/licenses/by/3.0/
+Sources per sample-source-info.txt:
+Acoustic guitar - University of Iowa, http://theremin.music.uiowa.edu/
+Electric guitar - Karoryfer, https://www.karoryfer.com/karoryfer-samples
+Nylon guitar - quartertone, ClassicalGuitar Multisampled,
+https://freesound.org/people/quartertone/packs/11573/
+Original MP3 files, selected, renamed and packaged with playback metadata
+for onset trim, level matching and tuning in Vigilio Studio.
+No endorsement implied. Include this notice when redistributing samples.

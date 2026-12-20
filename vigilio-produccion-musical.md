@@ -1549,6 +1549,7 @@ Trabaja primero en clips de 2 a 4 compases. Usa Session para escuchar alternativ
 | Vigilio Synth · `serum` | Crea un sub de fundamental estable y otro patch para el medio. En el medio varía posición de wavetable, modulación y tiempo de caída entre pregunta y respuesta. Evalúa el resultado con el sub en mono. |
 | Drum Rack · `drum` | Crea kick, caja, ghost y hat como pads separados. Usa síntesis para el cuerpo y una muestra con un ataque distinto cuando ayude. Corrige nivel, afinación y duración de cada pad antes de procesar el bus. |
 | V-Chicha Guitar · `vguitar` | Compón una línea de punteo con dos terminaciones. Variar el ataque y la duración entre notas ligadas y apagadas ayuda a expresar la frase. Coloca el espacio en la cola de la respuesta. |
+| V-Guitar Pro · `vguitarpro` | Crea una guitarra independiente. Selecciona un perfil con `model`, usa `picking` para la técnica por defecto y `division` para los repiques. Prueba primero el sonido directo. Los parámetros de amplificación se leen al iniciar la cadena. |
 | V-Piano · `vpiano` | Usa `native.bank` para elegir entre 60 sonidos. En `instrument.configure` ajusta `model`, `curve`, `dynamics` y `release`. En `midi.expression` usa `pedal`, `sostenuto` y `soft`. CC64 de 1 a 63 da medio pedal y 64–127 sostiene. Las muestras son opcionales. El mapa manual usa C4 = MIDI 60. |
 | V-Orchestral Strings · `vorchestra` | Busca en `native.bank` los géneros `chamber`, `score` y `pulse`. En `instrument.configure` elige `violin`, `viola`, `cello`, `doubleBass`, `electricViolin`, `violins`, `violas`, `cellos`, `basses` u `orchestra`. En `midi.add` usa `art` para sustain, legato, staccato, spiccato, pizzicato, tremolo, portamento, glissando, harmonics, colLegno, ponticello o tasto. El tutti dobla la altura escrita según el registro. Escribe las voces del acorde en MIDI. |
 | V-Woodwinds · `vwoodwinds` | Busca `native.bank` por `family: vwoodwinds` y géneros `jazz`, `chamber` o `fun`. En `instrument.configure` usa `altoSax`, `tenorSax`, `baritoneSax`, `sopranoSax`, `flute`, `clarinet`, `bassClarinet`, `piccoloFlute`, `oboe`, `bassoon` o `englishHorn`. Para `midi.add` usa `art` por nota con sustain, legato, staccato, marcato, scoop, fall, growl, flutter, trillHalf, trillWhole o doit. |
@@ -1595,7 +1596,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-691 parámetros de 34 familias en v188. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+740 parámetros de 35 familias en v189. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 315
 
@@ -1958,6 +1959,60 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | pickSnap | Pick Snap | number · % | 0 a 100 | 1 | 45 | — | No | — |
 | bodyMix | Cuerpo | number · % | 0 a 100 | 1 | 0 | — | No | — |
 | pluckBend | Tensión | number · ct | 0 a 35 | 1 | 0 | — | No | — |
+
+#### V-Guitar Pro · vguitarpro · 49
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| model | — | string | — | — | "Vintage Single Coil" | Vintage Single Coil · Modern Single Coil · Classic Humbucker · Modern Humbucker · Vintage Twang · Semi Hollow · Hollow Body · Active Metal · Seven String · Eight String · Chicha Vintage · Selva Psychedelic · Surf Electric · Steel String · Dreadnought · Auditorium · Parlor · Twelve String · Electro Acoustic · Acoustic Fingerstyle · Classical Nylon · Flamenco · Latin Nylon · Andean Guitar | No | — |
+| tuning | — | string | — | — | "Standard" | Standard · Drop D · Drop C · Drop B · Half Step Down · Whole Step Down · Open G · Open D · DADGAD · Custom | No | — |
+| picking | — | string | — | — | "auto" | auto · down · up · alternate · finger · palmMute · dead · ghost · hammer · pull · slide · legato · bend · prebend · return · vib · harmonic · pinch · roll · scrape · stop · ring · tap · bodyTap · flamenco | No | — |
+| sensor | — | string | — | — | "Model" | Model · Single Coil · Humbucker · P90 · Piezo | No | — |
+| position | — | string | — | — | "N+M" | Neck · N+M · Middle · M+B · Bridge | No | — |
+| engine | — | string | — | — | "Physical" | Physical · Hybrid · Sample | No | — |
+| quality | — | string | — | — | "Balanced" | Eco · Balanced · High · Ultra | No | — |
+| division | — | string | — | — | "1/16" | 1/4 · 1/8 · 1/8T · 1/16 · 1/16T · 1/32 | No | — |
+| amp | — | string | — | — | "Direct Input" | Direct Input · American Clean · Vintage Combo · Jazz Solid · British Crunch · British Lead · Modern High Gain · Vintage Boutique · Tropical Bright · Acoustic Preamp | No | — |
+| cab | — | string | — | — | "Off" | Off · 1×10 · 1×12 · 2×12 · 4×12 · Open Back · Closed Back · IR | No | — |
+| split | Split | boolean | — | — | false | — | No | — |
+| invert | Invertir | boolean | — | — | false | — | No | — |
+| tone | Tono | number | 0 a 100 | 1 | 70 | — | No | — |
+| sustain | Sustain | number · % | 10 a 180 | 1 | 100 | — | No | — |
+| release | Release | number · ms | 20 a 1100 | 1 | 170 | — | No | — |
+| gain | Nivel | number · % | 0 a 120 | 1 | 75 | — | No | — |
+| pick | Púa | number | 0 a 100 | 1 | 45 | — | No | — |
+| attack | Ataque | number | 0 a 100 | 1 | 44 | — | No | — |
+| body | Cuerpo | number | 0 a 100 | 1 | 52 | — | No | — |
+| noise | Roce | number | 0 a 100 | 1 | 22 | — | No | — |
+| resonance | Simpatía | number | 0 a 100 | 1 | 21 | — | No | — |
+| width | Estéreo | number | 0 a 100 | 1 | 36 | — | No | — |
+| tension | Tensión | number · ct | 0 a 35 | 1 | 6 | — | No | — |
+| capo | Capo | number | 0 a 12 | 1 | 0 | — | No | — |
+| bend | Bend | number · st | -12 a 12 | 1 | 2 | — | No | — |
+| slide | Slide | number · ms | 15 a 1200 | 1 | 170 | — | No | — |
+| vibrato | Vibrato | number | 0 a 100 | 1 | 12 | — | No | — |
+| speed | Velocidad | number · Hz | 1 a 12 | 1 | 5 | — | No | — |
+| tremolo | Repiques | number | 0 a 100 | 1 | 0 | — | No | — |
+| accent | Acento | number | 0 a 100 | 1 | 38 | — | No | — |
+| strumMs | Rasgueo | number · ms | 0 a 50 | 1 | 11 | — | No | — |
+| mute | Apagado | number | 0 a 100 | 1 | 58 | — | No | — |
+| ampTrem | Amp trem | number | 0 a 100 | 1 | 0 | — | No | — |
+| rate | Frecuencia | number · Hz | 1 a 14 | 1 | 5 | — | No | — |
+| drive | Drive | number | 0 a 100 | 1 | 20 | — | No | — |
+| sag | Sag | number | 0 a 100 | 1 | 20 | — | No | — |
+| bias | Bias | number | -50 a 50 | 1 | 0 | — | No | — |
+| bass | Graves | number · dB | -12 a 12 | 1 | 0 | — | No | — |
+| mid | Medios | number · dB | -12 a 12 | 1 | 0 | — | No | — |
+| treble | Agudos | number · dB | -12 a 12 | 1 | 0 | — | No | — |
+| presence | Presencia | number · dB | -12 a 12 | 1 | 0 | — | No | — |
+| depth | Resonancia | number | 0 a 100 | 1 | 35 | — | No | — |
+| mic | Mic · eje | number | 0 a 100 | 1 | 44 | — | No | — |
+| distance | Distancia | number | 0 a 100 | 1 | 20 | — | No | — |
+| mix | Muestras | number · % | 0 a 100 | 1 | 66 | — | No | — |
+| height | Altura | number | 0 a 100 | 1 | 46 | — | No | — |
+| cable | Cable | number | 0 a 100 | 1 | 35 | — | No | — |
+| hum | Hum | number | 0 a 100 | 1 | 0 | — | No | — |
+| master | Master | number · % | 0 a 120 | 1 | 90 | — | No | — |
 
 #### V-Piano · vpiano · 36
 
