@@ -109,12 +109,41 @@ const {chromium,errors,openStudio,settle}=require('./studio-test-page.cjs');
    return [active,frets,el.querySelectorAll('.hit,.ringing').length];
   });
   assert.deepEqual(visuals,[5,5,0]);
-  for(const [model,strings,wires] of [['Twelve String',6,12],['Eight String',8,8],['Classical Nylon',6,6],['Vintage Single Coil',6,6]]){
+  assert.equal(await gp.locator('[data-gp-model]').count(),0);
+  await button('gallery');
+  for(const [family,count] of [['Electric',13],['Acoustic',7],['Nylon',4]]){
+   await click('[data-family="'+family+'"]');
+   assert.equal(await gp.locator('[data-gp-model]').count(),count);
+   assert.equal(await gp.locator('[data-gp-wire]').count(),6);
+  }
+  await click('[data-gp-model="Classical Nylon"]');
+  assert.equal((await state()).model,'Classical Nylon');
+  assert.equal(await gp.locator('[data-gp-model]').count(),0);
+  await button('gallery');await click('[data-exit]');
+  assert.equal((await state()).model,'Classical Nylon');
+  assert.equal(await gp.locator('[data-gp-model]').count(),0);
+  const models=await page.evaluate(()=>Object.entries(VigilioGuitar.models).map(([name,m])=>[name,m[1]]));
+  const finishes=new Set();
+  for(const [model,strings] of models.reverse()){
    await gp.locator('[data-visel=model]').selectOption(model);await settle(page);
+   const wires=model==='Twelve String'?12:strings;
    assert.equal(await gp.locator('[data-gp-wire]').count(),strings);
    assert.equal(await gp.locator('[data-gp-wire] path').count(),wires);
+   assert.equal(await gp.locator('.gp-art').getAttribute('aria-label'),model+' · '+wires+' cuerdas');
+   finishes.add(await gp.locator('.gp-art').evaluate(svg=>[...svg.querySelectorAll('radialGradient stop')].map(x=>x.getAttribute('stop-color')).join()));
    assert.ok(await gp.evaluate(el=>el.scrollWidth<=el.clientWidth));
   }
+  assert.equal(finishes.size,24);
+  await gp.locator('[data-visel=model]').selectOption('Vintage Single Coil');await settle(page);
+  const win=gp.locator('xpath=ancestor::*[contains(@class,"vd-pwin ")]').first();
+  const width=await win.evaluate(el=>el.style.width);
+  await win.evaluate(el=>el.style.width='350px');
+  for(let i=0;i<6;i++){
+   await tab(i);
+   assert.ok(await gp.evaluate(el=>el.scrollWidth<=el.clientWidth),'overflow in guitar view '+i);
+  }
+  await win.evaluate((el,w)=>el.style.width=w,width);
+  await tab(0);
   const capo=async n=>gp.locator('[data-vip=capo]').evaluate((el,n)=>{
    el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}));
   },n);

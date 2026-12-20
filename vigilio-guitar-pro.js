@@ -1,4 +1,4 @@
-/* Vigilio Guitar Pro v190 */
+/* Vigilio Guitar Pro v191 */
 window.VigilioGuitar=(()=>{
 'use strict';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),pid='vguitarpro';
@@ -589,8 +589,8 @@ async function install(tr,api,bank,file){
 }
 function libraryPanel(tr,p){
  const custom=p.zones?.some(x=>!x.ir&&!x.library);
- return '<div class="gp-row"><b>Bancos opcionales</b>'+(jobs.has(tr)?'<span data-gp-status>Preparando…</span>'+btn('cancel','Cancelar'):
- Object.entries(libraries).map(([k,[name,count,size]])=>'<button type="button" data-gp-bank="'+k+'" '+(custom?'disabled':'')+'>'+name+' · '+size+'</button>').join('')+
+ return '<div class="gp-row gp-banks"><b>Bancos opcionales</b>'+(jobs.has(tr)?'<span data-gp-status>Preparando…</span>'+btn('cancel','Cancelar'):
+ Object.entries(libraries).map(([k,[name,count,size]])=>'<button type="button" data-gp-bank="'+k+'" '+(custom?'disabled':'')+'><strong>'+name+'</strong><span>'+count+' tomas · '+size+'</span></button>').join('')+
  '<input hidden type="file" data-gp-zip accept=".zip">')+'</div><p>Una toma por nota raíz. Seleccionar otro banco sustituye las tomas del anterior. '+
  (custom?'Desvincula las tomas propias primero. ':'')+'Tonejs Instruments · nbrosowsky · <a href="'+new URL('CREDITS.txt',guitarBase).href+'" target="_blank" rel="noopener">Créditos · CC BY 3.0</a></p>';
 }
@@ -620,61 +620,127 @@ function tabview(p,c){
   cells.set(key,(cells.get(key)||'')+'<button type="button" data-tabnote="'+c.notes.indexOf(n)+'" title="'+note(n.p)+' · '+safe(arts[n.art]||'Auto')+'">'+pos.fret+'</button>');
  }
  return '<div class="gp-table"><table><thead><tr><th>Pasos</th>'+times.map(x=>'<th>'+Number(x.toFixed(2))+'</th>').join('')+'</tr></thead><tbody>'+
- strings(p).map((n,i)=>'<tr><th>'+note(n)+'</th>'+times.map(t=>'<td>'+(cells.get((i+1)+'/'+t)||'─')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+ strings(p).map((n,i)=>'<tr><th>'+note(n)+'</th>'+times.map(t=>'<td>'+(cells.get((i+1)+'/'+t)||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
  '<p>'+(warn?warn+' posiciones en conflicto o fuera de rango. Se conserva el tono MIDI.':'Posiciones sugeridas · comprueba el alcance de la mano.')+'</p>'+
  '<div class="gp-row">'+field('Traste','<input data-gp-fret type="number" min="0" max="'+(profile(p)[2]-p.capo)+'" value="0">')+
  select('str','Cuerda',Object.fromEntries(strings(p).map((n,i)=>[i+1,i+1+' · '+note(n)])),1,'data-tab-edit')+btn('edit','Aplicar a selección')+btn('auto','Cuerda automática')+'</div>';
 }
 // The overview shares the tuning, pickup selection and active strings with the playable neck.
 // Its scale is proportional to fret distance. The edit grid below keeps equal-sized targets.
+// Finishes are display settings only. Several guitars share a cut or a neck.
+const finishes={
+ 'Vintage Single Coil':['double','#ffb443','#a33010','#200f13'],
+ 'Modern Single Coil':['double','#95eee1','#25908d','#133944'],
+ 'Classic Humbucker':['single','#ffe28b','#c56814','#5e1a10'],
+ 'Modern Humbucker':['single','#dc8073','#952442','#290d23'],
+ 'Vintage Twang':['twang','#ffe1a5','#d5943e','#914422'],
+ 'Semi Hollow':['arch','#f58861','#b1231d','#470d10'],
+ 'Hollow Body':['arch','#fdd68d','#b26329','#361413'],
+ 'Active Metal':['blade','#886be8','#452f81','#140d30'],
+ 'Seven String':['blade','#2ccebe','#166168','#061623'],
+ 'Eight String':['arrow','#92b7e2','#3a5577','#11172c'],
+ 'Chicha Vintage':['double','#8ed9ff','#197591','#0d2842'],
+ 'Selva Psychedelic':['offset','#9ef196','#147862','#0b2525'],
+ 'Surf Electric':['offset','#ffcec9','#e35d63','#793642'],
+ 'Steel String':['concert','#ffda9d','#d39755','#864123'],
+ Dreadnought:['square','#ebc392','#bc783b','#5b2716'],
+ Auditorium:['cut','#ffa65f','#9c421c','#2e1915'],
+ Parlor:['concert','#ffb969','#913819','#321614'],
+ 'Twelve String':['square','#fde1a1','#d48a4b','#713619'],
+ 'Electro Acoustic':['cut','#87b9c0','#336873','#152d3c'],
+ 'Acoustic Fingerstyle':['concert','#ffc386','#bd7140','#65270c'],
+ 'Classical Nylon':['classic','#fbd69a','#d48037','#8d441a'],
+ Flamenco:['classic','#fff0b5','#eca952','#ac632a'],
+ 'Latin Nylon':['cut','#ffab6b','#c8572c','#68230c'],
+ 'Andean Guitar':['classic','#fbb361','#9a4826','#522415']
+};
+const bodies={
+ double:'M371 58C405 55 412 34 374 30C320 26 339 4 378 6C408 7 411 25 454 14C512 -2 536 13 536 69C536 120 511 145 457 126C420 113 413 129 384 128C350 127 341 109 366 107C412 103 404 80 371 82Z',
+ single:'M366 60C406 60 405 37 373 34Q345 31 366 18C392 4 414 35 443 18C495 -12 536 12 536 70C536 125 494 151 444 122C408 102 401 139 369 119Q348 104 351 69Z',
+ twang:'M370 56Q420 59 398 37Q386 29 362 29C332 29 349 3 383 12Q417 23 448 13C515 -7 532 17 532 70C532 125 514 146 451 126Q418 115 389 128C353 143 342 110 348 77Z',
+ arch:'M363 56C389 46 346 34 357 20C370 4 401 37 432 21C493 -13 535 9 535 70C535 130 490 151 432 119C399 103 373 136 357 120C344 105 391 96 363 84Z',
+ blade:'M377 57C419 47 365 24 330 19Q319 8 344 8L432 24Q480 2 526 7C541 25 530 42 537 63C540 123 508 143 454 118C417 108 368 140 350 120Q428 92 377 83Z',
+ arrow:'M377 55Q417 46 339 7L445 25L542 4L503 70L542 136L445 115L339 133Q417 94 377 85Z',
+ offset:'M376 55Q412 42 357 32C308 23 360 4 408 16C456 27 444 3 501 7C527 9 546 68 531 110Q521 143 455 116C424 106 376 146 346 127C324 111 419 99 376 84Z',
+ square:'M335 70C335 13 363 10 410 17C451 24 489 -7 518 16C539 35 539 105 518 124C490 147 451 116 410 123C363 130 335 127 335 70Z',
+ concert:'M341 70C341 18 378 8 412 25C444 42 446 4 482 4C551 4 551 136 482 136C446 136 444 98 412 115C378 132 341 122 341 70Z',
+ cut:'M341 70Q343 16 376 14C389 76 437 6 476 5C553 2 553 136 476 135C442 135 440 97 405 114C380 126 339 125 341 70Z',
+ classic:'M342 70C342 31 365 6 401 24C433 40 448 6 479 6C554 6 554 134 479 134C448 134 433 100 401 116C365 134 342 109 342 70Z'
+};
+const fretX=i=>112+357*(1-2**(-i/12));
 let drawingId=0;
-function instrument(p,open){
+function instrument(p,open,preview=false){
  const m=profile(p),nylon=m[0]==='Nylon',solid=m[0]==='Electric',paired=p.model==='Twelve String';
- const hollow=/Hollow/.test(p.model),heavy=/Metal|Seven|Eight/.test(p.model);
- const id='gpBody'+ ++drawingId;
- const color=hollow?'#b8462c':heavy?'#617699':solid?(/Surf|Chicha|Selva/.test(p.model)?'#27a8aa':'#db6134'):nylon?'#df8b45':'#ebbb76';
- const rim=solid?'#2b1716':'#733813',chrome='#e1d4bb';
- const outline=hollow?'M355 70 C347 32 362 8 389 18 Q420 37 450 15 C562 -32 562 172 450 125 Q420 103 389 122 C362 132 347 108 355 70Z':
- heavy?'M374 58 Q423 20 340 13 Q389 2 443 26 L542 6 L497 70 L542 135 L442 109 Q383 141 352 119 Q420 115 375 82Z':
- solid?'M388 58 Q423 25 352 24 C308 23 350 -11 411 15 C448 33 487 -9 520 18 C548 41 542 111 511 126 C474 144 449 107 411 124 C363 143 335 118 370 115 Q424 110 388 82Z':
- 'M339 70 C339 15 380 14 405 26 C440 43 442 5 476 5 C553 5 553 135 476 135 C442 135 440 97 405 114 C380 126 339 125 339 70Z';
+ const [shape,light,mid,edge]=Object.hasOwn(finishes,p.model)?finishes[p.model]:finishes['Vintage Single Coil'];
+ const outline=bodies[shape],heavy=shape==='blade'||shape==='arrow',arch=shape==='arch';
+ const lineHead=['double','offset','twang'].includes(shape);
+ const id='gpArt'+ ++drawingId,fill=k=>'url(#'+id+k+')',steel=fill('steel');
  const range=[Math.min(...open),Math.max(...open)+m[2]-p.capo];
  const sensor=p.sensor==='Model'?m[6]:({Humbucker:6,'Single Coil':2,P90:4,Piezo:0})[p.sensor];
  const split=p.split&&sensor>=5;
  const label=sensor>=5?split?'Split coil':'Humbucker':sensor===4?'P90':sensor===2?'Single coil':sensor?'Magnética':p.sensor==='Piezo'?'Piezo':'Caja acústica';
  const selected={'N+M':'NM','M+B':'MB',Neck:'N',Middle:'M',Bridge:'B'}[p.position]||'';
  const each=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
- const fret=i=>112+357*(1-2**(-i/12));
  const y=i=>59+22*i/(open.length-1);
  const pins=paired?12:open.length;
+ const peg=i=>{
+  const side=lineHead||i<pins/2?-1:1,j=side<0?i:pins-1-i;
+  const x=92-j*(66/((lineHead?pins:Math.ceil(pins/2))-1)),h=lineHead?56+j*1.3:70+side*11;
+  return {x,h,side};
+ };
  const holes=each(pins,i=>{
-  const side=i%2?1:-1,x=28+Math.floor(i/2)*(64/(Math.ceil(pins/2)-1)),h=70+side*11;
-  return `<path d="M${x} ${h}v${side*12}" stroke="${chrome}" stroke-width="3"/><rect x="${x-4}" y="${70+side*23-3}" width="8" height="6" rx="2" fill="${chrome}"/><circle cx="${x}" cy="${h}" r="3.5" fill="#c5baa4" stroke="#321d14"/>`;
+  const {x,h,side}=peg(i);
+  return `<g transform="translate(${x} ${h}) scale(1 ${side})"><path d="M0 4v9" stroke="#847767" stroke-width="3"/><rect x="-4" y="10" width="8" height="6" rx="2" fill="${steel}" stroke="#4a392c"/><circle r="4" fill="${steel}" stroke="#321d14"/><circle r="1.8" fill="#302820"/></g>`;
  });
- const bridge=solid?'<rect x="462" y="49" width="17" height="42" rx="2" fill="#302822" stroke="#d5c4a1"/>':
- '<path fill="#452619" d="M459 37h15l-2 66h-11Z"/><path stroke="#fae9cf" stroke-width="3" d="M464 54l2 32"/>';
+ const bridge=solid?`<g stroke="#191618"><rect x="461" y="50" width="18" height="40" rx="2" fill="${steel}"/>${each(open.length,i=>`<rect x="${462+i%3}" y="${y(i)-1.4}" width="12" height="2.8" rx=".8" fill="#6d6963"/>`)}</g>`:
+ `<path fill="#392117" d="M459 38q8-6 12 0l6 32-6 32q-4 6-12 0Z"/><path stroke="#fae9cf" stroke-width="2.7" d="M464 54l2 32"/>${each(open.length,i=>`<circle cx="470" cy="${y(i)}" r="1.4" fill="#f0d4a4"/>`)}`;
  const pickup=(x,i)=>{
   const active=selected.includes('NMB'[i]),wide=sensor>=5&&!split;
-  return `<g transform="translate(${x} 70)" class="gp-coil${active?' on':''}"><rect x="${wide?-10:-6}" y="-19" width="${wide?20:12}" height="38" rx="4" fill="${active?'#96f3dd':'#403730'}" stroke="#171410" stroke-width="1.6"/>${each(open.length,j=>each(wide?2:1,k=>`<circle cx="${wide?k*8-4:0}" cy="${y(j)-70}" r="1.25" fill="${active?'#19403d':'#c5af93'}"/>`))}</g>`;
+  return `<g transform="translate(${x} 70) rotate(${i===2&&lineHead?-12:0})" class="gp-coil${active?' on':''}">
+   <rect x="${wide?-10:-6}" y="-19" width="${wide?20:12}" height="38" rx="4" fill="${wide||heavy?'#1a181c':steel}" stroke="#231716" stroke-width="1.3"/>
+   ${wide?'<path d="M0 -18V18" stroke="#866952"/>':''}
+   ${each(open.length,j=>each(wide?2:1,k=>`<circle cx="${wide?k*8-4:0}" cy="${y(j)-70}" r="1.4" fill="${wide||heavy?steel:'#44382f'}"/>`))}
+   ${active?'<path d="M-3 -22H3" stroke="#60ffdb" stroke-width="3" stroke-linecap="round"/>':''}</g>`;
  };
- const stringsArt=each(open.length,i=>`<g data-gp-wire="${i+1}">${each(paired?2:1,k=>`<path d="M112 ${y(i)+k*1.7}H469" stroke-width="${k?.48:.56+i*.084}"/>`)}<circle cx="112" cy="${y(i)}" r="3.2"/></g>`);
- const pickups=sensor?[393,420,447].map(pickup).join(''):'';
- const cutout=!solid?`<circle cx="402" cy="70" r="29" fill="#31211a" stroke="#f9d49e" stroke-width="2"/><circle cx="402" cy="70" r="26" fill="#120f11" stroke="#af7b4a" stroke-width="3"/>`:
- hollow?'<path d="M446 25q-17-3-8 6t-13 4M446 115q-17 3-8-6t-13-4" stroke="#261512" stroke-width="4" fill="none"/>':
- heavy?'':'<path d="M378 27Q423 40 469 28L456 47V86L491 105Q461 95 401 112Q438 88 393 83V56Q413 33 378 27Z" fill="#efe3c8" stroke="#623523"/>';
- const svg=`<svg class="gp-art" role="img" aria-label="${safe(p.model)} · ${pins} cuerdas" viewBox="0 0 552 140">
-  <defs><radialGradient id="${id}" cx=".53" cy=".45" r=".63"><stop stop-color="${solid?color:'#ffe1ab'}"/><stop offset=".68" stop-color="${color}"/><stop offset="1" stop-color="${rim}"/></radialGradient></defs>
-  <path d="${outline}" fill="url(#${id})" stroke="${solid?'#ffd9ad':'#ffe4ba'}" stroke-width="1.4"/>
-  ${cutout}${bridge}${solid?each(2,i=>`<circle cx="${477+i*18}" cy="106" r="6" fill="#24252b" stroke="${chrome}" stroke-width="2"/>`):''}
-  <path d="M113 56L96 50H18Q10 70 18 90H96L113 84Z" fill="url(#${id})" stroke="${chrome}"/>
-  ${nylon?'<path d="M21 60h74M21 80h74" stroke="#2e201d" stroke-width="8"/>':''}${holes}
-  ${solid&&!hollow?'<path d="M349 55H398V85H349Z" fill="#56311b" stroke="#cc9969"/>':''}
-  <rect x="112" y="55" width="${fret(m[2])-110}" height="30" fill="#33231f" stroke="#d6ae7a"/>
-  ${each(m[2]+1,i=>`<path d="M${fret(i)} 55v30" stroke="${i?'#b39d8b':'#fff6d2'}" stroke-width="${i?1:4}"/>`)}
-  ${[3,5,7,9,12,15,17,19,21,24].filter(i=>i<=m[2]).map(i=>each(i%12?1:2,j=>`<circle cx="${(fret(i)+fret(i-1))/2}" cy="${i%12?70:j?77:63}" r="2" fill="#f3dfbf"/>`)).join('')}
-  ${pickups}${stringsArt}${p.capo?`<path d="M${fret(p.capo)-3} 51v38" stroke="#64f3d2" stroke-width="5"/>`:''}
+ const stringsArt=each(open.length,i=>`<g${preview?'':` data-gp-wire="${i+1}"`} class="gp-wire">${each(paired?2:1,k=>{
+  const {x,h}=peg(paired?i*2+k:i);
+  return `<path d="M${x} ${h}L112 ${y(i)+k*1.7}H469" stroke-width="${k?.5:.58+i*.08}"/>`;
+ })}<circle cx="112" cy="${y(i)}" r="3.4"/></g>`);
+ const soundhole=`<g transform="translate(405 70)"><circle r="28" fill="#2a150f" stroke="#f9d49e" stroke-width="1.6"/><circle r="25" stroke="#e0b575" stroke-width="3.5" stroke-dasharray="${nylon?'2 1':'6 1'}"/><circle r="22" stroke="#dda568" fill="#100c0b"/></g>`;
+ const guard=!solid?soundhole:arch?each(2,i=>`<path transform="translate(450 ${i?109:31}) scale(1 ${i?1:-1})" d="M-22-3q-4-8 6-5c7 3-1 7 16 8s10 11 20 6q-5 10-13 1C1 0-3 4-11 0t-11-3" fill="#220e09" stroke="#dd965f"/>`):
+ !lineHead?'':`<path d="M372 25Q418 39 462 28L455 46V87L500 105Q461 94 401 112Q438 88 393 83V56Q416 33 372 25Z" fill="${shape==='twang'?'#191719':fill('pearl')}" stroke="#523526"/><path d="M406 34h2M453 35h2M444 98h2" stroke="#493727" stroke-width="2"/>`;
+ const head=lineHead?'M112 56C90 41 69 53 35 48C1 43 9 88 37 82Q81 72 96 81L112 85Z':
+ heavy?'M112 55L88 51L8 40L28 91L93 88L112 85Z':'M112 55Q100 54 98 50H20L14 59Q22 70 14 81L20 90H98Q100 86 112 85Z';
+ const svg=`<svg class="gp-art" role="img" aria-label="${safe(p.model)} · ${pins} cuerdas" viewBox="0 0 552 144">
+  <defs>
+   <radialGradient id="${id}body" cx=".52" cy=".48" r=".54"><stop stop-color="${light}"/><stop offset=".66" stop-color="${mid}"/><stop offset="1" stop-color="${edge}"/></radialGradient>
+   <linearGradient id="${id}steel" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset=".32" stop-color="#aaa8a2"/><stop offset=".55" stop-color="#575657"/><stop offset=".74" stop-color="#fffae9"/><stop offset="1" stop-color="#84745c"/></linearGradient>
+   <linearGradient id="${id}pearl" x2=".35" y2="1"><stop stop-color="#fffdf6"/><stop offset=".6" stop-color="#efdfbc"/><stop offset="1" stop-color="#b69c7b"/></linearGradient>
+   <linearGradient id="${id}gloss" x2=".2" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>
+   <pattern id="${id}grain" width="92" height="13" patternUnits="userSpaceOnUse"><path d="M0 2Q33 4 92 2M0 7Q33 6 62 8T92 7M0 11H92" stroke="#3f1207" stroke-opacity=".13" stroke-width=".7" fill="none"/></pattern>
+  </defs>
+  <path d="${outline}" transform="translate(0 4)" fill="${edge}" stroke="#100b0a" stroke-width="2"/>
+  <path d="${outline}" fill="${fill('body')}" stroke="${heavy?'#8c9cab':'#f8d5a4'}" stroke-width="1.5"/>
+  ${!solid||arch||shape==='single'?`<path d="${outline}" fill="${fill('grain')}"/>`:''}
+  <path d="${outline}" fill="${fill('gloss')}"/>
+  ${guard}${bridge}
+  ${solid?each(heavy?1:2,i=>`<g transform="translate(${477+i*18} ${99+i*7})"><circle r="6" fill="${steel}" stroke="#261c15"/><circle r="4" fill="#272126"/><path d="M0 -2L1 -5" stroke="#fff" stroke-width="1.3"/></g>`):''}
+  <path d="${head}" fill="${lineHead?'#d49857':fill('body')}" stroke="#ecc88b"/>
+  <path d="${head}" fill="${fill('gloss')}"/>
+  ${nylon?'<path d="M21 59h74M21 81h74" stroke="#2e201d" stroke-width="8"/>':''}${holes}
+  <path d="M110 55H${solid?397:360}V86H110Z" fill="#573321" stroke="#d3ac79"/>
+  <rect x="112" y="55" width="${fretX(m[2])-110}" height="30" fill="${heavy?'#211e24':'#33231f'}" stroke="#d6ae7a"/>
+  ${each(m[2]+1,i=>`<path d="M${fretX(i)} 55v30" stroke="${i?'#b39d8b':'#fff6d2'}" stroke-width="${i?1:4}"/>`)}
+  ${[3,5,7,9,12,15,17,19,21,24].filter(i=>i<=m[2]).map(i=>{
+   const x=(fretX(i)+fretX(i-1))/2;
+   if(arch||shape==='single')return `<rect x="${x-2}" y="61" width="4" height="18" fill="#ddc7a3"/>`;
+   return each(i%12?1:2,j=>`<circle cx="${x}" cy="${i%12?70:j?77:63}" r="2" fill="#f3dfbf"/>`);
+  }).join('')}
+  ${sensor?[395,420,446].map(pickup).join(''):''}${stringsArt}
+  ${p.capo?`<path d="M${fretX(p.capo)-3} 51v38" stroke="#64f3d2" stroke-width="5"/>`:''}
  </svg>`;
- return `<div class="gp-overview">${svg}<div class="gp-facts"><b>${note(range[0])} – ${note(range[1])}</b><span>${label}</span><span>${sensor?safe(p.position):nylon?'Nylon':'Acero'}</span></div></div>`;
+ if(preview)return svg;
+ return `<div class="gp-overview" style="--finish:${mid}">${svg}<div class="gp-facts"><small>Registro</small><b>${note(range[0])} – ${note(range[1])}</b><span>${label}</span><span>${sensor?safe(p.position):nylon?'Nylon':'Acero'}</span></div></div>`;
 }
 function fretboard(p,open,grip){
  const m=profile(p);
@@ -710,6 +776,76 @@ function refreshCapo(host,tr){
   return template.content.children;
  }
 }
+function ampDiagram(p){
+ const count=({'1×10':1,'1×12':1,'2×12':2,'4×12':4})[p.cab]||0;
+ const di=p.amp==='Direct Input',off=p.cab==='Off';
+ const speakers=Array.from({length:count},(_,i)=>{
+  const x=count===1?36:i%2?49:23,y=count<4?28:i<2?17:39;
+  return `<g transform="translate(${x},${y}) scale(${count===4?.72:count===2?.88:p.cab==='1×10'?1:1.22})"><circle r="13" stroke="#b3986e" fill="#121318"/><circle r="10" fill="#33363b" stroke="#4b4843"/><circle r="4.5" fill="#101217" stroke="#716252"/></g>`;
+ }).join('');
+ const cable='<path d="M8 27h17m-6-6h13v12H19zm14 6h22m9 0h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>';
+ const cabinet=off?cable:p.cab==='IR'?'<path d="M6 29h8l3-19 4 36 4-29 4 20 4-16 4 12 4-8 4 6 4-4 4 2h13" stroke="currentColor" fill="none" stroke-width="2"/>':
+ `<rect x="3" y="2" width="66" height="52" rx="4" fill="#27272b" stroke="#aa8b60"/><rect x="7" y="6" width="58" height="44" rx="2" fill="#111418"/>${speakers||'<path d="M11 11h50m-50 6h50m-50 6h50m-50 6h50m-50 6h50m-50 6h50" stroke="#927959" stroke-width="3"/>'}`;
+ const amp=di?cable:`<path d="M23 10V6H49V10" stroke="#a99c8c" stroke-width="3" fill="none"/><rect x="2" y="11" width="68" height="39" rx="5" fill="#352924" stroke="#c39061"/><rect x="6" y="15" width="60" height="16" rx="3" fill="#131720"/><rect x="6" y="34" width="60" height="12" rx="2" fill="#dbae78"/><path d="M14 40h38" stroke="#251e1c" stroke-width="5" stroke-dasharray="4 4"/><circle cx="60" cy="40" r="3" fill="#8bffda"/>`;
+ const part=(icon,name,mode)=>`<div><svg viewBox="0 0 72 56" aria-hidden="true">${icon}</svg><span><small>${mode}</small>${safe(name)}</span></div>`;
+ return `<div class="gp-path">${part(amp,p.amp,di?'Entrada directa':'Amplificador')}<b aria-hidden="true">→</b>${part(cabinet,p.cab,off?'Sin gabinete':p.cab==='IR'?'Impulso WAV':'Gabinete')}</div>`;
+}
+const strokeNames={D:'↓ Púa',U:'↑ Púa',A:'↓ Acento',V:'↑ Acento',X:'✕ Apagado',P:'Palm mute',B:'Bajo',R:'Resonar',S:'Corte',F:'Flamenco',T:'Tapa','·':'Silencio',1:'Dedo 1',2:'Dedo 2',3:'Dedo 3'};
+const navIcons=[
+ 'M12 8l4-4 2 2-4 4m-2-2c-2-3-5-1-5 1-6 1-4 9 1 8 2 0 3-1 3-3 3 0 5-3 3-4M9 12l-1 1',
+ 'M2 10h3l2-6 4 12 3-9 2 3h2',
+ 'M5 3v14m-3-4 3 4 3-4m7 4V3m-3 4 3-4 3 4',
+ 'M3 3h14v14H3zM3 7h14m-11-2h1m3 0h1m-4 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ 'M3 8v4m3-7v10m4-13v16m4-12v8m3-6v4',
+ 'M2 5h16M2 10h16M2 15h16M7 3v14m6-14v14'
+];
+const pickMark='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 6C3 1 21 1 22 6Q22 13 14 21Q12 23 10 21Q2 13 2 6Z"/><path d="M6.5 7L12 16 17.5 7M10 7l2 3 2-3" fill="none" stroke="#17202d" stroke-width="1.8"/></svg>';
+const families={Electric:'Eléctrica',Acoustic:'Acústica',Nylon:'Nylon'};
+function bindGallery(host,p){
+ const toggle=host.querySelector('[data-gp="gallery"]'),gallery=host.querySelector('.gp-gallery');
+ if(!toggle||!gallery)return;
+ const select=host.querySelector('[data-visel=model]');
+ function close(){
+  gallery.hidden=true;
+  gallery.replaceChildren();
+  toggle.setAttribute('aria-expanded','false');
+  toggle.focus({preventScroll:true});
+ }
+ function populate(family){
+  const list=gallery.querySelector('.gp-models');
+  for(const btn of gallery.querySelectorAll('[data-family]'))btn.setAttribute('aria-pressed',String(btn.dataset.family===family));
+  list.innerHTML=Object.entries(models).filter(([,m])=>m[0]===family).map(([model,m])=>{
+   const patch={...defaults,model};
+   return `<button type="button" data-gp-model="${safe(model)}" aria-pressed="${model===p.model}" style="--finish:${finishes[model][2]}">
+    ${instrument(patch,strings(patch),true)}
+    <span>${safe(model)}<small>${model==='Twelve String'?'6 × 2':m[1]} cuerdas</small></span></button>`;
+  }).join('');
+  list.scrollTop=0;
+ }
+ toggle.onclick=()=>{
+  if(!gallery.hidden)return close();
+  gallery.innerHTML='<div class="gp-row">'+Object.entries(families).map(([k,name])=>'<button type="button" data-family="'+k+'">'+name+'</button>').join('')+
+   '<button type="button" data-exit>Cerrar ×</button></div><div class="gp-models"></div>';
+  populate(profile(p)[0]);
+  gallery.hidden=false;
+  toggle.setAttribute('aria-expanded','true');
+  gallery.querySelector('[data-family][aria-pressed=true]').focus({preventScroll:true});
+ };
+ gallery.onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.dataset.family)return populate(b.dataset.family);
+  const model=b.dataset.gpModel;
+  close();
+  if(model&&model!==select.value){
+   select.value=model;
+   select.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+ };
+ gallery.onkeydown=e=>{
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
+ };
+}
 function panel(tr,p,{vk,vsw,keys:bed,clip,floating}){
  const m=profile(p),open=strings(p),u=memory(tr),r=readPattern(p),grip=u.tab===2?shape(p,r):null;
  const knob=k=>{const [name,min,max,,unit]=controls[k];return vk(name,k,min,max,1,unit||'',0,min<0)};
@@ -724,21 +860,21 @@ function panel(tr,p,{vk,vsw,keys:bed,clip,floating}){
  ()=>row(menu('sensor','Pastilla'),menu('position','Posición'),menu('tuning','Afinación'),vsw('split','Split'),vsw('invert','Invertir'))+
  (p.tuning==='Custom'?row(...open.map((n,i)=>field('S'+(i+1),'<input data-open="'+i+'" type="number" min="24" max="84" value="'+(n-p.capo)+'">'))):'')+
  knobs('tone pick attack sustain release body gain capo tension resonance height cable noise hum width')+
- '<p>Split actúa con humbucker. Elige una pastilla magnética para oír la posición. Capo cambia las posiciones disponibles y conserva la altura MIDI.</p>',
+ '<p>Split divide la pastilla humbucker. Posición afecta a las pastillas magnéticas. Capo mueve la cejilla y conserva la altura MIDI.</p>',
  ()=>row(select('picking','Técnica',{auto:'Auto',...arts},p.picking),menu('division','Repiques'),menu('quality','Calidad'))+
  knobs('vibrato speed bend slide mute tremolo accent ampTrem rate strumMs')+
  '<p>Usa Art en el Piano Roll para cada nota. Repiques controla la intensidad de los ataques repetidos. Amp trem modula el volumen. Bend MIDI ±2 st · CC1 vibrato · CC11 expresión · CC74 tono.</p>',
  ()=>row(select('root','Raíz',{...keys},r.root,'data-gpr'),select('quality','Acorde',chordsMenu,r.quality,'data-gpr'),
  num('inversion','Inversión',r.inversion,0,chords[r.quality].length-1),num('position','Posición',r.position,0,12),
  select('style','Patrón',names(Object.keys(patterns)),r.style,'data-gpr'),select('grid','Grid',names(Object.keys(rates)),r.grid,'data-gpr'))+
- '<div class="gp-steps">'+[...r.steps].map((c,i)=>'<button type="button" data-step="'+i+'" aria-pressed="'+(u.step===i)+'"><small>'+(i+1)+'</small>'+c+'</button>').join('')+'</div>'+
- row(select('symbol','Paso '+(u.step+1),{D:'↓ Púa',U:'↑ Púa',A:'↓ Acento',V:'↑ Acento',X:'✕ Apagado',P:'Palm mute',B:'Bajo',R:'Resonar',S:'Corte',F:'Flamenco',T:'Tapa','·':'Silencio',1:'Dedo 1',2:'Dedo 2',3:'Dedo 3'},tag,'data-gpr'),
+ '<div class="gp-steps">'+[...r.steps].map((c,i)=>'<button type="button" data-step="'+i+'" data-stroke="'+safe(c)+'" aria-label="Paso '+(i+1)+' · '+safe(strokeNames[c]||c)+'" title="'+safe(strokeNames[c]||c)+'" aria-pressed="'+(u.step===i)+'"><small>'+(i+1)+'</small>'+({D:'↓',U:'↑',A:'↓!',V:'↑!',X:'×'}[c]||safe(c))+'</button>').join('')+'</div>'+
+ row(select('symbol','Paso '+(u.step+1),strokeNames,tag,'data-gpr'),
  num('velocity','Velocity',detail.velocity||0,0,127),num('gap','Púa ms',detail.gap??p.strumMs,0,50),
  field('Cuerdas','<input data-gpr="mask" maxlength="8" placeholder="Todas" value="'+safe(detail.mask||'')+'">'),
  btn('double','×2 pasos'),btn('half','½ pasos'))+
  row(num('bars','Compases',r.bars,1,8),num('swing','Swing',r.swing,0,100),num('human','Variación',r.human,0,100),btn('play','▶ Escuchar'),btn('stop','■'),btn('insert','+ Insertar MIDI','class="pri"'))+
  '<p>'+keys[r.root]+r.quality+' · '+grip.map(x=>note(x.p)).join('  ')+(new Set(grip.map(x=>x.p%12)).size<chords[r.quality].length?' · Voicing incompleto, prueba otra posición.':'')+' · Velocity 0 usa el acento del patrón. El ciclo se repite dentro del compás.</p>',
- ()=>row(menu('amp','Amplificador'),menu('cab','Gabinete'),btn('ir','+ IR A'),btn('ir2','+ IR B'),'<input type="file" accept=".wav" hidden data-gp-ir>')+
+ ()=>ampDiagram(p)+row(menu('amp','Amplificador'),menu('cab','Gabinete'),btn('ir','+ IR A'),btn('ir2','+ IR B'),'<input type="file" accept=".wav" hidden data-gp-ir>')+
  knobs('drive bass mid treble presence sag bias depth mic distance master')+
  (p.cab==='IR'?row(...[1,2].map(i=>btn('unir'+i,'× '+safe(p.zones?.find(z=>z.ir===i)?.name||'IR '+i))),field('Mezcla A / B','<input type="range" min="0" max="100" data-gp-blend value="'+safe(p.irBlend??50)+'">')):'')+
  row(...Object.entries({amp:'V-Amp · Wah / Fuzz / Phaser',gate:'Gate',comp:'Comp',sat:'Saturator',eq8:'EQ',trackfx:'Delay / Reverb'}).map(([id,label])=>btn('fx-'+id,'+ '+label)))+
@@ -749,9 +885,10 @@ function panel(tr,p,{vk,vsw,keys:bed,clip,floating}){
  knobs('mix gain tone')+'<p>Ejemplo E2_s6_palmMute_v2_rr1.wav · E2 indica la altura, s6 la cuerda, v2 la capa y rr1 la toma. Usa _rel para el sonido al soltar. C4 = MIDI 60. Las tomas sin cuerda o técnica sirven de respaldo. Sin muestra cercana se usa el modelo físico. Muestras ajusta la mezcla en Hybrid.</p>'+
  '<div class="gp-zone">'+(p.zones||[]).filter(z=>!z.ir).map(z=>'<span>'+safe(z.name)+' · '+z.velLo+'–'+z.velHi+'</span>').join('')+'</div>',
  ()=>tabview(p,clip)];
- return '<section class="gp"><div class="gp-head"><strong>V-GUITAR <em>PRO</em></strong><span>'+m[0].toUpperCase()+' · '+(p.model==='Twelve String'?'6 × 2':m[1])+' / '+m[2]+'</span><output data-gp-read>Listo</output>'+(floating?'':'<button type="button" data-viopenfloat="inst_'+safe(tr.id)+'">Ampliar ↗</button>')+'</div>'+
- row(menu('model','Instrumento'),btn('demo','▶ Frase'),btn('ref','Fijar A'),btn('ab','A/B'),btn('save','Guardar'),select('saved','Mis sonidos',{'-1':'Elegir…',...Object.fromEntries(saved().map((a,i)=>[i,a.name]))},-1,'data-gpu'))+
- '<nav>'+pages.map((x,i)=>'<button type="button" data-gpt="'+i+'" aria-pressed="'+(u.tab===i)+'">'+x+'</button>').join('')+'</nav>'+
+ return '<section class="gp" data-view="'+u.tab+'"><div class="gp-head"><strong>'+pickMark+'V-GUITAR <em>PRO</em></strong><span>' + families[m[0]].toUpperCase()+' · '+(p.model==='Twelve String'?'6 × 2':m[1])+' CUERDAS · '+m[2]+' TRASTES</span><output data-gp-read>Listo</output>'+(floating?'':'<button type="button" data-viopenfloat="inst_'+safe(tr.id)+'">Ampliar ↗</button>')+'</div>'+
+ row(menu('model','Instrumento'),btn('gallery','<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>Galería','aria-expanded="false"'),btn('demo','▶ Frase'),btn('ref','Fijar A'),btn('ab','A/B'),btn('save','Guardar'),select('saved','Mis sonidos',{'-1':'Elegir…',...Object.fromEntries(saved().map((a,i)=>[i,a.name]))},-1,'data-gpu'))+
+ '<div class="gp-gallery" hidden></div>'+
+ '<nav aria-label="Vistas de guitarra">'+pages.map((x,i)=>'<button type="button" data-gpt="'+i+'" aria-pressed="'+(u.tab===i)+'"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+navIcons[i]+'"/></svg>'+x+'</button>').join('')+'</nav>'+
  (u.tab===0?instrument(p,open):'')+(u.tab<=2?fretboard(p,open,grip):'')+body[u.tab]()+'</section>'+bed;
 }
 // Resolve each pitch separately. A chord can arrive in a single playback tick.
@@ -785,7 +922,7 @@ function visual(host,tr,active,last,info){
    if(!lit.has(cell)){
     cell.classList.add('hit');
     const dot=rows.get(x.string).wire?.querySelector('circle');
-    if(dot)dot.setAttribute('cx',112+357*(1-2**(-(x.fret+(tr.pluginParams.capo||0))/12)));
+    if(dot)dot.setAttribute('cx',fretX(x.fret+(tr.pluginParams.capo||0)));
    }
   }
   if(last===n||!active.has(last))label=note(n)+(x.string?' · S'+x.string+' / '+x.fret:' · Libre')+(x.conflict?' !':'')+(x.sampled?' · Toma':'');
@@ -805,6 +942,7 @@ function bind(host,tr,api){
  const one=s=>host.querySelector(s),all=(s,fn)=>host.querySelectorAll(s).forEach(fn);
  const action=(id,fn)=>{const b=one('[data-gp="'+id+'"]');if(b)b.onclick=fn};
  const change=fn=>{api.history();fn();api.refresh();api.save()};
+ bindGallery(host,p);
  all('[data-gpt]',b=>b.onclick=()=>{u.tab=+b.dataset.gpt;api.refresh()});
  all('[data-open]',el=>el.onchange=()=>change(()=>{p.open=strings(p).map(n=>n-p.capo);p.open[+el.dataset.open]=clamp(Math.round(+el.value),24,84)}));
  bindNeck(host,tr);
