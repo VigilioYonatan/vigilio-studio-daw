@@ -2,6 +2,29 @@
 const assert=require('node:assert/strict');
 const {chromium,errors,openStudio,settle}=require('./studio-test-page.cjs');
 
+// The lit key indicates relative pitch, not a physical fingering.
+async function checkFlutePitch(page,art,model){
+ const lit=art.locator('[data-fl-key].active');
+ let previous=-1;
+ for(const midi of [76,88]){
+  await page.evaluate(note=>{
+   const track=VigilioDAW.getProject().tracks[0];
+   window.vdLiveNoteOn('test-flute',note,{track,trackIdx:0,vel:100});
+  },midi);
+  try{
+   await lit.waitFor({state:'visible'});
+   const position=Number(await lit.getAttribute('data-fl-key'));
+   assert.ok(position>previous,model+' pitch indicator at MIDI '+midi);
+   previous=position;
+  }finally{
+   await page.evaluate(()=>window.vdLiveNoteOff('test-flute'));
+  }
+  await lit.waitFor({state:'detached'});
+  await settle(page);
+  assert.equal(await lit.count(),0,model+' must clear the light on release');
+ }
+}
+
 async function testFamily(browser,pid,count){
  const page=await openStudio(browser,1440,900,false);
  await page.evaluate(id=>{
@@ -35,6 +58,7 @@ async function testFamily(browser,pid,count){
   assert.equal(await cards.count(),0);
   assert.equal(await art.getAttribute('aria-label'),name);
   assert.ok(await art.isVisible(),key);
+  if(key==='flute'||key==='piccoloFlute')await checkFlutePitch(page,art,key);
   assert.ok(await art.evaluate(el=>!el.innerHTML.match(/NaN|undefined/)&&el.getBBox().width>70),key);
  }
  await ui.evaluate(el=>{
