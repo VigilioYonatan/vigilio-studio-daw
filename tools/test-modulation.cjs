@@ -1,7 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
 const html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.VigilioDAW={',
- 'window.test={P:()=>P,UI,makeDefaultDevice,makeDefaultDrumRack,buildGraph,makeDefaultVInstParams,describeTrackAutomation,copyMixerTrack,openTrackModulation,noteAutomation,padMovement,collectSerumClipAuto,automationControl,drawAll,renderDeviceChain,barToSec,trackAutomationDevices};window.VigilioDAW={');
+ 'window.test={P:()=>P,UI,makeDefaultDevice,makeDefaultDrumRack,prepareProductionFx,printFollower,buildGraph,makeDefaultVInstParams,describeTrackAutomation,copyMixerTrack,openTrackModulation,noteAutomation,padMovement,collectSerumClipAuto,automationControl,drawAll,renderDeviceChain,barToSec,trackAutomationDevices};window.VigilioDAW={');
 async function run(){
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
  try{
@@ -138,7 +138,36 @@ async function run(){
     span=[Math.min(...values),Math.max(...values)];
     check(span[0]>.09&&span[0]<.15&&span[1]>.85&&span[1]<.91,'running graph '+span);
    }finally{await realtime.close();}
-   return {a,seek,b,live,amp,macroRms,difference,span};
+   const trig={...shaper,midi:true,source:'kick',note:36,velocity:95};
+   const triggerTrack={...testAudio,modulators:[trig,macro]};
+   const triggerProject={...project,tracks:[triggerTrack,{id:'kick',kind:'drum'}],clips:[{track:1,start:0,len:1,kind:'midi',notes:[
+    {s:0,p:36,v:60,d:1},{s:1,p:38,v:124,d:1},{s:4,p:36,v:110,d:1},{s:6,p:36,v:100,d:1}]}]};
+   const hit=VigilioMod.compile(triggerTrack,triggerProject).bind('vol',.7);
+   check(Math.abs(hit(0)-.58)<1e-6&&hit(.125)===hit(0)&&hit(.25)<.11&&hit(.374)>.88&&hit(.375)<.11&&hit(.5)>.89&&hit(.7)===hit(0),'MIDI one shot '+[0,.125,.25,.374,.375,.5,.7].map(v=>hit(v)));
+   async function follow(live){
+    const c=new OfflineAudioContext(2,48000,48000);
+    const tr={...t,devices:[],modulators:VigilioMod.sanitize([{kind:'follow',source:'key',gain:6,attack:2,release:25,hold:5,targets:[route('vol',.85,.03),route('pan',.5,.55)]}])};
+    const pr={...project,tracks:[tr,{...t,id:'key',vol:0,devices:[],modulators:[]}]};
+    await test.prepareProductionFx(c,pr,!live);
+    const g=buildGraph(c,pr,0,.5,0,c.destination,{offline:!live,premaster:true,includeReturns:false,skipClips:true});
+    const src=c.createOscillator(),gain=c.createGain();gain.gain.value=.1;src.connect(gain).connect(g.trackStripNodes[0].inN);src.start();
+    const key=c.createConstantSource();key.offset.value=.7;key.connect(g.trackStripNodes[1].inN);key.start(.2);key.stop(.55);
+    const buf=(await c.startRendering()).getChannelData(0);
+    const levels=[.08,.32,.85].map(s=>buf.subarray(s*48000,s*48000+1000).reduce((a,v)=>Math.max(a,Math.abs(v)),0));
+    check(levels[0]>.01&&levels[1]<levels[0]*.1&&levels[2]>levels[0]*.95,'follower '+live+' '+levels);
+    return levels;
+   }
+   // The middle selector zone must sound even with only two automation endpoints.
+   const switcher=fx('rack'),a0=switcher.params.chains[0];
+   Object.assign(switcher.params,{selectorOn:true,selector:0,chains:[
+    {...a0,pan:0,vol:0,zoneHi:39},{...a0,pan:0,vol:1,zoneLo:40,zoneHi:88},{...a0,pan:0,vol:0,zoneLo:89}
+   ]});
+   const st={...t,devices:[switcher],modulators:[],automation:{['dev:'+switcher.id+':selector']:[{bar:0,v:0},{bar:.25,v:1}]}};
+   const sw=await render(st);
+   check(sw[1]>.015&&sw[0]<.001&&sw[2]<.001,'chain zones '+sw);
+   const follower=await follow(false),playing=await follow(true);
+   check(follower.every((v,i)=>Math.abs(v-playing[i])<.0001),'follower equivalence');
+   return {a,seek,b,live,amp,macroRms,difference,span,follower,sw};
   }));
   await p.evaluate(()=>{
    const t=test.P().tracks[0];test.UI.selTrack=0;
@@ -178,6 +207,12 @@ async function run(){
   await p.selectOption('#vmDest','cutoff');await p.click('#vmMap');
   await p.locator('.dest button[title="Invertir rango"]').last().click();
   await p.locator('#vmBank input').evaluate(el=>{el.value=75;el.dispatchEvent(new Event('input'));});
+  await p.locator('.dest select').first().selectOption('1');
+  assert.equal(await p.evaluate(()=>VigilioMod.response({lo:0,hi:1,curve:1},.5)),.0625);
+  await p.fill('#vmSceneName','Drop');await p.click('#vmStore');
+  await p.locator('#vmBank input').evaluate(el=>{el.value=20;el.dispatchEvent(new Event('input'));});
+  await p.click('#vmRecall');
+  assert.equal(await p.inputValue('#vmBank input'),'75');
   await p.click('#vmCopy');await p.fill('#vmLabel','Brillo');
   if(process.env.VD_CAPTURE)await p.locator('#vdModPanel').screenshot({path:process.env.VD_CAPTURE+'.macro.png'});
   await p.click('#vmDel');
@@ -202,7 +237,7 @@ async function run(){
   await p.setViewportSize({width:1440,height:900});
   const id=await p.evaluate(()=>{
    const t=test.P().tracks[0],m=t.modulators.find(m=>m.kind==='macro'),s=t.modulators.find(m=>m.kind==='shaper');
-   if(m.value!==.75||m.targets.length!==2||m.targets[1].lo<=m.targets[1].hi||s.targets[0].field!=='macro:'+m.id||s.points.length!==7)throw Error(JSON.stringify([m,s]));
+   if(m.targets[0].curve!==1||m.scenes[0].name!=='Drop'||m.value!==.75||m.targets.length!==2||m.targets[1].lo<=m.targets[1].hi||s.targets[0].field!=='macro:'+m.id||s.points.length!==7)throw Error(JSON.stringify([m,s]));
    return 'macro:'+m.id;
   });
   await p.locator('[data-lane-mod="'+id+'"]').first().evaluate(b=>b.click());
@@ -246,6 +281,53 @@ async function run(){
    const t=test.P().tracks[0];
    return !t.autoLanes.includes(id)&&!t.automation[id]&&!t.laneHeights[id]&&!t.modulators.some(m=>m.targets.some(r=>r.field===id));
   },id));
+  await p.evaluate(()=>test.openTrackModulation(test.P().tracks[0],'vol','follow'));
+  await p.selectOption('#vmDetect','rms');await p.fill('#vmLabel','Pulso');
+  await p.setViewportSize({width:360,height:780});await settle(p);
+  assert(await p.locator('#vdModPanel').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+  if(process.env.VD_CAPTURE)await p.locator('#vdModPanel').screenshot({path:process.env.VD_CAPTURE+'.follow.png'});
+  await p.click('#vmNewshaper');await p.selectOption('#vmTrigger','note');
+  await p.selectOption('#vmNote','36');await p.check('#vmRepeat');
+  await p.click('#vmSave');await settle(p);
+  await p.setViewportSize({width:1440,height:900});
+  const rackId=await p.evaluate(()=>{
+   const t=test.P().tracks[0],r=test.makeDefaultDevice('rack');
+   if(!t.modulators.some(m=>m.kind==='follow'&&m.rms&&m.targets[0].field==='vol')||
+      !t.modulators.some(m=>m.midi&&m.repeat&&m.note===36))throw Error('saved follower or MIDI');
+   t.devices=[r];test.UI.dockMode='chain';test.renderDeviceChain();return r.id;
+  });
+  const rackControl=(query,action)=>p.locator(query).first().evaluate((el,a)=>{
+   if(a==='click')el.click();
+   else{el.value=a;el.dispatchEvent(new Event('change'));}
+  },action);
+  await rackControl('[data-rack-selector]','click');
+  for(const [slot,type] of ['eq8','sat','util'].entries())await rackControl('[data-rackinsert="'+rackId+':0:'+slot+'"]',type);
+  await rackControl('[data-slot-move="'+rackId+':0:2"][value="-1"]','click');
+  await rackControl('[data-slot-power="'+rackId+':0:2"]','click');
+  await rackControl('[data-rackzone][data-zone="zoneHi"]','60');
+  await rackControl('[data-chain-op][value="copy"]','click');
+  assert(await p.evaluate(()=>{
+   const {selectorOn,chains}=test.P().tracks[0].devices[0].params;
+   const [c,,cp]=chains;
+   return selectorOn&&c.zoneHi===60&&c.devices.map(d=>d.type).join()==='eq8,util,sat'&&
+    !c.devices[2].on&&cp.mute&&cp.devices.every((d,i)=>d.id!==c.devices[i].id);
+  }));
+  if(process.env.VD_CAPTURE&&await p.locator('.vd-rack-wrap').first().isVisible()){
+   await p.locator('[data-rack-selector]').first().evaluate(el=>el.scrollIntoView({block:'center',inline:'center'}));
+   await p.waitForTimeout(400);
+   const rack=p.locator('.vd-rack-wrap').first();
+   const box=await rack.boundingBox();
+   assert(await rack.evaluate(el=>el.scrollWidth<=el.clientWidth+2),'rack horizontal layout');
+   await p.screenshot({path:process.env.VD_CAPTURE+'.rack.png',clip:{x:box.x,y:box.y,width:box.width,height:Math.min(900-box.y,box.height)}});
+  }
+  assert(await p.evaluate(async()=>{
+   const api=VigilioDAW,track=test.P().tracks[0];
+   const pkg=await api.exportProjectPackage({quiet:true,forceBlobDownload:true,autoDownload:false,useSavePicker:false,incompletePolicy:'abort'});
+   const {project}=await api.inspectProjectPackage(new File([pkg.blob],'routes.vdawpack'));
+   const copy=project.tracks.find(tr=>tr.id===track.id);
+   return copy.devices[0].params.chains[0].devices[2].type==='sat'&&copy.devices[0].params.selectorOn&&
+    copy.modulators.some(m=>m.midi&&m.note===36)&&copy.modulators.some(m=>m.kind==='follow'&&m.rms);
+  }));
   const output=await p.evaluate(async()=>{
    const a=VigilioDAW;
    const results={};
@@ -264,6 +346,16 @@ async function run(){
      if(n%48000>11000)continue;
      const j=n<48000?0:1;
      peaks[j]=Math.max(peaks[j],Math.abs(chans[0][n]));
+    }
+    if(type==='drum'){
+     const original=test.P(),id=original.tracks.findIndex(row=>row.id===t.id),key='pad:36:level';
+     const data=original.tracks[id];
+     Object.assign(data,{devices:[],modulators:[]});Object.assign(original,{loopStart:0,loopEnd:1});
+     original.clips=proj.clips;test.UI.arrRange=null;
+     await test.printFollower(data,VigilioMod.sanitize([{kind:'follow'}])[0],key,.05,.95,new AbortController().signal);
+     const values=data.automation[key].map(pt=>pt.v);
+     if(Math.max(...values)-Math.min(...values)<.25)throw Error('print envelope');
+     delete data.automation[key];
     }
     results[type]=peaks;
     t.modulators=[{kind:'macro',id:'gate',value:.5,targets:[{field,lo:0,hi:.85}]},

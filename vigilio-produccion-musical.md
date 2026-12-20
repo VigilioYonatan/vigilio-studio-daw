@@ -475,11 +475,15 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Drum Rack.** Elige Kick, Snare, Hi-Hat o Tom / Perc en un pad sintetizado. Para un kick a 48 Hz, empieza con poco click y un barrido corto. Ajusta decay con el sub sonando. **Original del kit** vuelve al modelo anterior.
 - **Synth.** Formant, Comb y Dual Res están en F1 y F2. Para un Reese, prueba Formant con modulación leve de cutoff y compara a nivel semejante. En Global, **Matrix Adaptativa** sirve para movimientos rápidos. Comprueba la carga en el tramo más denso.
 - **Guitarra y bajo.** Afinación precisa activa la cuerda de retardo fraccional y Pick Snap. Cromático MIDI conserva la octava escrita en el bajo. Comprueba afinación antes de aplicar drive.
-- **LFO universal.** En la cadena de la pista, abre **LFO · Macros · Shaper** o haz clic derecho en una perilla compatible. Usa **+ Vincular** para mover varios destinos con un mismo ciclo y **+ LFO** para ritmos independientes. Cada pista admite 24 moduladores entre LFO, macros y Shapers, con hasta 32 destinos por modulador. Elige una división o Hz, ajusta profundidad, fase y rango, y pulsa **Aplicar y seguir** para escuchar los cambios. El botón **MOD** del carril abre ese destino. Sigue disponible el menú anterior con Mayús y clic derecho.
+- **LFO universal.** En la cadena de la pista, abre **Modulación** o haz clic derecho en una perilla compatible. Usa **+ Vincular** para mover varios destinos con un mismo ciclo y **+ LFO** para ritmos independientes. Cada pista admite 24 moduladores entre LFO, macros, Shapers y seguidores de envolvente, con hasta 32 destinos por modulador. Elige una división o Hz, ajusta profundidad, fase y rango, y pulsa **Aplicar y seguir** para escuchar los cambios. El botón **MOD** del carril abre ese destino. Sigue disponible el menú anterior con Mayús y clic derecho.
 - **Ejemplo de bajo.** Activa la banda 3 de EQ Eight y mueve su frecuencia entre 220 y 1200 Hz a 1/8. Vincula la ganancia de otra banda de pico de +2 a −2 dB. Baja Depth si el cambio tapa las notas. La línea turquesa muestra la combinación del carril y los moduladores. La curva original sigue editable. Para comprobarlo compara con el LFO desactivado al mismo nivel.
 - **Macros configurables.** Haz clic derecho sobre el primer control y elige **Vincular macro**. Dale un nombre, busca la segunda perilla y pulsa **+ Vincular**. Ajusta Desde y Hasta en las unidades de cada destino. Invierte un recorrido con ⇄. Para abrir el filtro sin subir demasiado el nivel, prueba Cutoff de 400 a 6000 Hz y Volumen de 75 a 60 %. Comprueba los extremos y el centro. Los controles originales conservan sus valores de base.
 - **Interpretación.** Pulsa **Aplicar** para ver las macros en la cadena. Arrastra el deslizador de una macro manual. Los parámetros continuos estáticos compatibles responden durante el gesto. Las rutas programadas y los instrumentos se actualizan al soltar. **Carril** guarda los cambios y abre la automatización de la macro. Si aparece MOD, ajusta el carril o el modulador que la controla. Duplicar crea otra macro independiente con los mismos destinos. Los desplazamientos se suman y se limitan al rango de cada destino.
 - **Shaper universal.** En **Shaper** elige una forma inicial y una duración, por ejemplo Gate a 1 compás. Añade o mueve puntos, ajusta el nivel y la curva del tramo siguiente o marca **Escalón**. Mayús libera la rejilla y el clic derecho elimina puntos interiores. Puedes trabajar con hasta 65 puntos por ciclo, deshacer cambios de forma, invertir niveles o reproducir la curva al revés. Ajusta Smooth para suavizar cortes. Vincula el resultado al destino o a una macro de la misma pista. Los LFO también pueden mover macros. Para evitar ciclos, una macro solo controla parámetros finales.
+- **Envelope Follower.** En Modulación → Follower selecciona una fuente previa a los efectos, en la misma pista o en otra pista de instrumento o audio. Usa Pico para ataques o RMS para cuerpo. Filtra el detector y ajusta sensibilidad, ataque, hold y release. Para bajar el bajo con cada kick, elige la pista del kick y vincula Volumen de 75 a 35 %. La gráfica ilustra un pulso de prueba. El detector usa AudioWorklet y actúa directamente sobre destinos continuos de mezcla y efectos. Para un instrumento o pad usa Imprimir en un carril. Esta acción analiza la selección o el loop de hasta 120 segundos y guarda una copia editable. No sustituye puntos existentes. Si cambias la fuente, vuelve a imprimir en un tramo libre.
+- **Shaper MIDI.** Cambia Transporte a Shaper MIDI, elige la pista del arreglo y filtra por número MIDI y velocity mínima. Con una curva de 1/4, cada nota válida vuelve al principio de la forma. Al terminar vuelve al valor base o repite si activas Repetir. No recibe directamente el teclado externo mientras tocas.
+- **Variaciones.** En Macro configura los controles, escribe un nombre y pulsa Capturar. Cada destino admite una curva lineal, rápida o progresiva. Conserva hasta 16 variaciones de valores manuales por pista. Recuperar cambia el borrador. Pulsa Aplicar para guardar y escuchar. Los carriles conservan la prioridad.
+- **Parallel FX Rack.** Puedes crear hasta 8 cadenas con 8 efectos compatibles en serie por cadena. Abre Parámetros para ajustar el efecto, usa las flechas para cambiar el orden y ON para comparar. Copiar añade una rama silenciada con identificadores nuevos. Para fundir dos cadenas activa Chain Selector. Prueba De 0 a 32 en la primera y De 96 a 127 en la segunda, con Fade 64 en ambas. Automatiza el selector de 0 a 127. Vigila el nivel cuando se sumen varias ramas.
 - **Alcance.** Por nota y Por golpe se evalúan al ataque de los eventos del arreglo. Las rutas continuas actúan sobre el procesador habilitado, según el modo, la banda y el modelo. La columna Modulable de las tablas describe la matriz de Vigilio Synth. Para el LFO universal usa los destinos de la pista, incluidos los de cada banda del EQ. Escucha el proyecto en Read. Off suspende la lectura en reproducción. La exportación conserva la automatización del proyecto.
 - **Automatización.** describeTrackAutomation(indice) expone destinos conectados al DSP. Guarda v entre 0 y 1 en los puntos y consulta el rango físico y la escala en el registro. Usa el ID estable del efecto. Prueba el valor al iniciar en mitad de un carril.
 - **V-Amp.** Usa Salida para igualar el volumen de comparación. **DSP alineado** activa bypass directo de Wah, Fuzz 4× y mezcla compensada de Phaser.
@@ -1602,7 +1606,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-745 parámetros de 35 familias en v197. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+747 parámetros de 35 familias en v198. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 315
 
@@ -2500,11 +2504,13 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | arpTiming | — | string | — | — | — | fit = Ajustar a nota · grid = Rejilla fija | No | — |
 | arpGate | Gate | number · % | 25 a 110 | 5 | 85 | — | No | — |
 
-#### Parallel FX Rack · rack · 1
+#### Parallel FX Rack · rack · 3
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | mix | Mezcla | number · % | 0 a 100 | — | 100 | — | Sí | — |
+| selector | Chain Selector | number | 0 a 127 | — | 0 | — | Sí | — |
+| selectorOn | Activar selector | boolean | — | — | false | — | No | — |
 
 #### Mixer · mixer · 7
 

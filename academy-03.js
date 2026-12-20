@@ -1,4 +1,4 @@
-/* Academy v197 */
+/* Academy v198 */
 // All positions in the workshop are zero-based bars of 4/4. Display starts at 1.
 window.vdArrange=function({box,row,index,prefs,key,tools,save,stop,context,finish,markStar}){
 

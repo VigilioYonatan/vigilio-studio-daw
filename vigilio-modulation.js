@@ -1,4 +1,4 @@
-/* Vigilio Modulation v197 */
+/* Vigilio Modulation v198 */
 window.VigilioMod=(()=>{
  'use strict';
  const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -15,7 +15,7 @@ window.VigilioMod=(()=>{
   Escalera:[[0,.25,0,true],[.25,.5,0,true],[.5,.75,0,true],[.75,1,0,true],[1,1]],
   Subida:[[0,0],[1,1]],Bajada:[[0,1],[1,0]]
  };
- const kind=l=>l?.kind==='macro'||l?.kind==='shaper'?l.kind:'lfo';
+ const kind=l=>l?.kind==='macro'||l?.kind==='shaper'||l?.kind==='follow'?l.kind:'lfo';
  const macroKey=l=>'macro:'+l.id;
  const makeId=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
  const cleanName=v=>typeof v==='string'?v.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,32):'';
@@ -40,6 +40,10 @@ window.VigilioMod=(()=>{
   const u=clip((x-x0)/(b[0]-x0));
   return y+(b[1]-y)*(c>0?u**(1+c*4):c<0?1-(1-u)**(1-c*4):u);
  }
+ function response(r,x){
+  const u=r.curve>0?x**(1+r.curve*3):r.curve<0?1-(1-x)**(1-r.curve*3):x;
+  return r.lo+(r.hi-r.lo)*u;
+ }
  function macroSpecs(list){
   return (list||[]).filter(l=>kind(l)==='macro').map((l,i)=>({
    id:macroKey(l),label:'Macro '+(i+1)+(l.name?' · '+l.name:''),min:0,max:100,unit:'%',scale:'linear'
@@ -53,20 +57,30 @@ window.VigilioMod=(()=>{
    for(const r of Array.isArray(l.targets)?l.targets.slice(0,ROUTES):[]){
     if(typeof r?.field!=='string'||!r.field||r.field.length>240||seen.has(r.field))continue;
     if(kind(l)==='macro'&&r.field.startsWith('macro:'))continue;
-    targets.push({field:r.field,lo:num(r.lo,.25),hi:num(r.hi,.75),on:r.on!==false});
+    const curve=kind(l)==='macro'?num(r.curve,0,-1,1):0;
+    targets.push({...(curve?{curve}:{}),field:r.field,lo:num(r.lo,.25),hi:num(r.hi,.75),on:r.on!==false});
     seen.add(r.field);
    }
    const meta={on:l.on!==false,depth:num(l.depth,1),targets};
+   const source=typeof l.source==='string'?l.source.slice(0,160):'';
+   if(kind(l)==='follow'){
+    const low=num(l.low,20,20,16000);
+    return {...meta,kind:'follow',source,name:cleanName(l.name),attack:num(l.attack,5,.1,500),
+     hold:num(l.hold,0,0,500),release:num(l.release,120,1,3000),gain:num(l.gain,6,-36,48),
+     low,high:num(l.high,20000,low+1,20000),rms:!!l.rms,targets:targets.filter(r=>audioField(r.field))};
+   }
    if(kind(l)==='macro'){
     let id=typeof l.id==='string'&&/^[a-zA-Z0-9_-]{1,56}$/.test(l.id)?l.id:'m'+ids.size;
     if(ids.has(id)){let n=ids.size;do{id='m'+n++;}while(ids.has(id));}
     ids.add(id);
-    return {...meta,kind:'macro',name:cleanName(l.name),id,value:num(l.value,.5)};
+    const scenes=(Array.isArray(l.scenes)?l.scenes:[]).slice(0,16).filter(v=>cleanName(v?.name)).map(v=>({name:cleanName(v.name),value:num(v.value,.5)}));
+    return {...meta,kind:'macro',scenes,name:cleanName(l.name),id,value:num(l.value,.5)};
    }
-   if(kind(l)==='shaper')Object.assign(meta,{kind:'shaper',name:cleanName(l.name),points:points(l.points),grid:[0,4,8,12,16,24,32,64].includes(l.grid)?l.grid:16});
+   if(kind(l)==='shaper')Object.assign(meta,{kind:'shaper',name:cleanName(l.name),source,midi:!!l.midi,repeat:!!l.repeat,
+    note:Math.round(num(l.note,-1,-1,127)),velocity:Math.round(num(l.velocity,1,1,127)),points:points(l.points),grid:[0,4,8,12,16,24,32,64].includes(l.grid)?l.grid:16});
    return {...meta,shape:Object.hasOwn(waves,l.shape)?l.shape:'sine',rate:l.rate==='Hz'||Object.hasOwn(divisions,l.rate)?l.rate:'1/4',
     hz:num(l.hz,1,.01,20),phase:num(l.phase,0),offset:num(l.offset,0,-1),jitter:num(l.jitter,0),smooth:num(l.smooth,0),
-    restart:l.restart===true,seed:num(l.seed,1,0,2147483647)|0,
+    restart:l.restart===true&&!meta.midi,seed:num(l.seed,1,0,2147483647)|0,
     curve:kind(l)==='shaper'?undefined:Array.from({length:33},(_,i)=>num(l.curve?.[i],.5-.5*Math.cos(i*Math.PI/16)))};
   });
  }
@@ -148,6 +162,116 @@ window.VigilioMod=(()=>{
   return s[s.length-1].v;
  }
 
+ // One detector per follower, shared by every mapped AudioParam.
+ function registerFollower(){
+  class Envelope extends AudioWorkletProcessor{
+   constructor({processorOptions:p}){
+    super();
+    this.env=0;this.left=0;
+    this.attack=1-Math.exp(-1000/(sampleRate*p.attack));
+    this.release=1-Math.exp(-1000/(sampleRate*p.release));
+    this.hold=Math.round(p.hold*sampleRate*.001);
+    this.gain=10**(p.gain/20);
+    this.rms=p.rms;
+    this.closed=false;
+    this.port.onmessage=()=>{this.closed=true;};
+   }
+   process(inputs,outputs){
+    if(this.closed)return false;
+    const channels=inputs[0],out=outputs[0][0],a=channels[0],b=channels[1]||a;
+    let y=this.env,h=this.left;
+    for(let i=0;i<out.length;i++){
+     const l=a?a[i]:0,r=b?b[i]:0;
+     const x=this.rms?(l*l+r*r)*.5:Math.max(Math.abs(l),Math.abs(r));
+     if(x>=y){y+=(x-y)*this.attack;h=this.hold;}
+     else if(h>0)h--;
+     else y+=(x-y)*this.release;
+     out[i]=Math.min(1,this.gain*(this.rms?Math.sqrt(y):y));
+    }
+    this.env=y;this.left=h;
+    return true;
+   }
+  }
+  registerProcessor('vigilio-follow',Envelope);
+ }
+ const audioField=k=>/^(vol|pan|cutoff|sendA|sendB)$/.test(k)||k.startsWith('dev:');
+ function sourceIndex(l,t,p){
+  const i=l.source?p.tracks.findIndex(s=>s.id===l.source):p.tracks.findIndex(s=>s===t||s.id===t.id);
+  if(i<0)return -1;
+  // Audio from downstream groups can contain the destination itself.
+  if(l.kind==='follow'&&i!==p.tracks.indexOf(t)&&p.tracks[i].kind==='bus')return -1;
+  return i;
+ }
+ function followerSources(t,p){
+  const ids=new Set();
+  for(const l of t.modulators||[]){
+   if(l.kind!=='follow'||l.on===false||l.depth===0||!l.targets?.some(r=>r.on!==false))continue;
+   const i=sourceIndex(l,t,p);if(i>=0)ids.add(i);
+  }
+  return ids;
+ }
+ function attachFollowers(ctx,t,p,mod,inputs){
+  if(!mod?.followers.length)return;
+  for(const l of mod.followers){
+   let source=inputs.get(sourceIndex(l,t,p));if(!source)continue;
+   if(l.low>20||l.high<20000){
+    for(const [type,hz] of [['highpass',l.low],['lowpass',l.high]]){
+     if(type==='highpass'?hz<=20:hz>=20000)continue;
+     const filter=ctx.createBiquadFilter();filter.type=type;filter.frequency.value=Math.min(ctx.sampleRate*.49,hz);filter.Q.value=0;
+     source=source.connect(filter);
+    }
+   }
+   const {attack,release,hold,gain,rms}=l;
+   const detector=new AudioWorkletNode(ctx,'vigilio-follow',{outputChannelCount:[1],processorOptions:{attack,release,hold,gain,rms}});
+   source.connect(detector);
+   (mod.detectors??=[]).push(detector);
+   for(const r of l.targets)if(r.on&&audioField(r.field)){
+    const map=mod.audio??=new Map();
+    if(!map.has(r.field))map.set(r.field,[]);
+    map.get(r.field).push({detector,r,depth:l.depth});
+   }
+  }
+ }
+ function patchFollower(ctx,param,mod,field,base,points,map,start,dur,when,move){
+  const routes=mod?.audio?.get(field);
+  if(!routes?.length||!(dur>0))return false;
+  const sum=ctx.createGain(),dc=ctx.createConstantSource(),convert=ctx.createWaveShaper();
+  let shift=0;
+  for(const {detector,r,depth} of routes){
+   const scale=ctx.createGain();scale.gain.value=depth*(r.hi-r.lo);
+   detector.connect(scale).connect(sum);
+   shift+=depth*(r.lo-base);
+  }
+  // Sum in normalized space, clamp once, then convert to real Hz, dB etc.
+  const lut=new Float32Array(4097),baseline=param.value;
+  for(let i=0;i<lut.length;i++)lut[i]=map(Math.max(0,(i-2048)/2048))-baseline;
+  convert.curve=lut;
+  const read=bar=>{
+   const v=valueAtSortedAuto(points,bar,base);
+   return shift+(move?move(bar,v):v);
+  };
+  if(points||move&&mod.rates.get(field))schedule(dc.offset,mod,start,dur,when,read,field);
+  else dc.offset.value=read(mod.time.bar(start));
+  dc.connect(sum);sum.connect(convert).connect(param);
+  dc.start(when);dc.stop(when+dur+30);
+  (mod.sources??=new Map()).set(param,{stop:()=>dc.stop(),disconnect:()=>{convert.disconnect();dc.disconnect();sum.disconnect();}});
+  return true;
+ }
+ let getMidi;
+ function bindMidi(fn){getMidi=fn;}
+ function triggered(l,t,p,time){
+  const i=sourceIndex(l,t,p);
+  const hits=i<0?[]:getMidi?.(p,i,l)||[];
+  // The latest note restarts the shape. Return to the base between one-shots.
+  return bar=>{
+   let a=0,b=hits.length;
+   while(a<b){const m=(a+b)>>>1;if(hits[m]<=bar+1e-10)a=m+1;else b=m;}
+   if(!a)return null;
+   const phase=time.phase(l,bar)-time.phase(l,hits[a-1]);
+   if(!l.repeat&&phase>=1-1e-10)return null;
+   return sample(l,l.phase+Math.max(0,phase));
+  };
+ }
  function compile(t,p,accept=()=>true){
   if(!t?.modulators?.length)return null;
   if(!Array.isArray(t.modulators)||!t.modulators.some(l=>Array.isArray(l?.targets)&&l.targets.some(r=>typeof r?.field==='string'&&accept(r.field))))return null;
@@ -155,6 +279,7 @@ window.VigilioMod=(()=>{
   // Compile upstream signals first. Macros only feed physical destinations.
   const needed=new Set(list.filter(l=>l.kind==='macro'&&l.on&&l.depth&&l.targets.some(r=>r.on&&accept(r.field))).map(macroKey));
   const internal=new Map();
+  const followers=[];
   let fastest=0;
   function add(l,read,speed){
    let lastBar=NaN,y;
@@ -177,17 +302,21 @@ window.VigilioMod=(()=>{
    const routes=fields.get(field)||internal.get(field);
    if(!routes)return null;
    return (bar,value=base)=>{
-    for(const {get,r,depth} of routes)value+=depth*(r.lo+(r.hi-r.lo)*get(bar)-base);
+    for(const {get,r,depth} of routes){
+     const y=get(bar);
+     if(y!==null)value+=depth*(response(r,y)-base);
+    }
     return clip(value);
    };
   }
   for(const l of list){
    if(!l.on||!l.depth||l.kind==='macro'||!l.targets.some(r=>r.on&&(accept(r.field)||needed.has(r.field))))continue;
+   if(l.kind==='follow'){followers.push(l);continue;}
    const div=divisions[l.rate];
    let speed=0;
    for(const s of time.parts)speed=Math.max(speed,l.rate==='Hz'?l.hz:div<0?1/(-div*s.dur):s.bpm/(60*div));
    if(l.kind==='shaper')speed*=Math.max(2,l.points.length-1,l.grid/4);
-   add(l,bar=>sample(l,time.phase(l,bar)),speed);
+   add(l,l.midi?triggered(l,t,p,time):bar=>sample(l,time.phase(l,bar)),speed);
   }
   for(const l of list){
    if(l.kind!=='macro'||!needed.has(macroKey(l)))continue;
@@ -198,8 +327,8 @@ window.VigilioMod=(()=>{
     return move?move(bar,v):v;
    },Math.max(rates.get(key)||0,pts?.length?6:0));
   }
-  if(!fields.size)return null;
-  return {fields,time,fastest,rates,bind};
+  if(!fields.size&&!followers.length)return null;
+  return {fields,time,fastest,rates,bind,followers};
  }
 
  // Bounded Web Audio curves. No JS polling or timers during playback.
@@ -370,6 +499,7 @@ window.VigilioMod=(()=>{
  #vdModPanel input[type=checkbox]{height:auto;accent-color:#5be3cc}
  #vdModPanel .dest input[type=number]{width:100%}
  #vdModPanel .types,#vmBank{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #vdModPanel .types{grid-template-columns:repeat(4,minmax(0,1fr))}
  #vdModPanel .types button{font-weight:650;height:34px;letter-spacing:.4px}
  #vdModPanel .types small{opacity:.7;margin-left:5px}
  #vdModPanel button[aria-pressed=true],#vdModPanel .card.current{background:#113335;border-color:#48d4ba;color:#84ffdc}
@@ -380,10 +510,115 @@ window.VigilioMod=(()=>{
  #vdModPanel .point input[type=number]{width:68px}
  #vdModPanel .point input[type=range]{width:95px;vertical-align:middle}
  #vdModPanel .point{padding:6px 0}
- @media(max-width:540px){#vmBank{grid-template-columns:1fr 1fr}#vdModPanel .types button{padding:2px}}
+ @media(max-width:540px){#vmBank,#vdModPanel .types{grid-template-columns:1fr 1fr}#vdModPanel .types button{padding:2px}}
  @media(max-width:540px){#vdModPanel .mc{grid-template-columns:1fr 1fr}#vdModPanel .dest{grid-template-columns:1fr 1fr 34px 34px}#vdModPanel .dest label:first-child{grid-column:1/-1}#vdModPanel main{padding:10px}}
  `;
- function open({track,specs,field,save,lane,position,project,base,mode}){
+ function triggerPanel(l,el,project,track,render){
+  const follow=l.kind==='follow';
+  const header=document.createElement('div');header.className='mr';
+  if(!follow){
+   header.innerHTML='<select id="vmTrigger" aria-label="Disparo"><option value="time">Transporte</option><option value="note">Shaper MIDI · Arrangement</option></select>';
+   el.before(header);
+   const mode=header.firstChild;mode.value=l.midi?'note':'time';
+   mode.onchange=()=>{l.midi=mode.value==='note';l.restart=false;render();};
+   if(!l.midi)return;
+  }else el.append(header);
+  const option=(sel,value,label)=>sel.add(new Option(label,value));
+  const src=document.createElement('select');src.id='vmSource';src.setAttribute('aria-label','Pista de origen');
+  option(src,'',follow?'Esta pista · Pre FX':'MIDI de esta pista');
+  for(const t of project.tracks){
+   if(t===track||(follow?t.kind==='bus':!['vinst','serum','drum','midi'].includes(t.kind)))continue;
+   option(src,t.id,t.name);
+  }
+  src.value=l.source;
+  if(src.selectedIndex<0){option(src,l.source,'Fuente ausente · elige otra');src.value=l.source;}
+  src.onchange=()=>{l.source=src.value;if(!follow)render();};
+  header.append(src);
+  if(!follow){
+   const controls=document.createElement('div');controls.className='mr';
+   controls.innerHTML='<select aria-label="Nota de disparo" id="vmNote"></select><label>Velocity mín. <input type="number" min="1" max="127" id="vmVelocity"></label><label><input type="checkbox" id="vmRepeat"> Repetir desde el golpe</label>';
+   header.after(controls);
+   const note=controls.firstChild;
+   option(note,-1,'Cualquier nota');
+   for(let i=0;i<=127;i++)option(note,i,i+' · '+['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][i%12]+(Math.floor(i/12)-1));
+   note.value=l.note;note.onchange=()=>{l.note=+note.value;render();};
+   const [vel,repeat]=controls.querySelectorAll('input');
+   vel.value=l.velocity;vel.onchange=()=>{l.velocity=num(vel.valueAsNumber,1,1,127);render();};
+   repeat.checked=l.repeat;repeat.onchange=()=>{l.repeat=repeat.checked;};
+   return;
+  }
+  const detect=document.createElement('select');detect.id='vmDetect';detect.setAttribute('aria-label','Detector');
+  option(detect,'peak','Pico · ataques');option(detect,'rms','RMS · cuerpo');
+  detect.value=l.rms?'rms':'peak';detect.onchange=()=>{l.rms=detect.value==='rms';};header.append(detect);
+  const graph=document.createElement('canvas');graph.width=1000;graph.height=200;
+  graph.style.cssText='cursor:default;margin:10px 0;touch-action:auto';
+  graph.setAttribute('aria-label','Respuesta a un pulso de prueba');
+  const controls=document.createElement('div');controls.className='mc';
+  const msg=document.createElement('div');msg.className='hint';
+  const caption=document.createElement('div');caption.className='hint';
+  el.append(caption,graph,controls,msg);
+  function plot(){
+   const c=graph.getContext('2d'),span=500+l.hold+l.release*2+l.attack*2;
+   const ms=i=>i*span/1000,on=span*.1,off=on+120+l.attack;
+   c.fillStyle='#09101b';c.fillRect(0,0,1000,200);
+   c.fillStyle='#213347';c.fillRect(on/span*1000,0,(off-on)/span*1000,200);
+   caption.textContent='PRUEBA · −12 dB  /  '+Math.round(span)+' ms';
+   c.strokeStyle='#55dece';c.lineWidth=3;c.beginPath();
+   let y=0;
+   for(let i=0;i<1000;i++){
+    const t=ms(i),a=t>=on&&t<off;
+    if(a||t>=off+l.hold)y+=((a?1:0)-y)*(1-Math.exp(-span/1000/(a?l.attack:l.release)));
+    c.lineTo(i,195-165*clip((l.rms?Math.sqrt(y):y)*10**((l.gain-12)/20))*l.depth);
+   }
+   c.stroke();
+   msg.textContent='Vista de respuesta simulada. La señal real se toma antes de los efectos. Asigna destinos continuos del mezclador y los efectos. Invierte el rango para hacer ducking.';
+  }
+  for(const [k,name,min,max,unit] of [['attack','Ataque',.1,500,'ms'],['hold','Hold',0,500,'ms'],['release','Release',1,3000,'ms'],['gain','Sensibilidad',-36,48,'dB'],['low','Pasa altos',20,16000,'Hz'],['high','Pasa bajos',21,20000,'Hz'],['depth','Depth',0,100,'%']]){
+   const label=document.createElement('label'),out=document.createElement('output'),input=document.createElement('input');
+   label.append(name,out,input);controls.append(label);
+   input.id='vm'+k;input.type='range';input.min=min;input.max=max;input.step=k==='attack' ? .1 : 1;
+   input.value=k==='depth'?l[k]*100:l[k];
+   input.oninput=()=>{
+    l[k]=+input.value/(k==='depth'?100:1);
+    if(k==='low'||k==='high'){
+     const low=controls.querySelector('#vmlow'),high=controls.querySelector('#vmhigh');
+     if(l.high<=l.low){
+      if(k==='low'){l.high=l.low+1;high.value=l.high;high.previousSibling.textContent=l.high+' Hz';}
+      else{l.low=l.high-1;low.value=l.low;low.previousSibling.textContent=l.low+' Hz';}
+     }
+    }
+    out.textContent=input.value+' '+unit;plot();
+   };
+   out.textContent=input.value+' '+unit;
+  }
+  plot();
+ }
+ function variations(list,bank,render){
+  const ms=list.filter(l=>l.kind==='macro'),box=document.createElement('div');
+  box.className='mr';
+  box.innerHTML='<strong>VARIACIONES</strong><select id="vmScenes" aria-label="Variación"></select><button id="vmRecall">Recuperar</button><button id="vmForget">Quitar</button><input class="fill" id="vmSceneName" maxlength="32" placeholder="Ej. Drop" aria-label="Nombre de variación"><button id="vmStore">Capturar</button>';
+  bank.before(box);
+  const sel=box.querySelector('select'),name=box.querySelector('input'),[recall,forget,store]=box.querySelectorAll('button');
+  const names=new Set(ms.flatMap(m=>m.scenes.map(v=>v.name)));
+  for(const title of names)sel.add(new Option(title,title));
+  recall.disabled=forget.disabled=!names.size;
+  recall.onclick=()=>{
+   for(const m of ms){const v=m.scenes.find(s=>s.name===sel.value);if(v)m.value=v.value;}
+   render();
+  };
+  forget.onclick=()=>{for(const m of ms)m.scenes=m.scenes.filter(v=>v.name!==sel.value);render();};
+  store.onclick=()=>{
+   const title=cleanName(name.value);
+   if(!title||!names.has(title)&&names.size>=16){
+    name.setCustomValidity(title?'Máximo 16 variaciones.':'Escribe un nombre.');name.reportValidity();return;
+   }
+   if(names.has(title)&&!confirm('¿Actualizar los valores de esta variación?'))return;
+   for(const m of ms)m.scenes=[{name:title,value:m.value},...m.scenes.filter(v=>v.name!==title)];
+   render();
+  };
+  name.oninput=()=>name.setCustomValidity('');
+ }
+ function open({track,specs,field,save,lane,position,project,base,mode,print}){
   if(document.getElementById('vdModPanel'))return;
   const dlg=document.createElement('dialog');
   dlg.id='vdModPanel';dlg.setAttribute('aria-label','Modulación y automatización');
@@ -391,8 +626,8 @@ window.VigilioMod=(()=>{
   const list=sanitize(track.modulators),physical=specs.filter(s=>!s.id.startsWith('macro:')),time=clock(project);
   let idx=-1,frame,drag=null,selected=0,history=[],future=[];
   const $=id=>dlg.querySelector('#vm'+id);
-  const modes={lfo:'LFO',macro:'Macro',shaper:'Shaper'};
-  const title=m=>m.name|| (m.kind==='shaper'?'Forma':m.kind==='macro'?'Control':waves[m.shape]);
+  const modes={lfo:'LFO',macro:'Macro',shaper:'Shaper',follow:'Follower'};
+  const title=m=>m.name|| (m.kind==='follow'?'Envolvente':m.midi?'Shaper MIDI':m.kind==='shaper'?'Forma':m.kind==='macro'?'Control':waves[m.shape]);
   function add(type='lfo'){
    if(list.length>=LIMIT)return;
    const m={...defaults(),kind:type,id:makeId(),rate:type==='shaper'?'1 compás':'1/4'};
@@ -406,7 +641,7 @@ window.VigilioMod=(()=>{
   if(idx<0)idx=0;
   function map(id){
    const l=list[idx];
-   if(!l||!id||!(physical.some(s=>s.id===id)||l.kind!=='macro'&&macroSpecs(list).some(s=>s.id===id))||l.targets.some(r=>r.field===id)||l.targets.length>=ROUTES)return;
+   if(!l||!id||l.kind==='follow'&&!audioField(id)||!(physical.some(s=>s.id===id)||l.kind!=='macro'&&macroSpecs(list).some(s=>s.id===id))||l.targets.some(r=>r.field===id)||l.targets.length>=ROUTES)return;
    const center=clip(id.startsWith('macro:')?list.find(m=>macroKey(m)===id).value:base(id)),span=(id==='vol'||id.startsWith('send')) ? .1 : .16;
    l.targets.push({field:id,lo:clip(center-span),hi:clip(center+span),on:true});
   }
@@ -417,7 +652,8 @@ window.VigilioMod=(()=>{
    cancelAnimationFrame(frame);drag=null;
    dlg.oninput=dlg.onchange=dlg.onclick=dlg.onpointerdown=dlg.onpointerup=dlg.oncontextmenu=null;
    const l=list[idx],macro=l.kind==='macro',shaper=l.kind==='shaper';
-   const specs=macro?physical:[...physical,...macroSpecs(list)];
+   const follow=l.kind==='follow';
+   const specs=follow?physical.filter(s=>audioField(s.id)):macro?physical:[...physical,...macroSpecs(list)];
    const targets=new Map(specs.map(s=>[s.id,s]));
    const meters=[];
    dlg.innerHTML=`<style>${style}</style>
@@ -425,8 +661,8 @@ window.VigilioMod=(()=>{
     <main>
      <div class="types">${Object.entries(modes).map(([k,n])=>`<button id="vmNew${k}" aria-pressed="${kind(l)===k}">${n} <small>${list.filter(m=>kind(m)===k).length}</small></button>`).join('')}</div>
      <div class="mr"><select id="vmIndex"  aria-label="Modulador"></select><button id="vmAdd">+ LFO</button><button id="vmCopy">Duplicar</button><button id="vmDel">Eliminar</button><label><input type="checkbox" id="vmOn"> Activo</label></div>
-     ${macro||shaper?'<div class="mr"><label for="vmLabel">Nombre</label><input id="vmLabel" maxlength="32" placeholder="Ej. Apertura" class="fill"></div>':''}
-     ${macro?'<div id="vmBank"></div><div class="hint">Ajusta varios destinos con un control. Un carril de macro sustituye el valor manual durante la reproducción. Aplica para escuchar.</div>':`
+     ${macro||shaper||follow?'<div class="mr"><label for="vmLabel">Nombre</label><input id="vmLabel" maxlength="32" placeholder="Ej. Apertura" class="fill"></div>':''}
+     ${follow?'<div id="vmFollow"></div>':macro?'<div id="vmBank" ></div><div class="hint">Ajusta varios destinos con un control. Un carril de macro sustituye el valor manual durante la reproducción. Aplica para escuchar.</div>':`
      <div class="mr"><select aria-label="Forma"  id="vmWave"></select><select aria-label="Velocidad sincronizada o libre" id="vmRate"></select><label><input type="checkbox" id="vmReset"> Reiniciar por compás</label></div>
      <canvas id="vmPlot" width="1000" height="200" aria-label="Forma de onda. Arrastra para dibujar."></canvas>
      <div class="mc">${Object.entries(knobs).map(([k,[name,min,max]])=>`<label>${name} <output id="vmOut${k}"></output><input type="range" min="${min}" max="${max}" step="${k==='hz' ? .01 : 1}" id="vm${k}"></label>`).join('')}</div>
@@ -461,7 +697,7 @@ window.VigilioMod=(()=>{
    $('Copy').onclick=()=>{
     const copy=sanitize([l])[0];
     if(macro)copy.id=makeId();
-    if(macro||shaper)copy.name=(title(l).slice(0,26)+' copia');
+    if(macro||shaper||follow)copy.name=(title(l).slice(0,26)+' copia');
     list.push(copy);select(list.length-1);
    };
    $('Del').onclick=()=>{
@@ -482,14 +718,15 @@ window.VigilioMod=(()=>{
      if(macro)$('Card'+idx).textContent=l.name||'Macro '+ordinal(idx);
     };
    }
-   if(!macro){
+   if(follow)triggerPanel(l,$('Follow'),project,track,render);
+   if(!macro&&!follow){
    $('Reset').checked=l.restart;$('Reset').onchange=e=>{l.restart=e.target.checked;};
    for(const [k,n] of Object.entries(waves))option($('Wave'),k,n);
    for(const k of [...Object.keys(divisions),'Hz'])option($('Rate'),k,k);
    $('Wave').value=l.shape;$('Wave').onchange=e=>{l.shape=e.target.value;render();};
    function rate(){
     $('hz').disabled=l.rate!=='Hz';
-    $('Reset').disabled=divisions[l.rate]<-1;
+    $('Reset').disabled=l.midi||divisions[l.rate]<-1;
     if($('Reset').disabled)$('Reset').checked=l.restart=false;
    }
    $('Rate').value=l.rate;$('Rate').onchange=e=>{l.rate=e.target.value;rate();};
@@ -535,7 +772,7 @@ window.VigilioMod=(()=>{
    $('Info').textContent=list.length>=LIMIT?'Límite de 24 moduladores. Elige uno para editar sus destinos.':
     l.targets.length>=ROUTES?'Límite de 32 destinos para este control.':
     !l.targets.length&&l.kind?'Sin destinos. Puedes guardar este diseño y vincularlo después.':
-    'Aplicar guarda las macros, los Shapers y los LFO con destino.';
+    'Aplicar guarda los controles y los LFO con destino.';
    l.targets.forEach((r,i)=>{
     const s=targets.get(r.field),row=document.createElement('div');
     row.className='dest';
@@ -564,16 +801,25 @@ window.VigilioMod=(()=>{
     }
     flip.onclick=()=>{[r.lo,r.hi]=[r.hi,r.lo];render();};
     remove.onclick=()=>{l.targets.splice(i,1);render();};
+    if(macro&&s){
+     const responseSelect=document.createElement('select');
+     responseSelect.setAttribute('aria-label','Respuesta de '+s.label);
+     responseSelect.style.cssText='grid-column:1/-1;max-width:190px;height:26px;font-size:11px';
+     for(const [k,v] of [[0,'Lineal'],[-.5,'Apertura rápida'],[-1,'Rápida intensa'],[.5,'Apertura progresiva'],[1,'Progresiva intensa']])option(responseSelect,k,v);
+     responseSelect.value=r.curve||0;
+     responseSelect.onchange=()=>{r.curve=+responseSelect.value;updateMeters(l.value);};
+     row.append(responseSelect);
+    }
     $('Routes').appendChild(row);
    });
    function updateMeters(motion){
     for(const {fill,r,center} of meters){
-     const dest=r.lo+(r.hi-r.lo)*motion;
+     const dest=response(r,motion);
      fill.style.transform='scaleX('+(l.on&&r.on?clip(center+(dest-center)*l.depth):0)+')';
     }
    }
    if(macro){
-    const bank=$('Bank');
+    const bank=$('Bank');variations(list,bank,render);
     let n=0;
     list.forEach((m,i)=>{
      if(m.kind!=='macro')return;
@@ -596,6 +842,36 @@ window.VigilioMod=(()=>{
     });
     return;
    }
+   if(follow){
+    const details=document.createElement('details');
+    details.innerHTML=`<summary style="cursor:pointer;color:#76d6ff">Imprimir en un carril · instrumentos, pads y efectos</summary>
+     <p class="hint">Copia el movimiento del detector como puntos editables. Usa la selección o el loop del arreglo, hasta 120 s. No sobrescribe puntos existentes. Los valores son porcentajes del recorrido del destino. El dibujo impreso es independiente del detector.</p>
+     <div class="mr"><select id="vmPrintDest" aria-label="Destino a imprimir"></select>
+     <label>De % <input style="width:65px" type="number" min="0" max="100" value="20" id="vmFrom"></label>
+     <label>A % <input style="width:65px" type="number" min="0" max="100" value="80" id="vmTo"></label>
+     <button id="vmPrint">Imprimir</button></div>`;
+    $('Routes').after(details);
+    for(const s of physical)option($('PrintDest'),s.id,s.label);
+    if(field&&physical.some(s=>s.id===field))$('PrintDest').value=field;
+    $('Print').onclick=async()=>{
+     const invalid=dlg.querySelector('input:invalid');if(invalid){invalid.reportValidity();return;}
+     const key=$('PrintDest').value;
+     if(!key)return;
+     const ac=new AbortController();
+     dlg.addEventListener('close',()=>ac.abort(),{once:true});
+     const locked=Array.from(dlg.querySelectorAll('input:enabled,select:enabled,button:enabled')).filter(b=>b!==$('Close')&&b!==$('Cancel'));
+     locked.forEach(b=>b.disabled=true);$('Info').textContent='Analizando el arreglo…';
+     try{
+      await print(track,sanitize([l])[0],key,+$('From').value/100,+$('To').value/100,ac.signal);
+      if(dlg.open){
+
+       if(save(sanitize(list.filter(m=>m.targets.length||m.kind)),key)!==false){dlg.close();lane(key);}
+      }
+     }catch(e){if(dlg.open)$('Info').textContent=e.message;}
+     finally{locked.forEach(b=>b.disabled=false);}
+    };
+    return;
+   }
    const cv=$('Plot'),ctx=cv.getContext('2d');
    function stroke(e){
     const b=cv.getBoundingClientRect(),x=Math.round(32*clip((e.clientX-b.left)/b.width)),y=clip(1-(e.clientY-b.top)/b.height);
@@ -605,6 +881,7 @@ window.VigilioMod=(()=>{
     l.curve[x]=y;drag={x,y};
    }
    if(shaper){
+    triggerPanel(l,$('Wave').parentElement,project,track,render);
     $('Wave').remove();
     setupShaper(l,cv,$,()=>selected,i=>{selected=i;},history,future,d=>{drag=d;});
    }else{
@@ -618,6 +895,8 @@ window.VigilioMod=(()=>{
     $('Index').selectedOptions[0].textContent=caption(l,idx);
    };
    }
+   const midiValue=l.midi?triggered(l,track,project,time):null;
+   if(l.midi)cv.parentElement.querySelector('.mc + .hint').textContent+=' Cada nota válida reinicia el ciclo. Al terminar vuelve a la base salvo que actives Repetir.';
    let last=-Infinity,lastPhase=NaN,dirty=true;
    const refresh=()=>{dirty=true;};
    dlg.oninput=dlg.onchange=dlg.onclick=dlg.onpointerdown=dlg.onpointerup=dlg.oncontextmenu=refresh;
@@ -629,7 +908,9 @@ window.VigilioMod=(()=>{
     const phase=time.phase(l,position()),start=Math.floor(phase);
     if(!dirty&&!drag&&phase===lastPhase)return;
     dirty=false;lastPhase=phase;
-    updateMeters(sample(l,phase));
+    const v=midiValue?midiValue(position()):sample(l,phase);
+    if(v===null){for(const {fill,center} of meters)fill.style.transform='scaleX('+center+')';}
+    else updateMeters(v);
     ctx.fillStyle='#09101b';ctx.fillRect(0,0,1000,200);
     ctx.fillStyle='#23354b';
     const ticks=shaper?(l.grid||4):16;
@@ -650,7 +931,7 @@ window.VigilioMod=(()=>{
       ctx.arc(5+x*990,195-190*y,5,0,2*Math.PI);ctx.fill();
      }
     }
-    ctx.fillStyle='#ffbc70';ctx.fillRect((phase-start)*998,0,2,200);
+    if(!l.midi){ctx.fillStyle='#ffbc70';ctx.fillRect((phase-start)*998,0,2,200);}
    }
    frame=requestAnimationFrame(paint);
   }
@@ -658,5 +939,5 @@ window.VigilioMod=(()=>{
   dlg.addEventListener('keydown',e=>e.stopPropagation());
   render();dlg.showModal();
  }
- return Object.freeze({compile,sanitize,schedule,mapped,open,macroSpecs,valueAtSortedAuto,makeId});
+ return Object.freeze({response,clock,registerFollower,followerSources,attachFollowers,patchFollower,bindMidi,compile,sanitize,schedule,mapped,open,macroSpecs,valueAtSortedAuto,makeId});
 })();
