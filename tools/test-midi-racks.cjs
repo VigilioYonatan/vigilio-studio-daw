@@ -1,12 +1,19 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
 const html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.VigilioDAW={',
- 'window.mrt={P:()=>P,UI,rackKeyDown,MediaPool,collectRequiredAudioJobsForWindow,buildGraph,setDockMode,startSessionPlayback,renderDeviceChain,openNoteRack,MR,STUDIO_SCALES,migrateProjectSchema,rackInstrument,applyTrackMidiFx,getIndexedProjectClipsByTrack,getCachedClipMidiEvents,encodeProjectMidi,parseMidiFileDetailed,shaperNoteHits,clipPreviewProject,_vdActiveLive,playbackState,scheduleSessionTrackPass,stopSessionTrackSources,_sessActiveClips,_sessStoppedTracks,computeAllTrackAudibility,_sessPendingEvents,gen:()=>_playGen};window.VigilioDAW={');
+ 'window.mrt={P:()=>P,UI,rackKeyDown,toggleFreezeTrack,MediaPool,collectRequiredAudioJobsForWindow,buildGraph,setDockMode,startSessionPlayback,renderDeviceChain,openNoteRack,MR,STUDIO_SCALES,migrateProjectSchema,rackInstrument,applyTrackMidiFx,getIndexedProjectClipsByTrack,getCachedClipMidiEvents,encodeProjectMidi,parseMidiFileDetailed,shaperNoteHits,clipPreviewProject,_vdActiveLive,playbackState,scheduleSessionTrackPass,stopSessionTrackSources,_sessActiveClips,_sessStoppedTracks,computeAllTrackAudibility,_sessPendingEvents,gen:()=>_playGen};window.VigilioDAW={');
 async function run(){
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
  try{
   const p=await openStudio(b,1440,920,false);
   await p.route('http://127.0.0.1/',r=>r.fulfill({contentType:'text/html;charset=utf-8',body:html}));
+  await p.addInitScript(()=>{
+   const keyboard={id:'test-keys',name:'Keys',state:'connected'};
+   const access={inputs:new Map([[keyboard.id,keyboard]])};
+   Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>access});
+   window.testKeyboard={send:(...data)=>keyboard.onmidimessage({currentTarget:keyboard,data:Uint8Array.from(data)}),
+    disconnect:()=>{keyboard.state='disconnected';access.onstatechange();}};
+  });
   await p.reload();await p.waitForFunction(()=>window.__vdIdbRestored&&window.mrt);
   await p.waitForTimeout(450);
   await p.locator('dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
@@ -44,6 +51,39 @@ async function run(){
    a.instrumentRack.chains[0].shift=-24;
    check(play()[0].p===36,'clip cache');
    a.instrumentRack.chains[0].shift=-12;
+   // Opt-in nesting. Host transposes once, each instrument's own FX run once.
+   a.instrumentRack.chains[0].nested=true;
+   b.midiRack=rack([{shift:5}]);
+   b.instrumentRack.chains[0].shift=2;
+   const nested=()=>index(project).get(2).flatMap(c1=>notes(c,c1,16,project)).map(n=>n.p).join();
+   check(!index(project).get(1)?.length&&nested()==='55,59,62','nested path '+nested());
+   b.midiRack.chains[0].shift=6;
+   check(nested()==='56,60,63','intermediate cache');
+   b.instrumentRack.chains[0].end=40;
+   b.automation['select:instrumentRack']=[{bar:0,v:1}];
+   check(nested()==='','intermediate automation');
+   delete b.automation['select:instrumentRack'];
+   b.instrumentRack.chains[0].end=127;
+   check(await midi(true)==='56,60,63','nested MIDI export');
+   check(!mrt.clipPreviewProject({project,clip}).tracks[2].mute,'nested preview');
+   c.instrumentRack=rack([{target:b.id,nested:true}],true);
+   b.instrumentRack.chains[0].nested=true;
+   let rejected=false;
+   try{MR.routes(a,project.tracks,true);}catch(e){rejected=e.message.includes('circular');}
+   check(rejected&&MR.routes(a,project.tracks).length<5,'cycle guard');
+   const depth=Array.from({length:6},(_,i)=>({...b,id:'deep-'+i,instrumentRack:null}));
+   for(let i=0;i<5;i++)depth[i].instrumentRack=rack([{target:depth[i+1].id,nested:true},{target:''}],true);
+   rejected=false;
+   try{MR.routes(depth[0],depth,true);}catch(e){rejected=e.message.includes('4 niveles');}
+   check(rejected&&MR.routes(depth[0],depth).length===4,'depth guard');
+   const connected=Array.from({length:17},(_,i)=>({...b,id:'many-'+i,instrumentRack:null}));
+   connected[0].instrumentRack=rack(connected.slice(1,9).map(t=>({target:t.id,nested:true})),true);
+   for(const t of connected.slice(1,9))t.instrumentRack=rack(connected.slice(9).map(leaf=>({target:leaf.id})),true);
+   rejected=false;
+   try{MR.routes(connected[0],connected,true);}catch(e){rejected=e.message.includes('32 enlaces');}
+   check(rejected&&MR.routes(connected[0],connected).length<=32,'fan out guard');
+   delete c.instrumentRack;delete b.midiRack;
+   delete a.instrumentRack.chains[0].nested;
    delete b.instrumentRack;
    const preview=mrt.clipPreviewProject({project,clip});
    check(!preview.tracks[1].mute,'preview routed tracks');
@@ -156,12 +196,21 @@ async function run(){
   await show('midiRack');
   assert.equal(await p.locator('#nrResult').innerText(),'C3');
   assert.match(await p.locator('#vdNoteRack [data-do="split"]').innerText(),/C3/);
+  await p.evaluate(()=>{
+   const inject=data=>testKeyboard.send(...data);
+   inject([0x92,67,86]);inject([0x82,67,0]);
+  });
+  assert.equal(await p.inputValue('#nrPitch'),'67');
+  assert.equal(await p.inputValue('#nrVel'),'86');
+  assert.match(await p.innerText('#nrInput'),/Keys · Canal 3/);
+  await p.fill('#nrPitch','60');await p.fill('#nrVel','100');
   await click('add');
   await p.selectOption('#vdNoteRack [data-k="chord"]','triad');
   await click('split');await settle(p);
   if(process.env.VD_CAPTURE)await p.locator('#vdNoteRack').screenshot({path:process.env.VD_CAPTURE+'.midi.png'});
   await click('apply');await show('instrumentRack');
   await p.selectOption('#nrNew','vpiano');await click('new');await click('vel');
+  await p.check('#nrNested');
   if(process.env.VD_CAPTURE)await p.locator('#vdNoteRack').screenshot({path:process.env.VD_CAPTURE+'.instrument.png'});
   await click('apply');
   assert(await p.evaluate(async()=>{
@@ -175,7 +224,7 @@ async function run(){
    mrt.UI.selTrack=project.tracks.findIndex(tr=>tr.id===host.id);
    mrt.setDockMode('chain');mrt.renderDeviceChain();
    const t=project.tracks.find(tr=>tr.id===host.id),layer=t.instrumentRack.chains[1];
-   return t.midiRack.chains[1].chord==='triad'&&layer.min===81&&project.tracks.find(x=>x.id===layer.target)?.pluginId==='vpiano';
+   return t.midiRack.chains[1].chord==='triad'&&layer.nested&&layer.min===81&&project.tracks.find(x=>x.id===layer.target)?.pluginId==='vpiano';
   }));
   await p.setViewportSize({width:360,height:780});
   await settle(p);
@@ -222,10 +271,72 @@ async function run(){
    await mrt.startSessionPlayback();
    const session=await read();
    if(!(arrangement>.0001&&session>.0001))throw Error('no live output '+JSON.stringify({arrangement,session}));
-   return {arrangement,session};
+   mrt.UI.selTrack=ti;
+   const inject=data=>testKeyboard.send(...data);
+   const check=(x,msg)=>{if(!x)throw Error(msg)};
+   const voices=mrt._vdActiveLive,chain=host.instrumentRack.chains[0];
+   chain.start=64;
+   host.automation['select:instrumentRack']=[{bar:0,v:1}];
+   mrt.UI.autoOff=false;
+   await D.startPlayback(0);
+   inject([0x90,63,110]);
+   check([...voices.values()].some(v=>v.trackId===dest),'live selector read');
+   inject([0xB0,64,127]);inject([0x80,63,0]);
+   check(voices.size>=2,'pedal down');
+   inject([0xB0,64,0]);
+   check(!voices.size,'pedal up');
+   mrt.UI.autoOff=true;
+   inject([0x90,63,100]);
+   check(![...voices.values()].some(v=>v.trackId===dest),'manual selector with automation off');
+   inject([0xB0,123,0]);check(!voices.size,'all notes off');
+   D.stopPlayback();mrt.UI.autoOff=false;
+   delete host.automation['select:instrumentRack'];chain.start=0;
+   testKeyboard.send(0x93,60,110);testKeyboard.send(0x94,60,109);
+   testKeyboard.send(0x83,60,0);
+   check(voices.size===2,'MIDI channel isolation');
+   testKeyboard.disconnect();check(!voices.size,'port disconnected');
+   const layer=P.tracks[idx];
+   await mrt.toggleFreezeTrack(idx,{tailSec:.1});
+   const print=layer.frozenAssetIds?.[0];
+   check(print?.rackPrint,'freeze routed instrument');
+   const frozen=mrt.MediaPool.get(print.assetId);
+   check(frozen.channels[0].some(v=>Math.abs(v)>.01),'printed signal');
+   const list=()=>mrt.getIndexedProjectClipsByTrack(P).get(idx);
+   check(list().length===1&&list()[0].kind==='audio','no doubled MIDI');
+   chain.shift=5;
+   check(list().length===1&&list()[0].kind==='midi','stale freeze bypassed');
+   chain.shift=0;
+   check(list()[0].kind==='audio','restore print');
+   await D.startPlayback(0);const freezePeak=await read();
+   check(freezePeak>.0001&&Math.abs(20*Math.log10(freezePeak/arrangement))<1,'freeze playback level');
+   mrt._sessActiveClips.set(ti,clip.id);mrt._sessStoppedTracks.add(idx);
+   await mrt.startSessionPlayback();
+   check(await read()>.0001,'session while printed');
+   const pkg=await D.exportProjectPackage({quiet:true,forceBlobDownload:true,autoDownload:false,useSavePicker:false,incompletePolicy:'abort'});
+   const loaded=await D.loadProjectPackage(new File([pkg.blob],'freeze.vdawpack'),{quiet:true,incompletePolicy:'abort'});
+   check(loaded.ok,'package with layer freeze');
+   const restored=mrt.P(),restoredLayer=restored.tracks.findIndex(t=>t.id===dest);
+   const clips=()=>mrt.getIndexedProjectClipsByTrack(restored).get(restoredLayer);
+   check(clips().length===1&&clips()[0].kind==='audio','print survives reload');
+   await mrt.toggleFreezeTrack(restoredLayer);
+   check(!restored.tracks[restoredLayer].frozen&&clips()[0].kind==='midi','unfreeze');
+   const middle=restored.tracks[restoredLayer],root=restored.tracks.find(t=>t.id===host.id);
+   const piano=restored.tracks.findIndex(t=>t.pluginId==='vpiano');
+   root.instrumentRack.chains[0].nested=true;
+   middle.instrumentRack=mrt.MR.normalize({chains:[{target:''},{target:restored.tracks[piano].id,shift:12}]},true);
+   const pianoClips=()=>mrt.getIndexedProjectClipsByTrack(restored).get(piano);
+   check(pianoClips().length===1,'second destination');
+   await mrt.toggleFreezeTrack(restoredLayer,{tailSec:.05});
+   check(clips()[0].kind==='audio'&&pianoClips().length===1,'upstream freeze keeps downstream input');
+   check(mrt.getCachedClipMidiEvents(restored.tracks[piano],pianoClips()[0],16,restored)[0].p===72,'no lost octave after freeze');
+   await mrt.toggleFreezeTrack(piano,{tailSec:.05});
+   check(pianoClips().length===1&&pianoClips()[0].kind==='audio','nested freeze');
+   middle.instrumentRack.chains[1].shift=7;
+   check(pianoClips()[0].kind==='midi','nested print invalidation');
+   return {arrangement,session,freezePeak};
   }));
   assert.deepEqual(errors,[]);
-  console.log('MIDI racks, routing, stems, session, note-off, editor, package OK');
+  console.log('MIDI racks, nested routing, stems, Session, simulated Web MIDI, selector, editor, layer freeze and package OK');
  }finally{await b.close();}
 }
 run().catch(e=>{console.error(e,errors);process.exitCode=1;});
