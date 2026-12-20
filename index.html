@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v195">
+<meta name="vigilio-release" content="v196">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -6354,6 +6354,9 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Drum Rack.** Elige Kick, Snare, Hi-Hat o Tom / Perc en un pad sintetizado. Para un kick a 48 Hz, empieza con poco click y un barrido corto. Ajusta decay con el sub sonando. **Original del kit** vuelve al modelo anterior.
 - **Synth.** Formant, Comb y Dual Res están en F1 y F2. Para un Reese, prueba Formant con modulación leve de cutoff y compara a nivel semejante. En Global, **Matrix Adaptativa** sirve para movimientos rápidos. Comprueba la carga en el tramo más denso.
 - **Guitarra y bajo.** Afinación precisa activa la cuerda de retardo fraccional y Pick Snap. Cromático MIDI conserva la octava escrita en el bajo. Comprueba afinación antes de aplicar drive.
+- **LFO universal.** En la cadena de la pista, abre **LFO universal** o haz clic derecho en una perilla compatible. Usa **+ Vincular** para mover varios destinos con un mismo ciclo y **+ LFO** para ritmos independientes. Cada pista admite 24 LFO con hasta 32 destinos por LFO. Elige una división o Hz, ajusta profundidad, fase y rango, y pulsa **Aplicar y seguir** para escuchar los cambios. El botón **LFO** del carril abre ese destino. Sigue disponible el menú anterior con Mayús y clic derecho.
+- **Ejemplo de bajo.** Activa la banda 3 de EQ Eight y mueve su frecuencia entre 220 y 1200 Hz a 1/8. Vincula la ganancia de otra banda de pico de +2 a −2 dB. Baja Depth si el cambio tapa las notas. La línea turquesa muestra la combinación del carril y los LFO. La curva original sigue editable. Para comprobarlo compara con el LFO desactivado al mismo nivel.
+- **Alcance.** Por nota y Por golpe se evalúan al ataque de los eventos del arreglo. Las rutas continuas actúan sobre el procesador habilitado, según el modo, la banda y el modelo. La columna Modulable de las tablas describe la matriz de Vigilio Synth. Para el LFO universal usa los destinos de la pista, incluidos los de cada banda del EQ. Escucha el proyecto en Read. Off suspende la lectura en reproducción. La exportación conserva la automatización del proyecto.
 - **Automatización.** describeTrackAutomation(indice) expone destinos conectados al DSP. Guarda v entre 0 y 1 en los puntos y consulta el rango físico y la escala en el registro. Usa el ID estable del efecto. Prueba el valor al iniciar en mitad de un carril.
 - **V-Amp.** Usa Salida para igualar el volumen de comparación. **DSP alineado** activa bypass directo de Wah, Fuzz 4× y mezcla compensada de Phaser.
 
@@ -7475,7 +7478,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-745 parámetros de 35 familias en v195. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+745 parámetros de 35 familias en v196. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 315
 
@@ -7485,26 +7488,26 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Amode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Awave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
 | AbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
-| Aoct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
-| Asemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
-| Afine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| Apitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | No | Sí |
+| Aoct | OCT | number | -3 a 3 | 1 | 0 | — | Sí | Sí |
+| Asemi | SEM | number | -12 a 12 | 1 | 0 | — | Sí | Sí |
+| Afine | FIN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| Apitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | Sí | Sí |
 | Apos | WT POS | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Auni | UNISON | number | 1 a 16 | 1 | 1 | — | No | No |
-| Awidth | WIDTH | number | 0 a 100 | 1 | 80 | — | No | Sí |
-| Adet | DETUNE | number | 0 a 100 | 1 | 18 | — | No | Sí |
-| Ablend | BLEND | number | 0 a 100 | 1 | 70 | — | No | No |
-| Apan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| Alevel | LEVEL | number | 0 a 100 | 1 | 65 | — | No | Sí |
+| Awidth | WIDTH | number | 0 a 100 | 1 | 80 | — | Sí | Sí |
+| Adet | DETUNE | number | 0 a 100 | 1 | 18 | — | Sí | Sí |
+| Ablend | BLEND | number | 0 a 100 | 1 | 70 | — | Sí | No |
+| Apan | PAN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| Alevel | LEVEL | number | 0 a 100 | 1 | 65 | — | Sí | Sí |
 | Aphase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
 | Arand | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
 | Awarp | WARP | number | 0 a 5 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal · 5 = Hard Sync | No | No |
 | Aamount | AMOUNT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Aroute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
 | AmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
-| AmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| AmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | No | Sí |
-| AsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | No | Sí |
+| AmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| AmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | Sí | Sí |
+| AsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | Sí | Sí |
 | AgrnDens | DENS | number | 1 a 40 | 1 | 12 | — | No | No |
 | AgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
 | AgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
@@ -7512,26 +7515,26 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Bmode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Bwave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
 | BbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
-| Boct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
-| Bsemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
-| Bfine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| Bpitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | No | Sí |
-| Bpos | WT POS | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| Boct | OCT | number | -3 a 3 | 1 | 0 | — | Sí | Sí |
+| Bsemi | SEM | number | -12 a 12 | 1 | 0 | — | Sí | Sí |
+| Bfine | FIN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| Bpitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | Sí | Sí |
+| Bpos | WT POS | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Buni | UNISON | number | 1 a 16 | 1 | 1 | — | No | No |
-| Bwidth | WIDTH | number | 0 a 100 | 1 | 80 | — | No | Sí |
-| Bdet | DETUNE | number | 0 a 100 | 1 | 18 | — | No | Sí |
-| Bblend | BLEND | number | 0 a 100 | 1 | 70 | — | No | No |
-| Bpan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| Blevel | LEVEL | number | 0 a 100 | 1 | 65 | — | No | Sí |
+| Bwidth | WIDTH | number | 0 a 100 | 1 | 80 | — | Sí | Sí |
+| Bdet | DETUNE | number | 0 a 100 | 1 | 18 | — | Sí | Sí |
+| Bblend | BLEND | number | 0 a 100 | 1 | 70 | — | Sí | No |
+| Bpan | PAN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| Blevel | LEVEL | number | 0 a 100 | 1 | 65 | — | Sí | Sí |
 | Bphase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
 | Brand | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
 | Bwarp | WARP | number | 0 a 5 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal · 5 = Hard Sync | No | No |
-| Bamount | AMOUNT | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| Bamount | AMOUNT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Broute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
 | BmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
-| BmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| BmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | No | Sí |
-| BsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | No | Sí |
+| BmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| BmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | Sí | Sí |
+| BsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | Sí | Sí |
 | BgrnDens | DENS | number | 1 a 40 | 1 | 12 | — | No | No |
 | BgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
 | BgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
@@ -7539,26 +7542,26 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Cmode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Cwave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
 | CbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
-| Coct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
-| Csemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
-| Cfine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| Cpitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | No | Sí |
-| Cpos | WT POS | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| Coct | OCT | number | -3 a 3 | 1 | 0 | — | Sí | Sí |
+| Csemi | SEM | number | -12 a 12 | 1 | 0 | — | Sí | Sí |
+| Cfine | FIN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| Cpitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | Sí | Sí |
+| Cpos | WT POS | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Cuni | UNISON | number | 1 a 16 | 1 | 1 | — | No | No |
-| Cwidth | WIDTH | number | 0 a 100 | 1 | 80 | — | No | Sí |
-| Cdet | DETUNE | number | 0 a 100 | 1 | 18 | — | No | Sí |
-| Cblend | BLEND | number | 0 a 100 | 1 | 70 | — | No | No |
-| Cpan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| Clevel | LEVEL | number | 0 a 100 | 1 | 65 | — | No | Sí |
+| Cwidth | WIDTH | number | 0 a 100 | 1 | 80 | — | Sí | Sí |
+| Cdet | DETUNE | number | 0 a 100 | 1 | 18 | — | Sí | Sí |
+| Cblend | BLEND | number | 0 a 100 | 1 | 70 | — | Sí | No |
+| Cpan | PAN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| Clevel | LEVEL | number | 0 a 100 | 1 | 65 | — | Sí | Sí |
 | Cphase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
 | Crand | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
 | Cwarp | WARP | number | 0 a 5 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal · 5 = Hard Sync | No | No |
-| Camount | AMOUNT | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| Camount | AMOUNT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Croute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
 | CmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
-| CmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| CmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | No | Sí |
-| CsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | No | Sí |
+| CmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| CmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | Sí | Sí |
+| CsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | Sí | Sí |
 | CgrnDens | DENS | number | 1 a 40 | 1 | 12 | — | No | No |
 | CgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
 | CgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
@@ -7605,39 +7608,39 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | CspectralSource | Fuente espectral | number | 0 a 1 | 1 | 0 | — | No | No |
 | matrixDetail | Resolución Matrix | number | 0 a 2 | 1 | 0 | — | No | No |
 | bModAMode | B/C→A | number | 0 a 8 | 1 | 0 | 0 = B→A OFF · 1 = FM B→A · 2 = RM B→A · 3 = AM B→A · 4 = PM B→A · Sine · 5 = FM C→A · 6 = RM C→A · 7 = AM C→A · 8 = PM C→A · Sine | No | No |
-| bModADepth | DEPTH | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| bModADepth | DEPTH | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | F1on | ON | number | 0 a 1 | 1 | 0 | — | No | No |
 | F1type | TYPE | number | 0 a 8 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH · 4 = FORMANT · 5 = COMB · 6 = DUAL RES · 7 = COMB FB + · 8 = COMB FB − | No | No |
 | F1cut | CUTOFF | number | 0 a 100 | 1 | 75 | — | Sí | Sí |
-| F1res | RES | number | 0 a 100 | 1 | 10 | — | No | Sí |
-| F1drive | DRIVE | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| F1fat | FAT | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| F1pan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| F1mix | MIX | number | 0 a 100 | 1 | 100 | — | No | Sí |
-| F1level | LEVEL | number | 0 a 100 | 1 | 100 | — | No | Sí |
+| F1res | RES | number | 0 a 100 | 1 | 10 | — | Sí | Sí |
+| F1drive | DRIVE | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| F1fat | FAT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| F1pan | PAN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| F1mix | MIX | number | 0 a 100 | 1 | 100 | — | Sí | Sí |
+| F1level | LEVEL | number | 0 a 100 | 1 | 100 | — | Sí | Sí |
 | F2on | ON | number | 0 a 1 | 1 | 0 | — | No | No |
 | F2type | TYPE | number | 0 a 8 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH · 4 = FORMANT · 5 = COMB · 6 = DUAL RES · 7 = COMB FB + · 8 = COMB FB − | No | No |
-| F2cut | CUTOFF | number | 0 a 100 | 1 | 75 | — | No | Sí |
-| F2res | RES | number | 0 a 100 | 1 | 10 | — | No | Sí |
-| F2drive | DRIVE | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| F2fat | FAT | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| F2pan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| F2mix | MIX | number | 0 a 100 | 1 | 100 | — | No | Sí |
-| F2level | LEVEL | number | 0 a 100 | 1 | 100 | — | No | Sí |
+| F2cut | CUTOFF | number | 0 a 100 | 1 | 75 | — | Sí | Sí |
+| F2res | RES | number | 0 a 100 | 1 | 10 | — | Sí | Sí |
+| F2drive | DRIVE | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| F2fat | FAT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| F2pan | PAN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| F2mix | MIX | number | 0 a 100 | 1 | 100 | — | Sí | Sí |
+| F2level | LEVEL | number | 0 a 100 | 1 | 100 | — | Sí | Sí |
 | subOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
 | subDirect | DIRECT OUT | number | 0 a 1 | 1 | 0 | — | No | No |
 | subWave | SHAPE | number | 0 a 2 | 1 | 0 | 0 = SIN · 1 = TRI · 2 = SQR | No | No |
-| subOct | OCT | number | -3 a 0 | 1 | -1 | — | No | No |
-| subLevel | LEVEL | number | 0 a 100 | 1 | 50 | — | No | Sí |
+| subOct | OCT | number | -3 a 0 | 1 | -1 | — | Sí | No |
+| subLevel | LEVEL | number | 0 a 100 | 1 | 50 | — | Sí | Sí |
 | subRoute | ROUTE | number | 0 a 2 | 1 | 0 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
 | noiseOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
-| noiseLevel | LEVEL | number | 0 a 100 | 1 | 10 | — | No | Sí |
-| noiseColor | COLOR | number | 0 a 100 | 1 | 70 | — | No | Sí |
+| noiseLevel | LEVEL | number | 0 a 100 | 1 | 10 | — | Sí | Sí |
+| noiseColor | COLOR | number | 0 a 100 | 1 | 70 | — | Sí | Sí |
 | noiseRoute | ROUTE | number | 0 a 2 | 1 | 0 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
 | noiseType | Textura | number | 0 a 8 | 1 | 0 | 0 = White · 1 = Pink · 2 = Brown · 3 = Blue · 4 = Vinyl · 5 = Air · 6 = Metallic · 7 = Digital · 8 = WAV | No | No |
-| noisePitch | PITCH | number | -36 a 36 | 0.1 | 0 | — | No | Sí |
-| noisePan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| noiseWidth | WIDTH | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| noisePitch | PITCH | number | -36 a 36 | 0.1 | 0 | — | Sí | Sí |
+| noisePan | PAN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| noiseWidth | WIDTH | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | noisePhase | START | number | 0 a 99 | 1 | 0 | — | No | No |
 | noiseRandom | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
 | noiseSeed | SEED | number | 0 a 65535 | 1 | 0 | — | No | No |
@@ -7735,10 +7738,10 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | macro2 | M2 RATE | number | 0 a 100 | 1 | 0 | — | Sí | No |
 | macro3 | M3 TIGHT | number | 0 a 100 | 1 | 0 | — | Sí | No |
 | macro4 | M4 LIBRE | number | 0 a 100 | 1 | 0 | — | Sí | No |
-| macro5 | M5 BODE | number | 0 a 100 | 1 | 0 | — | No | No |
-| macro6 | M6 DELAY | number | 0 a 100 | 1 | 0 | — | No | No |
-| macro7 | M7 REV | number | 0 a 100 | 1 | 0 | — | No | No |
-| macro8 | M8 DRIVE | number | 0 a 100 | 1 | 0 | — | No | No |
+| macro5 | M5 BODE | number | 0 a 100 | 1 | 0 | — | Sí | No |
+| macro6 | M6 DELAY | number | 0 a 100 | 1 | 0 | — | Sí | No |
+| macro7 | M7 REV | number | 0 a 100 | 1 | 0 | — | Sí | No |
+| macro8 | M8 DRIVE | number | 0 a 100 | 1 | 0 | — | Sí | No |
 | fxDistOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | dist | DRIVE | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | distType | TYPE | number | 0 a 6 | 1 | 0 | — | No | No |
@@ -7746,7 +7749,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | distFilterMode | FILT MODE | number | 0 a 2 | 1 | 0 | — | No | No |
 | distFreq | FREQ | number | 40 a 16000 | 1 | 425 | — | No | Sí |
 | distQ | Q | number | 0.5 a 12 | 0.1 | 1.9 | — | No | No |
-| distMix | MIX | number | 0 a 100 | 1 | 100 | — | No | Sí |
+| distMix | MIX | number | 0 a 100 | 1 | 100 | — | Sí | Sí |
 | fxBodeOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
 | bodeMono | MONO IN | number | 0 a 1 | 1 | 0 | — | No | No |
 | bodeShift | SHIFT | number | -500 a 500 | 1 | 28 | — | No | Sí |
@@ -7757,8 +7760,8 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | bodeMix | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | fxDelayOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | delayMode | MODE | number | 0 a 1 | 1 | 1 | — | No | No |
-| delay | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| delayTime | L TIME | number | 20 a 1000 | 1 | 220 | — | No | Sí |
+| delay | MIX | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| delayTime | L TIME | number | 20 a 1000 | 1 | 220 | — | Sí | Sí |
 | delayR | R TIME | number | 20 a 1000 | 1 | 245 | — | No | No |
 | delayLink | LINK | number | 0 a 1 | 1 | 1 | — | No | No |
 | delaySync | BPM | number | 0 a 1 | 1 | 0 | — | No | No |
@@ -7769,7 +7772,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | convType | IR | number | 0 a 3 | 1 | 0 | — | No | No |
 | convAttack | ATTACK | number | 0 a 100 | 1 | 0 | — | No | No |
 | convDamp | DAMP | number | 400 a 16000 | 1 | 6800 | — | No | No |
-| reverb | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| reverb | MIX | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | fxChorusOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | chorus | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | fxEqOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
@@ -7777,7 +7780,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | eqLow | EQ LOW | number | -12 a 12 | 1 | 0 | — | No | No |
 | eqMidFreq | MID FREQ | number | 120 a 8000 | 1 | 850 | — | No | No |
 | eqMidGain | MID GAIN | number | -12 a 12 | 1 | 0 | — | No | No |
-| eq | EQ HIGH | number | -12 a 12 | 1 | 0 | — | No | Sí |
+| eq | EQ HIGH | number | -12 a 12 | 1 | 0 | — | Sí | Sí |
 | fxCompOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | comp | COMP | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | compMB | OTT MB | number | 0 a 1 | 1 | 0 | — | No | No |
@@ -7801,12 +7804,12 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| level | — | number | 0 a 150 | — | — | — | No | — |
-| pan | — | number | -100 a 100 | — | — | — | No | — |
-| pitch | — | number | -24 a 24 | — | — | — | No | — |
-| decay | — | number | 20 a 1800 | — | — | — | No | — |
-| attackMs | — | number | 0 a 80 | — | — | — | No | — |
-| fadeOutMs | — | number | 2 a 500 | — | — | — | No | — |
+| level | — | number | 0 a 150 | — | — | — | Sí | — |
+| pan | — | number | -100 a 100 | — | — | — | Sí | — |
+| pitch | — | number | -24 a 24 | — | — | — | Sí | — |
+| decay | — | number | 20 a 1800 | — | — | — | Sí | — |
+| attackMs | — | number | 0 a 80 | — | — | — | Sí | — |
+| fadeOutMs | — | number | 2 a 500 | — | — | — | Sí | — |
 | reverse | — | boolean | — | — | — | — | No | — |
 | mute | — | boolean | — | — | — | — | No | — |
 | solo | — | boolean | — | — | — | — | No | — |
@@ -7814,8 +7817,8 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | trimEnd | — | number | 10 a 100 | — | — | — | No | — |
 | playMode | — | string | — | — | — | oneshot · gate | No | — |
 | poly | — | string | — | — | — | mono · poly | No | — |
-| sendA | — | number | 0 a 100 | — | — | — | No | — |
-| sendB | — | number | 0 a 100 | — | — | — | No | — |
+| sendA | — | number | 0 a 100 | — | — | — | Sí | — |
+| sendB | — | number | 0 a 100 | — | — | — | Sí | — |
 
 En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afinación inicial en cents. Usa cero para conservar la respuesta anterior. En V-Sampler ajusta nivel y afinación por zona desde Mapa. Con RR por grupo se respeta la numeración RR. En Vigilio Synth el LFO Free sigue una fase compartida, mientras Retrig comienza al atacar la nota.
 
@@ -7824,20 +7827,20 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | — | string | — | — | "chicha" | clean · chicha · psychedelic · muted · spanish | No | — |
-| pickup | — | number | 0 a 2 | — | 1 | — | No | — |
-| pickBright | Pick Bright | number · % | 10 a 100 | 1 | 72 | — | No | — |
-| sustain | Sustain | number · % | 15 a 100 | 1 | 74 | — | No | — |
-| strumMs | Strum | number · ms | 0 a 32 | 1 | 10 | — | No | — |
-| tremolo | Trémolo | number · % | 0 a 100 | 1 | 0 | — | No | — |
-| vibrato | Vibrato | number · % | 0 a 100 | 1 | 28 | — | No | — |
-| vibSpeed | Vib Rate | number · % | 50 a 180 | 1 | 100 | — | No | — |
-| vibRise | Vib Rise | number · ms | 5 a 600 | 5 | 160 | — | No | — |
-| stringNoise | — | number | 0 a 100 | — | 24 | — | No | — |
-| gain | — | number | 0 a 120 | — | 85 | — | No | — |
+| pickup | — | number | 0 a 2 | — | 1 | — | Sí | — |
+| pickBright | Pick Bright | number · % | 10 a 100 | 1 | 72 | — | Sí | — |
+| sustain | Sustain | number · % | 15 a 100 | 1 | 74 | — | Sí | — |
+| strumMs | Strum | number · ms | 0 a 32 | 1 | 10 | — | Sí | — |
+| tremolo | Trémolo | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 28 | — | Sí | — |
+| vibSpeed | Vib Rate | number · % | 50 a 180 | 1 | 100 | — | Sí | — |
+| vibRise | Vib Rise | number · ms | 5 a 600 | 5 | 160 | — | Sí | — |
+| stringNoise | — | number | 0 a 100 | — | 24 | — | Sí | — |
+| gain | — | number | 0 a 120 | — | 85 | — | Sí | — |
 | pluckPrecision | Afinación precisa | boolean | — | — | false | — | No | — |
-| pickSnap | Pick Snap | number · % | 0 a 100 | 1 | 45 | — | No | — |
-| bodyMix | Cuerpo | number · % | 0 a 100 | 1 | 0 | — | No | — |
-| pluckBend | Tensión | number · ct | 0 a 35 | 1 | 0 | — | No | — |
+| pickSnap | Pick Snap | number · % | 0 a 100 | 1 | 45 | — | Sí | — |
+| bodyMix | Cuerpo | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| pluckBend | Tensión | number · ct | 0 a 35 | 1 | 0 | — | Sí | — |
 
 #### V-Guitar Pro · vguitarpro · 49
 
@@ -7855,43 +7858,43 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | cab | — | string | — | — | "Off" | Off · 1×10 · 1×12 · 2×12 · 4×12 · Open Back · Closed Back · IR | No | — |
 | split | Split | boolean | — | — | false | — | No | — |
 | invert | Invertir | boolean | — | — | false | — | No | — |
-| tone | Tono | number | 0 a 100 | 1 | 70 | — | No | — |
-| sustain | Sustain | number · % | 10 a 180 | 1 | 100 | — | No | — |
-| release | Release | number · ms | 20 a 1100 | 1 | 170 | — | No | — |
-| gain | Nivel | number · % | 0 a 120 | 1 | 75 | — | No | — |
-| pick | Púa | number | 0 a 100 | 1 | 45 | — | No | — |
-| attack | Ataque | number | 0 a 100 | 1 | 44 | — | No | — |
-| body | Cuerpo | number | 0 a 100 | 1 | 52 | — | No | — |
-| noise | Roce | number | 0 a 100 | 1 | 22 | — | No | — |
-| resonance | Simpatía | number | 0 a 100 | 1 | 21 | — | No | — |
-| width | Estéreo | number | 0 a 100 | 1 | 36 | — | No | — |
-| tension | Tensión | number · ct | 0 a 35 | 1 | 6 | — | No | — |
+| tone | Tono | number | 0 a 100 | 1 | 70 | — | Sí | — |
+| sustain | Sustain | number · % | 10 a 180 | 1 | 100 | — | Sí | — |
+| release | Release | number · ms | 20 a 1100 | 1 | 170 | — | Sí | — |
+| gain | Nivel | number · % | 0 a 120 | 1 | 75 | — | Sí | — |
+| pick | Púa | number | 0 a 100 | 1 | 45 | — | Sí | — |
+| attack | Ataque | number | 0 a 100 | 1 | 44 | — | Sí | — |
+| body | Cuerpo | number | 0 a 100 | 1 | 52 | — | Sí | — |
+| noise | Roce | number | 0 a 100 | 1 | 22 | — | Sí | — |
+| resonance | Simpatía | number | 0 a 100 | 1 | 21 | — | Sí | — |
+| width | Estéreo | number | 0 a 100 | 1 | 36 | — | Sí | — |
+| tension | Tensión | number · ct | 0 a 35 | 1 | 6 | — | Sí | — |
 | capo | Capo | number | 0 a 12 | 1 | 0 | — | No | — |
-| bend | Bend | number · st | -12 a 12 | 1 | 2 | — | No | — |
-| slide | Slide | number · ms | 15 a 1200 | 1 | 170 | — | No | — |
-| vibrato | Vibrato | number | 0 a 100 | 1 | 12 | — | No | — |
-| speed | Velocidad | number · Hz | 1 a 12 | 1 | 5 | — | No | — |
-| tremolo | Repiques | number | 0 a 100 | 1 | 0 | — | No | — |
-| accent | Acento | number | 0 a 100 | 1 | 38 | — | No | — |
+| bend | Bend | number · st | -12 a 12 | 1 | 2 | — | Sí | — |
+| slide | Slide | number · ms | 15 a 1200 | 1 | 170 | — | Sí | — |
+| vibrato | Vibrato | number | 0 a 100 | 1 | 12 | — | Sí | — |
+| speed | Velocidad | number · Hz | 1 a 12 | 1 | 5 | — | Sí | — |
+| tremolo | Repiques | number | 0 a 100 | 1 | 0 | — | Sí | — |
+| accent | Acento | number | 0 a 100 | 1 | 38 | — | Sí | — |
 | strumMs | Rasgueo | number · ms | 0 a 50 | 1 | 11 | — | No | — |
-| mute | Apagado | number | 0 a 100 | 1 | 58 | — | No | — |
-| ampTrem | Amp trem | number | 0 a 100 | 1 | 0 | — | No | — |
-| rate | Frecuencia | number · Hz | 1 a 14 | 1 | 5 | — | No | — |
+| mute | Apagado | number | 0 a 100 | 1 | 58 | — | Sí | — |
+| ampTrem | Amp trem | number | 0 a 100 | 1 | 0 | — | Sí | — |
+| rate | Frecuencia | number · Hz | 1 a 14 | 1 | 5 | — | Sí | — |
 | drive | Drive | number | 0 a 100 | 1 | 20 | — | No | — |
 | sag | Sag | number | 0 a 100 | 1 | 20 | — | No | — |
 | bias | Bias | number | -50 a 50 | 1 | 0 | — | No | — |
-| bass | Graves | number · dB | -12 a 12 | 1 | 0 | — | No | — |
-| mid | Medios | number · dB | -12 a 12 | 1 | 0 | — | No | — |
-| treble | Agudos | number · dB | -12 a 12 | 1 | 0 | — | No | — |
-| presence | Presencia | number · dB | -12 a 12 | 1 | 0 | — | No | — |
-| depth | Resonancia | number | 0 a 100 | 1 | 35 | — | No | — |
-| mic | Mic · eje | number | 0 a 100 | 1 | 44 | — | No | — |
-| distance | Distancia | number | 0 a 100 | 1 | 20 | — | No | — |
-| mix | Muestras | number · % | 0 a 100 | 1 | 66 | — | No | — |
-| height | Altura | number | 0 a 100 | 1 | 46 | — | No | — |
-| cable | Cable | number | 0 a 100 | 1 | 35 | — | No | — |
-| hum | Hum | number | 0 a 100 | 1 | 0 | — | No | — |
-| master | Master | number · % | 0 a 120 | 1 | 90 | — | No | — |
+| bass | Graves | number · dB | -12 a 12 | 1 | 0 | — | Sí | — |
+| mid | Medios | number · dB | -12 a 12 | 1 | 0 | — | Sí | — |
+| treble | Agudos | number · dB | -12 a 12 | 1 | 0 | — | Sí | — |
+| presence | Presencia | number · dB | -12 a 12 | 1 | 0 | — | Sí | — |
+| depth | Resonancia | number | 0 a 100 | 1 | 35 | — | Sí | — |
+| mic | Mic · eje | number | 0 a 100 | 1 | 44 | — | Sí | — |
+| distance | Distancia | number | 0 a 100 | 1 | 20 | — | Sí | — |
+| mix | Muestras | number · % | 0 a 100 | 1 | 66 | — | Sí | — |
+| height | Altura | number | 0 a 100 | 1 | 46 | — | Sí | — |
+| cable | Cable | number | 0 a 100 | 1 | 35 | — | Sí | — |
+| hum | Hum | number | 0 a 100 | 1 | 0 | — | Sí | — |
+| master | Master | number · % | 0 a 120 | 1 | 90 | — | Sí | — |
 
 #### V-Piano · vpiano · 36
 
@@ -7901,38 +7904,38 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | curve | Respuesta | string | — | — | "normal" | normal · soft · hard · custom | No | — |
 | poly | Polifonía | string | — | — | "64" | 32 · 64 · 128 · 256 | No | — |
 | repedal | Repedal | boolean | — | — | true | — | No | — |
-| bright | Brillo | number | 0 a 100 | 1 | 52 | — | No | — |
-| body | Cuerpo | number | 0 a 100 | 1 | 52 | — | No | — |
-| lid | Tapa | number | 0 a 100 | 1 | 63 | — | No | — |
-| decay | Duración | number | 20 a 160 | 1 | 100 | — | No | — |
-| gain | Ganancia | number | 0 a 120 | 1 | 72 | — | No | — |
-| dynamics | Dinámica | number | 0 a 100 | 1 | 74 | — | No | — |
-| hammer | Dureza | number | 0 a 100 | 1 | 53 | — | No | — |
-| strike | Impacto | number | 5 a 38 | 1 | 13 | — | No | — |
-| attack | Ataque | number · ms | 1 a 65 | 1 | 3 | — | No | — |
-| release | Salida | number · ms | 35 a 1400 | 1 | 215 | — | No | — |
-| stiffness | Rigidez | number | 0 a 100 | 1 | 50 | — | No | — |
-| unison | Unísono | number | 0 a 100 | 1 | 55 | — | No | — |
-| resonance | Simpatía | number | 0 a 100 | 1 | 44 | — | No | — |
-| stretch | Stretch | number · ct | -25 a 45 | 1 | 9 | — | No | — |
-| tune | La 4 | number · Hz | 415 a 466 | 0.1 | 440 | — | No | — |
-| action | Martillo | number | 0 a 100 | 1 | 28 | — | No | — |
-| keyNoise | Teclas | number | 0 a 100 | 1 | 18 | — | No | — |
-| damper | Apagador | number | 0 a 100 | 1 | 22 | — | No | — |
-| pedalNoise | Pedal | number | 0 a 100 | 1 | 14 | — | No | — |
-| half | Medio pedal | number | 0 a 100 | 1 | 60 | — | No | — |
-| width | Estéreo | number | 0 a 100 | 1 | 72 | — | No | — |
-| room | Sala | number | 0 a 100 | 1 | 22 | — | No | — |
-| distance | Distancia | number | 0 a 100 | 1 | 22 | — | No | — |
-| air | Ambiente | number | 0 a 100 | 1 | 24 | — | No | — |
-| balance | Perspectiva | number | -100 a 100 | 1 | 0 | — | No | — |
-| pickup | Pastilla | number | 0 a 100 | 1 | 51 | — | No | — |
-| drive | Drive | number | 0 a 100 | 1 | 12 | — | No | — |
-| tremolo | Trémolo | number | 0 a 100 | 1 | 23 | — | No | — |
-| rate | Velocidad | number · Hz | 1 a 12 | 0.1 | 4.2 | — | No | — |
-| chorus | Chorus | number | 0 a 100 | 1 | 19 | — | No | — |
-| sampleMix | Muestras | number | 0 a 100 | 1 | 70 | — | No | — |
-| touch | Curva | number | -90 a 90 | 1 | 0 | — | No | — |
+| bright | Brillo | number | 0 a 100 | 1 | 52 | — | Sí | — |
+| body | Cuerpo | number | 0 a 100 | 1 | 52 | — | Sí | — |
+| lid | Tapa | number | 0 a 100 | 1 | 63 | — | Sí | — |
+| decay | Duración | number | 20 a 160 | 1 | 100 | — | Sí | — |
+| gain | Ganancia | number | 0 a 120 | 1 | 72 | — | Sí | — |
+| dynamics | Dinámica | number | 0 a 100 | 1 | 74 | — | Sí | — |
+| hammer | Dureza | number | 0 a 100 | 1 | 53 | — | Sí | — |
+| strike | Impacto | number | 5 a 38 | 1 | 13 | — | Sí | — |
+| attack | Ataque | number · ms | 1 a 65 | 1 | 3 | — | Sí | — |
+| release | Salida | number · ms | 35 a 1400 | 1 | 215 | — | Sí | — |
+| stiffness | Rigidez | number | 0 a 100 | 1 | 50 | — | Sí | — |
+| unison | Unísono | number | 0 a 100 | 1 | 55 | — | Sí | — |
+| resonance | Simpatía | number | 0 a 100 | 1 | 44 | — | Sí | — |
+| stretch | Stretch | number · ct | -25 a 45 | 1 | 9 | — | Sí | — |
+| tune | La 4 | number · Hz | 415 a 466 | 0.1 | 440 | — | Sí | — |
+| action | Martillo | number | 0 a 100 | 1 | 28 | — | Sí | — |
+| keyNoise | Teclas | number | 0 a 100 | 1 | 18 | — | Sí | — |
+| damper | Apagador | number | 0 a 100 | 1 | 22 | — | Sí | — |
+| pedalNoise | Pedal | number | 0 a 100 | 1 | 14 | — | Sí | — |
+| half | Medio pedal | number | 0 a 100 | 1 | 60 | — | Sí | — |
+| width | Estéreo | number | 0 a 100 | 1 | 72 | — | Sí | — |
+| room | Sala | number | 0 a 100 | 1 | 22 | — | Sí | — |
+| distance | Distancia | number | 0 a 100 | 1 | 22 | — | Sí | — |
+| air | Ambiente | number | 0 a 100 | 1 | 24 | — | Sí | — |
+| balance | Perspectiva | number | -100 a 100 | 1 | 0 | — | Sí | — |
+| pickup | Pastilla | number | 0 a 100 | 1 | 51 | — | Sí | — |
+| drive | Drive | number | 0 a 100 | 1 | 12 | — | Sí | — |
+| tremolo | Trémolo | number | 0 a 100 | 1 | 23 | — | Sí | — |
+| rate | Velocidad | number · Hz | 1 a 12 | 0.1 | 4.2 | — | Sí | — |
+| chorus | Chorus | number | 0 a 100 | 1 | 19 | — | Sí | — |
+| sampleMix | Muestras | number | 0 a 100 | 1 | 70 | — | Sí | — |
+| touch | Curva | number | -90 a 90 | 1 | 0 | — | Sí | — |
 
 #### V-Orchestral Strings · vorchestra · 18
 
@@ -7941,21 +7944,21 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | model | Instrumento | string | — | — | "violin" | violin · viola · cello · doubleBass · electricViolin · violins · violas · cellos · basses · orchestra | No | — |
 | style | Articulación | string | — | — | "sustain" | sustain · legato · staccato · spiccato · pizzicato · tremolo · portamento · glissando · harmonics · colLegno · ponticello · tasto | No | — |
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
-| pressure | Presión | number · % | 0 a 100 | 1 | 67 | — | No | — |
-| speed | Velocidad | number · % | 0 a 100 | 1 | 63 | — | No | — |
-| contact | Posición | number · % | 0 a 100 | 1 | 47 | — | No | — |
-| friction | Fricción | number · % | 0 a 100 | 1 | 22 | — | No | — |
-| body | Cuerpo | number · % | 0 a 100 | 1 | 59 | — | No | — |
-| attack | Ataque | number · ms | 4 a 450 | 1 | 68 | — | No | — |
-| release | Salida | number · ms | 15 a 800 | 1 | 165 | — | No | — |
-| vibrato | Vibrato | number · % | 0 a 100 | 1 | 37 | — | No | — |
-| rate | Frecuencia | number · Hz | 3 a 9 | 0.1 | 5.7 | — | No | — |
-| glide | Deslizar | number · ms | 25 a 700 | 1 | 195 | — | No | — |
-| tremRate | Trémolo | number · Hz | 3 a 18 | 0.1 | 9.5 | — | No | — |
-| spread | Amplitud | number · % | 0 a 100 | 1 | 64 | — | No | — |
-| bright | Brillo | number · % | 0 a 100 | 1 | 55 | — | No | — |
-| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | No | — |
-| gain | Ganancia | number · % | 0 a 120 | 1 | 75 | — | No | — |
+| pressure | Presión | number · % | 0 a 100 | 1 | 67 | — | Sí | — |
+| speed | Velocidad | number · % | 0 a 100 | 1 | 63 | — | Sí | — |
+| contact | Posición | number · % | 0 a 100 | 1 | 47 | — | Sí | — |
+| friction | Fricción | number · % | 0 a 100 | 1 | 22 | — | Sí | — |
+| body | Cuerpo | number · % | 0 a 100 | 1 | 59 | — | Sí | — |
+| attack | Ataque | number · ms | 4 a 450 | 1 | 68 | — | Sí | — |
+| release | Salida | number · ms | 15 a 800 | 1 | 165 | — | Sí | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 37 | — | Sí | — |
+| rate | Frecuencia | number · Hz | 3 a 9 | 0.1 | 5.7 | — | Sí | — |
+| glide | Deslizar | number · ms | 25 a 700 | 1 | 195 | — | Sí | — |
+| tremRate | Trémolo | number · Hz | 3 a 18 | 0.1 | 9.5 | — | Sí | — |
+| spread | Amplitud | number · % | 0 a 100 | 1 | 64 | — | Sí | — |
+| bright | Brillo | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
+| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
+| gain | Ganancia | number · % | 0 a 120 | 1 | 75 | — | Sí | — |
 
 #### V-Woodwinds · vwoodwinds · 18
 
@@ -7964,21 +7967,21 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
 | model | Instrumento | string | — | — | "altoSax" | altoSax · tenorSax · baritoneSax · sopranoSax · flute · clarinet · bassClarinet · piccoloFlute · oboe · bassoon · englishHorn | No | — |
 | style | Articulación | string | — | — | "sustain" | sustain · legato · staccato · marcato · scoop · fall · growl · flutter · trillHalf · trillWhole · doit | No | — |
-| pressure | Soplo | number · % | 0 a 100 | 1 | 74 | — | No | — |
-| air | Aire | number · % | 0 a 100 | 1 | 23 | — | No | — |
-| attack | Ataque | number · ms | 3 a 170 | 1 | 31 | — | No | — |
-| tongue | Lengua | number · % | 0 a 100 | 1 | 54 | — | No | — |
-| body | Cuerpo | number · % | 0 a 100 | 1 | 48 | — | No | — |
-| bright | Brillo | number · % | 0 a 100 | 1 | 52 | — | No | — |
-| lip | Embocadura | number · % | 0 a 100 | 1 | 36 | — | No | — |
-| vibrato | Vibrato | number · % | 0 a 100 | 1 | 21 | — | No | — |
-| rate | Velocidad | number · Hz | 3 a 8.5 | 0.1 | 5.4 | — | No | — |
-| delay | Retardo | number · ms | 0 a 900 | 1 | 245 | — | No | — |
-| growl | Growl | number · % | 0 a 100 | 1 | 0 | — | No | — |
-| bendTime | Gesto | number · ms | 40 a 450 | 1 | 170 | — | No | — |
-| release | Salida | number · ms | 12 a 480 | 1 | 92 | — | No | — |
-| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | No | — |
-| gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | No | — |
+| pressure | Soplo | number · % | 0 a 100 | 1 | 74 | — | Sí | — |
+| air | Aire | number · % | 0 a 100 | 1 | 23 | — | Sí | — |
+| attack | Ataque | number · ms | 3 a 170 | 1 | 31 | — | Sí | — |
+| tongue | Lengua | number · % | 0 a 100 | 1 | 54 | — | Sí | — |
+| body | Cuerpo | number · % | 0 a 100 | 1 | 48 | — | Sí | — |
+| bright | Brillo | number · % | 0 a 100 | 1 | 52 | — | Sí | — |
+| lip | Embocadura | number · % | 0 a 100 | 1 | 36 | — | Sí | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 21 | — | Sí | — |
+| rate | Velocidad | number · Hz | 3 a 8.5 | 0.1 | 5.4 | — | Sí | — |
+| delay | Retardo | number · ms | 0 a 900 | 1 | 245 | — | Sí | — |
+| growl | Growl | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| bendTime | Gesto | number · ms | 40 a 450 | 1 | 170 | — | Sí | — |
+| release | Salida | number · ms | 12 a 480 | 1 | 92 | — | Sí | — |
+| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
+| gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | Sí | — |
 
 #### V-Brass · vbrass · 18
 
@@ -7987,36 +7990,36 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
 | model | Instrumento | string | — | — | "trumpetBb" | trumpetBb · trumpetC · mutedTrumpet · tenorTrombone · bassTrombone · tuba · horn · flugelhorn · cornet · piccolo · euphonium | No | — |
 | style | Articulación | string | — | — | "sustain" | sustain · staccato · marcato · legato · scoop · fall · doit · growl · flutter · shake · rip | No | — |
-| pressure | Soplo | number · % | 0 a 100 | 1 | 74 | — | No | — |
-| air | Aire | number · % | 0 a 100 | 1 | 18 | — | No | — |
-| attack | Ataque | number · ms | 3 a 170 | 1 | 31 | — | No | — |
-| tongue | Lengua | number · % | 0 a 100 | 1 | 54 | — | No | — |
-| body | Cuerpo | number · % | 0 a 100 | 1 | 48 | — | No | — |
-| bright | Brillo | number · % | 0 a 100 | 1 | 52 | — | No | — |
-| lip | Labios | number · % | 0 a 100 | 1 | 43 | — | No | — |
-| vibrato | Vibrato | number · % | 0 a 100 | 1 | 23 | — | No | — |
-| rate | Velocidad | number · Hz | 3 a 8.5 | 0.1 | 5.4 | — | No | — |
-| delay | Retardo | number · ms | 0 a 900 | 1 | 245 | — | No | — |
-| growl | Growl | number · % | 0 a 100 | 1 | 0 | — | No | — |
-| bendTime | Gesto | number · ms | 40 a 450 | 1 | 170 | — | No | — |
-| release | Salida | number · ms | 12 a 480 | 1 | 87 | — | No | — |
-| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | No | — |
-| gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | No | — |
+| pressure | Soplo | number · % | 0 a 100 | 1 | 74 | — | Sí | — |
+| air | Aire | number · % | 0 a 100 | 1 | 18 | — | Sí | — |
+| attack | Ataque | number · ms | 3 a 170 | 1 | 31 | — | Sí | — |
+| tongue | Lengua | number · % | 0 a 100 | 1 | 54 | — | Sí | — |
+| body | Cuerpo | number · % | 0 a 100 | 1 | 48 | — | Sí | — |
+| bright | Brillo | number · % | 0 a 100 | 1 | 52 | — | Sí | — |
+| lip | Labios | number · % | 0 a 100 | 1 | 43 | — | Sí | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 23 | — | Sí | — |
+| rate | Velocidad | number · Hz | 3 a 8.5 | 0.1 | 5.4 | — | Sí | — |
+| delay | Retardo | number · ms | 0 a 900 | 1 | 245 | — | Sí | — |
+| growl | Growl | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| bendTime | Gesto | number · ms | 40 a 450 | 1 | 170 | — | Sí | — |
+| release | Salida | number · ms | 12 a 480 | 1 | 87 | — | Sí | — |
+| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
+| gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | Sí | — |
 
 #### V-Andes Winds · vwinds · 10
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | — | string | — | — | "quena" | quena · quenacho · zampona · antara · toyo | No | — |
-| breath | Aire (Breath) | number · % | 0 a 100 | 1 | 34 | — | No | — |
-| chiff | Chiff (Caña) | number · % | 0 a 100 | 1 | 58 | — | No | — |
-| vibrato | Vibrato | number · % | 0 a 100 | 1 | 48 | — | No | — |
-| vibSpeed | Vib Rate | number · % | 50 a 180 | 1 | 100 | — | No | — |
-| vibRise | Vib Rise | number · ms | 5 a 600 | 5 | 220 | — | No | — |
-| glide | Glide Andino | number · % | 0 a 100 | 1 | 42 | — | No | — |
+| breath | Aire (Breath) | number · % | 0 a 100 | 1 | 34 | — | Sí | — |
+| chiff | Chiff (Caña) | number · % | 0 a 100 | 1 | 58 | — | Sí | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 48 | — | Sí | — |
+| vibSpeed | Vib Rate | number · % | 50 a 180 | 1 | 100 | — | Sí | — |
+| vibRise | Vib Rise | number · ms | 5 a 600 | 5 | 220 | — | Sí | — |
+| glide | Glide Andino | number · % | 0 a 100 | 1 | 42 | — | Sí | — |
 | trill | Trino Huayno | boolean | — | — | false | — | No | — |
 | hocket | Trenzado Ira/Arca | boolean | — | — | false | — | No | — |
-| gain | — | number | 0 a 120 | — | 88 | — | No | — |
+| gain | — | number | 0 a 120 | — | 88 | — | Sí | — |
 
 #### V-Andes Strings · vstrings · 7
 
@@ -8024,10 +8027,10 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | — | string | — | — | "charango" | charango · arpa | No | — |
 | strumPattern | — | string | — | — | "huayno" | huayno · repique · cumbia · pluck | No | — |
-| detune | Doble Cuerda | number · % | 0 a 100 | 1 | 45 | — | No | — |
-| body | Caja Madera | number · % | 0 a 100 | 1 | 68 | — | No | — |
-| bright | Brillo Uña | number · % | 15 a 100 | 1 | 76 | — | No | — |
-| gain | Nivel | number · % | 20 a 120 | 1 | 86 | — | No | — |
+| detune | Doble Cuerda | number · % | 0 a 100 | 1 | 45 | — | Sí | — |
+| body | Caja Madera | number · % | 0 a 100 | 1 | 68 | — | Sí | — |
+| bright | Brillo Uña | number · % | 15 a 100 | 1 | 76 | — | Sí | — |
+| gain | Nivel | number · % | 20 a 120 | 1 | 86 | — | Sí | — |
 | gliss | Glissando Arpa | boolean | — | — | false | — | No | — |
 
 #### V-Cumbia Keys · vkeys · 11
@@ -8035,16 +8038,16 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | — | string | — | — | "m1piano" | m1piano · organ · accordion · brass · lead · strings | No | — |
-| cutoff | Cutoff | number · Hz | 400 a 14500 | 100 | 7200 | — | No | — |
-| musette | Musette / Vibrato | number · % | 0 a 100 | 1 | 42 | — | No | — |
-| attack | Ataque | number · ms | 2 a 400 | 1 | 8 | — | No | — |
-| release | Release | number · ms | 40 a 1500 | 10 | 380 | — | No | — |
-| chorus | Detune / Ensamble | number · % | 0 a 100 | 1 | 35 | — | No | — |
-| gain | Nivel | number · % | 20 a 120 | 1 | 84 | — | No | — |
+| cutoff | Cutoff | number · Hz | 400 a 14500 | 100 | 7200 | — | Sí | — |
+| musette | Musette / Vibrato | number · % | 0 a 100 | 1 | 42 | — | Sí | — |
+| attack | Ataque | number · ms | 2 a 400 | 1 | 8 | — | Sí | — |
+| release | Release | number · ms | 40 a 1500 | 10 | 380 | — | Sí | — |
+| chorus | Detune / Ensamble | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
+| gain | Nivel | number · % | 20 a 120 | 1 | 84 | — | Sí | — |
 | keysAttackMode | Ataque variable | boolean | — | — | — | — | No | — |
 | rotary | Rotary | string | — | — | "off" | off · slow · fast | No | — |
 | keysHarmonics | Tiradores independientes | boolean | — | — | true | — | No | — |
-| bendIn | Bend inicial | number · % | -12 a 12 | 1 | -3 | — | No | — |
+| bendIn | Bend inicial | number · % | -12 a 12 | 1 | -3 | — | Sí | — |
 
 En Organ, los tiradores cambian las notas mantenidas en directo. Rotary modula panorama e intensidad desde la siguiente nota.
 
@@ -8055,12 +8058,12 @@ En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladore
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | — | string | — | — | "finger" | finger · pick · synth | No | — |
-| pickup | Pickup | number · % | 0 a 100 | 1 | 55 | — | No | — |
-| pickAtk | Pick Atk | number · % | 0 a 100 | 1 | 48 | — | No | — |
-| tone | Tone LPF | number · Hz | 300 a 6500 | 50 | 2400 | — | No | — |
-| decay | Decay | number · ms | 150 a 1500 | 20 | 650 | — | No | — |
-| subBoost | Sub Lock | number · % | 0 a 100 | 1 | 42 | — | No | — |
-| gain | Nivel | number · % | 20 a 120 | 1 | 90 | — | No | — |
+| pickup | Pickup | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
+| pickAtk | Pick Atk | number · % | 0 a 100 | 1 | 48 | — | Sí | — |
+| tone | Tone LPF | number · Hz | 300 a 6500 | 50 | 2400 | — | Sí | — |
+| decay | Decay | number · ms | 150 a 1500 | 20 | 650 | — | Sí | — |
+| subBoost | Sub Lock | number · % | 0 a 100 | 1 | 42 | — | Sí | — |
+| gain | Nivel | number · % | 20 a 120 | 1 | 90 | — | Sí | — |
 | fiveString | 5.ª cuerda B0 | boolean | — | — | false | — | No | — |
 | technique | Técnica | string | — | — | "normal" | normal · slap · pop · fretless · palmMute · slide | No | — |
 | chromatic | — | boolean | — | — | false | — | No | — |
@@ -8071,18 +8074,18 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| humanize | Humanize RR | number · % | 0 a 100 | 1 | 35 | — | No | — |
-| punch | Punch | number · % | 0 a 100 | 1 | 55 | — | No | — |
-| gain | — | number | 0 a 120 | — | 92 | — | No | — |
+| humanize | Humanize RR | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
+| punch | Punch | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
+| gain | — | number | 0 a 120 | — | 92 | — | Sí | — |
 | grooveStyle | — | string | — | — | "chicha" | chicha = Groove: Chicha Lima · selvatica = Groove: Selvática · huayno = Groove: Huayno · cumbia_arg = Groove: Cumbia Arg | No | — |
-| tune | Afinación | number · st | -7 a 7 | 1 | 0 | — | No | — |
+| tune | Afinación | number · st | -7 a 7 | 1 | 0 | — | Sí | — |
 
 #### V-Sampler Engine · vsampler · 18
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | stretchMode | — | string | — | — | "classic" | classic · tones · beats · texture · complex | No | — |
-| stretchPct | — | number | 50 a 200 | — | 100 | — | No | — |
+| stretchPct | — | number | 50 a 200 | — | 100 | — | Sí | — |
 | rrMode | Round-Robin | boolean | — | — | true | — | No | — |
 | rrIndependent | RR por grupo de zonas | boolean | — | — | — | — | No | — |
 | strictZones | Solo zonas coincidentes | boolean | — | — | — | — | No | — |
@@ -8090,15 +8093,15 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | loopOn | Loop Sustain | boolean | — | — | false | — | No | — |
 | loopStartXfade | Crossfade desde inicio del recorte | boolean | — | — | true | — | No | — |
 | transpose | transpose | number | -24 a 24 | — | — | — | No | — |
-| fineCents | fineCents | number | -100 a 100 | — | — | — | No | — |
-| attack | Attack | number · ms | 2 a 500 | 1 | 12 | — | No | — |
-| decay | Decay | number · ms | 20 a 2000 | 10 | 280 | — | No | — |
-| sustain | Sustain | number · % | 5 a 100 | 1 | 82 | — | No | — |
-| release | Release | number · ms | 30 a 1800 | 10 | 320 | — | No | — |
-| filterCut | Filter LPF | number · Hz | 250 a 17500 | 50 | 12500 | — | No | — |
-| filterRes | Resonance | number · q | 0.5 a 10 | 0.1 | 1.2 | — | No | — |
-| loopXfadeMs | loopXfadeMs | number | 0 a 40 | — | 8 | — | No | — |
-| gain | — | number | 0 a 120 | — | 88 | — | No | — |
+| fineCents | fineCents | number | -100 a 100 | — | — | — | Sí | — |
+| attack | Attack | number · ms | 2 a 500 | 1 | 12 | — | Sí | — |
+| decay | Decay | number · ms | 20 a 2000 | 10 | 280 | — | Sí | — |
+| sustain | Sustain | number · % | 5 a 100 | 1 | 82 | — | Sí | — |
+| release | Release | number · ms | 30 a 1800 | 10 | 320 | — | Sí | — |
+| filterCut | Filter LPF | number · Hz | 250 a 17500 | 50 | 12500 | — | Sí | — |
+| filterRes | Resonance | number · q | 0.5 a 10 | 0.1 | 1.2 | — | Sí | — |
+| loopXfadeMs | loopXfadeMs | number | 0 a 40 | — | 8 | — | Sí | — |
+| gain | — | number | 0 a 120 | — | 88 | — | Sí | — |
 
 #### EQ Eight · eq8 · 3
 
@@ -8112,7 +8115,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| mix | Dry/Wet | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| mix | Dry/Wet | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | rmsMs | — | number | 0 a 100 | — | 0 | — | No | — |
 | threshold | Thresh | number · dB | -45 a 0 | 0.5 | -18 | — | Sí | — |
 | ratio | Ratio | number · :1 | 1.2 a 20 | 0.2 | 4 | — | Sí | — |
@@ -8130,15 +8133,15 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | threshold | Thresh | number · dB | -60 a -6 | 1 | -36 | — | No | — |
 | floorDb | Floor | number · dB | -80 a -6 | 1 | -48 | — | No | — |
-| attack | Attack | number · ms | 0.5 a 100 | 0.5 | 2 | — | No | — |
-| release | Release | number · ms | 15 a 600 | 5 | 90 | — | No | — |
-| hpf | SC HPF | number · Hz | 20 a 600 | 5 | 80 | — | No | — |
+| attack | Attack | number · ms | 0.5 a 100 | 0.5 | 2 | — | Sí | — |
+| release | Release | number · ms | 15 a 600 | 5 | 90 | — | Sí | — |
+| hpf | SC HPF | number · Hz | 20 a 600 | 5 | 80 | — | Sí | — |
 
 #### De-Esser / Dyn EQ · deesser · 5
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| freq | Freq | number · Hz | 2500 a 12000 | 100 | 6200 | — | No | — |
+| freq | Freq | number · Hz | 2500 a 12000 | 100 | 6200 | — | Sí | — |
 | threshold | Thresh | number · dB | -48 a -4 | 1 | -24 | — | No | — |
 | amount | Amount | number · % | 0 a 100 | 1 | 55 | — | No | — |
 | listen | Escuchar banda de sibilancia aislada | boolean | — | — | false | — | No | — |
@@ -8164,34 +8167,34 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | mode | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode · 8 = Tape Knee | No | — |
 | autoGain | autoGain | boolean | — | — | 1 | — | No | — |
 | osLive | — | string | — | — | "4x" | none = 1× · 2x = 2× · 4x = 4× | No | — |
-| preCut | Pre HP | number · Hz | 20 a 1200 | 10 | 20 | — | No | — |
-| postCut | Post LP | number · Hz | 1200 a 20000 | 200 | 20000 | — | No | — |
+| preCut | Pre HP | number · Hz | 20 a 1200 | 10 | 20 | — | Sí | — |
+| postCut | Post LP | number · Hz | 1200 a 20000 | 200 | 20000 | — | Sí | — |
 | posMode | — | number | — | — | 1 | 0 = + Soft Clip · 1 = + Analog Tube · 2 = + Hard Clip · 3 = + Sine Fold · 4 = + Digital Step · 5 = + Asym Grit · 6 = + Even Bias · 7 = + Warm Diode · 8 = + Tape Knee | No | — |
 | negMode | — | number | — | — | 5 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode · 8 = - Tape Knee | No | — |
 | fbAmt | FB Amt | number · % | -90 a 90 | 1 | 52 | — | No | — |
-| fbDamp | Damp | number · Hz | 400 a 16000 | 100 | 4200 | — | No | — |
+| fbDamp | Damp | number · Hz | 400 a 16000 | 100 | 4200 | — | Sí | — |
 | previewHq | Vista previa HQ | boolean | — | — | true | — | No | — |
 
 #### Transient Shaper · trans · 4
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| attack | Attack | number · % | -100 a 100 | 1 | 25 | — | No | — |
-| sustain | Sustain | number · % | -100 a 100 | 2 | -10 | — | No | — |
-| mix | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
-| freq | Snap | number · Hz | 400 a 6000 | 50 | 1800 | — | No | — |
+| attack | Attack | number · % | -100 a 100 | 1 | 25 | — | Sí | — |
+| sustain | Sustain | number · % | -100 a 100 | 2 | -10 | — | Sí | — |
+| mix | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| freq | Snap | number · Hz | 400 a 6000 | 50 | 1800 | — | Sí | — |
 
 #### Track Delay & Space · trackfx · 9
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | dlRatio | R / L | number · % | 25 a 125 | 1 | 75 | — | No | — |
-| dlTime | Delay T | number · ms | 30 a 900 | 5 | 240 | — | No | — |
-| dlFb | Feedbk | number · % | 0 a 75 | 1 | 28 | — | No | — |
+| dlTime | Delay T | number · ms | 30 a 900 | 5 | 240 | — | Sí | — |
+| dlFb | Feedbk | number · % | 0 a 75 | 1 | 28 | — | Sí | — |
 | dlMix | Del Mix | number · % | 0 a 85 | 1 | 18 | — | Sí | — |
 | revMix | Rev Mix | number · % | 0 a 85 | 1 | 16 | — | Sí | — |
 | hiCut | HiCut | number · Hz | 1000 a 16000 | 100 | 7200 | — | Sí | — |
-| revPre | Rev Pre | number · ms | 0 a 250 | 1 | — | — | No | — |
+| revPre | Rev Pre | number · ms | 0 a 250 | 1 | — | — | Sí | — |
 | duck | Duck | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | room | Espacio | string | — | — | "classic" | classic · room · plate · hall · wood | No | — |
 
@@ -8201,26 +8204,26 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | phaseAlign | Compensa la latencia Dry/Wet y entre pistas. Desactiva para usar la ru | boolean | — | — | true | — | No | — |
 | matchLive | matchLive | boolean | — | — | true | — | No | — |
-| xLow | X-Low | number · Hz | 50 a 650 | 10 | 160 | — | No | — |
-| xHigh | X-High | number · Hz | 700 a 12000 | 100 | 3200 | — | No | — |
-| lowG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
-| midG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
-| highG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
+| xLow | X-Low | number · Hz | 50 a 650 | 10 | 160 | — | Sí | — |
+| xHigh | X-High | number · Hz | 700 a 12000 | 100 | 3200 | — | Sí | — |
+| lowG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | Sí | — |
+| midG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | Sí | — |
+| highG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | Sí | — |
 | lowD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
 | midD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
 | highD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
 | osLive | — | string | — | — | "4x" | none = 1× · 2x = 2× · 4x = 4× | No | — |
 | fbOn | Tuned Feedback post-suma | boolean | — | — | false | — | No | — |
-| outDb | Master | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
+| outDb | Master | number · dB | -18 a 12 | 0.5 | 0 | — | Sí | — |
 | lowBip | Saturación bipolar independiente +/- banda LOW | boolean | — | — | false | — | No | — |
 | lowM | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode · 8 = Tape Knee | No | — |
-| lowW | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| lowW | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | midBip | Saturación bipolar independiente +/- banda MID | boolean | — | — | false | — | No | — |
 | midM | — | number | — | — | 1 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode · 8 = Tape Knee | No | — |
-| midW | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| midW | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | highBip | Saturación bipolar independiente +/- banda HIGH | boolean | — | — | false | — | No | — |
 | highM | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode · 8 = Tape Knee | No | — |
-| highW | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| highW | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | dynamics | Compresión por banda | boolean | — | — | — | — | No | — |
 | lowNegM | — | number | — | — | 0 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode · 8 = - Tape Knee | No | — |
 | lowNegD | -Drive dB | number | 0 a 24 | 1 | 0 | — | No | — |
@@ -8234,8 +8237,8 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | highNegD | -Drive dB | number | 0 a 24 | 1 | 0 | — | No | — |
 | highThreshold | Thresh | number · dB | -60 a 0 | 1 | — | — | No | — |
 | highRatio | Ratio | number · :1 | 1 a 12 | 0.25 | — | — | No | — |
-| dynAtk | Attack | number · ms | 1 a 100 | 1 | — | — | No | — |
-| dynRel | Release | number · ms | 20 a 600 | 5 | — | — | No | — |
+| dynAtk | Attack | number · ms | 1 a 100 | 1 | — | — | Sí | — |
+| dynRel | Release | number · ms | 20 a 600 | 5 | — | — | Sí | — |
 | fbNote | — | number | — | — | 45 | 28 · 31 · 33 · 36 · 38 · 40 · 41 · 43 · 45 · 47 · 48 · 50 · 52 · 55 · 57 · 60 · 64 · 69 | No | — |
 | fbAmt | fbAmt | number | -85 a 85 | 1 | 45 | — | No | — |
 | fbDamp | fbDamp | number | 400 a 14000 | 100 | 4200 | — | No | — |
@@ -8348,15 +8351,15 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | delayMix | Mix | number · % | 0 a 75 | 2 | 26 | — | Sí | — |
 | delayTime | Time | number · ms | 60 a 480 | 5 | 210 | — | Sí | — |
 | delayFb | FB | number · % | 0 a 75 | 2 | 34 | — | Sí | — |
-| airAmt | airAmt | number | 0 a 100 | — | 30 | — | No | — |
+| airAmt | airAmt | number | 0 a 100 | — | 30 | — | Sí | — |
 | stringNoise | stringNoise | number | 0 a 100 | — | 24 | — | No | — |
 | gainMatch | Igualar nivel aparente al comparar presets | boolean | — | — | false | — | No | — |
 | wahRate | Auto | number · Hz | 0 a 5 | 0.1 | 0 | — | No | — |
 | fuzzDrive | Drive | number · dB | 0 a 24 | 1 | 9 | — | No | — |
 | phaserRate | Rate | number · Hz | 0.1 a 4 | 0.05 | 0.65 | — | No | — |
-| ampBright | Bright | number · % | 0 a 100 | 2 | 62 | — | No | — |
+| ampBright | Bright | number · % | 0 a 100 | 2 | 62 | — | Sí | — |
 | aligned | Wah en bypass directo, Fuzz 4× en Play y Export, Phaser con mezcla com | boolean | — | — | false | — | No | — |
-| springMix | Mix | number · % | 0 a 100 | 2 | 38 | — | No | — |
+| springMix | Mix | number · % | 0 a 100 | 2 | 38 | — | Sí | — |
 | springDecay | Decay | number · s | 0.4 a 3 | 0.05 | 1.45 | — | No | — |
 
 #### MIDI Scale / Chord / Arp · midifx · 9
@@ -8383,13 +8386,13 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| vol | — | number | 0 a 1.5 | — | — | — | No | — |
-| pan | — | number | -1 a 1 | — | — | — | No | — |
-| sendA | — | number | 0 a 1 | — | — | — | No | — |
-| sendB | — | number | 0 a 1 | — | — | — | No | — |
+| vol | — | number | 0 a 1.5 | — | — | — | Sí | — |
+| pan | — | number | -1 a 1 | — | — | — | Sí | — |
+| sendA | — | number | 0 a 1 | — | — | — | Sí | — |
+| sendB | — | number | 0 a 1 | — | — | — | Sí | — |
 | mute | — | boolean | — | — | — | — | No | — |
 | solo | — | boolean | — | — | — | — | No | — |
-| cutoff | — | number | 60 a 19000 | — | — | — | No | — |
+| cutoff | — | number | 60 a 19000 | — | — | — | Sí | — |
 
 #### Master · master · 9
 
@@ -11025,7 +11028,7 @@ function scheduleVoiceAutomation(c,v,basePatch,routes,t0,dur,evalAtFn,flags={},p
    .map(r=>lfoEffHz(Number(r[0].slice(3))||1,basePatch));
   const fine=basePatch.matrixDetail>=1;
   for(const r of routes)if(!r[4]&&lab.rhythmic(r[0]))rates.push(lab.mRate(r[0],basePatch,serumBpm(basePatch)));
-  const fastest=Math.max(1,...rates);
+  const fastest=Math.max(1,flags.modHz||0,...rates);
   grid=clamp(1/(fastest*(fine?16:8)),fine?.0025:.005,.025);
   for(const r of routes){
    if(r[4]||!targets.has(r[1])||!/^ENV[234]$/.test(r[0]))continue;
@@ -11168,10 +11171,10 @@ function scheduleVoiceAutomation(c,v,basePatch,routes,t0,dur,evalAtFn,flags={},p
 function scheduleGraphAutomation(c,sg,basePatch,routes,t0,dur,evalAtFn,flags={}){
  if(!sg||!evalAtFn||dur<=0.01)return;
  const rts=Array.isArray(routes)?routes:[];
- const mHit=dst=>[1,2,3,4,5,6,7,8].some(mi=>flags['macro'+mi]&&rts.some(r=>!r[4]&&r[0]==='M'+mi&&r[1]===dst))||(!!flags.modWheel&&rts.some(r=>!r[4]&&r[0]==='MW'&&r[1]===dst));
+ const mHit=dst=>flags[dst]||[1,2,3,4,5,6,7,8].some(mi=>flags['macro'+mi]&&rts.some(r=>!r[4]&&r[0]==='M'+mi&&r[1]===dst))||(!!flags.modWheel&&rts.some(r=>!r[4]&&r[0]==='MW'&&r[1]===dst));
  const nRev=mHit('reverb'), nDel=mHit('delay'), nTime=mHit('delayTime'), nEq=mHit('eq'), nDist=mHit('distMix');
  if(!nRev&&!nDel&&!nTime&&!nEq&&!nDist)return;
- const ts=__s2StepGrid(t0,dur,64);
+ const ts=__s2StepGrid(t0,dur,32768,flags.modHz?clamp(1/(16*flags.modHz),.003,.02):.025);
  ts.forEach((ti,idx)=>{
   const res=evalAtFn(ti)||{}, ep={...basePatch,...(res.patch||{})}, el=Math.max(0,ti-t0);
   const sr=(pm,val)=>{if(!pm)return;try{if(idx===0)pm.setValueAtTime(val,ti);else pm.linearRampToValueAtTime(val,ti);}catch{}};
@@ -13179,6 +13182,7 @@ function set(k,v){
  const prev=patch[k], next=clamp(Math.round(v/d.step)*d.step,d.min,d.max);
  if(prev===next)return;
  patch[k]=next;
+ window.__vdSynthTouch?.(k,next);
  if(LIVE_GRAPH_FIELDS.includes(k))rebuildLiveGraph();
  if(routes.length&&voices.size)ensureManualModulation();
  refresh(); updateAudio(); window.__vdOnSerumPatchChange?.({patch:{...patch},routes:routes.map(r=>[...r]),fxChain:[...(s2State?.fxChain||[])]});
@@ -13977,7 +13981,7 @@ window.s3SerumApi={
  redraw:()=>{try{build();keyboard();refresh();drawRoll();}catch{}},
  get liveRms(){if(!graph)return 0;let a=new Float32Array(graph.an.fftSize);graph.an.getFloatTimeDomainData(a);return Math.sqrt(a.reduce((s,v)=>s+v*v,0)/a.length)},
  getGraph:()=>graph,
- readModPatch,set,loadVariant,showLesson,midi,refresh,closeOscDetail,spectrumFFT,graphFor,serumOutputGain,voice,matrix,table,cutoff,D,S,modValue,wakeAnalyser,setNativeBandCompression,validateWaveCycles,trackHeldMirrorVoice,pumpPreviewAutomation:context=>{previewAudioContexts.add(context);ensureManualModulation();},compileVoiceAutomation,scheduleVoiceAutomation,scheduleGraphAutomation,runOfflineAutomationQueue,pumpLiveAutomation,
+ readModPatch,set,loadVariant,showLesson,midi,refresh,closeOscDetail,spectrumFFT,graphFor,serumOutputGain,voice,matrix,table,cutoff,D,S,modValue,wakeAnalyser,setNativeBandCompression,validateWaveCycles,trackHeldMirrorVoice,pumpPreviewAutomation:context=>{previewAudioContexts.add(context);ensureManualModulation();},voiceAutoTargets:[...VOICE_AUTO_TARGETS],compileVoiceAutomation,scheduleVoiceAutomation,scheduleGraphAutomation,runOfflineAutomationQueue,pumpLiveAutomation,
  syncLiveVisuals:()=>{
   const host=document.getElementById('vdDevSerum');
   if(!host||host.classList.contains('hidden')||host.offsetParent===null||host.closest('.vd-devcard.folded,.vd-pwin.minimized,.vd-pwin.shaded,.hidden'))return;
@@ -14958,6 +14962,7 @@ drawIdle(); syncUi();
 <script src="./vigilio-woodwinds.js"></script>
 <script src="./vigilio-orchestral-strings.js"></script>
 <script src="./vigilio-instrument-art.js"></script>
+<script src="./vigilio-modulation.js"></script>
 <script src="./vigilio-performance.js"></script>
 <script src="./vigilio-guitar-pro.js"></script>
 <script src="./vigilio-piano.js"></script>
@@ -18664,7 +18669,7 @@ function enabledGlueKeys(project,track){
  const spectralModules=new WeakMap(),spectralReady=new WeakSet();
  function staticDryVocoder(track,device){
   return device.type==='vocoder'&&Number(device.params?.mix??100)<=0&&
-   !track.automation?.['dev:'+device.id+':mix']?.length;
+   !track.automation?.['dev:'+device.id+':mix']?.length&&!VigilioMod.mapped(track,'dev:'+device.id+':mix');
  }
 
  const SPECTRAL_FIELDS={
@@ -19568,7 +19573,13 @@ function attachDynEqBand(ctx,tapNode,bf,b,stopSec=0,version=1,sidechainInput=nul
   }
  }
 function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,autoStopSec=0,devMap=null,compensateToMs=null,sidechainInput=null,registerLive=true,project=P,spectralLatencyRate=spectralReady.has(ctx)?ctx.sampleRate:0}={}){
- let cur=tr.pluginId==='vguitarpro'?VigilioGuitar.board(ctx,inNode,{...VigilioGuitar.defaults,...tr.pluginParams},renderMedia(ctx),bufferForCtx):inNode;
+ const boardTargets=tr.pluginId==='vguitarpro'&&devMap?new Map():null;
+ if(boardTargets)for(const key of guitarBoardKeys){
+  const field='inst:vguitarpro:'+key;
+  if(tr.automation?.[field]?.length||VigilioMod.mapped(tr,field))boardTargets.set(key,[]);
+ }
+ if(boardTargets?.size)devMap.guitar=boardTargets;
+ let cur=tr.pluginId==='vguitarpro'?VigilioGuitar.board(ctx,inNode,{...VigilioGuitar.defaults,...tr.pluginParams},renderMedia(ctx),bufferForCtx,boardTargets):inNode;
  const devs=tr.devices||[];
  const tracked=[];
  for(const d of devs){
@@ -19682,6 +19693,10 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,autoStopSec=0,d
    applySatShape(sh,crv,sh.oversample);
    const dcHp=ctx.createBiquadFilter(), postFilt=ctx.createBiquadFilter();
    configureSaturatorFilters(p,preFilt,postFilt,dcHp);
+   for(const [key,filter,type] of [['preCut',preFilt,'highpass'],['postCut',postFilt,'lowpass']]){
+    const field='dev:'+d.id+':'+key;
+    if((offline||!UI.autoOff)&&(tr.automation?.[field]?.length||VigilioMod.mapped(tr,field)))setOptionalFilter(filter,type,true);
+   }
    const outG=ctx.createGain();
    const compTrim=p.autoGain?computeSatAutoGain(crv):1;
    outG.gain.value=Math.pow(10,clamp(p.outDb??0,-18,12)/20)*compTrim;
@@ -19726,7 +19741,10 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,autoStopSec=0,d
    // Identical threshold/ratio/knee/release: slowComp passes first 45ms attack, fastComp clamps immediately
    atkSlowComp.threshold.value=-30; atkSlowComp.ratio.value=8; atkSlowComp.knee.value=0; atkSlowComp.attack.value=0.045; atkSlowComp.release.value=0.09;
    atkFastComp.threshold.value=-30; atkFastComp.ratio.value=8; atkFastComp.knee.value=0; atkFastComp.attack.value=0.0005; atkFastComp.release.value=0.09;
-   const mix=clamp((p.mix??100)/100,0,1);
+   const autoTrans=['mix','attack','sustain'].some(k=>tr.automation?.['dev:'+d.id+':'+k]?.length||VigilioMod.mapped(tr,'dev:'+d.id+':'+k));
+   const transMix=autoTrans?ctx.createGain():null;
+   if(transMix){transMix.gain.value=clamp((p.mix??100)/100,0,1);transMix.connect(outT);}
+   const mix=autoTrans?1:clamp((p.mix??100)/100,0,1);
    atkSlowG.gain.value=atkBoost*1.25*mix;
    atkFastG.gain.value=-atkBoost*1.25*mix;
    // Sustain upward/downward compressed body (isolates steady-state body separately from attack differential)
@@ -19735,11 +19753,11 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,autoStopSec=0,d
    dryG.gain.value=1;
    cur.connect(unityComp).connect(dryG).connect(outT);
    cur.connect(atkFilt);
-   atkFilt.connect(atkSlowComp).connect(atkSlowG).connect(outT);
-   atkFilt.connect(atkFastComp).connect(atkFastG).connect(outT);
-   cur.connect(susComp).connect(susBodyG).connect(outT);
+   atkFilt.connect(atkSlowComp).connect(atkSlowG).connect(transMix||outT);
+   atkFilt.connect(atkFastComp).connect(atkFastG).connect(transMix||outT);
+   cur.connect(susComp).connect(susBodyG).connect(transMix||outT);
    cur=outT;
-   if(!offline||devMap)tracked.push([d.id,{type:'trans',atkEq:atkFilt,atkSlowG,atkFastG,susComp,susBodyG,outT}]);
+   if(!offline||devMap)tracked.push([d.id,{type:'trans',transMix,atkEq:atkFilt,atkSlowG,atkFastG,susComp,susBodyG,outT}]);
   }else if(d.type==='shaper'){
    const p=d.params||{};
    const band=(p.band==='low'||p.band==='mid'||p.band==='high')?p.band:'full';
@@ -20013,7 +20031,7 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,autoStopSec=0,d
      const devices=rackBranchDevices(c);
      if(devices.length){
       const output=ctx.createGain();
-      connectDeviceChain(ctx,{devices},branch,output,{offline,autoStopSec,sidechainInput,registerLive:false,devMap});
+      connectDeviceChain(ctx,{devices,automation:tr.automation,modulators:tr.modulators},branch,output,{offline,autoStopSec,sidechainInput,registerLive:false,devMap,project,spectralLatencyRate});
       branch=output;
      }
      align(branch,latency-branchLatency).connect(cg).connect(wetSum);
@@ -20082,7 +20100,7 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,autoStopSec=0,d
    dlL.connect(mrg,0,0); dlR.connect(mrg,0,1);
    const wetBus=ctx.createGain(),detectorSource=cur;
    wetBus.connect(sum);
-   const depth=p.duck>0||tr.automation?.['dev:'+d.id+':duck']?.length
+   const depth=p.duck>0||tr.automation?.['dev:'+d.id+':duck']?.length||VigilioMod.mapped(tr,'dev:'+d.id+':duck')
     ?attachSpaceDuck(ctx,cur,wetBus,p.duck??0):null;
    mrg.connect(dlOut).connect(wetBus);
    const rvLp=ctx.createBiquadFilter(); rvLp.type='lowpass'; rvLp.frequency.value=hiCut; rvLp.Q.value=0.707;
@@ -20201,7 +20219,8 @@ function updateLiveDeviceParam(dev){
   }else if(nd.type==='trans'){
    const atkBoost=clamp(p.attack??0,-100,100)/100, susAmt=clamp(p.sustain??0,-100,100)/100;
    if(nd.atkEq){nd.atkEq.frequency.value=clamp(p.freq??1800,400,6000);nd.atkEq.gain.value=atkBoost*4.5;}
-   const mix=clamp((p.mix??100)/100,0,1);
+   if(nd.transMix)nd.transMix.gain.value=clamp((p.mix??100)/100,0,1);
+   const mix=nd.transMix?1:clamp((p.mix??100)/100,0,1);
    if(nd.atkSlowG)nd.atkSlowG.gain.value=atkBoost*1.25*mix;
    if(nd.atkFastG)nd.atkFastG.gain.value=-atkBoost*1.25*mix;
    if(nd.susComp)nd.susComp.release.value=clamp(0.16+Math.max(0,susAmt)*0.18,0.08,0.42);
@@ -21631,6 +21650,7 @@ function renderDeviceChain(){
  const presetNames=typeof FX_CHAIN_PRESETS!=='undefined'?Object.keys(FX_CHAIN_PRESETS):[];
  const trLatMs=getTrackLatencyMs(tr);
  addC.innerHTML=`<div class="row" style="justify-content:space-between;gap:4px"><span>+ Dispositivo Audio / MIDI</span><button type="button" id="vdTrackPdcBadge" class="mono" style="font-size:9px;color:var(--vd-cyan)" title="Ver ruta de audio, avisos y latencia de la pista y sus buses">PDC ${trLatMs.toFixed(1)}ms ↗</button></div>
+  <button type="button" id="vdModOpen" class="cyan" style="padding:5px 6px" title="Automatización y LFO de esta pista">∿ LFO universal · ${tr.modulators?.length||0}</button>
   <div class="vd-dev-addgrid">
    ${DEVICE_CATALOG.map(m=>`<button type="button" data-adddev="${m.type}" data-help="dev_${m.type}">${esc(m.name)}</button>`).join('')}
   </div>
@@ -21641,6 +21661,7 @@ function renderDeviceChain(){
    ${customNames.map(n=>`<option value="${esc(n)}">Mi cadena · ${esc(n)}</option>`).join('')}
   </select>
   <button type="button" id="vdSaveFxChainBtn" class="cyan" style="font-size:10px;padding:3px 6px">Guardar Chain</button>`;
+ addC.querySelector('#vdModOpen').onclick=()=>openTrackModulation(tr);
  addC.querySelector('#vdTrackPdcBadge').onclick=()=>openSignalReport(tr.id);
  host.appendChild(addC);
 
@@ -23436,7 +23457,7 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
   return window.__vdCaptureLiveAudioNodes(ctx, destNode, tr?.id||null, tStop, dNode=>triggerVInstNote(ctx, tr, midi, vel, when, dur, dNode, {...opts, _captured:true}));
  }
  const pid = tr.pluginId || 'vguitar';
- const p = {...makeDefaultVInstParams(pid,true), ...(tr.pluginParams||{})};
+ const p = {...makeDefaultVInstParams(pid,true), ...(opts.noteParams||tr.pluginParams||{})};
  const voiceState=vVoiceState(ctx,tr);
  const vNorm = clamp((vel||100)/127, 0.10, 1);
  const gainAmt = clamp((p.gain??85)/100, 0, 1.4) * clamp((vel||100)/127, 0.08, 1);
@@ -26630,6 +26651,10 @@ function wireVInstCardEvents(host, tr){
  host.querySelectorAll('[data-vip]').forEach(el=>el.oninput=()=>{
   const key = el.dataset.vip, val = +el.value;
   p[key] = val;
+  if(playbackState.playing){
+   const dest=noteTargets(tr.pluginId).find(d=>d.key===key);
+   if(dest)recordTouchAuto(tr,dest.id,normalizeDeviceAuto(dest,val));
+  }
   if(tr.pluginId==='vpiano'||tr.pluginId==='vguitarpro'||expressiveInstrument(tr.pluginId))updateExpressionControl(tr,key,val);
   if(tr.pluginId==='vkeys'){
    if(key==='cutoff'||key==='musette')delete p.accReg;
@@ -26656,6 +26681,8 @@ function wireVInstCardEvents(host, tr){
   el.value=val;
   if(val===p[k])return;
   pushHistory();p[k]=val;scheduleAutosave();
+  const dest=noteTargets(tr.pluginId).find(d=>d.key===k);
+  if(dest)recordTouchAuto(tr,dest.id,normalizeDeviceAuto(dest,val));
  });
  host.querySelectorAll('[data-visel]').forEach(el=>el.onchange=()=>{
   pushHistory(); const k = el.dataset.visel;
@@ -29144,6 +29171,7 @@ function migrateProjectSchema(obj){
   if(!Array.isArray(t.devices))t.devices=defaultDevicesForKind(t.kind,i===1?'reese':'');
   if(t.instFolded===undefined)t.instFolded=false;
   if(!t.automation)t.automation={vol:[],pan:[],cutoff:[],sendA:[],sendB:[]};
+  if(t.modulators)t.modulators=VigilioMod.sanitize(t.modulators);
   if(t.autoRegions!=null)t.autoRegions=Array.isArray(t.autoRegions)?t.autoRegions.filter(r=>r?.id&&typeof r.field==='string'&&Number.isFinite(r.start)&&Number.isFinite(r.end)&&r.start>=0&&r.end-r.start>=.001&&(!r.muted||Array.isArray(r.stored)&&r.stored.every(p=>Number.isFinite(p?.v)&&Number.isFinite(p?.bar)))):[];
   if(t.laneHeights&&typeof t.laneHeights!=='object')delete t.laneHeights;
   if(t.kind==='drum'&&obj.drumRacks&&Array.isArray(obj.drumRacks[t.id])){
@@ -31810,7 +31838,12 @@ const SERUM_AUTO_FIELDS=[
  ['serum:macro1','Serum Macro 1','macro1'],
  ['serum:macro2','Serum Macro 2','macro2'],
  ['serum:macro3','Serum Macro 3','macro3'],
- ['serum:macro4','Serum Macro 4','macro4']
+ ['serum:macro4','Serum Macro 4','macro4'],
+ ...[5,6,7,8].map(i=>['serum:macro'+i,'Vigilio Synth · Macro '+i,'macro'+i]),
+ ...['reverb','delay','delayTime','eq','distMix',...window.s3SerumApi.voiceAutoTargets].filter(k=>!['F1cut','Apos','Aamount'].includes(k)&&window.s3SerumApi.D[k]).map(k=>{
+  const group=/^[ABC]/.test(k)?'OSC '+k[0]:/^F[12]/.test(k)?'Filtro '+k[1]:k.startsWith('noise')?'Noise':k.startsWith('sub')?'Sub':k==='bModADepth'?'Mod':'FX';
+  return ['serum:'+k,group+' · '+(window.s3SerumApi.D[k].label||k)+' ('+k+')',k];
+ })
 ];
 window.vdGetLiveSerumAutoWheels=function(trackId){
  if(!trackId||UI.autoOff||!playbackState?.playing)return null;
@@ -31823,6 +31856,11 @@ window.vdGetLiveSerumAutoWheels=function(trackId){
   pbNorm:(Array.isArray(pbPts)&&pbPts.length)?clamp((valueAtAuto(pbPts,bar,0.5)-0.5)*2,-1,1):null,
   mwPct:(Array.isArray(mwPts)&&mwPts.length)?clamp(valueAtAuto(mwPts,bar,0)*100,0,100):null
  };
+};
+window.__vdSynthTouch=(k,value)=>{
+ if(!playbackState.playing||!SERUM_AUTO_FIELDS.some(([,,key])=>key===k))return;
+ const tr=P.tracks.find(t=>t.id===_loadedSerumTrackId),d=window.s3SerumApi.D[k];
+ if(tr&&d)recordTouchAuto(tr,'serum:'+k,normalizeDeviceAuto(d,value));
 };
 window.__vdOnSerumWheelChange=function(kind,val,opts={}){
  const tid=window._vdGetLoadedSerumTrackId?.();
@@ -31839,6 +31877,36 @@ window.__vdOnSerumWheelChange=function(kind,val,opts={}){
   recordTouchAuto(tr,fld,normVal);
  }
 };
+const padAutomation={
+ vdPadLevel:['level','Nivel',0,150,'%'],vdPadPan:['pan','Pan',-100,100,'%'],vdPadPitch:['pitch','Pitch',-24,24,'st'],
+ vdPadDecay:['decay','Decay',20,1800,'ms'],vdPadAtk:['attackMs','Attack',0,80,'ms'],vdPadFadeOut:['fadeOutMs','Fade out',2,500,'ms'],
+ vdPadSendA:['sendA','Send A',0,100,'%'],vdPadSendB:['sendB','Send B',0,100,'%']
+};
+function padTargets(pad){
+ return Object.values(padAutomation).map(([key,label,min,max,unit])=>({key,id:'pad:'+pad.note+':'+key,
+  label:'Por golpe · '+pad.note+' '+(pad.name||pad.type)+' · '+label,min,max,unit,scale:'linear'}));
+}
+function padMovement(track,project,rack){
+ const mod=VigilioMod.compile(track,project,k=>k.startsWith('pad:'));
+ if(!mod&&!Object.keys(track.automation||{}).some(k=>k.startsWith('pad:')&&track.automation[k]?.length))return null;
+ const groups=new Map();
+ for(const pad of rack)for(const d of padTargets(pad)){
+  const pts=track.automation?.[d.id],base=normalizeDeviceAuto(d,pad[d.key]??0),move=mod?.bind(d.id,base);
+  if(!move&&!pts?.length)continue;
+  if(!groups.has(pad))groups.set(pad,[]);
+  groups.get(pad).push({d,base,move,pts:pts?.slice().sort((a,b)=>a.bar-b.bar)});
+ }
+ return (source,bar)=>{
+  const fields=groups.get(source);if(!fields)return source;
+  const hit={...source};
+  for(const {d,base,move,pts} of fields){
+   const v=valueAtSortedAuto(pts,bar,base);
+   hit[d.key]=deviceAutoValue(d,move?move(bar,v):v);
+   if(d.key==='pitch'||d.key==='decay')enableEditableDrum(hit);
+  }
+  return hit;
+ };
+}
 function getAutoDefaultNorm(tr,field){
  if(!field||field==='vol')return tr?.vol??0.8;
  if(field==='pan')return clamp(((tr?.pan||0)+1)/2,0,1);
@@ -31846,6 +31914,16 @@ function getAutoDefaultNorm(tr,field){
  if(field==='cutoff')return clamp(((tr?.cutoff??18000)-200)/17800,0,1);
  if(field==='sendA')return clamp((tr?.sendA??0.1),0,1);
  if(field==='sendB')return clamp((tr?.sendB??0.08),0,1);
+ if(field.startsWith('pad:')){
+  const [,note,key]=field.split(':'),pad=P.drumRacks?.[tr.id]?.find(p=>p.note===+note);
+  const d=pad&&padTargets(pad).find(s=>s.key===key);
+  return d?normalizeDeviceAuto(d,pad[key]??0):.5;
+ }
+ if(field.startsWith('inst:')){
+  const spec=noteTargets(tr.pluginId).find(d=>d.id===field);
+  const v=spec&&(tr.pluginParams?.[spec.key]??makeDefaultVInstParams(tr.pluginId)?.[spec.key]);
+  return Number.isFinite(v)?normalizeDeviceAuto(spec,v):.5;
+ }
  if(field.startsWith('dev:')){
   const [,id,key]=field.split(':'),device=trackAutomationDevices(tr).find(d=>d.id===id);
   const spec=device&&DEVICE_AUTOMATION[device.type]?.[key];
@@ -31857,7 +31935,7 @@ function getAutoDefaultNorm(tr,field){
   return Number.isFinite(value)?normalizeDeviceAuto(spec,value):.5;
  }
  if(field.startsWith('serum:')){
-  const sk=field.slice(6), st=tr?P.serumStates?.[tr.id]:null, pVal=st?.patch?.[sk];
+  const sk=field.slice(6), st=tr?P.serumStates?.[tr.id]:null, pVal=st?.patch?.[sk]??window.s3SerumApi?.D?.[sk]?.val;
   if(pVal!==undefined){
    const dDef=window.s3SerumApi?.D?.[sk], mn=dDef?.min??0, mx=dDef?.max??100;
    return clamp((pVal-mn)/Math.max(1e-6,mx-mn),0,1);
@@ -31911,6 +31989,7 @@ function sweepLiveMixerPasses(){
    if(now<Math.max(end,forced?0:pass.lastInput)+tail)continue;
   }
   for(const strip of strips){
+   for(const source of strip.modSources?.values()||[]){source.stop();source.disconnect();}
    for(const [id,device] of strip.devMap){
     if(_liveDevNodes.get(id)===device)_liveDevNodes.delete(id);
     const controlSources=[...(device.lfos||[]),...(device.nodes||[]).map(band=>band.dyn?.thrBias).filter(Boolean)];
@@ -31965,14 +32044,18 @@ function serumTempoClock(project,useTempoMap=true){
   return {_tempoBpm:getTempoEventAtBar(project,startBar).bpm,_tempoBeats:beatsAt,_songSeconds:start,_labBeat:segments.reduce((b,x)=>x.sec<=start?x.beats+(start-x.sec)*x.bpm/60:b,0)};
  };
 }
-function collectSerumClipAuto(tr,cStart,cLen,patch,routes){
+function collectSerumClipAuto(tr,cStart,cLen,patch,routes,project=P){
+ const mod=VigilioMod.compile(tr,project,k=>k.startsWith('serum:'));
  const auto=tr?.automation||{}, api=window.s3SerumApi, D=api?.D||{};
  const activeFields=[], flags={};
  for(const [fld,_,sk] of SERUM_AUTO_FIELDS){
-  const pts=auto[fld];
-  if(Array.isArray(pts)&&pts.length){
-   activeFields.push({fld,sk,pts:pts.slice().sort((a,b)=>a.bar-b.bar)});
+  const points=auto[fld],d=D[sk];
+  const base=sk&&d?clamp(((patch[sk]??d.val)-d.min)/(d.max-d.min||1),0,1):.5;
+  const move=mod?.bind(fld,base);
+  if(move||points?.length){
+   activeFields.push({fld,sk,base,move,pts:points?.length?points.slice().sort((a,b)=>a.bar-b.bar):[]});
    flags[sk||'pitchBend']=true;
+   if(move)flags.modHz=mod.fastest;
   }
  }
  if(!activeFields.length){
@@ -31980,8 +32063,9 @@ function collectSerumClipAuto(tr,cStart,cLen,patch,routes){
  }
  const evalAtBar=bar=>{
   const ov={}; let bendCents=0;
-  for(const {fld,sk,pts} of activeFields){
-   const vNorm=clamp(valueAtSortedAuto(pts,bar,0.5),0,1);
+  for(const {fld,sk,pts,move,base} of activeFields){
+   const v=valueAtSortedAuto(pts,bar,base);
+   const vNorm=move?move(bar,v):clamp(v,0,1);
    if(fld==='serum:pitchBend'){bendCents=(vNorm-0.5)*2400;}
    else if(sk){const dDef=D[sk], mn=dDef?.min??0, mx=dDef?.max??100; ov[sk]=mn+vNorm*(mx-mn);}
   }
@@ -31997,7 +32081,7 @@ function collectSerumClipAuto(tr,cStart,cLen,patch,routes){
   const relKnots=pts.filter(pt=>pt.bar>=cStart-0.01&&pt.bar<=cStart+cLen+0.01).map(pt=>[Number((pt.bar-cStart).toFixed(4)),Number(pt.v.toFixed(4)),pt.curve||0,pt.shape||'']);
   return [fld,samp,relKnots];
  });
- return {hasAny:true,flags,basePatch,fingerprint:JSON.stringify(fpObj),evalAtBar};
+ return {hasAny:true,flags,basePatch,fingerprint:JSON.stringify(mod?[fpObj,tr.modulators,cStart,project.tempoMap]:fpObj),evalAtBar};
 }
 function clipSerumCacheKey(tr,c,bpm){
  const st=P.serumStates[tr.id]||{}, mfs=(tr.devices||[]).filter(d=>d.type==='midifx'&&d.on).map(d=>d.params||null);
@@ -33678,9 +33762,9 @@ function instrumentMediaRevisions(proj,tr){
 }
 function freezeArrangementSignature(proj,tr,clips){
  const state=proj.serumStates?.[tr.id],revs=instrumentMediaRevisions(proj,tr);
- const synthAuto=Object.fromEntries(Object.entries(tr.automation||{}).filter(([key])=>/^macro[1-8]$|^modWheel$/.test(key)));
+ const synthAuto=Object.fromEntries(Object.entries(tr.automation||{}).filter(([key])=>/^macro[1-8]$|^modWheel$|^(serum|inst|pad):/.test(key)));
  const json=JSON.stringify([proj.bpm,proj.tsNum,proj.tsDen,proj.tempoMap,_projectRenderState.get(proj)?.swing??UI.prSwing,
-  tr.kind,tr.pluginId,tr.pluginParams,tr.midiFx,synthAuto,state,revs,
+  tr.kind,tr.pluginId,tr.pluginParams,tr.midiFx,synthAuto,tr.modulators,state,revs,
   clips.map(({track,name,color,_sessPlaced,...clip})=>clip)]);
  let hash=2166136261;
  for(let i=0;i<json.length;i++)hash=Math.imul(hash^json.charCodeAt(i),16777619);
@@ -33698,11 +33782,11 @@ function rehearsalSignature(project,tr,c){
  const patch=project.serumStates?.[tr.id];
  const automation=SERUM_AUTO_FIELDS.map(([key])=>tr.automation?.[key]);
  return JSON.stringify([tr.id,project.bpm,project.tsNum,project.tsDen,project.tempoMap,
-  project.musicalSeed,UI.prSwing,patch,automation,_midiFxSig(tr),instrumentMediaRevisions(project,tr),c]);
+  project.musicalSeed,UI.prSwing,patch,automation,tr.modulators,_midiFxSig(tr),instrumentMediaRevisions(project,tr),c]);
 }
 function rehearsalFor(ctx,project,tr,c,lo,hi){
  const entry=rehearsalBuffers.get(c);
- if(!entry||entry.lo!==lo||entry.hi!==hi||entry.buffer.sampleRate!==ctx.sampleRate)return null;
+ if(UI.autoOff||!entry||entry.lo!==lo||entry.hi!==hi||entry.buffer.sampleRate!==ctx.sampleRate)return null;
  if(entry.signature!==rehearsalSignature(project,tr,c)){
   rehearsalBuffers.delete(c);
   return null;
@@ -33911,6 +33995,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
   const padMap=new Map();
   if(Array.isArray(rack))for(const pd of rack)if(pd&&pd.note!==undefined)padMap.set(pd.note|0,pd);
   const lastChokeVoice=new Map();
+  const hitAt=offline||!UI.autoOff?padMovement(tr,proj,rack):null;
   const drumVoices=deferred?(strip._drumVoices??=new Map()):lastChokeVoice;
   for(let i=0;i<sortedNotes.length;i++){
    const n=sortedNotes[i];
@@ -33952,10 +34037,11 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
     }
    }else if(opts.onlyTrackIdx!==null&&pt!=='track'&&opts.onlyPadNote==null)continue;
    else if(opts.onlyBusId!==null&&!targetBusMatch)continue;
+   const hit=hitAt?hitAt(pad,nb):pad;
    const sent=channel?.strip??strip;
-   const rIn=(channel||strip.padInput||opts.incremental||sent.directFrames)&&pad.sendA>0?arrangementPadReturn(ctx,sent,opts.rIn,sent.revFrames):opts.rIn;
-   const dL=(channel||strip.padInput||opts.incremental||sent.directFrames)&&pad.sendB>0?arrangementPadReturn(ctx,sent,opts.dL,sent.dlFrames):opts.dL;
-   const dv=connectAndTriggerDrumPad(ctx,tr,rack,pad,n.v??105,durSec,hitT,padDest,{rIn,dL,offline,sources,chokeMap:lastChokeVoice,voices:drumVoices,trackGated:opts.incremental});
+   const rIn=(channel||strip.padInput||opts.incremental||sent.directFrames)&&hit.sendA>0?arrangementPadReturn(ctx,sent,opts.rIn,sent.revFrames):opts.rIn;
+   const dL=(channel||strip.padInput||opts.incremental||sent.directFrames)&&hit.sendB>0?arrangementPadReturn(ctx,sent,opts.dL,sent.dlFrames):opts.dL;
+   const dv=connectAndTriggerDrumPad(ctx,tr,rack,hit,n.v??105,durSec,hitT,padDest,{rIn,dL,offline,sources,chokeMap:lastChokeVoice,voices:drumVoices,trackGated:opts.incremental});
    if(!offline&&dv){
     if(dv.src)_trackStripPushSrc(strip,dv.src);
     const pIdx=rack.indexOf(pad);
@@ -34009,8 +34095,8 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    const st=proj.serumStates[tr.id]||makeSerumPreset('reese'), api=window.s3SerumApi;
    if(api&&api.voice&&api.graphFor){
     const routes=st.routes||[];
-    const sAuto=collectSerumClipAuto(!offline&&UI.autoOff?null:tr,c.start,c.len,st.patch,routes);
-    const graphAuto=dest=>sAuto.hasAny&&routes.some(([src,param,,,disabled])=>!disabled&&param===dest&&
+    const sAuto=collectSerumClipAuto(!offline&&UI.autoOff?null:tr,c.start,c.len,st.patch,routes,proj);
+    const graphAuto=dest=>!!sAuto.flags[dest]||sAuto.hasAny&&routes.some(([src,param,,,disabled])=>!disabled&&param===dest&&
      ((/^M[1-8]$/.test(src)&&sAuto.flags['macro'+src[1]])||(src==='MW'&&sAuto.flags.modWheel)));
     const clipOptions=(!offline||opts.offlineWindow||opts.freezeSynth)?{
      transport:true,offlineWindow:!!opts.offlineWindow,destination:strip.inN,automatesReverb:graphAuto('reverb'),
@@ -34138,6 +34224,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
   const expression=playbackMidiExpression(c);
   const isGuitar=tr.pluginId==='vguitarpro';
   const procNotes=getCachedClipMidiEvents(tr,c,spb);
+  const noteAt=offline||!UI.autoOff?noteAutomation(tr,proj):null;
   const guitarMap=isGuitar?VigilioGuitar.plan(tr.pluginParams,procNotes):null;
   let lastStep=-999, chordIdx=0;
   for(const n of procNotes){
@@ -34146,7 +34233,8 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    if(Math.abs(n.s-lastStep)<0.05)chordIdx++; else{chordIdx=0;lastStep=n.s;}
    const sw=(Math.round(n.s)%2===1)?swingAmt*0.25:0;
    const nb=c.start+(n.s+sw)/spb,off=Math.min(c.start+c.len,nb+n.d/spb);
-   const gesture=pedals?VigilioPiano.gesture(pedals,n.channel??0,nb,off,tAt,tr.pluginParams?.repedal!==false,tr.pluginParams?.half):null;
+   const noteParams=noteAt&&nb<endBar?noteAt(nb):null;
+   const gesture=pedals?VigilioPiano.gesture(pedals,n.channel??0,nb,off,tAt,tr.pluginParams?.repedal!==false,noteParams?.half??tr.pluginParams?.half):null;
    const ne=gesture?.end??Math.min(c.start+c.len,midiSustainedEnd(c,expression.get(n.channel??0),nb+n.d/spb));
    if(nb>=endBar||ne<=startBar||ne<=nb)continue;
    const t0=tAt(Math.max(startBar,nb)), dur=Math.max(.002,tAt(ne)-t0);
@@ -34165,6 +34253,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
     noteOpts.at=bar=>tAt(c.start+bar);
     noteOpts.index=midiLaneIndex;
    }
+   if(noteParams)noteOpts.noteParams=noteParams;
    let trigMeta=null;
    if(!offline&&!pedals&&!isGuitar&&!expressiveInstrument(tr.pluginId)&&typeof window.__vdCaptureLiveAudioNodes==='function'){
     window.__vdCaptureLiveAudioNodes(ctx,null,tr.id,t0+dur+1.8,()=>{trigMeta=triggerVInstNote(ctx,tr,n.p,n.v,t0,dur,strip.inN,noteOpts);});
@@ -34210,7 +34299,7 @@ function computeAllTrackAudibility(proj=P, opts={}){
   });
   if(soloInPlace)for(const [key,field] of [['revOut','sendA'],['dlOut','sendB']]){
    const bus=byId.get(proj.master?.[key]);
-   if(bus&&tracks.some((t,i)=>!t.mute&&(soloed(t)||parents[i].some(parent=>soloedBusIds.has(parent.id)))&&((t[field]||0)>0||t.automation?.[field]?.some(pt=>pt.v>0)))){
+   if(bus&&tracks.some((t,i)=>!t.mute&&(soloed(t)||parents[i].some(parent=>soloedBusIds.has(parent.id)))&&((t[field]||0)>0||t.automation?.[field]?.some(pt=>pt.v>0)||VigilioMod.mapped(t,field)))){
     neededBusIds.add(bus.id);
     busAncestors(bus,byId).forEach(parent=>neededBusIds.add(parent.id));
    }
@@ -34321,8 +34410,21 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   mBus=masterIn; rIn=revConv; dL=dlNodeL;
  }
 
- const scheduleParam=(param,pts,def,mapFn=v=>v)=>{
+ const scheduleParam=(param,pts,def,mapFn=v=>v,mod,field)=>{
   const points=(!offline&&UI.autoOff)||!pts?.length?null:pts.slice().sort((a,b)=>a.bar-b.bar);
+  const move=mod?.bind(field,def);
+  if(move&&endBar>startBar){
+   const start=hasTM?t0Ref:startBar*sec;
+   // Isolate the live curve from manual .value and setTargetAtTime edits.
+   const duration=tAt(endBar)-when,baseline=offline?0:param.value;
+   const source=offline?null:ctx.createConstantSource();
+   VigilioMod.schedule(source?.offset||param,mod,start,duration,when,bar=>mapFn(move(bar,valueAtSortedAuto(points,bar,def)))-baseline,field);
+   if(source){
+    source.connect(param);source.start(when);source.stop(when+duration+30);
+    (mod.sources??=new Map()).set(param,source);
+   }
+   return;
+  }
   const value=bar=>mapFn(valueAtSortedAuto(points,bar,def));
   param.setValueAtTime(value(startBar),when);
   if(!points)return;
@@ -34423,31 +34525,38 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   const preRetGate=t.sendAPre||t.sendBPre?ctx.createGain():null;
   if(preRetGate){preRetGate.gain.value=retGateG.gain.value;scG.connect(preRetGate);}
   // Extra strips start flat, without a second 18 kHz filter on the original sound.
+  const mod=offline||!UI.autoOff?VigilioMod.compile(t,proj,k=>!k.startsWith('serum:')&&(!k.startsWith('inst:')||devMap.guitar?.has(k.split(':')[2]))&&!k.startsWith('pad:')):null;
+  if(devMap.guitar&&(offline||!UI.autoOff))for(const [key,connections] of devMap.guitar){
+   const d=noteTargets(t.pluginId).find(x=>x.key===key);
+   if(d)for(const [param,convert] of connections)scheduleParam(param,t.automation?.[d.id],getAutoDefaultNorm(t,d.id),v=>convert(deviceAutoValue(d,v)),mod,d.id);
+  }
   const unityInput=flatPadInput(t);
-  scheduleParam(lpf.frequency,t.automation?.cutoff,unityInput?ctx.sampleRate/2:1,v=>v>1?v:clamp(200+v*17800,60,19000));
-  scheduleParam(fader.gain,t.automation?.vol,t.vol,v=>clamp(v,0,1.5));
-  scheduleParam(panN.pan,t.automation?.pan,(t.pan+1)/2,v=>clamp(v*2-1,-1,1));
+  scheduleParam(lpf.frequency,t.automation?.cutoff,unityInput&&!mod?.fields.has('cutoff')?ctx.sampleRate/2:1,v=>v>1?v:clamp(200+v*17800,60,19000),mod,'cutoff');
+  scheduleParam(fader.gain,t.automation?.vol,t.vol,v=>clamp(v,0,1.5),mod,'vol');
+  scheduleParam(panN.pan,t.automation?.pan,(t.pan+1)/2,v=>clamp(v*2-1,-1,1),mod,'pan');
   const allowReturns=includeReturns!==false;
   const skipped=skippedFrames(busTarget),tapNodes=[];
   if(rIn&&allowReturns&&!routeIncludes(returnA,t.id)&&(onlyBusId===null||dryAudible||busRevMatch)){
    const send=(t.sendAPre?preRetGate:retGateG).connect(sAG);
    window.vdPhase.align(ctx,send,Math.max(0,skipped-revFrames),tapNodes).connect(rIn);
-   scheduleParam(sAG.gain,t.automation?.sendA,t.sendA||0);
+   scheduleParam(sAG.gain,t.automation?.sendA,t.sendA||0,v=>v,mod,'sendA');
   }
   if(dL&&allowReturns&&!routeIncludes(returnB,t.id)&&(onlyBusId===null||dryAudible||busDlMatch)){
    const send=(t.sendBPre?preRetGate:retGateG).connect(sBG);
    window.vdPhase.align(ctx,send,Math.max(0,skipped-dlFrames),tapNodes).connect(dL);
-   scheduleParam(sBG.gain,t.automation?.sendB,t.sendB||0);
+   scheduleParam(sBG.gain,t.automation?.sendB,t.sendB||0,v=>v,mod,'sendB');
   }
-  if(!bypassDevices&&t.automation&&(offline||!UI.autoOff)){
+  if(!bypassDevices&&(t.automation||mod)&&(offline||!UI.autoOff)){
    const devices=new Map(trackAutomationDevices(t).map(d=>[d.id,d]));
-   for(const [field,pts] of Object.entries(t.automation)){
-    if(!field.startsWith('dev:')||!Array.isArray(pts)||!pts.length)continue;
+   const keys=Object.keys(t.automation||{});
+   for(const field of mod?new Set([...keys,...mod.fields.keys()]):keys){
+    const pts=t.automation?.[field];
+    if(!field.startsWith('dev:')||(!pts?.length&&!mod?.fields.has(field)))continue;
     const [,deviceId,key]=field.split(':'),device=devices.get(deviceId),nodes=devMap.get(deviceId);
     const definition=device&&DEVICE_AUTOMATION[device.type]?.[key];
     if(!nodes||!definition)continue;
     for(const [param,convert] of definition.bind(nodes,device.params||{})){
-     if(param)scheduleParam(param,pts,0,v=>convert(deviceAutoValue(definition,v)));
+     if(param)scheduleParam(param,pts,mod?getAutoDefaultNorm(t,field):0,v=>convert(deviceAutoValue(definition,v)),mod,field);
     }
    }
   }
@@ -34455,7 +34564,7 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   if(an){an.fftSize=256;(UI.mixPreMeter?scG:muteSoloG).connect(an);}
   const detectorTap=detectorInputs.get(i);
   const ownedNodes=[inN,eqL,eqM,eqH,lpf,scG,fader,panN,retGateG,preRetGate,sAG,sBG,an,detectorTap,...tapNodes];
-  trackStripNodes.push({inN,scG,fader,panN,detectorTap,muteSoloG,retGateG,preRetGate,muteGates,eqL,eqM,eqH,sAG,sBG,an,devMap,ownedNodes,directFrames,revFrames,dlFrames,busId:t.busId,dryAudible,userAudible:aud.userAudible??dryAudible,returnsAudible:aud.returnsAudible});
+  trackStripNodes.push({modSources:mod?.sources,inN,scG,fader,panN,detectorTap,muteSoloG,retGateG,preRetGate,muteGates,eqL,eqM,eqH,sAG,sBG,an,devMap,ownedNodes,directFrames,revFrames,dlFrames,busId:t.busId,dryAudible,userAudible:aud.userAudible??dryAudible,returnsAudible:aud.returnsAudible});
  }
  // One lookup per graph. MIDI and choke state stay on the rack. Each channel owns its own inserts.
  for(let i=reused;i<proj.tracks.length;i++){
@@ -35003,7 +35112,7 @@ function mixMenu(e,i){
     if(!raw?.trim()||group.some(t=>!P.tracks.includes(t)))return;
     const db=Number(raw.replace(',','.')),gain=10**(db/20);
     if(!Number.isFinite(db)||db< -48||db>12||group.some(t=>t.vol*gain>1.5))return toast('Ajuste cancelado. Comprueba los límites de los faders.');
-    if(group.some(t=>t.automation?.vol?.length))return toast('Hay volumen automatizado en la selección. Ajusta las curvas o el bus.');
+    if(group.some(t=>t.automation?.vol?.length||VigilioMod.mapped(t,'vol')))return toast('Hay volumen automatizado en la selección. Ajusta las curvas o el bus.');
     if(!db)return;
     pushHistory();
     for(const t of group){t.vol*=gain;for(const sn of getLiveTrackStrips(P.tracks.indexOf(t)))smoothLiveParameter(sn.fader?.gain,t.vol);}
@@ -35011,7 +35120,7 @@ function mixMenu(e,i){
    }},{sep:true});
   }
   for(const [key,label] of [['solo','Solo'],['mute','Mute'],['arm','Armadas'],['auto','Con automatización'],['active','Señal en pistas visibles']]){
-   const items=trList.flatMap((tr,idx)=>(key==='auto'?Object.values(tr.automation||{}).some(a=>a?.length):key==='active'?headMeters.get(idx)?.peak>.001:tr[key])?[{label:tr.name,run:()=>revealMixTrack(idx)}]:[]);
+   const items=trList.flatMap((tr,idx)=>(key==='auto'?(tr.modulators?.length||Object.values(tr.automation||{}).some(a=>a?.length)):key==='active'?headMeters.get(idx)?.peak>.001:tr[key])?[{label:tr.name,run:()=>revealMixTrack(idx)}]:[]);
    actions.push({label:label+' · '+items.length,disabled:!items.length,run:()=>window.__vdShowContextMenu(e,items)});
   }
   for(const fold of [true,false])actions.push({label:fold?'Plegar grupos':'Desplegar grupos',run:()=>{for(const tr of P.tracks)if(['bus','drum'].includes(tr.kind))tr.busFolded=fold;drawAll();}});
@@ -37440,6 +37549,7 @@ function copyMixerTrack(src){
   for(const d of devices)d.id=devIds.get(d.id);
   const remapKey=key=>key.replace(/^dev:([^:]+):/, (prefix,id)=>devIds.has(id)?'dev:'+devIds.get(id)+':':prefix);
   if(cp.automation)cp.automation=Object.fromEntries(Object.entries(cp.automation).map(([key,val])=>[remapKey(key),val]));
+  for(const l of cp.modulators||[])for(const r of l.targets)r.field=remapKey(r.field);
   if(Array.isArray(cp.autoLanes))cp.autoLanes=cp.autoLanes.map(remapKey);
   if(Array.isArray(cp.autoRegions))for(const r of cp.autoRegions){r.id=uid();r.field=remapKey(r.field);}
   if(cp.laneHeights)cp.laneHeights=Object.fromEntries(Object.entries(cp.laneHeights).map(([key,val])=>[remapKey(key),val]));
@@ -37541,12 +37651,14 @@ function hasDraggedInstrument(dt){
 }
 function collectInstrumentAutomationControls(tr){
  const list=[];
- if(!tr?.automation)return list;
+ if(!tr?.automation&&!tr?.modulators?.length)return list;
  if(Array.isArray(tr.automation.cutoff)&&tr.automation.cutoff.length){
   list.push(`Cutoff LPF (${tr.automation.cutoff.length} punto${tr.automation.cutoff.length===1?'':'s'})`);
  }
- const devIds=new Set((tr.devices||[]).map(d=>d.id));
- for(const [ak,pts] of Object.entries(tr.automation)){
+ const devIds=new Set(trackAutomationDevices(tr).map(d=>d.id));
+ for(const l of tr.modulators||[])if(l.targets.some(r=>/^(serum|inst|pad):/.test(r.field)))list.push('LFO de instrumento');
+ for(const [ak,pts] of Object.entries(tr.automation||{})){
+  if(/^(serum|inst|pad):/.test(ak)&&pts?.length)list.push(ak+' · '+pts.length+' puntos');
   if(!ak.startsWith('dev:')||!Array.isArray(pts)||!pts.length)continue;
   const [,did,pkey]=ak.split(':');
   if(did==='inst'||did===tr.id||!devIds.has(did))list.push(`${pkey||'Param'} (${pts.length} ptos)`);
@@ -38192,6 +38304,9 @@ const spectralAutomation=type=>Object.fromEntries(SPECTRAL_FIELDS[type].map(([na
  [name,autoParam(label,min,max,unit.trim(),n=>[[n.spectralCore?.parameters.get(name),v=>v]],name==='frequency'||name==='damping'?'log':undefined)]));
 const DEVICE_AUTOMATION={
  trackfx:{
+  dlTime:autoParam('Tiempo Delay',30,900,'ms',(n,p)=>[[n.dlL?.delayTime,v=>v/1000],[n.dlR?.delayTime,v=>clamp(v*(p.dlRatio??75)/100000,.02,1.2)]],'log'),
+  dlFb:autoParam('Feedback',0,75,'%',n=>[[n.fbL?.gain,v=>v/100],[n.fbR?.gain,v=>v/100]]),
+  revPre:autoParam('Pre-delay',0,250,'ms',singleParam('rvPre','delayTime',v=>v/1000)),
   duck:autoParam('Duck',0,100,'%',n=>[[n.depth?.gain,v=>-v/100]]),
   revMix:autoParam('Rev Mix',0,85,'%',gainParam('rvOut',v=>v/100)),
   dlMix:autoParam('Del Mix',0,85,'%',gainParam('dlOut',v=>v/100)),
@@ -38219,7 +38334,13 @@ const DEVICE_AUTOMATION={
   wet:autoParam('Mezcla',0,100,'%',wetDry)
  },
  sat:{
-  outDb:autoParam('Salida',-18,12,'dB',(n,p)=>[[n.outG?.gain,v=>dbToLinear(v)*(p.autoGain?computeSatAutoGain(n.sh.curve):1)]]),
+  preCut:autoParam('Pre HP',20,1200,'Hz',singleParam('preFilt','frequency'),'log'),
+  postCut:autoParam('Post LP',1200,20000,'Hz',singleParam('postFilt','frequency'),'log'),
+  fbDamp:autoParam('Damp',400,16000,'Hz',singleParam('fbDampLp','frequency'),'log'),
+  outDb:autoParam('Salida',-18,12,'dB',(n,p)=>{
+   const trim=p.autoGain?computeSatAutoGain(n.sh.curve):1;
+   return [[n.outG?.gain,v=>dbToLinear(v)*trim]];
+  }),
   wet:autoParam('Mezcla',0,100,'%',wetDry)
  },
  util:{
@@ -38227,10 +38348,40 @@ const DEVICE_AUTOMATION={
   width:autoParam('Anchura',0,200,'%',(n,p)=>[[n.sAtt?.gain,v=>p.mono?0:v/100]]),
   bassHz:autoParam('Frecuencia Bass Mono',50,260,'Hz',n=>[[n.sideHp1?.frequency,v=>v],[n.sideHp2?.frequency,v=>v]],'log')
  },
+ gate:{
+  hpf:autoParam('SC HPF',20,1000,'Hz',singleParam('scHp','frequency'),'log'),
+  attack:autoParam('Ataque',.5,100,'ms',singleParam('opening','frequency',gateAttackFrequency),'log'),
+  release:autoParam('Release',15,600,'ms',singleParam('envLp','frequency',v=>clamp(160/v,1.5,55)),'log')
+ },
+ deesser:{freq:autoParam('Frecuencia',2000,12500,'Hz',singleParam('bp','frequency'),'log')},
+ trans:{
+  freq:autoParam('Frecuencia',400,6000,'Hz',singleParam('atkEq','frequency'),'log'),
+  attack:autoParam('Ataque',-100,100,'%',(n,p)=>[[n.atkEq.gain,v=>v*.045],[n.atkSlowG.gain,v=>v*.0125],[n.atkFastG.gain,v=>-v*.0125]]),
+  sustain:autoParam('Sustain',-100,100,'%',n=>[[n.susBodyG.gain,v=>v*.0072],[n.susComp.release,v=>.16+Math.max(0,v)*.0018]]),
+  mix:autoParam('Mezcla',0,100,'%',gainParam('transMix',v=>v/100))
+ },
+ mb:{
+  ...Object.fromEntries(['low','mid','high'].map((band,i)=>[band+'G',autoParam(['Graves','Medios','Agudos'][i],-18,12,'dB',(n,p)=>
+   [[n[['gL','gM','gH'][i]].gain,v=>(p.solo??-1)<0||p.solo===i?dbToLinear(v):0]])])),
+  ...Object.fromEntries(['low','mid','high'].map((band,i)=>[band+'W',autoParam(['Mix graves','Mix medios','Mix agudos'][i],0,100,'%',(n,p)=>{
+   const suffix='LMH'[i],curve=n['sh'+suffix]?.curve;
+   if(p.phaseAlign&&!curve)return [];
+   const trim=p.autoGain&&curve?computeSatAutoGain(curve):1;
+   return [[n['dry'+suffix].gain,v=>1-v/100],[n['wet'+suffix].gain,v=>v/100*trim]];
+  })])),
+  xLow:autoParam('X-Low',50,650,'Hz',n=>[n.lp1,n.lp2,n.bpH1,n.bpH2].map(a=>[a.frequency,v=>v]),'log'),
+  xHigh:autoParam('X-High',700,12000,'Hz',(n,p)=>[n.hp1,n.hp2,n.bpL1,n.bpL2,n.apLow].map(a=>[a?.frequency,v=>Math.max(v,(p.xLow??160)+180)]),'log'),
+  dynAtk:autoParam('Ataque 3B',1,100,'ms',n=>n.dynamics.map(a=>[a?.node.attack,v=>v/1000]),'log'),
+  dynRel:autoParam('Release 3B',20,600,'ms',n=>n.dynamics.map(a=>[a?.node.release,v=>v/1000]),'log'),
+  outDb:autoParam('Master',-18,12,'dB',gainParam('outG',dbToLinear))
+ },
  shaper:{mix:autoParam('Mezcla',0,100,'%',wetDry)},
  rack:{mix:autoParam('Mezcla',0,100,'%',wetDry)},
  amp:{
   outDb:autoParam('Salida',-24,12,'dB',(n,p)=>[[n.outMk?.gain,v=>ampOutputGain({...p,outDb:v})]]),
+  springMix:autoParam('Spring',0,100,'%',n=>[[n.spDry?.gain,v=>1-v*.0032],[n.spWet?.gain,v=>v*.0115]]),
+  airAmt:autoParam('Air',0,100,'%',singleParam('airShelf','gain',v=>(v-25)*.08)),
+  ampBright:autoParam('Brillo',0,100,'%',(n,p)=>[[n.ampHi?.gain,v=>p.ampModel==='jc120'?3.2+(v-50)*.09:p.ampModel==='tweed'?1+(v-50)*.07:2.8+(v-50)*.096]]),
   wahFreq:autoParam('Frecuencia Wah',350,2600,'Hz',singleParam('wahF','frequency'),'log'),
   wahQ:autoParam('Wah Q',1.2,9.5,'Q',singleParam('wahF','Q'),'log'),
   fuzzTone:autoParam('Tono Fuzz',900,7500,'Hz',singleParam('fuzzTone','frequency'),'log'),
@@ -38251,7 +38402,43 @@ const DEVICE_AUTOMATION={
 function trackAutomationDevices(track){
  return (track?.devices||[]).flatMap(d=>d.type==='rack'?[d,...(d.params?.chains||[]).flatMap(rackBranchDevices)]:[d]);
 }
-function describeTrackAutomation(track){
+const guitarBoardKeys=new Set(['bass','mid','treble','presence','master','mic','depth','distance']);
+const noteTargetCache=new Map();
+function noteTargets(type){
+ if(!type)return [];
+ if(!noteTargetCache.has(type)){
+  const schema=vigilioProduction.nativeInstrumentSchema(type);
+  const targets=Object.entries(schema).filter(([key,d])=>d.type==='number'&&d.max>d.min&&
+   !(type==='vguitarpro'&&['drive','bias','sag','strumMs'].includes(key))&&
+   !/^(capo|poly|voices|channel|pitchRange|root|strings|range|bendRange|tuning|octave|seed|transpose|split|fret|position)$/.test(key))
+   .map(([key,d])=>{
+    const board=type==='vguitarpro'&&guitarBoardKeys.has(key);
+    return {id:'inst:'+type+':'+key,key,board,label:(board?'Amp + Cab · ':'Por nota · ')+(d.label||key),min:d.min,max:d.max,unit:d.unit||'',scale:'linear'};
+   });
+  noteTargetCache.set(type,targets);
+ }
+ return noteTargetCache.get(type);
+}
+function noteAutomation(tr,project){
+ const mod=VigilioMod.compile(tr,project,k=>k.startsWith('inst:'));
+ if(!mod&&!Object.keys(tr.automation||{}).some(k=>k.startsWith('inst:')&&tr.automation[k]?.length))return null;
+ const active=[];
+ for(const d of noteTargets(tr.pluginId)){
+  if(d.board)continue;
+  const pts=tr.automation?.[d.id],base=getAutoDefaultNorm(tr,d.id),move=mod?.bind(d.id,base);
+  if(move||pts?.length)active.push({d,base,move,pts:pts?.slice().sort((a,b)=>a.bar-b.bar)});
+ }
+ if(!active.length)return null;
+ return bar=>{
+  const pluginParams={...tr.pluginParams};
+  for(const {d,base,move,pts} of active){
+   const v=valueAtSortedAuto(pts,bar,base);
+   pluginParams[d.key]=deviceAutoValue(d,move?move(bar,v):v);
+  }
+  return pluginParams;
+ };
+}
+function describeTrackAutomation(track,project=P){
  const base=[
   {id:'vol',label:'Volumen',unit:'%',min:0,max:100,scale:'linear'},
   {id:'pan',label:'Paneo L/R',unit:'%',min:-100,max:100,scale:'linear'},
@@ -38259,16 +38446,24 @@ function describeTrackAutomation(track){
   {id:'sendA',label:'Send Rev',unit:'%',min:0,max:100,scale:'linear'},
   {id:'sendB',label:'Send Del',unit:'%',min:0,max:100,scale:'linear'}
  ];
+ if(track?.kind==='drum')for(const pad of project.drumRacks?.[track.id]||[])base.push(...padTargets(pad));
+ if(track?.kind==='vinst')base.push(...noteTargets(track.pluginId));
  if(track?.kind==='serum')for(const [id,label,key] of SERUM_AUTO_FIELDS){
   const param=window.s3SerumApi.D[key];
   const bend=id==='serum:pitchBend';
-  base.push({id,label,min:bend?-1:(param?.min??0),max:bend?1:(param?.max??100),unit:bend?'':'%',scale:'linear'});
+  base.push({id,label,min:bend?-1:(param?.min??0),max:bend?1:(param?.max??100),unit:bend?'':param?.min===0&&param?.max===100?'%':'',scale:'linear'});
  }
- for(const device of trackAutomationDevices(track)){
-  const name=INTERNAL_DEVICE_REGISTRY.get(device.type)?.name||device.type;
+ const devices=trackAutomationDevices(track),numbers=new Map(),counts=new Map();
+ for(const d of devices)counts.set(d.type,(counts.get(d.type)||0)+1);
+ for(const device of devices){
+  const number=(numbers.get(device.type)||0)+1;numbers.set(device.type,number);
+  const name=(INTERNAL_DEVICE_REGISTRY.get(device.type)?.name||device.type)+(counts.get(device.type)>1?' #'+number:'')+(device.on?'':' (OFF)');
   for(const [key,{label,min,max,unit,scale}] of Object.entries(DEVICE_AUTOMATION[device.type]||{})){
    if(key==='scHpf'&&device.params?.scMode!=='audio'&&!customGlue(device.params))continue;
-   base.push({id:`dev:${device.id}:${key}`,label:name+' · '+label,min,max,unit,scale});
+   const eq=key.match(/^band([1-8])([FGQ])$/),band=eq&&device.params?.bands?.[+eq[1]-1];
+   const hint=eq&&!band?.on?' · OFF':eq&&((eq[2]==='G'&&!eqHasGain(band))||(eq[2]==='Q'&&!eqUsesQ(band)))?' · inactivo':
+    device.type==='mb'&&key.startsWith('dyn')&&!device.params?.dynamics?' · OFF':'';
+   base.push({id:`dev:${device.id}:${key}`,label:name+' · '+label+hint,min,max,unit,scale});
   }
  }
  return base;
@@ -38309,6 +38504,13 @@ function automationControl(target){
  if(wrap?.dataset.knob){
   t=P.tracks.find(tr=>tr.id===window._vdGetLoadedSerumTrackId?.());
   k='serum:'+wrap.dataset.knob;
+ }else if(Object.hasOwn(padAutomation,input.id)){
+  const ctx=getDrumEditorPad();
+  if(ctx){t=ctx.tr;k='pad:'+ctx.pad.note+':'+padAutomation[input.id][0];}
+ }else if(d.vip||d.vipnum){
+  const id=input.closest('[data-vi-track]')?.dataset.viTrack;
+  t=P.tracks.find(tr=>tr.id===id);
+  k='inst:'+t?.pluginId+':'+(d.vip||d.vipnum);
  }else if(d.devp||d.eqf||d.eqq||d.eqg){
   const [id,prop]=(d.devp||d.eqf||d.eqq||d.eqg).split(':');
   let device;
@@ -38320,13 +38522,27 @@ function automationControl(target){
  const spec=t&&describeTrackAutomation(t).find(a=>a.id===k);
  if(spec)return {t,k,spec};
 }
-function onAutoControlMenu(e){
- if(e.shiftKey||!window.__vdShowContextMenu)return;
- const control=automationControl(e.target);if(!control)return;
- const {t,k,spec}=control;
- e.preventDefault();e.stopImmediatePropagation();
- const pos=Math.max(0,playbackState.posBar||0),region=autoAt(t,k,pos);
- function openLane(action){
+function openTrackModulation(t,field){
+ if(!t||!P.tracks.includes(t))return;
+ if(t.kind==='serum')syncCurrentTrackSerum();
+ VigilioMod.open({track:t,field,specs:describeTrackAutomation(t),project:P,
+  base:k=>getAutoDefaultNorm(t,k),position:()=>playbackState.posBar||0,
+  save(list){
+   if(!P.tracks.includes(t)||playbackState.recording||diskListening?.compact){
+    toast('Vuelve al proyecto en edición y detén la grabación para aplicar.');return false;
+   }
+   if(JSON.stringify(t.modulators||[])===JSON.stringify(list))return true;
+   pushHistory();
+   if(list.length)t.modulators=list;else delete t.modulators;
+   autoFinish(t);
+   const btn=$('vdModOpen');if(btn&&P.tracks[UI.selTrack]===t)btn.textContent='∿ LFO universal · '+list.length;
+   if(t.frozen)toast('Descongela la pista para escuchar los cambios del instrumento.');
+   else if(UI.autoOff)toast('Activa Read para escuchar la modulación.');
+  },
+  lane(k){revealAutomation(t,k);}
+ });
+}
+function revealAutomation(t,k,action,pos=0,region){
   const i=P.tracks.indexOf(t);if(i<0)return;
   if(!t.autoOpen||!t.autoLanes?.includes(k)||action==='point')pushHistory();
   t.autoOpen=true;t.autoLanes=[...new Set([...(t.autoLanes||[]),k])];UI.autoField=k;
@@ -38341,9 +38557,19 @@ function onAutoControlMenu(e){
   if(action==='shape')autoShapePanel(t,autoWindow(t,k,pos));
   scheduleAutosave();
  }
+function onAutoControlMenu(e){
+ if(e.shiftKey||!window.__vdShowContextMenu)return;
+ const control=automationControl(e.target);if(!control)return;
+ const {t,k,spec}=control;
+ e.preventDefault();e.stopImmediatePropagation();
+ const pos=Math.max(0,playbackState.posBar||0),region=autoAt(t,k,pos);
+ function openLane(action){
+  revealAutomation(t,k,action,pos,region);
+ }
  const over=k==='vol'&&t.vol>1;
  window.__vdShowContextMenu(e,[
   {label:spec.label+' · '+t.name,disabled:true},
+  {label:VigilioMod.mapped(t,k)?'Editar LFO…':'Vincular LFO…',run:()=>openTrackModulation(t,k)},
   {label:t.automation?.[k]?.length?'Mostrar automatización':'Crear carril de automatización',run:()=>openLane()},
   {label:over?'Punto fuera del rango 0–100 %':'Punto en el cursor',disabled:over||region?.muted,run:()=>openLane('point')},
   {label:'Insertar forma…',disabled:region?.muted,run:()=>openLane('shape')},
@@ -38375,24 +38601,31 @@ function recordTouchAuto(tr,field,normVal){
  if(!playbackState.playing||!tr||playbackState.sessionMode||playbackState.clipPreview||UI.autoOff||!Number.isFinite(normVal)||!P.tracks.includes(tr))return;
  const key=field||'vol',bar=Number(clamp(playbackState.posBar||0,0,Math.max(1,P.bars)).toFixed(5));
  if(UI.autoTouch&&autoAt(tr,key,bar)?.muted)return;
- if(tr.automation?.[key]?.length&&!key.startsWith('serum:')){
+ const reading=tr.automation?.[key]?.length||VigilioMod.mapped(tr,key);
+ if(reading&&!key.startsWith('serum:')){
   const now=window.vdGetMasterCtx?.()?.currentTime;
   if(Number.isFinite(now))for(const sn of getLiveTrackStrips(P.tracks.indexOf(tr))){
+   const override=(param,value)=>{
+    if(!param||!Number.isFinite(value))return;
+    const source=sn.modSources?.get(param);
+    if(source){source.stop();source.disconnect();sn.modSources.delete(param);}
+    param.cancelScheduledValues(now);param.setTargetAtTime(value,now,.004);
+   };
    const direct={vol:sn.fader?.gain,pan:sn.panN?.pan,sendA:sn.sAG?.gain,sendB:sn.sBG?.gain}[key];
    if(direct){
-    direct.cancelScheduledValues(now);direct.setTargetAtTime(tr[key],now,.004);
+    override(direct,tr[key]);
    }else if(key.startsWith('dev:')){
     const [,id,prop]=key.split(':'),nodes=sn.devMap?.get(id),device=trackAutomationDevices(tr).find(d=>d.id===id);
     const spec=device&&DEVICE_AUTOMATION[device.type]?.[prop];
     if(nodes&&spec)for(const [param,convert] of spec.bind(nodes,device.params)){
      const v=convert(deviceAutoValue(spec,normVal));
-     if(param&&Number.isFinite(v)){param.cancelScheduledValues(now);param.setTargetAtTime(v,now,.004);}
+     override(param,v);
     }
    }
   }
  }
  if(!UI.autoTouch){
-  if(tr.automation?.[key]?.length&&!autoOverride){
+  if(reading&&!autoOverride){
    autoOverride=true;$('vdRecoverAuto').hidden=false;
   }
   return;
@@ -39017,8 +39250,8 @@ function renderTrackHeads(){
   const effH=trBaseH+visLanes.reduce((sum,f)=>sum+laneHeight(tr,f),0);
   const allOpts=visLanes.length?getTrackAutoOptions(tr):[];
   const autoRowsHtml=visLanes.length?(`<div class="vd-th-auto-stack">`+visLanes.map((fld,li)=>{
-   const optsHtml=allOpts.map(([k,lb])=>`<option value="${k}" ${fld===k?'selected':''}>${esc(lb)}</option>`).join('');
-   return `<div class="vd-th-auto-row" style="height:${laneHeight(tr,fld)}px"><span tabindex="0" role="separator" aria-label="Ajustar altura de automatización" title="Arrastra para cambiar la altura · doble clic restaura" data-lane-size="${esc(fld)}"></span><button type="button" aria-label="Formas y bloques de automatización" title="Formas y bloques de automatización" class="vd-mini-btn" data-autotools="${esc(fld)}">∿</button><select aria-label="Carril ${li+1}" data-tautofield="${i}" data-autolane="${li}">${optsHtml}</select>${li===0?`<button type="button" class="vd-mini-btn" data-tautoadd="${i}" title="Añadir otra línea de automatización (+A)">+</button>`:''}<button type="button" class="vd-mini-btn" data-tautorem="${i}:${li}" title="Quitar línea de automatización">−</button></div>`;
+   const optsHtml=allOpts.map(([k,lb])=>`<option value="${esc(k)}" ${fld===k?'selected':''}>${esc(lb)}</option>`).join('');
+   return `<div class="vd-th-auto-row" style="height:${laneHeight(tr,fld)}px"><span tabindex="0" role="separator" aria-label="Ajustar altura de automatización" title="Arrastra para cambiar la altura · doble clic restaura" data-lane-size="${esc(fld)}"></span><button type="button" aria-label="Formas y bloques de automatización" title="Formas y bloques de automatización" class="vd-mini-btn" data-autotools="${esc(fld)}">∿</button><button type="button" aria-label="LFO universal" title="LFO universal · la línea turquesa muestra el resultado combinado" class="vd-mini-btn ${VigilioMod.mapped(tr,fld)?'mint':''}" data-lane-mod="${esc(fld)}" style="font-size:8px;padding:0">LFO</button><select aria-label="Carril ${li+1}" data-tautofield="${i}" data-autolane="${li}">${optsHtml}</select>${li===0?`<button type="button" class="vd-mini-btn" data-tautoadd="${i}" title="Añadir otra línea de automatización (+A)">+</button>`:''}<button type="button" class="vd-mini-btn" data-tautorem="${i}:${li}" title="Quitar línea de automatización">−</button></div>`;
   }).join('')+`</div>`):'';
   html+=`<div class="vd-th ${UI.selTrack===i?'selected':''} ${isKbdTarget?'kbd-target':''} ${tr.autoOpen?'auto-open':''} ${isExpanded?'is-expanded':''} ${tr.frozen?'frozen':''} ${tr.kind==='bus'?'is-bus':''} ${isChild?'is-bus-child':''} ${isChildHidden?'bus-child-hidden':''}" style="--tr-col:${tr.color};--vd-trh:${trBaseH}px;--vd-trh-eff:${effH}px;border-left-color:${tr.color}" tabindex="0" data-th="${i}" data-trid="${tr.id}" data-trackinfo="${i}" draggable="true">
    <div class="vd-th-body"><span class="vd-level-line" aria-hidden="true"></span>
@@ -39106,11 +39339,16 @@ function renderTrackHeads(){
  host.querySelectorAll('[data-ts]').forEach(b=>b.onclick=e=>toggleTrackSolo(+b.dataset.ts,{invert:e.ctrlKey||e.metaKey}));
  host.querySelectorAll('[data-ta]').forEach(b=>b.onclick=()=>{pushHistory();const t=P.tracks[+b.dataset.ta];t.arm=!t.arm;drawAll();});
  host.querySelectorAll('[data-tauto]').forEach(b=>b.onclick=()=>{const t=P.tracks[+b.dataset.tauto];t.autoOpen=!t.autoOpen;if(t.autoOpen&&(!Array.isArray(t.autoLanes)||!t.autoLanes.length)){t.autoLanes=getTrackVisibleAutoLanes(t);}drawAll();});
+ host.querySelectorAll('[data-lane-mod]').forEach(button=>button.onclick=()=>{
+  const i=+button.closest('[data-th]').dataset.th;
+  openTrackModulation(P.tracks[i],button.dataset.laneMod);
+ });
  host.querySelectorAll('[data-tautofield]').forEach(sel=>sel.onchange=e=>{const ti=+sel.dataset.tautofield, li=+(sel.dataset.autolane??0), t=P.tracks[ti];if(t){if(!Array.isArray(t.autoLanes)||!t.autoLanes.length)t.autoLanes=getTrackVisibleAutoLanes(t);t.autoLanes[li]=e.target.value;UI.autoField=e.target.value;drawAll();}});
  host.querySelectorAll('[data-tautofield]').forEach(select=>select.oncontextmenu=e=>{
   e.preventDefault();e.stopPropagation();
   const trackIdx=Number(select.dataset.tautofield),field=select.value;
   window.__vdShowContextMenu?.(e,[
+   {label:'LFO universal…',run:()=>openTrackModulation(P.tracks[trackIdx],field)},
    {label:'Copiar carril de automatización',disabled:!P.tracks[trackIdx]?.automation?.[field]?.length,run:()=>copyTrackAutomation(trackIdx,field)},
    {label:'Pegar y reemplazar carril',disabled:!automationClipboard?.length,run:()=>pasteTrackAutomation(trackIdx,field)}
   ]);
@@ -39597,6 +39835,8 @@ function _paintArrRegion(cv, g, rx0, ry0, rx1, ry1, W, totalH, ys, tm, pal, trac
   g.strokeStyle=pal.trackLine; g.lineWidth=1;
   g.beginPath(); g.moveTo(x0,y+h); g.lineTo(x1,y+h); g.stroke();
   if(lanes&&lanes.length){
+   const laneMod=VigilioMod.compile(tr,P,k=>lanes.includes(k));
+   const laneNames=laneMod?new Map(describeTrackAutomation(tr).map(d=>[d.id,d.label])):null;
    lanes.forEach((fld,li)=>{
     const slot=ys[i].layout[li],laneTop=y+trBaseH+slot.top;
     if(laneTop+slot.h<y0||laneTop>y1)return;
@@ -39631,9 +39871,19 @@ function _paintArrRegion(cv, g, rx0, ry0, rx1, ry1, W, totalH, ys, tm, pal, trac
      if(x===ax0)g.moveTo(x,py);else g.lineTo(x,py);
     }
     g.stroke();
+    const motion=laneMod?.bind(fld,defVal);
+    if(motion){
+     g.save();g.strokeStyle='#58e1c1';g.lineWidth=1.25;g.globalAlpha=UI.autoOff ? .32 : .92;g.beginPath();
+     for(let x=ax0;x<=ax1;x+=2){
+      const bar=x/zoom,py=yAt(motion(bar,valueAtSortedAuto(pts,bar,defVal)));
+      if(x===ax0)g.moveTo(x,py);else g.lineTo(x,py);
+     }
+     g.stroke();g.restore();
+    }
     if(x0<=scrollX+80&&!autoRegions(tr,fld).some(r=>r.start*zoom<scrollX+100&&r.end*zoom>scrollX)){
      g.fillStyle=col; g.font='bold 8.5px ui-monospace,Consolas,monospace';
-     g.fillText(fld.replace(/^serum:/,''),Math.max(4,scrollX+4),laneTop+10);
+     const name=laneNames?.get(fld)||fld.replace(/^serum:/,'');
+     g.fillText((motion?'LFO · ':'')+name,Math.max(4,scrollX+4),laneTop+10);
     }
     // Curves stay precise at every zoom. Coalesce only the visual handles.
     let prevHandle=-Infinity;
@@ -46658,6 +46908,10 @@ function wireAllUI(){
  };
  [['vdPadPitch','pitch'],['vdPadDecay','decay'],['vdPadLevel','level'],['vdPadPan','pan'],['vdPadAtk','attackMs'],['vdPadFadeOut','fadeOutMs'],['vdPadTrimS','trimStart'],['vdPadTrimE','trimEnd'],['vdPadSendA','sendA'],['vdPadSendB','sendB']].forEach(([id,prop])=>{
   _bindPadInp(id,(pad,el)=>{
+   if(playbackState.playing&&padAutomation[id]){
+    const ctx=getDrumEditorPad(),d=padTargets(pad).find(x=>x.key===prop);
+    if(ctx&&d)recordTouchAuto(ctx.tr,d.id,normalizeDeviceAuto(d,+el.value));
+   }
    pad[prop]=+el.value;
    if(prop==='pitch'||prop==='decay')enableEditableDrum(pad);
    if(prop==='trimStart'&&pad.trimStart>=(pad.trimEnd??100)-2)pad.trimEnd=Math.min(100,pad.trimStart+2);
@@ -52953,6 +53207,7 @@ function vdLibraryCommitMaterial({project:source,pool},bar,destination,chainOnly
   }
   track.automation=Object.fromEntries(Object.entries(track.automation||{}).map(([key,points])=>
    [vdLibraryDeviceKey(key,deviceIds),points.map(point=>({...point,bar:Math.max(0,point.bar+shift)}))]));
+  for(const l of track.modulators||[])for(const r of l.targets)r.field=vdLibraryDeviceKey(r.field,deviceIds);
   if(Array.isArray(track.autoLanes))track.autoLanes=track.autoLanes.map(key=>vdLibraryDeviceKey(key,deviceIds));
   if(Array.isArray(track.autoRegions))track.autoRegions=track.autoRegions.filter(r=>r.start+shift>=0).map(r=>({...r,id:uid(),start:r.start+shift,end:r.end+shift,field:vdLibraryDeviceKey(r.field,deviceIds)}));
   if(track.laneHeights)track.laneHeights=Object.fromEntries(Object.entries(track.laneHeights).map(([k,v])=>[vdLibraryDeviceKey(k,deviceIds),v]));
@@ -56835,7 +57090,7 @@ const vigilioProduction=(()=>{
   }
  }
  function parameterRows(spec,params,automation={}){
-  return Object.entries(spec).map(([id,info])=>({id,...info,value:params?.[id],automatable:Object.hasOwn(automation,id)}));
+  return Object.entries(spec).map(([id,info])=>({id,...info,value:params?.[id],automatable:Object.hasOwn(automation,id)||(id==='mix'&&automation===DEVICE_AUTOMATION.comp)}));
  }
 
 
@@ -56881,8 +57136,8 @@ const vigilioProduction=(()=>{
   trackId:'ID de pista',target:'ID de describeTrackAutomation',points:'Lista {bar,value,shape} en unidades del destino'
  },(p,a)=>{
   const t=track(p,a.trackId);
-  const d=describeTrackAutomation(t).find(d=>d.id===a.target);if(!d)fail('Destino de automatización desconocido.');
-  const base=d.id.startsWith('dev:')?v=>normalizeDeviceAuto(d,v):d.id.startsWith('serum:')?v=>(v-d.min)/(d.max-d.min):['vol','sendA','sendB'].includes(d.id)?v=>v/100:d.id==='pan'?v=>(v/100+1)/2:v=>v;
+  const d=describeTrackAutomation(t,p).find(d=>d.id===a.target);if(!d)fail('Destino de automatización desconocido.');
+  const base=/^(dev:|inst:|pad:|cutoff$)/.test(d.id)?v=>normalizeDeviceAuto(d,v):d.id.startsWith('serum:')?v=>(v-d.min)/(d.max-d.min):['vol','sendA','sendB'].includes(d.id)?v=>v/100:d.id==='pan'?v=>(v/100+1)/2:v=>v;
   const points=array(a.points,1024).map(pt=>{
    keys(pt,['bar','value','shape']);
    return {bar:num(pt.bar,0,Math.max(p.bars,1)),v:base(num(pt.value,d.min,d.max)),shape:one(pt.shape??'linear',['linear','step','s'])};
@@ -57322,7 +57577,7 @@ const vigilioProduction=(()=>{
    const definitions=family==='mixer'?mixSpec:family==='master'?masterSpec:family==='drum'?padSpec:instrumentSpec[family];
    if(definitions){
     const native=Object.hasOwn(instrumentSpec,family);
-    result=parameterRows(native?nativeInstrumentSchema(family):fields(definitions),native?makeDefaultVInstParams(family):{}).map(({value,...info})=>({...info,defaultValue:value}));
+    result=parameterRows(native?nativeInstrumentSchema(family):fields(definitions),native?makeDefaultVInstParams(family):{},native?Object.fromEntries(noteTargets(family).map(d=>[d.key,true])):family==='drum'?Object.fromEntries(Object.values(padAutomation).map(([key])=>[key,true])):family==='mixer'?{vol:true,pan:true,sendA:true,sendB:true,cutoff:true}:{}).map(({value,...info})=>({...info,defaultValue:value}));
    }
    else if(INTERNAL_DEVICE_REGISTRY.has(family)){
     const d=makeDefaultDevice(family);
@@ -57409,10 +57664,10 @@ const vigilioProduction=(()=>{
   if(name==='session.scenes')return page((p.scenes||[]).map((s,i)=>({id:s.id??'scene:'+i,name:s.name,clips:s.slotClips||{}})),args);
   if(name==='track.inspect'){
    const t=track(p,args.trackId);
-   return {...describeTrack(t),signalPath:inspectSignalPath(p,t),automation:page(describeTrackAutomation(t),args),devices:trackAutomationDevices(t).map(d=>({id:d.id,type:d.type,on:!!d.on})),
+   return {...describeTrack(t),signalPath:inspectSignalPath(p,t),automation:page(describeTrackAutomation(t,p),args),devices:trackAutomationDevices(t).map(d=>({id:d.id,type:d.type,on:!!d.on})),
     ...(t.kind==='serum'?{patch:page(Object.keys(window.s3SerumApi.D).map(id=>({id,value:p.serumStates?.[t.id]?.patch?.[id]})),args),routes:page(p.serumStates?.[t.id]?.routes||[],args),fx:p.serumStates?.[t.id]?.fxChain,oscMap:p.serumStates?.[t.id]?.patch?.oscMap,curves:p.serumStates?.[t.id]?.patch?.modCurves}:{}),
     ...(t.kind==='drum'?{pads:page((p.drumRacks?.[t.id]||[]).map(p=>({note:p.note,name:p.name,assetId:p.wavAssetId})),args)}:{}),
-    ...(t.kind==='vinst'?{instrument:page(parameterRows(nativeInstrumentSchema(t.pluginId),{...makeDefaultVInstParams(t.pluginId,true),...t.pluginParams}),args)}:{})};
+    ...(t.kind==='vinst'?{instrument:page(parameterRows(nativeInstrumentSchema(t.pluginId),{...makeDefaultVInstParams(t.pluginId,true),...t.pluginParams},Object.fromEntries(noteTargets(t.pluginId).map(d=>[d.key,true]))),args)}:{})};
   }
   if(name==='device.inspect'){
    const d=device(p,args.trackId,args.deviceId);
@@ -57678,7 +57933,7 @@ const vigilioProduction=(()=>{
   auditEvent(next?'connected':'disconnected',null);
   for(const [id,p] of stages)if(p.session&&p.session!==owner)stages.delete(id);
  }
- return {catalog,parameterSearch,lookupHelp,read,prepare,commit,undoLast,setOwner,ownsProject:id=>id===owner&&ownerProject?.deref()===P,audit:()=>audit.slice(),cancel,planStatus,hasPending:ticket=>stages.has(ticket)};
+ return {nativeInstrumentSchema,catalog,parameterSearch,lookupHelp,read,prepare,commit,undoLast,setOwner,ownsProject:id=>id===owner&&ownerProject?.deref()===P,audit:()=>audit.slice(),cancel,planStatus,hasPending:ticket=>stages.has(ticket)};
 })();
 window.VigilioProduction=Object.freeze({
  nativeBank:(args={})=>vigilioProduction.read('native.bank',args),
@@ -63474,6 +63729,13 @@ function vdCommitSessionData(source,pool,index,destination,parts,bar){
    if(!valid.length)continue;
    next.automation[mapped]=valid.map(point=>({...structuredClone(point),v:clamp(point.v,0,1),bar:point.bar+bar})).sort((a,b)=>a.bar-b.bar);
    count++;
+  }
+  const incoming=VigilioMod.sanitize(from.modulators);
+  for(const l of incoming){
+   l.targets=l.targets.map(r=>({...r,field:vdLibraryDeviceKey(r.field,ids)})).filter(r=>supported.has(r.field));
+   if(!l.targets.length)continue;
+   if((next.modulators?.length||0)>=24)throw Error('No caben más LFO en la pista de destino.');
+   next.modulators=[...(next.modulators||[]),l];count++;
   }
   if(!count&&!parts.fx&&!parts.clips&&!parts.routing)throw Error('No hay carriles compatibles que importar.');
  }

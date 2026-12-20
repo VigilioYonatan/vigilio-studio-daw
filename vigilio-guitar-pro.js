@@ -1,4 +1,4 @@
-/* Vigilio Guitar Pro v195 */
+/* Vigilio Guitar Pro v196 */
 window.VigilioGuitar=(()=>{
 'use strict';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),pid='vguitarpro';
@@ -224,13 +224,14 @@ function impulse(ctx,a,buffer){
  }
  cached.set(a,result);return result;
 }
-function board(ctx,input,p,media,buffer){
+function board(ctx,input,p,media,buffer,bindings=null){
  const a=amps[p.amp]||amps['Direct Input'],active=p.amp!=='Direct Input';
  let cur=input;
  const connect=x=>{cur.connect(x);cur=x;return x};
- function filter(type,hz,db,q=.75){
-  if(!db&&(type==='peaking'||type.endsWith('shelf')))return;
+ function filter(type,hz,db,q=.75,key,convert,param='gain'){
+  if(!bindings?.has(key)&&!db&&(type==='peaking'||type.endsWith('shelf')))return;
   const b=connect(ctx.createBiquadFilter());b.type=type;b.frequency.value=hz;b.gain.value=db;b.Q.value=q;
+  if(key)bindings?.get(key)?.push([b[param],convert]);
  }
  if(active){
   filter('highpass',48+p.drive*.24,0);
@@ -244,8 +245,8 @@ function board(ctx,input,p,media,buffer){
    follow.type='lowpass';follow.frequency.value=6+a[4]*12;follow.Q.value=-5;
    cur.connect(env).connect(follow).connect(g.gain);connect(g);
   }
-  filter('lowshelf',155,a[0]+p.bass);filter('peaking',760,a[1]+p.mid);
-  filter('highshelf',2450,a[2]+p.treble);filter('peaking',4100,p.presence);
+  filter('lowshelf',155,a[0]+p.bass,.75,'bass',v=>a[0]+v);filter('peaking',760,a[1]+p.mid,.75,'mid',v=>a[1]+v);
+  filter('highshelf',2450,a[2]+p.treble,.75,'treble',v=>a[2]+v);filter('peaking',4100,p.presence,.75,'presence',v=>v);
  }
  const cab=cabs[p.cab],irs=p.cab==='IR'?(p.zones||[]).filter(z=>z.ir).slice(0,2).map(z=>media.get(z.assetId)).filter(a=>a?.channels):[],asset=irs[0];
  if(asset?.channels){
@@ -260,20 +261,23 @@ function board(ctx,input,p,media,buffer){
   });
   cur=sum;
  }else if(cab){
-  filter('highpass',cab[0]*.74,0);filter('peaking',cab[0],cab[2]+p.depth*.05,1.7);
-  filter('lowpass',cab[1]*(1.2-p.mic*.006),0);
-  filter('peaking',3100,2-p.mic*.06,1.2);
+  filter('highpass',cab[0]*.74,0);filter('peaking',cab[0],cab[2]+p.depth*.05,1.7,'depth',v=>cab[2]+v*.05);
+  filter('lowpass',cab[1]*(1.2-p.mic*.006),0,.75,'mic',v=>cab[1]*(1.2-v*.006),'frequency');
+  filter('peaking',3100,2-p.mic*.06,1.2,'mic',v=>2-v*.06);
  }
  if(cab||asset){
-  if(asset){filter('highshelf',3500,2-p.mic*.08);filter('peaking',110,p.depth*.05,1.7)}
-  filter('lowshelf',250,2-p.distance*.05);
-  if(p.distance){
+  if(asset){filter('highshelf',3500,2-p.mic*.08,.75,'mic',v=>2-v*.08);filter('peaking',110,p.depth*.05,1.7,'depth',v=>v*.05)}
+  filter('lowshelf',250,2-p.distance*.05,.75,'distance',v=>2-v*.05);
+  if(p.distance||bindings?.has('distance')){
    const d=ctx.createDelay(.06),wet=ctx.createGain(),sum=ctx.createGain();
+   bindings?.get('distance')?.push([d.delayTime,v=>.004+v*.00019],[wet.gain,v=>v*.0019]);
    d.delayTime.value=.004+p.distance*.00019;wet.gain.value=p.distance*.0019;
    cur.connect(d).connect(wet).connect(sum);cur.connect(sum);cur=sum;
   }
  }
- connect(ctx.createGain()).gain.value=p.master/100;
+ const master=connect(ctx.createGain());
+ master.gain.value=p.master/100;
+ bindings?.get('master')?.push([master.gain,v=>v/100]);
  return cur;
 }
 const waves=new WeakMap();

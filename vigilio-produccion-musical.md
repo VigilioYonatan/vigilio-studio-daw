@@ -475,6 +475,9 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Drum Rack.** Elige Kick, Snare, Hi-Hat o Tom / Perc en un pad sintetizado. Para un kick a 48 Hz, empieza con poco click y un barrido corto. Ajusta decay con el sub sonando. **Original del kit** vuelve al modelo anterior.
 - **Synth.** Formant, Comb y Dual Res están en F1 y F2. Para un Reese, prueba Formant con modulación leve de cutoff y compara a nivel semejante. En Global, **Matrix Adaptativa** sirve para movimientos rápidos. Comprueba la carga en el tramo más denso.
 - **Guitarra y bajo.** Afinación precisa activa la cuerda de retardo fraccional y Pick Snap. Cromático MIDI conserva la octava escrita en el bajo. Comprueba afinación antes de aplicar drive.
+- **LFO universal.** En la cadena de la pista, abre **LFO universal** o haz clic derecho en una perilla compatible. Usa **+ Vincular** para mover varios destinos con un mismo ciclo y **+ LFO** para ritmos independientes. Cada pista admite 24 LFO con hasta 32 destinos por LFO. Elige una división o Hz, ajusta profundidad, fase y rango, y pulsa **Aplicar y seguir** para escuchar los cambios. El botón **LFO** del carril abre ese destino. Sigue disponible el menú anterior con Mayús y clic derecho.
+- **Ejemplo de bajo.** Activa la banda 3 de EQ Eight y mueve su frecuencia entre 220 y 1200 Hz a 1/8. Vincula la ganancia de otra banda de pico de +2 a −2 dB. Baja Depth si el cambio tapa las notas. La línea turquesa muestra la combinación del carril y los LFO. La curva original sigue editable. Para comprobarlo compara con el LFO desactivado al mismo nivel.
+- **Alcance.** Por nota y Por golpe se evalúan al ataque de los eventos del arreglo. Las rutas continuas actúan sobre el procesador habilitado, según el modo, la banda y el modelo. La columna Modulable de las tablas describe la matriz de Vigilio Synth. Para el LFO universal usa los destinos de la pista, incluidos los de cada banda del EQ. Escucha el proyecto en Read. Off suspende la lectura en reproducción. La exportación conserva la automatización del proyecto.
 - **Automatización.** describeTrackAutomation(indice) expone destinos conectados al DSP. Guarda v entre 0 y 1 en los puntos y consulta el rango físico y la escala en el registro. Usa el ID estable del efecto. Prueba el valor al iniciar en mitad de un carril.
 - **V-Amp.** Usa Salida para igualar el volumen de comparación. **DSP alineado** activa bypass directo de Wah, Fuzz 4× y mezcla compensada de Phaser.
 
@@ -1596,7 +1599,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-745 parámetros de 35 familias en v195. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+745 parámetros de 35 familias en v196. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 315
 
@@ -1606,26 +1609,26 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Amode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Awave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
 | AbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
-| Aoct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
-| Asemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
-| Afine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| Apitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | No | Sí |
+| Aoct | OCT | number | -3 a 3 | 1 | 0 | — | Sí | Sí |
+| Asemi | SEM | number | -12 a 12 | 1 | 0 | — | Sí | Sí |
+| Afine | FIN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| Apitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | Sí | Sí |
 | Apos | WT POS | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Auni | UNISON | number | 1 a 16 | 1 | 1 | — | No | No |
-| Awidth | WIDTH | number | 0 a 100 | 1 | 80 | — | No | Sí |
-| Adet | DETUNE | number | 0 a 100 | 1 | 18 | — | No | Sí |
-| Ablend | BLEND | number | 0 a 100 | 1 | 70 | — | No | No |
-| Apan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| Alevel | LEVEL | number | 0 a 100 | 1 | 65 | — | No | Sí |
+| Awidth | WIDTH | number | 0 a 100 | 1 | 80 | — | Sí | Sí |
+| Adet | DETUNE | number | 0 a 100 | 1 | 18 | — | Sí | Sí |
+| Ablend | BLEND | number | 0 a 100 | 1 | 70 | — | Sí | No |
+| Apan | PAN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| Alevel | LEVEL | number | 0 a 100 | 1 | 65 | — | Sí | Sí |
 | Aphase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
 | Arand | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
 | Awarp | WARP | number | 0 a 5 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal · 5 = Hard Sync | No | No |
 | Aamount | AMOUNT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Aroute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
 | AmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
-| AmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| AmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | No | Sí |
-| AsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | No | Sí |
+| AmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| AmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | Sí | Sí |
+| AsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | Sí | Sí |
 | AgrnDens | DENS | number | 1 a 40 | 1 | 12 | — | No | No |
 | AgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
 | AgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
@@ -1633,26 +1636,26 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Bmode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Bwave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
 | BbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
-| Boct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
-| Bsemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
-| Bfine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| Bpitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | No | Sí |
-| Bpos | WT POS | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| Boct | OCT | number | -3 a 3 | 1 | 0 | — | Sí | Sí |
+| Bsemi | SEM | number | -12 a 12 | 1 | 0 | — | Sí | Sí |
+| Bfine | FIN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| Bpitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | Sí | Sí |
+| Bpos | WT POS | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Buni | UNISON | number | 1 a 16 | 1 | 1 | — | No | No |
-| Bwidth | WIDTH | number | 0 a 100 | 1 | 80 | — | No | Sí |
-| Bdet | DETUNE | number | 0 a 100 | 1 | 18 | — | No | Sí |
-| Bblend | BLEND | number | 0 a 100 | 1 | 70 | — | No | No |
-| Bpan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| Blevel | LEVEL | number | 0 a 100 | 1 | 65 | — | No | Sí |
+| Bwidth | WIDTH | number | 0 a 100 | 1 | 80 | — | Sí | Sí |
+| Bdet | DETUNE | number | 0 a 100 | 1 | 18 | — | Sí | Sí |
+| Bblend | BLEND | number | 0 a 100 | 1 | 70 | — | Sí | No |
+| Bpan | PAN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| Blevel | LEVEL | number | 0 a 100 | 1 | 65 | — | Sí | Sí |
 | Bphase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
 | Brand | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
 | Bwarp | WARP | number | 0 a 5 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal · 5 = Hard Sync | No | No |
-| Bamount | AMOUNT | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| Bamount | AMOUNT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Broute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
 | BmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
-| BmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| BmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | No | Sí |
-| BsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | No | Sí |
+| BmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| BmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | Sí | Sí |
+| BsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | Sí | Sí |
 | BgrnDens | DENS | number | 1 a 40 | 1 | 12 | — | No | No |
 | BgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
 | BgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
@@ -1660,26 +1663,26 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Cmode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Cwave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
 | CbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
-| Coct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
-| Csemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
-| Cfine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| Cpitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | No | Sí |
-| Cpos | WT POS | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| Coct | OCT | number | -3 a 3 | 1 | 0 | — | Sí | Sí |
+| Csemi | SEM | number | -12 a 12 | 1 | 0 | — | Sí | Sí |
+| Cfine | FIN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| Cpitch | PITCH | number | -24 a 24 | 0.05 | 0 | — | Sí | Sí |
+| Cpos | WT POS | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Cuni | UNISON | number | 1 a 16 | 1 | 1 | — | No | No |
-| Cwidth | WIDTH | number | 0 a 100 | 1 | 80 | — | No | Sí |
-| Cdet | DETUNE | number | 0 a 100 | 1 | 18 | — | No | Sí |
-| Cblend | BLEND | number | 0 a 100 | 1 | 70 | — | No | No |
-| Cpan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| Clevel | LEVEL | number | 0 a 100 | 1 | 65 | — | No | Sí |
+| Cwidth | WIDTH | number | 0 a 100 | 1 | 80 | — | Sí | Sí |
+| Cdet | DETUNE | number | 0 a 100 | 1 | 18 | — | Sí | Sí |
+| Cblend | BLEND | number | 0 a 100 | 1 | 70 | — | Sí | No |
+| Cpan | PAN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| Clevel | LEVEL | number | 0 a 100 | 1 | 65 | — | Sí | Sí |
 | Cphase | PHASE | number | 0 a 360 | 1 | 0 | — | No | No |
 | Crand | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
 | Cwarp | WARP | number | 0 a 5 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal · 5 = Hard Sync | No | No |
-| Camount | AMOUNT | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| Camount | AMOUNT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Croute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
 | CmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
-| CmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| CmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | No | Sí |
-| CsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | No | Sí |
+| CmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| CmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | Sí | Sí |
+| CsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | Sí | Sí |
 | CgrnDens | DENS | number | 1 a 40 | 1 | 12 | — | No | No |
 | CgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
 | CgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
@@ -1726,39 +1729,39 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | CspectralSource | Fuente espectral | number | 0 a 1 | 1 | 0 | — | No | No |
 | matrixDetail | Resolución Matrix | number | 0 a 2 | 1 | 0 | — | No | No |
 | bModAMode | B/C→A | number | 0 a 8 | 1 | 0 | 0 = B→A OFF · 1 = FM B→A · 2 = RM B→A · 3 = AM B→A · 4 = PM B→A · Sine · 5 = FM C→A · 6 = RM C→A · 7 = AM C→A · 8 = PM C→A · Sine | No | No |
-| bModADepth | DEPTH | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| bModADepth | DEPTH | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | F1on | ON | number | 0 a 1 | 1 | 0 | — | No | No |
 | F1type | TYPE | number | 0 a 8 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH · 4 = FORMANT · 5 = COMB · 6 = DUAL RES · 7 = COMB FB + · 8 = COMB FB − | No | No |
 | F1cut | CUTOFF | number | 0 a 100 | 1 | 75 | — | Sí | Sí |
-| F1res | RES | number | 0 a 100 | 1 | 10 | — | No | Sí |
-| F1drive | DRIVE | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| F1fat | FAT | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| F1pan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| F1mix | MIX | number | 0 a 100 | 1 | 100 | — | No | Sí |
-| F1level | LEVEL | number | 0 a 100 | 1 | 100 | — | No | Sí |
+| F1res | RES | number | 0 a 100 | 1 | 10 | — | Sí | Sí |
+| F1drive | DRIVE | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| F1fat | FAT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| F1pan | PAN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| F1mix | MIX | number | 0 a 100 | 1 | 100 | — | Sí | Sí |
+| F1level | LEVEL | number | 0 a 100 | 1 | 100 | — | Sí | Sí |
 | F2on | ON | number | 0 a 1 | 1 | 0 | — | No | No |
 | F2type | TYPE | number | 0 a 8 | 1 | 0 | 0 = LP · 1 = HP · 2 = BP · 3 = NOTCH · 4 = FORMANT · 5 = COMB · 6 = DUAL RES · 7 = COMB FB + · 8 = COMB FB − | No | No |
-| F2cut | CUTOFF | number | 0 a 100 | 1 | 75 | — | No | Sí |
-| F2res | RES | number | 0 a 100 | 1 | 10 | — | No | Sí |
-| F2drive | DRIVE | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| F2fat | FAT | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| F2pan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| F2mix | MIX | number | 0 a 100 | 1 | 100 | — | No | Sí |
-| F2level | LEVEL | number | 0 a 100 | 1 | 100 | — | No | Sí |
+| F2cut | CUTOFF | number | 0 a 100 | 1 | 75 | — | Sí | Sí |
+| F2res | RES | number | 0 a 100 | 1 | 10 | — | Sí | Sí |
+| F2drive | DRIVE | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| F2fat | FAT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| F2pan | PAN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| F2mix | MIX | number | 0 a 100 | 1 | 100 | — | Sí | Sí |
+| F2level | LEVEL | number | 0 a 100 | 1 | 100 | — | Sí | Sí |
 | subOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
 | subDirect | DIRECT OUT | number | 0 a 1 | 1 | 0 | — | No | No |
 | subWave | SHAPE | number | 0 a 2 | 1 | 0 | 0 = SIN · 1 = TRI · 2 = SQR | No | No |
-| subOct | OCT | number | -3 a 0 | 1 | -1 | — | No | No |
-| subLevel | LEVEL | number | 0 a 100 | 1 | 50 | — | No | Sí |
+| subOct | OCT | number | -3 a 0 | 1 | -1 | — | Sí | No |
+| subLevel | LEVEL | number | 0 a 100 | 1 | 50 | — | Sí | Sí |
 | subRoute | ROUTE | number | 0 a 2 | 1 | 0 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
 | noiseOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
-| noiseLevel | LEVEL | number | 0 a 100 | 1 | 10 | — | No | Sí |
-| noiseColor | COLOR | number | 0 a 100 | 1 | 70 | — | No | Sí |
+| noiseLevel | LEVEL | number | 0 a 100 | 1 | 10 | — | Sí | Sí |
+| noiseColor | COLOR | number | 0 a 100 | 1 | 70 | — | Sí | Sí |
 | noiseRoute | ROUTE | number | 0 a 2 | 1 | 0 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
 | noiseType | Textura | number | 0 a 8 | 1 | 0 | 0 = White · 1 = Pink · 2 = Brown · 3 = Blue · 4 = Vinyl · 5 = Air · 6 = Metallic · 7 = Digital · 8 = WAV | No | No |
-| noisePitch | PITCH | number | -36 a 36 | 0.1 | 0 | — | No | Sí |
-| noisePan | PAN | number | -100 a 100 | 1 | 0 | — | No | Sí |
-| noiseWidth | WIDTH | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| noisePitch | PITCH | number | -36 a 36 | 0.1 | 0 | — | Sí | Sí |
+| noisePan | PAN | number | -100 a 100 | 1 | 0 | — | Sí | Sí |
+| noiseWidth | WIDTH | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | noisePhase | START | number | 0 a 99 | 1 | 0 | — | No | No |
 | noiseRandom | RAND | number | 0 a 100 | 1 | 0 | — | No | No |
 | noiseSeed | SEED | number | 0 a 65535 | 1 | 0 | — | No | No |
@@ -1856,10 +1859,10 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | macro2 | M2 RATE | number | 0 a 100 | 1 | 0 | — | Sí | No |
 | macro3 | M3 TIGHT | number | 0 a 100 | 1 | 0 | — | Sí | No |
 | macro4 | M4 LIBRE | number | 0 a 100 | 1 | 0 | — | Sí | No |
-| macro5 | M5 BODE | number | 0 a 100 | 1 | 0 | — | No | No |
-| macro6 | M6 DELAY | number | 0 a 100 | 1 | 0 | — | No | No |
-| macro7 | M7 REV | number | 0 a 100 | 1 | 0 | — | No | No |
-| macro8 | M8 DRIVE | number | 0 a 100 | 1 | 0 | — | No | No |
+| macro5 | M5 BODE | number | 0 a 100 | 1 | 0 | — | Sí | No |
+| macro6 | M6 DELAY | number | 0 a 100 | 1 | 0 | — | Sí | No |
+| macro7 | M7 REV | number | 0 a 100 | 1 | 0 | — | Sí | No |
+| macro8 | M8 DRIVE | number | 0 a 100 | 1 | 0 | — | Sí | No |
 | fxDistOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | dist | DRIVE | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | distType | TYPE | number | 0 a 6 | 1 | 0 | — | No | No |
@@ -1867,7 +1870,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | distFilterMode | FILT MODE | number | 0 a 2 | 1 | 0 | — | No | No |
 | distFreq | FREQ | number | 40 a 16000 | 1 | 425 | — | No | Sí |
 | distQ | Q | number | 0.5 a 12 | 0.1 | 1.9 | — | No | No |
-| distMix | MIX | number | 0 a 100 | 1 | 100 | — | No | Sí |
+| distMix | MIX | number | 0 a 100 | 1 | 100 | — | Sí | Sí |
 | fxBodeOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
 | bodeMono | MONO IN | number | 0 a 1 | 1 | 0 | — | No | No |
 | bodeShift | SHIFT | number | -500 a 500 | 1 | 28 | — | No | Sí |
@@ -1878,8 +1881,8 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | bodeMix | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | fxDelayOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | delayMode | MODE | number | 0 a 1 | 1 | 1 | — | No | No |
-| delay | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
-| delayTime | L TIME | number | 20 a 1000 | 1 | 220 | — | No | Sí |
+| delay | MIX | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
+| delayTime | L TIME | number | 20 a 1000 | 1 | 220 | — | Sí | Sí |
 | delayR | R TIME | number | 20 a 1000 | 1 | 245 | — | No | No |
 | delayLink | LINK | number | 0 a 1 | 1 | 1 | — | No | No |
 | delaySync | BPM | number | 0 a 1 | 1 | 0 | — | No | No |
@@ -1890,7 +1893,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | convType | IR | number | 0 a 3 | 1 | 0 | — | No | No |
 | convAttack | ATTACK | number | 0 a 100 | 1 | 0 | — | No | No |
 | convDamp | DAMP | number | 400 a 16000 | 1 | 6800 | — | No | No |
-| reverb | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| reverb | MIX | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | fxChorusOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | chorus | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | fxEqOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
@@ -1898,7 +1901,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | eqLow | EQ LOW | number | -12 a 12 | 1 | 0 | — | No | No |
 | eqMidFreq | MID FREQ | number | 120 a 8000 | 1 | 850 | — | No | No |
 | eqMidGain | MID GAIN | number | -12 a 12 | 1 | 0 | — | No | No |
-| eq | EQ HIGH | number | -12 a 12 | 1 | 0 | — | No | Sí |
+| eq | EQ HIGH | number | -12 a 12 | 1 | 0 | — | Sí | Sí |
 | fxCompOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | comp | COMP | number | 0 a 100 | 1 | 0 | — | No | Sí |
 | compMB | OTT MB | number | 0 a 1 | 1 | 0 | — | No | No |
@@ -1922,12 +1925,12 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| level | — | number | 0 a 150 | — | — | — | No | — |
-| pan | — | number | -100 a 100 | — | — | — | No | — |
-| pitch | — | number | -24 a 24 | — | — | — | No | — |
-| decay | — | number | 20 a 1800 | — | — | — | No | — |
-| attackMs | — | number | 0 a 80 | — | — | — | No | — |
-| fadeOutMs | — | number | 2 a 500 | — | — | — | No | — |
+| level | — | number | 0 a 150 | — | — | — | Sí | — |
+| pan | — | number | -100 a 100 | — | — | — | Sí | — |
+| pitch | — | number | -24 a 24 | — | — | — | Sí | — |
+| decay | — | number | 20 a 1800 | — | — | — | Sí | — |
+| attackMs | — | number | 0 a 80 | — | — | — | Sí | — |
+| fadeOutMs | — | number | 2 a 500 | — | — | — | Sí | — |
 | reverse | — | boolean | — | — | — | — | No | — |
 | mute | — | boolean | — | — | — | — | No | — |
 | solo | — | boolean | — | — | — | — | No | — |
@@ -1935,8 +1938,8 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | trimEnd | — | number | 10 a 100 | — | — | — | No | — |
 | playMode | — | string | — | — | — | oneshot · gate | No | — |
 | poly | — | string | — | — | — | mono · poly | No | — |
-| sendA | — | number | 0 a 100 | — | — | — | No | — |
-| sendB | — | number | 0 a 100 | — | — | — | No | — |
+| sendA | — | number | 0 a 100 | — | — | — | Sí | — |
+| sendB | — | number | 0 a 100 | — | — | — | Sí | — |
 
 En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afinación inicial en cents. Usa cero para conservar la respuesta anterior. En V-Sampler ajusta nivel y afinación por zona desde Mapa. Con RR por grupo se respeta la numeración RR. En Vigilio Synth el LFO Free sigue una fase compartida, mientras Retrig comienza al atacar la nota.
 
@@ -1945,20 +1948,20 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | — | string | — | — | "chicha" | clean · chicha · psychedelic · muted · spanish | No | — |
-| pickup | — | number | 0 a 2 | — | 1 | — | No | — |
-| pickBright | Pick Bright | number · % | 10 a 100 | 1 | 72 | — | No | — |
-| sustain | Sustain | number · % | 15 a 100 | 1 | 74 | — | No | — |
-| strumMs | Strum | number · ms | 0 a 32 | 1 | 10 | — | No | — |
-| tremolo | Trémolo | number · % | 0 a 100 | 1 | 0 | — | No | — |
-| vibrato | Vibrato | number · % | 0 a 100 | 1 | 28 | — | No | — |
-| vibSpeed | Vib Rate | number · % | 50 a 180 | 1 | 100 | — | No | — |
-| vibRise | Vib Rise | number · ms | 5 a 600 | 5 | 160 | — | No | — |
-| stringNoise | — | number | 0 a 100 | — | 24 | — | No | — |
-| gain | — | number | 0 a 120 | — | 85 | — | No | — |
+| pickup | — | number | 0 a 2 | — | 1 | — | Sí | — |
+| pickBright | Pick Bright | number · % | 10 a 100 | 1 | 72 | — | Sí | — |
+| sustain | Sustain | number · % | 15 a 100 | 1 | 74 | — | Sí | — |
+| strumMs | Strum | number · ms | 0 a 32 | 1 | 10 | — | Sí | — |
+| tremolo | Trémolo | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 28 | — | Sí | — |
+| vibSpeed | Vib Rate | number · % | 50 a 180 | 1 | 100 | — | Sí | — |
+| vibRise | Vib Rise | number · ms | 5 a 600 | 5 | 160 | — | Sí | — |
+| stringNoise | — | number | 0 a 100 | — | 24 | — | Sí | — |
+| gain | — | number | 0 a 120 | — | 85 | — | Sí | — |
 | pluckPrecision | Afinación precisa | boolean | — | — | false | — | No | — |
-| pickSnap | Pick Snap | number · % | 0 a 100 | 1 | 45 | — | No | — |
-| bodyMix | Cuerpo | number · % | 0 a 100 | 1 | 0 | — | No | — |
-| pluckBend | Tensión | number · ct | 0 a 35 | 1 | 0 | — | No | — |
+| pickSnap | Pick Snap | number · % | 0 a 100 | 1 | 45 | — | Sí | — |
+| bodyMix | Cuerpo | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| pluckBend | Tensión | number · ct | 0 a 35 | 1 | 0 | — | Sí | — |
 
 #### V-Guitar Pro · vguitarpro · 49
 
@@ -1976,43 +1979,43 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | cab | — | string | — | — | "Off" | Off · 1×10 · 1×12 · 2×12 · 4×12 · Open Back · Closed Back · IR | No | — |
 | split | Split | boolean | — | — | false | — | No | — |
 | invert | Invertir | boolean | — | — | false | — | No | — |
-| tone | Tono | number | 0 a 100 | 1 | 70 | — | No | — |
-| sustain | Sustain | number · % | 10 a 180 | 1 | 100 | — | No | — |
-| release | Release | number · ms | 20 a 1100 | 1 | 170 | — | No | — |
-| gain | Nivel | number · % | 0 a 120 | 1 | 75 | — | No | — |
-| pick | Púa | number | 0 a 100 | 1 | 45 | — | No | — |
-| attack | Ataque | number | 0 a 100 | 1 | 44 | — | No | — |
-| body | Cuerpo | number | 0 a 100 | 1 | 52 | — | No | — |
-| noise | Roce | number | 0 a 100 | 1 | 22 | — | No | — |
-| resonance | Simpatía | number | 0 a 100 | 1 | 21 | — | No | — |
-| width | Estéreo | number | 0 a 100 | 1 | 36 | — | No | — |
-| tension | Tensión | number · ct | 0 a 35 | 1 | 6 | — | No | — |
+| tone | Tono | number | 0 a 100 | 1 | 70 | — | Sí | — |
+| sustain | Sustain | number · % | 10 a 180 | 1 | 100 | — | Sí | — |
+| release | Release | number · ms | 20 a 1100 | 1 | 170 | — | Sí | — |
+| gain | Nivel | number · % | 0 a 120 | 1 | 75 | — | Sí | — |
+| pick | Púa | number | 0 a 100 | 1 | 45 | — | Sí | — |
+| attack | Ataque | number | 0 a 100 | 1 | 44 | — | Sí | — |
+| body | Cuerpo | number | 0 a 100 | 1 | 52 | — | Sí | — |
+| noise | Roce | number | 0 a 100 | 1 | 22 | — | Sí | — |
+| resonance | Simpatía | number | 0 a 100 | 1 | 21 | — | Sí | — |
+| width | Estéreo | number | 0 a 100 | 1 | 36 | — | Sí | — |
+| tension | Tensión | number · ct | 0 a 35 | 1 | 6 | — | Sí | — |
 | capo | Capo | number | 0 a 12 | 1 | 0 | — | No | — |
-| bend | Bend | number · st | -12 a 12 | 1 | 2 | — | No | — |
-| slide | Slide | number · ms | 15 a 1200 | 1 | 170 | — | No | — |
-| vibrato | Vibrato | number | 0 a 100 | 1 | 12 | — | No | — |
-| speed | Velocidad | number · Hz | 1 a 12 | 1 | 5 | — | No | — |
-| tremolo | Repiques | number | 0 a 100 | 1 | 0 | — | No | — |
-| accent | Acento | number | 0 a 100 | 1 | 38 | — | No | — |
+| bend | Bend | number · st | -12 a 12 | 1 | 2 | — | Sí | — |
+| slide | Slide | number · ms | 15 a 1200 | 1 | 170 | — | Sí | — |
+| vibrato | Vibrato | number | 0 a 100 | 1 | 12 | — | Sí | — |
+| speed | Velocidad | number · Hz | 1 a 12 | 1 | 5 | — | Sí | — |
+| tremolo | Repiques | number | 0 a 100 | 1 | 0 | — | Sí | — |
+| accent | Acento | number | 0 a 100 | 1 | 38 | — | Sí | — |
 | strumMs | Rasgueo | number · ms | 0 a 50 | 1 | 11 | — | No | — |
-| mute | Apagado | number | 0 a 100 | 1 | 58 | — | No | — |
-| ampTrem | Amp trem | number | 0 a 100 | 1 | 0 | — | No | — |
-| rate | Frecuencia | number · Hz | 1 a 14 | 1 | 5 | — | No | — |
+| mute | Apagado | number | 0 a 100 | 1 | 58 | — | Sí | — |
+| ampTrem | Amp trem | number | 0 a 100 | 1 | 0 | — | Sí | — |
+| rate | Frecuencia | number · Hz | 1 a 14 | 1 | 5 | — | Sí | — |
 | drive | Drive | number | 0 a 100 | 1 | 20 | — | No | — |
 | sag | Sag | number | 0 a 100 | 1 | 20 | — | No | — |
 | bias | Bias | number | -50 a 50 | 1 | 0 | — | No | — |
-| bass | Graves | number · dB | -12 a 12 | 1 | 0 | — | No | — |
-| mid | Medios | number · dB | -12 a 12 | 1 | 0 | — | No | — |
-| treble | Agudos | number · dB | -12 a 12 | 1 | 0 | — | No | — |
-| presence | Presencia | number · dB | -12 a 12 | 1 | 0 | — | No | — |
-| depth | Resonancia | number | 0 a 100 | 1 | 35 | — | No | — |
-| mic | Mic · eje | number | 0 a 100 | 1 | 44 | — | No | — |
-| distance | Distancia | number | 0 a 100 | 1 | 20 | — | No | — |
-| mix | Muestras | number · % | 0 a 100 | 1 | 66 | — | No | — |
-| height | Altura | number | 0 a 100 | 1 | 46 | — | No | — |
-| cable | Cable | number | 0 a 100 | 1 | 35 | — | No | — |
-| hum | Hum | number | 0 a 100 | 1 | 0 | — | No | — |
-| master | Master | number · % | 0 a 120 | 1 | 90 | — | No | — |
+| bass | Graves | number · dB | -12 a 12 | 1 | 0 | — | Sí | — |
+| mid | Medios | number · dB | -12 a 12 | 1 | 0 | — | Sí | — |
+| treble | Agudos | number · dB | -12 a 12 | 1 | 0 | — | Sí | — |
+| presence | Presencia | number · dB | -12 a 12 | 1 | 0 | — | Sí | — |
+| depth | Resonancia | number | 0 a 100 | 1 | 35 | — | Sí | — |
+| mic | Mic · eje | number | 0 a 100 | 1 | 44 | — | Sí | — |
+| distance | Distancia | number | 0 a 100 | 1 | 20 | — | Sí | — |
+| mix | Muestras | number · % | 0 a 100 | 1 | 66 | — | Sí | — |
+| height | Altura | number | 0 a 100 | 1 | 46 | — | Sí | — |
+| cable | Cable | number | 0 a 100 | 1 | 35 | — | Sí | — |
+| hum | Hum | number | 0 a 100 | 1 | 0 | — | Sí | — |
+| master | Master | number · % | 0 a 120 | 1 | 90 | — | Sí | — |
 
 #### V-Piano · vpiano · 36
 
@@ -2022,38 +2025,38 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | curve | Respuesta | string | — | — | "normal" | normal · soft · hard · custom | No | — |
 | poly | Polifonía | string | — | — | "64" | 32 · 64 · 128 · 256 | No | — |
 | repedal | Repedal | boolean | — | — | true | — | No | — |
-| bright | Brillo | number | 0 a 100 | 1 | 52 | — | No | — |
-| body | Cuerpo | number | 0 a 100 | 1 | 52 | — | No | — |
-| lid | Tapa | number | 0 a 100 | 1 | 63 | — | No | — |
-| decay | Duración | number | 20 a 160 | 1 | 100 | — | No | — |
-| gain | Ganancia | number | 0 a 120 | 1 | 72 | — | No | — |
-| dynamics | Dinámica | number | 0 a 100 | 1 | 74 | — | No | — |
-| hammer | Dureza | number | 0 a 100 | 1 | 53 | — | No | — |
-| strike | Impacto | number | 5 a 38 | 1 | 13 | — | No | — |
-| attack | Ataque | number · ms | 1 a 65 | 1 | 3 | — | No | — |
-| release | Salida | number · ms | 35 a 1400 | 1 | 215 | — | No | — |
-| stiffness | Rigidez | number | 0 a 100 | 1 | 50 | — | No | — |
-| unison | Unísono | number | 0 a 100 | 1 | 55 | — | No | — |
-| resonance | Simpatía | number | 0 a 100 | 1 | 44 | — | No | — |
-| stretch | Stretch | number · ct | -25 a 45 | 1 | 9 | — | No | — |
-| tune | La 4 | number · Hz | 415 a 466 | 0.1 | 440 | — | No | — |
-| action | Martillo | number | 0 a 100 | 1 | 28 | — | No | — |
-| keyNoise | Teclas | number | 0 a 100 | 1 | 18 | — | No | — |
-| damper | Apagador | number | 0 a 100 | 1 | 22 | — | No | — |
-| pedalNoise | Pedal | number | 0 a 100 | 1 | 14 | — | No | — |
-| half | Medio pedal | number | 0 a 100 | 1 | 60 | — | No | — |
-| width | Estéreo | number | 0 a 100 | 1 | 72 | — | No | — |
-| room | Sala | number | 0 a 100 | 1 | 22 | — | No | — |
-| distance | Distancia | number | 0 a 100 | 1 | 22 | — | No | — |
-| air | Ambiente | number | 0 a 100 | 1 | 24 | — | No | — |
-| balance | Perspectiva | number | -100 a 100 | 1 | 0 | — | No | — |
-| pickup | Pastilla | number | 0 a 100 | 1 | 51 | — | No | — |
-| drive | Drive | number | 0 a 100 | 1 | 12 | — | No | — |
-| tremolo | Trémolo | number | 0 a 100 | 1 | 23 | — | No | — |
-| rate | Velocidad | number · Hz | 1 a 12 | 0.1 | 4.2 | — | No | — |
-| chorus | Chorus | number | 0 a 100 | 1 | 19 | — | No | — |
-| sampleMix | Muestras | number | 0 a 100 | 1 | 70 | — | No | — |
-| touch | Curva | number | -90 a 90 | 1 | 0 | — | No | — |
+| bright | Brillo | number | 0 a 100 | 1 | 52 | — | Sí | — |
+| body | Cuerpo | number | 0 a 100 | 1 | 52 | — | Sí | — |
+| lid | Tapa | number | 0 a 100 | 1 | 63 | — | Sí | — |
+| decay | Duración | number | 20 a 160 | 1 | 100 | — | Sí | — |
+| gain | Ganancia | number | 0 a 120 | 1 | 72 | — | Sí | — |
+| dynamics | Dinámica | number | 0 a 100 | 1 | 74 | — | Sí | — |
+| hammer | Dureza | number | 0 a 100 | 1 | 53 | — | Sí | — |
+| strike | Impacto | number | 5 a 38 | 1 | 13 | — | Sí | — |
+| attack | Ataque | number · ms | 1 a 65 | 1 | 3 | — | Sí | — |
+| release | Salida | number · ms | 35 a 1400 | 1 | 215 | — | Sí | — |
+| stiffness | Rigidez | number | 0 a 100 | 1 | 50 | — | Sí | — |
+| unison | Unísono | number | 0 a 100 | 1 | 55 | — | Sí | — |
+| resonance | Simpatía | number | 0 a 100 | 1 | 44 | — | Sí | — |
+| stretch | Stretch | number · ct | -25 a 45 | 1 | 9 | — | Sí | — |
+| tune | La 4 | number · Hz | 415 a 466 | 0.1 | 440 | — | Sí | — |
+| action | Martillo | number | 0 a 100 | 1 | 28 | — | Sí | — |
+| keyNoise | Teclas | number | 0 a 100 | 1 | 18 | — | Sí | — |
+| damper | Apagador | number | 0 a 100 | 1 | 22 | — | Sí | — |
+| pedalNoise | Pedal | number | 0 a 100 | 1 | 14 | — | Sí | — |
+| half | Medio pedal | number | 0 a 100 | 1 | 60 | — | Sí | — |
+| width | Estéreo | number | 0 a 100 | 1 | 72 | — | Sí | — |
+| room | Sala | number | 0 a 100 | 1 | 22 | — | Sí | — |
+| distance | Distancia | number | 0 a 100 | 1 | 22 | — | Sí | — |
+| air | Ambiente | number | 0 a 100 | 1 | 24 | — | Sí | — |
+| balance | Perspectiva | number | -100 a 100 | 1 | 0 | — | Sí | — |
+| pickup | Pastilla | number | 0 a 100 | 1 | 51 | — | Sí | — |
+| drive | Drive | number | 0 a 100 | 1 | 12 | — | Sí | — |
+| tremolo | Trémolo | number | 0 a 100 | 1 | 23 | — | Sí | — |
+| rate | Velocidad | number · Hz | 1 a 12 | 0.1 | 4.2 | — | Sí | — |
+| chorus | Chorus | number | 0 a 100 | 1 | 19 | — | Sí | — |
+| sampleMix | Muestras | number | 0 a 100 | 1 | 70 | — | Sí | — |
+| touch | Curva | number | -90 a 90 | 1 | 0 | — | Sí | — |
 
 #### V-Orchestral Strings · vorchestra · 18
 
@@ -2062,21 +2065,21 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | model | Instrumento | string | — | — | "violin" | violin · viola · cello · doubleBass · electricViolin · violins · violas · cellos · basses · orchestra | No | — |
 | style | Articulación | string | — | — | "sustain" | sustain · legato · staccato · spiccato · pizzicato · tremolo · portamento · glissando · harmonics · colLegno · ponticello · tasto | No | — |
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
-| pressure | Presión | number · % | 0 a 100 | 1 | 67 | — | No | — |
-| speed | Velocidad | number · % | 0 a 100 | 1 | 63 | — | No | — |
-| contact | Posición | number · % | 0 a 100 | 1 | 47 | — | No | — |
-| friction | Fricción | number · % | 0 a 100 | 1 | 22 | — | No | — |
-| body | Cuerpo | number · % | 0 a 100 | 1 | 59 | — | No | — |
-| attack | Ataque | number · ms | 4 a 450 | 1 | 68 | — | No | — |
-| release | Salida | number · ms | 15 a 800 | 1 | 165 | — | No | — |
-| vibrato | Vibrato | number · % | 0 a 100 | 1 | 37 | — | No | — |
-| rate | Frecuencia | number · Hz | 3 a 9 | 0.1 | 5.7 | — | No | — |
-| glide | Deslizar | number · ms | 25 a 700 | 1 | 195 | — | No | — |
-| tremRate | Trémolo | number · Hz | 3 a 18 | 0.1 | 9.5 | — | No | — |
-| spread | Amplitud | number · % | 0 a 100 | 1 | 64 | — | No | — |
-| bright | Brillo | number · % | 0 a 100 | 1 | 55 | — | No | — |
-| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | No | — |
-| gain | Ganancia | number · % | 0 a 120 | 1 | 75 | — | No | — |
+| pressure | Presión | number · % | 0 a 100 | 1 | 67 | — | Sí | — |
+| speed | Velocidad | number · % | 0 a 100 | 1 | 63 | — | Sí | — |
+| contact | Posición | number · % | 0 a 100 | 1 | 47 | — | Sí | — |
+| friction | Fricción | number · % | 0 a 100 | 1 | 22 | — | Sí | — |
+| body | Cuerpo | number · % | 0 a 100 | 1 | 59 | — | Sí | — |
+| attack | Ataque | number · ms | 4 a 450 | 1 | 68 | — | Sí | — |
+| release | Salida | number · ms | 15 a 800 | 1 | 165 | — | Sí | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 37 | — | Sí | — |
+| rate | Frecuencia | number · Hz | 3 a 9 | 0.1 | 5.7 | — | Sí | — |
+| glide | Deslizar | number · ms | 25 a 700 | 1 | 195 | — | Sí | — |
+| tremRate | Trémolo | number · Hz | 3 a 18 | 0.1 | 9.5 | — | Sí | — |
+| spread | Amplitud | number · % | 0 a 100 | 1 | 64 | — | Sí | — |
+| bright | Brillo | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
+| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
+| gain | Ganancia | number · % | 0 a 120 | 1 | 75 | — | Sí | — |
 
 #### V-Woodwinds · vwoodwinds · 18
 
@@ -2085,21 +2088,21 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
 | model | Instrumento | string | — | — | "altoSax" | altoSax · tenorSax · baritoneSax · sopranoSax · flute · clarinet · bassClarinet · piccoloFlute · oboe · bassoon · englishHorn | No | — |
 | style | Articulación | string | — | — | "sustain" | sustain · legato · staccato · marcato · scoop · fall · growl · flutter · trillHalf · trillWhole · doit | No | — |
-| pressure | Soplo | number · % | 0 a 100 | 1 | 74 | — | No | — |
-| air | Aire | number · % | 0 a 100 | 1 | 23 | — | No | — |
-| attack | Ataque | number · ms | 3 a 170 | 1 | 31 | — | No | — |
-| tongue | Lengua | number · % | 0 a 100 | 1 | 54 | — | No | — |
-| body | Cuerpo | number · % | 0 a 100 | 1 | 48 | — | No | — |
-| bright | Brillo | number · % | 0 a 100 | 1 | 52 | — | No | — |
-| lip | Embocadura | number · % | 0 a 100 | 1 | 36 | — | No | — |
-| vibrato | Vibrato | number · % | 0 a 100 | 1 | 21 | — | No | — |
-| rate | Velocidad | number · Hz | 3 a 8.5 | 0.1 | 5.4 | — | No | — |
-| delay | Retardo | number · ms | 0 a 900 | 1 | 245 | — | No | — |
-| growl | Growl | number · % | 0 a 100 | 1 | 0 | — | No | — |
-| bendTime | Gesto | number · ms | 40 a 450 | 1 | 170 | — | No | — |
-| release | Salida | number · ms | 12 a 480 | 1 | 92 | — | No | — |
-| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | No | — |
-| gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | No | — |
+| pressure | Soplo | number · % | 0 a 100 | 1 | 74 | — | Sí | — |
+| air | Aire | number · % | 0 a 100 | 1 | 23 | — | Sí | — |
+| attack | Ataque | number · ms | 3 a 170 | 1 | 31 | — | Sí | — |
+| tongue | Lengua | number · % | 0 a 100 | 1 | 54 | — | Sí | — |
+| body | Cuerpo | number · % | 0 a 100 | 1 | 48 | — | Sí | — |
+| bright | Brillo | number · % | 0 a 100 | 1 | 52 | — | Sí | — |
+| lip | Embocadura | number · % | 0 a 100 | 1 | 36 | — | Sí | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 21 | — | Sí | — |
+| rate | Velocidad | number · Hz | 3 a 8.5 | 0.1 | 5.4 | — | Sí | — |
+| delay | Retardo | number · ms | 0 a 900 | 1 | 245 | — | Sí | — |
+| growl | Growl | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| bendTime | Gesto | number · ms | 40 a 450 | 1 | 170 | — | Sí | — |
+| release | Salida | number · ms | 12 a 480 | 1 | 92 | — | Sí | — |
+| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
+| gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | Sí | — |
 
 #### V-Brass · vbrass · 18
 
@@ -2108,36 +2111,36 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
 | model | Instrumento | string | — | — | "trumpetBb" | trumpetBb · trumpetC · mutedTrumpet · tenorTrombone · bassTrombone · tuba · horn · flugelhorn · cornet · piccolo · euphonium | No | — |
 | style | Articulación | string | — | — | "sustain" | sustain · staccato · marcato · legato · scoop · fall · doit · growl · flutter · shake · rip | No | — |
-| pressure | Soplo | number · % | 0 a 100 | 1 | 74 | — | No | — |
-| air | Aire | number · % | 0 a 100 | 1 | 18 | — | No | — |
-| attack | Ataque | number · ms | 3 a 170 | 1 | 31 | — | No | — |
-| tongue | Lengua | number · % | 0 a 100 | 1 | 54 | — | No | — |
-| body | Cuerpo | number · % | 0 a 100 | 1 | 48 | — | No | — |
-| bright | Brillo | number · % | 0 a 100 | 1 | 52 | — | No | — |
-| lip | Labios | number · % | 0 a 100 | 1 | 43 | — | No | — |
-| vibrato | Vibrato | number · % | 0 a 100 | 1 | 23 | — | No | — |
-| rate | Velocidad | number · Hz | 3 a 8.5 | 0.1 | 5.4 | — | No | — |
-| delay | Retardo | number · ms | 0 a 900 | 1 | 245 | — | No | — |
-| growl | Growl | number · % | 0 a 100 | 1 | 0 | — | No | — |
-| bendTime | Gesto | number · ms | 40 a 450 | 1 | 170 | — | No | — |
-| release | Salida | number · ms | 12 a 480 | 1 | 87 | — | No | — |
-| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | No | — |
-| gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | No | — |
+| pressure | Soplo | number · % | 0 a 100 | 1 | 74 | — | Sí | — |
+| air | Aire | number · % | 0 a 100 | 1 | 18 | — | Sí | — |
+| attack | Ataque | number · ms | 3 a 170 | 1 | 31 | — | Sí | — |
+| tongue | Lengua | number · % | 0 a 100 | 1 | 54 | — | Sí | — |
+| body | Cuerpo | number · % | 0 a 100 | 1 | 48 | — | Sí | — |
+| bright | Brillo | number · % | 0 a 100 | 1 | 52 | — | Sí | — |
+| lip | Labios | number · % | 0 a 100 | 1 | 43 | — | Sí | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 23 | — | Sí | — |
+| rate | Velocidad | number · Hz | 3 a 8.5 | 0.1 | 5.4 | — | Sí | — |
+| delay | Retardo | number · ms | 0 a 900 | 1 | 245 | — | Sí | — |
+| growl | Growl | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| bendTime | Gesto | number · ms | 40 a 450 | 1 | 170 | — | Sí | — |
+| release | Salida | number · ms | 12 a 480 | 1 | 87 | — | Sí | — |
+| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
+| gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | Sí | — |
 
 #### V-Andes Winds · vwinds · 10
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | — | string | — | — | "quena" | quena · quenacho · zampona · antara · toyo | No | — |
-| breath | Aire (Breath) | number · % | 0 a 100 | 1 | 34 | — | No | — |
-| chiff | Chiff (Caña) | number · % | 0 a 100 | 1 | 58 | — | No | — |
-| vibrato | Vibrato | number · % | 0 a 100 | 1 | 48 | — | No | — |
-| vibSpeed | Vib Rate | number · % | 50 a 180 | 1 | 100 | — | No | — |
-| vibRise | Vib Rise | number · ms | 5 a 600 | 5 | 220 | — | No | — |
-| glide | Glide Andino | number · % | 0 a 100 | 1 | 42 | — | No | — |
+| breath | Aire (Breath) | number · % | 0 a 100 | 1 | 34 | — | Sí | — |
+| chiff | Chiff (Caña) | number · % | 0 a 100 | 1 | 58 | — | Sí | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 48 | — | Sí | — |
+| vibSpeed | Vib Rate | number · % | 50 a 180 | 1 | 100 | — | Sí | — |
+| vibRise | Vib Rise | number · ms | 5 a 600 | 5 | 220 | — | Sí | — |
+| glide | Glide Andino | number · % | 0 a 100 | 1 | 42 | — | Sí | — |
 | trill | Trino Huayno | boolean | — | — | false | — | No | — |
 | hocket | Trenzado Ira/Arca | boolean | — | — | false | — | No | — |
-| gain | — | number | 0 a 120 | — | 88 | — | No | — |
+| gain | — | number | 0 a 120 | — | 88 | — | Sí | — |
 
 #### V-Andes Strings · vstrings · 7
 
@@ -2145,10 +2148,10 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | — | string | — | — | "charango" | charango · arpa | No | — |
 | strumPattern | — | string | — | — | "huayno" | huayno · repique · cumbia · pluck | No | — |
-| detune | Doble Cuerda | number · % | 0 a 100 | 1 | 45 | — | No | — |
-| body | Caja Madera | number · % | 0 a 100 | 1 | 68 | — | No | — |
-| bright | Brillo Uña | number · % | 15 a 100 | 1 | 76 | — | No | — |
-| gain | Nivel | number · % | 20 a 120 | 1 | 86 | — | No | — |
+| detune | Doble Cuerda | number · % | 0 a 100 | 1 | 45 | — | Sí | — |
+| body | Caja Madera | number · % | 0 a 100 | 1 | 68 | — | Sí | — |
+| bright | Brillo Uña | number · % | 15 a 100 | 1 | 76 | — | Sí | — |
+| gain | Nivel | number · % | 20 a 120 | 1 | 86 | — | Sí | — |
 | gliss | Glissando Arpa | boolean | — | — | false | — | No | — |
 
 #### V-Cumbia Keys · vkeys · 11
@@ -2156,16 +2159,16 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | — | string | — | — | "m1piano" | m1piano · organ · accordion · brass · lead · strings | No | — |
-| cutoff | Cutoff | number · Hz | 400 a 14500 | 100 | 7200 | — | No | — |
-| musette | Musette / Vibrato | number · % | 0 a 100 | 1 | 42 | — | No | — |
-| attack | Ataque | number · ms | 2 a 400 | 1 | 8 | — | No | — |
-| release | Release | number · ms | 40 a 1500 | 10 | 380 | — | No | — |
-| chorus | Detune / Ensamble | number · % | 0 a 100 | 1 | 35 | — | No | — |
-| gain | Nivel | number · % | 20 a 120 | 1 | 84 | — | No | — |
+| cutoff | Cutoff | number · Hz | 400 a 14500 | 100 | 7200 | — | Sí | — |
+| musette | Musette / Vibrato | number · % | 0 a 100 | 1 | 42 | — | Sí | — |
+| attack | Ataque | number · ms | 2 a 400 | 1 | 8 | — | Sí | — |
+| release | Release | number · ms | 40 a 1500 | 10 | 380 | — | Sí | — |
+| chorus | Detune / Ensamble | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
+| gain | Nivel | number · % | 20 a 120 | 1 | 84 | — | Sí | — |
 | keysAttackMode | Ataque variable | boolean | — | — | — | — | No | — |
 | rotary | Rotary | string | — | — | "off" | off · slow · fast | No | — |
 | keysHarmonics | Tiradores independientes | boolean | — | — | true | — | No | — |
-| bendIn | Bend inicial | number · % | -12 a 12 | 1 | -3 | — | No | — |
+| bendIn | Bend inicial | number · % | -12 a 12 | 1 | -3 | — | Sí | — |
 
 En Organ, los tiradores cambian las notas mantenidas en directo. Rotary modula panorama e intensidad desde la siguiente nota.
 
@@ -2176,12 +2179,12 @@ En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladore
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | — | string | — | — | "finger" | finger · pick · synth | No | — |
-| pickup | Pickup | number · % | 0 a 100 | 1 | 55 | — | No | — |
-| pickAtk | Pick Atk | number · % | 0 a 100 | 1 | 48 | — | No | — |
-| tone | Tone LPF | number · Hz | 300 a 6500 | 50 | 2400 | — | No | — |
-| decay | Decay | number · ms | 150 a 1500 | 20 | 650 | — | No | — |
-| subBoost | Sub Lock | number · % | 0 a 100 | 1 | 42 | — | No | — |
-| gain | Nivel | number · % | 20 a 120 | 1 | 90 | — | No | — |
+| pickup | Pickup | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
+| pickAtk | Pick Atk | number · % | 0 a 100 | 1 | 48 | — | Sí | — |
+| tone | Tone LPF | number · Hz | 300 a 6500 | 50 | 2400 | — | Sí | — |
+| decay | Decay | number · ms | 150 a 1500 | 20 | 650 | — | Sí | — |
+| subBoost | Sub Lock | number · % | 0 a 100 | 1 | 42 | — | Sí | — |
+| gain | Nivel | number · % | 20 a 120 | 1 | 90 | — | Sí | — |
 | fiveString | 5.ª cuerda B0 | boolean | — | — | false | — | No | — |
 | technique | Técnica | string | — | — | "normal" | normal · slap · pop · fretless · palmMute · slide | No | — |
 | chromatic | — | boolean | — | — | false | — | No | — |
@@ -2192,18 +2195,18 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| humanize | Humanize RR | number · % | 0 a 100 | 1 | 35 | — | No | — |
-| punch | Punch | number · % | 0 a 100 | 1 | 55 | — | No | — |
-| gain | — | number | 0 a 120 | — | 92 | — | No | — |
+| humanize | Humanize RR | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
+| punch | Punch | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
+| gain | — | number | 0 a 120 | — | 92 | — | Sí | — |
 | grooveStyle | — | string | — | — | "chicha" | chicha = Groove: Chicha Lima · selvatica = Groove: Selvática · huayno = Groove: Huayno · cumbia_arg = Groove: Cumbia Arg | No | — |
-| tune | Afinación | number · st | -7 a 7 | 1 | 0 | — | No | — |
+| tune | Afinación | number · st | -7 a 7 | 1 | 0 | — | Sí | — |
 
 #### V-Sampler Engine · vsampler · 18
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | stretchMode | — | string | — | — | "classic" | classic · tones · beats · texture · complex | No | — |
-| stretchPct | — | number | 50 a 200 | — | 100 | — | No | — |
+| stretchPct | — | number | 50 a 200 | — | 100 | — | Sí | — |
 | rrMode | Round-Robin | boolean | — | — | true | — | No | — |
 | rrIndependent | RR por grupo de zonas | boolean | — | — | — | — | No | — |
 | strictZones | Solo zonas coincidentes | boolean | — | — | — | — | No | — |
@@ -2211,15 +2214,15 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | loopOn | Loop Sustain | boolean | — | — | false | — | No | — |
 | loopStartXfade | Crossfade desde inicio del recorte | boolean | — | — | true | — | No | — |
 | transpose | transpose | number | -24 a 24 | — | — | — | No | — |
-| fineCents | fineCents | number | -100 a 100 | — | — | — | No | — |
-| attack | Attack | number · ms | 2 a 500 | 1 | 12 | — | No | — |
-| decay | Decay | number · ms | 20 a 2000 | 10 | 280 | — | No | — |
-| sustain | Sustain | number · % | 5 a 100 | 1 | 82 | — | No | — |
-| release | Release | number · ms | 30 a 1800 | 10 | 320 | — | No | — |
-| filterCut | Filter LPF | number · Hz | 250 a 17500 | 50 | 12500 | — | No | — |
-| filterRes | Resonance | number · q | 0.5 a 10 | 0.1 | 1.2 | — | No | — |
-| loopXfadeMs | loopXfadeMs | number | 0 a 40 | — | 8 | — | No | — |
-| gain | — | number | 0 a 120 | — | 88 | — | No | — |
+| fineCents | fineCents | number | -100 a 100 | — | — | — | Sí | — |
+| attack | Attack | number · ms | 2 a 500 | 1 | 12 | — | Sí | — |
+| decay | Decay | number · ms | 20 a 2000 | 10 | 280 | — | Sí | — |
+| sustain | Sustain | number · % | 5 a 100 | 1 | 82 | — | Sí | — |
+| release | Release | number · ms | 30 a 1800 | 10 | 320 | — | Sí | — |
+| filterCut | Filter LPF | number · Hz | 250 a 17500 | 50 | 12500 | — | Sí | — |
+| filterRes | Resonance | number · q | 0.5 a 10 | 0.1 | 1.2 | — | Sí | — |
+| loopXfadeMs | loopXfadeMs | number | 0 a 40 | — | 8 | — | Sí | — |
+| gain | — | number | 0 a 120 | — | 88 | — | Sí | — |
 
 #### EQ Eight · eq8 · 3
 
@@ -2233,7 +2236,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| mix | Dry/Wet | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| mix | Dry/Wet | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | rmsMs | — | number | 0 a 100 | — | 0 | — | No | — |
 | threshold | Thresh | number · dB | -45 a 0 | 0.5 | -18 | — | Sí | — |
 | ratio | Ratio | number · :1 | 1.2 a 20 | 0.2 | 4 | — | Sí | — |
@@ -2251,15 +2254,15 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | threshold | Thresh | number · dB | -60 a -6 | 1 | -36 | — | No | — |
 | floorDb | Floor | number · dB | -80 a -6 | 1 | -48 | — | No | — |
-| attack | Attack | number · ms | 0.5 a 100 | 0.5 | 2 | — | No | — |
-| release | Release | number · ms | 15 a 600 | 5 | 90 | — | No | — |
-| hpf | SC HPF | number · Hz | 20 a 600 | 5 | 80 | — | No | — |
+| attack | Attack | number · ms | 0.5 a 100 | 0.5 | 2 | — | Sí | — |
+| release | Release | number · ms | 15 a 600 | 5 | 90 | — | Sí | — |
+| hpf | SC HPF | number · Hz | 20 a 600 | 5 | 80 | — | Sí | — |
 
 #### De-Esser / Dyn EQ · deesser · 5
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| freq | Freq | number · Hz | 2500 a 12000 | 100 | 6200 | — | No | — |
+| freq | Freq | number · Hz | 2500 a 12000 | 100 | 6200 | — | Sí | — |
 | threshold | Thresh | number · dB | -48 a -4 | 1 | -24 | — | No | — |
 | amount | Amount | number · % | 0 a 100 | 1 | 55 | — | No | — |
 | listen | Escuchar banda de sibilancia aislada | boolean | — | — | false | — | No | — |
@@ -2285,34 +2288,34 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | mode | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode · 8 = Tape Knee | No | — |
 | autoGain | autoGain | boolean | — | — | 1 | — | No | — |
 | osLive | — | string | — | — | "4x" | none = 1× · 2x = 2× · 4x = 4× | No | — |
-| preCut | Pre HP | number · Hz | 20 a 1200 | 10 | 20 | — | No | — |
-| postCut | Post LP | number · Hz | 1200 a 20000 | 200 | 20000 | — | No | — |
+| preCut | Pre HP | number · Hz | 20 a 1200 | 10 | 20 | — | Sí | — |
+| postCut | Post LP | number · Hz | 1200 a 20000 | 200 | 20000 | — | Sí | — |
 | posMode | — | number | — | — | 1 | 0 = + Soft Clip · 1 = + Analog Tube · 2 = + Hard Clip · 3 = + Sine Fold · 4 = + Digital Step · 5 = + Asym Grit · 6 = + Even Bias · 7 = + Warm Diode · 8 = + Tape Knee | No | — |
 | negMode | — | number | — | — | 5 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode · 8 = - Tape Knee | No | — |
 | fbAmt | FB Amt | number · % | -90 a 90 | 1 | 52 | — | No | — |
-| fbDamp | Damp | number · Hz | 400 a 16000 | 100 | 4200 | — | No | — |
+| fbDamp | Damp | number · Hz | 400 a 16000 | 100 | 4200 | — | Sí | — |
 | previewHq | Vista previa HQ | boolean | — | — | true | — | No | — |
 
 #### Transient Shaper · trans · 4
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| attack | Attack | number · % | -100 a 100 | 1 | 25 | — | No | — |
-| sustain | Sustain | number · % | -100 a 100 | 2 | -10 | — | No | — |
-| mix | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
-| freq | Snap | number · Hz | 400 a 6000 | 50 | 1800 | — | No | — |
+| attack | Attack | number · % | -100 a 100 | 1 | 25 | — | Sí | — |
+| sustain | Sustain | number · % | -100 a 100 | 2 | -10 | — | Sí | — |
+| mix | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| freq | Snap | number · Hz | 400 a 6000 | 50 | 1800 | — | Sí | — |
 
 #### Track Delay & Space · trackfx · 9
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | dlRatio | R / L | number · % | 25 a 125 | 1 | 75 | — | No | — |
-| dlTime | Delay T | number · ms | 30 a 900 | 5 | 240 | — | No | — |
-| dlFb | Feedbk | number · % | 0 a 75 | 1 | 28 | — | No | — |
+| dlTime | Delay T | number · ms | 30 a 900 | 5 | 240 | — | Sí | — |
+| dlFb | Feedbk | number · % | 0 a 75 | 1 | 28 | — | Sí | — |
 | dlMix | Del Mix | number · % | 0 a 85 | 1 | 18 | — | Sí | — |
 | revMix | Rev Mix | number · % | 0 a 85 | 1 | 16 | — | Sí | — |
 | hiCut | HiCut | number · Hz | 1000 a 16000 | 100 | 7200 | — | Sí | — |
-| revPre | Rev Pre | number · ms | 0 a 250 | 1 | — | — | No | — |
+| revPre | Rev Pre | number · ms | 0 a 250 | 1 | — | — | Sí | — |
 | duck | Duck | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | room | Espacio | string | — | — | "classic" | classic · room · plate · hall · wood | No | — |
 
@@ -2322,26 +2325,26 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | phaseAlign | Compensa la latencia Dry/Wet y entre pistas. Desactiva para usar la ru | boolean | — | — | true | — | No | — |
 | matchLive | matchLive | boolean | — | — | true | — | No | — |
-| xLow | X-Low | number · Hz | 50 a 650 | 10 | 160 | — | No | — |
-| xHigh | X-High | number · Hz | 700 a 12000 | 100 | 3200 | — | No | — |
-| lowG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
-| midG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
-| highG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
+| xLow | X-Low | number · Hz | 50 a 650 | 10 | 160 | — | Sí | — |
+| xHigh | X-High | number · Hz | 700 a 12000 | 100 | 3200 | — | Sí | — |
+| lowG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | Sí | — |
+| midG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | Sí | — |
+| highG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | Sí | — |
 | lowD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
 | midD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
 | highD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
 | osLive | — | string | — | — | "4x" | none = 1× · 2x = 2× · 4x = 4× | No | — |
 | fbOn | Tuned Feedback post-suma | boolean | — | — | false | — | No | — |
-| outDb | Master | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
+| outDb | Master | number · dB | -18 a 12 | 0.5 | 0 | — | Sí | — |
 | lowBip | Saturación bipolar independiente +/- banda LOW | boolean | — | — | false | — | No | — |
 | lowM | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode · 8 = Tape Knee | No | — |
-| lowW | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| lowW | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | midBip | Saturación bipolar independiente +/- banda MID | boolean | — | — | false | — | No | — |
 | midM | — | number | — | — | 1 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode · 8 = Tape Knee | No | — |
-| midW | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| midW | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | highBip | Saturación bipolar independiente +/- banda HIGH | boolean | — | — | false | — | No | — |
 | highM | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode · 8 = Tape Knee | No | — |
-| highW | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| highW | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | dynamics | Compresión por banda | boolean | — | — | — | — | No | — |
 | lowNegM | — | number | — | — | 0 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode · 8 = - Tape Knee | No | — |
 | lowNegD | -Drive dB | number | 0 a 24 | 1 | 0 | — | No | — |
@@ -2355,8 +2358,8 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | highNegD | -Drive dB | number | 0 a 24 | 1 | 0 | — | No | — |
 | highThreshold | Thresh | number · dB | -60 a 0 | 1 | — | — | No | — |
 | highRatio | Ratio | number · :1 | 1 a 12 | 0.25 | — | — | No | — |
-| dynAtk | Attack | number · ms | 1 a 100 | 1 | — | — | No | — |
-| dynRel | Release | number · ms | 20 a 600 | 5 | — | — | No | — |
+| dynAtk | Attack | number · ms | 1 a 100 | 1 | — | — | Sí | — |
+| dynRel | Release | number · ms | 20 a 600 | 5 | — | — | Sí | — |
 | fbNote | — | number | — | — | 45 | 28 · 31 · 33 · 36 · 38 · 40 · 41 · 43 · 45 · 47 · 48 · 50 · 52 · 55 · 57 · 60 · 64 · 69 | No | — |
 | fbAmt | fbAmt | number | -85 a 85 | 1 | 45 | — | No | — |
 | fbDamp | fbDamp | number | 400 a 14000 | 100 | 4200 | — | No | — |
@@ -2469,15 +2472,15 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | delayMix | Mix | number · % | 0 a 75 | 2 | 26 | — | Sí | — |
 | delayTime | Time | number · ms | 60 a 480 | 5 | 210 | — | Sí | — |
 | delayFb | FB | number · % | 0 a 75 | 2 | 34 | — | Sí | — |
-| airAmt | airAmt | number | 0 a 100 | — | 30 | — | No | — |
+| airAmt | airAmt | number | 0 a 100 | — | 30 | — | Sí | — |
 | stringNoise | stringNoise | number | 0 a 100 | — | 24 | — | No | — |
 | gainMatch | Igualar nivel aparente al comparar presets | boolean | — | — | false | — | No | — |
 | wahRate | Auto | number · Hz | 0 a 5 | 0.1 | 0 | — | No | — |
 | fuzzDrive | Drive | number · dB | 0 a 24 | 1 | 9 | — | No | — |
 | phaserRate | Rate | number · Hz | 0.1 a 4 | 0.05 | 0.65 | — | No | — |
-| ampBright | Bright | number · % | 0 a 100 | 2 | 62 | — | No | — |
+| ampBright | Bright | number · % | 0 a 100 | 2 | 62 | — | Sí | — |
 | aligned | Wah en bypass directo, Fuzz 4× en Play y Export, Phaser con mezcla com | boolean | — | — | false | — | No | — |
-| springMix | Mix | number · % | 0 a 100 | 2 | 38 | — | No | — |
+| springMix | Mix | number · % | 0 a 100 | 2 | 38 | — | Sí | — |
 | springDecay | Decay | number · s | 0.4 a 3 | 0.05 | 1.45 | — | No | — |
 
 #### MIDI Scale / Chord / Arp · midifx · 9
@@ -2504,13 +2507,13 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| vol | — | number | 0 a 1.5 | — | — | — | No | — |
-| pan | — | number | -1 a 1 | — | — | — | No | — |
-| sendA | — | number | 0 a 1 | — | — | — | No | — |
-| sendB | — | number | 0 a 1 | — | — | — | No | — |
+| vol | — | number | 0 a 1.5 | — | — | — | Sí | — |
+| pan | — | number | -1 a 1 | — | — | — | Sí | — |
+| sendA | — | number | 0 a 1 | — | — | — | Sí | — |
+| sendB | — | number | 0 a 1 | — | — | — | Sí | — |
 | mute | — | boolean | — | — | — | — | No | — |
 | solo | — | boolean | — | — | — | — | No | — |
-| cutoff | — | number | 60 a 19000 | — | — | — | No | — |
+| cutoff | — | number | 60 a 19000 | — | — | — | Sí | — |
 
 #### Master · master · 9
 
