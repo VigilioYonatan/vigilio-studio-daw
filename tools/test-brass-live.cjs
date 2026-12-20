@@ -2,14 +2,14 @@
 const assert=require('node:assert/strict');
 const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
 
-async function testWindLive(wood=false){
+async function testWindLive(wood=false,strings=false){
  const browser=await chromium.launch();
  try{
   const page=await openStudio(browser,1440,900,false);
-  await page.evaluate(async wood=>{
+  await page.evaluate(async ({wood,strings})=>{
    const d=VigilioDAW;
    d.loadTemplate('empty_master');
-   d.addVInstTrack(wood?'vwoodwinds':'vbrass',null,{starter:true});
+   d.addVInstTrack(strings?'vorchestra':wood?'vwoodwinds':'vbrass',null,{starter:true});
    await s3SerumApi.ensureAudio();
    const t=d.getProject().tracks[0],samples=new Float32Array(2048);
    t.devices=[];t.sendA=t.sendB=0;
@@ -17,7 +17,7 @@ async function testWindLive(wood=false){
     __vdUtilApi.getChain().anL.getFloatTimeDomainData(samples);
     return samples.reduce((v,x)=>Math.max(v,Math.abs(x)),0);
    };
-  },wood);
+  },{wood,strings});
   await settle(page);
   const panel=page.locator('.vd-brass');
   for(let i=0;i<3;i++){
@@ -82,7 +82,7 @@ async function testWindLive(wood=false){
    assert.ok(await panel.locator('[data-skbnote]').first().isVisible());
   }
   assert.deepEqual(errors,[]);
-  console.log(wood?'V-Woodwinds':'V-Brass','live, transport, MIDI and compact panel OK');
+  console.log(strings?'V-Orchestral Strings':wood?'V-Woodwinds':'V-Brass','live, transport, MIDI and compact panel OK');
  }finally{await browser.close()}
 }
 module.exports=testWindLive;

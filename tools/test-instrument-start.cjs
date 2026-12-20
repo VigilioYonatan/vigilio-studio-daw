@@ -338,7 +338,7 @@ async function checkOccupiedRoll(page){
 }
 async function checkInstruments(page){
  await page.evaluate(()=>VigilioDAW.loadTemplate('empty_master'));
- for(const id of ['midi','drum','vguitar','vstrings','vwinds','vbrass','vwoodwinds','vkeys','vbass','vperc','vsampler']){
+ for(const id of ['midi','drum','vguitar','vstrings','vwinds','vbrass','vwoodwinds','vorchestra','vkeys','vbass','vperc','vsampler']){
   const selector=id==='midi'?'#vdAddMidiBtn':id==='drum'?'#vdAddDrumBtn':'[data-addvinst="'+id+'"]';
   await click(page,selector);
   const p=await project(page),tr=p.tracks.at(-1);

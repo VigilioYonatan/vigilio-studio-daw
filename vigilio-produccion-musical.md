@@ -665,6 +665,7 @@ Ajusta estos valores desde los controles del DAW o en una copia del JSON. Conser
 |---|---|
 | Vigilio Synth | Elige forma, wavetable o modo, posición, afinación y ruta del oscilador. Añade unison, detune, ancho y mezcla solo hasta separar el bajo medio. Ajusta ataque, hold, decay, sustain y release con la duración real de notas. Modula cutoff o wavetable con LFO, envolvente o macro y revisa que los extremos de la modulación sean utilizables. Mantén centrado el sub. En FX, empieza por los módulos que tengan una función clara. |
 | V-Chicha Guitar | Elige modelo y pastilla. Equilibra Pick Bright y Sustain con la caja y el güiro. Ajusta Strum para el rasgueo y usa trémolo, vibrato y ruido de cuerda con intención. En un punteo, comprueba que el ataque se distinga sin ocupar todo el click del kick. Si el patch trae amp, equilibra su salida, gabinete y efectos escuchando el conjunto. |
+| V-Orchestral Strings | Compara Violín y Sección de violines en tono de concierto. En el Piano Roll usa Art por nota. Une dos notas para un portamento continuo o un glissando por semitonos. CC2 mueve la presión del arco, CC11 la expresión, CC1 el vibrato y CC74 la posición. |
 | V-Woodwinds | Elige una madera y toca en tono de concierto. Prueba un saxo, una flauta, un clarinete o una caña doble. En Piano Roll mantén una nota y elige un trino de medio tono o tono entero en Art. Baja Gesto para acelerarlo. Dibuja CC2 para el soplo y CC11 para el nivel. |
 | V-Brass | Toca en tono de concierto. Banco ofrece frases por registro. Art en el Piano Roll prevalece sobre el gesto de pista. Usa CC2 para soplo y brillo, CC11 para nivel y CC1 para vibrato. |
 | V-Andes Winds | Ajusta aire, chiff, vibrato y glide según articulación. Da variación a notas largas y deja respirar frases. El trino y el hocket sirven si la frase los necesita. |
@@ -1547,6 +1548,7 @@ Trabaja primero en clips de 2 a 4 compases. Usa Session para escuchar alternativ
 | Vigilio Synth · `serum` | Crea un sub de fundamental estable y otro patch para el medio. En el medio varía posición de wavetable, modulación y tiempo de caída entre pregunta y respuesta. Evalúa el resultado con el sub en mono. |
 | Drum Rack · `drum` | Crea kick, caja, ghost y hat como pads separados. Usa síntesis para el cuerpo y una muestra con un ataque distinto cuando ayude. Corrige nivel, afinación y duración de cada pad antes de procesar el bus. |
 | V-Chicha Guitar · `vguitar` | Compón una línea de punteo con dos terminaciones. Variar el ataque y la duración entre notas ligadas y apagadas ayuda a expresar la frase. Coloca el espacio en la cola de la respuesta. |
+| V-Orchestral Strings · `vorchestra` | Busca en `native.bank` los géneros `chamber`, `score` y `pulse`. En `instrument.configure` elige `violin`, `viola`, `cello`, `doubleBass`, `electricViolin`, `violins`, `violas`, `cellos`, `basses` u `orchestra`. En `midi.add` usa `art` para sustain, legato, staccato, spiccato, pizzicato, tremolo, portamento, glissando, harmonics, colLegno, ponticello o tasto. El tutti dobla la altura escrita según el registro. Escribe las voces del acorde en MIDI. |
 | V-Woodwinds · `vwoodwinds` | Busca `native.bank` por `family: vwoodwinds` y géneros `jazz`, `chamber` o `fun`. En `instrument.configure` usa `altoSax`, `tenorSax`, `baritoneSax`, `sopranoSax`, `flute`, `clarinet`, `bassClarinet`, `piccoloFlute`, `oboe`, `bassoon` o `englishHorn`. Para `midi.add` usa `art` por nota con sustain, legato, staccato, marcato, scoop, fall, growl, flutter, trillHalf, trillWhole o doit. |
 | V-Brass · `vbrass` | Metales sintetizados. Busca `native.bank` por `family: vbrass` y `genre: sal`, `bol` o `fun`. Elige modelo con `instrument.configure`. En `midi.expression`, `breath` (CC2) o presión de canal modulan el soplo, `expression` (CC11) el nivel y `timbre` (CC74) el brillo. En `midi.add` usa `art` por nota para sustain, staccato, marcato, legato, scoop, fall, doit, growl, flutter, shake o rip. |
 | V-Andes Winds · `vwinds` | Escribe una frase con respiración y respuesta escalonada. Ajusta el aire y el vibrato para que la nota sostenida se abra al final del gesto. |
@@ -1591,14 +1593,16 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-583 parámetros de 30 familias en v179. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+655 parámetros de 33 familias en v187. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
-#### Vigilio Synth · synth · 309
+#### Vigilio Synth · synth · 315
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Aon | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | Amode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Awave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
+| AbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
 | Aoct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
 | Asemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
 | Afine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
@@ -1625,6 +1629,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Bon | ON | number | 0 a 1 | 1 | 0 | — | No | No |
 | Bmode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Bwave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
+| BbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
 | Boct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
 | Bsemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
 | Bfine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
@@ -1651,6 +1656,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Con | ON | number | 0 a 1 | 1 | 0 | — | No | No |
 | Cmode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Cwave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
+| CbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
 | Coct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
 | Csemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
 | Cfine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
@@ -1675,6 +1681,9 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | CgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
 | CgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
 | oscQuality | Calidad de osciladores | number | 0 a 1 | 1 | 0 | — | No | No |
+| phaseAlign | Alinear rutas del Synth | number | 0 a 1 | 1 | 0 | 0 = Original · 1 = Precisión | No | No |
+| engineSeed | PHASE SEED | number | 0 a 65535 | 1 | 0 | — | No | No |
+| spectralEngine | Análisis espectral | number | 0 a 3 | 1 | 0 | — | No | No |
 | grainSeed | GRAIN SEED | number | 0 a 65535 | 1 | 0 | — | No | No |
 | wtInterpolation | Interpolación wavetable | number | 0 a 1 | 1 | 0 | — | No | No |
 | outputClean | Salida del Synth | number | 0 a 1 | 1 | 0 | 0 = Procesada · 1 = Limpia | No | No |
@@ -1928,7 +1937,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afinación inicial en cents. Usa cero para conservar la respuesta anterior. En V-Sampler ajusta nivel y afinación por zona desde Mapa. Con RR por grupo se respeta la numeración RR. En Vigilio Synth el LFO Free sigue una fase compartida, mientras Retrig comienza al atacar la nota.
 
-#### V-Chicha Guitar · vguitar · 13
+#### V-Chicha Guitar · vguitar · 15
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1939,6 +1948,8 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | strumMs | Strum | number · ms | 0 a 32 | 1 | 10 | — | No | — |
 | tremolo | Trémolo | number · % | 0 a 100 | 1 | 0 | — | No | — |
 | vibrato | Vibrato | number · % | 0 a 100 | 1 | 28 | — | No | — |
+| vibSpeed | Vib Rate | number · % | 50 a 180 | 1 | 100 | — | No | — |
+| vibRise | Vib Rise | number · ms | 5 a 600 | 5 | 160 | — | No | — |
 | stringNoise | — | number | 0 a 100 | — | 24 | — | No | — |
 | gain | — | number | 0 a 120 | — | 85 | — | No | — |
 | pluckPrecision | Afinación precisa | boolean | — | — | false | — | No | — |
@@ -1946,7 +1957,76 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | bodyMix | Cuerpo | number · % | 0 a 100 | 1 | 0 | — | No | — |
 | pluckBend | Tensión | number · ct | 0 a 35 | 1 | 0 | — | No | — |
 
-#### V-Andes Winds · vwinds · 8
+#### V-Orchestral Strings · vorchestra · 18
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| model | Instrumento | string | — | — | "violin" | violin · viola · cello · doubleBass · electricViolin · violins · violas · cellos · basses · orchestra | No | — |
+| style | Articulación | string | — | — | "sustain" | sustain · legato · staccato · spiccato · pizzicato · tremolo · portamento · glissando · harmonics · colLegno · ponticello · tasto | No | — |
+| natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
+| pressure | Presión | number · % | 0 a 100 | 1 | 67 | — | No | — |
+| speed | Velocidad | number · % | 0 a 100 | 1 | 63 | — | No | — |
+| contact | Posición | number · % | 0 a 100 | 1 | 47 | — | No | — |
+| friction | Fricción | number · % | 0 a 100 | 1 | 22 | — | No | — |
+| body | Cuerpo | number · % | 0 a 100 | 1 | 59 | — | No | — |
+| attack | Ataque | number · ms | 4 a 450 | 1 | 68 | — | No | — |
+| release | Salida | number · ms | 15 a 800 | 1 | 165 | — | No | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 37 | — | No | — |
+| rate | Frecuencia | number · Hz | 3 a 9 | 0.1 | 5.7 | — | No | — |
+| glide | Deslizar | number · ms | 25 a 700 | 1 | 195 | — | No | — |
+| tremRate | Trémolo | number · Hz | 3 a 18 | 0.1 | 9.5 | — | No | — |
+| spread | Amplitud | number · % | 0 a 100 | 1 | 64 | — | No | — |
+| bright | Brillo | number · % | 0 a 100 | 1 | 55 | — | No | — |
+| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | No | — |
+| gain | Ganancia | number · % | 0 a 120 | 1 | 75 | — | No | — |
+
+#### V-Woodwinds · vwoodwinds · 18
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
+| model | Instrumento | string | — | — | "altoSax" | altoSax · tenorSax · baritoneSax · sopranoSax · flute · clarinet · bassClarinet · piccoloFlute · oboe · bassoon · englishHorn | No | — |
+| style | Articulación | string | — | — | "sustain" | sustain · legato · staccato · marcato · scoop · fall · growl · flutter · trillHalf · trillWhole · doit | No | — |
+| pressure | Soplo | number · % | 0 a 100 | 1 | 74 | — | No | — |
+| air | Aire | number · % | 0 a 100 | 1 | 23 | — | No | — |
+| attack | Ataque | number · ms | 3 a 170 | 1 | 31 | — | No | — |
+| tongue | Lengua | number · % | 0 a 100 | 1 | 54 | — | No | — |
+| body | Cuerpo | number · % | 0 a 100 | 1 | 48 | — | No | — |
+| bright | Brillo | number · % | 0 a 100 | 1 | 52 | — | No | — |
+| lip | Embocadura | number · % | 0 a 100 | 1 | 36 | — | No | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 21 | — | No | — |
+| rate | Velocidad | number · Hz | 3 a 8.5 | 0.1 | 5.4 | — | No | — |
+| delay | Retardo | number · ms | 0 a 900 | 1 | 245 | — | No | — |
+| growl | Growl | number · % | 0 a 100 | 1 | 0 | — | No | — |
+| bendTime | Gesto | number · ms | 40 a 450 | 1 | 170 | — | No | — |
+| release | Salida | number · ms | 12 a 480 | 1 | 92 | — | No | — |
+| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | No | — |
+| gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | No | — |
+
+#### V-Brass · vbrass · 18
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
+| model | Instrumento | string | — | — | "trumpetBb" | trumpetBb · trumpetC · mutedTrumpet · tenorTrombone · bassTrombone · tuba · horn · flugelhorn · cornet · piccolo · euphonium | No | — |
+| style | Articulación | string | — | — | "sustain" | sustain · staccato · marcato · legato · scoop · fall · doit · growl · flutter · shake · rip | No | — |
+| pressure | Soplo | number · % | 0 a 100 | 1 | 74 | — | No | — |
+| air | Aire | number · % | 0 a 100 | 1 | 18 | — | No | — |
+| attack | Ataque | number · ms | 3 a 170 | 1 | 31 | — | No | — |
+| tongue | Lengua | number · % | 0 a 100 | 1 | 54 | — | No | — |
+| body | Cuerpo | number · % | 0 a 100 | 1 | 48 | — | No | — |
+| bright | Brillo | number · % | 0 a 100 | 1 | 52 | — | No | — |
+| lip | Labios | number · % | 0 a 100 | 1 | 43 | — | No | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 23 | — | No | — |
+| rate | Velocidad | number · Hz | 3 a 8.5 | 0.1 | 5.4 | — | No | — |
+| delay | Retardo | number · ms | 0 a 900 | 1 | 245 | — | No | — |
+| growl | Growl | number · % | 0 a 100 | 1 | 0 | — | No | — |
+| bendTime | Gesto | number · ms | 40 a 450 | 1 | 170 | — | No | — |
+| release | Salida | number · ms | 12 a 480 | 1 | 87 | — | No | — |
+| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | No | — |
+| gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | No | — |
+
+#### V-Andes Winds · vwinds · 10
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1954,6 +2034,8 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | breath | Aire (Breath) | number · % | 0 a 100 | 1 | 34 | — | No | — |
 | chiff | Chiff (Caña) | number · % | 0 a 100 | 1 | 58 | — | No | — |
 | vibrato | Vibrato | number · % | 0 a 100 | 1 | 48 | — | No | — |
+| vibSpeed | Vib Rate | number · % | 50 a 180 | 1 | 100 | — | No | — |
+| vibRise | Vib Rise | number · ms | 5 a 600 | 5 | 220 | — | No | — |
 | glide | Glide Andino | number · % | 0 a 100 | 1 | 42 | — | No | — |
 | trill | Trino Huayno | boolean | — | — | false | — | No | — |
 | hocket | Trenzado Ira/Arca | boolean | — | — | false | — | No | — |
@@ -2007,16 +2089,18 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | grooveStyle | — | string | — | — | "chicha" | chicha = Groove: Chicha Lima · selvatica = Groove: Selvática · huayno = Groove: Huayno · cumbia_arg = Groove: Cumbia Arg | No | — |
 | tune | Afinación | number · st | -7 a 7 | 1 | 0 | — | No | — |
 
-#### V-Sampler Engine · vsampler · 16
+#### V-Sampler Engine · vsampler · 18
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stretchMode | — | string | — | — | "classic" | classic · tones · beats · texture · complex | No | — |
+| stretchPct | — | number | 50 a 200 | — | 100 | — | No | — |
 | rrMode | Round-Robin | boolean | — | — | true | — | No | — |
 | rrIndependent | RR por grupo de zonas | boolean | — | — | — | — | No | — |
 | strictZones | Solo zonas coincidentes | boolean | — | — | — | — | No | — |
 | useStarter | — | boolean | — | — | false | — | No | — |
 | loopOn | Loop Sustain | boolean | — | — | false | — | No | — |
-| loopStartXfade | Crossfade desde inicio del recorte | boolean | — | — | — | — | No | — |
+| loopStartXfade | Crossfade desde inicio del recorte | boolean | — | — | true | — | No | — |
 | transpose | transpose | number | -24 a 24 | — | — | — | No | — |
 | fineCents | fineCents | number | -100 a 100 | — | — | — | No | — |
 | attack | Attack | number · ms | 2 a 500 | 1 | 12 | — | No | — |
@@ -2028,27 +2112,29 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | loopXfadeMs | loopXfadeMs | number | 0 a 40 | — | 8 | — | No | — |
 | gain | — | number | 0 a 120 | — | 88 | — | No | — |
 
-#### EQ Eight · eq8 · 2
+#### EQ Eight · eq8 · 3
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| mode | — | string | — | — | "stereo" | stereo · ms | No | — |
+| precisionGain | Cambiar el cálculo de Auto-G. Original conserva el ajuste del proyecto | boolean | — | — | true | — | No | — |
 | autoGain | — | boolean | — | — | false | — | No | — |
+| mode | — | string | — | — | "stereo" | stereo · ms | No | — |
 
-#### Glue Comp · comp · 10
+#### Glue Comp · comp · 11
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | mix | Dry/Wet | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| rmsMs | — | number | 0 a 100 | — | 0 | — | No | — |
 | threshold | Thresh | number · dB | -45 a 0 | 0.5 | -18 | — | Sí | — |
 | ratio | Ratio | number · :1 | 1.2 a 20 | 0.2 | 4 | — | Sí | — |
 | attack | Attack | number · ms | 1 a 100 | 1 | 10 | — | Sí | — |
 | release | Release | number · ms | 20 a 800 | 10 | 140 | — | Sí | — |
 | knee | Knee | number · dB | 0 a 30 | 1 | 6 | — | Sí | — |
-| makeup | Makeup | number · dB | -6 a 18 | 0.5 | 2 | — | Sí | — |
+| makeup | Makeup | number · dB | -6 a 18 | 0.5 | 0 | — | Sí | — |
 | scHpf | SC HPF | number · Hz | 20 a 1000 | 5 | 90 | — | Sí | — |
+| model | Detector | string | — | — | "clean" | classic = Classic · clean = Clean · vca = VCA · fet = FET · optical = Optical · mu = Vari-Mu | No | — |
 | scMode | — | string | — | — | — | curve = Interno / Curva · audio = Sidechain de audio | No | — |
-| model | Detector | string | — | — | "classic" | classic = Classic · clean = Clean · vca = VCA · fet = FET · optical = Optical · mu = Vari-Mu | No | — |
 
 #### Gate / Expander · gate · 5
 
@@ -2070,32 +2156,33 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | listen | Escuchar banda de sibilancia aislada | boolean | — | — | false | — | No | — |
 | mode | — | string | — | — | — | split = Split Band · wide = Wideband | No | — |
 
-#### Saturator · sat · 22
+#### Saturator · sat · 23
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| phaseAlign | Compensa la latencia Dry/Wet y entre pistas. Desactiva para usar la ru | boolean | — | — | true | — | No | — |
+| cleanFilters | cleanFilters | boolean | — | — | true | — | No | — |
+| matchLive | matchLive | boolean | — | — | true | — | No | — |
 | drive | Drive | number · dB | 0 a 24 | 0.5 | 6 | — | No | — |
 | bipolar | Shaper bipolar independiente + / - | boolean | — | — | false | — | No | — |
 | posDrive | +Drv | number · dB | 0 a 24 | 0.5 | 6 | — | No | — |
 | negDrive | -Drv | number · dB | 0 a 24 | 0.5 | 9 | — | No | — |
 | bias | Bias | number · % | -0.45 a 0.45 | 0.01 | 0 | — | No | — |
 | fbOn | Tuned Feedback resonante a nota musical | boolean | — | — | false | — | No | — |
-| fbNote | — | number | — | — | 45 | 28 = E1 · 41Hz · 31 = G1 · 49Hz · 33 = A1 · 55Hz · 36 = C2 · 65Hz · 38 = D2 · 73Hz · 40 = E2 · 82Hz · 41 = F2 · 87Hz · 43 = G2 · 98Hz · 45 = A2 · 110Hz · 47 = B2 · 123Hz · 48 = C3 · 131Hz · 50 = D3 · 147Hz · 52 = E3 · 165Hz · 55 = G3 · 196Hz · 57 = A3 · 220Hz · 60 = C4 · 262Hz · 64 = E4 · 330Hz · 69 = A4 · 440Hz | No | — |
+| fbNote | — | number | — | — | 45 | 28 · 31 · 33 · 36 · 38 · 40 · 41 · 43 · 45 · 47 · 48 · 50 · 52 · 55 · 57 · 60 · 64 · 69 | No | — |
 | fbMix | FB Mix | number · % | 0 a 100 | 1 | 45 | — | No | — |
 | outDb | Output | number · dB | -18 a 12 | 0.5 | -1.5 | — | Sí | — |
 | wet | Wet | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | mode | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode · 8 = Tape Knee | No | — |
 | autoGain | autoGain | boolean | — | — | 1 | — | No | — |
-| osLive | — | string | — | — | "" | none = 1× · 2x = 2× · 4x = 4× | No | — |
-| matchLive | matchLive | boolean | — | — | false | — | No | — |
-| cleanFilters | cleanFilters | boolean | — | — | — | — | No | — |
+| osLive | — | string | — | — | "4x" | none = 1× · 2x = 2× · 4x = 4× | No | — |
 | preCut | Pre HP | number · Hz | 20 a 1200 | 10 | 20 | — | No | — |
 | postCut | Post LP | number · Hz | 1200 a 20000 | 200 | 20000 | — | No | — |
 | posMode | — | number | — | — | 1 | 0 = + Soft Clip · 1 = + Analog Tube · 2 = + Hard Clip · 3 = + Sine Fold · 4 = + Digital Step · 5 = + Asym Grit · 6 = + Even Bias · 7 = + Warm Diode · 8 = + Tape Knee | No | — |
 | negMode | — | number | — | — | 5 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode · 8 = - Tape Knee | No | — |
 | fbAmt | FB Amt | number · % | -90 a 90 | 1 | 52 | — | No | — |
 | fbDamp | Damp | number · Hz | 400 a 16000 | 100 | 4200 | — | No | — |
-| previewHq | Vista previa HQ | boolean | — | — | false | — | No | — |
+| previewHq | Vista previa HQ | boolean | — | — | true | — | No | — |
 
 #### Transient Shaper · trans · 4
 
@@ -2106,23 +2193,26 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | mix | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
 | freq | Snap | number · Hz | 400 a 6000 | 50 | 1800 | — | No | — |
 
-#### Track Delay & Space · trackfx · 8
+#### Track Delay & Space · trackfx · 9
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dlRatio | R / L | number · % | 25 a 125 | 1 | 75 | — | No | — |
 | dlTime | Delay T | number · ms | 30 a 900 | 5 | 240 | — | No | — |
 | dlFb | Feedbk | number · % | 0 a 75 | 1 | 28 | — | No | — |
 | dlMix | Del Mix | number · % | 0 a 85 | 1 | 18 | — | Sí | — |
 | revMix | Rev Mix | number · % | 0 a 85 | 1 | 16 | — | Sí | — |
 | hiCut | HiCut | number · Hz | 1000 a 16000 | 100 | 7200 | — | Sí | — |
 | revPre | Rev Pre | number · ms | 0 a 250 | 1 | — | — | No | — |
-| room | Espacio | string | — | — | "classic" | classic = Classic · room = Room · plate = Plate · hall = Hall · wood = Estudio · Madera | No | — |
 | duck | Duck | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| room | Espacio | string | — | — | "classic" | classic · room · plate · hall · wood | No | — |
 
-#### Multiband 3B · mb · 39
+#### Multiband 3B · mb · 41
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| phaseAlign | Compensa la latencia Dry/Wet y entre pistas. Desactiva para usar la ru | boolean | — | — | true | — | No | — |
+| matchLive | matchLive | boolean | — | — | true | — | No | — |
 | xLow | X-Low | number · Hz | 50 a 650 | 10 | 160 | — | No | — |
 | xHigh | X-High | number · Hz | 700 a 12000 | 100 | 3200 | — | No | — |
 | lowG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
@@ -2131,7 +2221,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | lowD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
 | midD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
 | highD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
-| osLive | — | string | — | — | "2x" | none = 1× · 2x = 2× · 4x = 4× | No | — |
+| osLive | — | string | — | — | "4x" | none = 1× · 2x = 2× · 4x = 4× | No | — |
 | fbOn | Tuned Feedback post-suma | boolean | — | — | false | — | No | — |
 | outDb | Master | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
 | lowBip | Saturación bipolar independiente +/- banda LOW | boolean | — | — | false | — | No | — |
@@ -2158,7 +2248,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | highRatio | Ratio | number · :1 | 1 a 12 | 0.25 | — | — | No | — |
 | dynAtk | Attack | number · ms | 1 a 100 | 1 | — | — | No | — |
 | dynRel | Release | number · ms | 20 a 600 | 5 | — | — | No | — |
-| fbNote | — | number | — | — | 45 | 28 = E1 · 41Hz · 31 = G1 · 49Hz · 33 = A1 · 55Hz · 36 = C2 · 65Hz · 38 = D2 · 73Hz · 40 = E2 · 82Hz · 41 = F2 · 87Hz · 43 = G2 · 98Hz · 45 = A2 · 110Hz · 47 = B2 · 123Hz · 48 = C3 · 131Hz · 50 = D3 · 147Hz · 52 = E3 · 165Hz · 55 = G3 · 196Hz · 57 = A3 · 220Hz · 60 = C4 · 262Hz · 64 = E4 · 330Hz · 69 = A4 · 440Hz | No | — |
+| fbNote | — | number | — | — | 45 | 28 · 31 · 33 · 36 · 38 · 40 · 41 · 43 · 45 · 47 · 48 · 50 · 52 · 55 · 57 · 60 · 64 · 69 | No | — |
 | fbAmt | fbAmt | number | -85 a 85 | 1 | 45 | — | No | — |
 | fbDamp | fbDamp | number | 400 a 14000 | 100 | 4200 | — | No | — |
 | previewHq | Vista previa HQ | boolean | — | — | — | — | No | — |
@@ -2218,9 +2308,9 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | cut | Recorte máx. | number · dB | 0 a 18 | — | 6 | — | Sí | — |
 | response | Respuesta | number · ms | 30 a 900 | — | 180 | — | Sí | — |
 | floorDb | Piso | number · dB | -80 a -38 | — | -54 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | — | 100 | — | Sí | — |
 | writtenDb | Curva | number · dB | -18 a 12 | — | 0 | — | Sí | — |
 | read | Lectura | number · % | 0 a 100 | — | 0 | — | Sí | — |
-| mix | Mezcla | number · % | 0 a 100 | — | 100 | — | Sí | — |
 
 #### Comb Feedback · combfb · 4
 

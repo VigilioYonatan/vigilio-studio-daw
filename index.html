@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v186">
+<meta name="vigilio-release" content="v187">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2224,6 +2224,26 @@ body[data-theme="light"] .vd-brass .br-caption::before{border-color:#ae6420}
 .vd-woodwinds .br-range span{background:#49d9b641}
 .vd-woodwinds .br-tools [aria-pressed="true"]{background:#123832;border-color:#388b80;color:#a5ffec}
 body[data-theme="light"] .vd-woodwinds .br-caption::before{border-color:#13776d}
+/* Reserve space for the focus badge before pointerdown, otherwise the
+   first click on Probar lands on the articulation selector at pointerup. */
+#vdChainHost .vd-devcard:not(.folded,.floating-stub):has(.vd-orchestra){width:504px}
+.vd-orchestra{--br:#ffa99d}
+.vd-orchestra .br-panel{background:linear-gradient(115deg,#301e29,#161a2a 66%);grid-template-columns:145px minmax(0,1fr);gap:13px}
+.vd-orchestra .br-range span{background:#f9958f40}
+.vd-orchestra .br-tools [aria-pressed="true"]{background:#442636;border-color:#b36e7c;color:#ffc2b0}
+.vd-orchestra .os-readout{color:#d2b7ad;font-size:10px;line-height:14px}
+.vd-orchestra [data-os-string].active{stroke:#fff6b2;stroke-width:2}
+.vd-orchestra .os-readout{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vd-orchestra .br-scale b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vd-orchestra [data-br-note]{flex-shrink:0}
+@container (max-width:510px){
+ .vd-orchestra .br-panel{grid-template-columns:88px minmax(0,1fr);gap:6px}
+ .vd-orchestra .br-head label:first-child{flex-basis:100%}
+}
+@container (max-width:355px){
+ .vd-orchestra .br-panel{grid-template-columns:1fr}
+ .vd-orchestra .os-instrument{display:none}
+}
 .vd-brass [data-skbnote].br-out:not(.pressed,.latched){opacity:.58}
 .vd-brass .vd-vi-knobs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 .vd-pwin-body .vd-brass .vd-vi-knobs .vd-knob-dial{width:32px;height:32px}
@@ -4600,6 +4620,7 @@ function vdBindDeviceButton(button,onPress) {
      <h4 data-i18n="side.nativeTitle">Plugins Nativos (Chicha / Andino / Cumbia)</h4>
      <div class="vd-side-grid-2">
       <button type="button" data-addvinst="vguitar">+ V-Chicha Guitar</button>
+      <button type="button" data-addvinst="vorchestra" title="V-Orchestral Strings · Cuerdas frotadas">+ V-Orchestral Strings</button>
       <button type="button" data-addvinst="vwoodwinds">+ V-Woodwinds</button>
       <button type="button" data-addvinst="vbrass">+ V-Brass</button>
       <button type="button" data-addvinst="vwinds">+ V-Andes Winds</button>
@@ -6085,6 +6106,7 @@ Ajusta estos valores desde los controles del DAW o en una copia del JSON. Conser
 |---|---|
 | Vigilio Synth | Elige forma, wavetable o modo, posición, afinación y ruta del oscilador. Añade unison, detune, ancho y mezcla solo hasta separar el bajo medio. Ajusta ataque, hold, decay, sustain y release con la duración real de notas. Modula cutoff o wavetable con LFO, envolvente o macro y revisa que los extremos de la modulación sean utilizables. Mantén centrado el sub. En FX, empieza por los módulos que tengan una función clara. |
 | V-Chicha Guitar | Elige modelo y pastilla. Equilibra Pick Bright y Sustain con la caja y el güiro. Ajusta Strum para el rasgueo y usa trémolo, vibrato y ruido de cuerda con intención. En un punteo, comprueba que el ataque se distinga sin ocupar todo el click del kick. Si el patch trae amp, equilibra su salida, gabinete y efectos escuchando el conjunto. |
+| V-Orchestral Strings | Compara Violín y Sección de violines en tono de concierto. En el Piano Roll usa Art por nota. Une dos notas para un portamento continuo o un glissando por semitonos. CC2 mueve la presión del arco, CC11 la expresión, CC1 el vibrato y CC74 la posición. |
 | V-Woodwinds | Elige una madera y toca en tono de concierto. Prueba un saxo, una flauta, un clarinete o una caña doble. En Piano Roll mantén una nota y elige un trino de medio tono o tono entero en Art. Baja Gesto para acelerarlo. Dibuja CC2 para el soplo y CC11 para el nivel. |
 | V-Brass | Toca en tono de concierto. Banco ofrece frases por registro. Art en el Piano Roll prevalece sobre el gesto de pista. Usa CC2 para soplo y brillo, CC11 para nivel y CC1 para vibrato. |
 | V-Andes Winds | Ajusta aire, chiff, vibrato y glide según articulación. Da variación a notas largas y deja respirar frases. El trino y el hocket sirven si la frase los necesita. |
@@ -6967,6 +6989,9 @@ Trabaja primero en clips de 2 a 4 compases. Usa Session para escuchar alternativ
 | Vigilio Synth · `serum` | Crea un sub de fundamental estable y otro patch para el medio. En el medio varía posición de wavetable, modulación y tiempo de caída entre pregunta y respuesta. Evalúa el resultado con el sub en mono. |
 | Drum Rack · `drum` | Crea kick, caja, ghost y hat como pads separados. Usa síntesis para el cuerpo y una muestra con un ataque distinto cuando ayude. Corrige nivel, afinación y duración de cada pad antes de procesar el bus. |
 | V-Chicha Guitar · `vguitar` | Compón una línea de punteo con dos terminaciones. Variar el ataque y la duración entre notas ligadas y apagadas ayuda a expresar la frase. Coloca el espacio en la cola de la respuesta. |
+| V-Orchestral Strings · `vorchestra` | Busca en `native.bank` los géneros `chamber`, `score` y `pulse`. En `instrument.configure` elige `violin`, `viola`, `cello`, `doubleBass`, `electricViolin`, `violins`, `violas`, `cellos`, `basses` u `orchestra`. En `midi.add` usa `art` para sustain, legato, staccato, spiccato, pizzicato, tremolo, portamento, glissando, harmonics, colLegno, ponticello o tasto. El tutti dobla la altura escrita según el registro. Escribe las voces del acorde en MIDI. |
+| V-Woodwinds · `vwoodwinds` | Busca `native.bank` por `family: vwoodwinds` y géneros `jazz`, `chamber` o `fun`. En `instrument.configure` usa `altoSax`, `tenorSax`, `baritoneSax`, `sopranoSax`, `flute`, `clarinet`, `bassClarinet`, `piccoloFlute`, `oboe`, `bassoon` o `englishHorn`. Para `midi.add` usa `art` por nota con sustain, legato, staccato, marcato, scoop, fall, growl, flutter, trillHalf, trillWhole o doit. |
+| V-Brass · `vbrass` | Metales sintetizados. Busca `native.bank` por `family: vbrass` y `genre: sal`, `bol` o `fun`. Elige modelo con `instrument.configure`. En `midi.expression`, `breath` (CC2) o presión de canal modulan el soplo, `expression` (CC11) el nivel y `timbre` (CC74) el brillo. En `midi.add` usa `art` por nota para sustain, staccato, marcato, legato, scoop, fall, doit, growl, flutter, shake o rip. |
 | V-Andes Winds · `vwinds` | Escribe una frase con respiración y respuesta escalonada. Ajusta el aire y el vibrato para que la nota sostenida se abra al final del gesto. |
 | V-Andes Strings · `vstrings` | Apoya las cadencias con pulsos cortos y acentos. Deja que el cuerpo de las notas largas aparezca solamente en la última repetición. |
 | V-Cumbia Keys · `vkeys` | Define los acordes con pequeñas inversiones. Alterna acordes abriéndose en el verso con respuestas más cortas durante la melodía. |
@@ -7009,14 +7034,16 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-583 parámetros de 30 familias en v179. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+655 parámetros de 33 familias en v187. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
-#### Vigilio Synth · synth · 309
+#### Vigilio Synth · synth · 315
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Aon | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | Amode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Awave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
+| AbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
 | Aoct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
 | Asemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
 | Afine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
@@ -7043,6 +7070,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Bon | ON | number | 0 a 1 | 1 | 0 | — | No | No |
 | Bmode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Bwave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
+| BbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
 | Boct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
 | Bsemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
 | Bfine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
@@ -7069,6 +7097,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Con | ON | number | 0 a 1 | 1 | 0 | — | No | No |
 | Cmode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
 | Cwave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
+| CbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
 | Coct | OCT | number | -3 a 3 | 1 | 0 | — | No | Sí |
 | Csemi | SEM | number | -12 a 12 | 1 | 0 | — | No | Sí |
 | Cfine | FIN | number | -100 a 100 | 1 | 0 | — | No | Sí |
@@ -7093,6 +7122,9 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | CgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
 | CgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
 | oscQuality | Calidad de osciladores | number | 0 a 1 | 1 | 0 | — | No | No |
+| phaseAlign | Alinear rutas del Synth | number | 0 a 1 | 1 | 0 | 0 = Original · 1 = Precisión | No | No |
+| engineSeed | PHASE SEED | number | 0 a 65535 | 1 | 0 | — | No | No |
+| spectralEngine | Análisis espectral | number | 0 a 3 | 1 | 0 | — | No | No |
 | grainSeed | GRAIN SEED | number | 0 a 65535 | 1 | 0 | — | No | No |
 | wtInterpolation | Interpolación wavetable | number | 0 a 1 | 1 | 0 | — | No | No |
 | outputClean | Salida del Synth | number | 0 a 1 | 1 | 0 | 0 = Procesada · 1 = Limpia | No | No |
@@ -7346,7 +7378,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afinación inicial en cents. Usa cero para conservar la respuesta anterior. En V-Sampler ajusta nivel y afinación por zona desde Mapa. Con RR por grupo se respeta la numeración RR. En Vigilio Synth el LFO Free sigue una fase compartida, mientras Retrig comienza al atacar la nota.
 
-#### V-Chicha Guitar · vguitar · 13
+#### V-Chicha Guitar · vguitar · 15
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -7357,6 +7389,8 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | strumMs | Strum | number · ms | 0 a 32 | 1 | 10 | — | No | — |
 | tremolo | Trémolo | number · % | 0 a 100 | 1 | 0 | — | No | — |
 | vibrato | Vibrato | number · % | 0 a 100 | 1 | 28 | — | No | — |
+| vibSpeed | Vib Rate | number · % | 50 a 180 | 1 | 100 | — | No | — |
+| vibRise | Vib Rise | number · ms | 5 a 600 | 5 | 160 | — | No | — |
 | stringNoise | — | number | 0 a 100 | — | 24 | — | No | — |
 | gain | — | number | 0 a 120 | — | 85 | — | No | — |
 | pluckPrecision | Afinación precisa | boolean | — | — | false | — | No | — |
@@ -7364,7 +7398,76 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | bodyMix | Cuerpo | number · % | 0 a 100 | 1 | 0 | — | No | — |
 | pluckBend | Tensión | number · ct | 0 a 35 | 1 | 0 | — | No | — |
 
-#### V-Andes Winds · vwinds · 8
+#### V-Orchestral Strings · vorchestra · 18
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| model | Instrumento | string | — | — | "violin" | violin · viola · cello · doubleBass · electricViolin · violins · violas · cellos · basses · orchestra | No | — |
+| style | Articulación | string | — | — | "sustain" | sustain · legato · staccato · spiccato · pizzicato · tremolo · portamento · glissando · harmonics · colLegno · ponticello · tasto | No | — |
+| natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
+| pressure | Presión | number · % | 0 a 100 | 1 | 67 | — | No | — |
+| speed | Velocidad | number · % | 0 a 100 | 1 | 63 | — | No | — |
+| contact | Posición | number · % | 0 a 100 | 1 | 47 | — | No | — |
+| friction | Fricción | number · % | 0 a 100 | 1 | 22 | — | No | — |
+| body | Cuerpo | number · % | 0 a 100 | 1 | 59 | — | No | — |
+| attack | Ataque | number · ms | 4 a 450 | 1 | 68 | — | No | — |
+| release | Salida | number · ms | 15 a 800 | 1 | 165 | — | No | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 37 | — | No | — |
+| rate | Frecuencia | number · Hz | 3 a 9 | 0.1 | 5.7 | — | No | — |
+| glide | Deslizar | number · ms | 25 a 700 | 1 | 195 | — | No | — |
+| tremRate | Trémolo | number · Hz | 3 a 18 | 0.1 | 9.5 | — | No | — |
+| spread | Amplitud | number · % | 0 a 100 | 1 | 64 | — | No | — |
+| bright | Brillo | number · % | 0 a 100 | 1 | 55 | — | No | — |
+| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | No | — |
+| gain | Ganancia | number · % | 0 a 120 | 1 | 75 | — | No | — |
+
+#### V-Woodwinds · vwoodwinds · 18
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
+| model | Instrumento | string | — | — | "altoSax" | altoSax · tenorSax · baritoneSax · sopranoSax · flute · clarinet · bassClarinet · piccoloFlute · oboe · bassoon · englishHorn | No | — |
+| style | Articulación | string | — | — | "sustain" | sustain · legato · staccato · marcato · scoop · fall · growl · flutter · trillHalf · trillWhole · doit | No | — |
+| pressure | Soplo | number · % | 0 a 100 | 1 | 74 | — | No | — |
+| air | Aire | number · % | 0 a 100 | 1 | 23 | — | No | — |
+| attack | Ataque | number · ms | 3 a 170 | 1 | 31 | — | No | — |
+| tongue | Lengua | number · % | 0 a 100 | 1 | 54 | — | No | — |
+| body | Cuerpo | number · % | 0 a 100 | 1 | 48 | — | No | — |
+| bright | Brillo | number · % | 0 a 100 | 1 | 52 | — | No | — |
+| lip | Embocadura | number · % | 0 a 100 | 1 | 36 | — | No | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 21 | — | No | — |
+| rate | Velocidad | number · Hz | 3 a 8.5 | 0.1 | 5.4 | — | No | — |
+| delay | Retardo | number · ms | 0 a 900 | 1 | 245 | — | No | — |
+| growl | Growl | number · % | 0 a 100 | 1 | 0 | — | No | — |
+| bendTime | Gesto | number · ms | 40 a 450 | 1 | 170 | — | No | — |
+| release | Salida | number · ms | 12 a 480 | 1 | 92 | — | No | — |
+| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | No | — |
+| gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | No | — |
+
+#### V-Brass · vbrass · 18
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
+| model | Instrumento | string | — | — | "trumpetBb" | trumpetBb · trumpetC · mutedTrumpet · tenorTrombone · bassTrombone · tuba · horn · flugelhorn · cornet · piccolo · euphonium | No | — |
+| style | Articulación | string | — | — | "sustain" | sustain · staccato · marcato · legato · scoop · fall · doit · growl · flutter · shake · rip | No | — |
+| pressure | Soplo | number · % | 0 a 100 | 1 | 74 | — | No | — |
+| air | Aire | number · % | 0 a 100 | 1 | 18 | — | No | — |
+| attack | Ataque | number · ms | 3 a 170 | 1 | 31 | — | No | — |
+| tongue | Lengua | number · % | 0 a 100 | 1 | 54 | — | No | — |
+| body | Cuerpo | number · % | 0 a 100 | 1 | 48 | — | No | — |
+| bright | Brillo | number · % | 0 a 100 | 1 | 52 | — | No | — |
+| lip | Labios | number · % | 0 a 100 | 1 | 43 | — | No | — |
+| vibrato | Vibrato | number · % | 0 a 100 | 1 | 23 | — | No | — |
+| rate | Velocidad | number · Hz | 3 a 8.5 | 0.1 | 5.4 | — | No | — |
+| delay | Retardo | number · ms | 0 a 900 | 1 | 245 | — | No | — |
+| growl | Growl | number · % | 0 a 100 | 1 | 0 | — | No | — |
+| bendTime | Gesto | number · ms | 40 a 450 | 1 | 170 | — | No | — |
+| release | Salida | number · ms | 12 a 480 | 1 | 87 | — | No | — |
+| expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | No | — |
+| gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | No | — |
+
+#### V-Andes Winds · vwinds · 10
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -7372,6 +7475,8 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | breath | Aire (Breath) | number · % | 0 a 100 | 1 | 34 | — | No | — |
 | chiff | Chiff (Caña) | number · % | 0 a 100 | 1 | 58 | — | No | — |
 | vibrato | Vibrato | number · % | 0 a 100 | 1 | 48 | — | No | — |
+| vibSpeed | Vib Rate | number · % | 50 a 180 | 1 | 100 | — | No | — |
+| vibRise | Vib Rise | number · ms | 5 a 600 | 5 | 220 | — | No | — |
 | glide | Glide Andino | number · % | 0 a 100 | 1 | 42 | — | No | — |
 | trill | Trino Huayno | boolean | — | — | false | — | No | — |
 | hocket | Trenzado Ira/Arca | boolean | — | — | false | — | No | — |
@@ -7425,16 +7530,18 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | grooveStyle | — | string | — | — | "chicha" | chicha = Groove: Chicha Lima · selvatica = Groove: Selvática · huayno = Groove: Huayno · cumbia_arg = Groove: Cumbia Arg | No | — |
 | tune | Afinación | number · st | -7 a 7 | 1 | 0 | — | No | — |
 
-#### V-Sampler Engine · vsampler · 16
+#### V-Sampler Engine · vsampler · 18
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stretchMode | — | string | — | — | "classic" | classic · tones · beats · texture · complex | No | — |
+| stretchPct | — | number | 50 a 200 | — | 100 | — | No | — |
 | rrMode | Round-Robin | boolean | — | — | true | — | No | — |
 | rrIndependent | RR por grupo de zonas | boolean | — | — | — | — | No | — |
 | strictZones | Solo zonas coincidentes | boolean | — | — | — | — | No | — |
 | useStarter | — | boolean | — | — | false | — | No | — |
 | loopOn | Loop Sustain | boolean | — | — | false | — | No | — |
-| loopStartXfade | Crossfade desde inicio del recorte | boolean | — | — | — | — | No | — |
+| loopStartXfade | Crossfade desde inicio del recorte | boolean | — | — | true | — | No | — |
 | transpose | transpose | number | -24 a 24 | — | — | — | No | — |
 | fineCents | fineCents | number | -100 a 100 | — | — | — | No | — |
 | attack | Attack | number · ms | 2 a 500 | 1 | 12 | — | No | — |
@@ -7446,27 +7553,29 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | loopXfadeMs | loopXfadeMs | number | 0 a 40 | — | 8 | — | No | — |
 | gain | — | number | 0 a 120 | — | 88 | — | No | — |
 
-#### EQ Eight · eq8 · 2
+#### EQ Eight · eq8 · 3
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| mode | — | string | — | — | "stereo" | stereo · ms | No | — |
+| precisionGain | Cambiar el cálculo de Auto-G. Original conserva el ajuste del proyecto | boolean | — | — | true | — | No | — |
 | autoGain | — | boolean | — | — | false | — | No | — |
+| mode | — | string | — | — | "stereo" | stereo · ms | No | — |
 
-#### Glue Comp · comp · 10
+#### Glue Comp · comp · 11
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | mix | Dry/Wet | number · % | 0 a 100 | 1 | 100 | — | No | — |
+| rmsMs | — | number | 0 a 100 | — | 0 | — | No | — |
 | threshold | Thresh | number · dB | -45 a 0 | 0.5 | -18 | — | Sí | — |
 | ratio | Ratio | number · :1 | 1.2 a 20 | 0.2 | 4 | — | Sí | — |
 | attack | Attack | number · ms | 1 a 100 | 1 | 10 | — | Sí | — |
 | release | Release | number · ms | 20 a 800 | 10 | 140 | — | Sí | — |
 | knee | Knee | number · dB | 0 a 30 | 1 | 6 | — | Sí | — |
-| makeup | Makeup | number · dB | -6 a 18 | 0.5 | 2 | — | Sí | — |
+| makeup | Makeup | number · dB | -6 a 18 | 0.5 | 0 | — | Sí | — |
 | scHpf | SC HPF | number · Hz | 20 a 1000 | 5 | 90 | — | Sí | — |
+| model | Detector | string | — | — | "clean" | classic = Classic · clean = Clean · vca = VCA · fet = FET · optical = Optical · mu = Vari-Mu | No | — |
 | scMode | — | string | — | — | — | curve = Interno / Curva · audio = Sidechain de audio | No | — |
-| model | Detector | string | — | — | "classic" | classic = Classic · clean = Clean · vca = VCA · fet = FET · optical = Optical · mu = Vari-Mu | No | — |
 
 #### Gate / Expander · gate · 5
 
@@ -7488,32 +7597,33 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | listen | Escuchar banda de sibilancia aislada | boolean | — | — | false | — | No | — |
 | mode | — | string | — | — | — | split = Split Band · wide = Wideband | No | — |
 
-#### Saturator · sat · 22
+#### Saturator · sat · 23
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| phaseAlign | Compensa la latencia Dry/Wet y entre pistas. Desactiva para usar la ru | boolean | — | — | true | — | No | — |
+| cleanFilters | cleanFilters | boolean | — | — | true | — | No | — |
+| matchLive | matchLive | boolean | — | — | true | — | No | — |
 | drive | Drive | number · dB | 0 a 24 | 0.5 | 6 | — | No | — |
 | bipolar | Shaper bipolar independiente + / - | boolean | — | — | false | — | No | — |
 | posDrive | +Drv | number · dB | 0 a 24 | 0.5 | 6 | — | No | — |
 | negDrive | -Drv | number · dB | 0 a 24 | 0.5 | 9 | — | No | — |
 | bias | Bias | number · % | -0.45 a 0.45 | 0.01 | 0 | — | No | — |
 | fbOn | Tuned Feedback resonante a nota musical | boolean | — | — | false | — | No | — |
-| fbNote | — | number | — | — | 45 | 28 = E1 · 41Hz · 31 = G1 · 49Hz · 33 = A1 · 55Hz · 36 = C2 · 65Hz · 38 = D2 · 73Hz · 40 = E2 · 82Hz · 41 = F2 · 87Hz · 43 = G2 · 98Hz · 45 = A2 · 110Hz · 47 = B2 · 123Hz · 48 = C3 · 131Hz · 50 = D3 · 147Hz · 52 = E3 · 165Hz · 55 = G3 · 196Hz · 57 = A3 · 220Hz · 60 = C4 · 262Hz · 64 = E4 · 330Hz · 69 = A4 · 440Hz | No | — |
+| fbNote | — | number | — | — | 45 | 28 · 31 · 33 · 36 · 38 · 40 · 41 · 43 · 45 · 47 · 48 · 50 · 52 · 55 · 57 · 60 · 64 · 69 | No | — |
 | fbMix | FB Mix | number · % | 0 a 100 | 1 | 45 | — | No | — |
 | outDb | Output | number · dB | -18 a 12 | 0.5 | -1.5 | — | Sí | — |
 | wet | Wet | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | mode | — | number | — | — | 0 | 0 = Soft Clip · 1 = Analog Tube · 2 = Hard Clip · 3 = Sine Fold · 4 = Digital Step · 5 = Asym Grit · 6 = Even Bias · 7 = Warm Diode · 8 = Tape Knee | No | — |
 | autoGain | autoGain | boolean | — | — | 1 | — | No | — |
-| osLive | — | string | — | — | "" | none = 1× · 2x = 2× · 4x = 4× | No | — |
-| matchLive | matchLive | boolean | — | — | false | — | No | — |
-| cleanFilters | cleanFilters | boolean | — | — | — | — | No | — |
+| osLive | — | string | — | — | "4x" | none = 1× · 2x = 2× · 4x = 4× | No | — |
 | preCut | Pre HP | number · Hz | 20 a 1200 | 10 | 20 | — | No | — |
 | postCut | Post LP | number · Hz | 1200 a 20000 | 200 | 20000 | — | No | — |
 | posMode | — | number | — | — | 1 | 0 = + Soft Clip · 1 = + Analog Tube · 2 = + Hard Clip · 3 = + Sine Fold · 4 = + Digital Step · 5 = + Asym Grit · 6 = + Even Bias · 7 = + Warm Diode · 8 = + Tape Knee | No | — |
 | negMode | — | number | — | — | 5 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode · 8 = - Tape Knee | No | — |
 | fbAmt | FB Amt | number · % | -90 a 90 | 1 | 52 | — | No | — |
 | fbDamp | Damp | number · Hz | 400 a 16000 | 100 | 4200 | — | No | — |
-| previewHq | Vista previa HQ | boolean | — | — | false | — | No | — |
+| previewHq | Vista previa HQ | boolean | — | — | true | — | No | — |
 
 #### Transient Shaper · trans · 4
 
@@ -7524,23 +7634,26 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | mix | Mix | number · % | 0 a 100 | 1 | 100 | — | No | — |
 | freq | Snap | number · Hz | 400 a 6000 | 50 | 1800 | — | No | — |
 
-#### Track Delay & Space · trackfx · 8
+#### Track Delay & Space · trackfx · 9
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dlRatio | R / L | number · % | 25 a 125 | 1 | 75 | — | No | — |
 | dlTime | Delay T | number · ms | 30 a 900 | 5 | 240 | — | No | — |
 | dlFb | Feedbk | number · % | 0 a 75 | 1 | 28 | — | No | — |
 | dlMix | Del Mix | number · % | 0 a 85 | 1 | 18 | — | Sí | — |
 | revMix | Rev Mix | number · % | 0 a 85 | 1 | 16 | — | Sí | — |
 | hiCut | HiCut | number · Hz | 1000 a 16000 | 100 | 7200 | — | Sí | — |
 | revPre | Rev Pre | number · ms | 0 a 250 | 1 | — | — | No | — |
-| room | Espacio | string | — | — | "classic" | classic = Classic · room = Room · plate = Plate · hall = Hall · wood = Estudio · Madera | No | — |
 | duck | Duck | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| room | Espacio | string | — | — | "classic" | classic · room · plate · hall · wood | No | — |
 
-#### Multiband 3B · mb · 39
+#### Multiband 3B · mb · 41
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| phaseAlign | Compensa la latencia Dry/Wet y entre pistas. Desactiva para usar la ru | boolean | — | — | true | — | No | — |
+| matchLive | matchLive | boolean | — | — | true | — | No | — |
 | xLow | X-Low | number · Hz | 50 a 650 | 10 | 160 | — | No | — |
 | xHigh | X-High | number · Hz | 700 a 12000 | 100 | 3200 | — | No | — |
 | lowG | Out | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
@@ -7549,7 +7662,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | lowD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
 | midD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
 | highD | Drv | number · dB | 0 a 24 | 0.5 | 0 | — | No | — |
-| osLive | — | string | — | — | "2x" | none = 1× · 2x = 2× · 4x = 4× | No | — |
+| osLive | — | string | — | — | "4x" | none = 1× · 2x = 2× · 4x = 4× | No | — |
 | fbOn | Tuned Feedback post-suma | boolean | — | — | false | — | No | — |
 | outDb | Master | number · dB | -18 a 12 | 0.5 | 0 | — | No | — |
 | lowBip | Saturación bipolar independiente +/- banda LOW | boolean | — | — | false | — | No | — |
@@ -7576,7 +7689,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | highRatio | Ratio | number · :1 | 1 a 12 | 0.25 | — | — | No | — |
 | dynAtk | Attack | number · ms | 1 a 100 | 1 | — | — | No | — |
 | dynRel | Release | number · ms | 20 a 600 | 5 | — | — | No | — |
-| fbNote | — | number | — | — | 45 | 28 = E1 · 41Hz · 31 = G1 · 49Hz · 33 = A1 · 55Hz · 36 = C2 · 65Hz · 38 = D2 · 73Hz · 40 = E2 · 82Hz · 41 = F2 · 87Hz · 43 = G2 · 98Hz · 45 = A2 · 110Hz · 47 = B2 · 123Hz · 48 = C3 · 131Hz · 50 = D3 · 147Hz · 52 = E3 · 165Hz · 55 = G3 · 196Hz · 57 = A3 · 220Hz · 60 = C4 · 262Hz · 64 = E4 · 330Hz · 69 = A4 · 440Hz | No | — |
+| fbNote | — | number | — | — | 45 | 28 · 31 · 33 · 36 · 38 · 40 · 41 · 43 · 45 · 47 · 48 · 50 · 52 · 55 · 57 · 60 · 64 · 69 | No | — |
 | fbAmt | fbAmt | number | -85 a 85 | 1 | 45 | — | No | — |
 | fbDamp | fbDamp | number | 400 a 14000 | 100 | 4200 | — | No | — |
 | previewHq | Vista previa HQ | boolean | — | — | — | — | No | — |
@@ -7636,9 +7749,9 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | cut | Recorte máx. | number · dB | 0 a 18 | — | 6 | — | Sí | — |
 | response | Respuesta | number · ms | 30 a 900 | — | 180 | — | Sí | — |
 | floorDb | Piso | number · dB | -80 a -38 | — | -54 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | — | 100 | — | Sí | — |
 | writtenDb | Curva | number · dB | -18 a 12 | — | 0 | — | Sí | — |
 | read | Lectura | number · % | 0 a 100 | — | 0 | — | Sí | — |
-| mix | Mezcla | number · % | 0 a 100 | — | 100 | — | Sí | — |
 
 #### Comb Feedback · combfb · 4
 
@@ -14296,6 +14409,7 @@ drawIdle(); syncUi();
 <script src="./vigilio-wind-engine.js"></script>
 <script src="./vigilio-brass.js"></script>
 <script src="./vigilio-woodwinds.js"></script>
+<script src="./vigilio-orchestral-strings.js"></script>
 <script src="./vigilio-native-bank.js"></script>
 <script id="vigilio-daw-core-js">
 /* ==================== VIGILIO DAW CORE ==================== */
@@ -20419,7 +20533,7 @@ const vdParameterChanges=(()=>{
    const tab=view.root.querySelector('[data-'+g[0]+'="'+g[1]+'"]');
    if(tab&&!tab.matches('.on,.active,[aria-selected="true"]'))tab.click();
   }
-  if(windInstrument(view.rec.owner.pluginId)){
+  if(expressiveInstrument(view.rec.owner.pluginId)){
    const page=Array.from(view.root.querySelectorAll('[data-vip]')).find(el=>el.dataset.vip===key)?.closest('[data-br-page]');
    if(page&&!page.getClientRects().length)view.root.querySelector('[data-br-tab="'+page.dataset.brPage+'"]')?.click();
   }
@@ -20714,8 +20828,8 @@ const vdParameterChanges=(()=>{
    pushHistory();
    if(value===null)delete tr.pluginParams[key];
    else tr.pluginParams[key]=value;
-   if(windInstrument(tr.pluginId)){
-    updateWindControl(tr,key,value);
+   if(expressiveInstrument(tr.pluginId)){
+    updateExpressionControl(tr,key,value);
     if(key==='model')renderTrackHeads();
    }
    renderDeviceChain();scheduleAutosave();
@@ -22160,8 +22274,8 @@ function renderDeviceBrowser(){
 }
 
 // ==================== 20. VIGILIO NATIVE PLUGINS, V-SAMPLER, V-AMP PEDALBOARD & REGIONAL GROOVES ====================
-function windInstrument(pid){
- return pid==='vbrass'?VigilioBrass:pid==='vwoodwinds'?VigilioWoodwinds:null;
+function expressiveInstrument(pid){
+ return pid==='vorchestra'?VigilioOrchestralStrings:pid==='vbrass'?VigilioBrass:pid==='vwoodwinds'?VigilioWoodwinds:null;
 }
 function brassPhrase(model){
  const root=VigilioBrass.get(model).root;
@@ -22169,6 +22283,7 @@ function brassPhrase(model){
 }
 const VINST_CATALOG = [
  {id:'vguitar', name:'V-Chicha Guitar', ref:'Ample Guitar SC', badge:'GUITAR', sub:'Clean Strat · Chicha · Psicodélica · Muted · Española', desc:'Guitarra eléctrica Stratocaster 60s + Española con waveguide físico, pastillas, trémolo chichero y strummer.'},
+ {id:'vorchestra', name:'V-Orchestral Strings', ref:'Cuerdas · 10 modelos', keywords:Object.values(VigilioOrchestralStrings.models).map(m=>m.alias).join(' '), badge:'BOW', sub:Object.values(VigilioOrchestralStrings.models).map(m=>m.name).join(' · '), desc:'Solistas, secciones y orquesta de cuerdas. Control del arco, trémolo, pizzicato y expresión MIDI.'},
  {id:'vwoodwinds', name:'V-Woodwinds', ref:'Maderas · 11 modelos', keywords:Object.values(VigilioWoodwinds.models).map(m=>m.alias).join(' '), badge:'WOOD', sub:Object.values(VigilioWoodwinds.models).map(m=>m.name).join(' · '), desc:'Viento madera en tono de concierto. Saxos, flautas, clarinetes y cañas dobles. Articulaciones, trinos y soplo MIDI.'},
  {id:'vbrass', name:'V-Brass', ref:'Metales · 11 modelos', keywords:Object.values(VigilioBrass.models).map(m=>m.alias).join(' '), badge:'BRASS', sub:Object.values(VigilioBrass.models).map(m=>m.name).join(' · '), desc:'Once metales por síntesis armónica. Soplo CC2, expresión CC11 y articulaciones por nota.'},
  {id:'vwinds', name:'V-Andes Winds', ref:'Looptopus Winds', badge:'WINDS', sub:'Quena · Zampoña · Quenacho · Antara · Toyo', desc:'Vientos andinos con soplo Chiff, tubos abiertos/cerrados, vibrato retardado, trino huayno y trenzado Ira/Arca.'},
@@ -22203,7 +22318,7 @@ const SAMPLER_ARTICULATIONS={
 };
 function makeDefaultVInstParams(pluginId,existing=false){
  if(pluginId==='vguitar')return {model:'chicha',pickup:1,pickBright:72,sustain:74,strumMs:10,tremolo:0,vibrato:28,vibSpeed:100,vibRise:160,stringNoise:24,gain:85,pluckPrecision:false,pickSnap:45,bodyMix:0,pluckBend:0};
- if(windInstrument(pluginId))return {...windInstrument(pluginId).defaults,natural:!existing};
+ if(expressiveInstrument(pluginId))return {...expressiveInstrument(pluginId).defaults,natural:pluginId==='vorchestra'||!existing};
  if(pluginId==='vwinds')return {model:'quena',breath:34,chiff:58,vibrato:48,vibSpeed:100,vibRise:220,glide:42,trill:false,hocket:false,gain:88};
  if(pluginId==='vstrings')return {model:'charango',strumPattern:'huayno',detune:45,body:68,bright:76,gliss:false,gain:86};
  if(pluginId==='vkeys')return {model:'m1piano',cutoff:7200,musette:42,attack:8,release:380,chorus:35,gain:84};
@@ -22724,14 +22839,14 @@ async function auditionZoneVoice(tr,zone){
 function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
  const {bpm=100, chordIdx=0, offline=false, art='', elapsed=0, _sub=false, _captured=false} = opts;
  if(!offline && !_captured && !(typeof OfflineAudioContext!=='undefined' && ctx instanceof OfflineAudioContext)){
-  if(windInstrument(tr.pluginId)){
+  if(expressiveInstrument(tr.pluginId)){
    // Register exactly the sources belonging to this voice, including DC
    // modulators. No nested AudioContext interception or stale voice handles.
    const gate=ctx.createGain(),nodes=[];
    const meta=triggerVInstNote(ctx,tr,midi,vel,when,dur,gate,{...opts,liveSources:nodes,_captured:true});
    if(nodes.length){
     gate.connect(destNode);
-    const entry={gate,nodes,trackId:tr.id,stopAt:meta.stop,brass:meta};
+    const entry={gate,nodes,trackId:tr.id,stopAt:meta.stop,expression:meta};
     window.__vdRegisterLiveVoice(ctx,entry);
     nodes[0].onended=()=>_vdLiveVoiceCtxMap.get(ctx)?.delete(entry);
    }
@@ -22749,7 +22864,7 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
  const t0 = Math.max(ctx.currentTime, when);
  const dSec = Math.max(.002, dur??.35);
 
- if(windInstrument(pid))return windInstrument(pid).play(ctx,p,midi,vel,t0,dSec,destNode,opts,voiceState,_getNoiseBuf);
+ if(expressiveInstrument(pid))return expressiveInstrument(pid).play(ctx,p,midi,vel,t0,dSec,destNode,opts,voiceState,_getNoiseBuf);
 
  // ---------- 1. V-CHICHA GUITAR (Clean Strat, Chicha, Psychedelic, Muted, Spanish Nylon) ----------
  if(pid==='vguitar'){
@@ -23859,7 +23974,7 @@ function buildRegionalTemplate(kind){
 
 // Starting faders leave room for the factory instruments to be mixed together.
 const VINST_START_VOLUME=Object.freeze({
- vguitar:0.86, vbrass:0.64, vwoodwinds:0.64, vwinds:0.43, vstrings:0.50, vkeys:0.46, vbass:0.46, vperc:0.28, vsampler:0.43
+ vguitar:0.86, vbrass:0.64, vwoodwinds:0.64, vorchestra:0.72, vwinds:0.43, vstrings:0.50, vkeys:0.46, vbass:0.46, vperc:0.28, vsampler:0.43
 });
 function addVInstTrack(pluginId, customModel=null,{starter=false}={}){
  if(!playbackState.playing&&!playbackState.recording)stopPerformanceInputs();
@@ -23886,8 +24001,9 @@ function addVInstTrack(pluginId, customModel=null,{starter=false}={}){
  UI.selClips=new Set();
  if(starter){
  const notes = pluginId==='vperc' ? makeRegionalPercNotes('chicha')
+  : pluginId==='vorchestra' ? VigilioOrchestralStrings.phrase(pp.model)
   : pluginId==='vwoodwinds' ? VigilioWoodwinds.phrase(pp.model)
-  : windInstrument(pluginId) ? brassPhrase(pp.model)
+  : expressiveInstrument(pluginId) ? brassPhrase(pp.model)
   : pluginId==='vbass' ? [{p:45,s:0,d:3,v:116},{p:52,s:6,d:2,v:106},{p:45,s:8,d:3,v:112},{p:52,s:14,d:2,v:104}]
   : [{p:69,s:0,d:3,v:110},{p:72,s:4,d:2,v:106},{p:76,s:6,d:4,v:114},{p:74,s:10,d:2,v:102},{p:72,s:12,d:4,v:108}];
  const c = {id:uid(), track:idx, start:0, len:1, kind:'midi', name:meta.name+' Clip', notes};
@@ -24085,6 +24201,7 @@ function trackStrumTimer(tid, fn, delayMs){
 
 const PLUG_SIL_PATHS = {
  vguitar:'<circle cx="8" cy="16" r="4.5"/><line x1="11.2" y1="12.8" x2="20" y2="4"/><line x1="17" y1="3" x2="21" y2="7"/>',
+ vorchestra:'<path d="M16 2l6 6m-1-5L10 14M16 8c-6-4-8 0-7 2 0 2-3 2-4 2-5 1-4 7-1 9s9 1 9-4q0-3 2-3c3 1 5-3 1-6zM5 15l4 4M14 4l5 5"/>',
  vwoodwinds:'<path d="M2 5h4q3 0 3 4v8a5 5 0 0 0 10 0v-2l3-4-8 1 2 3v2a2 2 0 0 1-4 0V9q0-7-7-7M8 11h5m-5 3h5"/>',
  vbrass:'<path d="M2 10h10Q17 10 21 5v14q-4-5-9-5H6a2 2 0 0 0 0 4h6v-8M7 7v7m3-7v7M2 8v4"/>',
  vwinds:'<line x1="4" y1="20" x2="20" y2="4"/><circle cx="9" cy="15" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/>',
@@ -24150,13 +24267,13 @@ function getSkbState(tr){
  const pid = tr?.pluginId || 'vkeys';
  let st = _vdSkbState.get(tr.id);
  if(!st){
-  const defOct = windInstrument(pid)?windInstrument(pid).get(tr.pluginParams?.model).root/12-1:pid==='vbass'?2:(pid==='vguitar'?3:4);
+  const defOct = expressiveInstrument(pid)?expressiveInstrument(pid).get(tr.pluginParams?.model).root/12-1:pid==='vbass'?2:(pid==='vguitar'?3:4);
   st = {oct:defOct, trans:0, root:9, scale:pid==='vwinds'?'pentAndina':'minor', hold:false, abc:false, held:new Set(), lastLabel:'—'};
   _vdSkbState.set(tr.id, st);
  }
- if(windInstrument(pid)&&!st.held.size&&st.windModel!==tr.pluginParams?.model){
+ if(expressiveInstrument(pid)&&!st.held.size&&st.windModel!==tr.pluginParams?.model){
   st.windModel=tr.pluginParams?.model;
-  st.oct=windInstrument(pid).get(st.windModel).root/12-1;
+  st.oct=expressiveInstrument(pid).get(st.windModel).root/12-1;
  }
  return st;
 }
@@ -24190,7 +24307,7 @@ function buildSharedKeybedHtml(tr, {floating=false}={}){
  const p = {...makeDefaultVInstParams(pid,true), ...(tr.pluginParams||{})};
  const st = getSkbState(tr);
  const baseMidi = clamp((st.oct + 1)*12 + (st.trans||0), 12, 84);
- const span = floating && (!windInstrument(pid)||innerWidth>=580) ? 36 : 24;
+ const span = floating && (!expressiveInstrument(pid)||innerWidth>=580) ? 36 : 24;
  const endMidi = Math.min(108, baseMidi + span - 1);
  const scInts = st.scale==='minor'?[0,2,3,5,7,8,10]:st.scale==='major'?[0,2,4,5,7,9,11]:st.scale==='pentAndina'?[0,3,5,7,10]:st.scale==='harmMinor'?[0,2,3,5,7,8,11]:st.scale==='dorian'?[0,2,3,5,7,9,10]:null;
  const pcLabels = ['A','W','S','E','D','F','T','G','Y','H','U','J','K','O','L','P','Ñ','\''];
@@ -24210,14 +24327,14 @@ function buildSharedKeybedHtml(tr, {floating=false}={}){
   const kLbl = pcLabels[k.m - baseMidi] || '';
   const pressed = st.held.has(k.m) || _vdInstLiveNotes.get(tr.id)?.has(k.m);
   const nm = noteName(k.m);
-  const brass=windInstrument(pid)&&windInstrument(pid).get(p.model);
+  const brass=expressiveInstrument(pid)&&expressiveInstrument(pid).get(p.model);
   const outside=brass&&(k.m<brass.lo||k.m>brass.hi);
   const lPct = ((k.x - (k.black?0.32:0))/Math.max(1,wCount)*100).toFixed(3);
   const wPct = ((k.black?0.64:1)/Math.max(1,wCount)*100).toFixed(3);
   return `<button type="button" class="${k.black?'blackkey':'whitekey'}${outside?' br-out':''}${inScale?' in-scale':''}${isRoot?' root-key':''}${inZone?' zone-hit':''}${isZoneRoot?' zone-root':''}${pressed?(st.hold?' latched':' pressed'):''}" data-skbnote="${k.m}" title="${nm} (MIDI ${k.m})${kLbl?' · '+kLbl:''}" aria-label="${nm} MIDI ${k.m}" style="left:${lPct}%;width:${wPct}%">${kLbl?`<span class="pc-keylabel">${kLbl}</span>`:''}${k.m%12===0?`<span class="note-c">${nm}</span>`:''}</button>`;
  }).join('');
 
- const defOpen = !!windInstrument(pid)||(floating ? (pid==='vkeys' || pid==='vsampler') : (pid==='vkeys'));
+ const defOpen = !!expressiveInstrument(pid)||(floating ? (pid==='vkeys' || pid==='vsampler') : (pid==='vkeys'));
  const prefKey = floating ? 'showKbdFloat' : 'showKbdCompact';
  const isOpen = typeof getInstUiPref==='function' ? !!getInstUiPref(tr.id, prefKey, defOpen) : defOpen;
  return `<div class="vd-skb ${isOpen?'':'is-collapsed'}" data-skb-wrap="${tr.id}" data-skb-scope="${floating?'float':'compact'}">
@@ -24340,9 +24457,10 @@ function _syncInstSurfaceDom(host, tr, activeSet, lastMidi, info={}){
  });
  const rd = host.querySelector('[data-skb-read]');
  if(lastMidi!==null)writeInstrumentReadout(rd,noteWithMidi(lastMidi));
- if(windInstrument(pid)){
+ if(expressiveInstrument(pid)){
   const marker=host.querySelector('.br-range i'),label=host.querySelector('[data-br-note]');
-  const m=windInstrument(pid).get(tr.pluginParams?.model),n=lastMidi??(activeSet?.size?[...activeSet].at(-1):null);
+  const m=expressiveInstrument(pid).get(tr.pluginParams?.model),n=lastMidi??(activeSet?.size?[...activeSet].at(-1):null);
+  if(pid==='vorchestra')orchestraReadout(host,tr,n,info.meta?.art||info.art||tr.pluginParams.style);
   if(marker&&label){
    marker.hidden=n==null;
    const out=n!=null&&(n<m.lo||n>m.hi);
@@ -24771,10 +24889,11 @@ async function playNativeDemo(kind, targetId, opts={}){
   connectDeviceChain(ctx, tr, preIn, output, {offline:true, autoStopSec:totS+1.2,devMap:nativeAudition.devMap});
   output.connect(masterIn);
   const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+  const phraseStart=ctx.currentTime+.03;
   notes.forEach((n, idx)=>{
-   const t0 = ctx.currentTime + 0.03 + (n.s/stepSpb)*secBar;
+   const t0 = phraseStart + (n.s/stepSpb)*secBar;
    const dur = Math.max(0.08, (n.d/stepSpb)*secBar);
-   const meta = triggerVInstNote(ctx, tr, n.p, n.v||108, t0, dur, preIn, {bpm, chordIdx:idx%3, offline:false});
+   const meta = triggerVInstNote(ctx, tr, n.p, n.v||108, t0, dur, preIn, {bpm, chordIdx:idx%3, offline:false,art:n.art||''});
    if(tr.id){
     const dMs = Math.max(0, (t0 - ctx.currentTime)*1000);
     later(()=>window.vdNotifyInstVisual?.(tr.id, n.p, true, {vel:n.v||108, meta}), dMs);
@@ -24826,7 +24945,7 @@ async function playNativeDemo(kind, targetId, opts={}){
   }else{
    const pid = targetId.replace(/^inst:/,'');
    const rec = VINST_MINI_RECIPES[pid];
-   const ns = pid==='vperc' ? makeRegionalPercNotes('chicha') : (rec?.notes || [{p:69,s:0,d:3,v:108},{p:72,s:4,d:3,v:106},{p:76,s:8,d:4,v:114}]);
+   const ns = pid==='vorchestra'?VigilioOrchestralStrings.phrase('violin'):pid==='vperc' ? makeRegionalPercNotes('chicha') : (rec?.notes || [{p:69,s:0,d:3,v:108},{p:72,s:4,d:3,v:106},{p:76,s:8,d:4,v:114}]);
    const tmpProj = {version:1, name:'InstPreview', bpm:100, tsNum:4, tsDen:4, bars:2, loopOn:true, loopStart:0, loopEnd:2, tracks:[
     {id:'p_i', name:pid, kind:'vinst', pluginId:pid, pluginParams:makeDefaultVInstParams(pid), color:'#38BDF8', vol:0.88, pan:0, mute:false, solo:false, sendA:0.14, sendB:0.10, cutoff:18000, eqLow:0, eqMid:0, eqHigh:0, devices:[makeDefaultDevice('eq8')]}
    ], clips:[{id:'c_i', track:0, start:0, len:2, kind:'midi', notes:ns}], drumRacks:{}, serumStates:{}, master:{gainDb:0,width:100,bassMono:true,bassHz:120,mono:false,revMix:0.2,dlMix:0.14}};
@@ -24958,9 +25077,36 @@ function buildFretboardStageHtml(tr, {tbl, frets=12, chordFrets=null, showChord=
  </div>`;
 }
 
-function windPanel(tr,p,floating,vk,audBtn){
- const wood=tr.pluginId==='vwoodwinds',name=wood?'V-Woodwinds':'V-Brass';
- const {models,arts,controls,get}=windInstrument(tr.pluginId),m=get(p.model);
+function orchestraDiagram(p){
+ return `<svg class="os-instrument" viewBox="0 0 182 68" aria-hidden="true">
+  <path fill="#693e35" stroke="#efac72" stroke-width="1.5" d="M106 13C98 3 77 4 74 20L9 22Q1 22 2 33T11 43L74 46C78 62 97 63 106 54L109 58C105 43 125 43 124 58L129 55C148 72 176 59 176 34S149 -3 129 12L124 9C125 24 105 24 109 9Z"/>
+  <path d="M15 27L109 24V43L15 40ZM144 29L175 24V43L144 38Z" fill="#1a1423" stroke="#d1865d"/>
+  <path d="M109 16q-2-4 4-1t14 1q6-3 4-1M109 51q-2 4 4 1t14-1q6 3 4 1" stroke="#281622" stroke-width="2" fill="none"/>
+  <path d="M134 21V46" stroke="#f8c484" stroke-width="3"/>
+  ${[0,1,2,3].map(i=>`<path data-os-string="${i}" d="M8 ${29+i*3}L151 ${26+i*5}" stroke="#fce0b2" stroke-width=".8"/>`).join('')}
+  <g data-os-bow transform="translate(${104+.27*p.contact} 0)"><path d="M1 2L-3 65" stroke="#fff1db" stroke-width="2"/><path d="M-2 1L-7 65" stroke="#fb9a85" stroke-width="2"/><path d="M-7 55h5v9h-5z" fill="#e9ad63"/></g>
+ </svg>`;
+}
+function orchestraReadout(host,tr,n,art){
+ const api=VigilioOrchestralStrings,p=tr.pluginParams,m=api.get(p.model),a=api.section(m,n??m.root);
+ const text=host.querySelector('[data-os-info]');
+ if(!text)return;
+ const key=m.id+'|'+n+'|'+art;
+ if(text.dataset.voice===key)return;
+ text.dataset.voice=key;
+ const harmonic=n!=null&&art==='harmonics',partial=harmonic&&api.partial(a,n);
+ const open=partial?partial.open:n!=null&&!harmonic&&n<=m.hi?a.strings.findLast(x=>x<=n):null;
+ const index=a.strings.indexOf(open);
+ host.querySelectorAll('[data-os-string]').forEach(path=>path.classList.toggle('active',Number(path.dataset.osString)===index));
+ const tuning=a.strings.map(noteName).join(' · ');
+ const playing=api.arts[art]||api.arts[p.style]||'Sustain';
+ writeInstrumentReadout(text,partial?'Armónico '+partial.h+' · cuerda '+noteName(partial.open):harmonic?'Armónico aproximado':
+  n==null?(m.id==='orchestra'?'Tutti por registro · tono real':tuning):
+  playing+(index>=0?' · guía '+noteName(open):' · fuera de registro'));
+}
+function expressivePanel(tr,p,floating,vk,audBtn){
+ const strings=tr.pluginId==='vorchestra',wood=tr.pluginId==='vwoodwinds',name=strings?'V-Orchestral Strings':wood?'V-Woodwinds':'V-Brass';
+ const {models,arts,controls,get}=expressiveInstrument(tr.pluginId),m=get(p.model);
  const opt=(key,id,label)=>`<option value="${id}" ${p[key]===id?'selected':''}>${label}</option>`;
  const trombone=m===models.tenorTrombone||m===models.bassTrombone;
  const woodIcon=wood&&({
@@ -24974,7 +25120,11 @@ function windPanel(tr,p,floating,vk,audBtn){
  p.model==='horn'?'M42 12a20 20 0 1 1-1 0m1 6a14 14 0 1 0 1 0M6 5q4 19 19 18m28 3Q79 8 88 8L77 39q-10-9-22-4':
  ['tuba','euphonium'].includes(p.model)?'M30 4h42q-18 10-18 21v12a19 15 0 0 1-38 0V22a6 6 0 0 1 12 0v13a6 6 0 0 0 12 0v-9Q41 12 30 4m30 31h12V20h12M28 24h14M28 30h14':
  'M3 19h52q24 0 37-15v40Q79 29 55 29H20a8 8 0 1 0 0 16h35a8 8 0 1 0 0-16M3 15v8m22-11v26m10-26v26m10-26v26M22 12h6m4 0h6m4 0h6';
- const pages=[
+ const pages=strings?[
+  ['Arco',['pressure','speed','contact','friction','body']],
+  ['Fraseo',['attack','release','vibrato','rate','glide']],
+  ['Mezcla',['tremRate','spread','bright','expression','gain']]
+ ]:[
   ['Interpretación',['pressure','attack','tongue','expression','gain']],
   ['Timbre',['air','body','bright','lip','growl']],
   ['Fraseo',['vibrato','rate','delay','bendTime','release']]
@@ -24982,26 +25132,33 @@ function windPanel(tr,p,floating,vk,audBtn){
  const active=clamp(Number(getInstUiPref(tr.id,'brassTab',0))||0,0,pages.length-1);
  const knob=k=>{
   const [label,min,max,,unit,help]=controls[k];
-  return vk(label,k,min,max,k==='rate'?.1:1,unit,k==='rate'?1:0,false,!floating).replace(' · arrastra',' · '+help+' · arrastra');
+  const step=k==='rate'||k==='tremRate'?.1:1;
+  const html=vk(label,k,min,max,step,unit,step<1?1:0,false,!floating).replace(' · arrastra',' · '+help+' · arrastra');
+  return strings&&k==='spread'&&m.count===1?'<div inert style="opacity:.48">'+html+'</div>':html;
  };
  const keys=buildSharedKeybedHtml(tr,{floating});
- return `<div class="vd-vi-wrap vd-brass${wood?' vd-woodwinds':''}" data-vi-track="${tr.id}" data-help="vinst_${tr.pluginId}">
-  <div class="br-head"><label>${wood?'Madera':'Metal'}<select data-visel="model">${Object.entries(models).map(([id,a])=>opt('model',id,a.name)).join('')}</select></label>
+ return `<div class="vd-vi-wrap vd-brass${strings?' vd-orchestra':wood?' vd-woodwinds':''}" data-vi-track="${tr.id}" data-help="vinst_${tr.pluginId}">
+  <div class="br-head"><label>${strings?'Instrumento':wood?'Madera':'Metal'}<select data-visel="model">${Object.entries(models).map(([id,a])=>opt('model',id,a.name)).join('')}</select></label>
   <label>Articulación<select data-visel="style">${Object.entries(arts).map(([id,name])=>opt('style',id,name)).join('')}</select></label>
-  <button type="button" class="br-natural" data-vitog="natural" aria-pressed="${!!p.natural}" title="Variación de ataque, soplo y legato desde la siguiente nota">Natural</button>
+  <button type="button" class="br-natural" data-vitog="natural" aria-pressed="${!!p.natural}" title="Variación de ataque y fraseo desde la siguiente nota">Natural</button>
   ${audBtn(m.root+7,'Probar')}${floating?'':`<button type="button" data-viopenfloat="inst_${tr.id}">Ampliar</button>`}</div>
-  <div class="br-panel"><svg aria-hidden="true" viewBox="0 0 98 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${icon}"/></svg>
+  <div class="br-panel">${strings?orchestraDiagram(p):`<svg aria-hidden="true" viewBox="0 0 98 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${icon}"/></svg>`}
    <div><div class="br-scale"><b>${m.name}</b><b data-br-note>—</b></div>
    <div class="br-range"><span style="left:${(m.lo-24)/.84}%;width:${(m.hi-m.lo)/.84}%"></span><i hidden></i></div>
-   <div class="br-scale"><span>Registro · ${noteName(m.lo)} – ${noteName(m.hi)}</span><span>Tono real</span></div></div>
+   <div class="br-scale"><span>Registro · ${noteName(m.lo)} – ${noteName(m.hi)}</span><span>${strings?(m.count===1?'Solista':m.count===3?'Sección':'Tutti'):'Tono real'}</span></div>
+   ${strings?'<div class="os-readout" data-os-info></div>':''}</div>
   </div>
   <div class="br-tools" role="group" aria-label="Controles de ${name}">${pages.map(([label],i)=>`<button type="button" data-br-tab="${i}" aria-pressed="${i===active}">${label}</button>`).join('')}</div>
   <div class="br-controls">${pages.map(([label,list],i)=>`<div class="br-group ${i===active?'current':''}" data-br-page="${i}" role="group" aria-label="${label}"><span class="br-caption">${label}</span><div class="vd-vi-knobs">${list.map(knob).join('')}</div></div>`).join('')}</div>
   <details class="br-help"><summary>Cómo tocar · articulaciones y controles MIDI</summary>
+   ${strings?`<p>Las notas suenan en tono de concierto. Natural aporta pequeñas variaciones de arco. Las teclas tenues indican el registro orientativo. La línea iluminada sugiere una cuerda al aire para la nota actual. Probar toca un ejemplo de la articulación elegida.</p>
+   <p>En Piano Roll elige Art por nota. Une dos notas para Legato, Portamento continuo o Glissando por semitonos. Deslizar ajusta su duración. En Trémolo, la perilla Trémolo mide las repeticiones por segundo.</p>
+   <p>En Armónicos, toca la altura que quieres oír. El panel sugiere la cuerda al aire y el parcial cuando coinciden. Fuera de esos puntos oirás una aproximación. Amplitud separa las voces de secciones y orquesta.</p>
+   <p>CC2 o presión de canal · arco. CC11 · expresión. CC1 · vibrato. CC74 · posición. Pitch Bend ±2 semitonos.</p>`:`
    <p>Natural cambia ligeramente cada ataque y suaviza las notas ligadas. El ritmo se conserva. Desactívalo para recuperar el sonido anterior. Los proyectos antiguos se abren con Natural apagado.</p>
    <p>Las teclas tenues quedan fuera del registro sugerido. Las notas suenan en tono de concierto, incluso en ${wood?'los saxofones y clarinetes':'la trompeta en Si♭'}.</p>
    <p>Elige una nota en Piano Roll y cambia Art para darle su propio gesto. Normal usa la articulación de la pista. Con Legato, une dos notas. ${wood?'Gesto controla los deslizamientos y la velocidad de los trinos. El trino alterna con la nota superior a medio tono o un tono.':'Gesto ajusta Scoop, Rip, Fall y Doit.'}</p>
-   <p>CC2 soplo · CC11 expresión · CC1 vibrato · CC74 brillo · Bend ±2 semitonos. Si la nota queda muda, revisa CC2 y CC11. Prueba un crescendo en CC2 manteniendo una sola nota.</p>
+   <p>CC2 soplo · CC11 expresión · CC1 vibrato · CC74 brillo · Bend ±2 semitonos. Si la nota queda muda, revisa CC2 y CC11. Prueba un crescendo en CC2 manteniendo una sola nota.</p>`}
   </details>
   ${keys}</div>`;
 }
@@ -25019,7 +25176,7 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
  const vsw = (key,label)=>`<button type="button" class="vd-sw ${p[key]?'on':''}" data-vitog="${key}"><i class="vd-sw-led"></i><span>${esc(label)}</span></button>`;
  const actSet = _vdInstLiveNotes.get(tr.id);
 
- if(windInstrument(pid))return windPanel(tr,p,floating,vk,audBtn);
+ if(expressiveInstrument(pid))return expressivePanel(tr,p,floating,vk,audBtn);
  if(pid==='vguitar'){
   const mods = [['clean','Clean Strat'],['chicha','Chicha'],['psychedelic','Psicodélica'],['muted','Muted'],['spanish','Española']];
   const isSpa = p.model==='spanish';
@@ -25653,12 +25810,12 @@ function wireSharedKeybed(host, tr, ti){
  });
 }
 
-function updateWindControl(tr,key,value){
+function updateExpressionControl(tr,key,value){
  if(!Number.isFinite(value))return;
  const change={[key]:value};
  for(const h of _vdActiveLive.values())if(h.trackId===tr.id)for(const v of h.metas||[])v?.adjust?.(change);
  for(const entry of _vdLiveVoiceCtxMap.get(window.__vdCtx)||[]){
-  if(entry.trackId===tr.id)entry.brass?.adjust?.(change);
+  if(entry.trackId===tr.id)entry.expression?.adjust?.(change);
  }
 }
 function wireVInstCardEvents(host, tr){
@@ -25668,7 +25825,8 @@ function wireVInstCardEvents(host, tr){
  const rerenderAll = ()=>{ renderDeviceChain(); if(typeof refreshFloatingPluginBodies==='function')refreshFloatingPluginBodies(); };
  const $h = id => host.querySelector('#'+id) || $(id);
 
- if(windInstrument(tr.pluginId)){
+ if(expressiveInstrument(tr.pluginId)){
+  if(tr.pluginId==='vorchestra')orchestraReadout(host,tr,null);
   host.querySelectorAll('[data-br-tab]').forEach(button=>button.onclick=()=>{
    const id=button.dataset.brTab;
    setInstUiPref(tr.id,'brassTab',Number(id),{persist:false});
@@ -25686,7 +25844,10 @@ function wireVInstCardEvents(host, tr){
  host.querySelectorAll('[data-vip]').forEach(el=>el.oninput=()=>{
   const key = el.dataset.vip, val = +el.value;
   p[key] = val;
-  if(windInstrument(tr.pluginId))updateWindControl(tr,key,val);
+  if(expressiveInstrument(tr.pluginId))updateExpressionControl(tr,key,val);
+  if(tr.pluginId==='vorchestra'&&key==='contact'){
+   document.querySelectorAll(`[data-vi-track="${tr.id}"] [data-os-bow]`).forEach(bow=>bow.setAttribute('transform','translate('+(104+.27*val)+' 0)'));
+  }
   document.querySelectorAll(`[data-vi-track="${tr.id}"] [data-vip="${key}"]`).forEach(other=>{
    if(other!==el && typeof syncKnobWrap==='function') syncKnobWrap(other, val);
   });
@@ -25706,7 +25867,7 @@ function wireVInstCardEvents(host, tr){
  host.querySelectorAll('[data-visel]').forEach(el=>el.onchange=()=>{
   pushHistory(); const k = el.dataset.visel;
   p[k] = (k==='pickup') ? +el.value : el.value;
-  if(k==='model'&&windInstrument(tr.pluginId)){
+  if(k==='model'&&expressiveInstrument(tr.pluginId)){
    renderTrackHeads();
   }
   if(k==='octStd' && Array.isArray(p.zones)){
@@ -25739,6 +25900,12 @@ function wireVInstCardEvents(host, tr){
   if(tr.pluginId==='vperc' && zArt && _vdPercLearnTarget.has(tr.id)){
    _vdPercLearnTarget.set(tr.id, zArt);
    rerenderAll();
+   return;
+  }
+  if(tr.pluginId==='vorchestra'){
+   // A separate voice history keeps auditions out of scheduled score legato.
+   const notes=VigilioOrchestralStrings.audition(p.model,p.style);
+   playNativeDemo('track',tr.id,{tr:{...tr},notes,bpm:100}).catch(err=>toast(err.message,{kind:'warn'}));
    return;
   }
   previewMidiNote(+b.dataset.viaud, 380, {trackIdx:ti, track:tr});
@@ -33178,15 +33345,15 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    }
    const locBpm=hasTM?getTempoEventAtBar(proj,nb).bpm:proj.bpm;
    const elapsed=Math.max(0,t0-tAt(nb));
-   const noteOpts={bpm:locBpm,chordIdx,offline,art:n.art||'',elapsed,position:nb};
-   if(windInstrument(tr.pluginId)&&expression.size){
+   const noteOpts={bpm:locBpm,chordIdx,offline,art:n.art||'',elapsed,position:nb,channel:n.channel??0};
+   if(expressiveInstrument(tr.pluginId)&&expression.size){
     noteOpts.lanes=expression.get(n.channel??0);
     noteOpts.from=Math.max(startBar,nb)-c.start;
     noteOpts.at=bar=>tAt(c.start+bar);
     noteOpts.index=midiLaneIndex;
    }
    let trigMeta=null;
-   if(!offline&&!windInstrument(tr.pluginId)&&typeof window.__vdCaptureLiveAudioNodes==='function'){
+   if(!offline&&!expressiveInstrument(tr.pluginId)&&typeof window.__vdCaptureLiveAudioNodes==='function'){
     window.__vdCaptureLiveAudioNodes(ctx,null,tr.id,t0+dur+1.8,()=>{trigMeta=triggerVInstNote(ctx,tr,n.p,n.v,t0,dur,strip.inN,noteOpts);});
    }else{
     trigMeta=triggerVInstNote(ctx,tr,n.p,n.v,t0,dur,strip.inN,noteOpts);
@@ -36506,7 +36673,7 @@ function getTrackInstrumentSubtitle(tr,knownCount){
  if(tr.kind==='vinst'){
   const nm=getInstrumentDisplayName(tr);
   const md=tr.pluginParams?.model;
-  if(windInstrument(tr.pluginId))return nm+' · '+windInstrument(tr.pluginId).get(md).name;
+  if(expressiveInstrument(tr.pluginId))return nm+' · '+expressiveInstrument(tr.pluginId).get(md).name;
   return md?`${nm} · ${md}`:nm;
  }
  return '';
@@ -39601,6 +39768,7 @@ function wireArrEvents(){
     {label:'Insertar canal Bus / Retorno',key:'Ctrl+Alt+T',run:()=>addTrack('bus')},
     {sep:1},
     {label:'+ V-Chicha Guitar',run:()=>{if(typeof addVInstTrack==='function')addVInstTrack('vguitar');}},
+    {label:'+ V-Orchestral Strings',run:()=>addVInstTrack('vorchestra')},
     {label:'+ V-Woodwinds',run:()=>addVInstTrack('vwoodwinds')},
     {label:'+ V-Brass',run:()=>addVInstTrack('vbrass')},
     {label:'+ V-Andes Winds',run:()=>{if(typeof addVInstTrack==='function')addVInstTrack('vwinds');}},
@@ -40126,8 +40294,8 @@ function renderPianoRollPlayheadOnly({follow=false}={}){
  window.__vdPerfStats.prCursorUpdates++;
 }
 const PR_EXPRESSION_LANES={
- breath:{cmd:176,cc:2,max:127,center:0,label:'Soplo · Vientos'},
- expression:{cmd:176,cc:11,max:127,center:0,label:'Expresión · Vientos'},
+ breath:{cmd:176,cc:2,max:127,center:0,label:'CC2 · Soplo / arco'},
+ expression:{cmd:176,cc:11,max:127,center:0,label:'CC11 · Expresión'},
  bend:{cmd:224,max:16383,center:8192,label:'Pitch Bend'},
  wheel:{cmd:176,cc:1,max:127,center:0,label:'Mod Wheel'},
  pedal:{cmd:176,cc:64,max:127,center:0,label:'Sustain'},
@@ -40680,13 +40848,13 @@ window.vdLiveNoteOn=function(keyId,midi,opts={},prepared=false){
   const gateEnv=ctx.createGain();
   gateEnv.gain.setValueAtTime(1,ctx.currentTime);
   const holdSec=8.0;
-  // Wind keys are released explicitly. Register the monitor and every source
+  // Bowed strings and winds release on key-up. Register the monitor and every source
   // together, including ConstantSource nodes, so Stop can cancel them as a unit.
-  const liveSources=windInstrument(tr.pluginId)?[]:null;
+  const liveSources=expressiveInstrument(tr.pluginId)?[]:null;
   const rt=routeLiveNodeThroughTrack(ctx,tr,gateEnv,{lifeSec:liveSources?0:holdSec+1.2,includeReturns:true,offlineQuality:false});
   const metas=[];
   evs.forEach((ev,ci)=>{
-   const mInfo=triggerVInstNote(ctx,tr,ev.p,ev.v||vel,ctx.currentTime,holdSec,gateEnv,{bpm:P.bpm,chordIdx:ci,offline:false,art:ev.art||'',held:true,input:opts.windInput,liveSources,_captured:!!liveSources});
+   const mInfo=triggerVInstNote(ctx,tr,ev.p,ev.v||vel,ctx.currentTime,holdSec,gateEnv,{bpm:P.bpm,chordIdx:ci,offline:false,art:ev.art||'',held:true,input:opts.windInput,channel:opts.channel,liveSources,_captured:!!liveSources});
    metas.push(mInfo);
    window.vdLiveTelemetry?.setManual(tr.id,kid+'_'+ci,ev.p,true,{vel:ev.v||vel,chordIdx:ci,chordLen:evs.length,art:ev.art||mInfo?.art||'',hocketSide:mInfo?.hocketSide||'',meta:mInfo});
    window.vdNotifyInstVisual?.(tr.id,ev.p,true,{vel:ev.v||vel,chordIdx:ci,chordLen:evs.length,meta:mInfo});
@@ -40755,8 +40923,8 @@ window.vdLiveNoteOff=function(keyId,opts={}){
   }
  }else if(h.kind==='vinst'&&h.env&&h.ctx){
   try{
-   const brass=windInstrument(h.metas?.[0]?.pid),now=h.ctx.currentTime;
-   const fade=clamp((opts?.fadeMs??h.metas?.[0]?.fadeMs??75)/1000,brass?0.012:0.03,0.48);
+   const brass=expressiveInstrument(h.metas?.[0]?.pid),now=h.ctx.currentTime;
+   const fade=clamp((opts?.fadeMs??h.metas?.[0]?.fadeMs??75)/1000,brass?0.012:0.03,h.metas?.[0]?.pid==='vorchestra'?0.8:0.48);
    // Finish the same ramp before stopping the sources, even at 12 ms release.
    if(brass)for(const voice of h.metas)voice?.release?.(now,fade);
    h.env.gain.cancelScheduledValues(now);
@@ -43102,6 +43270,7 @@ const VD_HELP={
  plugExplorer:['Explorador de Plugins y Sesiones','Filtra entre Instrumentos, Efectos y Sesiones. Selecciona para inspeccionar y usar Escuchar antes de cargar en tu proyecto.','',''],
  ampPedalboard:['V-Amp & Pedalboard (Ruta en Serie)','Wah (+ Q) → Fuzz 60s → Phaser 4S → Twin/JC/Tweed + Cab 2×12 → Spring Reverb → Tape Echo con comparación Eq-Lvl.','',''],
  vinst_vguitar:['V-Chicha Guitar','Mástil clicable, pastillas Neck/N+M/Bridge, caja española Nylon, Punteo/Rasgueo, receta interactiva y teclado compartido en pista.','',''],
+ vinst_vorchestra:['V-Orchestral Strings · Cuerdas','Elige solista o sección. Toca notas seguidas para ligar o deslizar. Art en Piano Roll elige el gesto por nota. CC2 controla la presión del arco.','',''],
  vinst_vwoodwinds:['V-Woodwinds · Maderas','Toca en tono de concierto. Cambia el instrumento y prueba el soplo con CC2. En Piano Roll elige Art para alternar trinos, legato y ataques cortos.','',''],
  vinst_vbrass:['V-Brass · Metales','Selecciona un metal y toca a altura de concierto. En Piano Roll elige Art por nota. Dibuja CC2 para cambiar el soplo y CC11 para nivel. CC1 controla vibrato, CC74 brillo y Bend ±2 semitonos. El registro naranja es orientativo.','',''],
  vinst_vwinds:['V-Andes Winds (Quena / Zampoña)','Silueta viva de digitación o tubos trenzados Ira/Arca + teclado compartido con pulsación sostenida real.','',''],
@@ -46545,7 +46714,7 @@ function wireAllUI(){
  });
  const handleIncomingMidi=(ev)=>{
   const [st,d1,d2]=ev.data||[], cmd=(st||0)&0xF0, tr=P.tracks[UI.selTrack];
-  const windPressure=windInstrument(tr?.pluginId)&&cmd===0xD0;
+  const windPressure=expressiveInstrument(tr?.pluginId)&&cmd===0xD0;
   if(d1==null||!windPressure&&(![0x80,0x90,0xB0,0xE0].includes(cmd)||d2==null))return;
   const source='hw_'+(ev.currentTarget?.id||'test')+'_'+(st&15)+'_';
   if(tr?.kind==='serum'&&(cmd===0xE0||(cmd===0xB0&&d1===1&&!_midiLearnArm&&!_midiCcMap.has(1)))){
@@ -46559,7 +46728,7 @@ function wireAllUI(){
   }
   let state=midiVoices.get(source);
   if(!state){state={notes:new Set(),sustained:new Set(),pedal:false};midiVoices.set(source,state);}
-  if(windInstrument(tr?.pluginId)&&(cmd===0xE0||cmd===0xB0||windPressure)){
+  if(expressiveInstrument(tr?.pluginId)&&(cmd===0xE0||cmd===0xB0||windPressure)){
    const lane=windPressure?'pressure':cmd===0xE0?'bend':({1:'wheel',2:'breath',11:'expression',74:'timbre'})[d1];
    if(d1===121&&cmd===0xB0){
     state.wind={};
@@ -46569,7 +46738,7 @@ function wireAllUI(){
     }
    }
    if(lane&&(windPressure||cmd===0xE0||(!_midiLearnArm&&!_midiCcMap.has(d1)))){
-    const values=windInstrument(tr.pluginId).convert(lane,windPressure?d1:cmd===0xE0?(d2<<7)|d1:d2);
+    const values=expressiveInstrument(tr.pluginId).convert(lane,windPressure?d1:cmd===0xE0?(d2<<7)|d1:d2);
     if(state.windTrack!==tr.id){state.windTrack=tr.id;state.wind={};}
     Object.assign(state.wind,values);
     for(const n of state.notes){
@@ -46586,7 +46755,7 @@ function wireAllUI(){
    state.sustained.delete(d1);
    state.notes.add(d1);
    window.vdInteractionMidi?.();
-   window.vdLiveNoteOn(key,d1,{vel:d2,track:tr,windInput:state.windTrack===tr.id?state.wind:null});
+   window.vdLiveNoteOn(key,d1,{vel:d2,track:tr,channel:st&15,windInput:state.windTrack===tr.id?state.wind:null});
   }else if(cmd===0x80||cmd===0x90){
    if(!state.notes.has(d1))return;
    if(state.pedal)state.sustained.add(d1);
@@ -47209,19 +47378,19 @@ function updateChordPill(c){
  if($('vdPrNumProb'))$('vdPrNumProb').value=selN?Math.round(selN.prob??100):'';
  const artControl=$('vdPrNumArt');
  if(artControl){
-  const plugin=P.tracks[c?.track]?.pluginId,brass=!!windInstrument(plugin),sampler=plugin==='vsampler';
+  const plugin=P.tracks[c?.track]?.pluginId,brass=!!expressiveInstrument(plugin),sampler=plugin==='vsampler';
   if(artControl.dataset.artPlugin!==(plugin||'')){
    artControl.dataset.artPlugin=plugin||'';
    artControl.querySelector('optgroup')?.remove();
    for(const option of artControl.options){
-    if(option.value&&option.value!=='fall')option.hidden=option.disabled=brass;
+    if(option.value)option.hidden=option.disabled=brass&&(option.value!=='fall'||plugin==='vorchestra');
    }
    if(brass||sampler){
     const group=document.createElement('optgroup');
-    group.label=brass?(plugin==='vwoodwinds'?'V-Woodwinds':'V-Brass'):'V-Sampler';
+    group.label=brass?VINST_CATALOG.find(meta=>meta.id===plugin).name:'V-Sampler';
     if(sampler)group.dataset.samplerArt='';
     else group.dataset.brassArt='';
-    for(const [value,label] of Object.entries(brass?windInstrument(plugin).arts:SAMPLER_ARTICULATIONS)){
+    for(const [value,label] of Object.entries(brass?expressiveInstrument(plugin).arts:SAMPLER_ARTICULATIONS)){
      if(value!=='fall')group.append(new Option(label,value));
     }
     artControl.append(group);
@@ -48863,7 +49032,7 @@ function getDefaultPluginWinSize(kind, devType, pluginId){
   if(pluginId==='vkeys') return {w:Math.min(840,vw-40), h:Math.min(450,availH), autoFit:true};
   if(pluginId==='vguitar') return {w:Math.min(720,vw-36), h:Math.min(470,availH), autoFit:true};
   if(pluginId==='vbass'||pluginId==='vstrings') return {w:Math.min(790,vw-36), h:Math.min(475,availH), autoFit:true};
-  if(windInstrument(pluginId)) return {w:Math.min(690,vw-36), h:Math.min(565,availH), autoFit:true};
+  if(expressiveInstrument(pluginId)) return {w:Math.min(690,vw-36), h:Math.min(pluginId==='vorchestra'?596:565,availH), autoFit:true};
   if(pluginId==='vwinds') return {w:Math.min(760,vw-36), h:Math.min(455,availH), autoFit:true};
   return {w:Math.min(790,vw-36), h:Math.min(480,availH), autoFit:true};
  }
@@ -50225,6 +50394,7 @@ function getTopMenuItems(id){
   {label:T('m.cr.bus','Insertar Grupo / Submix Bus'),key:'Ctrl+Alt+T',run:()=>addTrack('bus')},
   {sep:1},
   {label:'+ V-Chicha Guitar',run:()=>addVInstTrack('vguitar')},
+  {label:'+ V-Orchestral Strings',run:()=>addVInstTrack('vorchestra')},
   {label:'+ V-Woodwinds (Maderas)',run:()=>addVInstTrack('vwoodwinds')},
   {label:'+ V-Brass (Metales)',run:()=>addVInstTrack('vbrass')},
   {label:'+ V-Andes Winds (Quena/Zampoña)',run:()=>addVInstTrack('vwinds')},
@@ -55303,7 +55473,7 @@ const vigilioProduction=(()=>{
  }
  const instrumentSpec={
   vguitar:{model:['clean','chicha','psychedelic','muted','spanish'],pickup:[0,2],pickBright:[0,100],sustain:[0,100],strumMs:[0,35],tremolo:[0,100],vibrato:[0,100],vibSpeed:[50,180],vibRise:[5,600],stringNoise:[0,100],gain:[0,120],pluckPrecision:true,pickSnap:[0,100],bodyMix:[0,100],pluckBend:[0,35]},
-  vbrass:VigilioBrass.spec, vwoodwinds:VigilioWoodwinds.spec,
+  vbrass:VigilioBrass.spec, vwoodwinds:VigilioWoodwinds.spec, vorchestra:VigilioOrchestralStrings.spec,
   vwinds:{model:['quena','quenacho','zampona','antara','toyo'],breath:[0,100],chiff:[0,100],vibrato:[0,100],vibSpeed:[50,180],vibRise:[5,600],glide:[0,100],trill:true,hocket:true,gain:[0,120]},
   vstrings:{model:['charango','arpa'],strumPattern:['huayno','repique','cumbia','pluck'],detune:[0,100],body:[0,100],bright:[0,100],gain:[0,120],gliss:true},
   vkeys:{model:['m1piano','organ','accordion','brass','lead','strings'],cutoff:[400,14500],musette:[0,100],attack:[2,400],release:[40,1500],chorus:[0,100],gain:[20,120],keysAttackMode:true},
