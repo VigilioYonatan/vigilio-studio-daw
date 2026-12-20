@@ -281,19 +281,22 @@ async function run(){
    const t=test.P().tracks[0];
    return !t.autoLanes.includes(id)&&!t.automation[id]&&!t.laneHeights[id]&&!t.modulators.some(m=>m.targets.some(r=>r.field===id));
   },id));
+  await p.evaluate(()=>VigilioDAW.setOctaveStd('c3'));
   await p.evaluate(()=>test.openTrackModulation(test.P().tracks[0],'vol','follow'));
   await p.selectOption('#vmDetect','rms');await p.fill('#vmLabel','Pulso');
   await p.setViewportSize({width:360,height:780});await settle(p);
   assert(await p.locator('#vdModPanel').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
   if(process.env.VD_CAPTURE)await p.locator('#vdModPanel').screenshot({path:process.env.VD_CAPTURE+'.follow.png'});
   await p.click('#vmNewshaper');await p.selectOption('#vmTrigger','note');
+  assert.equal(await p.locator('#vmNote option[value="60"]').textContent(),'60 · C3');
+  await p.selectOption('#vmMidiTap','post');
   await p.selectOption('#vmNote','36');await p.check('#vmRepeat');
   await p.click('#vmSave');await settle(p);
   await p.setViewportSize({width:1440,height:900});
   const rackId=await p.evaluate(()=>{
    const t=test.P().tracks[0],r=test.makeDefaultDevice('rack');
    if(!t.modulators.some(m=>m.kind==='follow'&&m.rms&&m.targets[0].field==='vol')||
-      !t.modulators.some(m=>m.midi&&m.repeat&&m.note===36))throw Error('saved follower or MIDI');
+      !t.modulators.some(m=>m.midi&&m.postFx&&m.repeat&&m.note===36))throw Error('saved follower or MIDI');
    t.devices=[r];test.UI.dockMode='chain';test.renderDeviceChain();return r.id;
   });
   const rackControl=(query,action)=>p.locator(query).first().evaluate((el,a)=>{

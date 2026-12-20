@@ -1,4 +1,4 @@
-/* Vigilio Modulation v199 */
+/* Vigilio Modulation v200 */
 window.VigilioMod=(()=>{
  'use strict';
  const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -540,7 +540,7 @@ window.VigilioMod=(()=>{
    header.after(controls);
    const note=controls.firstChild;
    option(note,-1,'Cualquier nota');
-   for(let i=0;i<=127;i++)option(note,i,i+' · '+['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][i%12]+(Math.floor(i/12)-1));
+   for(let i=0;i<=127;i++)option(note,i,i+' · '+['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][i%12]+(Math.floor(i/12)+(window.vdGetOctaveOffset?.()??-1)));
    note.value=l.note;note.onchange=()=>{l.note=+note.value;render();};
    const [vel,repeat]=controls.querySelectorAll('input');
    vel.value=l.velocity;vel.onchange=()=>{l.velocity=num(vel.valueAsNumber,1,1,127);render();};

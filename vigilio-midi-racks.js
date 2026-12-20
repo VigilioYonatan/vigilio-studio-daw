@@ -1,4 +1,4 @@
-/* Vigilio MIDI Racks v199 */
+/* Vigilio MIDI Racks v200 */
 'use strict';
 window.VigilioMidiRacks=(()=>{
  const playable=t=>['serum','drum','vinst','midi'].includes(t?.kind)&&t.padSlot==null;
@@ -86,8 +86,11 @@ window.VigilioMidiRacks=(()=>{
   return out;
  }
  // Draft editor. Only Apply modifies the project. Native controls also work by keyboard.
- function open({tr,tracks,inst,scales,roots,save,create,probe,esc,lane}){
-  if(document.getElementById('vdNoteRack'))return;
+ function open({tr,tracks,inst,scales,roots,noteName,save,create,probe,esc,lane}){
+  // The dialog's close event is queued. A closed editor must not block reopening.
+  const previous=document.getElementById('vdNoteRack');
+  if(previous?.open)return;
+  previous?.remove();
   const key=inst?'instrumentRack':'midiRack';
   const initial=()=>normalize({chains:[{target:''}]},inst,scales);
   let r=normalize(tr[key],inst,scales)||initial(),idx=0,pitch=60,velocity=100;
@@ -134,7 +137,7 @@ window.VigilioMidiRacks=(()=>{
     <div class="nr-grid">${num('lo','Nota mín.',0,127)}${num('hi','Nota máx.',0,127)}${num('min','Vel. mín.',1,127)}${num('max','Vel. máx.',1,127)}
     ${num('shift','Semitonos',-48,48)}${num('velocity','Velocity %',1,200)}${num('start','Selector de',0,127)}${num('end','Hasta',0,127)}${num('fade','Fundido',0,127)}</div>
     ${inst?'':`<div class="nr-grid fx">${select('scale','Escala',[['off','Libre'],...scales.filter(x=>x.id!=='all').map(x=>[x.id,x.name])])}${select('root','Tónica',roots.map((v,i)=>[i,v]))}${select('chord','Acorde',Object.entries(chords))}${select('arp','Arpegio',Object.entries(arps))}${select('arpRate','División',rates)}${num('arpOct','Octavas',1,3)}${num('arpGate','Gate %',20,110)}</div>`}
-    <div class="nr-line">${tools('split','Dividir en Do4',r.chains.length!==2)}${tools('vel','Dividir por fuerza',r.chains.length!==2)}${tools('all','Capas')}</div>
+    <div class="nr-line">${tools('split','Dividir en '+noteName(60)+' · 60',r.chains.length!==2)}${tools('vel','Dividir por fuerza',r.chains.length!==2)}${tools('all','Capas')}</div>
     <div class="nr-grid check"><label>Prueba MIDI<input type="number" min="0" max="127" value="${pitch}" id="nrPitch"></label><label>Velocidad<input type="number" min="1" max="127" value="${velocity}" id="nrVel"></label><output aria-live="polite" id="nrResult"></output></div>
     </section></main><footer>${tools('reset','Reiniciar')}${tools('remove','Retirar rack',!tr[key])}${tools('lane','Aplicar + carril')}<button class="mint" data-do="apply">Aplicar</button></footer>`;
    function preview(){
@@ -147,7 +150,7 @@ window.VigilioMidiRacks=(()=>{
      b.classList.toggle('hit',!!hits.length);
      if(hits.length)list.push(label(x,i)+' → '+hits[0].p+' · Vel '+hits[0].v);
     });
-    const notes=inst?list:probe(r,input).slice(0,12).map(x=>roots[x.p%12]+(Math.floor(x.p/12)-1));
+    const notes=inst?list:probe(r,input).slice(0,12).map(x=>noteName(x.p));
     el('#nrResult').textContent=!r.on?'Bypass':notes.join('   /   ')||'Sin salida para esta nota';
    }
    preview();
