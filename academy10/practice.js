@@ -1,4 +1,4 @@
-/* Academy v189 */
+/* Academy v190 */
 'use strict';
 (() => {
  const nav=$('nav'),course=$('course'),panel='<section class="panel learn">';

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v189">
+<meta name="vigilio-release" content="v190">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -4226,6 +4226,15 @@ function vdBindDeviceButton(button,onPress) {
 .gp nav button{background:transparent;border:0;color:#a1b0c4;font-size:11px;flex:1 1 auto}
 .gp button[aria-pressed=true],.gp button.pri{background:#ffc07b;color:#281a0e;border-color:var(--gp)}
 .gp .gp-knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(68px,100%),1fr));gap:4px}
+.gp .gp-overview{display:flex;align-items:center;border:1px solid #40382f;border-radius:7px;background:radial-gradient(ellipse at 51% 50%,#32261f,transparent 77%),#101419;padding:4px 9px;gap:8px;margin-bottom:6px}
+.gp .gp-art{display:block;flex:1 1 auto;width:0;min-width:0;max-height:122px}
+.gp .gp-art [data-gp-wire]{stroke:#ffeace;stroke-opacity:.58;fill:none}
+.gp .gp-art [data-gp-wire] circle{display:none}
+.gp .gp-art .hit[data-gp-wire]{stroke:#48ffcf;stroke-opacity:1}
+.gp .gp-art .hit path{stroke-width:2px}
+.gp .gp-art .hit circle{display:block;stroke:#113631;fill:#6affdf}
+.gp .gp-facts{display:grid;gap:4px;padding:4px 0 4px 12px;border-left:1px solid #ffffff26;color:#b8c5d2;font:11px/1.25 system-ui;min-width:83px}
+.gp .gp-facts b{color:#ffcf92;font:600 12px monospace}
 .gp .gp-neck,.gp .gp-table{overflow:auto;max-width:100%;scrollbar-width:thin;margin-bottom:8px;border-radius:6px;border:1px solid #393f47}
 .gp .gp-grid{display:grid;grid-template-columns:34px repeat(var(--frets),minmax(23px,1fr));background:linear-gradient(170deg,#422b22,#231b1a 68%,#39261f);padding:4px 0 0}
 .gp .gp-grid b,.gp .gp-grid small{font:10px monospace;text-align:center;color:#e7c7a7;background:#12171e;padding:5px 0}
@@ -7126,7 +7135,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-740 parámetros de 35 familias en v189. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+740 parámetros de 35 familias en v190. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 315
 
@@ -26111,6 +26120,9 @@ function wireVInstCardEvents(host, tr){
   const key = el.dataset.vip, val = +el.value;
   p[key] = val;
   if(tr.pluginId==='vpiano'||tr.pluginId==='vguitarpro'||expressiveInstrument(tr.pluginId))updateExpressionControl(tr,key,val);
+  if(tr.pluginId==='vguitarpro'&&key==='capo'){
+   document.querySelectorAll(`[data-vi-track="${tr.id}"]`).forEach(surface=>VigilioGuitar.refreshCapo(surface,tr));
+  }
   if(tr.pluginId==='vorchestra'&&key==='contact'){
    document.querySelectorAll(`[data-vi-track="${tr.id}"] [data-os-bow]`).forEach(bow=>bow.setAttribute('transform','translate('+(104+.27*val)+' 0)'));
   }

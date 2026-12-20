@@ -45,6 +45,42 @@ const {chromium,errors,openStudio,settle}=require('./studio-test-page.cjs');
     const a=peak(await render([[57,0,.6,art]]));
     check(art==='stop'?a===0:a>0&&a<1,'art '+art+' peak '+a);
    }
+   // A held note must reserve its string, except when explicitly re-fretted.
+   const rt=new OfflineAudioContext(1,48000,48000),tr={pluginId:'vguitarpro',pluginParams:{}};
+   const struck=[59,60,62].map(n=>d.triggerVInstNote(rt,tr,n,102,0,.5,rt.destination,{held:true,offline:true}));
+   check(new Set(struck.map(m=>m.string)).size===3,'live chord stole a sounding string');
+   struck.forEach(m=>m.release(.3));
+   await rt.startRendering();
+   async function recorded(depth){
+    const ctx=new OfflineAudioContext(1,48000,48000);
+    const data=ctx.createBuffer(1,48000,48000);
+    data.getChannelData(0).forEach((_,i,a)=>a[i]=Math.sin(i*.04)*.25);
+    const clip={channels:[data.getChannelData(0)],sr:48000};
+    const zone={rootMidi:57,assetId:'rr',loKey:0,hiKey:127,velLo:1,velHi:127};
+    g.play(ctx,{...p,zones:[zone],engine:'Sample',tremolo:depth},57,110,0,.95,ctx.destination,
+     {bpm:120,offline:true},{},()=>data,new Map([['rr',clip]]),()=>data);
+    return (await ctx.startRendering()).getChannelData(0);
+   }
+   const low=await recorded(20),high=await recorded(100);
+   check(Math.abs(rms(low.slice(0,5000))-rms(high.slice(0,5000)))<.0001,'changed initial attack');
+   check(rms(high.slice(20000))>4*rms(low.slice(20000)),'recorded tremolo intensity');
+   // Holding one key must not allocate 60 s of sample sources on key-down.
+   const live=new AudioContext();
+   try{
+    await live.resume();
+    const buf=live.createBuffer(1,live.sampleRate,live.sampleRate),sources=[];
+    const media=new Map([['rr',{channels:[buf.getChannelData(0)],sr:live.sampleRate}]]);
+    const zones=[{rootMidi:57,assetId:'rr',loKey:0,hiKey:127,velLo:1,velHi:127}];
+    const m=g.play(live,{...p,zones,engine:'Hybrid',tremolo:90,division:'1/32'},57,105,live.currentTime,8,live.destination,
+      {bpm:174,held:true,liveSources:sources},{},()=>buf,media,()=>buf);
+    const count=()=>sources.filter(x=>x.buffer).length,first=count();
+    check(first>1&&first<12,'unbounded tremolo sources');
+    await new Promise(r=>setTimeout(r,360));
+    check(count()>first,'tremolo stopped early');
+    m.release(live.currentTime);
+    const end=count();await new Promise(r=>setTimeout(r,220));
+    check(end===count(),'tremolo continued after key-up');
+   }finally{await live.close()}
    const open=g.shape(p,g.rhythm);
    check(open.map(x=>x.fret).join()==='0,2,2,1,0','open Am');
    check(g.positions(p,64).length===5,'E4 positions');
@@ -63,6 +99,30 @@ const {chromium,errors,openStudio,settle}=require('./studio-test-page.cjs');
   const tab=n=>click('[data-gpt="'+n+'"]');
   const button=id=>click('[data-gp="'+id+'"]');
   const state=()=>page.evaluate(()=>VigilioDAW.getProject().tracks[0].pluginParams);
+  const visuals=await gp.evaluate(el=>{
+   const g=VigilioGuitar,tr=VigilioDAW.getProject().tracks[0],notes=g.shape(tr.pluginParams,g.rhythm);
+   const pitches=new Map(notes.map(x=>[x.p,{meta:x}]));
+   g.visual(el.parentNode,tr,new Set(pitches.keys()),64,{snap:{pitches}});
+   const active=el.querySelectorAll('[data-gp-wire].hit').length;
+   const frets=el.querySelectorAll('[data-gpn].hit').length;
+   g.visual(el.parentNode,tr,new Set(),null);
+   return [active,frets,el.querySelectorAll('.hit,.ringing').length];
+  });
+  assert.deepEqual(visuals,[5,5,0]);
+  for(const [model,strings,wires] of [['Twelve String',6,12],['Eight String',8,8],['Classical Nylon',6,6],['Vintage Single Coil',6,6]]){
+   await gp.locator('[data-visel=model]').selectOption(model);await settle(page);
+   assert.equal(await gp.locator('[data-gp-wire]').count(),strings);
+   assert.equal(await gp.locator('[data-gp-wire] path').count(),wires);
+   assert.ok(await gp.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  }
+  const capo=async n=>gp.locator('[data-vip=capo]').evaluate((el,n)=>{
+   el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}));
+  },n);
+  await capo(2);
+  assert.equal(await gp.locator('.gp-grid b').first().textContent(),'F♯4');
+  assert.equal(await gp.locator('[data-gpn]').count(),120);
+  await capo(0);
+  assert.equal(await gp.locator('[data-gpn]').count(),132);
   await button('ref');await gp.locator('[data-visel=model]').selectOption('Dreadnought');
   await settle(page);await button('ab');assert.equal((await state()).model,'Vintage Single Coil');
   await click('[data-gpn="64"][data-string="2"]');
