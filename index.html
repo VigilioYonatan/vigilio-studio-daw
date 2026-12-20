@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v192">
+<meta name="vigilio-release" content="v193">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2491,9 +2491,8 @@ body[data-theme="light"] .vd-vg-stage[data-vg-model="spanish"] .vd-vg-silhouette
 .vd-fret-status>[data-fret-hint]{text-align:right}
 .vd-fret-status>.vd-vg-chordpills{min-inline-size:0;overflow:auto;flex-wrap:nowrap}
 .vd-fret-status>.vd-vg-chordpills button{flex:none}
-[data-fret-read],[data-fret-hint],[data-vw-read],.vd-vs-diag>span{display:block;min-inline-size:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+[data-fret-read],[data-fret-hint],.vd-vs-diag>span{display:block;min-inline-size:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 .vd-wind-status{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:6px;min-inline-size:0;flex:0 1 214px}
-.vd-vw-embouchure.has-readout{display:grid;grid-template-columns:max-content 46px minmax(0,1fr);flex:0 1 230px;min-inline-size:0}
 .vd-vg-chordpills{display:flex;gap:2px;flex-wrap:wrap}
 .vd-vg-chordpills button{padding:1.5px 5px;font-size:8.8px;font-weight:700;border-radius:4px}
 .vd-vg-chordpills button.active{background:var(--vd-active-bg);color:var(--vd-active-fg);border-color:var(--vd-hl)}
@@ -2517,21 +2516,120 @@ body[data-theme="light"] .vd-vg-stage[data-vg-model="spanish"] .vd-vg-silhouette
 .vd-vb-thumb{position:absolute;top:1px;bottom:1px;width:14px;border-radius:99px;background:var(--vd-hl);transform:translateX(-50%);box-shadow:0 0 6px var(--vd-hl)}
 
 /* V-Andes Winds & Arpa Andina Stage */
-.vd-vw-body{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,#B45309 28%,var(--vd-elev)),color-mix(in srgb,#78350F 20%,var(--vd-panel)));border:1px solid var(--vd-border-hi)}
-body[data-theme="light"] .vd-vw-body{background:linear-gradient(90deg,#F5E0C3,#E6C392);border-color:#B45309}
-.vd-vw-embouchure{display:flex;align-items:center;gap:6px;font-family:var(--vd-mono);font-size:9px;color:var(--vd-text)}
-.vd-vw-breathbar{width:46px;height:10px;border-radius:99px;background:var(--vd-app);border:1px solid var(--vd-border-hi);overflow:hidden;position:relative}
-.vd-vw-breathfill{display:block;height:100%;width:12%;background:linear-gradient(90deg,var(--vd-mint),var(--vd-cyan));transition:width .08s}
-.vd-vw-holes{display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:99px;background:rgba(15,23,42,.22);border:1px solid rgba(255,255,255,.16)}
-.vd-vw-hole{width:22px;height:22px;border-radius:50%;border:2px solid var(--vd-hl);background:var(--vd-app);transition:all .08s;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;font-family:var(--vd-mono);font-size:8px;font-weight:800;color:var(--vd-text)}
-.vd-vw-hole.thumb{border-style:dashed;border-color:var(--vd-amber)}
-.vd-vw-hole.closed{background:var(--vd-active-bg);color:var(--vd-active-fg);box-shadow:0 0 8px var(--vd-hl)}
-.vd-vw-hole.half{background:linear-gradient(180deg,var(--vd-active-bg) 50%,var(--vd-app) 50%);color:var(--vd-text)}
-.vd-vw-pipes-rows{display:grid;gap:4px}
-.vd-vw-pipes{display:grid;grid-template-columns:repeat(var(--pipes,7),minmax(0,1fr));gap:3px;align-items:start;min-height:46px;padding:4px 6px;background:var(--vd-panel);border-radius:6px;border:1px solid var(--vd-border)}
-.vd-vw-pipe{border-radius:3px 3px 6px 6px;background:linear-gradient(180deg,#D97706,#92400E);border:1px solid #451A03;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:8px;font-weight:800;font-family:var(--vd-mono);color:#FEF3C7;cursor:pointer;padding:2px 0;min-width:0}
-.vd-vw-pipe.arca{background:linear-gradient(180deg,#B45309,#78350F);border-color:#0EA5E9}
-.vd-vw-pipe.active{background:var(--vd-active-bg)!important;color:var(--vd-active-fg)!important;box-shadow:0 0 10px var(--vd-hl)}
+/* Local, playable instrument surfaces */
+.va-native{--br:#f4bd75;container-type:inline-size}
+.va-native .vd-vi-models{flex-wrap:wrap}
+.va-native .vd-vi-models button{min-height:24px;font:600 11px system-ui;padding:3px 7px;border-radius:5px}
+.va-native .vd-vi-models button.active{color:#241609;background:var(--br);border-color:var(--br)}
+.va-native .vd-vi-knobs{padding:4px;border:1px solid #36414f;border-radius:8px;background:linear-gradient(#222a37,#141a24)}
+.va-native .vd-vi-knobs .vd-knob{min-width:0;background:transparent;border-color:transparent}
+.va-native .vd-vi-knobs .vd-knob-lbl{color:#e7efff;white-space:normal;text-align:center;line-height:1.2}
+.va-native .vd-vi-knobs .vd-knob:not([data-vd-param-edited]) .vd-knob-val{color:var(--br)!important}
+.va-native .vd-knob-arc{stroke:var(--br)}
+.va-native .vd-knob-pin{stroke:#fff}
+.va-native .vd-knob-dial{border-radius:50%;background:radial-gradient(circle at 42% 29%,#818da2,#384351 40%,#111822 54%,transparent 58%)}
+.va-native .vd-knob-cap{fill:none;stroke:#7b8695}
+.va-native .vd-vi-knobs .vd-knob:hover{border-color:#ffffff36;background:#ffffff08}
+.va-native .vd-vw-stage,.va-strings{display:grid;gap:9px;padding:10px 14px;border:1px solid #514033;border-radius:9px;background:radial-gradient(ellipse at 36% 55%,#56341961,transparent 70%),linear-gradient(110deg,#0d131b,#181d26);color:#eee6db;font:11px system-ui}
+.va-winfo,.va-guides,.va-breath{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.va-winfo b{color:var(--br);font-size:14px}
+.va-winfo output{margin-left:auto;color:#84eddc;font:600 11px monospace}
+.va-guides{justify-content:space-between;font-size:10px;color:#c8c5c2}
+.va-guides .vd-vw-hocket span:not(.on){color:#8897a8;border-color:#425063}
+.va-breath{font-size:10px}
+.va-breath>i{background:#060a0f;display:block;border-radius:4px;width:49px;height:6px;overflow:hidden}
+.va-breath i i{display:block;height:100%;width:0;background:linear-gradient(90deg,#39c8bc,#c7ffdb);transition:width 70ms}
+.va-reed{display:flex;position:relative;align-items:center;justify-content:space-between;width:89%;max-width:545px;height:48px;margin:12px auto 22px;padding:0 11% 0 18%;border-radius:8px 6px 6px 8px;box-shadow:0 8px 10px #0009,inset -6px 0 2px #46200e;clip-path:polygon(0 0,100% 0,100% 165%,0 165%,0 70%,1.7% 62%,2.3% 50%,1.7% 38%,0 30%);
+ background:repeating-linear-gradient(2deg,#ffe2aa18 0 1px,transparent 2px 5px,#27100025 6px,transparent 7px 9px),linear-gradient(#804118,#f0ae58 13%,#ffe3a4 23%,#ce8746 45%,#a3511b 77%,#4c1e0d 94%,#d28743)}
+[data-wind=quenacho] .va-reed{max-width:690px;width:99%;height:57px;background-color:#8d5434;background-blend-mode:normal,multiply}
+.va-reed:before,.va-reed:after{content:'';position:absolute;top:0;bottom:0;left:7%;width:5%;background:linear-gradient(transparent,#0008),repeating-linear-gradient(90deg,#230f08 0 2px,#ae4630 2px 4px,#ffc980 4px 6px,#77341e 6px 9px);box-shadow:0 1px 3px #150b02}
+.va-reed:after{left:auto;right:4%;width:3%}
+.va-reed .vd-vw-hole{border-radius:50%;display:grid;place-content:center;position:relative;flex:none;touch-action:none;width:clamp(24px,6cqi,34px);height:auto;aspect-ratio:1;border:2px solid #fac886;background:radial-gradient(circle at 50% 80%,#612e11,#100b0a 67%);box-shadow:0 1px 1px #fde1a2,0 -1px 2px #482306;transition:box-shadow 100ms}
+.va-reed .vd-vw-hole.thumb{border-style:dashed}
+.va-reed .vd-vw-hole span{position:absolute;top:calc(50% + 33px);left:50%;transform:translateX(-50%);font:600 10px monospace;color:#d7d5ce}
+.va-reed .vd-vw-hole.closed,.va-reed .vd-vw-hole.half{border-color:#ffe0ac;background:radial-gradient(circle at 40% 32%,#e1fffc,#5fd6c4 48%,#196b74);box-shadow:0 0 8px #55f4d799}
+.va-reed .vd-vw-hole.half{background:linear-gradient(90deg,#85efd8 50%,#231107 50%)}
+.va-banks{display:flex;justify-content:center;gap:4%;padding:4px 0}
+.va-pipes{position:relative;display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));flex:1;max-width:calc(var(--count) * 44px);height:125px;isolation:isolate}
+[data-wind=toyo] .va-pipes{height:162px;max-width:303px}
+.va-pipes:after{content:'';position:absolute;pointer-events:none;inset:21px -3px auto;height:14px;border:2px solid #70391b;border-radius:3px;box-shadow:0 2px 3px #321506aa;background:repeating-linear-gradient(60deg,transparent 0 7px,#541d17 7px 9px,#dfac63 9px 11px,transparent 11px 16px),repeating-linear-gradient(-60deg,#a63823 0 8px,#eebb60 8px 10px,#472a21 10px 13px,#24454a 13px 16px)}
+.va-pipes .va-cane{position:relative;touch-action:none;height:calc(100% - var(--drop));border:1px solid #48200b;border-radius:32% 32% 5px 5px/5px;min-width:0;min-height:0;padding:0;box-shadow:0 4px 6px #000a,inset 0 -3px 0 #3b12064f;background:linear-gradient(#fbdcb016 58%,#3a170a44 60%,#ffd78c55 61%,transparent 63%),repeating-linear-gradient(91deg,transparent 0 2px,#6327071d 3px 4px),linear-gradient(90deg,#713419,#c06b2a 15%,#facc76 31%,#ffd890 40%,#ba672a 78%,#793716)}
+.va-cane:before{content:'';display:block;position:absolute;inset:-1px 1px auto;height:10px;border-radius:50%;background:radial-gradient(ellipse at 50% 130%,#b06b34,#241003 65%);border:2px solid #e1a456}
+.va-cane span{position:absolute;bottom:5px;left:0;width:100%;font:bold 10px monospace;color:#240f05}
+.va-pipes .va-cane.active,.va-reed .vd-vw-hole:focus-visible,.va-pipes .va-cane:focus-visible{outline:2px solid #86ffdf;outline-offset:-1px;box-shadow:0 0 12px #81e5cc88}
+.va-pipes button.va-cane.active{background:linear-gradient(90deg,#1d5a55,#82fce3 45%,#31867b)!important}
+.va-cane.active:before{background:#93ffed;border-color:white;box-shadow:0 0 11px #64fedd}
+.va-pipes .va-cane:hover,.va-reed .vd-vw-hole:hover{filter:brightness(1.17)}
+@container(max-width:540px){
+ .va-native .vd-vw-stage{padding:7px;gap:6px}
+ .va-reed{width:100%;padding:0 8% 0 14%}
+ .va-winfo{gap:5px}
+ .va-cane span{font-size:9px}
+ .va-pipes{height:102px}
+ .va-native .vd-vi-knobs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@container(max-width:385px){
+ .va-banks{flex-wrap:wrap;row-gap:10px}
+ .va-pipes{flex-basis:100%}
+ .va-pipes .va-cane span{font-size:8px;writing-mode:vertical-rl;display:grid;place-items:center}
+ .va-winfo output{margin:0;width:100%}
+ .va-reed .vd-vw-hole{width:min(24px,9cqi)}
+ .va-native .vd-vi-knobs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+.va-strings{grid-template-columns:54% minmax(0,1fr);align-items:center;gap:10px;padding:6px 12px}
+.va-strings svg{width:100%;max-height:87px;filter:drop-shadow(0 3px 4px #0008)}
+.va-strings b{font-size:13px;color:var(--br)}
+.va-strings output{display:block;font:600 11px/1.8 monospace;color:#88ecde;overflow-wrap:anywhere}
+.va-strings button[data-vgstrum]{padding:3px 5px;background:#242e3d;color:#eee7df;border-color:#7e6756}
+.va-strings button[data-vgstrum]:hover{border-color:var(--br)}
+.va-strings path.active{stroke:#73ffdf;stroke-width:2.4}
+.va-native .vd-arpa-frame{border:3px solid #ab7647;background:radial-gradient(ellipse at bottom,#553726,#0d141e 78%);padding:5px 8px}
+.va-native .vd-arpa-str{color:#ffe7cf;touch-action:none}
+.va-native .vd-arpa-str.active{color:white}
+.va-native .vd-vg-strumzone{box-shadow:inset 0 0 5px #08080866}
+.va-native .vd-vg-bridge-lane.active{background:#61eacf;color:#062e2e}
+.va-native .vd-vp-inst{background:radial-gradient(ellipse at center top,#342a23,#151b23 75%);border-color:#39414d}
+.va-native .vd-vp-inst-h{color:#f3c483;font-size:11px}
+.va-native .vd-vp-zone{font-size:10px;min-height:24px;flex-wrap:wrap}
+.va-drum{width:100%;height:58px;filter:drop-shadow(0 2px 2px #0007)}
+.vd-vp-inst:has(.playing) .va-drum{filter:brightness(1.3) drop-shadow(0 0 5px #ffbb5355)}
+.va-native .vd-vp-inst:has(.playing){border-color:var(--br)}
+.va-art [data-fl-key]{transition:transform .08s}
+.va-art [data-fl-key].active{transform:translateY(2px);filter:drop-shadow(0 0 3px #44ebcb)}
+.va-art [data-fl-key].active circle{fill:#59ffd9}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes va-pluck{0%{transform:translateY(0)}20%{transform:translateY(2px)}44%{transform:translateY(-1.4px)}70%{transform:translateY(1px)}100%{transform:translateY(0)}}
+ @keyframes va-harp{25%{transform:translateX(2px)}60%{transform:translateX(-1px)}}
+ @keyframes va-hit{30%{transform:translateY(2px) scale(.965)}}
+ .va-strings [data-va-string].active,.va-native .vd-fret-row.active:before,.va-native .vd-fret-row.active:after{animation:va-pluck .21s ease-out}
+ .va-strings [data-va-harp].active,.va-native .vd-arpa-str.active:before{animation:va-harp .24s ease-out}
+ .vd-vp-inst:has(.playing) .va-drum{animation:va-hit .16s ease-out}
+}
+@container(max-width:560px){
+ .va-native .vd-vperc-stage{grid-template-columns:1fr 1fr}
+ .va-native .vd-vperc-pads{grid-template-columns:1fr 1fr}
+ .va-strings{padding:5px;grid-template-columns:48% minmax(0,1fr)}
+ .va-strings b{font-size:11px}
+}
+@container(max-width:345px){
+ .va-strings{grid-template-columns:1fr;text-align:center}
+ .va-strings svg{max-height:60px}
+ .va-native .vd-vp-inst-h{font-size:9px;flex-wrap:wrap}
+}
+@container(max-width:570px){
+ .va-native .vd-arpa-frame,.va-native .vd-vg-tools{grid-template-columns:minmax(0,1fr)}
+ .va-native .vd-vg-silhouette{grid-template-columns:37px minmax(0,1fr) 107px}
+ .va-native .vd-vg-body{padding:4px;grid-template-columns:minmax(0,1fr) 29px}
+ .va-native .vd-fret-neck{overflow-x:auto;scrollbar-width:thin}
+ .va-native .vd-fret-neck :is(.vd-fret-row,.vd-fret-headrow){min-width:calc(32px + var(--frets,12) * 27px)}
+ .va-native .vd-vg-pickups button{padding:3px;font-size:9px}
+ .va-native .vd-vg-pickups button i{width:8px}
+ .va-native .vd-arpa-hands{grid-template-columns:1fr}
+ .va-native .vd-vst-stage{grid-template-columns:minmax(0,1fr)}
+ .va-native .vd-arpa-zone{white-space:normal;text-align:left}
+ .va-native .vd-vg-rosette{width:48px!important;height:48px!important}
+ .va-native .vd-fret-status{flex-wrap:wrap}
+}
 .vd-vw-hocket{display:inline-flex;gap:3px;font-family:var(--vd-mono);font-size:9px;font-weight:800}
 .vd-vw-hocket span{padding:2px 6px;border-radius:4px;border:1px solid var(--vd-border);color:var(--vd-muted)}
 .vd-vw-hocket span.on{background:var(--vd-active-bg);color:var(--vd-active-fg);border-color:var(--vd-hl)}
@@ -7308,7 +7406,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-740 parámetros de 35 familias en v192. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+740 parámetros de 35 familias en v193. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 315
 
@@ -24411,6 +24509,7 @@ function addVInstTrack(pluginId, customModel=null,{starter=false}={}){
 const _vdSkbState = new Map();
 const _vdInstLiveNotes = new Map();
 const _vdInstLiveCells = new Map();
+const _vdStringStrokes = new Map();
 const _vdStrumOrders = new Map();
 const _vdStrumTimers = new Map();
 const _vdGuitarUiMem = new Map();
@@ -24480,7 +24579,7 @@ const VARPA_STRINGS = [
  {m:71,n:'B4'},{m:72,n:'C5'},{m:74,n:'D5'},{m:76,n:'E5'}
 ];
 
-// Authentic Quena (G4 base = 67) & Quenacho (D4 base = 62) hole charts: [T(Thumb), H6, H5, H4, H3, H2, H1] (1=closed, 2=half, 0=open)
+// Illustrative Quena (G4 base = 67) & Quenacho (D4 base = 62) hole charts: [T(Thumb), H6, H5, H4, H3, H2, H1] (1=closed, 2=half, 0=open)
 const QUENA_SEMI_FINGERING = {
  0: [1,1,1,1,1,1,1], // Tonica (all closed)
  1: [1,1,1,1,1,1,2], // b2 (half-hole H1)
@@ -24496,13 +24595,11 @@ const QUENA_SEMI_FINGERING = {
  11:[1,0,0,0,0,0,0]  // 7M (thumb only)
 };
 function getWindFingering(midi, model){
- const rootMidi = model==='quenacho' ? 62 : 67;
- const delta = midi - rootMidi;
- const semi = ((delta % 12) + 12) % 12;
- const overblow = delta >= 12 ? 2 : (delta < 0 ? 0 : 1);
- const pat = (QUENA_SEMI_FINGERING[semi] || QUENA_SEMI_FINGERING[0]).slice();
- if(overblow >= 2 && semi===0) return {holes:[0,0,0,0,0,0,0], rootName:model==='quenacho'?'Re (Quenacho)':'Sol (Quena)', register:'2.ª Octava'};
- return {holes:pat, rootName:model==='quenacho'?'Re (Quenacho)':'Sol (Quena)', register:overblow>=2?'2.ª Octava (Soplo Fuerte)':'1.ª Octava'};
+ const root = VigilioInstrumentArt.windModels[model]?.root;
+ if(!root || midi==null || midi<root || midi>=root+24)return null;
+ const interval=midi-root;
+ return {holes:interval===12?[0,0,0,0,0,0,0]:QUENA_SEMI_FINGERING[interval%12],
+  register:interval<12?'1.ª octava':'2.ª octava'};
 }
 
 function resolvePercArtIdx(p, midi){
@@ -24570,8 +24667,9 @@ window.vdStopAllStrums = function(trackId=null){
   timers.forEach(t=>clearTimeout(t));
   timers.clear();
   _vdStrumTimers.delete(tid);
+  _vdStringStrokes.delete(tid);
   _vdStrumOrders.delete(tid);
-  for(const [key,live] of _vdActiveLive)if(live.trackId===tid&&/^(strum_|mute_)/.test(key))window.vdLiveNoteOff?.(key);
+  for(const [key,live] of _vdActiveLive)if(live.trackId===tid&&/^(strum_|mute_|arpa_|swipe_|tap_)/.test(key))window.vdLiveNoteOff?.(key);
   document.querySelectorAll('[data-vi-track] [data-ststep].playing').forEach(b=>{if(b.closest('[data-vi-track]').dataset.viTrack===tid)b.classList.remove('playing');});
  }
 };
@@ -24779,11 +24877,13 @@ function writeSamplerReadout(el, diag){
 }
 const fretboardPaintState=new WeakMap();
 function _applyFretBoardSync(host, tid, tbl, activeSet, chordFrets, maxFret=12){
- const neck=host.querySelector('.vd-fret-neck');
+ const neck=host.querySelector('.vd-fret-neck')||host.querySelector('.va-strings');
  if(!neck)return;
  const cellSet = _vdInstLiveCells.get(tid);
  const strumMap = _vdStrumOrders.get(tid);
- const state=JSON.stringify([[...(activeSet||[])],[...(cellSet||[])],[...(strumMap||[])],chordFrets]);
+ // Use the actual course for gestures, including unisons in charango chords.
+ const strokes=_vdStringStrokes.get(tid);
+ const state=JSON.stringify([[...(activeSet||[])],[...(cellSet||[])],[...(strumMap||[])],strokes?[...strokes.values()]:null,chordFrets]);
  if(fretboardPaintState.get(neck)===state)return;
  fretboardPaintState.set(neck,state);
  const sugSet = new Set();
@@ -24797,6 +24897,11 @@ function _applyFretBoardSync(host, tid, tbl, activeSet, chordFrets, maxFret=12){
      const [si, fr] = cid.split(':').map(Number);
      if(tbl[si] && tbl[si].openMidi + fr === m){ strHit[si]=true; matchedCell=true; }
     });
+   }
+   if(strokes)for(const {si,fr,note} of strokes.values()){
+    if(note!==m)continue;
+    strHit[si]=true;matchedCell=true;
+    sugSet.add(`${si}:${fr}`);
    }
    if(!matchedCell){
     const pos = findPreferredFretPos(tbl, m, chordFrets, maxFret);
@@ -24813,6 +24918,7 @@ function _applyFretBoardSync(host, tid, tbl, activeSet, chordFrets, maxFret=12){
    }
   });
  }
+ host.querySelectorAll('[data-va-string]').forEach(el=>el.classList.toggle('active',!!strHit[+el.dataset.vaString]));
  host.querySelectorAll('.vd-fret-row[data-str-idx]').forEach(row=>{
   const si = +row.dataset.strIdx;
   row.classList.toggle('active', !!strHit[si]);
@@ -24850,11 +24956,24 @@ function _syncInstSurfaceDom(host, tr, activeSet, lastMidi, info={}){
  });
  const rd = host.querySelector('[data-skb-read]');
  if(lastMidi!==null)writeInstrumentReadout(rd,noteWithMidi(lastMidi));
+ if(pid==='vguitar'||pid==='vbass'||pid==='vstrings'){
+  const notes=host.querySelector('[data-va-playing]');
+  if(notes)writeInstrumentReadout(notes,activeSet?.size?[...activeSet].map(m=>noteName(m)).join(' · '):'En reposo');
+ }
  if(pid==='vguitarpro')VigilioGuitar.visual(host,tr,activeSet,lastMidi,info);
  if(pid==='vpiano')VigilioPiano.visual(host,tr,activeSet,lastMidi,info);
  if(expressiveInstrument(pid)){
   const marker=host.querySelector('.br-range i'),label=host.querySelector('[data-br-note]');
   const m=expressiveInstrument(pid).get(tr.pluginParams?.model),n=lastMidi??(activeSet?.size?[...activeSet].at(-1):null);
+  if(pid==='vwoodwinds'&&['flute','piccoloFlute'].includes(tr.pluginParams.model)){
+   const art=host.querySelector('.br-panel .va-art');
+   if(art&&art._pitch!==n){
+    art._pitch=n;
+    const keys=art.querySelectorAll('[data-fl-key]');
+    const index=n!=null&&n>=m.lo&&n<=m.hi?Math.round((n-m.lo)/(m.hi-m.lo)*(keys.length-1)):-1;
+    keys.forEach((el,i)=>el.classList.toggle('active',i===index));
+   }
+  }
   if(pid==='vorchestra')orchestraReadout(host,tr,n,info.meta?.art||info.art||tr.pluginParams.style);
   if(marker&&label){
    marker.hidden=n==null;
@@ -24880,49 +24999,56 @@ function _syncInstSurfaceDom(host, tr, activeSet, lastMidi, info={}){
   const subFill = host.querySelector('[data-vb-subfill]');
   if(subFill) subFill.style.width = foldedSet.size ? clamp(48 + Math.round((info.vel||100)*0.48), 18, 100)+'%' : Math.max(12, Math.round((tr.pluginParams?.subBoost??42)*0.45))+'%';
  }else if(pid==='vwinds'){
-  const first = (lastMidi !== null && lastMidi !== undefined) ? lastMidi : (activeSet && activeSet.size ? [...activeSet][activeSet.size - 1] : null);
-  const pMod = tr.pluginParams?.model || 'quena';
-  const fData = first!==null ? getWindFingering(first, pMod) : null;
-  host.querySelectorAll('[data-vwh]').forEach((h,i)=>{
-   const stVal = fData ? fData.holes[i] : 0;
-   h.classList.toggle('closed', stVal===1);
-   h.classList.toggle('half', stVal===2);
+  const n=activeSet?.size?(activeSet.has(lastMidi)?lastMidi:[...activeSet].at(-1)):null;
+  const model=tr.pluginParams?.model||'quena';
+  const stereo=model==='zampona'||tr.pluginParams?.hocket;
+  const side=n==null||!stereo?'':info.hocketSide||info.meta?.hocketSide||_vdWindHocketSide.get(tr.id)||'';
+  const breath=n==null?0:clamp(Math.round((tr.pluginParams?.breath??34)*.45+(info.vel||105)*.55),1,100);
+  const stage=host.querySelector('.va-wind');
+  if(!stage)return;
+  if(n==null&&stage._windState==='idle')return;
+  const signature=n==null?'idle':[n,side,breath,...activeSet].join(',');
+  if(stage._windState===signature)return;
+  stage._windState=signature;
+  const fingering=getWindFingering(n,model);
+  stage.querySelectorAll('[data-vwh]').forEach((h,i)=>{
+   const state=fingering?.holes[i];
+   h.classList.toggle('closed',state===1);
+   h.classList.toggle('half',state===2);
   });
-  host.querySelectorAll('[data-vwtube]').forEach(t=>t.classList.toggle('active', !!(activeSet && activeSet.has(+t.dataset.vwtube))));
-  const side = info.hocketSide || _vdWindHocketSide.get(tr.id);
-  const ira = host.querySelector('[data-vw-side="ira"]'), arca = host.querySelector('[data-vw-side="arca"]');
-  if(ira) ira.classList.toggle('on', side==='IRA');
-  if(arca) arca.classList.toggle('on', side==='ARCA');
-  const bf = host.querySelector('[data-vw-breathfill]');
-  if(bf){
-   const basePct = clamp(Math.round((tr.pluginParams?.breath??34)*0.45), 6, 42);
-   bf.style.width = first!==null ? clamp(basePct + Math.round((info.vel||105)*0.55), 35, 100)+'%' : basePct+'%';
-  }
-  const wRead = host.querySelector('[data-vw-read]');
-  if(wRead && first!==null){
-   writeInstrumentReadout(wRead,fData?`${formatLatinNote(first)} (${noteName(first)}) · ${fData.register}`:noteWithMidi(first));
-  }
+  stage.querySelectorAll('[data-vwtube]').forEach(t=>t.classList.toggle('active',activeSet.has(+t.dataset.vwtube)));
+  stage.querySelectorAll('[data-vw-side]').forEach(s=>s.classList.toggle('on',s.dataset.vwSide.toUpperCase()===side));
+  stage.querySelector('[data-vw-breathfill]').style.width=breath+'%';
+  const hint=fingering?.register||(VigilioInstrumentArt.windModels[model]?.root?'Fuera de guía':
+   stage.querySelector('[data-vwtube="'+n+'"]')?'':'Sin tubo');
+  writeInstrumentReadout(stage.querySelector('[data-vw-read]'),n==null?'En reposo':
+   formatLatinNote(n)+' ('+noteName(n)+')'+(hint?' · '+hint:''));
  }else if(pid==='vstrings'){
   const gSt = getGuitarUiState(tr.id, tr.pluginParams?.model);
   const chFrets = gSt.showChord ? VCHARANGO_CHORDS[gSt.chord]?.frets : null;
-  _applyFretBoardSync(host, tr.id, VCHARANGO_COURSES, activeSet, chFrets, 7);
+  if(tr.pluginParams?.model!=='arpa'){
+   _applyFretBoardSync(host,tr.id,VCHARANGO_COURSES,activeSet,chFrets,7);
+   return;
+  }
+  const harpArt=host.querySelector('.va-strings');
+  const chord=activeSet?.size?[...activeSet].join(','):'';
+  if(harpArt&&harpArt._stringNotes===chord)return;
+  if(harpArt)harpArt._stringNotes=chord;
+  host.querySelectorAll('[data-va-harp]').forEach(s=>s.classList.toggle('active',!!activeSet?.has(+s.dataset.vaHarp)));
   host.querySelectorAll('[data-arpamidi]').forEach(s=>s.classList.toggle('active', !!(activeSet && activeSet.has(+s.dataset.arpamidi))));
   const bassZone = host.querySelector('[data-arpa-zone="bass"]'), trebZone = host.querySelector('[data-arpa-zone="treble"]');
   if(bassZone) bassZone.classList.toggle('active', !!(activeSet && [...activeSet].some(m=>m<60)));
   if(trebZone) trebZone.classList.toggle('active', !!(activeSet && [...activeSet].some(m=>m>=60)));
  }else if(pid==='vperc'){
-  const mappedActive = new Set();
-  if(activeSet){
-   activeSet.forEach(m=>{
-    const idx = resolvePercArtIdx(tr.pluginParams, m);
-    mappedActive.add(36 + idx);
-   });
+  const playing=activeSet?.size?[...activeSet].join(','):'';
+  if(host._percussionNotes!==playing){
+   host._percussionNotes=playing;
+   const mappedActive = new Set();
+   activeSet?.forEach(m=>mappedActive.add(36+resolvePercArtIdx(tr.pluginParams,m)));
+   host.querySelectorAll('[data-vpzone]').forEach(el=>el.classList.toggle('playing',mappedActive.has(+el.dataset.vpzone)));
   }
-  host.querySelectorAll('[data-vpzone],[data-viaud]').forEach(el=>{
-   const n = +(el.dataset.vpzone ?? el.dataset.viaud);
-   el.classList.toggle('playing', mappedActive.has(n));
-  });
-  if(typeof info.step === 'number'){
+  if(typeof info.step==='number'&&host._percussionStep!==info.step){
+   host._percussionStep=info.step;
    host.querySelectorAll('[data-vpcell]').forEach(c=>c.classList.toggle('cur', +c.dataset.vpcell===info.step));
   }
  }else if(pid==='vsampler'){
@@ -24950,8 +25076,7 @@ window.vdNotifyInstVisual = function(trackId, midi, isOn, extra={}){
   set.add(midi);
   const tr = P.tracks.find(t=>t.id===trackId);
   if(tr?.pluginId==='vwinds'){
-   const prev = _vdWindHocketSide.get(trackId);
-   _vdWindHocketSide.set(trackId, prev==='IRA'?'ARCA':'IRA');
+   _vdWindHocketSide.set(trackId,extra.hocketSide||extra.meta?.hocketSide||'');
   }
   if(tr?.pluginId==='vsampler' && extra?.meta){
    _vdSamplerLastDiag.set(trackId, extra.meta);
@@ -24959,7 +25084,8 @@ window.vdNotifyInstVisual = function(trackId, midi, isOn, extra={}){
   const skb = _vdSkbState.get(trackId);
   if(skb) skb.lastLabel = noteWithMidi(midi);
  }else{
-  set.delete(midi);
+  const strokes=_vdStringStrokes.get(trackId);
+  if(!strokes||![...strokes.values()].some(hit=>hit.note===midi))set.delete(midi);
  }
  const tr = P.tracks.find(t=>t.id===trackId);
  if(!tr) return;
@@ -25565,7 +25691,8 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
   const gSt = getGuitarUiState(tr.id, p.model);
   const chObj = VGUITAR_CHORDS[gSt.chord] || VGUITAR_CHORDS.Am;
   if(!floating){
-   return `<div class="vd-vi-wrap" data-help="vinst_vguitar" data-vi-track="${tr.id}">
+   return `<div class="vd-vi-wrap va-native" data-help="vinst_vguitar" data-vi-track="${tr.id}">
+   ${VigilioInstrumentArt.stringStage(pid,p.model,mods,VARPA_STRINGS)}
     <div class="vd-vi-top">
      <div class="vd-vi-models">${mods.map(([k,l])=>`<button type="button" class="${p.model===k?'active':''}" data-vimod="${k}">${l}</button>`).join('')}</div>
      <div class="row" style="gap:4px">
@@ -25595,7 +25722,8 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
     ${buildSharedKeybedHtml(tr, {floating:false})}
    </div>`;
   }
-  return `<div class="vd-vi-wrap" data-help="vinst_vguitar" data-vi-track="${tr.id}">
+  return `<div class="vd-vi-wrap va-native" data-help="vinst_vguitar" data-vi-track="${tr.id}">
+   ${VigilioInstrumentArt.stringStage(pid,p.model,mods,VARPA_STRINGS)}
    <div class="vd-vi-top">
     <div class="vd-vi-models">${mods.map(([k,l])=>`<button type="button" class="${p.model===k?'active':''}" data-vimod="${k}">${l}</button>`).join('')}</div>
     <div class="row" style="gap:5px">
@@ -25603,8 +25731,8 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
       <button type="button" class="${gSt.mode==='punteo'?'active':''}" data-vgmode="punteo">Punteo</button>
       <button type="button" class="${gSt.mode==='rasgueo'?'active':''}" data-vgmode="rasgueo">Rasgueo</button>
      </div>
-     <button type="button" class="cyan" data-vigdemo="punteo" style="padding:3px 7px;font-size:9.8px">Punteo</button>
-     <button type="button" class="cyan" data-vigdemo="rasgueo" style="padding:3px 7px;font-size:9.8px">Rasgueo</button>
+     <button type="button" class="cyan" data-vigdemo="punteo" style="padding:3px 7px;font-size:9.8px">Oír punteo</button>
+     <button type="button" class="cyan" data-vigdemo="rasgueo" style="padding:3px 7px;font-size:9.8px">Oír rasgueo</button>
      ${vsw('pluckPrecision','Afinación precisa')}
      ${audBtn(69,'Probar '+noteName(69))}
     </div>
@@ -25660,90 +25788,28 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
  }
 
  if(pid==='vwinds'){
-  const mods = [['quena','Quena'],['zampona','Zampoña'],['quenacho','Quenacho'],['antara','Antara'],['toyo','Toyo']];
-  const isPipes = (p.model==='zampona'||p.model==='antara'||p.model==='toyo');
-  const iraPipes = p.model==='toyo'?[38,41,43,45,48,50]:[69,71,72,74,76,77,79];
-  const arcaPipes = p.model==='toyo'?[40,42,47,49,52,55]:[70,73,75,78,81,83];
-  const hSide = _vdWindHocketSide.get(tr.id) || 'IRA';
-  const rootMidi = p.model==='quenacho'?62:67;
-  const fNote = actSet?.size ? [...actSet][0] : rootMidi;
-  const fDat = getWindFingering(fNote, p.model);
-  const holeNotes = p.model==='quenacho' ? [62,72,71,69,67,65,64] : [67,78,76,74,72,71,69];
-  const holeLabels = ['T','6','5','4','3','2','1'];
-  if(!floating){
-   return `<div class="vd-vi-wrap" data-help="vinst_vwinds" data-vi-track="${tr.id}">
-    <div class="vd-vi-top">
-     <div class="vd-vi-models">${mods.map(([k,l])=>`<button type="button" class="${p.model===k?'active':''}" data-vimod="${k}">${l}</button>`).join('')}</div>
-     ${audBtn(p.model==='toyo'?45:74,'Probar')}
-    </div>
-    <div class="vd-vi-compact-bar">
-     <div class="vd-vi-switches">${vsw('trill','Trino Huayno')}${vsw('hocket','Trenzado Ira/Arca')}</div>
-     <button type="button" class="pri" data-viopenfloat="inst_${tr.id}" style="padding:3px 9px;font-size:10px;font-weight:700">Ver instrumento</button>
-    </div>
-    <div class="vd-vi-knobs" style="--vi-cols:4">
-     ${vk('Aire (Breath)','breath',0,100,1,'%')}
-     ${vk('Chiff (Caña)','chiff',0,100,1,'%')}
-     ${vk('Vibrato','vibrato',0,100,1,'%')}
-    ${vk('Vib Rate','vibSpeed',50,180,1,'%')}
-    ${vk('Vib Rise','vibRise',5,600,5,'ms')}
-     ${vk('Glide Andino','glide',0,100,1,'%')}
-    </div>
-    ${buildMiniRecipeStripHtml('vwinds', tr)}
-    ${buildSharedKeybedHtml(tr, {floating:false})}
-   </div>`;
-  }
-  return `<div class="vd-vi-wrap" data-help="vinst_vwinds" data-vi-track="${tr.id}">
+  const mods=Object.entries(VigilioInstrumentArt.windModels).map(([id,m])=>[id,m.name]);
+  return `<div class="vd-vi-wrap va-native" data-help="vinst_vwinds" data-vi-track="${tr.id}">
+   ${VigilioInstrumentArt.header('vwinds')}
    <div class="vd-vi-top">
     <div class="vd-vi-models">${mods.map(([k,l])=>`<button type="button" class="${p.model===k?'active':''}" data-vimod="${k}">${l}</button>`).join('')}</div>
-    ${audBtn(p.model==='toyo'?45:74,'Probar Soplo')}
+     ${audBtn(p.model==='toyo'?45:74,'Probar')}
+    ${floating?'':`<button type="button" class="pri" data-viopenfloat="inst_${tr.id}">Ver instrumento</button>`}
    </div>
-   <div class="vd-vw-stage">
-    ${isPipes ? `
-     <div class="row" style="justify-content:space-between;align-items:center">
-      <div class="vd-vw-embouchure has-readout">
-       <span>Soplo</span>
-       <div class="vd-vw-breathbar"><i class="vd-vw-breathfill" data-vw-breathfill style="width:${Math.round((p.breath??34)*0.45)}%"></i></div>
-       <span class="mono" style="color:var(--vd-hl);font-weight:800" data-vw-read>Ira (${iraPipes.length}) + Arca (${arcaPipes.length})</span>
-      </div>
-      <div class="vd-vw-hocket"><span data-vw-side="ira" class="${hSide==='IRA'?'on':''}">IRA L</span><span data-vw-side="arca" class="${hSide==='ARCA'?'on':''}">ARCA R</span></div>
-     </div>
-     <div class="vd-vw-pipes-rows">
-      <div class="vd-vw-pipes" style="--pipes:${iraPipes.length}">${iraPipes.map((mn,ti)=>`<button type="button" class="vd-vw-pipe ${actSet?.has(mn)?'active':''}" data-vwtube="${mn}" data-note-trigger="${mn}" style="height:${clamp(42-ti*4,18,42)}px" title="Ira · ${noteWithMidi(mn)}">${formatLatinNote(mn)}</button>`).join('')}</div>
-      <div class="vd-vw-pipes" style="--pipes:${arcaPipes.length}">${arcaPipes.map((mn,ti)=>`<button type="button" class="vd-vw-pipe arca ${actSet?.has(mn)?'active':''}" data-vwtube="${mn}" data-note-trigger="${mn}" style="height:${clamp(38-ti*3.6,18,38)}px" title="Arca · ${noteWithMidi(mn)}">${formatLatinNote(mn)}</button>`).join('')}</div>
-     </div>
-    ` : `
-     <div class="vd-vw-body">
-      <div class="vd-vw-embouchure">
-       <span>Bisel · ${esc(fDat.rootName)}</span>
-       <div class="vd-vw-breathbar"><i class="vd-vw-breathfill" data-vw-breathfill style="width:${Math.round((p.breath??34)*0.45)}%"></i></div>
-      </div>
-      <div class="vd-vw-holes" title="Digitación verificada ${esc(fDat.rootName)}: Pulgar (T) + 6 frontales">
-       ${holeNotes.map((mn,hi)=>{
-        const hst = fDat.holes[hi];
-        return `<button type="button" class="vd-vw-hole ${hi===0?'thumb':''} ${hst===1?'closed':hst===2?'half':''}" data-vwh="${hi}" data-note-trigger="${mn}" title="${hi===0?'Pulgar Posterior':'Orificio '+holeLabels[hi]} · ${noteWithMidi(mn)}">${holeLabels[hi]}</button>`;
-       }).join('')}
-      </div>
-      <div class="vd-wind-status">
-       <span class="mono" style="font-size:9px;color:var(--vd-hl);font-weight:800" data-vw-read>${esc(formatLatinNote(fNote))} · ${esc(fDat.register)}</span>
-       <div class="vd-vw-hocket"><span data-vw-side="ira" class="${hSide==='IRA'?'on':''}">IRA L</span><span data-vw-side="arca" class="${hSide==='ARCA'?'on':''}">ARCA R</span></div>
-      </div>
-     </div>
-    `}
-   </div>
-   <div class="vd-vi-knobs" style="--vi-cols:4">
-    ${vk('Aire (Breath)','breath',0,100,1,'%')}
+   ${VigilioInstrumentArt.windStage(p.model,formatLatinNote)}
+   <div class="vd-vi-knobs" style="--vi-cols:6">
+    ${vk('Aire','breath',0,100,1,'%')}
     ${vk('Chiff (Caña)','chiff',0,100,1,'%')}
     ${vk('Vibrato','vibrato',0,100,1,'%')}
-    ${vk('Vib Rate','vibSpeed',50,180,1,'%')}
-    ${vk('Vib Rise','vibRise',5,600,5,'ms')}
-    ${vk('Glide Andino','glide',0,100,1,'%')}
+    ${vk('Velocidad','vibSpeed',50,180,1,'%')}
+    ${vk('Entrada vib.','vibRise',5,600,5,'ms')}
+    ${vk('Glide','glide',0,100,1,'%')}
    </div>
    <div class="vd-vi-sub">
     <div class="vd-vi-switches">${vsw('trill','Trino Huayno')}${vsw('hocket','Trenzado Ira/Arca')}</div>
-    <span class="vd-vi-tag">OPEN/CLOSED PIPE · ${esc(meta.ref)}</span>
    </div>
    ${buildMiniRecipeStripHtml('vwinds', tr)}
-   ${buildSharedKeybedHtml(tr, {floating:true})}
+   ${buildSharedKeybedHtml(tr, {floating})}
   </div>`;
  }
 
@@ -25751,33 +25817,36 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
   const mods = [['charango','Charango (5 Órdenes)'],['arpa','Arpa Andina (2 Manos)']];
   const gSt = getGuitarUiState(tr.id, p.model);
   const cChord = VCHARANGO_CHORDS[gSt.chord] || VCHARANGO_CHORDS.Am;
+  const harp=p.model==='arpa';
+  const playControl=harp?`<div class="vd-vi-switches">${vsw('gliss','Glissando en agudos')}</div>`:`<label class="vd-vi-sel"><span>Rasgueo</span><select data-visel="strumPattern">
+      <option value="pluck" ${p.strumPattern==='pluck'?'selected':''}>Punteo Simple</option>
+      <option value="huayno" ${p.strumPattern==='huayno'?'selected':''}>Rasgueo Huayno 2/4</option>
+      <option value="repique" ${p.strumPattern==='repique'?'selected':''}>Repique / Trémolo</option>
+      <option value="cumbia" ${p.strumPattern==='cumbia'?'selected':''}>Cumbia Andina</option>
+     </select></label>`;
   if(!floating){
-   return `<div class="vd-vi-wrap" data-help="vinst_vstrings" data-vi-track="${tr.id}">
+   return `<div class="vd-vi-wrap va-native" data-help="vinst_vstrings" data-vi-track="${tr.id}">
+   ${VigilioInstrumentArt.stringStage(pid,p.model,mods,VARPA_STRINGS)}
     <div class="vd-vi-top">
      <div class="vd-vi-models">${mods.map(([k,l])=>`<button type="button" class="${p.model===k?'active':''}" data-vimod="${k}">${l}</button>`).join('')}</div>
      ${audBtn(69,'Probar')}
     </div>
     <div class="vd-vi-compact-bar">
-     <label class="vd-vi-sel"><span>Rasgueo</span><select data-visel="strumPattern">
-      <option value="pluck" ${p.strumPattern==='pluck'?'selected':''}>Punteo Simple</option>
-      <option value="huayno" ${p.strumPattern==='huayno'?'selected':''}>Rasgueo Huayno 2/4</option>
-      <option value="repique" ${p.strumPattern==='repique'?'selected':''}>Repique / Trémolo</option>
-      <option value="cumbia" ${p.strumPattern==='cumbia'?'selected':''}>Cumbia Andina</option>
-     </select></label>
-     <div class="vd-vi-switches">${vsw('gliss','Glissando Arpa')}</div>
+     ${playControl}
      <button type="button" class="pri" data-viopenfloat="inst_${tr.id}" style="padding:3px 9px;font-size:10px;font-weight:700">Ver instrumento</button>
     </div>
-    <div class="vd-vi-knobs" style="--vi-cols:4">
-     ${vk('Doble Cuerda','detune',0,100,1,'%')}
+    <div class="vd-vi-knobs" style="--vi-cols:${harp?3:4}">
+     ${harp?'':vk('Doble cuerda','detune',0,100,1,'%')}
      ${vk('Caja Madera','body',0,100,1,'%')}
      ${vk('Brillo Uña','bright',15,100,1,'%')}
      ${vk('Nivel','gain',20,120,1,'%')}
     </div>
-    ${buildMiniRecipeStripHtml('vstrings', tr)}
+    ${harp?'':buildMiniRecipeStripHtml('vstrings', tr)}
     ${buildSharedKeybedHtml(tr, {floating:false})}
    </div>`;
   }
-  return `<div class="vd-vi-wrap" data-help="vinst_vstrings" data-vi-track="${tr.id}">
+  return `<div class="vd-vi-wrap va-native" data-help="vinst_vstrings" data-vi-track="${tr.id}">
+   ${VigilioInstrumentArt.stringStage(pid,p.model,mods,VARPA_STRINGS)}
    <div class="vd-vi-top">
     <div class="vd-vi-models">${mods.map(([k,l])=>`<button type="button" class="${p.model===k?'active':''}" data-vimod="${k}">${l}</button>`).join('')}</div>
     ${audBtn(69,'Probar Cuerda')}
@@ -25800,23 +25869,17 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
      ${buildFretboardStageHtml(tr, {tbl:VCHARANGO_COURSES, frets:7, chordFrets:cChord.frets, showChord:true, model:'charango', isCharango:true, actSet})}
     `}
    </div>
-   <div class="vd-vi-knobs" style="--vi-cols:4">
-    ${vk('Doble Cuerda','detune',0,100,1,'%')}
+   <div class="vd-vi-knobs" style="--vi-cols:${harp?3:4}">
+    ${harp?'':vk('Doble cuerda','detune',0,100,1,'%')}
     ${vk('Caja Madera','body',0,100,1,'%')}
     ${vk('Brillo Uña','bright',15,100,1,'%')}
     ${vk('Nivel','gain',20,120,1,'%')}
    </div>
    <div class="vd-vi-sub">
-    <label class="vd-vi-sel"><span>Rasgueo</span><select data-visel="strumPattern">
-     <option value="pluck" ${p.strumPattern==='pluck'?'selected':''}>Punteo Simple</option>
-     <option value="huayno" ${p.strumPattern==='huayno'?'selected':''}>Rasgueo Huayno 2/4</option>
-     <option value="repique" ${p.strumPattern==='repique'?'selected':''}>Repique / Trémolo</option>
-     <option value="cumbia" ${p.strumPattern==='cumbia'?'selected':''}>Cumbia Andina</option>
-    </select></label>
-    <div class="vd-vi-switches">${vsw('gliss','Glissando Arpa')}</div>
-    <span class="vd-vi-tag">HARP &amp; CHARANGO · ${esc(meta.ref)}</span>
+    ${playControl}
+    <span class="vd-vi-tag">${harp?'Desliza sobre las cuerdas':'Desliza sobre el puente'}</span>
    </div>
-   ${buildMiniRecipeStripHtml('vstrings', tr)}
+   ${harp?'':buildMiniRecipeStripHtml('vstrings', tr)}
    ${buildSharedKeybedHtml(tr, {floating:true})}
   </div>`;
  }
@@ -25866,7 +25929,8 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
  if(pid==='vbass'){
   const mods = [['finger','Finger Bass (Jazz)'],['pick','Pick Bass (Chicha)'],['synth','Synth Bass (Villera)']];
   if(!floating){
-   return `<div class="vd-vi-wrap" data-help="vinst_vbass" data-vi-track="${tr.id}">
+   return `<div class="vd-vi-wrap va-native" data-help="vinst_vbass" data-vi-track="${tr.id}">
+   ${VigilioInstrumentArt.stringStage(pid,p.model,mods,VARPA_STRINGS)}
     <div class="vd-vi-top">
      <div class="vd-vi-models">${mods.map(([k,l])=>`<button type="button" class="${p.model===k?'active':''}" data-vimod="${k}">${l}</button>`).join('')}</div>
      ${audBtn(45,'Probar '+noteName(45))}
@@ -25888,7 +25952,8 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
     ${buildSharedKeybedHtml(tr, {floating:false})}
    </div>`;
   }
-  return `<div class="vd-vi-wrap" data-help="vinst_vbass" data-vi-track="${tr.id}">
+  return `<div class="vd-vi-wrap va-native" data-help="vinst_vbass" data-vi-track="${tr.id}">
+   ${VigilioInstrumentArt.stringStage(pid,p.model,mods,VARPA_STRINGS)}
    <div class="vd-vi-top">
     <div class="vd-vi-models">${mods.map(([k,l])=>`<button type="button" class="${p.model===k?'active':''}" data-vimod="${k}">${l}</button>`).join('')}</div>
     ${audBtn(45,'Probar '+noteName(45))}
@@ -25933,7 +25998,7 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
    const mm = getMapMidi(artNote), isL = (learnArt===artNote);
    return `<button type="button" class="vd-vp-zone ${actSet?.has(mm)?'playing':''} ${isL?'learning':''}" data-vpzone="${artNote}" data-viaud="${mm}" title="${esc(lbl)} · MIDI ${noteWithMidi(mm)}"><span>${esc(lbl)}</span><small>${noteName(mm)}</small></button>`;
   };
-  return `<div class="vd-vi-wrap" data-help="vinst_vperc" data-vi-track="${tr.id}">
+  return `<div class="vd-vi-wrap va-native" data-help="vinst_vperc" data-vi-track="${tr.id}">
    <div class="vd-vi-top" style="padding-bottom:3px">
     <div class="row" style="gap:4px">
      <select data-visel="grooveStyle" style="padding:2px 5px;font-size:9.8px">
@@ -25954,10 +26019,10 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
    </div>
    ${floating ? `
     <div class="vd-vperc-stage">
-     <div class="vd-vp-inst"><div class="vd-vp-inst-h"><span>Timbales</span><span>38–41</span></div>${zoneBtn(38,'Centro Macho')}${zoneBtn(39,'Hembra')}${zoneBtn(40,'Cáscara')}${zoneBtn(41,'Borde / Aro')}</div>
-     <div class="vd-vp-inst"><div class="vd-vp-inst-h"><span>Güiro</span><span>42–44</span></div>${zoneBtn(42,'Raspa Larga')}${zoneBtn(43,'Corte Corto 1')}${zoneBtn(44,'Corte Corto 2')}</div>
-     <div class="vd-vp-inst"><div class="vd-vp-inst-h"><span>Congas &amp; Bongó</span><span>45–48</span></div>${zoneBtn(45,'Conga Open')}${zoneBtn(46,'Conga Slap')}${zoneBtn(47,'Conga Mute')}${zoneBtn(48,'Bongó M/H')}</div>
-     <div class="vd-vp-inst"><div class="vd-vp-inst-h"><span>Andino &amp; Bell</span><span>36–51</span></div>${zoneBtn(36,'Bombo Parche')}${zoneBtn(37,'Bombo Aro')}${zoneBtn(49,'Campana')}${zoneBtn(51,'Chajchas')}</div>
+     <div class="vd-vp-inst"><div class="vd-vp-inst-h"><span>Timbales</span><span>38–41</span></div>${VigilioInstrumentArt.percussion(0)}${zoneBtn(38,'Centro Macho')}${zoneBtn(39,'Hembra')}${zoneBtn(40,'Cáscara')}${zoneBtn(41,'Borde / Aro')}</div>
+     <div class="vd-vp-inst"><div class="vd-vp-inst-h"><span>Güiro</span><span>42–44</span></div>${VigilioInstrumentArt.percussion(1)}${zoneBtn(42,'Raspa Larga')}${zoneBtn(43,'Corte Corto 1')}${zoneBtn(44,'Corte Corto 2')}</div>
+     <div class="vd-vp-inst"><div class="vd-vp-inst-h"><span>Congas &amp; Bongó</span><span>45–48</span></div>${VigilioInstrumentArt.percussion(2)}${zoneBtn(45,'Conga Open')}${zoneBtn(46,'Conga Slap')}${zoneBtn(47,'Conga Mute')}${zoneBtn(48,'Bongó M/H')}</div>
+     <div class="vd-vp-inst"><div class="vd-vp-inst-h"><span>Andino &amp; Bell</span><span>36–51</span></div>${VigilioInstrumentArt.percussion(3)}${zoneBtn(36,'Bombo Parche')}${zoneBtn(37,'Bombo Aro')}${zoneBtn(49,'Campana')}${zoneBtn(50,'Maracas')}${zoneBtn(51,'Chajchas')}</div>
     </div>
    ` : ''}
    <div class="vd-vp-stepstrip" title="Vista corta del patrón activo (16 pasos)">
@@ -26254,6 +26319,7 @@ function wireVInstCardEvents(host, tr){
   });
  }
  const artwork=tr.pluginId==='vpiano'?VigilioPiano:expressiveInstrument(tr.pluginId);
+ if(tr.pluginId==='vwinds')VigilioInstrumentArt.bind(host,'vwinds',VigilioInstrumentArt.windModels);
  if(artwork)VigilioInstrumentArt.bind(host,tr.pluginId,artwork.models);
  if(tr.pluginId==='vpiano')VigilioPiano.bind(host,tr,{Zip:VdawZipReader,pool:MediaPool,tracks:()=>P.tracks,uid,computePeaks,renderPoolList,current:()=>P.tracks.includes(tr),recordPianoPedal,toast,renderTrackHeads,pushHistory,rerenderAll,scheduleAutosave,playNativeDemo,loadFilesIntoVSampler});
  if(expressiveInstrument(tr.pluginId)){
@@ -26346,6 +26412,33 @@ function wireVInstCardEvents(host, tr){
  });
  host.querySelectorAll('[data-note-trigger]').forEach(b=>{
   const m = +b.dataset.noteTrigger;
+  b.onclick=e=>{
+   if(e.detail!==0)return;
+   const key='tap_'+tr.id+'_'+m;
+   window.vdLiveNoteOn?.(key,m,{trackIdx:ti,track:tr,vel:108});
+   trackStrumTimer(tr.id,()=>window.vdLiveNoteOff?.(key),320);
+  };
+  if(b.hasAttribute('data-arpamidi'))return;
+  if(b.hasAttribute('data-vwtube')){
+   let current=null;
+   const blow=(e,btn)=>{
+    if(!btn||btn===current||!host.contains(btn))return;
+    const id='tube_'+tr.id+'_'+e.pointerId;
+    if(current)window.vdLiveNoteOff?.(id);
+    current=btn;
+    window.vdLiveNoteOn?.(id,+btn.dataset.vwtube,{trackIdx:ti,track:tr,vel:112});
+   };
+   b.onpointerdown=e=>{
+    if(e.button!==0)return;
+    e.preventDefault();b.setPointerCapture(e.pointerId);blow(e,b);
+   };
+   b.onpointermove=e=>{if(current&&b.hasPointerCapture(e.pointerId))blow(e,document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-vwtube]'))};
+   b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
+    if(current)window.vdLiveNoteOff?.('tube_'+tr.id+'_'+e.pointerId);
+    current=null;
+   };
+   return;
+  }
   b.onpointerdown = e=>{ if(e.button!==0)return; e.preventDefault(); try{b.setPointerCapture(e.pointerId);}catch{} window.vdLiveNoteOn?.('inst_'+tr.id+'_'+e.pointerId, m, {trackIdx:ti, track:tr, vel:112}); };
   b.onpointerup = b.onpointercancel = b.onlostpointercapture = e=>window.vdLiveNoteOff?.('inst_'+tr.id+'_'+e.pointerId);
  });
@@ -26358,13 +26451,27 @@ function wireVInstCardEvents(host, tr){
  const activeChord = activeChordTbl[gSt.chord] || activeChordTbl.Am;
  const fretReadout=host.querySelector('[data-fret-read]');
 
+ const strikeString=(kid,si,fr,vel)=>{
+  let strokes=_vdStringStrokes.get(tr.id);
+  if(!strokes){strokes=new Map();_vdStringStrokes.set(tr.id,strokes)}
+  const hit={si,fr,note:fretTbl[si].openMidi+fr};
+  if(strokes.delete(kid))window.vdLiveNoteOff?.(kid);
+  strokes.set(kid,hit);
+  window.vdLiveNoteOn?.(kid,hit.note,{trackIdx:ti,track:tr,vel});
+  trackStrumTimer(tr.id,()=>{
+   if(strokes.get(kid)!==hit)return;
+   strokes.delete(kid);
+   if(!strokes.size)_vdStringStrokes.delete(tr.id);
+   window.vdLiveNoteOff?.(kid);
+  },260);
+ };
  const triggerChordStrum = (dir='down', vel=106, customStepMs=null)=>{
-  const chordFrets = activeChord.frets;
+  const chordFrets = (activeChordTbl[gSt.chord]||activeChordTbl.Am).frets;
   const order = [];
   if(dir==='up'){
-   for(let si=0; si<fretTbl.length; si++) if(chordFrets[si]>=0) order.push({si, midi:fretTbl[si].openMidi+chordFrets[si]});
+   for(let si=0; si<fretTbl.length; si++) if(chordFrets[si]>=0) order.push({si});
   }else{
-   for(let si=fretTbl.length-1; si>=0; si--) if(chordFrets[si]>=0) order.push({si, midi:fretTbl[si].openMidi+chordFrets[si]});
+   for(let si=fretTbl.length-1; si>=0; si--) if(chordFrets[si]>=0) order.push({si});
   }
   const gapMs = customStepMs ?? clamp(Number(p.strumMs ?? 12), 4, 42);
   const ordMap = new Map();
@@ -26372,9 +26479,7 @@ function wireVInstCardEvents(host, tr){
   _vdStrumOrders.set(tr.id, ordMap);
   order.forEach((it, k)=>{
    trackStrumTimer(tr.id, ()=>{
-    const kid = 'strum_'+tr.id+'_'+it.si;
-    window.vdLiveNoteOn?.(kid, it.midi, {trackIdx:ti, track:tr, vel:clamp(vel - (dir==='up'?0:k*2), 68, 124)});
-    trackStrumTimer(tr.id, ()=>window.vdLiveNoteOff?.(kid), 260);
+    strikeString('strum_'+tr.id+'_'+it.si,it.si,chordFrets[it.si],clamp(vel-(dir==='up'?0:k*2),68,124));
    }, k*gapMs);
   });
  };
@@ -26417,15 +26522,13 @@ function wireVInstCardEvents(host, tr){
    if(idx<0 || idx>=fretTbl.length || struckSet.has(idx)) return;
    struckSet.add(idx);
    const cf = activeChord?.frets?.[idx] ?? 0;
-   const midi = fretTbl[idx].openMidi + (cf>=0 ? cf : 0);
+   const fr = cf>=0?cf:0;
    let ordMap = _vdStrumOrders.get(tr.id);
    if(!ordMap){ ordMap = new Map(); _vdStrumOrders.set(tr.id, ordMap); }
    hitOrd++; ordMap.set(idx, hitOrd);
    const meta = getFretCellMeta(fretTbl, idx, cf>=0?cf:0);
    writeInstrumentReadout(fretReadout,`Rasgueo ${hitOrd} · ${meta.label}`);
-   const kid = 'swipe_'+tr.id+'_'+idx;
-   window.vdLiveNoteOn?.(kid, midi, {trackIdx:ti, track:tr, vel});
-   trackStrumTimer(tr.id, ()=>window.vdLiveNoteOff?.(kid), 260);
+   strikeString('swipe_'+tr.id+'_'+idx,idx,fr,vel);
   };
   const idxAtY = clientY=>{
    const r = zone.getBoundingClientRect();
@@ -26459,7 +26562,7 @@ function wireVInstCardEvents(host, tr){
  host.querySelectorAll('[data-arpa-swipe]').forEach(strip=>{
   let dragging = false, lastBtn = null;
   const playBtn = btn=>{
-   if(!btn || btn===lastBtn) return;
+   if(!btn || btn===lastBtn || !host.contains(btn)) return;
    lastBtn = btn;
    const m = +btn.dataset.arpamidi;
    const kid = 'arpa_'+tr.id+'_'+m;
@@ -26475,7 +26578,7 @@ function wireVInstCardEvents(host, tr){
    if(!dragging) return;
    playBtn(document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-arpamidi]'));
   };
-  strip.onpointerup = strip.onpointercancel = ()=>{ dragging=false; lastBtn=null; };
+  strip.onpointerup = strip.onpointercancel = strip.onlostpointercapture = ()=>{ dragging=false; lastBtn=null; };
  });
 
  // Guitar Mode, Chord Overlay, Chicha Arpeggio Pattern & BPM Strum Editor

@@ -1,4 +1,4 @@
-/* Vigilio Instrument Art v192 */
+/* Vigilio Instrument Art v193 */
 window.VigilioInstrumentArt=(()=>{
 'use strict';
 // All artwork is local. Gradients have instance-specific IDs because the dock,
@@ -88,7 +88,8 @@ function draw(pid,key,model,p={},preview=false){
   const keys=(x,y,n,delta,offset=0)=>group(`translate(${x} ${y})`,
    box(0,-9,delta*(n-1),2,chrome)+repeat(n,i=>{
     const px=i*delta,py=i%3===2?offset:0;
-    return line(`M${px} -8V${py}`,'#bcb39e',1.5)+circ(px,py,3.6,chrome,'#443d36')+circ(px,py,1.45,'#685542');
+    const lever=line(`M${px} -8V${py}`,'#bcb39e',1.5)+circ(px,py,3.6,chrome,'#443d36')+circ(px,py,1.45,'#685542');
+    return (f||pic)&&!preview?`<g data-fl-key="${i}">${lever}</g>`:lever;
    }));
   if(f||pic)return group(pic?'translate(42 3) rotate(-13 73 50) scale(.75 1)':'rotate(-11 119 55)',
    box(15,49,208,13,pic?dark:chrome,4)+box(16,49,54,13,chrome)+
@@ -169,17 +170,110 @@ function draw(pid,key,model,p={},preview=false){
  return `<svg class="va-art" viewBox="0 0 240 112" role="img" aria-label="${name}" stroke-linecap="round" stroke-linejoin="round">
   <defs>${gradient(id+'m',palette)+gradient(id+'v',palette,true)+gradient(id+'s',palettes.steel)+gradient(id+'d',palettes.ebony)+gradient(id+'w',palettes.maple)}
   <radialGradient id="${id}varnish"><stop stop-color="#ffc673"/><stop offset=".65" stop-color="${varnish}"/><stop offset="1" stop-color="#5b1b12"/></radialGradient></defs>
-  ${parts}</svg>`;
+  ${(key==='flute'||key==='piccoloFlute')&&!preview?'<title>Indicador de altura de grave a agudo · digitación ilustrativa</title>':''}${parts}</svg>`;
+}
+// The buttons use the same note map in both views. Ira/Arca stereo
+// alternation is an engine event, independent of the pitch layout.
+const windModels={
+ quena:{name:'Quena',root:67,notes:[67,78,76,74,72,71,69]},
+ quenacho:{name:'Quenacho',root:62,notes:[62,72,71,69,67,65,64]},
+ zampona:{name:'Zampoña',rows:[[69,71,72,74,76,77,79],[70,73,75,78,81,83]]},
+ antara:{name:'Antara',rows:[[69,70,71,72,73,74,75,76,77,78,79,81,83]]},
+ toyo:{name:'Toyo',rows:[[38,41,43,45,48,50],[40,42,47,49,52,55]]}
+};
+function windPreview(key){
+ const m=windModels[key];
+ let body='';
+ if(m.root){
+  const h=key==='quena'?24:31;
+  body=`<g transform="translate(${key==='quena'?26:9} 55) rotate(-9)">
+    <rect width="${key==='quena'?180:215}" height="${h}" rx="4" fill="url(#reed)"/>
+    <path d="M0 7Q18 ${h/2} 0 ${h-7}" fill="#141922"/>
+    ${[21,32,key==='quena'?157:188].map(x=>`<rect x="${x}" width="6" height="${h}" fill="#492416" stroke="#eab876"/>`).join('')}
+    ${repeat(6,i=>`<circle cx="${54+i*(key==='quena'?17:22)}" cy="${h/2}" r="5" fill="#24120b" stroke="#e8ac64"/>`)}
+   </g>`;
+ }else{
+  const w=key==='toyo'?20:16;
+  body=m.rows.map((row,j)=>`<g transform="translate(${120-row.length*w/2+j*6} ${6+j*23})">
+   ${row.map((_,i)=>`<rect x="${i*w}" width="${w-1}" height="${(key==='antara'?100:78)-i*(key==='antara'?5:7)}" rx="3" fill="url(#reed)"/><ellipse cx="${(i+.5)*w}" cy="3" rx="${w/2-2}" ry="2.6" stroke="#ffd9a3" fill="#412615"/>`).join('')}
+   <rect y="15" width="${w*row.length}" height="10" fill="#9d3521" stroke="#eba158"/>
+   ${repeat(row.length,i=>`<path d="M${i*w} 20l7-5 7 5-7 5Z" fill="#ecc178"/>`)}</g>`).join('');
+ }
+ const id='reed'+ ++serial;
+ return `<svg class="va-art" viewBox="0 0 240 112" aria-hidden="true"><defs>${gradient(id,palettes.maple,!m.root)}</defs>${body.replaceAll('url(#reed)','url(#'+id+')')}</svg>`;
+}
+function windStage(key,note){
+ const m=windModels[key]||windModels.quena;
+ const label=m.root?'Bisel · '+note(m.root):m.rows.length===1?'Hilera única':'Doble hilera';
+ const openings=m.root?`<div class="va-reed">
+  ${m.notes.map((n,i)=>`<button type="button" class="vd-vw-hole${i?'':' thumb'}" data-vwh="${i}" data-note-trigger="${n}" aria-label="${i?'Orificio '+(7-i):'Pulgar'} · ${note(n)}" title="${i?'Orificio '+(7-i):'Pulgar posterior'} · ${note(n)}"><span>${i?7-i:'T'}</span></button>`).join('')}
+ </div>`:`<div class="va-banks">${m.rows.map(row=>`<div class="va-pipes" style="--count:${row.length}">${row.map((n,i)=>`<button type="button" class="va-cane" style="--drop:${Math.round(39*(n-row[0])/(row.at(-1)-row[0]))}%" data-vwtube="${n}" data-note-trigger="${n}" title="${note(n)} · MIDI ${n}"><span>${note(n)}</span></button>`).join('')}</div>`).join('')}</div>`;
+ return `<div class="vd-vw-stage va-wind" data-wind="${key}">
+  <div class="va-winfo"><b>${m.name}</b><span>${label}</span>
+   <span class="va-breath" title="Intensidad de la nota y ajuste de aire">Soplo <i><i data-vw-breathfill></i></i></span>
+   <output data-vw-read>En reposo</output></div>
+  ${openings}
+  <div class="va-guides">${m.root?'T · Pulgar &nbsp; ○ Abierto &nbsp; ◐ Medio &nbsp; ● Cerrado · Guía':'Toca los tubos o desliza para encadenar notas'}
+  <span class="vd-vw-hocket" title="Alternancia estéreo"><span data-vw-side="ira">IRA L</span><span data-vw-side="arca">ARCA R</span></span></div>
+ </div>`;
+}
+function stringStage(pid,key,models,harpNotes){
+ const id='plucked'+ ++serial;
+ const wood=`url(#${id}w)`,steel=`url(#${id}s)`;
+ const harp=key==='arpa',char=pid==='vstrings'&&!harp,bass=pid==='vbass',acoustic=char||key==='spanish';
+ const n=bass?4:char?5:6;
+ const color=({clean:'#166cab',chicha:'#be3919',psychedelic:'#7241cc',muted:'#49546c',finger:'#b85115',pick:'#0f8879',synth:'#43268f'})[key]||'#b25412';
+ const name=models.find(([k])=>key===k)?.[1]||models[0][1];
+ const body=acoustic?'M240 52C234 16 258 11 278 21C299 32 307 2 337 7C387 13 387 92 337 97C306 100 295 74 277 83C253 97 233 83 240 52Z':
+  'M246 49C279 30 194 12 234 9Q250 7 277 19C315 37 322 -2 358 16Q384 32 369 75C353 114 313 74 283 86C234 105 250 83 259 76Q275 60 246 56Z';
+ const drawing=harp?`
+  <path d="M44 85L298 26L306 46L88 100Z" fill="${wood}" stroke="#ecb371"/>
+  ${harpNotes.map(({m},i)=>`<path data-va-harp="${m}" stroke="${m%12===0?'#ff7566':m%12===5?'#6cc8ff':'#ffde9c'}" stroke-width="2" d="M${88+i*10} ${16+Math.round(Math.sin(i*.27)*8)}V${81-i*2.3}"/>`).join('')}
+  <path d="M72 89L60 12Q118 29 176 16T298 23" fill="none" stroke="${wood}" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M71 84L61 10Q118 26 176 13T298 20" fill="none" stroke="#f6cf7e" stroke-width="2"/>
+  <path d="M41 81L78 84L88 98H36Z M288 18L307 17L327 38L304 49Z" fill="${wood}" stroke="#ffc277"/>
+  ${repeat(20,i=>`<circle cx="${88+i*10}" cy="${16+Math.round(Math.sin(i*.27)*8)}" r="2" fill="${steel}"/>`)}`:`
+  <path d="${body}" fill="url(#${id}b)" stroke="#ffc888" stroke-width="1.5"/>
+  ${acoustic?`<circle cx="288" cy="52" r="24" fill="#da8b44" stroke="#663313"/><circle cx="288" cy="52" r="20" fill="#1b100d" stroke="#ffda7d" stroke-dasharray="3 2" stroke-width="4"/>`:
+  `<path d="M251 32Q286 33 307 24L331 29L316 51L341 86Q317 74 285 76L262 70Z" fill="#f5e7cc"/><circle cx="344" cy="75" r="5" fill="${steel}"/>
+  ${repeat(bass?2:3,i=>`<rect x="${256+i*25}" y="35" width="10" height="34" rx="4" fill="#202127" stroke="#737578"/>`)}`}
+  <path d="M64 43L254 37V67L64 61Z" fill="#422716" stroke="#b17740"/>
+  ${repeat(19,i=>`<path d="M${66+i*14-i*i*.23} ${43-i*.31}v${18+i*.62}" stroke="#cca981"/>`)}
+  <path d="M64 43L27 35Q10 35 11 45V60Q11 70 27 69L64 61Z" fill="${wood}" stroke="#ecbf84"/>
+  ${repeat(char?10:n,i=>`<rect x="${17+Math.floor(i/2)*(char?9:13)}" y="${i%2?65:30}" width="6" height="9" rx="2" fill="${steel}"/>`)}
+  <rect x="329" y="29" width="12" height="46" rx="3" fill="${acoustic?'#351b13':steel}"/>
+  ${repeat(n,i=>`<path data-va-string="${i}" d="M28 ${45+i*14/(n-1)}L335 ${39+i*26/(n-1)}${char?'m0 2L28 '+(47+i*14/(n-1)):''}" stroke="#fff2cb" stroke-width="${.7+i*.15}" fill="none"/>`)}`;
+ return `<div class="va-strings"><svg viewBox="0 0 390 104" aria-hidden="true">
+  <defs>${gradient(id+'w',palettes.maple)+gradient(id+'s',palettes.steel)}<radialGradient id="${id}b"><stop stop-color="#ffe199"/><stop offset=".7" stop-color="${color}"/><stop offset="1" stop-color="#351c18"/></radialGradient></defs>
+  ${drawing}</svg><div><b>${name}</b><output data-va-playing>En reposo</output>
+  ${char?'<button type="button" data-vgstrum="down" aria-label="Rasgueo descendente">↓ Rasgueo</button> <button type="button" data-vgstrum="up" aria-label="Rasgueo ascendente">↑ Rasgueo</button>':''}</div></div>`;
+}
+
+function percussion(group){
+ const id='kit'+ ++serial;
+ const drum=(x,y,r,h,color)=>`<g transform="translate(${x} ${y})">
+  <path d="M-${r} 0L-${r*.78} ${h}q${r*.78} 10 ${r*1.56} 0L${r} 0Z" fill="url(#${id+color})" stroke="#8b6952"/>
+  ${repeat(5,i=>`<path d="M${r*(i-2)*.42} 5L${r*(i-2)*.34} ${h}" stroke="#26323f" stroke-width="2"/><circle cx="${r*(i-2)*.42}" cy="10" r="2" fill="#ffcf87"/>`)}
+  <ellipse rx="${r}" ry="8" fill="#e1c293" stroke="url(#${id}s)" stroke-width="4"/>
+  <ellipse rx="${r-6}" ry="5" fill="#ffe7b8"/></g>`;
+ const bodies=[
+  drum(40,23,32,31,'s')+drum(104,25,28,28,'s'),
+  `<g transform="rotate(-20 70 35)"><rect x="14" y="18" rx="15" width="110" height="30" fill="url(#${id}w)"/>${repeat(15,i=>`<path d="M${39+i*5} 22v21" stroke="#492112" stroke-width="2"/>`)}<path d="M60 9l67 22" stroke="#e5bb7a" stroke-width="4"/></g>`,
+  drum(32,12,23,48,'w')+drum(78,17,21,43,'w')+drum(119,31,18,22,'w'),
+  drum(38,19,29,37,'w')+`<path d="M78 17H97L111 54H69Z" fill="url(#${id}s)"/><ellipse cx="90" cy="54" rx="21" ry="4" fill="#201917" stroke="#e3bd76"/><path d="M119 22L129 63" stroke="#ba743a" stroke-width="6"/><ellipse cx="116" cy="20" rx="13" ry="17" fill="url(#${id}w)"/>`
+ ];
+ return `<svg class="va-drum" viewBox="0 0 144 72" aria-hidden="true"><defs>${gradient(id+'s',palettes.steel,true)+gradient(id+'w',palettes.maple,group!==1)}</defs>${bodies[group]}</svg>`;
 }
 function bowX(contact=47){return 150+.18*contact}
-const names={vbrass:'V-Brass',vwoodwinds:'V-Woodwinds',vorchestra:'V-Orchestral Strings',vpiano:'V-Piano'};
+const names={vwinds:'V-Andes Winds',vbrass:'V-Brass',vwoodwinds:'V-Woodwinds',vorchestra:'V-Orchestral Strings',vpiano:'V-Piano'};
 function header(pid){
  return `<div class="va-head"><strong>${names[pid]}</strong><button type="button" data-va-browse aria-expanded="false"><svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>Galería</button></div><div class="va-gallery" hidden></div>`;
 }
 // Render cards on demand. A selection follows the host's undo and save path.
 function bind(host,pid,models){
  const toggle=host.querySelector('[data-va-browse]'),gallery=host.querySelector('.va-gallery'),select=host.querySelector('[data-visel=model]');
- if(!toggle||!gallery||!select)return;
+ if(!toggle||!gallery||(!select&&pid!=='vwinds'))return;
+ const selected=()=>select?.value??host.querySelector('[data-vimod].active')?.dataset.vimod;
  function close(){
   gallery.hidden=true;gallery.replaceChildren();
   toggle.setAttribute('aria-expanded','false');toggle.focus({preventScroll:true});
@@ -188,7 +282,7 @@ function bind(host,pid,models){
   if(!gallery.hidden)return close();
   gallery.innerHTML=Object.entries(models).map(([key,m])=>{
    const name=pid==='vpiano'?m[0]:m.name;
-   return `<button type="button" data-va-model="${key}" aria-label="${name}" aria-pressed="${select.value===key}">${draw(pid,key,m,{},true)}<span>${name}</span></button>`;
+   return `<button type="button" data-va-model="${key}" aria-label="${name}" aria-pressed="${selected()===key}">${pid==='vwinds'?windPreview(key):draw(pid,key,m,{},true)}<span>${name}</span></button>`;
   }).join('');
   gallery.hidden=false;
   toggle.setAttribute('aria-expanded','true');
@@ -199,12 +293,13 @@ function bind(host,pid,models){
   const key=e.target.closest('[data-va-model]')?.dataset.vaModel;
   if(!key)return;
   close();
-  if(key!==select.value){
+  if(key!==selected()){
+   if(!select)return host.querySelector(`[data-vimod="${key}"]`)?.click();
    select.value=key;
    select.dispatchEvent(new Event('change',{bubbles:true}));
   }
  };
  gallery.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}};
 }
-return {draw,header,bind,bowX};
+return {draw,header,bind,bowX,stringStage,percussion,windStage,windModels};
 })();
