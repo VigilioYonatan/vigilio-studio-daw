@@ -32,9 +32,11 @@ Usa **vigilio-recrear-audio** para reconstruir un fragmento de una referencia en
 
 | Pregunta | Guía |
 | --- | --- |
+| ¿Cómo pasar de una referencia al proyecto editable y elegir herramientas? | [Taller de recreación con seis fichas y ejemplos](vigilio-recrear-audio/references/taller.md) |
 | ¿Cómo comprobar el pulso, la tonalidad y las notas del Piano Roll? | [Teoría musical](vigilio-recrear-audio/references/teoria.md) |
 | ¿Es el mismo motivo con otra octava o un ritmo nuevo? | [Repeticiones y variaciones](vigilio-recrear-audio/references/repeticiones.md) |
 | ¿Es una voz procesada, un instrumento o varias capas? | [Vocal chops](vigilio-recrear-audio/references/vocal-chops.md) y [diseño sonoro](vigilio-recrear-audio/references/sonido.md) |
+| ¿Qué samples se añadieron y cuánto depende de ellos el instrumento? | [Inventario y prueba de escucha](vigilio-recrear-audio/references/muestreo.md) |
 | ¿Cómo separar golpes, canales y buses sin duplicar el patrón? | [Drum Rack](vigilio-recrear-audio/references/drum-rack.md) |
 | ¿Dónde cortar los clips sin perder el fraseo? | [Arreglo](vigilio-recrear-audio/references/arreglo.md) |
 | ¿Cómo comprobar mezcla, dinámica y exportación? | [Producción](vigilio-recrear-audio/references/produccion.md) y [buenas y malas prácticas](vigilio-recrear-audio/references/practicas.md) |

@@ -1,4 +1,4 @@
 interface:
   display_name: "Vigilio · Recrear audio"
   short_description: "Reconstruye música por capas en Vigilio Studio"
-  default_prompt: "Usa $vigilio-recrear-audio para reconstruir este fragmento en Vigilio Studio con pistas editables, distinguiendo voces, chops y síntesis y comparando el resultado a igual sonoridad."
+  default_prompt: "Usa $vigilio-recrear-audio en Vigilio Studio. Prioriza MIDI e instrumentos nativos, separa las voces y justifica cada sample de apoyo con una escucha a igual sonoridad. Indica qué queda pendiente."

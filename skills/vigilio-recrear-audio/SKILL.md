@@ -1,11 +1,20 @@
 ---
 name: vigilio-recrear-audio
-description: Reconstruye una canción, drop, voz, riff o fragmento de MP3, WAV u otro audio aportado por el usuario en Vigilio Studio DAW. Úsala para recreaciones fieles y editables, análisis por oído, extracción de frases, vocal chops, texturas ambiguas, V-Sampler, diseño sonoro, teoría musical aplicada, mezcla y mastering de la recreación, organización por buses, Drum Rack con canales por pad, compatibilidad de paquetes, limpieza de clips y comparación de una versión con su referencia. También para auditar buenas y malas prácticas o corregir un tramo concreto de un .vdawpack conservando lo aprobado.
+description: Recrea música desde MP3, WAV o stems en Vigilio Studio. Prioriza instrumentos nativos y MIDI editable, distingue voces y vocal chops de síntesis, y evalúa cuándo conviene usar samples. Sirve también para comparar versiones, auditar capas y corregir un tramo de un .vdawpack conservando lo aprobado.
 ---
 
 # Vigilio · Recrear audio por capas
 
 Entrega una sesión que el músico pueda abrir, entender, tocar y modificar. Mantén la referencia fuera del render musical. Distingue siempre lo escuchado, lo medido, lo inferido y lo que realmente construiste.
+
+## Herramientas de Vigilio y ejemplos
+
+Consulta el [taller de recreación y producción](references/taller.md) antes de decidir cómo reconstruir el tramo. La versión incluida en **Skill musical → Ver** del DAW ofrece las mismas seis fichas. Elige las que encajen con la duda y la versión instalada. Comprueba la disponibilidad real de los controles en la sesión. Una opción del editor puede requerir intervención en la interfaz aunque MCP esté conectado.
+
+- Para un fragmento de un MP3 prepara una correspondencia entre segundos originales y compases locales. Distingue ataques de colas. Comprueba primero una frase A y su repetición, después identifica lo que realmente cambia en B.
+- Para una voz enfrentada a un instrumento compara el modelo estándar y FT si está instalado. Evalúa fugas, respiración y movimiento de las alturas. Si aparece una guitarra en el stem de voz, conserva la duda hasta revisar el original. Compara el bajo con el kick y la melodía por separado antes de aceptar MIDI automático.
+- Para revisar más de cien pistas prueba la sección más densa en vivo y con preparación temporal, y verifica el WAV exportado aparte. Una pasada sin cortes en caché no garantiza la ejecución en directo. Documenta versión, frecuencia, tramo y modo de prueba.
+- Para comparar mezclas o reforzar una capa deja el audio de referencia fuera del máster, abre la matriz de modulación y controla rutas duplicadas, fase y volumen de comparación. Usa el catálogo de la guía completa para las unidades y rangos de cada parámetro.
 
 ## Empezar por el encargo
 
@@ -13,6 +22,13 @@ Entrega una sesión que el músico pueda abrir, entender, tocar y modificar. Man
 2. Distingue análisis, recreación nueva y revisión puntual. Si solo pide una explicación, responde sin efectuar cambios. Si pide mejorar un clip, limita el trabajo a ese pasaje. Conserva automatización y sonido fuera de él. Crea la siguiente versión libre en una carpeta aparte. Nunca sobrescribas la fuente, la última versión ni los originales separados.
 3. Si pide MCP, consulta la sesión antes de actuar. Si pide exclusivamente MCP, respétalo. Si la sesión difiere de la copia, averigua qué se perdería al sustituirla. Consulta [Vigilio, MCP y verificación](references/vigilio.md) al trabajar en el DAW o empaquetar.
 4. Guarda una línea base. Anota revisión, BPM, compás, marcadores, buses, pistas, clips, medios, mute, solo, automatización y rango de loop. Renderiza lo aprobado antes de tocarlo si el motor está disponible.
+
+## Antes de sumar un sample
+
+1. **Localiza la diferencia.** Compara la misma frase a igual sonoridad. Escribe qué falta, en qué instante y qué otra pista podría explicarlo. Si no puedes escuchar, limita el diagnóstico a los datos disponibles y señala la prueba pendiente.
+2. **Resuelve primero la interpretación.** Comprueba alturas, ritmo, silencios y articulación. Para bajo, Reese, lead, guitarra y demás instrumentos, prueba el instrumento nativo, la modulación y la mezcla. Escucha qué ocurre al quitar capas redundantes. Si funciona, termina ahí.
+3. **Distingue voz, percusión y refuerzo.** Respeta el permiso de muestreo para cada parte. Una voz o un chop puede ser el material principal. Para un instrumento difícil, si se permite, extrae únicamente el gesto que siga faltando. Conserva una versión tocable, documenta la procedencia y deja el refuerzo silenciable. Si se exige síntesis pura, declara la diferencia pendiente.
+4. **Revisa también lo heredado.** Sigue [Muestreo selectivo y prueba de dependencia](references/muestreo.md) cuando haya samples, varias revisiones o dudas de timbre. Compara sin el refuerzo nuevo y sin el conjunto de refuerzos del instrumento. Si al quitarlos desaparece el motivo, identifica la dependencia y vuelve al instrumento antes de añadir más.
 
 ## Buenas y malas prácticas
 
@@ -59,9 +75,11 @@ Ante un chop, coro, growl, voz robotizada, compuerta o sample dudoso, aplica [Vo
 1. Audita el arreglo con `python scripts/arreglo.py "proyecto.vdawpack"`. Usa `--resumen --medios` para comprobar ruteo, canales y medios, y añade `--v173` si se requiere ese lector. Sin `--resumen` revisa también márgenes MIDI y huecos internos. Solo corrige clips seleccionados hacia una copia nueva. Para voces y audio usa los límites escuchados, no los de una nota MIDI.
 2. Si una pista selecciona cortes monofónicos sin transponer, usa el [control de disparadores](references/vocal-chops.md#4-tiempo-y-control-de-disparadores) con `--chops`. Contrasta los ataques escritos con el MP3 y escucha el render. Para otros mapas verifica sus zonas y articulaciones en el instrumento.
 3. Para audición nivelada y frases recortadas usa [los ejemplos de audio](references/sonido.md) y `python scripts/audio.py --help`. Ejecuta desde la carpeta de la skill o resuelve rutas absolutas. Los scripts requieren Python 3.10+ y las operaciones de sonido requieren FFmpeg. El DAW puede hacer las tareas manualmente si faltan esas herramientas.
-4. Compara referencia, versión previa y nueva, alineadas y al mismo nivel, en estéreo y mono. Anota dónde mejoró la frase y qué sigue distinto. Si una modificación empeora la escucha, revierte solo esa modificación. Si la propuesta depende de muestras, prueba también con su bus silenciado.
+4. Compara referencia, versión previa y nueva, alineadas y al mismo nivel, en estéreo y mono. Anota dónde mejoró la frase y qué sigue distinto. Si una modificación empeora la escucha, revierte solo esa modificación. Para auditar samples usa `--muestras` y, si hay una versión previa, `--anterior previa.vdawpack`. Silencia las pistas concretas de la prueba. Un bus compartido puede quitar también instrumentos, voces o refuerzos aprobados.
 5. Reabre el .vdawpack final en una sesión limpia y usa el motor de Vigilio para renderizar. Comprueba archivos, entradas, colas, ruteo, transiciones, loop y tramos protegidos. Distingue reproducción en tiempo real de exportación offline. Si una comprobación no fue posible, márcala como pendiente.
 
 ## Entregar
 
 Da enlaces a un único proyecto principal, mezcla WAV, fragmento revisado y A/B cuando proceda. Si hay variantes A/B, identifica la activa, explica cómo alternarlas y marca los tiempos del WAV comparativo. Incluye el punto exacto para escuchar, qué pistas aislar, qué se sintetizó, qué se extrajo, diferencias pendientes y estado real de la sesión MCP. No inventes porcentajes de semejanza, stems limpios, plugins del productor ni pruebas. Conserva todo local salvo petición expresa de compartir o publicar.
+
+Si usaste muestras, distingue las nuevas de las heredadas. Explica qué se pierde al silenciarlas, qué alternativa probaste y cómo retirarlas. Si falta esa escucha, indica que la dependencia sigue sin comprobar. Si ninguna variante mejora lo aprobado, conserva la anterior y explica el resultado.

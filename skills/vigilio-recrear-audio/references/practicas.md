@@ -76,6 +76,19 @@ Estas observaciones pertenecen a ese extracto. No son objetivos de mezcla ni aju
 - **Mono.** En los pasajes revisados el RMS del pulso aislado bajó unos 5,17 dB al promediar L y R. En la mezcla bajó 0,18 dB y en la referencia 0,20 dB. Revisa la inteligibilidad de la capa antes de tocar el ancho global. Una cifra del máster puede ocultar lo que sucede en una sola pista.
 - **Final del extracto.** El salto del drop al ambiente al volver de 01:22 a 00:43 se oye aunque el transporte continúe. Respeta el corte pedido e informa del salto si se pretende repetirlo.
 
+## Decisiones de una revisión de bass y lead
+
+En una recreación a 172 BPM se compararon varias vueltas del mismo motivo. Estos casos muestran cómo decidir, sin trasladar sus notas, posiciones ni ajustes a otra canción.
+
+| Primera impresión | Qué se comprobó | Decisión |
+|---|---|---|
+| «Falta motor» entre 0:55 y 0:59. | La energía media podía ser alta aunque los acentos variaran poco. La pista de armónicos de otras vueltas no tenía clip en ese giro. | Recuperar la frase editable, revisar la curva de tono y retirar medios donde se acumulaban. Después comparar el raspado aislado. |
+| «El kick necesita más fuerza». | Subirlo hizo trabajar más al limitador. El acento agudo aparecía también en posiciones sin kick. | Descartar el kick extra. Aislar el acento por separado y comprobar sus dos articulaciones en V-Sampler. |
+| «El refuerzo debería ir en todas las vueltas». | El nuevo color tapaba el ataque en la primera. En otra vuelta el ajuste apenas ayudó. | Conservar esos tramos y limitar los cambios a las entradas que mejoraron al escucharlas. |
+| «Solo añadimos siete sonidos». | La comparación entre R19 y R20 encontró 83 contenidos heredados y siete nuevos. Dos de los nuevos alimentaban 14 disparos MIDI. | Revisar las capas de versiones anteriores en conjunto. El recuento por sí solo no demuestra que la síntesis siga llevando el motivo. |
+
+Consulta [qué silenciar y cómo comparar](muestreo.md) para comprobarlo en otra sesión.
+
 ## Cómo documentar una corrección
 
 Anota **tiempo y pista → problema observado → prueba → cambio conservado o descartado → límite pendiente**. Si solo es una posibilidad, identifícala como hipótesis. Si una prueba no se realizó, indícalo. No conviertas las advertencias de esta lista en defectos atribuidos al proyecto.

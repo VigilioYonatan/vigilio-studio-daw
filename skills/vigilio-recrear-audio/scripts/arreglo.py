@@ -1,6 +1,6 @@
 """Audita Vigilio v2. Recorta solamente MIDI lineal expresamente elegido."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import hashlib
 import copy
 import json
@@ -152,6 +152,85 @@ def verify_media(z, manifest):
         if not digest or asset.get("sha256") and asset["sha256"].lower() != digest:
             raise ValueError(f"Referencia de medio inválida · {aid}")
     print(f"Medios del manifiesto · {len(hashes)} archivos · {verified} SHA-256 comprobados")
+    return hashes
+
+
+def read_manifest(z):
+    if len(z.namelist()) != len(set(z.namelist())) or z.testzip():
+        raise ValueError("Paquete con entradas duplicadas o dañadas")
+    manifest = json.loads(z.read("manifest.json"))
+    if (manifest.get("format"), manifest.get("packageVersion"),
+        manifest.get("projectVersion"), manifest.get("projectFile")) != (
+            "vigilio-vdawpack", 1, 2, "project.json"):
+        raise ValueError("Versión desconocida. Usa el editor de Vigilio")
+    return manifest
+
+
+def media_inventory(project, manifest, hashes):
+    """Group declared links by actual file bytes, independently of names or IDs."""
+    assets = manifest.get("assets", {})
+    inventory = {digest: Counter() for digest in hashes.values()}
+
+    def link(aid, track, role):
+        if aid:
+            if aid not in assets:
+                raise ValueError(f"Medio sin declarar · {track} · {role} · {aid}")
+            digest = hashes[assets[aid]["path"]]
+            inventory[digest][track, role] += 1
+
+    tracks = project["tracks"]
+    for c in project["clips"]:
+        index = c["track"]
+        if type(index) is not int or not 0 <= index < len(tracks):
+            raise ValueError(f"Pista inexistente en {c['id']}")
+        tid = tracks[index]["id"]
+        if c["kind"] == "audio":
+            link(c.get("assetId"), tid, "clip")
+        for take in c.get("takes") or []:
+            link(take.get("assetId"), tid, "toma")
+    for t in tracks:
+        tid = t["id"]
+        for zone in (t.get("pluginParams") or {}).get("zones") or []:
+            link(zone.get("assetId"), tid, "zona")
+        for frozen in t.get("frozenAssetIds") or []:
+            link(frozen.get("assetId"), tid, "Freeze")
+        for pad in (project.get("drumRacks") or {}).get(tid, []):
+            link(pad.get("wavAssetId"), tid, "pad")
+            for layer in pad.get("layers") or []:
+                link(layer.get("wavAssetId"), tid, "capa de pad")
+        patch = (project.get("serumStates") or {}).get(tid, {}).get("patch", {})
+        for osc in "ABCN":
+            for zone in ((patch.get("lab") or {}).get(osc + "zones") or [])[:48]:
+                if isinstance(zone, dict):
+                    link(zone.get("assetId"), tid, osc + " · Multi")
+            for key in ("smpId", "wtId"):
+                link(patch.get(osc + key), tid, osc + " · " + key)
+    return inventory
+
+
+def report_media(project, manifest, hashes, previous):
+    current = media_inventory(project, manifest, hashes)
+    old = {}
+    if previous:
+        print("Paquete anterior")
+        with zipfile.ZipFile(previous) as z:
+            prior = read_manifest(z)
+            old = media_inventory(json.loads(z.read("project.json")), prior, verify_media(z, prior))
+    names = {t["id"]: t["name"] for t in project["tracks"]}
+    aliases = defaultdict(list)
+    for aid, asset in manifest.get("assets", {}).items():
+        aliases[hashes[asset["path"]]].append(aid)
+    print(f"Actual · {len(current)} contenidos únicos · {len(hashes)} archivos")
+    if previous:
+        print(f"Nuevos · {len(current.keys()-old.keys())} · heredados · {len(current.keys() & old.keys())}"
+              f" · retirados · {len(old.keys()-current.keys())}")
+    for digest, links in current.items():
+        if previous and digest in old and old[digest] == links:
+            continue
+        status = "Actual" if not previous else "Uso distinto" if digest in old else "Nuevo"
+        detail = ", ".join(f"{names[tid]} ({tid}) · {role} ×{n}" for (tid, role), n in links.items())
+        print(status, digest[:12], ", ".join(aliases[digest]), "·", detail or "sin vínculo reconocido")
+    print("Cuenta archivos y vínculos declarados. Comprueba disparos, origen y dependencia de oído.")
 
 
 def inspect_clip(project, c):
@@ -280,12 +359,18 @@ def main():
     ap.add_argument("--salida", type=Path, help="Nuevo .vdawpack sin sobrescribir")
     ap.add_argument("--resumen", action="store_true", help="Omitir el listado y recorte individual de clips")
     ap.add_argument("--medios", action="store_true", help="Comprobar archivos del manifiesto y SHA-256 disponibles")
+    ap.add_argument("--muestras", action="store_true", help="Inventariar medios por contenido y vínculos por pista")
+    ap.add_argument("--anterior", type=Path, help="Con --muestras, comparar con otro .vdawpack")
     ap.add_argument("--v173", action="store_true", help="Rechazar canales nativos que el lector v173 no admite")
     ap.add_argument("--chops", metavar="ID", help="Auditar una pista V-Sampler monofónica sin transposición")
     ap.add_argument("--origen", type=float, help="Segundo del original que corresponde a loopStart")
     ap.add_argument("--entradas", type=float, nargs="+", help="Primer ataque esperado de cada clip en la fuente, en segundos")
     ap.add_argument("--tolerancia-ms", type=float, default=10, help="Margen para --entradas, en ms")
     args = ap.parse_args()
+    if args.anterior and not args.muestras:
+        ap.error("--anterior requiere --muestras")
+    if args.muestras and (args.clip or args.salida):
+        ap.error("--muestras solo permite lectura")
     if args.chops and (args.clip or args.salida):
         ap.error("--chops solo permite lectura")
     if args.origen is not None and not args.chops or args.entradas and args.origen is None:
@@ -297,21 +382,19 @@ def main():
     if args.salida and args.salida.suffix.lower() != ".vdawpack":
         ap.error("La salida debe ser .vdawpack")
     with zipfile.ZipFile(args.archivo) as z:
-        if len(z.namelist()) != len(set(z.namelist())) or z.testzip():
-            raise ValueError("Paquete con entradas duplicadas o dañadas")
-        manifest = json.loads(z.read("manifest.json"))
-        if (manifest.get("format"), manifest.get("packageVersion"),
-            manifest.get("projectVersion"), manifest.get("projectFile")) != (
-                "vigilio-vdawpack", 1, 2, "project.json"):
-            raise ValueError("Versión desconocida. Usa el editor de Vigilio")
+        manifest = read_manifest(z)
         project = json.loads(z.read("project.json"))
         shared = check_routes(project, manifest, args.v173)
-        if args.medios or args.chops:
-            verify_media(z, manifest)
+        if args.medios or args.chops or args.muestras:
+            hashes = verify_media(z, manifest)
+            if args.muestras:
+                report_media(project, manifest, hashes, args.anterior)
+            else:
+                media_inventory(project, manifest, hashes)
         if args.chops:
             check_chops(project, manifest, args.chops, args.origen, args.entradas, args.tolerancia_ms)
         print(f"Estructura revisada · {len(project['tracks'])} pistas · {len(project['clips'])} clips · falta comprobar la escucha en el DAW")
-        if args.resumen:
+        if args.resumen or args.muestras:
             return
         pending = set(args.clip)
         for c in project["clips"]:

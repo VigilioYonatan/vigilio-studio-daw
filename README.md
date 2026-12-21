@@ -320,7 +320,9 @@ Give your agent the [music production skill](vigilio-produccion-musical.md) so i
 
 ### Recreate audio from a reference
 
-Start with the [Spanish setup guide and example prompt](skills/README.md). The [audio recreation skill](skills/vigilio-recrear-audio/SKILL.md) covers transcription, vocal chops, editable instrument layers, Drum Rack routing, arrangement and loudness-matched comparisons. Keep the whole folder together for its nine reference guides and two optional Python tools. The files run locally with your agent. Opening the DAW in a browser does not install them.
+Start with the [Spanish setup guide and example prompt](skills/README.md). The [audio recreation skill](skills/vigilio-recrear-audio/SKILL.md) covers transcription, vocal chops, editable instrument layers, Drum Rack routing, arrangement and loudness-matched comparisons. Keep the whole folder together for its reference guides and two optional Python tools. The files run locally with your agent. Opening the DAW in a browser does not install them.
+
+In the DAW, open **Skill musical → Ver** and choose one of the six workshop topics. **Copiar ficha** copies only that example and its instructions, leaving your draft intact. After editing the [workshop source](skills/vigilio-recrear-audio/references/taller.md), run `node tools/test-musical-skill.cjs --sync` to refresh the standalone guide and embedded copy. Run `python tools/test-recreation-guide.py` to check reference links and media accounting.
 
 ### Record a vertical production video
 

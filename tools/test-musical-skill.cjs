@@ -6,7 +6,18 @@ const assert=require('node:assert/strict');
 const {chromium}=require(process.env.VD_PW||'playwright');
 const root=path.join(__dirname,'..');
 const file=path.join(root,'index.html');
-const doc=fs.readFileSync(path.join(root,'vigilio-produccion-musical.md'),'utf8').replace(/\r/g,'').trim();
+const docPath=path.join(root,'vigilio-produccion-musical.md');
+const workshop=fs.readFileSync(path.join(root,'skills/vigilio-recrear-audio/references/taller.md'),'utf8').replace(/\r/g,'').trim();
+let doc=fs.readFileSync(docPath,'utf8').replace(/\r/g,'').trim();
+const startWorkshop=doc.indexOf('\n## Taller de recreación y producción ·');
+const endWorkshop=doc.indexOf('\n## Audio a MIDI · melodías y golpes',startWorkshop);
+assert.ok(startWorkshop>0&&endWorkshop>startWorkshop&&workshop.startsWith('## Taller de recreación y producción ·'));
+if(process.argv.includes('--sync')){
+ const merged=doc.slice(0,startWorkshop)+'\n'+workshop+'\n'+doc.slice(endWorkshop);
+ if(merged!==doc)fs.writeFileSync(docPath,merged+'\n');
+ doc=merged;
+}
+assert.equal(doc.slice(startWorkshop,doc.indexOf('\n## Audio a MIDI · melodías y golpes',startWorkshop)).trim(),workshop,'Workshop out of sync');
 const tag='<script id="vdProductionSkillText" type="text/plain">';
 let html=fs.readFileSync(file,'utf8');
 assert.equal(html.split(tag).length,2,'Expected one musical skill');
@@ -115,8 +126,50 @@ async function run(){
   assert.ok(await editor.inputValue()===doc,'Default skill text mismatch');
   await copy('Copy',doc);
   assert.ok(!await add.isVisible());
-  verifyCatalog(await page.evaluate(getCatalog));
-  const heading='## Escucha crítica · controles y límites de sonido · v137';
+  const catalog=await page.evaluate(getCatalog);
+  verifyCatalog(catalog);
+  const topic=page.locator('#vdProductionSkillTopic'),preview=page.locator('#vdProductionSkillPreview');
+  assert.equal(await topic.locator('option').count(),8);
+  const examples=workshop.split(/\n(?=### )/).slice(1).map(t=>t.trim());
+  assert.equal(examples.length,6);
+  const patch=JSON.parse(workshop.match(/```json\n([^\n]+)\n```/)[1]);
+  for(const [id,val] of Object.entries(patch)){
+   const param=catalog.synth.find(p=>p.id===id);
+   assert.ok(param&&val>=param.min&&val<=param.max,'Workshop patch '+id);
+  }
+  const peak=await page.evaluate(async patch=>{
+   const a=s3SerumApi;
+   const audio=await a.render({...a.initialSynthState().patch,...patch},[],[[0,8,45,90],[8,4,48,80],[12,4,52,100]],120,1,[]);
+   return audio.getChannelData(0).reduce((v,x)=>Math.max(v,Math.abs(x)),0);
+  },patch);
+  assert.ok(peak>.001&&Number.isFinite(peak),'Workshop bass is silent or invalid');
+  for(const [i,expected] of [workshop,...examples].entries()){
+   await topic.selectOption(i?String(i):'all');
+   assert.ok((await preview.textContent()).includes(expected.split('\n')[0].replace(/^#+ /,'')));
+   assert.equal(await preview.evaluate(e=>e.isContentEditable),false);
+   if(i===2)assert.equal(await preview.locator('dl').count(),3);
+   if(i===5)assert.deepEqual(JSON.parse(await preview.locator('pre').innerText()),patch);
+   assert.ok(!await editor.isVisible());
+   await copy('CopyTopic',expected);
+  }
+  await page.setViewportSize({width:390,height:800});
+  assert.ok(await page.locator('#vdProductionSkill').evaluate(d=>d.scrollWidth<=d.clientWidth+1),'Topic overflows on mobile');
+  await page.setViewportSize({width:1440,height:900});
+  await topic.selectOption('');
+  assert.equal(await editor.inputValue(),doc);
+  const old='Notas privadas\n\n'+doc.replace(workshop+'\n\n','').replace('## Escucha crítica · controles y límites de sonido\n','## Escucha crítica · controles y límites de sonido · v137\n');
+  await editor.evaluate((e,text)=>{e.value=text;e.dispatchEvent(new Event('input',{bubbles:true}));},old);
+  await topic.selectOption('2');
+  await copy('CopyTopic',examples[1]);
+  await page.locator('#vdProductionSkill form button').click();
+  await openSkill();
+  assert.equal(await topic.inputValue(),'');
+  assert.equal(await editor.inputValue(),old);
+  await add.click();
+  assert.equal(await editor.inputValue(),old+'\n\n'+workshop);
+  assert.ok(!await add.isVisible());
+  console.log('Workshop, six copyable topics, bass render and legacy draft update OK');
+  const heading='## Escucha crítica · controles y límites de sonido';
   const i=doc.indexOf(heading);assert.ok(i>0);
   const draft='Mi versión personal\n\n'+doc.slice(0,i).trim();
   await page.evaluate(value=>localStorage.setItem('vigilio-production-skill-draft',value),draft);

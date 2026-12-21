@@ -25,6 +25,8 @@ Ejemplo de bajo con llamada y respuesta. Toca una frase seca sobre una nota esta
 
 ## Voces y muestras
 
+Antes de extraer un refuerzo instrumental o reutilizar uno de otra revisión, aplica la [prueba de dependencia](muestreo.md). Una voz identificada puede ser protagonista. Un bajo que solo conserva su carácter con el audio extraído requiere explicitar esa dependencia.
+
 1. Prefiere el stem limpio del usuario. Si solo hay una mezcla y está autorizada la extracción, usa un separador local disponible como UVR o Demucs. Comprueba sus requisitos de frecuencia de muestreo, canales y compensación de latencia. No subas material a servicios externos por tu cuenta.
 2. Conserva el stem completo como fuente de trabajo. Compara voz aislada, residual y mezcla para identificar filtración de kick, hi-hats, sintetizadores, consonantes comidas o textura acuosa. Si la extracción es mala, prueba otra configuración disponible, automatiza el nivel del residuo o solicita el stem si es indispensable. Declara la limitación. Un recorte de la mezcla sigue siendo un recorte mixto.
 3. Marca cada frase distinta por separado. Escucha la respiración inicial, primera consonante y última reflexión. Conserva margen corto cuando sea necesario. No cortes una palabra en el umbral de ruido ni uses puertas agresivas. Para repeticiones idénticas reutiliza el asset con instancias distintas. Variaciones reales merecen archivos propios.
