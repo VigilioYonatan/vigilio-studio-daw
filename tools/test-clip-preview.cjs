@@ -15,7 +15,7 @@ async function run(){
   const root=path.join(__dirname,'..');
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace('window.VigilioDAW={',`
    window.qa={state:playbackState,drawAll,computePeaks,renderMixer,toggleTrackMute,toggleTrackSolo,cutSelectedNotes,vdLibrarySyncPlayback,
-    ids:()=>playbackState.arrangementActivePasses.map(pass=>pass.trackStripNodes.flatMap(sn=>[...(sn?._arrangementClips?.keys()||[])])),
+    ids:()=>playbackState.arrangementActivePasses.map(pass=>[...pass.scheduledClips.values()].flatMap(clips=>[...clips.keys()])),
     tap:()=>{
      const a=window.vdGetMasterCtx().createAnalyser();a.fftSize=4096;a.smoothingTimeConstant=0;
      masterIn.connect(a);

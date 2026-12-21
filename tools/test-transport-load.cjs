@@ -28,6 +28,7 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
     for(const [field,v] of Object.entries({vol:.07,pan:.4,cutoff:.7,sendA:.01,sendB:.01})){
      P.tracks[0].automation[field]=[{bar:0,v},{bar:.5,v:v+.06}];
     }
+    Object.assign(P.tracks[3],{eqLow:0,eqMid:0,eqHigh:0});
     P.clips=P.tracks.slice(0,3).map((t,i)=>({id:'c'+i,name:'note',track:i,kind:'midi',start:0,len:.5,
      notes:[{s:0,d:3,p:48+3*i,v:90},{s:4,d:2,p:55+i,v:100}]}));
     Object.assign(P,{loopOn:true,loopStart:0,loopEnd:.5,bpm:120,bars:2,tempoMap:[],musicalSeed:733});
@@ -49,7 +50,7 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
    });
   }
   const baseline=process.env.VD_BASELINE_HTML?await load(fs.readFileSync(process.env.VD_BASELINE_HTML,'utf8'),''):null;
-  const actual=await load(current,'readWavBlocks,prepareRehearsal,rehearsalBuffers,clearRehearsal,liveMixerPasses,loopMixerKey,playbackCacheUsage,setupCosts,_stretchCache,TransportEventQueue,pumpTransportEvents,get gen(){return _playGen}');
+  const actual=await load(current,'connectStripEq,readWavBlocks,prepareRehearsal,rehearsalBuffers,clearRehearsal,liveMixerPasses,loopMixerKey,playbackCacheUsage,setupCosts,renderMixer,stopArrangementTrackSources,scheduleTrackLiveReentry,vdLibrarySyncPlayback,_stretchCache,TransportEventQueue,pumpTransportEvents,get gen(){return _playGen}');
   if(baseline){
    assert.equal(actual.length,baseline.length);
    for(const [ch,data] of actual.entries()){
@@ -59,10 +60,54 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
     assert.ok(peak<1e-5,'export differs');
    }
   }
+  const differences=await page.evaluate(async()=>{
+   const peaks=[];
+   for(const sr of [44100,48000,96000]){
+    // Two paths in one render: reference EQ and live deferred EQ. At
+    // 40 ms insert the neutral bank, then apply the same nonzero gains.
+    const ctx=new OfflineAudioContext(2,Math.ceil(sr*.14),sr);
+    const signal=ctx.createBuffer(1,ctx.length,sr);
+    const a=signal.getChannelData(0);
+    for(let i=0;i<a.length;i++)a[i]=Math.sin(i*.11)*.25+Math.cos(i*.9)*.3+Math.sin(i*.017)*.1;
+    const input=ctx.createBufferSource(),merger=ctx.createChannelMerger(2);
+    input.buffer=signal;
+    const paths=[false,true].map((defer,i)=>{
+     const dest=ctx.createGain();dest.connect(merger,0,i);
+     return qa.connectStripEq(ctx,input,dest,{},defer,[]);
+    });
+    if(!paths[0].eqM||paths[1].eqM||!paths[1].activateEq)throw Error('wrong EQ state');
+    merger.connect(ctx.destination);
+    input.start();
+    const paused=ctx.suspend(.04),render=ctx.startRendering();
+    await paused;
+    paths[1].activateEq();
+    for(const path of paths){
+     path.eqL.gain.setValueAtTime(-3,.075);
+     path.eqM.gain.setValueAtTime(5,.08);
+     path.eqH.gain.setValueAtTime(-1,.085);
+    }
+    await ctx.resume();
+    const audio=await render,L=audio.getChannelData(0),R=audio.getChannelData(1);
+    const peak=L.reduce((m,x,i)=>Math.max(m,Math.abs(x-R[i])),0);
+    if(!L.some(x=>Math.abs(x)>.01)||!(peak<1e-5))throw Error('channel EQ difference '+sr+' '+peak);
+    peaks.push(peak);
+   }
+   return peaks;
+  });
+  console.log('Flat and activated EQ peak differences',differences);
   const result=await page.evaluate(async()=>{
    const d=VigilioDAW,P=d.getProject(),ctx=vdGetMasterCtx();
    const key=qa.loopMixerKey(P);
    if(!key)throw Error('expected reusable mixer');
+   P.tracks[1].soloSafe=true;
+   if(key===qa.loopMixerKey(P))throw Error('stale solo state');
+   P.tracks[1].soloSafe=false;
+   const patch=P.serumStates.s1.patch;
+   const latencyKey=qa.loopMixerKey(P);
+   const aligned=patch.phaseAlign;
+   patch.phaseAlign=aligned?0:1;
+   if(qa.loopMixerKey(P)===latencyKey)throw Error('synth latency not reflected in mixer');
+   patch.phaseAlign=aligned;
    P.tracks[0].automation['dev:test:q']=[{bar:0,v:.5}];
    if(qa.loopMixerKey(P))throw Error('unsafe automation reuse');
    delete P.tracks[0].automation['dev:test:q'];
@@ -100,9 +145,45 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
    const inN=strips[3].inN;
    if(strips[3].parked||inN!==strips[3].inN)throw Error('wake');
    const end=performance.now()+6500;
-   while(__vdPerfStats.mixerReuses<3&&performance.now()<end)await new Promise(done=>setTimeout(done,100));
+   while(__vdPerfStats.mixerReuses<3&&performance.now()<end)await new Promise(done=>setTimeout(done,20));
    if(qa.liveMixerPasses.size!==1||qa.playbackState.activeTrackNodes!==strips)throw Error('duplicate mixer');
    const reuses=__vdPerfStats.mixerReuses;
+   // The transport prepares the next pass while the current one is still playing.
+   // Restoring a muted track must reach both, even with a shared strip.
+   const passes=state.arrangementActivePasses;
+   const [current,next]=passes;
+   if(current.nextWhen<ctx.currentTime+.05||next.when<=ctx.currentTime)throw Error('missed overlap');
+   const hits=__vdPerfStats.rehearsalHits;
+   qa.stopArrangementTrackSources(0);
+   if(!qa.scheduleTrackLiveReentry(0))throw Error('no reentry');
+   await new Promise(done=>setTimeout(done,370));
+   if(__vdPerfStats.rehearsalHits!==hits+1)throw Error('unmute skipped the next loop');
+   const prior=state.arrangementActivePasses[0];
+   const oldEpoch=strips[0]._muteEpoch;
+   qa.stopArrangementTrackSources(0);
+   if(!qa.scheduleTrackLiveReentry(0)||strips[0]._muteEpoch!==oldEpoch+2||prior.pending.length)throw Error('expired reentry');
+   const until=performance.now()+2200;
+   while(__vdPerfStats.mixerReuses===reuses&&performance.now()<until)await new Promise(done=>setTimeout(done,20));
+   const clip={...structuredClone(P.clips[2]),id:'new',track:3,notes:[{s:0,p:71,d:8,v:99}]};
+   P.clips.push(clip);
+   const calls=[];
+   const api=s3SerumApi,voice=api.voice;
+   try{
+    api.voice=(...args)=>{if(args[4]===71)calls.push(args[6]);return voice(...args);};
+    await qa.vdLibrarySyncPlayback({clips:[clip]});
+    await qa.vdLibrarySyncPlayback({clips:[clip]});
+    await new Promise(done=>setTimeout(done,390));
+   }finally{api.voice=voice;}
+   if(calls.length!==2)throw Error('live insert missed a pass or doubled notes '+JSON.stringify(calls));
+   if(strips[3].eqL||typeof strips[3].activateEq!=='function')throw Error('flat EQ eagerly allocated');
+   qa.renderMixer();
+   const band=document.querySelector('[data-mxeql="3"]');
+   band.value=3;
+   band.dispatchEvent(new Event('input'));
+   if(strips[3].eqL?.gain.value!==3||strips[3].activateEq)throw Error('EQ did not activate');
+   band.value=0;
+   band.dispatchEvent(new Event('input'));
+   if(strips[3].eqL.gain.value!==0)throw Error('EQ reset');
    d.stopPlayback();qa.clearRehearsal();
    await new Promise(done=>setTimeout(done,480));
    if(qa.liveMixerPasses.size)throw Error('mixer retained after Stop');

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v210">
+<meta name="vigilio-release" content="v211">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -7787,7 +7787,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-848 parámetros de 40 familias en v210. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+848 parámetros de 40 familias en v211. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 317
 
@@ -33445,10 +33445,11 @@ function loopMixerKey(project){
   if(t.modulators?.some(m=>m.on)||(t.scDepth>.01&&sidechainSource(project,t)!==null)||MR.isPrinted(t)||t.pluginId==='vguitarpro'||
      t.devices?.some(d=>d.on&&['shaper','colour','rack'].includes(d.type))||
      Object.entries(t.automation||{}).some(([k,v])=>v?.length&&!['vol','pan','cutoff','sendA','sendB'].includes(k)))return null;
-  tracks.push([t.id,t.kind,t.pluginId,t.busId,t.padSlot,t.rackSum,t.printedInput,t.cutoff,t.mute,t.solo,t.frozen,t.eqLow,t.eqMid,t.eqHigh,
+  tracks.push([t.id,t.kind,t.pluginId,t.busId,t.padSlot,t.rackSum,t.printedInput,t.cutoff,t.mute,t.solo,t.soloSafe,t.frozen,
+   t.kind==='serum'&&synthLatencyFrames(project.serumStates?.[t.id],window.__vdCtx?.sampleRate),t.eqLow,t.eqMid,t.eqHigh,
    t.vol,t.pan,t.sendA,t.sendB,t.sendAPre,t.sendBPre,t.automation,t.devices]);
  }
- return JSON.stringify([_vdEditEpoch,UI.autoOff,UI.mixPreMeter,project.master?.revOut,project.master?.dlOut,tracks]);
+ return JSON.stringify([_vdEditEpoch,UI.autoOff,UI.mixPreMeter,project.bpm,project.tsNum,project.tsDen,project.tempoMap,project.master?.revOut,project.master?.dlOut,tracks]);
 }
 const liveMixerPasses=new Set();
 function rememberMixerPass(ctx,built){
@@ -35781,7 +35782,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
     const tempo=serumTempoClock(proj,hasTM);
     const notes=getCachedClipMidiEvents(tr,c,spb,modProject,offline||!UI.autoOff);
     const tToBar=tSec=>hasTM?secToBar(t0Ref+Math.max(0,tSec-when),proj):(startBar+(tSec-when)/sec);
-    for(const n of notes){
+    try{for(const n of notes){
      if(n.muted)continue;
      if(!passesMidiProbability(proj,c,n))continue;
      const sw=(Math.round(n.s)%2===1)?swingAmt*0.25:0;
@@ -35833,8 +35834,10 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
        recordSetupCost(tr,'voice','Synth',setupAt);
       window.vdLiveTelemetry?.pushScheduled({trackId:tr.id,kind:'serum',midi:n.p,vel:n.v??105,tStart:t0,tEnd:t0+dur,dur,playGen:_playGen});
      }
+    }}finally{
+     // A cancelled or failed generator may never reach its final note.
+     if(clipState)clipState.finished=true;
     }
-    if(clipState)clipState.finished=true;
    }
   }
  }else if(c.kind==='midi'&&tr.kind==='vinst'&&typeof triggerVInstNote==='function'){
@@ -36011,6 +36014,35 @@ class TransportEventQueue{
   }
  }
 }
+// At 0 dB all three mixer EQ bands are unity. Large real-time arrangements
+// can defer the bank until a band changes. Keep the LPF and PDC in place.
+function connectStripEq(ctx,input,output,settings,defer,nodes){
+ function bank(dest){
+  const eqL=ctx.createBiquadFilter(),eqM=ctx.createBiquadFilter(),eqH=ctx.createBiquadFilter();
+  eqL.type='lowshelf';eqL.frequency.value=160;eqL.gain.value=settings?.eqLow||0;
+  eqM.type='peaking';eqM.frequency.value=1150;eqM.Q.value=.9;eqM.gain.value=settings?.eqMid||0;
+  eqH.type='highshelf';eqH.frequency.value=6500;eqH.gain.value=settings?.eqHigh||0;
+  nodes.push(eqL,eqM,eqH);
+  input.connect(eqL).connect(eqM).connect(eqH).connect(dest);
+  return {eqL,eqM,eqH};
+ }
+ if(!defer||settings?.eqLow||settings?.eqMid||settings?.eqHigh)return bank(output);
+ const dry=ctx.createGain();
+ input.connect(dry).connect(output);
+ nodes.push(dry);
+ return {activateEq(){
+  const wet=ctx.createGain();
+  wet.gain.value=0;
+  nodes.push(wet);
+  Object.assign(this,bank(wet));
+  wet.connect(output);
+  // Complementary ramps avoid disconnecting a playing source at the edit.
+  const now=ctx.currentTime;
+  dry.gain.setValueAtTime(1,now);dry.gain.linearRampToValueAtTime(0,now+.008);
+  wet.gain.setValueAtTime(0,now);wet.gain.linearRampToValueAtTime(1,now+.008);
+  this.activateEq=null;
+ }};
+}
 function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrackIdx=null,onlyBusId=null,offline=false,premaster=false,skipClips=false,includeReturns=true,returnsOnly=false,bypassDevices=false,deferArrangement=false,offlineWindow=null,postFxTap=false,onlyPadNote=null,loopMixer=null,reuseStrips=null,latencyFloor=0,isolatedPreview=false}={}){
  const renderState=_projectRenderState.get(proj);
  if(renderState)_contextRenderState.set(ctx,renderState);
@@ -36020,6 +36052,7 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
  const tAt=b=>hasTM?(when+(barToSec(b,proj)-t0Ref)):(when+(b-startBar)*sec);
  const sources=[], trackStripNodes=loopMixer?.strips||reuseStrips?.slice()||[], deferredEvents=new TransportEventQueue();
  const reused=trackStripNodes.length;
+ const scheduledClips=deferArrangement?new Map():null;
  const trackAud=computeAllTrackAudibility(proj,{onlyTrackIdx,onlyBusId,offline,includeReturns,isSession:!offline&&playbackState.sessionMode});
  const trackById=new Map(proj.tracks.map(t=>[t.id,t]));
  const trackIndexById=new Map(proj.tracks.map((t,i)=>[t.id,i]));
@@ -36173,6 +36206,7 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
  // channel state, EQ, effects, detector taps and return wiring stay connected.
  if(loopMixer)for(let i=0;i<reused;i++){
   const t=proj.tracks[i],s=trackStripNodes[i],a=t.automation;
+  pruneEndedSources(s._trackSources);
   if(!a||UI.autoOff)continue;
   if(a.vol?.length)scheduleParam(s.fader.gain,a.vol,t.vol,v=>clamp(v,0,1.5),null,'vol');
   if(a.pan?.length)scheduleParam(s.panN.pan,a.pan,(t.pan+1)/2,v=>clamp(v*2-1,-1,1),null,'pan');
@@ -36192,12 +36226,9 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   const parked=sounding&&!sounding.has(i)&&!fedBuses.has(t.id)&&!detectorInputs.has(i)&&
    (t.kind==='serum'||t.kind==='audio')&&!t.devices?.some(d=>d.on)&&!t.modulators?.some(m=>m.on)&&!t.frozen?[]:null;
   const wireOutput=(node,target)=>{if(parked)parked.push([node,target]);else node.connect(target);};
-  const inN=ctx.createGain(), eqL=ctx.createBiquadFilter(), eqM=ctx.createBiquadFilter(), eqH=ctx.createBiquadFilter();
+  const inN=ctx.createGain();
   const lpf=ctx.createBiquadFilter(), scG=ctx.createGain(), fader=ctx.createGain(), panN=ctx.createStereoPanner();
   const muteSoloG=ctx.createGain(), retGateG=ctx.createGain(), sAG=ctx.createGain(), sBG=ctx.createGain();
-  eqL.type='lowshelf'; eqL.frequency.value=160; eqL.gain.value=bypassDevices?0:(t.eqLow||0);
-  eqM.type='peaking'; eqM.frequency.value=1150; eqM.Q.value=0.9; eqM.gain.value=bypassDevices?0:(t.eqMid||0);
-  eqH.type='highshelf'; eqH.frequency.value=6500; eqH.gain.value=bypassDevices?0:(t.eqHigh||0);
   lpf.type='lowpass'; lpf.Q.value=0.7;
   const dryAudible=aud.dryAudible, busRevMatch=aud.busRevMatch, busDlMatch=aud.busDlMatch;
   muteSoloG.gain.value=dryAudible?1:0;
@@ -36207,7 +36238,8 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   const muteGates=[muteSoloG];
 
   if(t.printedInput){panN.channelCount=2;panN.channelCountMode='explicit';}
-  inN.connect(eqL).connect(eqM).connect(eqH).connect(lpf);
+  const ownedNodes=[inN,lpf,scG,fader,panN,retGateG,sAG,sBG];
+  const eq=connectStripEq(ctx,inN,lpf,bypassDevices?null:t,deferArrangement&&!offline&&!isolatedPreview,ownedNodes);
   const devMap=new Map();
   const busTarget=t.id!==stemEnd?trackById.get(t.busId):null;
   const downstreamBusLatMs=!bypassDevices&&busTarget?pathMs(busTarget,stemEnd):0;
@@ -36265,8 +36297,8 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   const an=offline?null:ctx.createAnalyser();
   if(an){an.fftSize=256;(UI.mixPreMeter?scG:muteSoloG).connect(an);}
   const detectorTap=detectorInputs.get(i);
-  const ownedNodes=[inN,eqL,eqM,eqH,lpf,scG,fader,panN,retGateG,preRetGate,sAG,sBG,an,detectorTap,...tapNodes];
-  trackStripNodes.push({loopCutoff:lpf.frequency,clipBindings,sessionMovement:mod?.session,modDetectors:mod?.detectors,modManual:mod?.manual,modSources:mod?.sources,inN,scG,fader,panN,detectorTap,muteSoloG,retGateG,preRetGate,muteGates,eqL,eqM,eqH,sAG,sBG,an,devMap,ownedNodes,directFrames,revFrames,dlFrames,busId:t.busId,dryAudible,userAudible:aud.userAudible??dryAudible,returnsAudible:aud.returnsAudible});
+  ownedNodes.push(preRetGate,an,detectorTap,...tapNodes);
+  trackStripNodes.push({loopCutoff:lpf.frequency,clipBindings,sessionMovement:mod?.session,modDetectors:mod?.detectors,modManual:mod?.manual,modSources:mod?.sources,inN,scG,fader,panN,detectorTap,muteSoloG,retGateG,preRetGate,muteGates,...eq,sAG,sBG,an,devMap,ownedNodes,directFrames,revFrames,dlFrames,busId:t.busId,dryAudible,userAudible:aud.userAudible??dryAudible,returnsAudible:aud.returnsAudible});
   if(parked){
    const strip=trackStripNodes[i];
    strip.parked=parked;
@@ -36382,7 +36414,7 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
     const cSpb=(c.tsNum>0&&c.tsDen>0)?getClipTimeSigMetrics(c,proj).stepsPerBar:spb;
     const route={pianoPedals,onlyTrackIdx,onlyBusId,onlyPadNote,mBus,trackStripNodes,routeIncludes,rIn:withReturns?rIn:null,dL:withReturns?dL:null,incremental:deferArrangement,offlineWindow,muteEpoch:strip._muteEpoch};
     if(deferArrangement||offlineWindow){
-     if(deferArrangement)(strip._arrangementClips??=new Map()).set(c.id,strip._muteEpoch);
+     if(deferArrangement)passClipMap(scheduledClips,ti).set(c.id,strip._muteEpoch);
      const events=iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,cSpb,cSwing,offline,offline?sources:playbackState.activeSources,route);
      deferredEvents.push({time:tAt(Math.max(startBar,c.start)),events,trackIdx:ti,strip,muteEpoch:strip._muteEpoch});
     }else{
@@ -36420,7 +36452,7 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   if(deferArrangement)deferredEvents.push({time:when,events});
   else while(!events.next().done){}
  }
- return {sources,trackStripNodes,deferredEvents,mBus,rIn,dL,latencyMs:maxTrackLatMs};
+ return {sources,trackStripNodes,deferredEvents,scheduledClips,mBus,rIn,dL,latencyMs:maxTrackLatMs};
 }
 
 // 7. REAL-TIME TRANSPORT, SESSION LAUNCHER, MIC RECORDER & OFFLINE WAV/BOUNCE
@@ -36673,24 +36705,34 @@ function stopArrangementTrackSources(ti, stopAt=null){
   window.__vdStopAllLiveVoices(ctx,{trackId:tr.id,fadeSec:0.010,stopAt:atT});
  }
 }
+function passClipMap(index,ti){
+ let clips=index.get(ti);
+ if(!clips){clips=new Map();index.set(ti,clips);}
+ return clips;
+}
 function scheduleTrackLiveReentry(ti){
  if(!playbackState.playing||playbackState.sessionMode||playbackState.clipPreview?.isolated)return false;
  const ctx=window.vdGetMasterCtx?.(), tr=P.tracks?.[ti];
  if(!ctx||!tr||tr.mute)return false;
  const passes=Array.isArray(playbackState.arrangementActivePasses)?playbackState.arrangementActivePasses:[];
- const curBar=getCurrentPlaybackBar(ctx);
+ const resumed=new Set();
  const clipIndex=getIndexedProjectClipsByTrack(P);
  const trClips=clipIndex.get(ti)||[];
  const defSwing=(UI.prSwing||0)/100*0.45;
  let scheduledAny=false;
  for(const meta of passes){
-  if(!meta||meta.endBar<=curBar+1e-4)continue;
+  if(!meta||meta.gen!==_playGen||ctx.currentTime>=meta.nextWhen)continue;
   const strip=meta.trackStripNodes?.[ti];
-  if(!strip||!strip._eventsSkipped)continue;
-  strip._eventsSkipped=false;
-  strip._muteEpoch=(strip._muteEpoch||0)+1;
-  const startBar=Math.max(meta.startBar,curBar);
-  const startCtx=Math.max(ctx.currentTime+0.014,meta.when);
+  if(!strip||(!strip._eventsSkipped&&!resumed.has(strip)))continue;
+  const {bar:startBar,when:startCtx}=currentPassStart(ctx,meta,.014);
+  if(startBar>=meta.endBar)continue;
+  // Two scheduled passes may share one strip. Advance its mute token once,
+  // but enqueue each pass against its own timeline and clip ledger.
+  if(!resumed.has(strip)){
+   resumed.add(strip);
+   strip._eventsSkipped=false;
+   strip._muteEpoch=(strip._muteEpoch||0)+1;
+  }
   const tm=getTimeSigMetrics(P,startBar), sec=tm.secPerBar, spb=tm.stepsPerBar;
   const hasTM=Array.isArray(P.tempoMap)&&P.tempoMap.length>1;
   const t0Ref=hasTM?barToSec(startBar,P):0;
@@ -36703,7 +36745,7 @@ function scheduleTrackLiveReentry(ti){
    const cSwing=(c.grooveAmt!==undefined&&c.grooveAmt!==null&&c.grooveAmt!=='')?(Number(c.grooveAmt)/100*0.45):defSwing;
    const cSpb=(c.tsNum>0&&c.tsDen>0)?getClipTimeSigMetrics(c,P).stepsPerBar:spb;
    const route={pianoPedals,onlyTrackIdx:null,onlyBusId:null,mBus:meta.mBus,trackStripNodes:meta.trackStripNodes,rIn:meta.rIn,dL:meta.dL,incremental:true,muteEpoch:strip._muteEpoch};
-   (strip._arrangementClips??=new Map()).set(c.id,strip._muteEpoch);
+   passClipMap(meta.scheduledClips,ti).set(c.id,strip._muteEpoch);
    const events=iterateClipAudio(ctx,P,c,tr,strip,startBar,meta.endBar,startCtx,sec,cSpb,cSwing,false,playbackState.activeSources,route);
    meta.pending.push({time:tAt(Math.max(startBar,c.start)),events,trackIdx:ti,strip,muteEpoch:strip._muteEpoch});
    scheduledAny=true;
@@ -37707,7 +37749,7 @@ async function startPlayback(fromBar=null,opts={}){
    previous.tail=liveMixerTail(project);
    if(!liveAudioCleanupTimer)liveAudioCleanupTimer=setTimeout(sweepLiveAudioGraphs,100);
   }
-  const passMeta={preview,startBar:sB,endBar:eB,when,nextWhen,gen:myGen,pending:built.deferredEvents,trackStripNodes:built.trackStripNodes,mBus:built.mBus,rIn:built.rIn,dL:built.dL,mixer,latencyMs:built.latencyMs};
+  const passMeta={preview,startBar:sB,endBar:eB,when,nextWhen,gen:myGen,pending:built.deferredEvents,scheduledClips:built.scheduledClips,trackStripNodes:built.trackStripNodes,mBus:built.mBus,rIn:built.rIn,dL:built.dL,mixer,latencyMs:built.latencyMs};
   playbackState.arrangementActivePasses.push(passMeta);
   if(playbackState.arrangementActivePasses.length>2)clearArrangementPassJobs(playbackState.arrangementActivePasses.shift());
   pumpTransportEvents(ctx,built.deferredEvents,myGen,false,passMeta);
@@ -45453,6 +45495,7 @@ function renderMixer(){
    if(prop==='pan'&&sn.panN)sn.panN.pan.value=clamp(v,-1,1);
    if(prop==='sendA'&&sn.sAG)sn.sAG.gain.value=v;
    if(prop==='sendB'&&sn.sBG)sn.sBG.gain.value=v;
+   if(v&&prop.startsWith('eq'))sn.activateEq?.();
    if(prop==='eqLow'&&sn.eqL)sn.eqL.gain.value=v;
    if(prop==='eqMid'&&sn.eqM)sn.eqM.gain.value=v;
    if(prop==='eqHigh'&&sn.eqH)sn.eqH.gain.value=v;
@@ -46925,6 +46968,7 @@ function wireExtraContextMenus(){
   if(playbackState.playing){
    const params={vol:'fader',pan:'panN',eqLow:'eqL',eqMid:'eqM',eqHigh:'eqH'};
    for(const sn of getLiveTrackStrips(ti))for(const [key,value] of Object.entries(values)){
+    if(value&&key.startsWith('eq'))sn.activateEq?.();
     const node=sn[params[key]];
     if(node)smoothLiveParameter(key==='pan'?node.pan:node.gain,value);
    }
@@ -55637,8 +55681,8 @@ function vdLibraryCommitMaterial({project:source,pool},bar,destination,chainOnly
  if(clipId)openClipInDetailView(P.clips.find(clip=>clip.id===clipId));
  else if(chainOnly)setDockMode('chain');
 }
-function vdLibraryCurrentPassStart(ctx,pass){
- const when=Math.max(pass.when,ctx.currentTime+.022);
+function currentPassStart(ctx,pass,lead=.022){
+ const when=Math.max(pass.when,ctx.currentTime+lead);
  const bar=Math.max(pass.startBar,secToBar(barToSec(pass.startBar,P)+(when-pass.when),P));
  return {bar,when};
 }
@@ -55675,7 +55719,7 @@ async function vdLibrarySyncPlayback({clips=[],newTracks=false,replaceRack=null}
  const ids=new Set(clips.map(clip=>clip.id)),clipIndex=getIndexedProjectClipsByTrack(P);
  for(const pass of playbackState.arrangementActivePasses||[]){
   if(pass.gen!==gen||ctx.currentTime>=pass.nextWhen)continue;
-  const start=vdLibraryCurrentPassStart(ctx,pass);
+  const start=currentPassStart(ctx,pass);
   if(start.bar>=pass.endBar)continue;
   const from=pass.trackStripNodes.length;
   if(newTracks)vdLibraryExtendLiveStrips(ctx,pass,start);
@@ -55690,7 +55734,7 @@ async function vdLibrarySyncPlayback({clips=[],newTracks=false,replaceRack=null}
     scheduleSidechainOnGainParam(ctx,strip.scG.gain,P,track,ti,start.bar,pass.endBar,start.when);
    scheduleShaperDevicesForTrack(ctx,P,track,ti,strip,strips,start.bar,pass.endBar,start.when,{offline:false,isSession:false});
    scheduleColourDevicesForTrack(ctx,P,track,ti,strip,start.bar,pass.endBar,start.when,colourPlans,swing);
-   const scheduled=strip._arrangementClips??=new Map();
+   const scheduled=passClipMap(pass.scheduledClips,ti);
    strip._muteEpoch??=0;
    for(const clip of clipIndex.get(ti)||[]){
     if(!whole&&!ids.has(clip.id)||track.mute||clip.start>=pass.endBar||clip.start+clip.len<=start.bar)continue;

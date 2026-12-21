@@ -1,4 +1,4 @@
-/* Academy v210 */
+/* Academy v211 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;

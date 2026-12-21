@@ -15,7 +15,7 @@ const fs=require('node:fs');
   await p.reload();
   await p.waitForFunction(()=>window.__vdIdbRestored&&window.measureDAW);
   await p.waitForTimeout(400);
-  const stats=await p.evaluate(async ({processOverride,live,seconds,active,raw})=>{
+  const stats=await p.evaluate(async ({processOverride,live,seconds,active,raw,profile,flat})=>{
    const a=measureDAW,P=a.P;
    const check=(v,m)=>{if(!v)throw Error(m);};
    const track=P.tracks.find(t=>t.kind==='serum');
@@ -65,11 +65,17 @@ const fs=require('node:fs');
     P.clips=P.clips.slice(0,128);P.bpm=120;P.bars=12;P.tempoMap=[];
     P.loopOn=true;P.loopStart=0;P.loopEnd=2;a.playbackState.posBar=0;
     for(const [i,tr] of P.tracks.entries()){
+     if(flat)Object.assign(tr,{eqLow:0,eqMid:0,eqHigh:0});
      const state=s3SerumApi.initialSynthState();
      Object.assign(state.patch,{Alevel:55,Auni:3,Arand:0,F1on:1,Aroute:1,F1drive:12,F1cut:58,F1res:8,lfoRate:7,lfoDepth:95,matrixDetail:1});
      state.routes=[['LFO1','F1cut',20],['LFO1','Alevel',18]];
      P.serumStates[tr.id]=state;
      Object.assign(P.clips[i],{start:i<active?0:4+i%3*2,len:2,notes:[{s:0,d:30,p:42+i%24,v:95}]});
+    }
+    if(profile){
+     const mode=document.querySelector('#vdPlaybackProfile');mode.value=profile;
+     check(mode.value===profile,'unknown audio profile');
+     mode.dispatchEvent(new Event('change'));
     }
     const ctx=vdGetMasterCtx(),size=document.querySelector('#vdRehearsalSize');
     if(size)size.value='256';
@@ -80,16 +86,33 @@ const fs=require('node:fs');
     stats.pcmMiB=+[...a.rehearsalBuffers.values()].reduce((sum,e)=>sum+e.buffer.length*8/1048576,0).toFixed(2);
     check(stats.pcmMiB<=256,'cache budget');
     const before=window.__vdPerfStats.rehearsalHits||0;
+    const cutsBefore=ctx.playbackStats?.underrunDuration;
+    stats.sampleRate=ctx.sampleRate;
+    stats.bufferMs=1000*ctx.baseLatency;
     await app.startPlayback(0);
     await new Promise(done=>setTimeout(done,400));
     const old=ctx.playbackStats?.underrunDuration,wall=performance.now(),at=ctx.currentTime;
+    stats.startupCutsMs=Number.isFinite(old)?Math.round((old-cutsBefore)*1000):null;
     stats.active=active;
+    stats.deferredEQ=a.playbackState.activeTrackNodes.filter(s=>s.activateEq).length;
+    if(!processOverride&&flat)check(stats.deferredEQ===128,'inactive EQ bank created');
+    stats.maxLoopSlipMs=0;
+    stats.maxFinishedSources=0;
+    let expected=null,lastPass=null;
     stats.maxMixers=0;
     stats.maxParked=0;
     const until=performance.now()+seconds*1000;
     do{
      await new Promise(done=>setTimeout(done,Math.max(10,Math.min(200,until-performance.now()))));
      const mixers=a.mixers();
+     const passes=a.playbackState.arrangementActivePasses;
+     const pass=passes?.at(-1);
+     if(pass&&pass!==lastPass){
+      if(expected!==null)stats.maxLoopSlipMs=Math.max(stats.maxLoopSlipMs,Math.round(Math.abs(pass.when-expected)*1000));
+      expected=pass.nextWhen;lastPass=pass;
+      for(const strip of pass.trackStripNodes)stats.maxFinishedSources=Math.max(stats.maxFinishedSources,
+       strip?._trackSources?.filter(s=>s._ended).length||0);
+     }
      stats.maxMixers=Math.max(stats.maxMixers,mixers.length);
      stats.maxParked=Math.max(stats.maxParked,...mixers.map(m=>m.strips.filter(s=>s?.parked).length));
      check(a.playbackState.playing,'stopped before the end of the measurement');
@@ -98,21 +121,31 @@ const fs=require('node:fs');
     stats.late=window.__vdPerfStats.lateAudioEvents||0;
     stats.wallMs=Math.round(performance.now()-wall);
     stats.audioMs=Math.round((ctx.currentTime-at)*1000);
+    stats.clockDeltaMs=stats.wallMs-stats.audioMs;
     stats.underrunMs=Number.isFinite(old)?Math.round((ctx.playbackStats.underrunDuration-old)*1000):null;
+    const started=stats.reused+Number(ctx.currentTime>=lastPass?.when);
     stats.hits=(window.__vdPerfStats.rehearsalHits||0)-before;
     app.stopPlayback();a.clearRehearsal();
     if(!processOverride){
      check(raw?stats.hits===0:stats.prepared===active&&stats.hits>=active,'cache mismatch '+JSON.stringify(stats));
      check(stats.maxMixers===1,'unexpected mixer overlap '+JSON.stringify(stats));
      check(stats.maxParked===128-active,'idle strip count '+JSON.stringify(stats));
+     if(!raw){
+      check(stats.maxFinishedSources<=2,'finished sources grew across loops');
+      // The last pass may still be scheduling at the measurement boundary.
+      check(stats.hits>=active*started&&stats.hits<=active*(stats.reused+1),'unexpected number of scheduled clips '+JSON.stringify(stats));
+     }
      if(stats.audioMs>4500)check(stats.reused>0,'loop mixer not reused');
     }
    }
    return stats;
   },{processOverride:!!process.env.VD_BENCH_HTML,live:process.env.VD_LARGE==='1',
    seconds:Math.max(1,Number(process.env.VD_SECONDS)||2.5),active:Math.min(128,Math.max(1,Number(process.env.VD_ACTIVE)||128)),
-   raw:process.env.VD_LIVE_SYNTH==='1'});
+   flat:process.env.VD_FLAT_EQ==='1',profile:process.env.VD_PROFILE||'',raw:process.env.VD_LIVE_SYNTH==='1'});
   console.log(stats);
+  if(process.env.VD_MAX_CLOCK_DELTA_MS!==undefined){
+   if(!(Math.abs(stats.clockDeltaMs)<=Number(process.env.VD_MAX_CLOCK_DELTA_MS)))throw Error('Audio clock target not met');
+  }
   if(process.env.VD_MAX_CUT_MS!==undefined){
    if(stats.underrunMs==null||!(stats.underrunMs<=Number(process.env.VD_MAX_CUT_MS)))throw Error('Audio underrun target not met');
   }
