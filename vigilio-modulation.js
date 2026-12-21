@@ -1,4 +1,4 @@
-/* Vigilio Modulation v204 */
+/* Vigilio Modulation v205 */
 window.VigilioMod=(()=>{
  'use strict';
  const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -15,7 +15,23 @@ window.VigilioMod=(()=>{
   Escalera:[[0,.25,0,true],[.25,.5,0,true],[.5,.75,0,true],[.75,1,0,true],[1,1]],
   Subida:[[0,0],[1,1]],Bajada:[[0,1],[1,0]]
  };
- const modes={lfo:'LFO',macro:'Macro',shaper:'Shaper',follow:'Follower',envelope:'Envelope MIDI',expression:'Expression Control',key:'Key Tracker',steps:'Step Sequencer'};
+ const modes={lfo:'LFO',macro:'Macro',shaper:'Shaper',follow:'Follower',envelope:'Envelope MIDI',expression:'Expression Control',key:'Key Tracker',steps:'Step Sequencer',random:'Random',mixer:'Mod Mixer'};
+ const operations={average:'Media',add:'Suma',subtract:'Resta',multiply:'Producto',min:'Mínimo',max:'Máximo',difference:'Diferencia absoluta'};
+ const distributions={uniform:'Uniforme',center:'Centro',edges:'Extremos'};
+ const validId=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,56}$/.test(id);
+ const mixable=l=>!['follow','mixer'].includes(kind(l));
+ const ordinal=(list,i)=>list.slice(0,i+1).filter(m=>kind(m)===kind(list[i])).length;
+ function usedInputs(list){
+  const refs=new Set();
+  for(const m of list)if(m.kind==='mixer'&&Array.isArray(m.inputs))for(const x of m.inputs)if(x?.ref)refs.add(x.ref);
+  return refs;
+ }
+ function rekey(list){
+  const changes=new Map();
+  for(const m of list)if(m.sid){const old=m.sid;m.sid=makeId();changes.set(old,m.sid);}
+  for(const m of list)if(m.kind==='mixer')for(const x of m.inputs)x.ref=changes.get(x.ref)||'';
+ }
+
  const kind=l=>typeof l?.kind==='string'&&Object.hasOwn(modes,l.kind)?l.kind:'lfo';
  const gestures=l=>['envelope','expression','key'].includes(l.kind);
  const inputs={velocity:'Velocity',release:'Velocity de salida',pressure:'Aftertouch de canal',poly:'Aftertouch polifónico',wheel:'Mod Wheel · CC 1',bend:'Pitch Bend',breath:'Breath · CC 2',expression:'Expression · CC 11',timbre:'Timbre · CC 74',cc:'CC personalizado'};
@@ -57,17 +73,32 @@ window.VigilioMod=(()=>{
  }
  function sanitize(list){
   if(!Array.isArray(list))return [];
-  const ids=new Set();
-  return list.slice(0,LIMIT).filter(l=>l&&typeof l==='object').map(l=>{
+  const ids=new Set(),sources=new Set();
+  const out=list.slice(0,LIMIT).filter(l=>l&&typeof l==='object').map(l=>{
    const seen=new Set(),targets=[];
    for(const r of Array.isArray(l.targets)?l.targets.slice(0,ROUTES):[]){
     if(typeof r?.field!=='string'||!r.field||r.field.length>240||seen.has(r.field))continue;
-    if(kind(l)==='macro'&&r.field.startsWith('macro:'))continue;
+    if(['macro','mixer'].includes(kind(l))&&r.field.startsWith('macro:'))continue;
     const curve=kind(l)==='macro'?num(r.curve,0,-1,1):0;
     targets.push({...(curve?{curve}:{}),field:r.field,lo:num(r.lo,.25),hi:num(r.hi,.75),on:r.on!==false});
     seen.add(r.field);
    }
    const meta={on:l.on!==false,depth:num(l.depth,1),targets};
+   if(mixable(l)&&validId(l.sid)&&!sources.has(l.sid)){meta.sid=l.sid;sources.add(l.sid);}
+   if(kind(l)==='lfo'&&cleanName(l.name))meta.name=cleanName(l.name);
+   if(kind(l)==='mixer'){
+    const raw=Array.isArray(l.inputs)?l.inputs:[];
+    return {...meta,kind:'mixer',name:cleanName(l.name),bias:num(l.bias,0,-1,1),
+     op:typeof l.op==='string'&&Object.hasOwn(operations,l.op)?l.op:'average',
+     inputs:Array.from({length:4},(_,i)=>{
+      const x=raw[i];return {ref:validId(x?.ref)?x.ref:'',gain:num(x?.gain,1),invert:!!x?.invert,on:x?.on!==false};
+     })};
+   }
+   if(kind(l)==='random')return {...meta,kind:'random',name:cleanName(l.name),
+    rate:typeof l.rate==='string'&&(l.rate==='Hz'||Object.hasOwn(divisions,l.rate))?l.rate:'1/4',
+    hz:num(l.hz,1,.01,20),phase:num(l.phase,0),restart:!!l.restart&&!(divisions[l.rate]<-1),
+    seed:int(l.seed,1,0,2147483647),cycle:int(l.cycle,0,0,128),smooth:num(l.smooth,1),
+    spread:num(l.spread,1),center:num(l.center,.5),distribution:typeof l.distribution==='string'&&Object.hasOwn(distributions,l.distribution)?l.distribution:'uniform'};
    const source=typeof l.source==='string'?l.source.slice(0,160):'';
    if(gestures(l)){
     const common={...meta,kind:l.kind,name:cleanName(l.name),midi:true,source,postFx:!!l.postFx,
@@ -95,7 +126,7 @@ window.VigilioMod=(()=>{
     if(ids.has(id)){let n=ids.size;do{id='m'+n++;}while(ids.has(id));}
     ids.add(id);
     const scenes=(Array.isArray(l.scenes)?l.scenes:[]).slice(0,16).filter(v=>cleanName(v?.name)).map(v=>({name:cleanName(v.name),value:num(v.value,.5)}));
-    return {...meta,kind:'macro',scenes,name:cleanName(l.name),id,value:num(l.value,.5)};
+    return {...meta,kind:'macro',scenes,...(l.lock?{lock:true}:{}),name:cleanName(l.name),id,value:num(l.value,.5)};
    }
    if(kind(l)==='shaper')Object.assign(meta,{kind:'shaper',name:cleanName(l.name),source,midi:!!l.midi,postFx:!!l.postFx,repeat:!!l.repeat,
     note:Math.round(num(l.note,-1,-1,127)),velocity:Math.round(num(l.velocity,1,1,127)),points:points(l.points),grid:[0,4,8,12,16,24,32,64].includes(l.grid)?l.grid:16});
@@ -104,11 +135,46 @@ window.VigilioMod=(()=>{
     restart:l.restart===true&&!meta.midi,seed:num(l.seed,1,0,2147483647)|0,
     curve:kind(l)==='shaper'?undefined:Array.from({length:33},(_,i)=>num(l.curve?.[i],.5-.5*Math.cos(i*Math.PI/16)))};
   });
+  for(const m of out)if(m.kind==='mixer')for(const x of m.inputs)if(!sources.has(x.ref))x.ref='';
+  return out;
  }
  function random(seed,i){
   let x=Math.imul((i|0)^seed,0x45d9f3b);
   x=Math.imul(x^(x>>>16),0x45d9f3b);
   return ((x^(x>>>16))>>>0)/4294967296;
+ }
+ // Reconstruct adjacent points from the transport position, also after a seek.
+ function noiseAt(l,t){
+  const i=Math.floor(t),u=t-i;
+  const point=k=>{
+   const x=random(l.seed^0x735867ad,l.cycle?(k%l.cycle+l.cycle)%l.cycle:k);
+   if(l.distribution==='uniform')return x;
+   const a=x*2-1;
+   return .5+.5*(l.distribution==='center'?a*Math.abs(a):a*(2-Math.abs(a)));
+  };
+  const a=point(i),s=l.smooth?clip((u-1+l.smooth)/l.smooth):0;
+  const y=s?a+(point(i+1)-a)*s*s*(3-2*s):a;
+  return clip(l.center+l.spread*(y-.5));
+ }
+ function mixSignals(l,readers,bar){
+  let acc=0,n=0;
+  for(let j=0;j<4;j++){
+   const x=l.inputs[j],r=readers[j];
+   if(!r||!x.on)continue;
+   const v=r.get(bar);
+   if(v===null)continue;
+   const y=(x.invert?1-v:v)*x.gain*r.depth;
+   if(!n++)acc=y;
+   else switch(l.op){
+    case 'min':acc=Math.min(acc,y);break;
+    case 'max':acc=Math.max(acc,y);break;
+    case 'multiply':acc*=y;break;
+    case 'subtract':acc-=y;break;
+    case 'difference':acc=Math.abs(acc-y);break;
+    default:acc+=y;
+   }
+  }
+  return n?clip((l.op==='average'?acc/n:acc)+l.bias):null;
  }
  function wave(l,t){
   const n=Math.floor(t),u=t-n;
@@ -419,9 +485,11 @@ window.VigilioMod=(()=>{
  }
  function manualTrack(track){
   const all=track.modulators;
-  if(!all?.some(l=>hasGesture(l)&&l.on!==false&&l.targets?.length))return;
-  const list=all.filter(l=>hasGesture(l)&&(!l.source||l.source===track.id)),links=new Set(list.flatMap(l=>l.targets.map(r=>r.field)));
-  for(const m of all)if(m.kind==='macro'&&links.has(macroKey(m)))list.push(m);
+  if(!all?.some(l=>(hasGesture(l)||l.kind==='random'||l.kind==='mixer')&&l.on!==false&&l.targets?.length))return;
+  const taps=usedInputs(all);
+  const list=all.filter(l=>(hasGesture(l)||l.kind==='random'||l.kind==='mixer'||taps.has(l.sid))&&(!l.source||l.source===track.id));
+  const links=new Set(list.flatMap(l=>l.targets.map(r=>r.field)));
+  for(const m of all)if(m.kind==='macro'&&!taps.has(m.sid)&&links.has(macroKey(m)))list.push(m);
   return {...track,automation:{},modulators:list};
  }
  function manual(track,project,accept){
@@ -449,9 +517,15 @@ window.VigilioMod=(()=>{
  }
  function triggered(l,t,p,time){
   const i=sourceIndex(l,t,p);
-  const hits=i<0?[]:getMidi?.(p,i,l)||[];
+  const live=p.manual&&i>=0?stateFor(p.tracks[i]):null;
+  let hits=i<0||live?[]:getMidi?.(p,i,l)||[],version=-1;
   // The latest note restarts the shape. Return to the base between one-shots.
   return bar=>{
+   if(live&&live.version!==version){
+    version=live.version;
+    const stage=l.postFx?'post':'pre';
+    hits=live.notes.filter(n=>(n.stage==='both'||n.stage===stage)&&matchNote(l,n)).map(n=>time.bar(n.s));
+   }
    let a=0,b=hits.length;
    while(a<b){const m=(a+b)>>>1;if(hits[m]<=bar+1e-10)a=m+1;else b=m;}
    if(!a)return null;
@@ -460,12 +534,16 @@ window.VigilioMod=(()=>{
    return sample(l,l.phase+Math.max(0,phase));
   };
  }
- function compile(t,p,accept=()=>true){
+ function compile(t,p,accept=()=>true,observeMix){
   if(!t?.modulators?.length)return null;
   if(!Array.isArray(t.modulators)||!t.modulators.some(l=>Array.isArray(l?.targets)&&l.targets.some(r=>typeof r?.field==='string'&&accept(r.field))))return null;
   const fields=new Map(),rates=new Map(),time=clock(p),list=sanitize(t.modulators);
-  // Compile upstream signals first. Macros only feed physical destinations.
-  const needed=new Set(list.filter(l=>l.kind==='macro'&&l.on&&l.depth&&l.targets.some(r=>r.on&&accept(r.field))).map(macroKey));
+  // Acyclic signal order: generators -> macros -> mixers -> physical controls.
+  const routed=l=>l.on&&l.depth&&l.targets.some(r=>r.on&&accept(r.field));
+  const mixers=list.filter(l=>l.kind==='mixer'&&routed(l));
+  const tapped=new Set(mixers.flatMap(m=>m.inputs.filter(x=>x.on&&x.ref).map(x=>x.ref)));
+  const available=new Map();
+  const needed=new Set(list.filter(l=>l.kind==='macro'&&l.on&&l.depth&&(tapped.has(l.sid)||routed(l))).map(macroKey));
   const internal=new Map(),inputsByTrack=new Map();
   const followers=[];
   let fastest=0;
@@ -475,6 +553,7 @@ window.VigilioMod=(()=>{
     if(bar!==lastBar){lastBar=bar;y=read(bar);}
     return y;
    };
+   if(tapped.has(l.sid))available.set(l.sid,{get,speed,depth:l.depth});
    for(const r of l.targets){
     if(!r.on)continue;
     const exposed=accept(r.field);
@@ -498,7 +577,7 @@ window.VigilioMod=(()=>{
    };
   }
   for(const l of list){
-   if(!l.on||!l.depth||l.kind==='macro'||!l.targets.some(r=>r.on&&(accept(r.field)||needed.has(r.field))))continue;
+   if(!l.on||!l.depth||l.kind==='macro'||l.kind==='mixer'||!tapped.has(l.sid)&&!l.targets.some(r=>r.on&&(accept(r.field)||needed.has(r.field))))continue;
    if(l.kind==='follow'){followers.push(l);continue;}
    if(gestures(l)){
     add(l,gestureReader(l,t,p,time,inputsByTrack),l.kind==='envelope'?30:16);continue;
@@ -507,6 +586,7 @@ window.VigilioMod=(()=>{
    let speed=0;
    for(const s of time.parts)speed=Math.max(speed,l.rate==='Hz'?l.hz:div<0?1/(-div*s.dur):s.bpm/(60*div));
    if(l.kind==='shaper')speed*=Math.max(2,l.points.length-1,l.grid/4);
+   if(l.kind==='random'){add(l,bar=>noiseAt(l,time.phase(l,bar)),speed);continue;}
    if(l.kind==='steps'){add(l,bar=>stepAt(l,time.phase(l,bar)),speed);continue;}
    add(l,l.midi?triggered(l,t,p,time):bar=>sample(l,time.phase(l,bar)),speed);
   }
@@ -518,6 +598,11 @@ window.VigilioMod=(()=>{
     const v=valueAtSortedAuto(pts,bar,l.value);
     return move?move(bar,v):v;
    },Math.max(rates.get(key)||0,pts?.length?6:0));
+  }
+  for(const m of mixers){
+   const readers=m.inputs.map(x=>x.on&&available.get(x.ref));
+   observeMix?.(readers);
+   if(readers.some(Boolean))add(m,bar=>mixSignals(m,readers,bar),Math.max(1,...readers.map(r=>r?.speed||0)));
   }
   if(!fields.size&&!followers.length)return null;
   return {fields,time,fastest,rates,bind,followers};
@@ -691,8 +776,12 @@ window.VigilioMod=(()=>{
  #vdModPanel input[type=checkbox]{height:auto;accent-color:#5be3cc}
  #vdModPanel .dest input[type=number]{width:100%}
  #vdModPanel .types,#vmBank{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
- #vdModPanel .types{grid-template-columns:repeat(4,minmax(0,1fr))}
- #vdModPanel .types button{font-weight:650;min-height:34px;height:auto;letter-spacing:.1px}
+ #vdModPanel .types{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #vdModPanel .vmIn{display:grid;grid-template-columns:44px 2fr 1fr 52px 55px 70px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #223043}
+ #vdModPanel .vmIn select,#vdModPanel .vmIn meter{width:100%}
+ #vdModPanel .vmIn output{font:12px monospace}
+ @media(max-width:600px){#vdModPanel .vmIn{grid-template-columns:40px 1fr 55px}#vdModPanel .vmIn select{grid-column:2/4}#vdModPanel .vmIn input[type=range]{grid-column:1/3}#vdModPanel .vmIn meter{grid-column:2/4}}
+ #vdModPanel .types button{font-weight:650;padding:5px 3px;white-space:normal;min-height:34px;height:auto;letter-spacing:.1px}
  #vdModPanel #vmGesture{display:grid;gap:10px;padding:12px;background:#0a111b;border:1px solid #263d55;border-radius:10px}
  #vdModPanel #vmGesture label{font-size:11px;color:#c7dbed}
  #vdModPanel #vmGesture label :is(select,input:not([type=range],[type=checkbox])){display:block;margin-top:4px;width:100%}
@@ -712,6 +801,15 @@ window.VigilioMod=(()=>{
  #vdModPanel .point input[type=range]{width:95px;vertical-align:middle}
  #vdModPanel .point{padding:6px 0}
  @media(max-width:540px){#vmBank,#vdModPanel .types{grid-template-columns:1fr 1fr}#vdModPanel .types button{padding:2px}}
+ @media(max-width:540px){
+  #vdModPanel footer{padding:7px 10px;gap:6px}
+  #vdModPanel footer .hint{flex:1 0 100%;font-size:10px}
+  #vdModPanel footer button{flex:1 1 auto;padding-inline:5px}
+  #vdModPanel header{padding:8px 10px}
+  #vdModPanel .types{gap:5px}
+  #vdModPanel .types button{min-height:30px}
+  #vdModPanel{scroll-padding-block:48px 84px}
+ }
  @media(max-width:540px){#vdModPanel .mc{grid-template-columns:1fr 1fr}#vdModPanel .dest{grid-template-columns:1fr 1fr 34px 34px}#vdModPanel .dest label:first-child{grid-column:1/-1}#vdModPanel main{padding:10px}}
  `;
  function triggerPanel(l,el,project,track,render){
@@ -801,30 +899,181 @@ window.VigilioMod=(()=>{
   }
   plot();
  }
- function variations(list,bank,render){
-  const ms=list.filter(l=>l.kind==='macro'),box=document.createElement('div');
-  box.className='mr';
-  box.innerHTML='<strong>VARIACIONES</strong><select id="vmScenes" aria-label="Variación"></select><button id="vmRecall">Recuperar</button><button id="vmForget">Quitar</button><input class="fill" id="vmSceneName" maxlength="32" placeholder="Ej. Drop" aria-label="Nombre de variación"><button id="vmStore">Capturar</button>';
+ function sceneNames(list){
+  return [...new Set(list.filter(m=>m.kind==='macro').flatMap(m=>m.scenes.map(s=>s.name)))];
+ }
+ function recallScene(list,a,b=a,amount=0){
+  let changed=false;
+  for(const m of list){
+   if(m.kind!=='macro'||m.lock)continue;
+   const x=m.scenes.find(s=>s.name===a),y=m.scenes.find(s=>s.name===b);
+   if(!x||!y)continue;
+   const next=x.value+(y.value-x.value)*num(amount,0);
+   if(next!==m.value){m.value=next;changed=true;}
+  }
+  return changed;
+ }
+ function variations(list,bank,render,state){
+  const ms=list.filter(l=>l.kind==='macro'),box=document.createElement('section');
+  box.className='card';
+  box.innerHTML=`<div class="mr"><strong>MACRO VARIATIONS</strong><span class="hint fill"></span>
+   <input class="fill" id="vmSceneName" maxlength="32" placeholder="Ej. Drop" aria-label="Nombre de variación"><button id="vmStore">Capturar</button></div>
+   <div class="mr" style="margin-top:8px"><select id="vmScenes" aria-label="Variación"></select><button id="vmRecall">Recuperar</button><button id="vmRename">Renombrar</button><button id="vmReplace">Actualizar</button><button id="vmForget">Quitar</button></div>
+   <div class="mr" style="margin-top:8px"><label for="vmToScene">Mezclar con</label><select id="vmToScene"></select>
+    <input class="fill" id="vmMorph" aria-label="Mezcla A y B" type="range" value="0" min="0" max="100"><span id="vmPct" class="hint">0 %</span></div>`;
   bank.before(box);
-  const sel=box.querySelector('select'),name=box.querySelector('input'),[recall,forget,store]=box.querySelectorAll('button');
-  const names=new Set(ms.flatMap(m=>m.scenes.map(v=>v.name)));
-  for(const title of names)sel.add(new Option(title,title));
-  recall.disabled=forget.disabled=!names.size;
-  recall.onclick=()=>{
-   for(const m of ms){const v=m.scenes.find(s=>s.name===sel.value);if(v)m.value=v.value;}
-   render();
+  const ui=id=>box.querySelector('#vm'+id),sel=ui('Scenes'),name=ui('SceneName'),other=ui('ToScene'),names=sceneNames(ms);
+  box.querySelector('.hint').textContent=names.length+' / 16';
+  const choose=title=>{state.a=title;state.amount=0;render();};
+  for(const n of names){sel.add(new Option(n,n));other.add(new Option(n,n));}
+  if(names.includes(state.a))sel.value=state.a;
+  state.a=sel.value;
+  if(!names.length)sel.add(new Option('Sin variaciones',''));
+  other.value=names.includes(state.b)&&state.b!==state.a?state.b:names.find(n=>n!==state.a)||'';
+  state.b=other.value;
+  for(const el of sel.parentElement.children)el.disabled=!names.length;
+  if(names.length<2)other.parentElement.style.display='none';
+  sel.onchange=()=>choose(sel.value);
+  other.onchange=()=>{state.b=other.value;state.amount=0;render();};
+  ui('Recall').onclick=()=>{recallScene(ms,sel.value);choose(sel.value);};
+  ui('Forget').onclick=()=>{
+   if(!confirm('¿Quitar esta variación de la pista?'))return;
+   for(const m of ms)m.scenes=m.scenes.filter(v=>v.name!==sel.value);
+   choose('');
   };
-  forget.onclick=()=>{for(const m of ms)m.scenes=m.scenes.filter(v=>v.name!==sel.value);render();};
-  store.onclick=()=>{
-   const title=cleanName(name.value);
-   if(!title||!names.has(title)&&names.size>=16){
-    name.setCustomValidity(title?'Máximo 16 variaciones.':'Escribe un nombre.');name.reportValidity();return;
+  function save(rename,replace){
+   const title=replace?sel.value:cleanName(name.value);
+   if(!title||!replace&&names.includes(title)||!replace&&!rename&&names.length>=16){
+    name.setCustomValidity(!title?'Escribe un nombre.':names.includes(title)?'Ya existe. Usa Actualizar.':'Máximo 16 variaciones.');
+    name.reportValidity();return;
    }
-   if(names.has(title)&&!confirm('¿Actualizar los valores de esta variación?'))return;
-   for(const m of ms)m.scenes=[{name:title,value:m.value},...m.scenes.filter(v=>v.name!==title)];
-   render();
-  };
+   if(replace&&!confirm('¿Actualizar los valores de esta variación?'))return;
+   for(const m of ms){
+    if(rename){for(const v of m.scenes)if(v.name===sel.value)v.name=title;}
+    else m.scenes=[{name:title,value:m.value},...m.scenes.filter(v=>v.name!==title)];
+   }
+   choose(title);
+  }
+  ui('Store').onclick=()=>save(false,false);
+  ui('Replace').onclick=()=>save(false,true);
+  ui('Rename').onclick=()=>save(true,false);
   name.oninput=()=>name.setCustomValidity('');
+  const slider=ui('Morph');
+  slider.value=state.amount;ui('Pct').textContent=slider.value+' %';
+  slider.disabled=state.a===state.b;
+  slider.oninput=()=>{
+   state.amount=+slider.value;ui('Pct').textContent=slider.value+' %';
+   recallScene(ms,state.a,state.b,state.amount/100);
+   bank.querySelectorAll('input[type=range]').forEach((el,i)=>{
+    el.value=ms[i].value*100;el.refreshScene();
+   });
+  };
+ }
+ function movementPanel(l,$,track,project,list,caption,position,time,updateMeters){
+  const mix=l.kind==='mixer',el=$('Gesture');
+  const choice=(k,label)=>`<label>${label}<select id="vm-${k}"></select></label>`;
+  const number=(k,label,min,max,step=1)=>`<label>${label}<input id="vm-${k}" required type="number" min="${min}" max="${max}" step="${step}" value="${l[k]}"></label>`;
+  const knob=(k,label,min=0)=>`<label>${label}<output></output><input type="range" id="vm-${k}" min="${min}" max="100" value="${Math.round(l[k]*100)}"></label>`;
+  el.innerHTML=`<div class="vmFields">${mix?choice('op','Operación')+knob('bias','Desplazar',-100)+knob('depth','Depth'):
+   choice('rate','Intervalo')+number('hz','Velocidad · Hz',.01,20,.01)+choice('distribution','Distribución')+number('cycle','Repetir cada N',0,128)}</div>
+   ${mix?'<div id="vmChannels"></div>':`<div class="mr">${number('seed','Semilla',0,2147483647)}<button id="vmReseed">Nueva semilla</button>
+   <label><input id="vmSyncReset" type="checkbox"> Reiniciar por compás</label></div>`}
+   <canvas id="vmScope" width="1000" height="190" aria-label="Señal antes de Depth"></canvas>
+   <div class="meter" id="vmReading"></div>
+   ${mix?'':`<div class="vmFields">${knob('smooth','Suavidad')+knob('center','Centro')+knob('spread','Amplitud')+knob('phase','Fase')+knob('depth','Depth')}</div>`}
+   <div class="hint">${mix?'A → D en orden. Las entradas sin señal se omiten. Usa fuentes de esta pista o crea una arriba. Los seguidores de audio y otros mezcladores no son entradas. La salida va a parámetros físicos.':
+    'Suavidad a 0 % mantiene cada valor. Al 100 % enlaza todos los puntos. Repetir en 0 genera una secuencia larga. La semilla conserva el patrón al exportar.'}</div>`;
+  const get=k=>$('-'+k),cv=$('Scope'),ctx=cv.getContext('2d');
+  cv.style.cursor='default';cv.style.touchAction='auto';
+  let dirty=true,last=-Infinity,anchor=-1,barSeen,readers=[];
+  const meters=[];
+  const sync=()=>{
+   dirty=true;
+   if(mix)return;
+   get('hz').disabled=l.rate!=='Hz';
+   const reset=$('SyncReset');
+   reset.disabled=divisions[l.rate]<-1;
+   if(reset.disabled)l.restart=false;
+   reset.checked=l.restart;
+  };
+  for(const el of $('Gesture').querySelectorAll('[id^="vm-"]')){
+   const k=el.id.slice(3);
+   if(el.tagName==='SELECT'){
+    const options=k==='op'?operations:k==='distribution'?distributions:Object.fromEntries([...Object.keys(divisions),'Hz'].map(v=>[v,v]));
+    for(const [id,name] of Object.entries(options))el.add(new Option(name,id));
+    el.value=l[k];el.onchange=()=>{l[k]=el.value;sync();};
+   }else if(el.type==='range'){
+    const out=el.previousElementSibling;
+    out.textContent=el.value+' %';el.oninput=()=>{l[k]=+el.value/100;out.textContent=el.value+' %';dirty=true;};
+   }else el.onchange=()=>{if(el.validity.valid)l[k]=+el.value;else el.value=l[k];dirty=true;};
+  }
+  if(mix){
+   function rebuild(){
+    readers=[];
+    const draft=list.map(m=>m===l?{...m,on:true,depth:1,targets:[{field:'preview',lo:0,hi:1}]}:m);
+    compile({...track,modulators:draft},project,k=>k==='preview',rs=>{readers=rs;});
+    dirty=true;
+   }
+   l.inputs.forEach((x,i)=>{
+    const row=document.createElement('div'),id='ABCD'[i];
+    row.className='vmIn';
+    row.innerHTML=`<label><input type="checkbox" aria-label="Activar ${id}"> ${id}</label>
+     <select aria-label="Entrada ${id}"><option value="">Sin fuente</option></select>
+     <input aria-label="Nivel ${id}" type="range" value="${Math.round(x.gain*100)}"><output>${Math.round(x.gain*100)} %</output>
+     <button aria-label="Invertir ${id}" aria-pressed="${x.invert}">1 − x</button><meter min="0" max="1" aria-label="Señal ${id}"></meter>`;
+    const [active,sel,gain,out,inv,meter]=row.children;
+    meters.push(meter);
+    list.forEach((m,j)=>{if(mixable(m))sel.add(new Option(caption(m,j),j));});
+    const ix=list.findIndex(m=>m.sid===x.ref);
+    sel.value=ix<0?'':ix;
+    sel.onchange=()=>{
+     x.ref=sel.value===''?'':(list[+sel.value].sid??=makeId());
+     rebuild();
+    };
+    const toggle=active.firstChild;toggle.checked=x.on;toggle.onchange=()=>{x.on=toggle.checked;rebuild();};
+    gain.oninput=()=>{x.gain=+gain.value/100;out.textContent=gain.value+' %';dirty=true;};
+    inv.onclick=()=>{x.invert=!x.invert;inv.setAttribute('aria-pressed',x.invert);dirty=true;};
+    $('Channels').append(row);
+   });
+   rebuild();
+  }else{
+   $('Reseed').onclick=()=>{get('seed').value=l.seed=Math.floor(Math.random()*2147483648);dirty=true;};
+   $('SyncReset').onchange=e=>{l.restart=e.target.checked;dirty=true;};
+  }
+  sync();
+  const read=bar=>mix?mixSignals(l,readers,bar):noiseAt(l,time.phase(l,bar));
+  const bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;
+  return now=>{
+   if(now-last<33)return;
+   last=now;
+   const bar=position(),span=mix?1:l.rate==='Hz'?8/(l.hz*time.parts[0].dur):
+    divisions[l.rate]<0?-8*divisions[l.rate]:8*divisions[l.rate]/time.parts[0].q;
+   if(!dirty&&bar===barSeen)return;
+   barSeen=bar;
+   const start=Math.floor(bar/span)*span;
+   if(dirty||anchor!==start){
+    anchor=start;dirty=false;
+    const b=bg.getContext('2d');b.fillStyle='#0c1421';b.fillRect(0,0,1000,190);
+    b.fillStyle='#223248';for(let i=1;i<8;i++)b.fillRect(125*i,0,1,190);
+    b.fillRect(0,95,1000,1);
+    b.strokeStyle='#5ce6ce';b.lineWidth=4;b.beginPath();let gap=true;
+    for(let i=0;i<=500;i++){
+     const y=read(start+span*i/500);
+     if(y===null){gap=true;continue;}
+     if(gap)b.moveTo(i*2,184-y*178);else b.lineTo(i*2,184-y*178);
+     gap=false;
+    }
+    b.stroke();
+   }
+   ctx.drawImage(bg,0,0);ctx.fillStyle='#ffb35f';ctx.fillRect((bar-anchor)*998/span,0,3,190);
+   const v=read(bar);
+   meters.forEach((meter,i)=>{
+    const r=readers[i],y=r?r.get(bar):null,x=l.inputs[i];
+    meter.value=y===null?0:(x.invert?1-y:y)*x.gain*r.depth;
+   });
+   updateMeters(v);
+   $('Reading').textContent='Arrangement · '+(v===null?'Sin señal':Math.round(v*100)+' %')+' · Antes de Depth';
+  };
  }
  function gesturePanel(l,$,track,project,render,position,time,updateMeters){
   const el=$('Gesture'),seq=l.kind==='steps',env=l.kind==='envelope',key=l.kind==='key';
@@ -970,30 +1219,181 @@ window.VigilioMod=(()=>{
   el.closest('dialog').oninput=()=>{dirty=true;};
   return paint;
  }
- function open({track,specs,field,save,lane,position,project,base,mode,print}){
-  if(document.getElementById('vdModPanel'))return;
+ // The project matrix edits private drafts. Rendering is paged independently of
+ // the number of tracks, with one history entry and playback refresh on save.
+ function matrix({project,selected,describe,save,edit}){
+  if(document.querySelector('#vdMatrix[open],#vdModPanel[open]'))return;
+  // The browser dispatches close asynchronously. Allow immediate reopening.
+  document.getElementById('vdMatrix')?.remove();
+  const dlg=document.createElement('dialog');
+  dlg.id='vdMatrix';dlg.setAttribute('aria-label','Modulation Matrix');
+  dlg.innerHTML=`<style>${style.replaceAll('#vdModPanel','#vdMatrix')}
+   #vdMatrix{width:min(1020px,97vw)}
+   #vdMatrix .mtRow{display:grid;grid-template-columns:1fr 1.3fr 1.35fr 1fr 32px;gap:10px;align-items:center;padding:10px 8px;border-bottom:1px solid #273444}
+   #vdMatrix .mtRow:hover{background:#17212e}
+   #vdMatrix .mtRow>*,#vdMatrix .mtRow span{overflow-wrap:anywhere}
+   #vdMatrix .mtRow label{display:flex;align-items:center;gap:6px}
+   #vdMatrix .mtRow input[type=number]{width:100%;padding:4px}
+   #vdMatrix .mtRow button{font-weight:600;color:#8dd8ff}
+   #vdMatrix .mtRow .mtRoute{border-left:2px solid #46bda7;padding-left:8px}
+   #vdMatrix .mtRow .mtMuted{border-color:#597086;color:#95a5b7}
+   #vdMatrix .mtRow .mtMissing{border-color:#ff9378;color:#ffb087}
+   #vdMatrix .mtRange{display:grid;grid-template-columns:1fr 30px 1fr;gap:3px}
+   #vdMatrix small{display:block;font-size:11px;color:#9aafc7}
+   #vdMatrix #mxRows{border-top:1px solid #2b3d51}
+   #vdMatrix .mtOp{font:11px monospace;color:#86dcca}
+   #vdMatrix .mtRow .mtEdit{text-align:left;white-space:normal;height:auto}
+   @media(max-width:540px){
+    #vdMatrix footer .hint{order:-1}
+    #vdMatrix #mxPrev,#vdMatrix #mxNext{flex:0 0 28px}
+   }
+   @media(max-width:760px){#vdMatrix .mtRow{grid-template-columns:1fr 1fr 32px}
+    #vdMatrix .mtRow .mtRoute{grid-column:1/3}#vdMatrix .mtRow .mtRange{grid-column:1/3;grid-row:3}
+    #vdMatrix .mtRow .mtRemove{grid-column:3;grid-row:3}}
+  </style>
+  <header><strong>MODULATION MATRIX</strong><span class="fill" id="mxStats"></span><button id="mxClose" aria-label="Cerrar">✕</button></header>
+  <main>
+   <div class="mr"><input type="search" class="fill" id="mxFind" placeholder="Pista, fuente, parámetro…" aria-label="Buscar conexiones">
+    <select id="mxTrack" aria-label="Pista"><option value="">Todas las pistas</option></select>
+    <select id="mxType" aria-label="Modulador"><option value="">Todas las fuentes</option></select>
+    <select id="mxState" aria-label="Estado"><option value="">Todos los estados</option><option value="active">Activas</option><option value="off">Desactivadas</option><option value="missing">Revisar</option></select>
+   </div>
+   <div class="mr"><span class="fill hint">Pulsa la fuente para editarla. Los extremos se expresan en % del recorrido. Las entradas A–D controlan el nivel del mezclador.</span><button id="mxAdd">+ Modulación</button></div>
+   <div class="mr"><strong class="fill" id="mxTotal"></strong><button id="mxEnable">Activar rutas</button><button id="mxDisable">Pausar rutas</button></div>
+   <div id="mxRows"></div>
+  </main>
+  <footer><button id="mxPrev" aria-label="Anterior">←</button><span id="mxPage"></span><button id="mxNext" aria-label="Siguiente">→</button>
+   <span role="status" id="mxInfo" class="hint fill"></span><button id="mxCancel">Cancelar</button><button class="primary" id="mxSave">Aplicar</button></footer>`;
+  const $=k=>dlg.querySelector('#mx'+k);
+  const tracks=new Map(),names=new Map(project.tracks.map(t=>[t.id,t.name||'Pista']));
+  for(const [k,n] of Object.entries(modes))$('Type').add(new Option(n,k));
+  project.tracks.forEach((t,i)=>{
+   $('Track').add(new Option((i+1)+' · '+t.name,i));
+   if(!t.modulators?.length)return;
+   const list=sanitize(t.modulators);
+   tracks.set(t,{list,original:JSON.stringify(list),index:i,specs:new Map(describe(t).map(s=>[s.id,s.label]))});
+  });
+  let rows=[],page=0,filtered=[];
+  const size=24,touched=new Set();
+  function collect(){
+   rows=[];
+   for(const [t,{index,list,specs}] of tracks){
+    const caption=(m,i)=>modes[kind(m)]+' '+ordinal(list,i)+(m.name?' · '+m.name:'');
+    for(const [i,m] of list.entries()){
+     const source=m.source&&(m.midi||m.kind==='follow')?names.get(m.source):'';
+     const dormant=m.kind==='mixer'&&!m.inputs.some(x=>x.on&&x.ref&&list.some(u=>u.sid===x.ref&&u.on&&u.depth));
+     const base={t,index,i,m,source,title:caption(m,i),dormant};
+     for(const r of m.targets)rows.push({...base,r,label:specs.get(r.field)||r.field,missing:source===undefined||!specs.has(r.field)});
+     if(m.kind==='mixer')m.inputs.forEach((x,j)=>{
+      if(!x.ref)return;
+      const k=list.findIndex(l=>l.sid===x.ref);
+      rows.push({...base,r:x,slot:j,up:list[k],label:'Entrada '+'ABCD'[j]+' ← '+(k<0?'Ausente':caption(list[k],k)),missing:k<0});
+     });
+    }
+   }
+   $('Stats').textContent=rows.length+' conexiones · '+tracks.size+' pistas con modulación';
+  }
+  function changes(){
+   const diff=[];
+   for(const t of touched){
+    const data=tracks.get(t);
+    if(data.original!==JSON.stringify(data.list))diff.push([t,data.list]);
+   }
+   return diff;
+  }
+  function status(){
+   const n=changes().length;
+   $('Info').textContent=n?(n===1?'1 pista':n+' pistas')+' con cambios pendientes':'Sin cambios pendientes';
+   $('Save').disabled=!n;
+  }
+  function state(a){return a.missing?'missing':!a.dormant&&a.r.on&&a.m.on&&a.m.depth&&(!a.up||a.up.on&&a.up.depth)?'active':'off';}
+  function go(t,i){
+   if(!t)return;
+   const diff=changes();
+   if(diff.length&&(!confirm('¿Aplicar los cambios antes de abrir el editor?')||!save(diff)))return;
+   dlg.close();edit(t,i);
+  }
+  function draw(){
+   const q=$('Find').value.toLowerCase().trim(),words=q.split(/\s+/),ti=$('Track').value,type=$('Type').value,statusFilter=$('State').value;
+   filtered=rows.filter(a=>{
+    if(ti!==''&&+ti!==a.index||type&&type!==kind(a.m)||statusFilter&&statusFilter!==state(a))return false;
+    if(!q)return true;
+    const text=[a.t.name,a.title,a.label,a.source,a.r.field].join(' ').toLowerCase();
+    return words.every(w=>text.includes(w));
+   });
+   const pages=Math.max(1,Math.ceil(filtered.length/size));
+   page=clip(page,0,pages-1);
+   $('Total').textContent=filtered.length+' resultados · '+filtered.filter(a=>state(a)==='active').length+' activas';
+   $('Next').disabled=page===pages-1;$('Prev').disabled=!page;$('Page').textContent=(page+1)+' / '+pages;
+   $('Disable').disabled=$('Enable').disabled=!filtered.length;
+   const host=$('Rows');host.replaceChildren();
+   if(!filtered.length)host.textContent=rows.length?'Sin coincidencias. Prueba otro filtro.':'Elige una pista y pulsa + Modulación para conectar tu primera fuente.';
+   for(const a of filtered.slice(page*size,(page+1)*size)){
+    const {i,t,m,r,slot}=a,channel=slot!==undefined;
+    const el=document.createElement('div');el.className='mtRow';
+    el.innerHTML=`<div><span></span><small></small></div>
+     <button class="mtEdit"></button>
+     <label class="mtRoute"><input aria-label="Activar vínculo" type="checkbox"><span></span></label>
+     <div class="mtRange"><input type="number" required step="any" min="0" max="100" aria-label="${channel?'Nivel':'Desde'} %">
+      <button aria-label="Invertir" title="Invertir">⇄</button>${channel?'<small>%</small>':'<input type="number" required step="any" min="0" max="100" aria-label="Hasta %">'}</div>
+     <button class="mtRemove" aria-label="Quitar conexión" title="Quitar conexión">×</button>`;
+    const [track,btn,route,range,remove]=el.children;
+    track.firstChild.textContent=(a.index+1)+' · '+t.name;
+    track.lastChild.textContent=a.missing?'Revisar origen o destino':a.dormant?'Sin entradas activas':!m.on||!m.depth?'Fuente apagada':a.source?'Desde '+a.source:channel?operations[m.op]:'Depth '+Math.round(m.depth*100)+' %';
+    btn.textContent=a.title;btn.onclick=()=>go(t,i);
+    route.lastChild.textContent=a.label;
+    if(state(a)!=='active')route.classList.add(a.missing?'mtMissing':'mtMuted');
+    route.firstChild.checked=r.on;route.firstChild.onchange=e=>{touched.add(t);r.on=e.target.checked;if(channel)collect();draw();};
+    const [lo,flip,hi]=range.children;
+    for(const [input,key] of channel?[[lo,'gain']]:[[lo,'lo'],[hi,'hi']]){
+     input.value=+(r[key]*100).toFixed(4);
+     input.oninput=()=>{if(input.validity.valid){touched.add(t);r[key]=+input.value/100;status();}};
+     input.onchange=()=>{if(!input.validity.valid)input.value=+(r[key]*100).toFixed(4);};
+    }
+    if(channel)flip.setAttribute('aria-pressed',r.invert);
+    flip.onclick=()=>{touched.add(t);if(channel)r.invert=!r.invert;else [r.lo,r.hi]=[r.hi,r.lo];draw();};
+    remove.onclick=()=>{touched.add(t);if(channel)r.ref='';else m.targets.splice(m.targets.indexOf(r),1);collect();draw();};
+    host.append(el);
+   }
+   status();
+  }
+  for(const key of ['Find','Track','Type','State'])$(key).oninput=()=>{page=0;draw();};
+  for(const k of ['Enable','Disable'])$(k).onclick=()=>{for(const {t,r} of filtered){touched.add(t);r.on=k==='Enable';}collect();draw();};
+  for(const k of ['Prev','Next'])$(k).onclick=()=>{page+=k==='Prev'?-1:1;draw();dlg.scrollTop=0;};
+  $('Add').onclick=()=>go($('Track').value===''?selected:project.tracks[+$('Track').value]);
+  $('Close').onclick=$('Cancel').onclick=()=>dlg.close();
+  $('Save').onclick=()=>{if(save(changes()))dlg.close();};
+  dlg.onclose=()=>dlg.remove();
+  dlg.addEventListener('keydown',e=>e.stopPropagation());
+  document.body.append(dlg);collect();draw();dlg.showModal();
+ }
+ function open({track,specs,field,save,lane,position,project,base,mode,print,index}){
+  if(document.querySelector('#vdModPanel[open],#vdMatrix[open]'))return;
+  document.getElementById('vdModPanel')?.remove();
   const dlg=document.createElement('dialog');
   dlg.id='vdModPanel';dlg.setAttribute('aria-label','Modulación y automatización');
   document.body.appendChild(dlg);
   const list=sanitize(track.modulators),physical=specs.filter(s=>!s.id.startsWith('macro:')),time=clock(project);
+  const sceneState={amount:0};
   let idx=-1,frame,drag=null,selected=0,history=[],future=[];
   const $=id=>dlg.querySelector('#vm'+id);
 
-  const title=m=>m.name|| (hasGesture(m)?({envelope:'ADSR',expression:inputs[m.input],key:'Registro',steps:m.count+' pasos'})[m.kind]:m.kind==='follow'?'Envolvente':m.midi?'Shaper MIDI':m.kind==='shaper'?'Forma':m.kind==='macro'?'Control':waves[m.shape]);
+  const title=m=>m.name|| (m.kind==='mixer'?operations[m.op]:m.kind==='random'?distributions[m.distribution]:hasGesture(m)?({envelope:'ADSR',expression:inputs[m.input],key:'Registro',steps:m.count+' pasos'})[m.kind]:m.kind==='follow'?'Envolvente':m.midi?'Shaper MIDI':m.kind==='shaper'?'Forma':m.kind==='macro'?'Control':waves[m.shape]);
   function add(type='lfo'){
    if(list.length>=LIMIT)return;
-   const m={...defaults(),kind:type,id:makeId(),rate:type==='steps'?'1/16':type==='shaper'?'1 compás':'1/4'};
+   const m={...defaults(),kind:type,id:makeId(),smooth:type==='random'?1:0,rate:type==='steps'?'1/16':type==='shaper'?'1 compás':'1/4'};
    list.push(sanitize([m])[0]);idx=list.length-1;resetEdit();
   }
   function resetEdit(){selected=0;history=[];future=[];}
   const match=m=>m.targets.some(r=>r.field===field);
   if(field?.startsWith('macro:')&&!mode)idx=list.findIndex(m=>m.kind==='macro'&&macroKey(m)===field);
   if(idx<0)idx=list.findIndex(m=>(!mode||kind(m)===mode)&&(!field||match(m)));
+  if(Number.isInteger(index)&&list[index])idx=index;
   if(idx<0&&list.length<LIMIT)add(mode||'lfo');
   if(idx<0)idx=0;
   function map(id){
    const l=list[idx];
-   if(!l||!id||l.kind==='follow'&&!audioField(id)||!(physical.some(s=>s.id===id)||l.kind!=='macro'&&macroSpecs(list).some(s=>s.id===id))||l.targets.some(r=>r.field===id)||l.targets.length>=ROUTES)return;
+   if(!l||!id||l.kind==='follow'&&!audioField(id)||!(physical.some(s=>s.id===id)||!['macro','mixer'].includes(l.kind)&&macroSpecs(list).some(s=>s.id===id))||l.targets.some(r=>r.field===id)||l.targets.length>=ROUTES)return;
    const center=clip(id.startsWith('macro:')?list.find(m=>macroKey(m)===id).value:base(id)),span=(id==='vol'||id.startsWith('send')) ? .1 : .16;
    l.targets.push({field:id,lo:clip(center-span),hi:clip(center+span),on:true});
   }
@@ -1004,8 +1404,8 @@ window.VigilioMod=(()=>{
    cancelAnimationFrame(frame);drag=null;
    dlg.oninput=dlg.onchange=dlg.onclick=dlg.onpointerdown=dlg.onpointerup=dlg.oncontextmenu=null;
    const l=list[idx],macro=l.kind==='macro',shaper=l.kind==='shaper';
-   const follow=l.kind==='follow',special=hasGesture(l);
-   const specs=follow?physical.filter(s=>audioField(s.id)):macro?physical:[...physical,...macroSpecs(list)];
+   const follow=l.kind==='follow',extra=l.kind==='mixer'||l.kind==='random',special=hasGesture(l)||extra;
+   const specs=follow?physical.filter(s=>audioField(s.id)):macro||l.kind==='mixer'?physical:[...physical,...macroSpecs(list)];
    const targets=new Map(specs.map(s=>[s.id,s]));
    const meters=[];
    dlg.innerHTML=`<style>${style}</style>
@@ -1013,7 +1413,7 @@ window.VigilioMod=(()=>{
     <main>
      <div class="types">${Object.entries(modes).map(([k,n])=>`<button id="vmNew${k}" aria-pressed="${kind(l)===k}">${n} <small>${list.filter(m=>kind(m)===k).length}</small></button>`).join('')}</div>
      <div class="mr"><select id="vmIndex"  aria-label="Modulador"></select><button id="vmAdd">+ LFO</button><button id="vmCopy">Duplicar</button><button id="vmDel">Eliminar</button><label><input type="checkbox" id="vmOn"> Activo</label></div>
-     ${macro||shaper||follow||special?'<div class="mr"><label for="vmLabel">Nombre</label><input id="vmLabel" maxlength="32" placeholder="Ej. Apertura" class="fill"></div>':''}
+     <div class="mr"><label for="vmLabel">Nombre</label><input id="vmLabel" maxlength="32" placeholder="Ej. Apertura" class="fill"></div>
      ${special?'<div id="vmGesture"></div>':follow?'<div id="vmFollow"></div>':macro?'<div id="vmBank" ></div><div class="hint">Ajusta varios destinos con un control. Un carril de macro sustituye el valor manual durante la reproducción. Aplica para escuchar.</div>':`
      <div class="mr"><select aria-label="Forma"  id="vmWave"></select><select aria-label="Velocidad sincronizada o libre" id="vmRate"></select><label><input type="checkbox" id="vmReset"> Reiniciar por compás</label></div>
      <canvas id="vmPlot" width="1000" height="200" aria-label="Forma de onda. Arrastra para dibujar."></canvas>
@@ -1027,8 +1427,10 @@ window.VigilioMod=(()=>{
     </main>
     <footer><span class="hint fill" id="vmInfo" role="status"></span><button id="vmCancel">Cerrar</button><button id="vmKeep" title="Guarda el ajuste y sigue editando">Aplicar y seguir</button><button class="primary" id="vmSave">Aplicar</button></footer>`;
    $('Name').textContent=track.name;
-   const ordinal=i=>list.slice(0,i+1).filter(m=>kind(m)===kind(list[i])).length;
-   function caption(m,i){return modes[kind(m)]+' '+ordinal(i)+' · '+title(m)+' ('+m.targets.length+')'+(m.on?'':' · OFF');}
+   function caption(m,i){
+    const taps=m.sid?list.reduce((n,l)=>n+(l.kind==='mixer'?l.inputs.filter(x=>x.ref===m.sid).length:0),0):0;
+    return modes[kind(m)]+' '+ordinal(list,i)+' · '+title(m)+' ('+(m.targets.length+taps)+')'+(m.on?'':' · OFF');
+   }
    list.forEach((m,i)=>option($('Index'),i,caption(m,i)));
    $('Index').value=idx;
    function select(i){idx=i;resetEdit();render();}
@@ -1038,7 +1440,7 @@ window.VigilioMod=(()=>{
     $('New'+k).disabled=first<0&&list.length>=LIMIT;
     $('New'+k).onclick=()=>{
      if(first<0){
-      if(list.length===1&&!l.kind&&!l.targets.length&&l.shape==='sine')list.pop();
+      if(list.length===1&&!l.kind&&!l.name&&!l.sid&&!l.targets.length&&l.shape==='sine'&&k!=='mixer')list.pop();
       add(k);render();
      }else if(kind(l)!==k)select(first);
     };
@@ -1047,17 +1449,20 @@ window.VigilioMod=(()=>{
    $('Add').disabled=$('Copy').disabled=list.length>=LIMIT;
    $('Add').onclick=()=>{add(kind(l));render();};
    $('Copy').onclick=()=>{
-    const copy=sanitize([l])[0];
+    const copy=sanitize(list)[idx];delete copy.sid;
     if(macro)copy.id=makeId();
-    if(macro||shaper||follow||special)copy.name=(title(l).slice(0,26)+' copia');
+    if(l.name||macro||shaper||follow||special)copy.name=(title(l).slice(0,26)+' copia');
     list.push(copy);select(list.length-1);
    };
    $('Del').onclick=()=>{
+    const linked=l.sid&&usedInputs(list).has(l.sid);
+    if(linked&&!confirm('Se desconectarán las entradas del mezclador que usan esta fuente. ¿Continuar?'))return;
     if(macro){
      const key=macroKey(l);
      if((track.automation?.[key]?.length||list.some(m=>m.targets.some(r=>r.field===key)))&&!confirm('Al aplicar se eliminarán también el carril y los vínculos de esta macro. ¿Continuar?'))return;
      for(const m of list)m.targets=m.targets.filter(r=>r.field!==key);
     }
+    if(linked)for(const m of list)if(m.kind==='mixer')for(const x of m.inputs)if(x.ref===l.sid)x.ref='';
     list.splice(idx,1);if(!list.length)add();select(Math.min(idx,list.length-1));
    };
    $('Close').onclick=$('Cancel').onclick=()=>dlg.close();
@@ -1067,7 +1472,7 @@ window.VigilioMod=(()=>{
     $('Label').oninput=e=>{
      l.name=cleanName(e.target.value);
      $('Index').selectedOptions[0].textContent=caption(l,idx);
-     if(macro)$('Card'+idx).textContent=l.name||'Macro '+ordinal(idx);
+     if(macro)$('Card'+idx).textContent=l.name||'Macro '+ordinal(list,idx);
     };
    }
    if(follow)triggerPanel(l,$('Follow'),project,track,render);
@@ -1109,10 +1514,11 @@ window.VigilioMod=(()=>{
     $('Lane').disabled=!dest.value;
    };
    $('Search').oninput=filter;filter();
+   const draft=()=>sanitize(list.filter(m=>m.targets.length||m.kind||m.sid||m.name));
    function apply(withLane,keep=false){
     const key=typeof withLane==='string'?withLane:withLane?dest.value:null;
     const invalid=dlg.querySelector('input:invalid');if(invalid){invalid.reportValidity();return;}
-    if(save(sanitize(list.filter(m=>m.targets.length||m.kind)),key)!==false){
+    if(save(draft(),key)!==false){
      if(keep){$('Info').textContent='Aplicado a la pista. Puedes seguir editando.';return;}
      dlg.close();if(key)lane(key);
     }
@@ -1123,6 +1529,7 @@ window.VigilioMod=(()=>{
    $('Map').onclick=()=>{field=dest.value;map(field);render();};
    $('Info').textContent=list.length>=LIMIT?'Límite de 24 moduladores. Elige uno para editar sus destinos.':
     l.targets.length>=ROUTES?'Límite de 32 destinos para este control.':
+    !l.targets.length&&l.sid&&usedInputs(list).has(l.sid)?'Fuente vinculada a Mod Mixer.':
     !l.targets.length&&l.kind?'Sin destinos. Puedes guardar este diseño y vincularlo después.':
     'Aplicar guarda los moduladores y sus destinos.';
    l.targets.forEach((r,i)=>{
@@ -1171,12 +1578,12 @@ window.VigilioMod=(()=>{
     }
    }
    if(special){
-    const draw=gesturePanel(l,$,track,project,render,position,time,updateMeters);
+    const draw=extra?movementPanel(l,$,track,project,list,caption,position,time,updateMeters):gesturePanel(l,$,track,project,render,position,time,updateMeters);
     function run(now){if(dlg.open&&dlg.isConnected){draw(now);frame=requestAnimationFrame(run);}}
     frame=requestAnimationFrame(run);return;
    }
    if(macro){
-    const bank=$('Bank');variations(list,bank,render);
+    const bank=$('Bank');variations(list,bank,render,sceneState);
     let n=0;
     list.forEach((m,i)=>{
      if(m.kind!=='macro')return;
@@ -1194,7 +1601,12 @@ window.VigilioMod=(()=>{
       out.textContent=(+(m.value*100).toFixed(1))+' %';
       if(i===idx)updateMeters(m.value);
      }
-     input.oninput=()=>{m.value=+input.value/100;update();};
+     input.oninput=()=>{m.value=+input.value/100;sceneState.amount=0;$('Morph').value=0;$('Pct').textContent='Manual';update();};
+     input.refreshScene=update;
+     const lock=document.createElement('button');
+     lock.textContent='Fijar al recuperar';lock.setAttribute('aria-pressed',!!m.lock);
+     lock.onclick=()=>{m.lock=!m.lock;lock.setAttribute('aria-pressed',m.lock);};
+     card.append(lock);
      update();bank.appendChild(card);
     });
     return;
@@ -1222,7 +1634,7 @@ window.VigilioMod=(()=>{
       await print(track,sanitize([l])[0],key,+$('From').value/100,+$('To').value/100,ac.signal);
       if(dlg.open){
 
-       if(save(sanitize(list.filter(m=>m.targets.length||m.kind)),key)!==false){dlg.close();lane(key);}
+       if(save(draft(),key)!==false){dlg.close();lane(key);}
       }
      }catch(e){if(dlg.open)$('Info').textContent=e.message;}
      finally{locked.forEach(b=>b.disabled=false);}
@@ -1296,5 +1708,5 @@ window.VigilioMod=(()=>{
   dlg.addEventListener('keydown',e=>e.stopPropagation());
   render();dlg.showModal();
  }
- return Object.freeze({manual,noteOn,noteOff,control,response,clock,registerFollower,followerSources,attachFollowers,patchFollower,bindMidi,compile,sanitize,schedule,mapped,open,macroSpecs,valueAtSortedAuto,makeId});
+ return Object.freeze({matrix,sceneNames,recallScene,rekey,usedInputs,manual,noteOn,noteOff,control,response,clock,registerFollower,followerSources,attachFollowers,patchFollower,bindMidi,compile,sanitize,schedule,mapped,open,macroSpecs,valueAtSortedAuto,makeId});
 })();

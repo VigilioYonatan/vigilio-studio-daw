@@ -1,4 +1,4 @@
-/* Vigilio Piano v204 */
+/* Vigilio Piano v205 */
 window.VigilioPiano=(()=>{
 'use strict';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
