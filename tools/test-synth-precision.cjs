@@ -8,8 +8,8 @@ const fs=require('node:fs');
   const p=await openStudio(b,1366,768,false);
   const html=fs.readFileSync(__dirname+'/../index.html','utf8');
   await p.route('http://127.0.0.1/',r=>r.fulfill({contentType:'text/html;charset=utf-8',
-   body:html.replace('function eqDisplayResponse(', 'window.probeSat=getSatCurve;window.probeEQ=eqDisplayResponse;function eqDisplayResponse(')}));
-  await p.reload();await p.waitForFunction(()=>window.__vdIdbRestored);
+   body:html.replace('window.s3SerumApi={','window.basicSpectrum=exactBasicSpectrum;window.s3SerumApi={').replace('function eqDisplayResponse(', 'window.probeSat=getSatCurve;window.probeEQ=eqDisplayResponse;function eqDisplayResponse(')}));
+  await p.reload();await p.waitForFunction(()=>window.__vdIdbRestored,null,{timeout:15000});
   await p.waitForTimeout(500);
   await p.locator('dialog.vd-ps-dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
   await p.evaluate(()=>VigilioDAW.loadTemplate('empty_master'));await settle(p);
@@ -93,6 +93,22 @@ const fs=require('node:fs');
     const buf=await dry.startRendering();
     const residual=delta(buf.getChannelData(0),buf.getChannelData(1));
     check(residual<1e-6&&rms(buf.getChannelData(0))>.001,'neutral residual '+sr+' '+residual);
+   }
+   const spec=new Float32Array(129);
+   window.basicSpectrum(spec,100);
+   check(spec.every((x,k)=>Math.abs(x-(k%2?4/(Math.PI*k):0))<1e-6),'square series');
+   window.basicSpectrum(spec,67);
+   check(spec.every((x,k)=>!k||Math.abs(x-(k%2?2:-2)/(Math.PI*k))<1e-6),'saw series');
+   const opt={engineSeed:73,oscQuality:1,Auni:3,Arand:70,AbasicExact:1,Apos:67};
+   const stable=await run(opt),natural=await run({...opt,analogDrift:5});
+   check(delta(stable,natural)>.001&&delta(natural,await run({...opt,analogDrift:5}))<1e-6,'repeatable drift');
+   check(delta(stable,await run({...opt,velocityCurve:100,analogDrift:0}))<1e-6,'legacy tuning');
+   for(const sr of [44100,48000,96000]){
+    const ctx=new OfflineAudioContext(1,Math.round(.04*sr),sr);
+    const v=a.voice(ctx,{input:ctx.destination,transport:true},{...init,Aon:0,Bon:0,Con:0,subOn:0,noiseOn:0,attack:0,release:10,velocityCurve:200},[],60,64,0,.001);
+    const src=ctx.createConstantSource();src.connect(v.amp);src.start();
+    const samples=(await ctx.startRendering()).getChannelData(0);
+    check(Math.abs(Math.max(...samples)-.5*(64/127)**2)<.004&&samples.at(-1)===0,'1 ms gate '+sr);
    }
    const tape=window.probeSat(8,8);
    check(tape.every((y,i)=>Number.isFinite(y)&&Math.abs(y)<1&&(!i||y>=tape[i-1])),'Tape Knee');

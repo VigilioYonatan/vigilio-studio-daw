@@ -1643,9 +1643,9 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-846 parámetros de 40 familias en v207. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+848 parámetros de 40 familias en v208. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
-#### Vigilio Synth · synth · 315
+#### Vigilio Synth · synth · 317
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1732,6 +1732,8 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | CgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
 | oscQuality | Calidad de osciladores | number | 0 a 1 | 1 | 0 | — | No | No |
 | phaseAlign | Alinear rutas del Synth | number | 0 a 1 | 1 | 0 | 0 = Original · 1 = Precisión | No | No |
+| analogDrift | DRIFT | number | 0 a 10 | 1 | 0 | — | No | No |
+| velocityCurve | VEL CURVE | number | 50 a 200 | 1 | 100 | — | No | No |
 | engineSeed | PHASE SEED | number | 0 a 65535 | 1 | 0 | — | No | No |
 | spectralEngine | Análisis espectral | number | 0 a 3 | 1 | 0 | — | No | No |
 | grainSeed | GRAIN SEED | number | 0 a 65535 | 1 | 0 | — | No | No |

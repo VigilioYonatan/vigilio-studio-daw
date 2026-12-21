@@ -1,4 +1,4 @@
-/* Vigilio Help Catalog v207 */
+/* Vigilio Help Catalog v208 */
 (() => {
  'use strict';
 
@@ -78,6 +78,8 @@
   noiseKeytrack:["Ajusta la velocidad de la textura según la altura de la nota. C4 es la referencia.","Tracks pitch by playback speed, relative to MIDI note 60."],
   noiseLoop:["Repite la textura mientras dure la voz. Apágalo para ataques de una sola pasada.","Repeats the texture while the voice plays. Disable for one-shot attacks."],
   noiseDirect:["Envía la textura por la salida directa del synth. Mantiene la envolvente de amplitud.","Sends texture through the direct output with its amplitude envelope."],
+  analogDrift:["Variación lenta de afinación en cents para OSC A/B/C. 0 la desactiva. El sub queda estable.","Slow pitch variation in cents for OSC A/B/C. Zero disables it. The sub stays stable."],
+  velocityCurve:["Respuesta de amplitud a la velocidad MIDI. 100 es lineal. Valores altos atenúan más los toques suaves.","Amplitude response to MIDI velocity. 100 is linear. Higher values soften gentle notes."],
   grainSeed:["Fija la secuencia de posiciones y paneo de los granos. 0 devuelve el azar.","Seeds grain position and panning. Zero restores randomness."],
   grnStereo:["Reparte los granos entre izquierda y derecha. En 0 conserva el panorama de origen.","Spreads grains left and right. Zero retains source panning."],
   grnSnap:["Acerca el inicio de cada grano a un ataque cercano del canal izquierdo.","Pulls grain starts toward nearby left-channel onsets."],

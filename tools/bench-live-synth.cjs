@@ -28,7 +28,8 @@ const snapshot=async session=>{
    const s=await browser.newBrowserCDPSession(),p=await openStudio(browser,1280,800,false);
    await p.route('http://127.0.0.1/',route=>route.fulfill({contentType:'text/html;charset=utf-8',body:html}));
    await p.reload();await p.waitForFunction(()=>window.__vdIdbRestored);
-   for(const [count,detail] of [[10,1],[25,1],[50,1],[100,1],...(ref==='current'?[[25,2]]:[])]){
+   const trials=process.env.VD_LARGE==='1'?[[128,1]]:[[10,1],[25,1],[50,1],[100,1],...(ref==='current'?[[25,2]]:[])];
+   for(const [count,detail] of trials){
     const config=await p.evaluate(async({count,detail})=>{
      const a=s3SerumApi,c=new AudioContext({sampleRate:48000,latencyHint:'interactive'});await c.suspend();
      const init=a.initialSynthState().patch,patch={...init,Alevel:55,Auni:3,Arand:0,F1on:1,Aroute:1,F1drive:12,

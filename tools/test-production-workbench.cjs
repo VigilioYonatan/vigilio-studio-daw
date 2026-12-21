@@ -59,7 +59,16 @@ async function run(){
     const c=test.vdNewPrint('tone',[a,a.map(v=>v*.65)],48000,.25);
     const notes=await test.vdEngine(c,'notes',new AbortController().signal);
     if(!notes.some(n=>n.p===69))throw Error('A4');
-    const stems=await test.vdEngine(c,'2',new AbortController().signal);
+    test.vdProduction('stems',c);
+    const dialog=[...document.querySelectorAll('dialog.vd-production')].at(-1);
+    const model=dialog.querySelector('#vp-quality'),parts=dialog.querySelector('#vp-parts');
+    if(model.value!=='standard')throw Error('FT should be opt-in');
+    model.value='hq';parts.value='6';parts.dispatchEvent(new Event('change'));
+    if(!model.disabled||model.value!=='standard')throw Error('6s');
+    parts.value='2';parts.dispatchEvent(new Event('change'));
+    if(model.disabled)throw Error('2 FT');
+    dialog.close();dialog.remove();
+    const stems=await test.vdEngine(c,'2',new AbortController().signal,'hq');
     if(stems.length!==2||stems[0].channels[0].length!==48000)throw Error('stems');
     for(let ch=0;ch<2;ch++)for(let i=0;i<a.length;i++){
      const err=stems[0].channels[ch][i]+stems[1].channels[ch][i]-a[i]*(ch?.65:1);

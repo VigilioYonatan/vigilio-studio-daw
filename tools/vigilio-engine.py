@@ -6,7 +6,8 @@ from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 import numpy as np
-from scipy.signal import resample_poly
+from math import gcd
+from scipy.signal import firwin, resample_poly
 
 PORT = 18742
 busy = threading.Lock()
@@ -20,25 +21,63 @@ def separator(model):
     return Separator(model=model, device='cpu', shifts=0)
 
 
-def separate(x, sr, count):
+@lru_cache(12)
+def converter(up, down):
+    # Wider transition guard for the very top of the audible band.
+    scale = max(up, down)
+    return firwin(64 * scale + 1, 1 / scale, window=('kaiser', 9.)).astype('f')
+
+
+def convert(x, src, dst, hq):
+    if src == dst:
+        return x
+    divisor = gcd(src, dst)
+    up, down = dst // divisor, src // divisor
+    window = converter(up, down) if hq else ('kaiser', 5.)
+    return resample_poly(x, up, down, axis=0, window=window)
+
+
+def center_and_polarity(x):
+    mid = (x[:, 0] + x[:, 1]) * .5
+    side = (x[:, 0] - x[:, 1]) * .5
+    # Demucs normalizes by the mid channel. Avoid near-null normalization.
+    if mid.std() < .1 * side.std():
+        return side, -1
+    return mid, 1
+
+
+def separate(x, sr, count, hq=False):
     import torch
-    engine = separator('htdemucs_6s' if count == 6 else 'htdemucs')
-    if x.mean(axis=1).std() < 1e-7:
-        raise ValueError('Se necesita señal en el canal central.')
+    center, sign = center_and_polarity(x)
+    if len(x) < 2 or center.std() < 1e-7:
+        return [np.zeros_like(x) for _ in range(count-1)] + [x.copy()]
+    # With demucs-infer 4.4 the last FT model is dedicated to vocals.
+    # Skip the other three passes when only the vocal pair is requested.
+    if count == 6 and hq:
+        raise ValueError('Especializado disponible para 2 o 4 fuentes.')
+    model = 'htdemucs_6s' if count == 6 else 'htdemucs'
+    if hq:
+        model = '04573f0d' if count == 2 else 'htdemucs_ft'
+    engine = separator(model)
     rate = engine.samplerate
-    data = resample_poly(x, rate, sr, axis=0) if sr != rate else x.copy()
-    with torch.inference_mode():
-        _, sources = engine.separate_tensor(torch.from_numpy(data.T.copy()), sr=rate)
+    data = convert(x, sr, rate, hq)
     names = ['vocals'] if count == 2 else ['vocals', 'drums', 'bass']
     if count == 6:
         names += ['guitar', 'piano']
-    residual = x.copy()
+    stereo = data.T.copy()
+    stereo[1] *= sign
+    if len(data) < 2 or stereo.mean(axis=0).std() < 1e-8:
+        raise ValueError('Se necesita más señal para separar.')
+    with torch.inference_mode():
+        _, sources = engine.separate_tensor(torch.from_numpy(stereo), sr=rate)
     parts = []
+    residual = x.copy()
     for name in names:
         y = sources[name].cpu().numpy().T
-        if sr != rate:
-            y = resample_poly(y, sr, rate, axis=0)
-        y = np.ascontiguousarray(y[:len(x)], dtype='<f4')
+        if sign == -1:
+            y = y.copy()
+            y[:, 1] *= -1
+        y = np.ascontiguousarray(convert(y, rate, sr, hq)[:len(x)], dtype='<f4')
         if not np.isfinite(y).all():
             raise ValueError('Salida no finita.')
         residual -= y
@@ -57,28 +96,60 @@ def pitch_model():
 
 
 def transcribe(x, sr):
+    mono, _ = center_and_polarity(x)
+    if mono.std() < 1e-7:
+        return b'[]'
     model = pitch_model()
     length = len(x) / sr
-    signal = resample_poly(x.mean(axis=1), 22050, sr)
+    signal = convert(mono, sr, 22050, True)
     signal /= max(0.01, np.max(abs(signal)))
     audio = np.pad(signal, (15 * 256, 43844))
     chunks = []
-    for start in range(0, len(signal), 43844 - 30 * 256):
+    # 172 output frames minus 15 on each edge. Advance in whole hops
+    # so a held note crosses windows without a repeated partial frame.
+    hop = 256
+    for start in range(0, len(signal), 142 * hop):
         notes, attacks = model.run(['StatefulPartitionedCall:1', 'StatefulPartitionedCall:2'],
                                    {model.get_inputs()[0].name: audio[None, start:start+43844, None]})
         chunks.append(np.stack((notes[0, 15:-15], attacks[0, 15:-15])))
     notes, attacks = np.concatenate(chunks, axis=1)
-    dt = (43844 - 30 * 256) / (142 * 22050)
+    dt = hop / 22050
+    window = np.hanning(4096)
+
+    def unsupported_octave(key, a, b):
+        # Only reject a weak sub-octave when a stronger note coincides
+        # and neither the fundamental nor its third harmonic is audible.
+        if key + 12 >= notes.shape[1]:
+            return False
+        lower = notes[a:b, key]
+        if lower.max() >= .65 or np.mean(notes[a:b, key+12] > lower) < .65:
+            return False
+        center = (a + int(lower.argmax())) * hop
+        center = max(2048, min(len(signal)-2048, center))
+        if len(signal) < len(window):
+            return False
+        spectrum = np.abs(np.fft.rfft(signal[center-2048:center+2048] * window))
+        fundamental = 440 * 2 ** ((key - 48) / 12) * len(window) / 22050
+
+        def peak(k):
+            pos = round(fundamental * k)
+            return spectrum[max(0, pos-1):pos+2].max(initial=0)
+
+        # Another key a twelfth up can account for harmonic 3.
+        third = 0 if key + 19 < notes.shape[1] and notes[a:b, key+19].mean() > .3 else peak(3)
+        return max(peak(1), third) < peak(2) * .035
     result = []
     for key, col in enumerate(notes.T):
-        boundaries = np.flatnonzero(np.diff(np.r_[False, col >= .24, False]))
+        active = col >= .24
+        active[1:-1] |= active[:-2] & active[2:] & (col[1:-1] >= .12)
+        boundaries = np.flatnonzero(np.diff(np.r_[False, active, False]))
         on = attacks[:, key]
         strikes = np.flatnonzero((on > .5) & (on > np.roll(on, 1)) & (on >= np.roll(on, -1)))
         for a, b in boundaries.reshape(-1, 2):
             cuts = [a, *strikes[(strikes > a+3) & (strikes < b-3)], b]
             for first, last in zip(cuts, cuts[1:]):
                 start, end = float(first * dt), min(length, float(last * dt))
-                if end-start >= .045:
+                if end-start >= .045 and not unsupported_octave(key, first, last):
                     result.append(dict(p=key+21, start=start, end=end,
                                        score=float(col[first:last].max()),
                                        v=int(np.clip(col[first:last].mean()*140, 20, 127))))
@@ -127,7 +198,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(409, [b'Motor ocupado.'])
         try:
             self.connection.settimeout(60)
-            mode, rate = self.path.strip('/').split('/')
+            mode, rate, *quality = self.path.strip('/').split('/')
+            if quality and (quality != ['hq'] or mode not in ('2', '4')):
+                raise ValueError('Calidad incompatible.')
             sr, size = int(rate), int(self.headers['Content-Length'])
             if mode not in ('2', '4', '6', 'notes') or sr not in (22050, 32000, 44100, 48000, 88200, 96000):
                 raise ValueError('Modo o frecuencia incompatible.')
@@ -140,7 +213,7 @@ class Handler(BaseHTTPRequestHandler):
             if mode == 'notes':
                 self.reply(200, [transcribe(data, sr)], 'application/json')
             else:
-                self.reply(200, separate(data, sr, int(mode)), 'application/octet-stream')
+                self.reply(200, separate(data, sr, int(mode), bool(quality)), 'application/octet-stream')
         except (BrokenPipeError, ConnectionResetError):
             pass
         except Exception as exc:

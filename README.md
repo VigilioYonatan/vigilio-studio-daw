@@ -262,6 +262,14 @@ Open **Producción** from the menu, a clip editor or Ctrl+K. Select clips in Arr
 
 The default installation supports local monophonic melody and drum detection. Polyphonic transcription and 2, 4 or 6 stem separation require the optional local processor. The DAW does not start it or install Python packages automatically.
 
+### Preparing large arrangements
+
+Stop playback, set the cursor or loop and open the resource monitor. Use **Caché de sintes** to choose a temporary stereo PCM budget (64 MiB by default, up to 512 MiB), then **Preparar sintes desde el cursor**. Set 256 MiB for the 128-track test below. This is a limit on stored audio, not total RAM. Playback uses the buffer only for an unchanged, eligible clip with matching boundaries and sample rate. Random variation stays fixed during those repeats. Clear the cache to change its budget. Long releases that cannot fit use live synthesis. Export always renders the original.
+
+### Synth tuning and touch
+
+In **Vigilio Synth → Global**, DRIFT sets the maximum slow pitch deviation in cents for each tonal oscillator bank. Start with 1–3 cents on a pad. Unison voices in one bank move together and the dedicated sub stays fixed. Zero disables the extra nodes. VEL CURVE shapes amplitude only, with 100 for linear response, lower values for gentler dynamics and higher values for more contrast. Both controls take effect on new notes. HQ Basic Shapes with exact positions use the harmonic series for unwarped tones.
+
 ### Optional audio processor on Windows
 
 1. Install 64-bit Python. Tested with Python 3.14. In the repository folder, run the following in PowerShell.
@@ -272,6 +280,8 @@ The default installation supports local monophonic melody and drum detection. Po
 
 2. Leave that terminal open. The first run installs packages into a dedicated environment under `%LOCALAPPDATA%\VigilioStudio\separation`. Demucs downloads the selected model on first use. Allow space for the Python environment, model cache and processing buffers.
 3. Open Studio on localhost or the VigilioYonatan GitHub Pages site. Select an audio clip up to 120 seconds long. Choose **Producción → Separar stems** or **Audio a MIDI → Acordes / polifonía**. Allow local network access for this site when requested.
+   - **Modelo → Demucs FT** is optional. Two stems use the vocal specialist alone. Four stems use four specialized models, requiring more memory, processing time and an initial download. Six stems use the standard 6s model. Restart the local processor after updating Studio. Compare results on the actual material.
+   - Transcription checks weaker octave candidates against the audio and keeps overlapping pitches distinct. Quantizing polyphonic notes merges duplicate starts of the same pitch. Inspect the preview, particularly for very quiet bass notes.
 4. Check the result before mixing. The separator estimates sources. The last stem includes the residual to preserve the sum. The original clip is muted. Stems are printed before track processing, so check sends and gain before comparing them. For MIDI, check octaves and false positives in the preview. The resulting instrument track starts muted.
 5. Press Ctrl+C in the processor terminal when finished. Saved MIDI and audio remain usable without the processor.
 
@@ -354,7 +364,10 @@ With Playwright and Chromium installed, run the audio and project round-trip che
 
     node tools/test-modular-rider.cjs
     node tools/test-synth-precision.cjs
+    node tools/test-large-session.cjs
     node tools/bench-live-synth.cjs 4456a30
+
+The large-session test uses 128 instrument tracks and 8,192 clips. It checks cache invalidation, reports median UI timings and renders a short stereo loop. Set VD_LARGE=1 to also test prepared playback in test-large-session.cjs or to run a separate live 128-chain stress test in bench-live-synth.cjs. Run tools/test-vigilio-engine.py with the processor environment for model and reconstruction checks. It downloads all tested models on first use.
 
 The optional Git commit selects a baseline HTML file. Each trial uses a real-time AudioContext in headless Chromium, one sustained three-unison voice, modulated filter and compressor per chain. CPU is measured in equivalent cores across browser processes. Windows memory totals include shared pages. A missing underrun counter is reported as null. These short runs do not establish a safe live track count for a hardware audio interface.
 
