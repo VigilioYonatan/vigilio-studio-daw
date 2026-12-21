@@ -256,6 +256,29 @@ You need a desktop browser and Python 3 to serve the app on localhost. The stati
 
 Open [the local studio](http://127.0.0.1:8080/). Load a template, select a clip, and press **Play** to start the audio engine.
 
+## Production tools
+
+Open **Producción** from the menu, a clip editor or Ctrl+K. Select clips in Arrangement before opening Multiclip. Uncheck a layer to keep it visible without applying edits. Use the arrow in a Session slot to choose a follow action. **Resampling / Freeze** is also available from the device chain.
+
+The default installation supports local monophonic melody and drum detection. Polyphonic transcription and 2, 4 or 6 stem separation require the optional local processor. The DAW does not start it or install Python packages automatically.
+
+### Optional audio processor on Windows
+
+1. Install 64-bit Python. Tested with Python 3.14. In the repository folder, run the following in PowerShell.
+
+   ```powershell
+   .\tools\start-vigilio-engine.ps1
+   ```
+
+2. Leave that terminal open. The first run installs packages into a dedicated environment under `%LOCALAPPDATA%\VigilioStudio\separation`. Demucs downloads the selected model on first use. Allow space for the Python environment, model cache and processing buffers.
+3. Open Studio on localhost or the VigilioYonatan GitHub Pages site. Select an audio clip up to 120 seconds long. Choose **Producción → Separar stems** or **Audio a MIDI → Acordes / polifonía**. Allow local network access for this site when requested.
+4. Check the result before mixing. The separator estimates sources. The last stem includes the residual to preserve the sum. The original clip is muted. Stems are printed before track processing, so check sends and gain before comparing them. For MIDI, check octaves and false positives in the preview. The resulting instrument track starts muted.
+5. Press Ctrl+C in the processor terminal when finished. Saved MIDI and audio remain usable without the processor.
+
+The processor accepts one job at a time on `127.0.0.1:18742`. Audio stays on the machine. Closing the panel discards pending results. Inference already running can take time to finish. For longer tracks work on separate clips and check the joins. Model extraction accuracy varies by source. The browser checks both the channel layout and the expected byte count before inserting any tracks.
+
+Freeze through an insert supports individual audio and instrument tracks in Arrangement. Use resampling for groups, layered instrument racks and tracks with external modulation. Leave enough tail for reverbs. Flatten converts the rendered section after confirmation and keeps the remaining inserts. Save a project copy before converting.
+
 ## Architecture and Files
 
 Vigilio uses HTML, CSS, and JavaScript, with Web Audio for the engine and IndexedDB for browser storage. The service worker caches the core app at installation. Academy modules are cached on first use.

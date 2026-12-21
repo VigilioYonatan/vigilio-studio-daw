@@ -1,4 +1,4 @@
-/* Vigilio Instrument Art v206 */
+/* Vigilio Instrument Art v207 */
 window.VigilioInstrumentArt=(()=>{
 'use strict';
 // All artwork is local. Gradients have instance-specific IDs because the dock,
