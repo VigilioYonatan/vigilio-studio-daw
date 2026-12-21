@@ -65,7 +65,7 @@ async function checkFactoryReset(page,control,initial){
    const root=document.querySelector(selector),items=[];
    for(const card of root.querySelectorAll('.vd-devcard[data-devtype]')){
     const type=card.dataset.devtype;
-    const node=card.querySelector(type==='rack'?'[data-rackch]':type==='eq8'?'[data-eqf]':'[data-devp]');
+    const node=card.querySelector(type==='rack'?'[data-rackch]':type==='eq8'?'[data-eqf]':'input[data-devp]');
     if(!node)throw Error('No control for '+type);
     const value=node.value;
     node.value=+value===+node.max?node.min:node.max;
@@ -76,14 +76,14 @@ async function checkFactoryReset(page,control,initial){
   },selector);
   const changed=await probe('#vdChainHost');await settle(page);
   const report=async()=>page.evaluate(()=>Array.from(document.querySelectorAll('#vdChainHost .vd-devcard[data-devtype]'),card=>[card.dataset.devtype,card.querySelector('.vd-param-trigger')?.textContent,card.querySelectorAll('[data-vd-param-edited]').length]));
-  assert.equal(new Set(types).size,19);
+  assert.equal(new Set(types).size,25);
   for(const [type,badge,count] of await report()){
    assert.equal(badge,'1',type);assert.ok(count>0,type);
   }
   for(const [id,type,value] of changed){
    await page.evaluate(({id,type,value})=>{
    const card=document.querySelector('[data-devid="'+id+'"].vd-devcard');
-   const node=card.querySelector(type==='rack'?'[data-rackch]':type==='eq8'?'[data-eqf]':'[data-devp]');
+   const node=card.querySelector(type==='rack'?'[data-rackch]':type==='eq8'?'[data-eqf]':'input[data-devp]');
    node.value=value;node.dispatchEvent(new Event('input',{bubbles:true}));
    },{id,type,value});
   }
@@ -136,7 +136,7 @@ async function checkFactoryReset(page,control,initial){
   assert.equal(await marked(),false);
   await page.close();
  }
- console.log('Factory marks: saved reference, Synth, 19 devices, EQ reset, native instruments, Drum Rack');
+ console.log('Factory marks: saved reference, Synth, 25 devices, EQ reset, native instruments, Drum Rack');
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e,errors);process.exitCode=1});

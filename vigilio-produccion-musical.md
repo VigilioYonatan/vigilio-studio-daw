@@ -487,6 +487,13 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Fuente MIDI.** En reproducción elige la pista y las notas antes o después de los MIDI FX. El selector del propio rack lee la entrada para evitar ciclos. En Session se leen los clips lanzados. Para tocar en directo usa la propia pista. La modulación del mezclador es compartida y algunos instrumentos leen parámetros solo al iniciar cada nota.
 - **Step Sequencer.** Dibuja de 1 a 32 niveles o empieza con un patrón. La división indica cuánto dura un paso. Con 16 pasos a 1/16 completas un compás de 4/4. Cambia el sentido, ajusta swing, acorta el tramo activo con gate o enlaza niveles con slide. En la gráfica usa ← y → para elegir el paso y ↑ y ↓ para editarlo. Vincula uno o varios destinos compatibles y pulsa **Aplicar y seguir**.
 - **Shaper MIDI.** Cambia Transporte a Shaper MIDI, elige la pista del arreglo y filtra por número MIDI y velocity mínima. Con una curva de 1/4, cada nota válida vuelve al principio de la forma. Al terminar vuelve al valor base o repite si activas Repetir. Puedes elegir Notas del clip o Después de MIDI FX y capas. Para evitar ciclos, un Shaper MIDI que mueve el selector de notas toma el disparo de las notas originales para ese destino. El disparo del Shaper usa Arrangement y no recibe directamente el teclado externo mientras tocas.
+- **Dinámica avanzada.** En Device Chain añade Dynamic EQ Pro (dyneq), Transient Shaper Pro (transient), Multiband Dynamics (multidyn) o Glue Compressor Pro (gluebus). Se pueden insertar también en ramas o en Master FX. Requieren AudioWorklet. Conserva los efectos anteriores para reproducir mezclas antiguas. En pista, mantén los botones de escucha durante la reproducción. Se sueltan al dejar de pulsar y quedan fuera del render. Los indicadores muestran el cambio dinámico de la banda antes de Mix y ganancia de salida.
+- **Detector.** En pista elige una fuente interna o usa una pista externa en EQ, Transient y Glue. En el EQ activa B1–B4 por separado. Usa Filtro solo para localizar el problema. El rango con signo limita la corrección sobre el umbral. RMS al 0 % detecta pico y al 100 % usa potencia media. Compara Attack y Sustain con Diferencia para separar el golpe de la cola. En Glue empieza con una reducción de 1 a 2 dB y compara a igual nivel.
+- **Multibanda.** Solo banda permite escuchar el reparto de los dos cruces LR4. Ratio controla la compresión superior y Bajos niveles actúa bajo el umbral inferior, que queda acotado al superior. Usa valores positivos para recuperar detalle y negativos para expandir. Cantidad interpola sobre las ramas con fase compensada. La suma plana conserva la magnitud pero gira la fase. Para comparar con la ruta original usa bypass.
+- **Mid/Side Rack.** Añádelo al final de Device Chain. Mid y Side parten de (L + R) / 2 y (L − R) / 2. Añade efectos a cada rama, aísla con S y revisa en mono. Las ramas vuelven a mono antes de decodificar. El canal Side desaparece en la suma mono. Si mezclas señales filtradas en paralelo revisa la fase.
+- **True Peak.** En Master el detector 4× enlaza ambos canales. Lookahead (1–10 ms) añade latencia, ajústalo antes de reproducir. Auto release adapta la recuperación a la reducción sostenida. El margen (0–2 dB) baja el objetivo respecto al techo. La exportación con limitador mide de nuevo y aplica seguridad si hace falta. Revisa el informe final. El clipper de respaldo no controla picos entre muestras.
+- **Reference Matching.** En Reference Lab carga A y prepara A/B. Compara diez bandas de energía estéreo con sonoridad igualada. B − A positivo señala un exceso relativo en la mezcla. Elige tramos equivalentes, comprueba el oído y ajusta el EQ manualmente. La referencia no se imprime.
+- **Phase Alignment.** Selecciona un ataque común a dos capas en Arrangement y abre Comparar dos capas en el efecto. Se analizan hasta cuatro segundos de pistas individuales sin retornos. Solo se ofrece insertar una corrección editable cuando hay correlación suficiente sin ambigüedad. Retarda la capa que llega antes, comprueba Ø y revisa en mono. All-pass rota la fase alrededor de una frecuencia sin corregir por sí solo un desfase temporal. El retardo elegido es intencional y queda fuera de la compensación automática.
 - **Matriz global.** Desde la cadena de dispositivos abre Matriz global para revisar las conexiones del panel Modulación en todas las pistas. Busca por nombre, pista, fuente o estado. Revisar localiza orígenes o destinos ausentes. Pulsa una fuente para abrir el editor de esa pista. Los extremos aquí son porcentajes del recorrido. En el editor se indican las unidades del parámetro. Activar y Pausar afectan a todos los resultados filtrados, incluidas otras páginas. Aplicar agrupa los cambios en una acción de deshacer. Los LFO internos de un sintetizador se editan dentro del instrumento.
 - **Macro Variations.** Captura hasta 16 combinaciones de valores manuales por pista. Puedes renombrar, actualizar o quitar cada variación. Recuperar en el editor modifica el borrador. Pulsa Aplicar para escuchar o usa Recuperar directamente en la cadena. Mezclar con interpola entre dos variaciones. Fijar al recuperar excluye esa macro de la recuperación y de la mezcla. Los carriles de automatización conservan la prioridad.
 - **Random.** Genera variaciones en Hz o sincronizadas al tempo. Elige distribución uniforme, hacia el centro o hacia los extremos. Suavidad a 0 % produce saltos y a 100 % enlaza cada punto con el siguiente. Repetir cada N define un patrón de 1 a 128 puntos. En 0 no hay un ciclo corto. La semilla permite volver a la misma posición del proyecto sin cambiar la secuencia. Prueba una variación pequeña sobre Cutoff a 1/8.
@@ -1627,7 +1634,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-747 parámetros de 35 familias en v205. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+846 parámetros de 40 familias en v206. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 315
 
@@ -2452,6 +2459,127 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | writtenDb | Curva | number · dB | -18 a 12 | — | 0 | — | Sí | — |
 | read | Lectura | number · % | 0 a 100 | — | 0 | — | Sí | — |
 
+#### Phase Alignment · phasealign · 5
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rotate | All-pass | boolean | — | — | false | — | No | — |
+| invert | Ø Invertir | boolean | — | — | false | — | No | — |
+| delayMs | Retardo | number · ms | 0 a 50 | 0.001 | 0 | — | Sí | — |
+| freq | Frecuencia | number · Hz | 25 a 18000 | 1 | 300 | — | Sí | — |
+| q | Q | number | 0.1 a 8 | 0.01 | 0.7 | — | Sí | — |
+
+#### Dynamic EQ Pro · dyneq · 36
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| mix | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| outDb | Salida | number · dB | -24 a 12 | 0.5 | 0 | — | Sí | — |
+| knee | Knee | number · dB | 0 a 24 | 0.5 | 6 | — | Sí | — |
+| rms | RMS | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
+| b0on | 1 · Activa | number | 0 a 1 | 1 | 0 | — | Sí | — |
+| b0freq | 1 · Frecuencia | number · Hz | 25 a 20000 | 1 | 100 | — | Sí | — |
+| b0q | 1 · Q | number | 0.25 a 16 | 0.05 | 1.4 | — | Sí | — |
+| b0threshold | 1 · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
+| b0ratio | 1 · Ratio | number · :1 | 1 a 20 | 0.1 | 3 | — | Sí | — |
+| b0range | 1 · Rango | number · dB | -18 a 12 | 0.5 | -5 | — | Sí | — |
+| b0attack | 1 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
+| b0release | 1 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b1on | 2 · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b1freq | 2 · Frecuencia | number · Hz | 25 a 20000 | 1 | 320 | — | Sí | — |
+| b1q | 2 · Q | number | 0.25 a 16 | 0.05 | 1.4 | — | Sí | — |
+| b1threshold | 2 · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
+| b1ratio | 2 · Ratio | number · :1 | 1 a 20 | 0.1 | 3 | — | Sí | — |
+| b1range | 2 · Rango | number · dB | -18 a 12 | 0.5 | -5 | — | Sí | — |
+| b1attack | 2 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
+| b1release | 2 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b2on | 3 · Activa | number | 0 a 1 | 1 | 0 | — | Sí | — |
+| b2freq | 3 · Frecuencia | number · Hz | 25 a 20000 | 1 | 2800 | — | Sí | — |
+| b2q | 3 · Q | number | 0.25 a 16 | 0.05 | 1.4 | — | Sí | — |
+| b2threshold | 3 · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
+| b2ratio | 3 · Ratio | number · :1 | 1 a 20 | 0.1 | 3 | — | Sí | — |
+| b2range | 3 · Rango | number · dB | -18 a 12 | 0.5 | -5 | — | Sí | — |
+| b2attack | 3 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
+| b2release | 3 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b3on | 4 · Activa | number | 0 a 1 | 1 | 0 | — | Sí | — |
+| b3freq | 4 · Frecuencia | number · Hz | 25 a 20000 | 1 | 7300 | — | Sí | — |
+| b3q | 4 · Q | number | 0.25 a 16 | 0.05 | 1.4 | — | Sí | — |
+| b3threshold | 4 · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
+| b3ratio | 4 · Ratio | number · :1 | 1 a 20 | 0.1 | 3 | — | Sí | — |
+| b3range | 4 · Rango | number · dB | -18 a 12 | 0.5 | -5 | — | Sí | — |
+| b3attack | 4 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
+| b3release | 4 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+
+#### Transient Shaper Pro · transient · 10
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| punch | Attack | number · % | -100 a 100 | 1 | 20 | — | Sí | — |
+| body | Sustain | number · % | -100 a 100 | 1 | -10 | — | Sí | — |
+| snap | Respuesta | number · ms | 0.1 a 12 | 0.1 | 0.6 | — | Sí | — |
+| length | Ventana | number · ms | 15 a 250 | 1 | 45 | — | Sí | — |
+| tail | Cola | number · ms | 30 a 900 | 1 | 180 | — | Sí | — |
+| sense | Sensibilidad | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
+| floor | Piso | number · dB | -90 a -20 | 0.5 | -65 | — | Sí | — |
+| detHP | HPF detector | number · Hz | 10 a 1200 | 1 | 70 | — | Sí | — |
+| mix | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| outDb | Salida | number · dB | -24 a 12 | 0.5 | 0 | — | Sí | — |
+
+#### Multiband Dynamics · multidyn · 33
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| xLow | Cruce grave | number · Hz | 40 a 700 | 1 | 160 | — | Sí | — |
+| xHigh | Cruce agudo | number · Hz | 800 a 14000 | 1 | 3200 | — | Sí | — |
+| amount | Cantidad | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| outDb | Salida | number · dB | -24 a 12 | 0.5 | 0 | — | Sí | — |
+| knee | Knee | number · dB | 0 a 24 | 0.5 | 6 | — | Sí | — |
+| rms | RMS | number · % | 0 a 100 | 1 | 75 | — | Sí | — |
+| b0on | Low · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b0threshold | Low · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
+| b0ratio | Low · Ratio | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
+| b0below | Low · Umbral inf. | number · dB | -84 a -1 | 0.5 | -48 | — | Sí | — |
+| b0lift | Low · Bajos niveles | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b0range | Low · Límite | number · dB | 0 a 36 | 0.5 | 10 | — | Sí | — |
+| b0attack | Low · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
+| b0release | Low · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b0trim | Low · Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| b1on | Mid · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b1threshold | Mid · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
+| b1ratio | Mid · Ratio | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
+| b1below | Mid · Umbral inf. | number · dB | -84 a -1 | 0.5 | -48 | — | Sí | — |
+| b1lift | Mid · Bajos niveles | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b1range | Mid · Límite | number · dB | 0 a 36 | 0.5 | 10 | — | Sí | — |
+| b1attack | Mid · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
+| b1release | Mid · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b1trim | Mid · Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| b2on | High · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b2threshold | High · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
+| b2ratio | High · Ratio | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
+| b2below | High · Umbral inf. | number · dB | -84 a -1 | 0.5 | -48 | — | Sí | — |
+| b2lift | High · Bajos niveles | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b2range | High · Límite | number · dB | 0 a 36 | 0.5 | 10 | — | Sí | — |
+| b2attack | High · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
+| b2release | High · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b2trim | High · Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+
+#### Glue Compressor Pro · gluebus · 12
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| threshold | Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
+| ratio | Ratio | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
+| attack | Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
+| release | Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| knee | Knee | number · dB | 0 a 24 | 0.5 | 6 | — | Sí | — |
+| range | Límite | number · dB | 0 a 36 | 0.5 | 10 | — | Sí | — |
+| adaptive | Auto release | number · % | 0 a 100 | 1 | 50 | — | Sí | — |
+| rms | RMS | number · % | 0 a 100 | 1 | 85 | — | Sí | — |
+| detHP | HPF detector | number · Hz | 10 a 1200 | 1 | 70 | — | Sí | — |
+| makeup | Makeup | number · dB | -12 a 24 | 0.5 | 0 | — | Sí | — |
+| mix | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| outDb | Salida | number · dB | -24 a 12 | 0.5 | 0 | — | Sí | — |
+
 #### Comb Feedback · combfb · 4
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
@@ -2545,7 +2673,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | solo | — | boolean | — | — | — | — | No | — |
 | cutoff | — | number | 60 a 19000 | — | — | — | Sí | — |
 
-#### Master · master · 9
+#### Master · master · 12
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2555,7 +2683,10 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | bassHz | — | number | 40 a 260 | — | — | — | No | — |
 | limiterOn | — | boolean | — | — | — | — | No | — |
 | ceilDb | — | number | -12 a -0.1 | — | — | — | No | — |
-| limRelease | — | number | 5 a 500 | — | — | — | No | — |
+| limRelease | — | number | 20 a 500 | — | — | — | No | — |
+| limLook | Anticipación | number · ms | 1 a 10 | — | — | — | No | — |
+| limAuto | Auto release | number · % | 0 a 100 | — | — | — | No | — |
+| limGuard | Margen | number · dB | 0 a 2 | — | — | — | No | — |
 | revMix | — | number | 0 a 1 | — | — | — | No | — |
 | dlMix | — | number | 0 a 1 | — | — | — | No | — |
 

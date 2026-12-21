@@ -58,8 +58,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
   await p.click('#vdClearSolos');
   console.log('Multi, exclusive, hold, restore, selection, safe and mute isolation OK');
   await p.click('#vdViewUtilBtn');await settle(p);
-  assert.equal(await p.locator('#s3uPanel .s3u-card').first().locator('.vd-knob').count(),5);
-  for(const [name,key] of [['GainDb','gainDb'],['Width','width'],['BassFreq','bassHz'],['SatDrive','satDrive'],['LimiterRelease','limRelease']]){
+  assert.equal(await p.locator('#s3uPanel .s3u-card').first().locator('.vd-knob').count(),8);
+  for(const [name,key] of [['GainDb','gainDb'],['Width','width'],['BassFreq','bassHz'],['SatDrive','satDrive'],['LimiterRelease','limRelease'],['LimiterLook','limLook'],['LimiterAuto','limAuto'],['LimiterGuard','limGuard']]){
    const dial=p.locator('#s3u'+name),before=Number(await dial.inputValue());
    await dial.focus();await p.keyboard.press('ArrowUp');
    assert.equal(await p.evaluate(k=>VigilioDAW.getProject().master[k],key),before+Number(await dial.getAttribute('step')),name);

@@ -63,7 +63,7 @@ const bank=VigilioNativeBank,counts={},bad=[],seen=new Set(),dups=[],hashes=new 
  const grooves=bank.list().filter(e=>e.family==='drum').flatMap(e=>[0,1].map(t=>JSON.stringify(bank.detail(e,t).notes)));
  if(new Set(grooves).size!==120)throw Error('Repeated grooves');
  const data=await VigilioProduction.nativeBank({family:'vwinds',limit:1});
-if(new Set(bank.list().map(e=>JSON.stringify([e.family,e.params]))).size!==761)throw Error('Repeated settings');
+if(new Set(bank.list().map(e=>JSON.stringify([e.family,e.params]))).size!==777)throw Error('Repeated settings');
 for(const e of bank.list()){
  const group=counts[e.family]??={n:0,min:99,max:0};
  for(const take of e.family==='drum'?[0,1]:[0]){
@@ -85,7 +85,7 @@ return {winds:data.total,dups,bad:bad.slice(0,4),failures:bad.length,unique:hash
  assert.equal(result.winds,50);
  assert.equal(result.failures,0);
  assert.deepEqual(result.dups,[]);
- assert.equal(result.unique,821);
+ assert.equal(result.unique,837);
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

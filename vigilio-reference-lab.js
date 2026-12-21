@@ -1,4 +1,4 @@
-/* Vigilio Reference Lab v205 */
+/* Vigilio Reference Lab v206 */
 window.VigilioReferenceLab=(()=>{
  'use strict';
  const db=v=>20*Math.log10(Math.max(1e-6,v));
@@ -59,6 +59,94 @@ window.VigilioReferenceLab=(()=>{
    }
   };
  }
+ // Compare integrated stereo power, not a mono sum (anti-phase material matters).
+ const edges=[25,60,120,250,500,1000,2000,4000,8000,16000,20000];
+ function balance(ch,sr,level){
+  const size=sr>=80000?8192:4096,bins=new Float64Array(edges.length-1);
+  const win=Float64Array.from({length:size},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/size));
+  const real=new Float64Array(size),imag=new Float64Array(size);
+  const span=Math.max(0,ch[0].length-size),frames=Math.min(96,1+Math.ceil(span/(size/2)));
+  for(const x of ch)for(let k=0;k<frames;k++){
+   const offset=Math.round(k*span/Math.max(1,frames-1));
+   for(let i=0;i<size;i++)real[i]=(x[offset+i]||0)*win[i];
+   imag.fill(0);window.vdSpectrumFFT(real,imag);
+   let band=0;
+   for(let i=Math.ceil(edges[0]*size/sr);i<size/2;i++){
+    const hz=i*sr/size;
+    while(hz>=edges[band+1])band++;
+    if(band>=bins.length)break;
+    bins[band]+=real[i]**2+imag[i]**2;
+   }
+  }
+  return bins.map(v=>db(Math.sqrt(v*2/(size*size*.375*frames*ch.length))*level));
+ }
+ function showMatch(box,clips,gains,sr){
+  const [a,b]=clips.map((ch,i)=>balance(ch,sr,gains[i]));
+  const hz=f=>f>=1000?f/1000+'k':f;
+  const rows=[];
+  for(let i=0;i<a.length;i++){
+   const upper=Math.min(edges[i+1],sr/2);
+   if(upper<=edges[i])break;
+   const delta=b[i]-a[i],weak=Math.min(a[i],b[i])<-78;
+   const label=hz(edges[i])+'–'+hz(upper);
+   const bar=x=>`<span style="width:${clamp((x+78)*100/78,0,100)}%"></span>`;
+   rows.push(`<div class="match-row"><span>${label}</span><div>${bar(a[i])}${bar(b[i])}</div>
+    <span>${a[i].toFixed(1)}</span><span>${b[i].toFixed(1)}</span><strong style="color:${weak?'inherit':delta>0?'#ffa769':'#73d9ff'}">${weak?'—':(delta>0?'+':'')+delta.toFixed(1)}</strong></div>`);
+  }
+  box.innerHTML=`<b>Reference Matching</b><div class="match-row"><span>Hz</span><span>Nivel · dB</span><span style="color:#73d9ff">A</span><span style="color:#ffa769">B</span><span>B − A</span></div>${rows.join('')}<small>Nivel RMS por banda con sonoridad igualada. + indica más energía en tu mezcla. — indica señal insuficiente. Compara partes musicales equivalentes antes de ecualizar.</small>`;
+ }
+ // FFT cross-correlation of a common high-energy region. Normalize each lag
+ // over the actual overlap, retaining the sign for polarity inversion.
+ function phase(a,b,sr){
+  const len=Math.min(a[0].length,b[0].length),n=Math.min(65536,len);
+  const limit=Math.min(Math.floor(sr*.05),n>>2);
+  if(n<1024)throw Error('Selecciona un tramo más largo.');
+  const channels=Math.min(a.length,b.length);
+  let start=0,max=0;
+  for(let pos=0;pos<len;pos+=n>>1){
+   const first=Math.min(pos,len-n);
+   let aa=0,bb=0;
+   for(let ch=0;ch<channels;ch++)for(let i=first;i<first+n;i++){
+    aa+=a[ch][i]**2;bb+=b[ch][i]**2;
+   }
+   if(aa*bb>max){start=first;max=aa*bb;}
+   if(first===len-n)break;
+  }
+  const size=2**Math.ceil(Math.log2(2*n)),real=new Float64Array(size),imag=new Float64Array(size);
+  const ea=new Float64Array(n+1),eb=new Float64Array(n+1);
+  const x=new Float64Array(size),y=new Float64Array(size),u=new Float64Array(size),v=new Float64Array(size);
+  for(let ch=0;ch<channels;ch++){
+   x.fill(0);y.fill(0);u.fill(0);v.fill(0);
+   for(let i=0;i<n;i++){
+    x[i]=a[ch][i+start];u[i]=b[ch][i+start];
+    ea[i+1]+=x[i]**2;eb[i+1]+=u[i]**2;
+   }
+   window.vdSpectrumFFT(x,y);window.vdSpectrumFFT(u,v);
+   for(let i=0;i<size;i++){
+    real[i]+=x[i]*u[i]+y[i]*v[i];
+    imag[i]+=x[i]*v[i]-y[i]*u[i];
+   }
+  }
+  for(let i=1;i<=n;i++){ea[i]+=ea[i-1];eb[i]+=eb[i-1];}
+  if(Math.min(ea[n],eb[n])<1e-10*n)throw Error('Hay una capa en silencio. Selecciona un tramo con ambas pistas.');
+  window.vdSpectrumFFT(real,imag,true);
+  const corr=k=>{
+   const l=Math.max(0,-k),r=Math.max(0,k);
+   const norm=Math.sqrt((ea[n-r]-ea[l])*(eb[n-l]-eb[r]));
+   return norm>1e-10?clamp(real[k<0?size+k:k]/norm,-1,1):0;
+  };
+  const before=corr(0);
+  let score=before,lag=0;
+  for(let i=1;i<=limit;i++)for(const k of [i,-i]){
+   const value=corr(k);
+   if(Math.abs(value)>Math.abs(score)+1e-7){lag=k;score=value;}
+  }
+  let rival=0;
+  for(let k=-limit;k<=limit;k++)if(Math.abs(k-lag)>Math.max(5,sr*.0005))rival=Math.max(rival,Math.abs(corr(k)));
+  const left=Math.abs(corr(lag-1)),right=Math.abs(corr(lag+1)),curve=2*Math.abs(score)-left-right;
+  const fine=curve>1e-7?clamp(.5*(right-left)/curve,-.5,.5):0;
+  return {before,score,lag:lag+fine,invert:score<0,reliable:Math.abs(score)>=.55&&Math.abs(score)-rival>.025&&Math.abs(lag)<limit};
+ }
  function open(options){
   if(document.getElementById('vdMatchLab'))return;
   const ui=document.createElement('dialog');ui.id='vdMatchLab';ui.setAttribute('aria-label','Reference Lab');
@@ -75,6 +163,11 @@ window.VigilioReferenceLab=(()=>{
    #vdMatchLab .graph{position:relative;background:#0a111b;margin-block:10px;border-radius:6px;overflow:hidden}
    #vdMatchLab canvas{width:100%;display:block}#vdMatchLab i{position:absolute;inset:0 auto 0 0;width:1px;background:white}
    #vdMatchLab output{display:block;white-space:pre-line;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+   #vdMatchLab .match-row{display:grid;grid-template-columns:64px 1fr repeat(3,42px);align-items:center;gap:2px;text-align:right;font:11px monospace;margin:6px 0}
+   #vdMatchLab .match-row>:first-child{text-align:left}
+   #vdMatchLab .match-row div{background:#070e16}
+   #vdMatchLab .match-row div span{display:block;height:4px;background:#73d9ff}
+   #vdMatchLab .match-row div span+span{background:#ffa769;margin-top:2px}
   </style>
   <header><b>Reference Lab</b><button data-close>Cerrar ✕</button></header>
   <div class="ctrl"><button data-file>Cargar referencia A</button><input hidden type="file" accept="audio/*"><span data-name style="overflow-wrap:anywhere"></span></div>
@@ -86,7 +179,7 @@ window.VigilioReferenceLab=(()=>{
   <div class="graph"><canvas width="640" height="156" aria-label="Picos de A arriba y B abajo"></canvas><i hidden></i></div>
   <div class="ctrl"><button data-take="0" disabled>A · Original</button><button data-take="1" disabled>B · Mezcla</button>
    <button data-take="2" disabled>Δ · A − B</button><select aria-label="Escucha"><option value="stereo">Estéreo</option><option value="mid">Mono · Mid</option><option value="side">Side</option></select><button data-stop>■ Parar</button></div>
-  <output role="status"></output>
+  <output role="status"></output><section data-tonal></section>
   <small>B es una captura del máster. Vuelve a prepararla si editas el proyecto. Δ incluye diferencias de fase y tiempo. La referencia queda fuera de la exportación.</small>`;
   document.body.append(ui);
   const el=s=>ui.querySelector(s),status=el('[role=status]'),info=el('[data-info]'),line=el('i');
@@ -99,7 +192,7 @@ window.VigilioReferenceLab=(()=>{
    buttons.forEach(btn=>btn.setAttribute('aria-pressed','false'));
   }
   function clear(){
-   ++token;stop();clips=null;
+   ++token;stop();clips=null;el('[data-tonal]').replaceChildren();
    buttons.forEach(btn=>btn.disabled=true);info.textContent='Prepara los fragmentos para comparar.';
    el('canvas').getContext('2d').clearRect(0,0,640,156);status.textContent='';
   }
@@ -139,6 +232,7 @@ window.VigilioReferenceLab=(()=>{
      info.textContent+='\nLimitador B · reducción máx. '+report.gainReductionDb.toFixed(2)+' dB · media '+report.averageGrDb.toFixed(2)+' dB';
     }
     scope(el('canvas'),measurements,gains);
+    showMatch(el('[data-tonal]'),clips,gains,sr);
     status.textContent='Escucha a '+(measurements[0].lufsI+db(gains[0])).toFixed(1)+' LUFS · '+sync+' · '+report.clippedSamples+' muestras recortadas en B';
     buttons.forEach(button=>button.disabled=false);
    }catch(err){if(id===token)status.textContent=err.message;}
@@ -160,5 +254,5 @@ window.VigilioReferenceLab=(()=>{
   ui.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')ui.close();};
   ui.showModal();
  }
- return Object.freeze({open,describe,match});
+ return Object.freeze({open,describe,match,balance,phase});
 })();

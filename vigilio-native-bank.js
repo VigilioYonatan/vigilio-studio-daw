@@ -1,8 +1,8 @@
-/* Vigilio · Bancos nativos v205. No PCM or project data in catalogue entries. */
+/* Vigilio · Bancos nativos v206. No PCM or project data in catalogue entries. */
 window.VigilioNativeBank=(()=>{
 'use strict';
 const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const names={vguitarpro:'V-Guitar Pro',vpiano:'V-Piano',vorchestra:'V-Orchestral Strings',vwoodwinds:'V-Woodwinds',vbrass:'V-Brass',bassharm:'V-Bass Harmonics',rider:'V-Rider',vguitar:'V-Chicha Guitar',vwinds:'V-Andes Winds',vstrings:'V-Andes Strings',vkeys:'V-Cumbia Keys',vbass:'V-Latin Bass',vperc:'V-Percussion',vsampler:'V-Sampler',drum:'Drum Rack',amp:'V-Amp',eq8:'EQ Eight',comp:'Glue Comp',gate:'Gate',deesser:'De-Esser',sat:'Saturator',trans:'Transient Shaper',mb:'Multiband',trackfx:'Delay y reverb',util:'Utility',shaper:'Shaper',colour:'Colour Resonator'};
+const names={dyneq:'Dynamic EQ Pro',transient:'Transient Shaper Pro',multidyn:'Multiband Dynamics',gluebus:'Glue Compressor Pro',vguitarpro:'V-Guitar Pro',vpiano:'V-Piano',vorchestra:'V-Orchestral Strings',vwoodwinds:'V-Woodwinds',vbrass:'V-Brass',bassharm:'V-Bass Harmonics',rider:'V-Rider',vguitar:'V-Chicha Guitar',vwinds:'V-Andes Winds',vstrings:'V-Andes Strings',vkeys:'V-Cumbia Keys',vbass:'V-Latin Bass',vperc:'V-Percussion',vsampler:'V-Sampler',drum:'Drum Rack',amp:'V-Amp',eq8:'EQ Eight',comp:'Glue Comp',gate:'Gate',deesser:'De-Esser',sat:'Saturator',trans:'Transient Shaper',mb:'Multiband',trackfx:'Delay y reverb',util:'Utility',shaper:'Shaper',colour:'Colour Resonator'};
 const styles={
  score:['Cinemático',78],pulse:['Pulso orquestal',118],jazz:['Jazz',112],chamber:['Música de cámara',82],
  ch:['Chicha peruana',100],sel:['Cumbia amazónica',108],nor:['Cumbia norteña',98],hu:['Huayno',98],aya:['Huayno ayacuchano',92],cus:['Carnaval cusqueño',112],pun:['Sikuri · Puno',104],yar:['Yaraví',72],and:['Fusión andina',96],car:['Carnaval andino',115],rom:['Cumbia romántica',94],bac:['Bachata',128],bol:['Bolero',84],fun:['Funk latino',106],vil:['Cumbia villera',92],sal:['Salsa',103],mer:['Merengue',132],reg:['Reggaetón',94],pop:['Pop latino',105],cumb:['Cumbia peruana',102],
@@ -145,6 +145,10 @@ function settings(e){
 }
 // Audition curves and applied controls share the same values. No source IDs in FX patches.
 const recipes={
+ dyneq:['Voz · eses|Bajo · resonancia|Lead · dureza|Caja de guitarra',i=>({b1freq:[6800,114,3100,265][i],b1q:[2,4,1.8,2.4][i],b1range:[-6,-4,-3,-3][i],b1threshold:[-34,-21,-28,-26][i],b1attack:[1,14,4,8][i],b1release:[70,190,105,150][i]})],
+ transient:['Kick · pegada|Snare · corta|Púa suave|Percusión abierta',i=>({punch:[38,20,-30,12][i],body:[-14,-40,6,25][i],length:[45,30,32,70][i],mix:[75,82,90,65][i]})],
+ multidyn:['Sub estable|Voz · detalle|Platos suaves|Bus ligero',i=>({xLow:[112,185,210,155][i],xHigh:[2600,4500,5800,3100][i],b0ratio:[3,1,1,1.5][i],b1ratio:[1,2,1,1.5][i],b2ratio:[1,1.4,3,1.5][i],b0threshold:-24,b1threshold:-23,b2threshold:-32,b1lift:i===1?24:0,amount:[85,68,78,34][i]})],
+ gluebus:['Drum bus|Mezcla suave|Paralela|Teclas juntas',i=>({ratio:[4,2,8,2][i],attack:[24,30,3,15][i],release:[95,250,74,160][i],threshold:[-20,-14,-32,-23][i],range:[5,2,15,4][i],mix:[82,100,32,80][i],detHP:[85,110,62,100][i]})],
  bassharm:['DnB Sub|Liquid Warm|Neuro Reese|Halftime Deep|Dancefloor|Dubstep|Reguetón|808',i=>({frequency:[95,90,115,75,105,125,110,85][i],amount:[23,18,33,26,28,37,32,21][i],even:[68,92,42,77,60,25,73,55][i],listen:0})],
  rider:['Bajo estable|Reese suave|Voz al frente|Diálogo|Instrumento|Solo recorte',i=>({targetDb:[-18,-20,-19,-21,-22,-18][i],rise:[2,2,4,5,3,0][i],cut:[4,3,6,7,4,6][i],response:[170,290,120,95,220,140][i],floorDb:[-48,-49,-48,-45,-52,-52][i],mix:100})],
  amp:['Chicha limeña|Selva wah|Trujillo clean|Fuzz vintage|Estudio|Bachata corta|Bolero de sala|Chicha eco|Funk wah|Selva profunda',i=>({preset:['Chicha Limena','Selvatica Psicodelica','Trujillo Clean','Fuzz 70s','Clean Studio'][i%5],ampBright:[65,60,77,46,52,72,34,57,79,47][i],springMix:[25,31,12,14,4,8,28,34,6,44][i],delayMix:[23,29,8,13,0,6,14,38,5,27][i],wahOn:[1,3,8,9].includes(i),wahRate:[1,3,8,9].includes(i)?1+i*.11:0})],
@@ -278,6 +282,10 @@ const markup=`
 <div class="bar"><span id="nbMsg" role="status"></span><select id="nbMode" aria-label="Contenido"><option value="sound">Solo sonido</option><option value="both">Sonido + demo MIDI</option><option value="midi">Solo demo MIDI</option></select><button class="main" id="nbApply">Cargar en pista</button></div>`;
 
 const hints={
+ dyneq:'Busca primero la frecuencia con Filtro solo. Mueve el umbral hasta que solo actúe sobre los picos molestos.',
+ transient:'Escucha el ataque y después la cola. Compara a igual volumen.',
+ multidyn:'Aísla una banda para decidir sus cruces y vuelve al conjunto para ajustar Cantidad.',
+ gluebus:'Ajusta Umbral a la señal del bus. Evita compensar demasiado con Makeup.',
  bassharm:'La prueba usa V-Latin Bass. Escucha Δ para reconocer los armónicos añadidos y vuelve a Procesada para juzgar el cuerpo.',
  rider:'Compara los niveles entre ataques. El objetivo orienta la corrección RMS, sin limitar los picos.',
  comp:'La prueba usa el detector interno. Verifica el sidechain externo en tu mezcla.',

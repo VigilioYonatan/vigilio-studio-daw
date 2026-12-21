@@ -1,4 +1,4 @@
-/* Vigilio Help Catalog v205 */
+/* Vigilio Help Catalog v206 */
 (() => {
  'use strict';
 
@@ -29,6 +29,11 @@
   mb:['Multiband 3B','Divide la señal en graves, medios y agudos.','Ajusta los cruces antes de procesar cada banda.','Conserva el sub limpio y satura solo los medios de un Reese.','Split the signal into lows, mids, and highs.','Set the crossovers before processing each band.','Keep the sub clean and saturate only the mids of a Reese.'],
   shaper:['Shaper 3B','Dibuja curvas de volumen, filtro o panorama.','Elige destino, banda y sincronía antes de dibujar.','Aplica bombeo a los medios y deja estable el sub.','Draw volume, filter, or pan curves.','Choose the target, band, and sync before drawing.','Pump the mids while keeping the sub steady.'],
   vocoder:['Vocoder Espectral','Aplica la envolvente espectral de otra pista a la portadora.','Selecciona la pista moduladora y reproduce ambas fuentes.','Modula un acorde sostenido con una voz.','Apply another track’s spectral envelope to the carrier.','Choose the modulator track and play both sources.','Modulate a sustained chord with a voice.'],
+  phasealign:['Phase Alignment','Corrige retardo y polaridad entre capas.','Selecciona un ataque común. Compara las pistas y escucha en mono antes de aceptar el resultado.'],
+  dyneq:['Dynamic EQ Pro','Cuatro bandas sensibles al nivel de su frecuencia.','Elige B1–B4, activa la banda y ajusta su umbral. Rango negativo atenúa y positivo refuerza.'],
+  transient:['Transient Shaper Pro','Separa el ataque del cuerpo con dos envolventes.','Prueba Attack positivo y Sustain negativo en un kick. Mantén Diferencia para revisar el cambio.'],
+  multidyn:['Multiband Dynamics','Controla graves, medios y agudos con dos umbrales por banda.','Ajusta los cruces y escucha cada banda. Bajos niveles positivo recupera detalles y negativo expande.'],
+  gluebus:['Glue Compressor Pro','Comprime el bus en estéreo enlazado.','Empieza con ratio 2 a 1, ataque de 30 ms y 1 a 2 dB de reducción. Iguala el nivel con Makeup.'],
   bassharm:['V-Bass Harmonics','Genera armónicos de los graves centrales.','Sube Armónicos poco a poco. Compara en mono y vuelve a Solo 0 para escuchar la mezcla.'],
   tape:['V-Tape','Modela memoria magnética y la pérdida de agudos en la lectura de cinta.','Compara a igual volumen. Reduce velocidad para oscurecer o ajusta Mezcla a 0 % para oír la entrada.'],
   rider:['V-Rider','Estabiliza el nivel de voces e instrumentos sin mover el panorama.','Ajusta el piso y revisa los picos. Historial → automatización escribe hasta 8 s del arreglo. Lectura al 100 % sigue Curva.'],
