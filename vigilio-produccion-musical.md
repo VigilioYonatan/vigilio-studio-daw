@@ -329,7 +329,9 @@ PRISM_BREAK.vdawpack
 
 ### Rendimiento en proyectos grandes y exportación
 
-- Para ensayar una sesión densa, detén el transporte, elige el inicio del loop y abre el monitor de rendimiento. Selecciona Caché de sintes → 256 MiB → Preparar sintes desde el cursor. Comprueba cuántos clips se prepararon, los cortes y la respuesta al saltar a otro compás. Vacía la caché para cambiar el presupuesto. Es temporal y depende del tramo, frecuencia de muestreo y estado de la pista.
+- Para ensayar una sesión densa, detén el transporte, elige el inicio del loop y abre el monitor de rendimiento. Selecciona Caché de sintes → 256 MiB → Preparar sintes desde el cursor. Comprueba cuántos clips se prepararon, los cortes y la respuesta al saltar a otro compás. Si editas una nota o un patch, usa Actualizar clips modificados. El motor conserva los clips compatibles del mismo tramo y frecuencia de muestreo. Vacía la caché para cambiar el presupuesto.
+- Preparar antes de Play es opcional. Puede retrasar el inicio de Arrangement y las variaciones aleatorias quedan fijas mientras se reutilice la toma. Los clips que no caben siguen en vivo. La exportación usa la síntesis original.
+- Abre Preparación por plugin para localizar qué efectos tardan en crearse y qué pistas tardan en programar notas. Los milisegundos y el número de operaciones se acumulan durante la reproducción. El medidor no mide la CPU interna del procesador de audio. El presupuesto de búferes agrupa cachés temporales y excluye los archivos editables del Pool.
 
 - **Usa una fuente por función musical.** Programa ritmo, bajo, armonía y motivo con los instrumentos nativos de Vigilio cuando se puedan editar en MIDI. Usa WAV, MP3, tomas, breaks y chops cuando aporten una interpretación o textura concreta. Evita duplicar por costumbre el arreglo completo en stems y MIDI a la vez.
 - **Reutiliza los medios.** Si repites un sample, toma o chop, usa el mismo `assetId` y cambia el corte, afinación, offset o envolvente del clip. Conserva las fuentes que usan pads, zonas, tomas, wavetables y pistas congeladas. Empaqueta los medios referenciados y guarda las referencias de escucha y versiones descartadas fuera de la entrega si el proyecto no las usa.
@@ -1731,7 +1733,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-848 parámetros de 40 familias en v209. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+848 parámetros de 40 familias en v210. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 317
 

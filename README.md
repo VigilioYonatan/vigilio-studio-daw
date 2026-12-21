@@ -266,6 +266,10 @@ The default installation supports local monophonic melody and drum detection. Po
 
 Stop playback, set the cursor or loop and open the resource monitor. Use **Caché de sintes** to choose a temporary stereo PCM budget (64 MiB by default, up to 512 MiB), then **Preparar sintes desde el cursor**. Set 256 MiB for the 128-track test below. This is a limit on stored audio, not total RAM. Playback uses the buffer only for an unchanged, eligible clip with matching boundaries and sample rate. Random variation stays fixed during those repeats. Clear the cache to change its budget. Long releases that cannot fit use live synthesis. Export always renders the original.
 
+Use **Actualizar clips modificados** to refresh changed synth clips. **Preparar antes de Play** optionally does this before Arrangement playback. It can delay startup. Preparation runs up to two offline renders concurrently, reserving space for releases. The monitor shows a shared soft budget for temporary PCM caches (synth budget plus 192 MiB). Editable pool audio, active graph references and total browser memory are outside this limit. Large stereo/mono WAV imports with a standard 16-byte format chunk and a final data chunk (8 MiB or more, PCM 16/24/32 or float 32) decode in blocks and retain editable PCM in memory.
+
+**Preparación por plugin** reports cumulative main-thread creation and note scheduling time by track and device. The browser does not report per-plugin audio CPU. Compatible Arrangement loops reuse their strips, while complex routing, modulation and insert automation retain the separate-pass path.
+
 ### Synth tuning and touch
 
 In **Vigilio Synth → Global**, DRIFT sets the maximum slow pitch deviation in cents for each tonal oscillator bank. Start with 1–3 cents on a pad. Unison voices in one bank move together and the dedicated sub stays fixed. Zero disables the extra nodes. VEL CURVE shapes amplitude only, with 100 for linear response, lower values for gentler dynamics and higher values for more contrast. Both controls take effect on new notes. HQ Basic Shapes with exact positions use the harmonic series for unwarped tones.
@@ -366,10 +370,11 @@ With Playwright and Chromium installed, run the audio and project round-trip che
 
     node tools/test-modular-rider.cjs
     node tools/test-synth-precision.cjs
+    node tools/test-transport-load.cjs
     node tools/test-large-session.cjs
     node tools/bench-live-synth.cjs 4456a30
 
-The large-session test uses 128 instrument tracks and 8,192 clips. It checks cache invalidation, reports median UI timings and renders a short stereo loop. Set VD_LARGE=1 to also test prepared playback in test-large-session.cjs or to run a separate live 128-chain stress test in bench-live-synth.cjs. Run tools/test-vigilio-engine.py with the processor environment for model and reconstruction checks. It downloads all tested models on first use.
+The large-session test uses 128 instrument tracks and 8,192 clips. It checks cache invalidation, reports median UI timings and renders a short stereo loop. Set VD_LARGE=1 to also test prepared playback in test-large-session.cjs or to run a separate live 128-chain stress test in bench-live-synth.cjs. Set VD_SECONDS=300 with VD_LARGE=1 for a five-minute loop test. VD_ACTIVE=16 exercises inactive channels. VD_LIVE_SYNTH=1 skips preparation. On a dedicated machine set VD_MAX_CUT_MS to enforce an output interruption budget. Set VD_BASELINE_HTML to the previous index.html for a seeded stereo export comparison in test-transport-load.cjs. Run tools/test-vigilio-engine.py with the processor environment for model and reconstruction checks. It downloads all tested models on first use.
 
 The optional Git commit selects a baseline HTML file. Each trial uses a real-time AudioContext in headless Chromium, one sustained three-unison voice, modulated filter and compressor per chain. CPU is measured in equivalent cores across browser processes. Windows memory totals include shared pages. A missing underrun counter is reported as null. These short runs do not establish a safe live track count for a hardware audio interface.
 

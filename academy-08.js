@@ -1,4 +1,4 @@
-/* Academy v209 */
+/* Academy v210 */
 window.vdIdentity=function({box,row,index,prefs,tools,stop,context,save,finish,special,verifyPractice}){
  const names=['Kick','Caja','Hats','Sub','Midbass','Pad','Lead'];
  const patterns=[[0,10],[0,7,10],[0,11],[0,4,8,12],[0,4,8,12],[0,6,8,14],[0,3,10,13]],backbeats=[[4,12],[4,12],[8],[4,12],[3,6,11,14],[4,12],[4,9,12]];
