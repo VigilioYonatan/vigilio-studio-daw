@@ -1,4 +1,4 @@
-/* Vigilio Modulation v203 */
+/* Vigilio Modulation v204 */
 window.VigilioMod=(()=>{
  'use strict';
  const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -15,7 +15,13 @@ window.VigilioMod=(()=>{
   Escalera:[[0,.25,0,true],[.25,.5,0,true],[.5,.75,0,true],[.75,1,0,true],[1,1]],
   Subida:[[0,0],[1,1]],Bajada:[[0,1],[1,0]]
  };
- const kind=l=>l?.kind==='macro'||l?.kind==='shaper'||l?.kind==='follow'?l.kind:'lfo';
+ const modes={lfo:'LFO',macro:'Macro',shaper:'Shaper',follow:'Follower',envelope:'Envelope MIDI',expression:'Expression Control',key:'Key Tracker',steps:'Step Sequencer'};
+ const kind=l=>typeof l?.kind==='string'&&Object.hasOwn(modes,l.kind)?l.kind:'lfo';
+ const gestures=l=>['envelope','expression','key'].includes(l.kind);
+ const inputs={velocity:'Velocity',release:'Velocity de salida',pressure:'Aftertouch de canal',poly:'Aftertouch polifónico',wheel:'Mod Wheel · CC 1',bend:'Pitch Bend',breath:'Breath · CC 2',expression:'Expression · CC 11',timbre:'Timbre · CC 74',cc:'CC personalizado'};
+ const stepPresets={Pulso:[1,.15,.5,.15],Síncopa:[1,.1,.25,.9,.1,.25,.8,.15],Subida:[0,.14,.28,.42,.57,.71,.85,1],Alterno:[1,0],Centro:[.5]};
+ const int=(v,d,a,b)=>Math.round(num(v,d,a,b));
+ const hasGesture=l=>gestures(l)||l.kind==='steps';
  const macroKey=l=>'macro:'+l.id;
  const makeId=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
  const cleanName=v=>typeof v==='string'?v.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,32):'';
@@ -63,6 +69,21 @@ window.VigilioMod=(()=>{
    }
    const meta={on:l.on!==false,depth:num(l.depth,1),targets};
    const source=typeof l.source==='string'?l.source.slice(0,160):'';
+   if(gestures(l)){
+    const common={...meta,kind:l.kind,name:cleanName(l.name),midi:true,source,postFx:!!l.postFx,
+     channel:int(l.channel,0,0,16),note:int(l.note,-1,-1,127),velocity:int(l.velocity,1,1,127)};
+    if(l.kind==='envelope')return {...common,attack:num(l.attack,10,0,5000),decay:num(l.decay,200,0,5000),
+     sustain:num(l.sustain,.65),release:num(l.release,300,0,10000),sensitivity:num(l.sensitivity,0),legato:!!l.legato};
+    const key=l.kind==='key',low=int(l.low,key?36:0,0,126);
+    return {...common,low,high:int(l.high,Math.max(low+1,key?84:127),low+1,127),glide:num(l.glide,0,0,2000),
+     ...(key?{priority:['high','low'].includes(l.priority)?l.priority:'last'}:
+     {input:typeof l.input==='string'&&Object.hasOwn(inputs,l.input)?l.input:'velocity',cc:int(l.cc,1,0,119)})};
+   }
+   if(kind(l)==='steps')return {...meta,kind:'steps',name:cleanName(l.name),count:int(l.count,16,1,32),
+    values:Array.from({length:32},(_,i)=>num(l.values?.[i],stepPresets.Pulso[i%4])),
+    rate:typeof l.rate==='string'&&Object.hasOwn(divisions,l.rate)?l.rate:'1/16',phase:0,restart:!!l.restart&&divisions[l.rate]>0,
+    direction:['reverse','pingpong'].includes(l.direction)?l.direction:'forward',
+    gate:num(l.gate,1,.01),slide:num(l.slide,0),swing:num(l.swing,0,0,.75)};
    if(kind(l)==='follow'){
     const low=num(l.low,20,20,16000);
     return {...meta,kind:'follow',source,name:cleanName(l.name),attack:num(l.attack,5,.1,500),
@@ -132,7 +153,7 @@ window.VigilioMod=(()=>{
    while(i+1<parts.length&&parts[i+1][k]<=x)i++;
    return parts[i];
   }
-  return {parts,bar(sec){const p=at('sec',sec);return p.bar+(sec-p.sec)/p.dur;},
+  return {parts,sec(bar){const p=at('bar',bar);return p.sec+(bar-p.bar)*p.dur;},bar(sec){const p=at('sec',sec);return p.bar+(sec-p.sec)/p.dur;},
    phase(l,bar){
     const p=at('bar',bar),u=bar-p.bar,div=divisions[l.rate],whole=Math.floor(bar),delta=bar-whole;
     const root=l.restart?at('bar',whole):null;
@@ -257,8 +278,175 @@ window.VigilioMod=(()=>{
   (mod.sources??=new Map()).set(param,{stop:()=>dc.stop(),disconnect:()=>{convert.disconnect();dc.disconnect();sum.disconnect();}});
   return true;
  }
- let getMidi;
- function bindMidi(fn){getMidi=fn;}
+ let getMidi,getGestures;
+ function bindMidi(fn,read){getMidi=fn;getGestures=read;}
+ function stepIndex(l,i){
+  const len=l.count,cycle=l.direction==='pingpong'?Math.max(1,2*len-2):len;
+  const k=(i%cycle+cycle)%cycle;
+  return l.direction==='reverse'?len-1-k:k<len?k:cycle-k;
+ }
+ function stepAt(l,phase){
+  // Swing delays the second step without moving the next pair.
+  const pair=2*Math.floor(phase/2),x=phase-pair,first=1+l.swing;
+  const odd=x>=first,i=pair+Number(odd),u=odd?(x-first)/(2-first):x/first;
+  const index=stepIndex(l,i);
+  if(u>=l.gate)return 0;
+  const v=l.values[index];
+  if(!l.slide||u<l.gate*(1-l.slide))return v;
+  return v+(l.values[stepIndex(l,i+1)]-v)*clip(1-(l.gate-u)/(l.gate*l.slide));
+ }
+ function lookup(events,bar){
+  let a=0,b=events.length;
+  while(a<b){const m=(a+b)>>>1;if(events[m].s<=bar+1e-10)a=m+1;else b=m;}
+  return events[a-1];
+ }
+ function envelopeAt(l,event,ms){
+  if(ms<l.attack)return event.level*ms/l.attack;
+  return event.level*(l.sustain+(1-l.sustain)*(l.decay?clip(1-(ms-l.attack)/l.decay):0));
+ }
+ function expressionValue(l,status,data){
+  const cmd=status&240;
+  if(l.channel&&l.channel!==1+(status&15))return;
+  if(l.input==='pressure'&&cmd===208)return data[0];
+  if(l.input==='poly'&&cmd===160&&(l.note<0||l.note===data[0]))return data[1];
+  if(l.input==='bend'&&cmd===224){
+   const v=data[0]+128*data[1]-8192;
+   return 63.5*(1+v/(v<0?8192:8191));
+  }
+  if(cmd===176&&data[0]===({wheel:1,breath:2,expression:11,timbre:74,cc:l.cc})[l.input])return data[1];
+ }
+ const matchNote=(l,n)=>(!l.channel||n.ch===l.channel-1)&&(l.note<0||n.p===l.note)&&n.v>=l.velocity;
+ const rangeValue=(l,v)=>clip((v-l.low)/(l.high-l.low));
+ const levelOf=(l,v)=>1-l.sensitivity*(1-v/127);
+ function signal(l,data,time){
+  const events=[];
+  const notes=l.kind==='expression'&&!['velocity','release'].includes(l.input)?[]:data.notes.filter(n=>matchNote(l,n));
+  if(l.kind==='envelope'){
+   for(const n of notes){
+    const prev=events.at(-1),level=levelOf(l,n.v);
+    if(prev&&(prev.s===n.s||l.legato&&prev.end>n.s)){
+     if(prev.s===n.s)prev.level=Math.max(level,prev.level);
+     prev.end=Math.max(prev.end,n.e);continue;
+    }
+    events.push({s:n.s,end:n.e,level});
+   }
+   for(const e of events){e.startMs=time.sec(e.s)*1000;e.endMs=time.sec(e.end)*1000;}
+   return bar=>{
+    const e=lookup(events,bar);
+    if(!e)return null;
+    const ms=time.sec(bar)*1000,delta=ms-e.endMs;
+    if(delta>=l.release)return null;
+    return envelopeAt(l,e,Math.min(ms,e.endMs)-e.startMs)*(delta<=0?1:1-delta/l.release);
+   };
+  }
+  if(l.kind==='key'||l.input==='velocity'){
+   // Sweep note boundaries once. Releasing the selected key restores a held key.
+   const edges=[];
+   for(const n of notes)edges.push({s:n.s,n,on:true},{s:n.e,n,on:false});
+   edges.sort((a,b)=>a.s-b.s||Number(a.on)-Number(b.on));
+   const held=new Set();
+   let current;
+   for(let i=0;i<edges.length;i++){
+    const {n,on,s}=edges[i];
+    if(on)held.add(n);else held.delete(n);
+    if(edges[i+1]?.s===s)continue;
+    let next;
+    for(const x of held)if(!next||(l.priority==='high'?x.p>=next.p:l.priority==='low'?x.p<=next.p:true))next=x;
+    if(next===current)continue;
+    current=next;
+    events.push({s,v:next?(l.kind==='key'?next.p:next.v):null});
+   }
+  }else if(l.input==='release'){
+   for(const n of notes)events.push({s:n.e,v:n.r,until:n.until});
+  }else{
+   for(const c of data.controls){
+    if((c.status&240)===176&&c.data[0]===121){
+     if(events.at(-1)?.channel===(c.status&15))events.push({s:c.s,v:null});
+     continue;
+    }
+    const v=expressionValue(l,c.status,c.data);
+    if(v!==undefined)events.push({s:c.s,v,until:c.until,channel:c.status&15});
+   }
+  }
+  events.sort((a,b)=>a.s-b.s);
+  const read=(e,bar)=>{
+   if(!e||e.v===null||bar>=e.until)return null;
+   return l.glide?e.from+(e.v-e.from)*clip((time.sec(bar)-e.sec)*1000/l.glide):e.v;
+  };
+  let last;
+  for(const e of events){
+   if(e.v!==null)e.v=rangeValue(l,e.v);
+   if(l.glide){e.sec=time.sec(e.s);e.from=read(last,e.s)??e.v;}
+   last=e;
+  }
+  return bar=>read(lookup(events,bar),bar);
+ }
+ // Live keys use the audio clock in seconds. No performance state is serialized.
+ const liveTracks=new WeakMap(),liveKeys=new Map();
+ const liveClock={sec:x=>x};
+ function stateFor(track){
+  let data=liveTracks.get(track);
+  if(!data){data={notes:[],controls:[],version:0};liveTracks.set(track,data);}
+  return data;
+ }
+ function noteOn(track,key,p,v,ch,sec,stage){
+  const state=stateFor(track),n={s:sec,e:Infinity,p,v,ch:ch??0,r:0,stage};
+  state.notes=state.notes.filter(e=>e.e>sec-10).slice(-255);
+  state.notes.push(n);state.version++;
+  liveKeys.set(key,{state,n});
+ }
+ function noteOff(key,sec,velocity=0){
+  const hit=liveKeys.get(key);if(!hit)return;
+  liveKeys.delete(key);
+  hit.n.e=Math.max(hit.n.s+.001,sec);hit.n.r=velocity;hit.state.version++;
+ }
+ function control(track,status,data,sec){
+  const state=stateFor(track),cmd=status&240;
+  if(cmd===176&&data[0]===121){
+   state.controls=state.controls.filter(c=>(c.status&15)!==(status&15));
+  }else{
+   // Retain the most recent values per lane for glide, without an unbounded MIDI log.
+   const k=status*128+([160,176].includes(cmd)?data[0]:0);
+   if(state.controls.length>=512){
+    // A fast aftertouch stream should not evict a stationary wheel.
+    const latest=new Map();
+    for(const e of state.controls){latest.delete(e.k);latest.set(e.k,e);}
+    state.controls=Array.from(latest.values()).slice(-511);
+   }
+   state.controls.push({status,data,s:sec,k});
+  }
+  state.version++;
+ }
+ function manualTrack(track){
+  const all=track.modulators;
+  if(!all?.some(l=>hasGesture(l)&&l.on!==false&&l.targets?.length))return;
+  const list=all.filter(l=>hasGesture(l)&&(!l.source||l.source===track.id)),links=new Set(list.flatMap(l=>l.targets.map(r=>r.field)));
+  for(const m of all)if(m.kind==='macro'&&links.has(macroKey(m)))list.push(m);
+  return {...track,automation:{},modulators:list};
+ }
+ function manual(track,project,accept){
+  const tr=manualTrack(track);
+  return tr?compile(tr,{tracks:[track],bpm:project.bpm,tsNum:project.tsNum,tsDen:project.tsDen,manual:true},accept):null;
+ }
+ function gestureReader(l,t,p,time,cache=new Map()){
+  if(p.manual){
+   const state=stateFor(p.tracks[0]);
+   let version=-1,read;
+   return bar=>{
+    if(version!==state.version){
+     const notes=state.notes.filter(n=>n.stage==='both'||n.stage===(l.postFx?'post':'pre'));
+     read=signal(l,{notes,controls:state.controls},liveClock);
+     version=state.version;
+    }
+    return read(time.sec(bar));
+   };
+  }
+  const i=sourceIndex(l,t,p);
+  if(i<0||!getGestures)return ()=>null;
+  const key=i+':'+l.postFx;
+  if(!cache.has(key))cache.set(key,getGestures(p,i,l.postFx));
+  return signal(l,cache.get(key),time);
+ }
  function triggered(l,t,p,time){
   const i=sourceIndex(l,t,p);
   const hits=i<0?[]:getMidi?.(p,i,l)||[];
@@ -278,7 +466,7 @@ window.VigilioMod=(()=>{
   const fields=new Map(),rates=new Map(),time=clock(p),list=sanitize(t.modulators);
   // Compile upstream signals first. Macros only feed physical destinations.
   const needed=new Set(list.filter(l=>l.kind==='macro'&&l.on&&l.depth&&l.targets.some(r=>r.on&&accept(r.field))).map(macroKey));
-  const internal=new Map();
+  const internal=new Map(),inputsByTrack=new Map();
   const followers=[];
   let fastest=0;
   function add(l,read,speed){
@@ -312,10 +500,14 @@ window.VigilioMod=(()=>{
   for(const l of list){
    if(!l.on||!l.depth||l.kind==='macro'||!l.targets.some(r=>r.on&&(accept(r.field)||needed.has(r.field))))continue;
    if(l.kind==='follow'){followers.push(l);continue;}
+   if(gestures(l)){
+    add(l,gestureReader(l,t,p,time,inputsByTrack),l.kind==='envelope'?30:16);continue;
+   }
    const div=divisions[l.rate];
    let speed=0;
    for(const s of time.parts)speed=Math.max(speed,l.rate==='Hz'?l.hz:div<0?1/(-div*s.dur):s.bpm/(60*div));
    if(l.kind==='shaper')speed*=Math.max(2,l.points.length-1,l.grid/4);
+   if(l.kind==='steps'){add(l,bar=>stepAt(l,time.phase(l,bar)),speed);continue;}
    add(l,l.midi?triggered(l,t,p,time):bar=>sample(l,time.phase(l,bar)),speed);
   }
   for(const l of list){
@@ -500,7 +692,16 @@ window.VigilioMod=(()=>{
  #vdModPanel .dest input[type=number]{width:100%}
  #vdModPanel .types,#vmBank{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
  #vdModPanel .types{grid-template-columns:repeat(4,minmax(0,1fr))}
- #vdModPanel .types button{font-weight:650;height:34px;letter-spacing:.4px}
+ #vdModPanel .types button{font-weight:650;min-height:34px;height:auto;letter-spacing:.1px}
+ #vdModPanel #vmGesture{display:grid;gap:10px;padding:12px;background:#0a111b;border:1px solid #263d55;border-radius:10px}
+ #vdModPanel #vmGesture label{font-size:11px;color:#c7dbed}
+ #vdModPanel #vmGesture label :is(select,input:not([type=range],[type=checkbox])){display:block;margin-top:4px;width:100%}
+ #vdModPanel #vmGesture .vmFields{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,119px),1fr))}
+ #vdModPanel #vmGesture canvas{cursor:default}
+ #vdModPanel #vmGesture .vmSteps{cursor:crosshair}
+ #vdModPanel #vmGesture .vmSteps:focus-visible{outline:2px solid #58e1c1}
+ #vdModPanel #vmGesture .meter{color:#58e1c1;font:12px monospace}
+ #vdModPanel input,#vdModPanel button{scroll-margin-block:70px}
  #vdModPanel .types small{opacity:.7;margin-left:5px}
  #vdModPanel button[aria-pressed=true],#vdModPanel .card.current{background:#113335;border-color:#48d4ba;color:#84ffdc}
  #vdModPanel .card{padding:9px;border:1px solid #34475c;background:#141f2d;border-radius:9px}
@@ -625,6 +826,150 @@ window.VigilioMod=(()=>{
   };
   name.oninput=()=>name.setCustomValidity('');
  }
+ function gesturePanel(l,$,track,project,render,position,time,updateMeters){
+  const el=$('Gesture'),seq=l.kind==='steps',env=l.kind==='envelope',key=l.kind==='key';
+  const ctrl=!seq&&!key&&!env&&!['velocity','release'].includes(l.input);
+  const number=(k,label,a,b)=>`<label>${label}<input required type="number" data-key="${k}" min="${a}" max="${b}" value="${l[k]}" step="1"></label>`;
+  const range=(k,label,a=0,b=100)=>`<label>${label}<output>${Math.round(l[k]*100)} %</output><input data-key="${k}" type="range" min="${a}" max="${b}" value="${Math.round(l[k]*100)}"></label>`;
+  const select=(k,label)=>`<label>${label}<select data-key="${k}"></select></label>`;
+  const check=(k,label)=>`<label><input type="checkbox" data-key="${k}" ${l[k]?'checked':''}> ${label}</label>`;
+  const noteFields=ctrl?'':number('velocity','Velocity mínima',1,127);
+  const params=seq?
+   number('count','Pasos',1,32)+select('rate','Tiempo por paso')+select('direction','Dirección'):
+   select('source','Origen MIDI')+select('channel','Canal')+(env||key?'':select('input','Expresión'))+
+    (!ctrl||l.input==='poly'?select('note','Nota'):'')+noteFields+(l.input==='cc'?number('cc','Control CC',0,119):'');
+  const shape=seq?range('gate','Gate',1)+range('slide','Deslizar')+range('swing','Swing',0,75):
+   env?number('attack','Attack · ms',0,5000)+number('decay','Decay · ms',0,5000)+range('sustain','Sustain')+
+    number('release','Release · ms',0,10000)+range('sensitivity','Velocity'):
+    number('low',key?'Nota inferior':'Entrada mínima',0,126)+number('high',key?'Nota superior':'Entrada máxima',1,127)+
+    number('glide','Deslizar · ms',0,2000)+(key?select('priority','Prioridad'):'');
+  const hint=seq?'Dibuja los niveles o usa ← → y ↑ ↓ en la gráfica. Gate vuelve a cero al final del paso. Swing retrasa los pasos pares.':
+   env?'La gráfica usa una nota de ejemplo. Attack y Decay llevan al nivel Sustain. Release parte del nivel al soltar. Legato une las notas que se solapan.':
+   key?'La altura controla el recorrido del destino. Al soltar una nota se recupera la que sigue pulsada. Invierte el rango con ⇄.':
+   'Usa las notas o los mensajes de expresión del clip con su reproducción MIDI activa. Pitch Bend conserva sus 14 bits y centra el recorrido en 50 %.';
+  el.innerHTML=`<div class="vmFields">${params}</div>
+   <div class="mr">${seq?'<select id="vmPresetSteps" aria-label="Patrón de pasos"></select><button id="vmLeft">← Rotar</button><button id="vmRight">Rotar →</button><button id="vmFlipSteps">Invertir</button>':
+    (ctrl?'':check('postFx','Después de MIDI FX y capas'))+(env?check('legato','Legato'):'')}
+    ${seq?check('restart','Reiniciar por compás'):''}</div>
+   <canvas id="vmScope" width="1000" height="190" aria-label="${seq?'Niveles por paso':env?'Envolvente ADSR':'Respuesta de entrada'}" ${seq?'class="vmSteps" tabindex="0"':''}></canvas>
+   <div class="mr"><span class="meter fill" id="vmReading"></span>${seq?'<label>Paso <span id="vmStepId">1</span></label><input aria-label="Nivel del paso en porcentaje" id="vmLevel" type="number" min="0" max="100" style="width:68px"> %':''}</div>
+   <div class="vmFields">${shape}${range('depth','Depth')}</div><div class="hint">${hint}</div>`;
+  const field=k=>el.querySelector('[data-key="'+k+'"]');
+  const options=(k,pairs)=>{
+   const sel=field(k);if(!sel)return;
+   for(const [v,name] of pairs)sel.add(new Option(name,v));
+   sel.value=l[k];
+   if(sel.selectedIndex<0){sel.add(new Option('Fuente ausente',l[k]));sel.value=l[k];}
+  };
+  options('rate',Object.keys(divisions).map(k=>[k,k]));
+  options('direction',[['forward','Adelante'],['reverse','Atrás'],['pingpong','Ida y vuelta']]);
+  options('input',Object.entries(inputs));
+  options('priority',[['last','Última'],['high','Más aguda'],['low','Más grave']]);
+  if(!seq){
+   options('source',[['','Esta pista'],...project.tracks.filter(t=>t!==track&&['drum','midi','serum','vinst'].includes(t.kind)).map(t=>[t.id,t.name])]);
+   options('channel',Array.from({length:17},(_,i)=>[i,i||'Todos']));
+   if(field('note'))options('note',[[-1,'Todas'],...Array.from({length:128},(_,i)=>[i,i+' · '+['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][i%12]+(Math.floor(i/12)+(window.vdGetOctaveOffset?.()??-1))])]);
+  }
+  let reader,selected=0,dirty=true,last=-Infinity,lastBar;
+  const cv=$('Scope'),ctx=cv.getContext('2d');
+  const refresh=()=>{
+   if(!seq)reader=gestureReader(l,track,project,time);
+   else{
+    const reset=field('restart');
+    reset.disabled=divisions[l.rate]<0;
+    if(reset.disabled)reset.checked=l.restart=false;
+    selected=Math.min(selected,l.count-1);
+    $('StepId').textContent=selected+1;
+    $('Level').value=Math.round(l.values[selected]*100);
+   }
+   dirty=true;
+  };
+  for(const node of el.querySelectorAll('[data-key]')){
+   const k=node.dataset.key;
+   if(node.type==='range')node.oninput=()=>{
+    l[k]=+node.value/100;node.previousElementSibling.textContent=node.value+' %';
+    if(k==='sensitivity')refresh();else dirty=true;
+   };
+   else node.onchange=()=>{
+    if(node.type==='number'&&!node.validity.valid){node.value=l[k];return;}
+    l[k]=node.type==='checkbox'?node.checked:typeof l[k]==='number'?+node.value:node.value;
+    if(k==='input'){render();return;}
+    if(k==='low'||k==='high'){
+     l.high=Math.max(l.low+1,l.high);field('high').value=l.high;
+    }
+    if(k==='count')$('Index').selectedOptions[0].textContent=$('Index').selectedOptions[0].textContent.replace(/\d+ pasos/,l.count+' pasos');
+    refresh();
+   };
+  }
+  if(seq){
+   const presets=$('PresetSteps');presets.add(new Option('Patrones…',''));
+   for(const name of Object.keys(stepPresets))presets.add(new Option(name,name));
+   presets.onchange=()=>{
+    const pat=stepPresets[presets.value];if(!pat)return;
+    for(let i=0;i<l.count;i++)l.values[i]=pat[i%pat.length];
+    presets.value='';refresh();
+   };
+   const rotate=d=>{
+    const a=l.values.slice(0,l.count);
+    for(let i=0;i<l.count;i++)l.values[i]=a[(i+d+l.count)%l.count];
+    refresh();
+   };
+   $('Left').onclick=()=>rotate(1);$('Right').onclick=()=>rotate(-1);
+   $('FlipSteps').onclick=()=>{for(let i=0;i<l.count;i++)l.values[i]=1-l.values[i];refresh();};
+   $('Level').onchange=e=>{l.values[selected]=clip(+e.target.value/100);refresh();};
+   cv.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight')selected=clip(selected+(e.key==='ArrowLeft'?-1:1),0,l.count-1);
+    else l.values[selected]=clip(l.values[selected]+(e.key==='ArrowUp'?1:-1)*(e.shiftKey?.01:.05));
+    refresh();
+   };
+   let previous;
+   function draw(e){
+    const box=cv.getBoundingClientRect(),x=clip(Math.floor((e.clientX-box.left)*l.count/box.width),0,l.count-1);
+    const y=clip(Math.round((1-(e.clientY-box.top)/box.height)*100)/100);
+    if(previous&&previous.x!==x)for(let j=previous.x;j!==x;j+=Math.sign(x-previous.x))
+     l.values[j]=previous.y+(y-previous.y)*(j-previous.x)/(x-previous.x);
+    l.values[x]=y;selected=x;previous={x,y};refresh();
+   }
+   cv.onpointerdown=e=>{if(!e.button){previous=null;cv.setPointerCapture(e.pointerId);draw(e);}};
+   cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId))draw(e);};
+  }
+  refresh();
+  function paint(now){
+   if(now-last<32)return;
+   last=now;
+   const bar=position();
+   if(!dirty&&lastBar===bar)return;
+   dirty=false;lastBar=bar;
+   const phase=seq?time.phase(l,bar):0,v=seq?stepAt(l,phase):reader(bar);
+   updateMeters(v);
+   $('Reading').textContent=(seq?'Paso '+(stepIndex(l,2*Math.floor(phase/2)+Number(phase%2>=1+l.swing))+1):'Arrangement')+'  ·  '+(v===null?'Sin señal':Math.round(v*100)+' %');
+   ctx.fillStyle='#0c1421';ctx.fillRect(0,0,1000,190);
+   ctx.fillStyle='#223248';for(let j=1;j<4;j++)ctx.fillRect(0,j*47,1000,1);
+   if(seq){
+    const w=1000/l.count,playing=stepIndex(l,2*Math.floor(phase/2)+Number(phase%2>=1+l.swing));
+    for(let i=0;i<l.count;i++){
+     const h=l.values[i]*180;
+     ctx.fillStyle=i===playing?'#ffaf65':i%4===0?'#79d0ff':'#4acfb9';
+     ctx.fillRect(i*w+3,185-h,w-6,Math.max(2,h));
+     if(i===selected){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(i*w+1,2,w-2,186);}
+    }
+   }else{
+    const gate=l.attack+l.decay+Math.max(100,(l.attack+l.decay+l.release)*.35);
+    ctx.beginPath();ctx.strokeStyle='#65dfc7';ctx.lineWidth=4;
+    for(let i=0;i<=500;i++){
+     const x=i/500,ms=x*(gate+l.release);
+     const y=env?(ms<=gate?envelopeAt(l,{level:1},ms):l.sustain*(1-(ms-gate)/l.release)):rangeValue(l,x*127);
+     ctx.lineTo(2*i,184-178*y);
+    }
+    ctx.stroke();
+    if(v!==null){ctx.fillStyle='#ffaf65';ctx.fillRect(0,183-178*v,1000,2);}
+   }
+  }
+  el.closest('dialog').oninput=()=>{dirty=true;};
+  return paint;
+ }
  function open({track,specs,field,save,lane,position,project,base,mode,print}){
   if(document.getElementById('vdModPanel'))return;
   const dlg=document.createElement('dialog');
@@ -633,11 +978,11 @@ window.VigilioMod=(()=>{
   const list=sanitize(track.modulators),physical=specs.filter(s=>!s.id.startsWith('macro:')),time=clock(project);
   let idx=-1,frame,drag=null,selected=0,history=[],future=[];
   const $=id=>dlg.querySelector('#vm'+id);
-  const modes={lfo:'LFO',macro:'Macro',shaper:'Shaper',follow:'Follower'};
-  const title=m=>m.name|| (m.kind==='follow'?'Envolvente':m.midi?'Shaper MIDI':m.kind==='shaper'?'Forma':m.kind==='macro'?'Control':waves[m.shape]);
+
+  const title=m=>m.name|| (hasGesture(m)?({envelope:'ADSR',expression:inputs[m.input],key:'Registro',steps:m.count+' pasos'})[m.kind]:m.kind==='follow'?'Envolvente':m.midi?'Shaper MIDI':m.kind==='shaper'?'Forma':m.kind==='macro'?'Control':waves[m.shape]);
   function add(type='lfo'){
    if(list.length>=LIMIT)return;
-   const m={...defaults(),kind:type,id:makeId(),rate:type==='shaper'?'1 compás':'1/4'};
+   const m={...defaults(),kind:type,id:makeId(),rate:type==='steps'?'1/16':type==='shaper'?'1 compás':'1/4'};
    list.push(sanitize([m])[0]);idx=list.length-1;resetEdit();
   }
   function resetEdit(){selected=0;history=[];future=[];}
@@ -659,7 +1004,7 @@ window.VigilioMod=(()=>{
    cancelAnimationFrame(frame);drag=null;
    dlg.oninput=dlg.onchange=dlg.onclick=dlg.onpointerdown=dlg.onpointerup=dlg.oncontextmenu=null;
    const l=list[idx],macro=l.kind==='macro',shaper=l.kind==='shaper';
-   const follow=l.kind==='follow';
+   const follow=l.kind==='follow',special=hasGesture(l);
    const specs=follow?physical.filter(s=>audioField(s.id)):macro?physical:[...physical,...macroSpecs(list)];
    const targets=new Map(specs.map(s=>[s.id,s]));
    const meters=[];
@@ -668,8 +1013,8 @@ window.VigilioMod=(()=>{
     <main>
      <div class="types">${Object.entries(modes).map(([k,n])=>`<button id="vmNew${k}" aria-pressed="${kind(l)===k}">${n} <small>${list.filter(m=>kind(m)===k).length}</small></button>`).join('')}</div>
      <div class="mr"><select id="vmIndex"  aria-label="Modulador"></select><button id="vmAdd">+ LFO</button><button id="vmCopy">Duplicar</button><button id="vmDel">Eliminar</button><label><input type="checkbox" id="vmOn"> Activo</label></div>
-     ${macro||shaper||follow?'<div class="mr"><label for="vmLabel">Nombre</label><input id="vmLabel" maxlength="32" placeholder="Ej. Apertura" class="fill"></div>':''}
-     ${follow?'<div id="vmFollow"></div>':macro?'<div id="vmBank" ></div><div class="hint">Ajusta varios destinos con un control. Un carril de macro sustituye el valor manual durante la reproducción. Aplica para escuchar.</div>':`
+     ${macro||shaper||follow||special?'<div class="mr"><label for="vmLabel">Nombre</label><input id="vmLabel" maxlength="32" placeholder="Ej. Apertura" class="fill"></div>':''}
+     ${special?'<div id="vmGesture"></div>':follow?'<div id="vmFollow"></div>':macro?'<div id="vmBank" ></div><div class="hint">Ajusta varios destinos con un control. Un carril de macro sustituye el valor manual durante la reproducción. Aplica para escuchar.</div>':`
      <div class="mr"><select aria-label="Forma"  id="vmWave"></select><select aria-label="Velocidad sincronizada o libre" id="vmRate"></select><label><input type="checkbox" id="vmReset"> Reiniciar por compás</label></div>
      <canvas id="vmPlot" width="1000" height="200" aria-label="Forma de onda. Arrastra para dibujar."></canvas>
      <div class="mc">${Object.entries(knobs).map(([k,[name,min,max]])=>`<label>${name} <output id="vmOut${k}"></output><input type="range" min="${min}" max="${max}" step="${k==='hz' ? .01 : 1}" id="vm${k}"></label>`).join('')}</div>
@@ -704,7 +1049,7 @@ window.VigilioMod=(()=>{
    $('Copy').onclick=()=>{
     const copy=sanitize([l])[0];
     if(macro)copy.id=makeId();
-    if(macro||shaper||follow)copy.name=(title(l).slice(0,26)+' copia');
+    if(macro||shaper||follow||special)copy.name=(title(l).slice(0,26)+' copia');
     list.push(copy);select(list.length-1);
    };
    $('Del').onclick=()=>{
@@ -726,7 +1071,7 @@ window.VigilioMod=(()=>{
     };
    }
    if(follow)triggerPanel(l,$('Follow'),project,track,render);
-   if(!macro&&!follow){
+   if(!macro&&!follow&&!special){
    $('Reset').checked=l.restart;$('Reset').onchange=e=>{l.restart=e.target.checked;};
    for(const [k,n] of Object.entries(waves))option($('Wave'),k,n);
    for(const k of [...Object.keys(divisions),'Hz'])option($('Rate'),k,k);
@@ -779,7 +1124,7 @@ window.VigilioMod=(()=>{
    $('Info').textContent=list.length>=LIMIT?'Límite de 24 moduladores. Elige uno para editar sus destinos.':
     l.targets.length>=ROUTES?'Límite de 32 destinos para este control.':
     !l.targets.length&&l.kind?'Sin destinos. Puedes guardar este diseño y vincularlo después.':
-    'Aplicar guarda los controles y los LFO con destino.';
+    'Aplicar guarda los moduladores y sus destinos.';
    l.targets.forEach((r,i)=>{
     const s=targets.get(r.field),row=document.createElement('div');
     row.className='dest';
@@ -821,9 +1166,14 @@ window.VigilioMod=(()=>{
    });
    function updateMeters(motion){
     for(const {fill,r,center} of meters){
-     const dest=response(r,motion);
+     const dest=motion===null?center:response(r,motion);
      fill.style.transform='scaleX('+(l.on&&r.on?clip(center+(dest-center)*l.depth):0)+')';
     }
+   }
+   if(special){
+    const draw=gesturePanel(l,$,track,project,render,position,time,updateMeters);
+    function run(now){if(dlg.open&&dlg.isConnected){draw(now);frame=requestAnimationFrame(run);}}
+    frame=requestAnimationFrame(run);return;
    }
    if(macro){
     const bank=$('Bank');variations(list,bank,render);
@@ -946,5 +1296,5 @@ window.VigilioMod=(()=>{
   dlg.addEventListener('keydown',e=>e.stopPropagation());
   render();dlg.showModal();
  }
- return Object.freeze({response,clock,registerFollower,followerSources,attachFollowers,patchFollower,bindMidi,compile,sanitize,schedule,mapped,open,macroSpecs,valueAtSortedAuto,makeId});
+ return Object.freeze({manual,noteOn,noteOff,control,response,clock,registerFollower,followerSources,attachFollowers,patchFollower,bindMidi,compile,sanitize,schedule,mapped,open,macroSpecs,valueAtSortedAuto,makeId});
 })();
