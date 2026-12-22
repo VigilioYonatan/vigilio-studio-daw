@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v214">
+<meta name="vigilio-release" content="v215">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -6729,9 +6729,9 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Operaciones.** Se procesan de A a D hasta cuatro señales. Cada una permite inversión (1 − x) y nivel. Se aplica también la profundidad de la fuente. Las entradas sin señal se omiten. Sin ninguna señal se conserva el valor base. La media divide la suma por el número de señales presentes. También hay suma, resta, producto, mínimo, máximo y diferencia absoluta. Desplazar suma un valor antes de limitar el resultado a 0–100 %. La profundidad final determina cuánto cambia el destino.
 - **Rutas del mezclador.** Acepta LFO, Random, Shaper, Step Sequencer, macros y las tres fuentes de expresión o notas MIDI. Los seguidores de audio tienen su propia ruta. Los mezcladores se vinculan a parámetros físicos compatibles, sin realimentación entre mezcladores ni retorno a macros. La gráfica muestra el arreglo antes de la profundidad de salida.
 - **Raíz en Vigilio Synth.** En SPECTRAL activa el audio del oscilador y carga una nota aislada. Abre Parciales, sitúa Inicio en el tramo estable y pulsa Detectar raíz. Un La a 445 Hz debe rondar MIDI 69 y +20 ct. Confirma la octava antes de Aplicar raíz HQ. El ajuste en cents corrige el análisis. Para preservar la imagen estéreo selecciona HQ · estéreo con fase y Conservar fase L/R. Revisa en mono. El detector entre 32 y 1400 Hz puede confundir armónicos y acordes.
-- **Reference Lab.** Alinea la misma frase de 0,5 a 16 s, prepara A/B y escucha el tramo completo. Pulsa la banda de 60–120 Hz para comparar el bajo y vuelve a pulsarla para oír todo el espectro. Comparar tramo mantiene la ganancia de la frase. La cresta mide pico respecto al RMS y la correlación L/R ayuda a anticipar cancelaciones en mono. Ambas medidas usan el tramo a banda completa. Una diferencia en Δ también puede venir de un desfase.
-- **V-Brass y V-Woodwinds.** Abre Gestos. Prueba dos notas legato en el mismo canal con Enlace en 30 ms y Crecimiento en +25 %. Ajusta Soplo inicial para el ataque y Entrada vib. para desarrollar el vibrato después del retardo. Caída regula Fall y Doit. Usa canales separados para voces independientes y mantén el orden de las voces de cada acorde.
-- **Semilla de reproducción y exportación.** Junto a Reference Lab, prueba 73 y guarda el proyecto. Estabiliza las fuentes aleatorias de Vigilio Synth en Arrangement y Session y el dither de los WAV enteros del máster y stems. Se respetan las semillas explícitas. Cero conserva el comportamiento anterior. Repite el mismo rango, frecuencia y ajustes. El cuadro de exportación puede reutilizar el PCM mientras quepa en caché y no edites el proyecto. Comprueba renders independientes con Null Test. Pueden quedar diferencias numéricas y las pistas congeladas conservan el audio previo.
+- **Reference Lab.** Alinea la misma frase de 0,5 a 16 s, prepara A/B y escucha el tramo completo. Pulsa la banda de 60–120 Hz para comparar el bajo y vuelve a pulsarla para oír todo el espectro. Comparar tramo mantiene la ganancia de la frase. La cresta mide pico respecto al RMS y la correlación L/R ayuda a anticipar cancelaciones en mono. Ambas medidas usan el tramo a banda completa. La alineación analiza la sección con energía común, incluso después de un silencio. Si el resultado es ambiguo se conserva la posición. Revisa la polaridad antes de interpretar Δ.
+- **V-Brass y V-Woodwinds.** Abre Gestos. Prueba dos notas legato en el mismo canal con Enlace en 30 ms y Crecimiento en +25 %. Ajusta Soplo inicial para el ataque y Entrada vib. para desarrollar el vibrato después del retardo. Mientras sostienes la tecla puedes cambiar Crecimiento y la entrada del vibrato. Caída regula Fall y Doit al soltarla. Enlace y Soplo inicial actúan en el ataque siguiente. Usa canales separados para voces independientes y mantén el orden de las voces de cada acorde.
+- **Semilla de reproducción y exportación.** Junto a Reference Lab, prueba 73 y guarda el proyecto. Estabiliza las fuentes aleatorias de Vigilio Synth en Arrangement y Session y el dither de los WAV enteros de máster, stems, pads y clips editados. Se respetan las semillas explícitas. Cero conserva el comportamiento anterior. Repite el mismo rango, frecuencia y ajustes. El cuadro de exportación puede reutilizar el PCM mientras quepa en caché y no edites el proyecto. Comprueba renders independientes con Null Test. Pueden quedar diferencias numéricas y las pistas congeladas conservan el audio previo.
 - **Arco avanzado.** En V-Orchestral Strings activa Arco avanzado y prueba Cámara o Rock sobre la misma frase. Elige un modelo de sección para ajustar Intérpretes e independencia en Ensemble. Cero conserva el tamaño del modelo. En un solista usa legato y ajusta el enlace entre notas contiguas.
 - **V-Guitar Pro.** En Técnica activa Interpretación avanzada. Ajusta dureza y ángulo de púa, prueba el freno con palm mute y compara un bend con una nota sostenida. El armónico crece en notas eléctricas largas. Los proyectos anteriores conservan el modo clásico hasta que lo actives.
 - **Un Piano Roll, dos interpretaciones.** En Instrument Rack deja la primera ruta neutra y prueba Doble suave en la segunda. El retraso se mide en porcentaje de una semicorchea. Con Solo notas evitas enviar la expresión del clip a esa capa. La duración afecta a las notas programadas. En directo suelta la tecla para terminar.
@@ -7870,7 +7870,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-848 parámetros de 40 familias en v214. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+848 parámetros de 40 familias en v215. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 317
 
@@ -35104,7 +35104,11 @@ async function renderEditedAudioClipChannels(clip,targetSr=SR){
  const frames=Math.max(512,Math.ceil(Math.max(0.05,clip.len||1)*sec*targetSr));
  const oc=new OfflineAudioContext(2,frames,targetSr);
  const cCopy={...clip,start:0,muted:false};
- scheduleAudioClipNodes(oc,P,cCopy,oc.destination,0,cCopy.len,0,sec,null);
+ const project=P;
+ if(cCopy.warp&&cCopy.warpMode==='complex-phase')await preparePhaseWarp(project,cCopy,()=>project===P);
+ if(project!==P)throw Error('El proyecto cambió durante la preparación del audio.');
+ if(!scheduleAudioClipNodes(oc,project,cCopy,oc.destination,0,cCopy.len,0,sec,null))
+  throw Error('El clip no tiene audio disponible en ese intervalo. Revisa la fuente y el recorte.');
  const ab=await oc.startRendering();
  return [new Float32Array(ab.getChannelData(0)),new Float32Array(ab.numberOfChannels>1?ab.getChannelData(1):ab.getChannelData(0))];
 }
@@ -38965,7 +38969,7 @@ async function exportStemsToBuffers(bits=24,targetSr=SR,opts={}){
   const {chans,finalRep}=await measureOfflineExport(buf,targetSr,{limit:!opts.rawStems&&opts.protectStems?-0.5:null,measureInput:false,offsetFrames},opts.signal);
   opts.checkCurrent?.();
   const filename=returnStem?'stem-retornos-master.wav':(isBus?'bus-':'stem-')+String(index+1).padStart(2,'0')+'-'+track.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.wav';
-  const report={renderSeed:renderSeed(project)?seedForTrack(renderSeed(project),filename):0,trackIdx:index,trackId:track.id,name:track.name,isBusStem:isBus,isReturnStem:returnStem,busId:isBus?track.id:track.busId||null,
+  const report={renderSeed:renderSeed(project)?seedForTrack(renderSeed(project),returnStem?'returns':'stem:'+track.id):0,trackIdx:index,trackId:track.id,name:track.name,isBusStem:isBus,isReturnStem:returnStem,busId:isBus?track.id:track.busId||null,
    filename,sr:targetSr,bits,frames,startBar:sBar,endBar:eBar,tailSec,originTimeSec:0,includeReturns:renderReturns,
    processingSummary:returnStem?'Retornos compartidos antes de los buses':describeExportProcessing(isBus?'bus':'stems',renderReturns),truePeakDb:finalRep?.truePeakDb??-90,
    lufsI:finalRep?.lufsI??-70,clippedSamples:finalRep?.clippedSamples??0};
@@ -39022,14 +39026,18 @@ function exportSourceAssetWav(assetId=null){
 }
 
 function exportSelectedEditedClipWav(...args){return whileUpdateCritical(()=>exportSelectedEditedClipWavInternal(...args));}
-async function exportSelectedEditedClipWavInternal(bits=24,targetSr=SR){
+async function exportSelectedEditedClipWavInternal(bits=24,targetSr=SR,editor=false){
  const c=getPrimarySelectedClip();
- if(!c||c.kind!=='audio'||typeof renderEditedAudioClipChannels!=='function')return toast('Selecciona un clip de Audio para renderizar su edición');
- const res=await renderEditedAudioClipChannels(c,targetSr);
- if(!res)return null;
- downloadBlob(encodeWavChannels(res.chans,targetSr,bits,{dither:true}),(c.name||'clip').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-editado.wav');
- toast('Clip editado renderizado (Trim/Warp/Fades/Gain): '+c.name);
- return res;
+ if(!c||c.kind!=='audio')return toast('Selecciona un clip de audio para exportar su edición');
+ const project=P,seed=renderSeed(project);
+ const base=(c.name||MediaPool.get(c.assetId)?.name||'clip').replace(/\.[^.]+$/,'');
+ const filename=editor?base+'_render.wav':base.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-editado.wav';
+ const channels=await renderEditedAudioClipChannels(c,targetSr);
+ const wav=await encodeExportWav(channels,targetSr,bits,{renderSeed:seed?seedForTrack(seed,'clip:'+c.id):0});
+ if(project!==P)throw Error('El proyecto cambió durante la exportación.');
+ downloadBlob(wav,filename);
+ toast('Clip editado · '+bits+' bits · '+base);
+ return channels;
 }
 
 function readExportModalCfg(){
@@ -46256,7 +46264,7 @@ async function exportDrumPadsStemsInternal(options={}){
    const hot=report.truePeakDb>0||report.clippedSamples>0;
    if(hot)over++;
    const actualBits=hot?32:bits;
-   const wav=await encodeExportWav(chans,rate,actualBits,{});
+   const wav=await encodeExportWav(chans,rate,actualBits,{renderSeed:report.renderSeed?seedForTrack(report.renderSeed,'pad:'+tr.id+':'+p.note):0});
    downloadBlob(wav,bits!==actualBits?fname.replace(/\.wav$/,'-32f.wav'):fname);
    await vdYieldSlice();
    exported++;
@@ -49699,10 +49707,7 @@ function wireAllUI(){
  $('vdAeExportBtn').onclick=async()=>{
   const c=getPrimarySelectedClip(); if(!c||c.kind!=='audio')return;
   try{
-   const chans=await renderEditedAudioClipChannels(c,SR);
-   const base=(c.name||MediaPool.get(c.assetId)?.name||'clip').replace(/\.[^.]+$/,'');
-   downloadBlob(encodeWavChannels(chans,SR,24),base+'_render.wav');
-   toast('Clip renderizado 24-bit (Trim/Warp/Rev/Fades/Gain aplicados)');
+   await exportSelectedEditedClipWav(24,SR,true);
   }catch(err){toast('Error al renderizar clip: '+err.message);}
  };
  $('vdAeExportRawBtn')?.addEventListener('click',()=>{
@@ -50059,7 +50064,7 @@ function wireAllUI(){
   const start=UI.arrRange?.startBar??P.loopStart??0,end=UI.arrRange?.endBar??P.loopEnd??P.bars;
   window.VigilioReferenceLab.open({
    start:barToSec(start),length:barToSec(end)-barToSec(start),
-   reference:REF_AB.asset,offset:REF_AB.offsetSec||0,compare:compareRenderPcm,
+   reference:REF_AB.asset,offset:REF_AB.offsetSec||0,
    async mix(seconds,length,sr){
     if(project!==P||seconds+length>barToSec(P.bars)+.0001)throw Error('El tramo supera el proyecto. Revisa el inicio y la duración.');
     const state=captureAudioRender();

@@ -1,4 +1,4 @@
-/* Vigilio Reference Lab v214 */
+/* Vigilio Reference Lab v215 */
 window.VigilioReferenceLab=(()=>{
  'use strict';
  const db=v=>20*Math.log10(Math.max(1e-6,v));
@@ -41,7 +41,7 @@ window.VigilioReferenceLab=(()=>{
   return {crest:rms>1e-6?db(peak/rms):null,correlation:ll*rr>1e-12?clamp(lr/Math.sqrt(ll*rr),-1,1):null};
  }
  function player(ctx,clips,gains,channel,output,band){
-  const at=ctx.currentTime+.03,ends=clips[0][0].length/ctx.sampleRate;
+  const ends=clips[0][0].length/ctx.sampleRate;
   const group=ctx.createGain();group.gain.value=0;
   // Keep both sources running. Switching bands must not restart or copy the loop.
   const dry=ctx.createGain();group.connect(dry).connect(output);
@@ -73,15 +73,19 @@ window.VigilioReferenceLab=(()=>{
    }
    const src=ctx.createBufferSource(),volume=ctx.createGain();
    src.buffer=buf;src.loop=true;volume.gain.value=0;
-   src.connect(volume).connect(group);src.start(at);
+   src.connect(volume).connect(group);
    return {src,volume};
   });
+  // Build both buffers first so a slow copy cannot shift one take by a render quantum.
+  const at=ctx.currentTime+.03;
+  for(const {src} of voices)src.start(at);
   group.gain.setTargetAtTime(1,at,.004);
   return {
    listen,
    position:()=>Math.max(0,ctx.currentTime-at)%ends/ends,
    choose(k){voices.forEach(({volume},i)=>volume.gain.setTargetAtTime(k===2?(i?-1:1)*gains[i]:k===i?gains[i]:0,ctx.currentTime,.004));},
    stop(){
+    group.gain.cancelScheduledValues(ctx.currentTime);
     group.gain.setTargetAtTime(0,ctx.currentTime,.003);
     const stopAt=Math.max(at,ctx.currentTime)+.024;
     for(const {src} of voices){src.onended=()=>{src.disconnect();group.disconnect();dry.disconnect();wet?.disconnect();};src.stop(stopAt);}
@@ -274,9 +278,13 @@ window.VigilioReferenceLab=(()=>{
     const {chans,report}=await options.mix(b.valueAsNumber,len,sr);
     if(id!==token)return;
     const ext=ref.channels.map(ch=>ch.subarray(start,start+n));
-    const alignment=el('[data-align]').checked?options.compare(ext,chans,{sampleRate:sr,maxShift:Math.round(sr*.05)}):null;
-    const lag=alignment?.score>=.35?alignment.delay:0;
-    const sync=!alignment?'sin alinear':alignment.score>=.35?'ajuste '+(1000*lag/sr).toFixed(2)+' ms':'correlación baja · sin ajuste';
+    // Use the loudest common window, even after an extended rest. Never
+    // shift a repeated beat by an arbitrary period or hide inverted polarity.
+    const alignment=el('[data-align]').checked?phase(ext,chans,sr):null;
+    const lock=alignment&&(alignment.reliable||alignment.before>=.98);
+    const lag=alignment?.reliable?Math.round(alignment.lag):0;
+    const sync=!alignment?'sin alinear':(lock?'ajuste '+(1000*lag/sr).toFixed(2)+' ms':'alineación ambigua · sin ajuste')+
+     (alignment.invert&&alignment.score<=-.55?' · posible polaridad invertida':'');
     const l=Math.max(0,-lag),r=Math.max(0,lag),size=Math.min(n-l,chans[0].length-r);
     clips=[ext.map(ch=>ch.subarray(l,l+size)),chans.map(ch=>ch.subarray(r,r+size))];
     const measurements=clips.map(ch=>describe(ch,sr));

@@ -1,4 +1,4 @@
-/* Vigilio Wind Engine v214 */
+/* Vigilio Wind Engine v215 */
 window.VigilioWindEngine=(()=>{
 'use strict';
 const sharedControls={
@@ -127,12 +127,12 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  if(art==='scoop')cents=-180;
  if(art==='rip')cents=-690;
  const gesture=Math.min(len*.76,p.bendTime/1000);
- const finish=art==='fall'||art==='doit',endPitch=(art==='fall'?-535:475)*p.fallDepth*.01;
+ const finish=art==='fall'||art==='doit',endPitch=()=>(art==='fall'?-535:475)*p.fallDepth*.01;
  // A separate, rounded trill alternates between the played pitch and
  // its upper neighbour. Start at the lower note, including after a seek.
  const trill=art==='trillHalf'?50:art==='trillWhole'?100:0;
  const pitch=[[0,cents],[Math.min(finish?(len-gesture)*.85:len*.91,art==='rip'||art==='scoop'?gesture:bind?transition:join?.039:attack*1.64),0]];
- if(finish&&!sustained)pitch.push([len-gesture,0],[len,endPitch]);
+ if(finish&&!sustained)pitch.push([len-gesture,0],[len,endPitch()]);
  if(sax&&!join&&!finish&&art!=='scoop'){
   // Lip tension settles from slightly below the note with a soft overshoot.
   pitch.splice(1,0,[pitch[1][0]*.67,Math.min(12,p.lip*.22)*v]);
@@ -176,10 +176,11 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  ramp(puff.gain,[[0,1+(m.chiff??6)*airAttack],[attack,1+4*airAttack],[Math.min(len,attack+.051),1]],start,elapsed);
  air.connect(band).connect(hiss).connect(puff).connect(gateAmp);
  flow.connect(exp).connect(master).connect(out);
- let inlet=flow;
- if(p.swell){
+ let inlet=flow,swell;
+ if(p.swell||sustained){
   // Independent gesture envelope, so pressure zero and CC11 still silence the note.
-  const swell=ctx.createGain(),amount=.0075*Math.abs(p.swell);
+  swell=ctx.createGain();
+  const amount=.0075*Math.abs(p.swell);
   const top=sustained?1.25:len*.9;
   ramp(swell.gain,[[0,p.swell>0?1-amount:1],[top,p.swell<0?1-amount:1]],start,elapsed);
   swell.connect(flow);inlet=swell;
@@ -251,11 +252,34 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   const colour=opening*(1+.045*strike);
   set(filter.frequency,colour);set(excite.offset,colour);
  }
+ // Retarget held gestures from their current value. Do not retrigger the
+ // tongue or the legato attack, and keep the separate CC11 gate intact.
+ function retarget(param,now,value,until){
+  if(param.cancelAndHoldAtTime)param.cancelAndHoldAtTime(now);
+  else{
+   const current=param.value;
+   param.cancelScheduledValues(now);param.setValueAtTime(current,now);
+  }
+  param.linearRampToValueAtTime(value,until);
+ }
  function update(values,time,initial=false){
   Object.assign(p,values);
   const set=(param,value)=>initial?param.setValueAtTime(value,time):param.setTargetAtTime(value,time,.006);
   const force=p.pressure*.01;
   const changed=key=>initial||key in values;
+  if(!initial&&sustained){
+   if('swell' in values){
+    const end=start+1.25,amount=.0075*clamp(p.swell,-100,100);
+    const remaining=clamp((end-time)/1.25,0,1);
+    const target=1-Math.abs(amount)*(amount>0?remaining:1-remaining);
+    retarget(swell.gain,time,target,time+.012);
+    if(time+.012<end)swell.gain.linearRampToValueAtTime(1+Math.min(0,amount),end);
+   }
+   if('vibRise' in values&&art!=='shake'){
+    const from=Math.max(time,start+wait);
+    retarget(onset.gain,from,1,Math.max(from+.012,start+wait+p.vibRise*.001));
+   }
+  }
   if(changed('pressure'))set(flow.gain,force**.82);
   if(changed('expression'))set(exp.gain,p.expression*.01);
   if(changed('gain'))set(master.gain,p.gain*.01);
@@ -343,7 +367,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
     const r=sustained?fade:Math.min(fade,stop-t);
     if(finish){
      tone.detune.cancelScheduledValues(t);
-     tone.detune.setTargetAtTime(endPitch,t,Math.min(p.bendTime/1000,r)*.42);
+     tone.detune.setTargetAtTime(endPitch(),t,Math.min(p.bendTime/1000,r)*.42);
     }
     for(const src of sources)src.stop(t+r+.005);
    }}

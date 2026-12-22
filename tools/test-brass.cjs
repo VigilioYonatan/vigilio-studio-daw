@@ -60,6 +60,26 @@ async function testWind(wood=false){
     const pcm=await phrase(params);
     check(pcm.some((x,i)=>Math.abs(x-ref[i])>.00001),'inactive gesture '+JSON.stringify(params));
    }
+   // Simulate changing the knobs while holding a key. The old implementation
+   // kept the value from key-down even for articulation on release.
+   async function hold(change){
+    const ctx=new OfflineAudioContext(1,96000,48000);
+    const tr={id:'hold',kind:'vinst',pluginId:pid,pluginParams:{natural:true,vibrato:80,delay:150,vibRise:800,fallDepth:100}};
+    const voice=d.triggerVInstNote(ctx,tr,67,103,0,4,ctx.destination,{held:true,offline:true,art:'fall'});
+    const paused=ctx.suspend(.10),render=ctx.startRendering();
+    await paused;
+    voice.adjust(change);
+    voice.release(1.5,.3);
+    await ctx.resume();
+    return (await render).getChannelData(0);
+   }
+   const held=await hold({}),moved=await hold({swell:-100,vibRise:30,fallDepth:0});
+   const energy=(x,start,end)=>x.subarray(start,end).reduce((s,v)=>s+v*v,0);
+   check(energy(moved,61000,69000)<.10*energy(held,61000,69000),'held decrescendo ignored');
+   for(const [change,from,to] of [[{fallDepth:0},72000,83000],[{vibRise:30},13000,23000]]){
+    const next=await hold(change);
+    check(next.subarray(from,to).some((x,i)=>Math.abs(x-held[from+i])>.0001),'held gesture ignored '+JSON.stringify(change));
+   }
    // Repeated strikes may vary, but a given score must be reproducible.
    const strikes=async natural=>{
     const oc=new OfflineAudioContext(1,48000,48000);

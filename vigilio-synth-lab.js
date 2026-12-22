@@ -1,4 +1,4 @@
-/* Vigilio Synth Lab v214 */
+/* Vigilio Synth Lab v215 */
 (() => {
 'use strict';
 const max=(x,min,top,def=0)=>Number.isFinite(x)?Math.min(top,Math.max(min,x)):def;
@@ -28,46 +28,47 @@ function operators(x={}){
     attack:int(v.attack,0,3000,3),decay:int(v.decay,1,5000,260),sustain:int(v.sustain,0,100,i?40:85),release:int(v.release,5,5000,160)};
   }),links:arr(36,i=>{const r=x.links?.[i];return {mode:int(r?.mode,0,2),depth:int(r?.depth,-100,100,i===6?30:0)}})};
 }
-// Local normalized autocorrelation on the stronger channel. Analyze only on
-// request, never inside a voice. Decimate to a bounded workspace, then
-// refine the first credible period to avoid reporting a low octave.
+// Normalized autocorrelation on the stronger channel, outside the voice path.
 function estimateRoot(asset,pos=50){
  const sr=asset?.sr,channels=asset?.channels;
- if(!channels?.length||!Number.isFinite(sr)||sr<8000)return null;
- const step=Math.max(1,Math.floor(sr/12000)),rate=sr/step;
- const size=Math.min(Math.floor(channels[0].length/step),Math.round(.14*rate));
- if(size<96)return null;
- const begin=int(channels[0].length*max(pos,0,100)*.01-size*step/2,0,channels[0].length-size*step);
- let power=0,signal;
+ if(!channels?.[0]?.length||!Number.isFinite(sr)||sr<8000||sr>384000)return null;
+ const size=Math.min(channels[0].length,Math.round(.14*sr));
+ if(size<Math.max(96,sr*.006))return null;
+ const begin=int(channels[0].length*max(pos,0,100)*.01-size/2,0,channels[0].length-size);
+ let power=0,signal,mean;
  for(const ch of channels.slice(0,2)){
-  const samples=new Float64Array(size);
-  let mean=0,sum=0;
-  for(let i=0,j=begin;i<size;i++){
-   let x=0;for(let k=0;k<step;k++)x+=ch[j++];
-   mean+=(samples[i]=x/step);
-  }
-  mean/=size;
-  for(let i=0;i<size;i++){samples[i]-=mean;sum+=samples[i]**2;}
-  if(sum>power){power=sum;signal=samples;}
+  let dc=0,sum=0;
+  for(let i=begin;i<begin+size;i++){dc+=ch[i];sum+=ch[i]*ch[i];}
+  const energy=sum-dc*dc/size;
+  if(energy>power){power=energy;signal=ch;mean=dc/size;}
  }
  if(power<size*1e-8)return null;
- const limit=Math.min(Math.floor(size/3),Math.ceil(rate/32)),lo=Math.floor(rate/1400);
- const corr=new Float64Array(limit+2);
- let best=0;
- for(let lag=lo-1;lag<=limit+1;lag++){
-  let aa=0,bb=0,ab=0;
-  for(let j=lag;j<size;j++){
-   const a=signal[j],b=signal[j-lag];aa+=a*a;bb+=b*b;ab+=a*b;
-  }
-  corr[lag]=ab/Math.max(1e-15,Math.sqrt(aa*bb));
-  if(lag>lo&&corr[lag-1]>corr[lag-2]&&corr[lag-1]>=corr[lag])best=Math.max(best,corr[lag-1]);
+ // Linear autocorrelation at source rate. Decimating without a steep low-pass
+ // folds bright partials into the pitch range. Only run on an explicit request.
+ const limit=Math.min(Math.floor(size/3),Math.ceil(sr/32));
+ const n=2**Math.ceil(Math.log2(size+limit+2));
+ const real=new Float64Array(n),imag=new Float64Array(n),energy=new Float64Array(size+1);
+ for(let i=0;i<size;i++){
+  const x=real[i]=signal[begin+i]-mean;
+  energy[i+1]=energy[i]+x*x;
  }
- for(let i=lo;i<=limit;i++){
-  const l=corr[i-1],v=corr[i],r=corr[i+1];
+ window.vdSpectrumFFT(real,imag);
+ for(let i=0;i<n;i++){real[i]=real[i]**2+imag[i]**2;imag[i]=0;}
+ window.vdSpectrumFFT(real,imag,true);
+ let best=0;
+ for(let i=0;i<=limit+1;i++){
+  const norm=Math.sqrt(energy[size-i]*(energy[size]-energy[i]));
+  real[i]=norm>power*.05?max(real[i]/norm,-1,1):0;
+  if(i>=3&&real[i-1]>real[i-2]&&real[i-1]>=real[i])best=Math.max(best,real[i-1]);
+ }
+ // Find the first convincing period even if it lies above the supported
+ // pitch range. Skipping it would misreport its multiples as lower notes.
+ for(let i=2;i<=limit;i++){
+  const l=real[i-1],v=real[i],r=real[i+1];
   if(v<.58||v<best*.94||v<=l||v<r)continue;
-  const hz=rate/(i+.5*(r-l)/(2*v-l-r));
+  const hz=sr/(i+.5*(r-l)/(2*v-l-r));
+  if(hz<31.99||hz>1400.5)return null;
   const midi=69+12*Math.log2(hz/440),root=Math.round(midi);
-  if(hz<32||hz>1400||root<0||root>127)continue;
   return {hz,root,cents:Math.round((midi-root)*100),periodicity:v};
  }
  return null;
@@ -427,8 +428,13 @@ function open(bridge,tab='STEP',o='A'){
   }
   if(tab==='tone'){
    const mode=p[o+'mode'];
+   const fresh=!state[o];
    const a=state[o]??=tone(mode===3?{filter:256,sourcePhase:true}:{});
-   row(...[4,3,0].map(i=>button(bridge.modes[i],()=>save({[o+'mode']:i,[o+'on']:1,...(i===3?{[o+'spectralSource']:1}:{})}),mode===i&&!!p[o+'on'])));
+   row(...[4,3,0].map(i=>button(bridge.modes[i],()=>{
+    // Don't carry the untouched WT editor's 128-partial default into HQ.
+    if(fresh&&i===3)state[o]=tone({filter:256,sourcePhase:true});
+    save({[o+'mode']:i,[o+'on']:1,...(i===3?{[o+'spectralSource']:1}:{})});
+   },mode===i&&!!p[o+'on'])));
    if(mode===0){
     info('Warp 2 procesa la forma resultante de Warp 1 antes de construir la tabla de armónicos.');
     const r=row();choose(r,a,'warp','Warp 2',['Off','Seno','Rectificar','Fold','Asimetría','Anillo ×2']);fields(r,a,[['amount','Cantidad %',0,100]]);
@@ -449,7 +455,7 @@ function open(bridge,tab='STEP',o='A'){
      a.gain=arr(32,i=>k===0?(i?0:100):k===3||k===2&&i%2?0:100/(i+1));
      a.phase=arr(32,i=>k===1&&i%2?180:0);save();
     })));
-    fields(row(),a,[['shift','Desplazar',-16,16],['stretch','Estirar %',25,300],['blur','Difusión',0,10],['filter','Hasta H',1,mode===3?256:128]]);
+    fields(row(),a,[['shift','Desplazar',-16,16],['stretch','Estirar %',25,300],['blur','Difusión',0,10],['filter','Hasta H',1,256]]);
     if(mode===3){
      info('Origen · '+(p[o+'spectralSource']&&p[o+'smpId']?p[o+'smpName']:'Activa SPECTRAL arriba y carga audio en el OSC')+'. Morph 100% usa el dibujo. Textura estima el fondo entre picos. Ataque mezcla el inicio original.');
      const tuning=row();
@@ -459,7 +465,7 @@ function open(bridge,tab='STEP',o='A'){
      let estimate;
      const use=button('Aplicar raíz HQ',()=>{
       if(!estimate)return;
-      a.tune=estimate.cents;a.sourcePhase=true;
+      a.tune=estimate.cents;
       save({[o+'sampleRoot']:estimate.root,spectralEngine:p.spectralEngine||1});
      });
      use.disabled=true;
