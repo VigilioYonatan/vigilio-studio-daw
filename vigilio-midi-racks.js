@@ -1,4 +1,4 @@
-/* Vigilio MIDI Racks v212 */
+/* Vigilio MIDI Racks v213 */
 'use strict';
 window.VigilioMidiRacks=(()=>{
  const playable=t=>['serum','drum','vinst','midi'].includes(t?.kind)&&t.padSlot==null;
@@ -43,6 +43,11 @@ window.VigilioMidiRacks=(()=>{
   const delta=(i<down?-(i+1):i-down+1)*d.step;
   e.p+=delta;
   if(Number.isFinite(e.from))e.from=n(e.from+delta,0,0,127);
+ }
+ // New instruments include an enabled but neutral MIDI device. Share this
+ // check with the inspector so it only blocks actual note transformations.
+ function changesNotes(p){
+  return !!(p&&(p.scale&&p.scale!=='off'&&p.scale!=='all'||p.chord&&p.chord!=='off'||p.arp&&p.arp!=='off'));
  }
  function arts(t){
   return ({vguitarpro:window.VigilioGuitar,vorchestra:window.VigilioOrchestralStrings,
@@ -466,5 +471,5 @@ window.VigilioMidiRacks=(()=>{
   }
   paint();dialog.showModal();
  }
- return {open,normalize,playable,target,enabled,zone,midi,routes,isPrinted,heldArpWindow,finiteKey,attack};
+ return {open,normalize,changesNotes,playable,target,enabled,zone,midi,routes,isPrinted,heldArpWindow,finiteKey,attack};
 })();

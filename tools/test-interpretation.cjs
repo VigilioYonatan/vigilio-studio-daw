@@ -32,6 +32,20 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
     for(const samples of [a,b])for(const value of samples)max=Math.max(max,Math.abs(value));
    }
    check(max<1,'nonfinite or clipped');
+   // A held key reserves a long voice lifetime. It must not stretch bend onset.
+   async function pitchAt(held,duration){
+    const ctx=new OfflineAudioContext(1,24000,48000),liveSources=[];
+    const track={id:'pitch',pluginId:'vguitarpro',pluginParams:{...g.defaults,advanced:true,bend:2,bendTime:200}};
+    d.triggerVInstNote(ctx,track,55,90,0,duration,ctx.createGain(),{held,liveSources,offline:true,art:'bend'});
+    const pitch=liveSources.find(src=>src instanceof ConstantSourceNode);
+    pitch.connect(ctx.destination);
+    const signal=(await ctx.startRendering()).getChannelData(0);
+    return [signal[4800],signal[16800]];
+   }
+   for(const [held,duration] of [[true,1],[false,6],[false,.6]]){
+    const [early,late]=await pitchAt(held,duration);
+    check(early>0&&early<200&&Math.abs(late-200)<1,'bend timing '+held+' '+duration+'s '+[early,late]);
+   }
    const legacy=await render(false,{},'down');
    check(diff(legacy,await render(false,{angle:85,feedback:100},'down'))<1e-5,'legacy patch changed');
    d.loadTemplate('empty_master');
@@ -41,6 +55,22 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
    q.clips.push({id:'overlap',track:0,kind:'midi',name:'Prueba',start:0,len:1,notes:[
     {s:0,d:3,string:6,p:44,v:91},{s:2,d:2,string:6,p:45,v:98}]});
    q.clips.push({...structuredClone(q.clips[0]),start:1,id:'overlap-2',name:'Dos'});
+   const analyze=project=>{
+    const gen=VigilioInspector.inspect(project,()=>16);
+    let step;do{step=gen.next()}while(!step.done);
+    return step.value.issues.find(r=>r.type==='Solape');
+   };
+   const draft=structuredClone(q);
+   const proposal=analyze(draft);
+   draft.clips[1].notes[0].p++;
+   let refused=false;
+   try{VigilioInspector.apply(draft,proposal)}catch{refused=true}
+   check(refused&&draft.clips[0].notes[0].d===3,'partial edit with stale proposal');
+   draft.tracks[0].pluginParams.picking='legato';
+   check(!analyze(draft)?.edits.length,'legato must not be trimmed');
+   draft.tracks[0].pluginParams.picking='down';
+   draft.tracks[0].devices=[{type:'midifx',on:true,params:{chord:'triad'}}];
+   check(!analyze(draft)?.edits.length,'active midi effect');
    document.getElementById('vdInspectMidi').click();
    return {max};
   });
@@ -63,10 +93,13 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
    const q=d.getProject();
    const source=q.tracks[0];
    q.tracks.push({...structuredClone(source),kind:'serum',id:'copy',name:'Capa',devices:[],pluginId:undefined});
-   source.devices=[];
+   source.devices=[{type:'midifx',on:true,params:{scale:'off',chord:'off',arp:'off'}}];
    q.clips=[0,1].map(track=>({track,id:'clip'+track,start:0,len:1,name:'Llamada',kind:'midi',notes:
     [60,61,62,63].map((p,i)=>({p,s:4*i,d:2-track*.25,v:90-track*12}))}));
    const pair=()=>VigilioInspector.pairing(q,{i:1,peer:0},()=>16);
+   q.clips[0].notes[3].d=6;
+   if(pair())throw Error('truncated note accepted');
+   q.clips[0].notes[3].d=2;
    q.tracks[1].kind='vinst';
    if(!pair())throw Error('simple native pair refused');
    q.clips[1].notes[0].string=1;

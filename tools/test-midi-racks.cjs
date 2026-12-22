@@ -488,6 +488,18 @@ async function run(){
     const audio=await oc.startRendering();
     check(resumed.includes(1.4)&&audio.getChannelData(0).some(v=>Math.abs(v)>.0001),'seek into sustain after upstream edit '+resumed);
    }finally{VigilioPiano.play=play;}
+   // A "notes only" route must not leak sustain to the piano's own clips.
+   middle.instrumentRack.chains[1].expression='none';
+   restored.clips.push({id:'directNote',track:piano,start:0,len:1,kind:'midi',name:'Direct',
+    notes:[{p:67,s:4,d:2,v:100}]});
+   const gates=[];
+   VigilioPiano.play=(...args)=>{if(args[2]===67)gates.push(args[7]?.pedal?.end);return play(...args)};
+   try{
+    const oc=new OfflineAudioContext(2,48000,48000);
+    mrt.buildGraph(oc,restored,0,1,0,oc.destination,{offline:true,onlyTrackIdx:piano,includeReturns:false,premaster:true});
+    await oc.startRendering();
+    check(gates[0]===.375,'unrelated piano note held by excluded CC64 '+gates);
+   }finally{VigilioPiano.play=play;}
    return {arrangement,session,freezePeak,pianoGates,heldPeak:peak(2.7),resumed};
   }));
   assert.deepEqual(errors,[]);

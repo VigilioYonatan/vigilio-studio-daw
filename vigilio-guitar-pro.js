@@ -1,4 +1,4 @@
-/* Vigilio Guitar Pro v212 */
+/* Vigilio Guitar Pro v213 */
 window.VigilioGuitar=(()=>{
 'use strict';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),pid='vguitarpro';
@@ -420,7 +420,9 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
   const curve=(a,b,t,d)=>Array.from({length:7},(_,i)=>{
    const x=i/6;return [t+d*x,a+(b-a)*x*x*(3-2*x)];
   });
-  if(art==='bend')pitchPath=curve(0,delta,gate*.07,span);
+  // Held keys reserve 60 seconds internally. The pick transient must
+  // remain short even when the player sustains a note indefinitely.
+  if(art==='bend')pitchPath=curve(0,delta,Math.min(.04,gate*.07),span);
   if(art==='prebend')pitchPath=curve(delta,0,0,span);
   if(art==='return')pitchPath=[...curve(0,delta,0,span*.55),...curve(delta,0,span*.7,span*.55)];
   if(connected.has(art)&&Number.isFinite(at.from??o.slideFrom)){

@@ -28,9 +28,9 @@ async function checkStrings(){
   const report=await page.evaluate(async()=>{
    const api=VigilioOrchestralStrings,d=VigilioDAW,arts=Object.keys(api.arts);
    let peak=0,renders=0;
-   for(const sr of [44100,48000,96000])for(const model of Object.keys(api.models)){
+   for(const advanced of [false,true])for(const sr of [44100,48000,96000])for(const model of Object.keys(api.models)){
     const m=api.get(model),ctx=new OfflineAudioContext(2,9*sr,sr);
-    const tr={id:model,pluginId:'vorchestra',pluginParams:{...api.defaults,model,natural:false,friction:0}};
+    const tr={id:model,pluginId:'vorchestra',pluginParams:{...api.defaults,model,advanced,natural:false,friction:0}};
     const note=(at,p,dur,art)=>d.triggerVInstNote(ctx,tr,p,101,at,dur,ctx.destination,{offline:true,art});
     for(const [i,art] of arts.entries()){
      note(i*.75,m.root+2,.23,'sustain');
@@ -70,15 +70,16 @@ async function checkStrings(){
    if(mono.l.some((x,i)=>Math.abs(x-mono.r[i])>1e-6))throw Error('spread zero');
    // Compare both audio graphs sample by sample. MIDI channels interleave
    // so using just the last note, or a single chord across channels, fails.
-   async function chords(liveSources,lanes){
+   async function chords(liveSources,lanes,advanced){
     const ctx=new OfflineAudioContext(2,62400,48000),links=[];
-    const tr={id:'chord',pluginId:'vorchestra',pluginParams:{...api.defaults,model:'orchestra'}};
+    const tr={id:'chord',pluginId:'vorchestra',pluginParams:{...api.defaults,model:'orchestra',advanced,players:8}};
     for(const [t,notes] of [[0,[[48,0],[56,1],[67,0]]],[.55,[[50,0],[69,0],[73,1]]]]){
      for(const [pitch,channel] of notes){
       const m=d.triggerVInstNote(ctx,tr,pitch,90,t,.55,ctx.destination,{
        offline:!liveSources,liveSources,position:t,channel,art:'portamento',lanes,
        from:t,index:(events,x)=>events.findLastIndex(([time])=>time<=x),at:x=>x
       });
+      if(advanced&&(m.players!==8||m.bow!=='down'))throw Error('portamento changed direction or section size');
       if(t)links.push(m.linkedFrom);
      }
     }
@@ -86,9 +87,9 @@ async function checkStrings(){
     return ctx.startRendering();
    }
    let diff=0;
-   for(const lanes of [undefined,{expression:[[0,66],[.3,120],[.77,57]]},
+   for(const advanced of [false,true])for(const lanes of [undefined,{expression:[[0,66],[.3,120],[.77,57]]},
     {breath:[[0,88],[.2,42],[.91,106]],bend:[[0,8192],[.3,13000]]}]){
-    const live=await chords([],lanes),offline=await chords(null,lanes);
+    const live=await chords([],lanes,advanced),offline=await chords(null,lanes,advanced);
     for(const ch of [0,1]){
      const l=live.getChannelData(ch),r=offline.getChannelData(ch);
      for(let i=0;i<l.length;i++)diff=Math.max(diff,Math.abs(l[i]-r[i]));
@@ -113,7 +114,7 @@ async function checkStrings(){
    return {renders,peak,diff};
   });
   console.log(report);
-  assert.equal(report.renders,360);
+  assert.equal(report.renders,720);
   await page.locator('[data-nb=vorchestra]').first().evaluate(b=>b.click());
   await settle(page);
   await page.selectOption('#nbMode','both');

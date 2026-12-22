@@ -1,6 +1,7 @@
-/* Vigilio Inspector v212 */
+/* Vigilio Inspector v213 */
 window.VigilioInspector=(()=>{
  'use strict';
+ const transforms=t=>t.devices?.some(d=>d.type==='midifx'&&d.on&&VigilioMidiRacks.changesNotes(d.params));
  const empty=()=>({clips:0,notes:0,tracks:0,issues:[],skipped:0});
  // Compare the written score before racks. Do not expand an unbounded loop
  // or infer an instrument's physical range from notes routed to another track.
@@ -18,6 +19,8 @@ window.VigilioInspector=(()=>{
    const engine=({vorchestra:window.VigilioOrchestralStrings,vbrass:window.VigilioBrass,vwoodwinds:window.VigilioWoodwinds})[t.pluginId];
    const range=engine?.get(p.model);
    const events=[],groups=new Map();
+   const direct=!t.frozen&&!t.midiRack?.on&&!t.instrumentRack?.on&&
+    !transforms(t);
    let comparable=true,expressive=false;
    function flag(type,c,detail,fix){
     let group=groups.get(type);
@@ -25,14 +28,19 @@ window.VigilioInspector=(()=>{
      group={i,type,clip:c,count:0,detail,edits:[]};groups.set(type,group);
     }
     group.count++;
-    if(fix&&!c.midiLink&&!t.frozen&&!t.midiRack?.on&&!t.instrumentRack?.on&&!c.grooveSpec)group.edits.push({clip:c.id,...fix});
+    if(fix&&direct&&!c.midiLink&&!c.grooveSpec){
+     const n=c.notes[fix.idx];
+     group.edits.push({clip:c.id,...fix,at:n.s,pitch:n.p,prior:n[fix.field]});
+    }
    }
    for(const c of clips){
     if(c.loopClip||c.offset||c.grooveSpec||!c.notes?.length){
      comparable=false;report.skipped++;continue;
     }
     const spb=steps(c),end=c.len*spb;
-    const notes=c.notes.filter(n=>!n.muted&&n.s<end).sort((a,b)=>a.s-b.s||a.p-b.p);
+    const notes=c.notes.filter(n=>!n.muted&&n.prob!==0&&n.s<end);
+    if(report.notes+notes.length>150000)throw Error('El inspector admite hasta 150 000 notas por análisis.');
+    notes.sort((a,b)=>a.s-b.s||a.p-b.p);
     if(!notes.length)continue;
     report.clips++;report.notes+=notes.length;
     if(c.playMidiExpression&&c.midiExpression?.length)expressive=true;
@@ -56,7 +64,7 @@ window.VigilioInspector=(()=>{
      if(pos.conflict){
       const gate=before&&n.s-before.s;
       if(before&&gate>.0001&&gate<before.d){
-       const canTrim=gate>=.125&&!['legato','slide','pull','hammer'].includes(n.art)&&
+       const canTrim=gate>=.125&&!['legato','slide','pull','hammer'].includes(n.art||guitar.picking)&&
         ![before,n].some(q=>q.prob!=null&&q.prob<100||q.chance!=null&&q.chance<100);
        flag('Solape',c,'Dos ataques usan la misma cuerda. Recortar termina la nota previa al empezar la siguiente.',
         canTrim?{idx:indices.get(before),field:'d',value:gate}:null);
@@ -64,7 +72,6 @@ window.VigilioInspector=(()=>{
      }
      last.set(pos.string,n);
     }
-    if(report.notes>150000)throw Error('El inspector admite hasta 150 000 notas por análisis.');
     if(report.clips%32===0)yield;
    }
    if(!events.length)continue;
@@ -97,7 +104,7 @@ window.VigilioInspector=(()=>{
   const a=project.tracks[row.peer],b=project.tracks[row.i];
   if(!['vinst','serum'].includes(a.kind)||!['serum','vinst'].includes(b.kind))return;
   for(const t of [a,b]){
-   if(t.frozen||t.instrumentRack||t.midiRack||t.devices?.some(d=>d.type==='midifx'&&d.on)||
+   if(t.frozen||t.instrumentRack||t.midiRack||transforms(t)||
       project.scenes?.some(s=>s.slotClips?.[t.id])||
       project.tracks.some(h=>h.instrumentRack?.chains?.some(c=>c.target===t.id)))return;
   }
@@ -111,11 +118,12 @@ window.VigilioInspector=(()=>{
     c.loopClip||c.offset||c.arrMuted||c.muted||c.sessionOnly||c.grooveSpec||c.clipLanes||c.transpose||
     Object.keys(d).some(k=>!keys.has(k))||!c.notes?.length||c.notes.length!==d.notes?.length||
     (b.kind==='vinst'&&Object.keys(c).some(k=>!keys.has(k))))return;
-   const max=Math.min(c.len,d.len)*steps(c);
+   const spb=steps(c),end=c.len*spb,max=Math.min(end,d.len*spb);
+   if(!Number.isFinite(max)||max<=0)return;
    for(const [j,n] of c.notes.entries()){
     const m=d.notes[j];
     if(b.kind==='vinst'&&Object.keys(n).some(k=>!['p','v','s','d'].includes(k)))return;
-    if(!Number.isFinite(n.d)||!Number.isFinite(m.d)||m.d<=0||n.d<=0||n.s<0||
+    if(!Number.isFinite(n.d)||!Number.isFinite(m.d)||m.d<=0||n.d<=0||!Number.isFinite(n.s)||n.s<0||n.s+n.d>end+1e-6||
       m.p!==n.p||m.s!==n.s||n.muted||n.layerTouch||n.prob!=null||n.channel||m.s+m.d>max+1e-6||
       !Number.isFinite(m.v)||!Number.isFinite(n.v)||Object.keys(m).some(k=>!['p','v','s','d'].includes(k)))return;
    }
@@ -134,11 +142,14 @@ window.VigilioInspector=(()=>{
  }
  function apply(project,row){
   const byId=new Map(project.clips.map(c=>[c.id,c]));
+  // Validate the entire batch before touching the first note. A new take
+  // or reordering must not redirect an old proposal to a different note.
   for(const fix of row.edits){
-   const c=byId.get(fix.clip);
-   if(!c||c.track!==row.i||!c.notes[fix.idx])throw Error('El clip cambió. Vuelve a analizar.');
-   c.notes[fix.idx][fix.field]=fix.value;
+   const c=byId.get(fix.clip),n=c?.notes?.[fix.idx];
+   if(!n||c.track!==row.i||n.s!==fix.at||n.p!==fix.pitch||n[fix.field]!==fix.prior)
+    throw Error('El clip cambió. Vuelve a analizar.');
   }
+  for(const fix of row.edits)byId.get(fix.clip).notes[fix.idx][fix.field]=fix.value;
  }
  function open({project,steps,go,rack,commit,listen,esc,current,startTrack}){
   if(document.querySelector('#vdInspector[open]'))return;

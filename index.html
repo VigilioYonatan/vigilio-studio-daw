@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v212">
+<meta name="vigilio-release" content="v213">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -7844,7 +7844,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-848 parámetros de 40 familias en v212. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+848 parámetros de 40 familias en v213. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 317
 
@@ -20245,7 +20245,7 @@ function applySingleMidiFx(mf,notes){
  if(!mf||!mf.on)return notes;
  const p=mf.params||{};
  const scName=p.scale||'off', root=p.root??5, fullRange=p.scaleRegister==='full';
- if((scName==='off'||scName==='all')&&(!p.chord||p.chord==='off')&&(!p.arp||p.arp==='off'))return notes;
+ if(!MR.changesNotes(p))return notes;
  // A clipped chord tone would change the interval. Keep legacy devices unchanged.
  const bound=mf.parallel?pitch=>pitch:fullRange?fullMidiRegister:legacyMidiRegister;
  const out=[];
@@ -30300,6 +30300,11 @@ function layerExpression(clip,tr){
  if(MR.enabled(tr?.instrumentRack)&&(!route||route.nested))restrict(tr.instrumentRack.chains.find(c=>!c.target)?.expression);
  return mode;
 }
+// Filter the shared pedal timeline before merging routes. Skipping a
+// note's expression alone still sustains other clips on the same piano.
+function pianoExpressionFor(tr){
+ return clip=>layerExpression(clip,tr)==='none'?[]:clipMidiExpression(clip);
+}
 function playbackMidiExpression(clip,tr){
  const channels=new Map();
  if(!clip.playMidiExpression)return channels;
@@ -36006,7 +36011,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    }
    return;
   }
-  const pedals=tr.pluginId==='vpiano'&&layerExpression(c,tr)!=='none'?(opts.pianoPedals??VigilioPiano.timeline(proj,c,clipMidiExpression)):null;
+  const pedals=tr.pluginId==='vpiano'&&layerExpression(c,tr)!=='none'?(opts.pianoPedals??VigilioPiano.timeline(proj,c,pianoExpressionFor(tr))):null;
   const expression=playbackMidiExpression(c,tr);
   const isGuitar=tr.pluginId==='vguitarpro';
   const procNotes=getCachedClipMidiEvents(tr,c,spb,modProject,offline||!UI.autoOff);
@@ -36551,7 +36556,7 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
      proj.drumRacks[tr.id]?.some(pad=>pad?.outTarget?.startsWith('bus:')&&routeIncludes(pad.outTarget.slice(4),onlyBusId)));
     if(!routedPad)continue;
    }
-   const pianoPedals=tr.pluginId==='vpiano'&&(!tr.frozen||MR.isPrinted(tr))?VigilioPiano.trackTimeline(trClips,clipMidiExpression):null;
+   const pianoPedals=tr.pluginId==='vpiano'&&(!tr.frozen||MR.isPrinted(tr))?VigilioPiano.trackTimeline(trClips,pianoExpressionFor(tr)):null;
    const withReturns=deferArrangement||trackAud[ti].returnsAudible;
    for(let ci=0;ci<trClips.length;ci++){
     const c=trClips[ci];
@@ -36884,7 +36889,7 @@ function scheduleTrackLiveReentry(ti){
   const hasTM=Array.isArray(P.tempoMap)&&P.tempoMap.length>1;
   const t0Ref=hasTM?barToSec(startBar,P):0;
   const tAt=b=>hasTM?(startCtx+(barToSec(b,P)-t0Ref)):(startCtx+(b-startBar)*sec);
-  const pianoPedals=tr.pluginId==='vpiano'&&(!tr.frozen||MR.isPrinted(tr))?VigilioPiano.trackTimeline(trClips,clipMidiExpression):null;
+  const pianoPedals=tr.pluginId==='vpiano'&&(!tr.frozen||MR.isPrinted(tr))?VigilioPiano.trackTimeline(trClips,pianoExpressionFor(tr)):null;
   for(let ci=0;ci<trClips.length;ci++){
    const c=trClips[ci];
    if(c.start>=meta.endBar)break;
@@ -51540,7 +51545,7 @@ async function toggleFreezeTrack(trackIdx=UI.selTrack,opts={}){
    const offset=tr.kind==='serum'?synthLatencyFrames(project.serumStates[tr.id],sr):0;
    const oc=new OfflineAudioContext(2,Math.max(1,Math.ceil((length+tail)*sr))+offset,sr);
    // Routed clips are virtual. A single pedal timeline must cover the whole print.
-   const pedals=tr.pluginId==='vpiano'?VigilioPiano.trackTimeline(clips,clipMidiExpression):null;
+   const pedals=tr.pluginId==='vpiano'?VigilioPiano.trackTimeline(clips,pianoExpressionFor(tr)):null;
    for(const clip of clips)renderInstrumentClipInto(oc,project,clip,tr,clip.start,clip.start+clip.len,oc.destination,barToSec(clip.start,project)-origin,pedals);
    const audio=await startOfflineRender(oc);
    if(P!==project||project.tracks[trackIdx]!==tr||signature!==freezeArrangementSignature(project,tr,freezeArrangementClips(project,trackIdx,rackPrint),rackPrint))return toast('Cambió la pista durante Freeze continuo.');
