@@ -1,4 +1,4 @@
-/* Vigilio Help Catalog v216 */
+/* Vigilio Help Catalog v217 */
 (() => {
  'use strict';
 
@@ -105,6 +105,7 @@
   bright:['Cambia el brillo del timbre.','Changes the brightness of the tone.'],
   gliss:['Activa el deslizamiento según el modelo.','Enables slides for the selected model.'],
   musette:['Ajusta cuánto se separa la afinación entre voces para crear batidos.','Sets the tuning spread between voices that creates beating.'],
+  stringBody:['Usa la posición de la pulsación y la pastilla para formar los armónicos. El ruido de contacto se apaga al inicio. Desactiva para recuperar la excitación anterior.','Shape harmonics with pluck and pickup position. Contact noise decays after the attack. Switch off for the legacy excitation.'],
   subTrim:['Nivel de la fundamental del bajo. En 0 queda solo la cuerda o la sierra.','Sub oscillator level. At zero only the string or saw remains.'],
   subVel:['En 0 el sub mantiene su fuerza. En 100 sigue la velocidad de cada nota.','At 0 the sub stays steady. At 100 it follows note velocity.'],
   slideMs:['Tiempo que tarda el deslizamiento en llegar a la nota de destino. Auto usa 72 ms en la cuerda y 68 ms en el sintetizador.','Glide time on slide notes. Auto uses 72 ms for strings and 68 ms for synth.'],

@@ -62,6 +62,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     const slide=await bass({slideMs:230},95,{art:'slide',slideFrom:28});
     check(rms(slide)>.01&&rms(await bass({slideMs:25},95,{art:'slide',slideFrom:28}).then(x=>x.map((y,i)=>y-slide[i])))>.01,'slide '+model);
    }
+   check(qa.makeDefaultVInstParams('vbass').stringBody&&!qa.makeDefaultVInstParams('vbass',true).stringBody,'legacy string body');
    check(qa.makeDefaultVInstParams('vbass').pluckPrecision&&!qa.makeDefaultVInstParams('vbass',true).pluckPrecision,'legacy bass');
    for(const rate of [44100,48000,96000]){
     const {pcm}=await render('vbass',{model:'pick',pluckPrecision:true,subTrim:0},23,110,{},rate);
@@ -91,6 +92,49 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     check(rms(x)>.01&&x.every(Number.isFinite),'drum render '+poly);
    }
    check(qa.normalizeDrumPad({poly:'bogus'}).poly==='poly','legacy pad');
+   // Repeat in the same context, then seek to hit two. A live audition must
+   // not rotate the next seeded take. The first hit still has to differ.
+   for(const pluginId of ['vbass','vsampler','vpiano','drum']){
+    const ctx=new OfflineAudioContext(2,5*sr,sr),isPad=pluginId==='drum';
+    const tr={id:'repeat',kind:isPad?'drum':'vinst',pluginId,pluginParams:{
+     ...qa.makeDefaultVInstParams(pluginId),zones,model:pluginId==='vpiano'?'concert':'pick',
+     rrMode:true,rrIndependent:true,release:60,room:0,sampleMix:100,layerFade:6,subTrim:0
+    }};
+    const pad=qa.normalizeDrumPad({note:36,layers,rrMode:'layer',playMode:'gate'});
+    const project={...d.getProject(),tracks:[tr],drumRacks:{repeat:[pad]},renderSeed:73,bpm:120};
+    const clip={id:'fixed',kind:'midi',start:0,len:1,notes:[0,4,8].map(s=>({s,p:isPad?36:60,d:1,v:64}))};
+    const strip={inN:ctx.destination};
+    const play=(t,from,offline)=>{
+     const route={onlyTrackIdx:null,onlyBusId:null,incremental:!offline,offlineWindow:offline?{}:null};
+     for(const _ of qa.iterateClipAudio(ctx,project,clip,tr,strip,from,1,t,2,16,0,offline,[],route)){}
+    };
+    play(0,0,true);
+    const monitor=ctx.createGain();
+    if(isPad)qa.connectAndTriggerDrumPad(ctx,tr,[pad],pad,64,.1,1.5,monitor,{offline:true});
+    else qa.triggerVInstNote(ctx,tr,clip.notes[0].p,64,1.5,.1,monitor,{offline:true});
+    play(2,0,false);
+    play(4,.25,true);
+    const wave=(await ctx.startRendering()).getChannelData(0);
+    const diff=(a,b)=>rms(wave.slice(sr*a,sr*a+4800).map((val,i)=>val-wave[sr*b+i]));
+    const values=[diff(0,.5),diff(0,2),diff(.5,4)];
+    check(values[0]>.00005&&values[1]<1e-5&&values[2]<1e-5,'seeded '+pluginId+' '+values);
+    output['repeat_'+pluginId]=values;
+   }
+   // Changing a different knob must preserve the register trim of a held voice.
+   const adjusted=async change=>{
+    const c=new OfflineAudioContext(2,sr,sr),tr={pluginId:'vpiano',pluginParams:{registerBalance:6}};
+    const note=qa.triggerVInstNote(c,tr,36,94,0,.8,c.destination,{offline:true});
+    note.adjust(change);
+    return rms((await c.startRendering()).getChannelData(0).slice(3500,18000));
+   };
+   const regular=await adjusted({bright:52});
+   check(Math.abs(20*Math.log10((await adjusted({registerBalance:0}))/regular)-6)<.01,'held piano register');
+   const timbre=async stringBody=>{
+    const {pcm}=await render('vbass',{stringBody,pluckPrecision:true,model:'pick',subTrim:0},33,104);
+    return amp(pcm,55)/rms(pcm.slice(9600,19200));
+   };
+   output.bassFundamental=[await timbre(false),await timbre(true)];
+   check(output.bassFundamental[1]>.5&&output.bassFundamental[1]>output.bassFundamental[0]*2,'bass fundamental '+output.bassFundamental);
    d.addTrack('drum');
    const p=d.getProject(),drum=p.tracks.find(t=>t.kind==='drum');
    const pad0=p.drumRacks[drum.id][0];

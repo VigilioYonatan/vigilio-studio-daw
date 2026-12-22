@@ -1,4 +1,4 @@
-/* Vigilio Piano v216 */
+/* Vigilio Piano v217 */
 // Shared by V-Piano and V-Sampler. Never bridge a velocity gap, key split or articulation.
 // Restrict each transition to half of the narrower layer so a note needs at most two sources.
 window.VigilioLayerBlend=function(zone,value,radius,zones,media){
@@ -297,8 +297,9 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
  }
  // Reserve headroom for wide, forte chords without compressing the touch curve.
  const trim=ep ? .0012 : .00088;
- const register=clamp((n-60)/24,-1,1)*p.registerBalance;
- const level=gain(p.gain*trim*10**(register/20),pan),cut=x=>Math.min(ctx.sampleRate*.455,freq*1.45+((300+16400*(.18+v*.82)*(1-soft*.65))*(x/55)**1.7)*(p.lid/125+.49)*(1-p.distance*.007));
+ const position=clamp((n-60)/24,-1,1);
+ const noteLevel=(volume,balance)=>volume*trim*10**(position*balance/20);
+ const level=gain(noteLevel(p.gain,p.registerBalance),pan),cut=x=>Math.min(ctx.sampleRate*.455,freq*1.45+((300+16400*(.18+v*.82)*(1-soft*.65))*(x/55)**1.7)*(p.lid/125+.49)*(1-p.distance*.007));
  const tone=filter('lowpass',cut(p.bright),-.5,level);
  const body=filter('peaking',m[7],.85,tone);body.gain.value=(p.body-50)*.15;
  let inputNode=body;
@@ -324,8 +325,8 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
   target.linearRampToValueAtTime(a*Math.exp(-elapsed/tau),peak);
   target.setTargetAtTime(0,peak,tau);
  }
- let turn=0;
- if(p.zones?.length){
+ let turn=opts.take?.index??0;
+ if(!opts.take&&p.zones?.length){
   const turns=cache.pianoTurns??=new Map();
   turn=turns.get(n)||0;turns.set(n,turn+1);
  }
@@ -536,10 +537,17 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
  Object.defineProperty(meta,'adjust',{value:x=>{
   const t=ctx.currentTime;
   if(t>=endFade)return;
-  for(const [param,val] of [[tone.frequency,cut(x.bright??p.bright)],[pan.pan,pos(x.width??p.width)],[body.gain,((x.body??p.body)-50)*.15],[level.gain,(x.gain??p.gain)*trim]]){
-   param.setTargetAtTime(val,t,.012);
-  }
   Object.assign(p,x);
+  if('bright' in x||'lid' in x||'distance' in x)tone.frequency.setTargetAtTime(cut(p.bright),t,.012);
+  if('width' in x||'balance' in x)pan.pan.setTargetAtTime(pos(p.width),t,.012);
+  if('body' in x)body.gain.setTargetAtTime((p.body-50)*.15,t,.012);
+  if('gain' in x||'registerBalance' in x){
+   const param=level.gain;
+   param.cancelAndHoldAtTime(t);
+   param.linearRampToValueAtTime(noteLevel(p.gain,p.registerBalance),Math.min(t+.012,endFade));
+   param.setValueAtTime(noteLevel(p.gain,p.registerBalance),endFade);
+   param.linearRampToValueAtTime(0,stop);
+  }
  }});
  return meta;
 }

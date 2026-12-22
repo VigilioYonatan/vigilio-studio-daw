@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v216">
+<meta name="vigilio-release" content="v217">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -6732,11 +6732,11 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **V-Sampler · Sonido.** Importa dos tomas con la misma raíz, teclas y articulación. Asigna velocidades 1–64 y 65–127. Prueba 60, 64, 65 y 69 con Cruce WAV a 0 y luego a 8. El cruce de potencia constante usa hasta dos muestras y se acorta en capas estrechas. Comprueba el nivel en mono si ambas tomas se parecen mucho. Los huecos de velocidad, las zonas Bounce y los bancos de inicio quedan fuera del cruce.
 - **Drum Rack.** En el pad de Snare elige RR por capa si hay varias tomas suaves y fuertes. Alterna velocidades 45 y 110 para comprobar que cada grupo cambia de toma. RR global conserva el contador compartido. Prueba Mono para cortes, Poly 2 para golpes cortos y Poly 8 o 16 para platos con colas largas. Poly 4 sigue siendo el valor inicial. Más voces simultáneas consumen más recursos.
 - **V-Piano.** En Espacio, Registro equilibra los extremos alrededor de Do4. Con +3 dB, Do2 baja 3 dB y Do6 sube 3 dB. En Muestras, Cruce WAV suaviza el cambio entre capas importadas. Las muestras de salida se mantienen independientes y C5 Stereo conserva su propio cruce.
-- **V-Latin Bass.** Prueba el Si0 de la quinta cuerda con Afinación precisa y Sub · Nivel al 0 %. Vuelve a subirlo y alterna velocidades 45 y 115. Vel → Sub al 0 % mantiene la base estable y al 100 % hace que siga la interpretación. Slide actúa solo en notas con esa técnica. En Auto usa 72 ms para cuerda y 68 ms para Synth. Las pistas antiguas sin ajuste de precisión conservan su modelo de cuerda.
+- **V-Latin Bass.** Activa Cuerpo de cuerda en Finger o Pick para separar el ruido del ataque de los armónicos sostenidos. Viene activo en las pistas nuevas. En Pick compara Pick Atk al 20 % y al 80 % a la misma velocidad. Prueba el Si0 de la quinta cuerda con Afinación precisa y Sub · Nivel al 0 %. Vuelve a subirlo y alterna velocidades 45 y 115. Vel → Sub al 0 % mantiene la base estable y al 100 % hace que siga la interpretación. Slide actúa solo en notas con esa técnica. En Auto usa 72 ms para cuerda y 68 ms para Synth. Las pistas antiguas sin ajuste de precisión conservan su modelo de cuerda.
 - **Raíz en Vigilio Synth.** En SPECTRAL activa el audio del oscilador y carga una nota aislada. Abre Parciales, sitúa Inicio en el tramo estable y pulsa Detectar raíz. Un La a 445 Hz debe rondar MIDI 69 y +20 ct. Confirma la octava antes de Aplicar raíz HQ. El ajuste en cents corrige el análisis. Para preservar la imagen estéreo selecciona HQ · estéreo con fase y Conservar fase L/R. Revisa en mono. El detector entre 32 y 1400 Hz puede confundir armónicos y acordes.
 - **Reference Lab.** Alinea la misma frase de 0,5 a 16 s, prepara A/B y escucha el tramo completo. Pulsa la banda de 60–120 Hz para comparar el bajo y vuelve a pulsarla para oír todo el espectro. Comparar tramo mantiene la ganancia de la frase. La cresta mide pico respecto al RMS y la correlación L/R ayuda a anticipar cancelaciones en mono. Ambas medidas usan el tramo a banda completa. La alineación analiza la sección con energía común, incluso después de un silencio. Si el resultado es ambiguo se conserva la posición. Revisa la polaridad antes de interpretar Δ.
 - **V-Brass y V-Woodwinds.** Abre Gestos. Prueba dos notas legato en el mismo canal con Enlace en 30 ms y Crecimiento en +25 %. Ajusta Soplo inicial para el ataque y Entrada vib. para desarrollar el vibrato después del retardo. Mientras sostienes la tecla puedes cambiar Crecimiento y la entrada del vibrato. Caída regula Fall y Doit al soltarla. Enlace y Soplo inicial actúan en el ataque siguiente. Usa canales separados para voces independientes y mantén el orden de las voces de cada acorde.
-- **Semilla de reproducción y exportación.** Junto a Reference Lab, prueba 73 y guarda el proyecto. Estabiliza las fuentes aleatorias de Vigilio Synth en Arrangement y Session y el dither de los WAV enteros de máster, stems, pads y clips editados. Se respetan las semillas explícitas. Cero conserva el comportamiento anterior. Repite el mismo rango, frecuencia y ajustes. El cuadro de exportación puede reutilizar el PCM mientras quepa en caché y no edites el proyecto. Comprueba renders independientes con Null Test. Pueden quedar diferencias numéricas y las pistas congeladas conservan el audio previo.
+- **Semilla de reproducción y exportación.** Junto a Reference Lab, prueba 73 y guarda el proyecto. Estabiliza las fuentes aleatorias de Vigilio Synth en Arrangement y Session y el dither de los WAV enteros de máster, stems, pads y clips editados. En los clips MIDI, una semilla fija conserva el orden de las tomas de Drum Rack, V-Sampler y V-Piano y la variación de la cuerda de V-Latin Bass. Prueba tres golpes seguidos, toca el pad y vuelve a reproducir desde el segundo golpe. Las tomas se siguen alternando dentro del clip. Se respetan las semillas explícitas. Cero conserva el comportamiento anterior. Repite el mismo rango, frecuencia y ajustes. El cuadro de exportación puede reutilizar el PCM mientras quepa en caché y no edites el proyecto. Comprueba renders independientes con Null Test. Pueden quedar diferencias numéricas y las pistas congeladas conservan el audio previo.
 - **Arco avanzado.** En V-Orchestral Strings activa Arco avanzado y prueba Cámara o Rock sobre la misma frase. Elige un modelo de sección para ajustar Intérpretes e independencia en Ensemble. Cero conserva el tamaño del modelo. En un solista usa legato y ajusta el enlace entre notas contiguas.
 - **V-Guitar Pro.** En Técnica activa Interpretación avanzada. Ajusta dureza y ángulo de púa, prueba el freno con palm mute y compara un bend con una nota sostenida. El armónico crece en notas eléctricas largas. Los proyectos anteriores conservan el modo clásico hasta que lo actives.
 - **Un Piano Roll, dos interpretaciones.** En Instrument Rack deja la primera ruta neutra y prueba Doble suave en la segunda. El retraso se mide en porcentaje de una semicorchea. Con Solo notas evitas enviar la expresión del clip a esa capa. La duración afecta a las notas programadas. En directo suelta la tecla para terminar.
@@ -7875,7 +7875,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-881 parámetros de 40 familias en v216. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+882 parámetros de 40 familias en v217. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 317
 
@@ -8480,7 +8480,7 @@ En Organ, los tiradores cambian las notas mantenidas en directo. Rotary modula p
 
 En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladores principales durante 20 ms. Al reproducir la pista, su pantalla muestra la forma de onda del mezclador. La gráfica de Brass representa la serie ideal de una sierra. En Strings, el ataque mínimo es 90 ms y la cola mínima es 350 ms. En Acordeón el ataque mínimo es 18 ms. La cola se limita a 180 ms en Organ, 220 ms en Acordeón y Lead y 250 ms en Brass.
 
-#### V-Latin Bass · vbass · 14
+#### V-Latin Bass · vbass · 15
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -8489,6 +8489,7 @@ En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladore
 | pickAtk | Pick Atk | number · % | 0 a 100 | 1 | 48 | — | Sí | — |
 | tone | Tone LPF | number · Hz | 300 a 6500 | 50 | 2400 | — | Sí | — |
 | decay | Decay | number · ms | 150 a 1500 | 20 | 650 | — | Sí | — |
+| stringBody | Cuerpo de cuerda | boolean | — | — | true | — | No | — |
 | subTrim | Sub · Nivel | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | subVel | Vel → Sub | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | slideMs | Slide | number · ms | 0 a 250 | 1 | 0 | — | Sí | — |
@@ -24401,7 +24402,7 @@ function makeDefaultVInstParams(pluginId,existing=false){
  if(pluginId==='vwinds')return {model:'quena',breath:34,chiff:58,vibrato:48,vibSpeed:100,vibRise:220,glide:42,trill:false,hocket:false,gain:88};
  if(pluginId==='vstrings')return {model:'charango',strumPattern:'huayno',detune:45,body:68,bright:76,gliss:false,gain:86};
  if(pluginId==='vkeys')return {model:'m1piano',rotary:'off',keysHarmonics:!existing,bendIn:-3,cutoff:7200,musette:42,attack:8,release:380,chorus:35,gain:84};
- if(pluginId==='vbass')return {model:'finger',pickup:55,pickAtk:48,tone:2400,decay:650,subBoost:42,subTrim:100,subVel:0,slideMs:0,pluckPrecision:!existing,gain:90,chromatic:false,fiveString:false,technique:'normal'};
+ if(pluginId==='vbass')return {model:'finger',pickup:55,pickAtk:48,tone:2400,decay:650,subBoost:42,subTrim:100,subVel:0,slideMs:0,stringBody:!existing,pluckPrecision:!existing,gain:90,chromatic:false,fiveString:false,technique:'normal'};
  if(pluginId==='vperc')return {tune:0,room:18,humanize:35,punch:55,gain:92,grooveStyle:'chicha'};
  if(pluginId==='vsampler')return {bank:'quena_multi',stretchMode:'classic',stretchPct:100,attack:12,decay:280,sustain:82,release:320,filterCut:12500,filterRes:1.2,loopOn:false,loopStartXfade:!existing,loopXfadeMs:8,layerFade:0,rrMode:true,gain:88,zones:[],useStarter:false,octStd:'c4',selZoneIdx:0,subTab:'quick'};
  return {gain:85};
@@ -24661,7 +24662,30 @@ function connectAmpPedalboard(ctx, d, inNode, {offline=false, autoStopSec=0}={})
 }
 
 // ==================== B. EXTENDED KARPLUS-STRONG PLUCKED STRING BUFFER ====================
-function _synthPluckBuf(ctx, freq, durSec, {damp=0.994, pickPos=0.22, bright=0.72, nylon=false, seed=101, muted=false, strokeVar=0, pickSnap=0.45,precision=false}={}){
+// Excite the delay line with a pitched displacement. The pickup and the point
+// of contact suppress different partials. No per-partial nodes during playback.
+function exciteBassLine(line,omega,pickPos,bright,stroke,muted,bite){
+ const contact=clamp(pickPos+.007*(stroke-1.5),.07,.45);
+ const pickup=.105+pickPos*.29;
+ const norm=Math.sin(Math.PI*contact)*Math.sin(Math.PI*pickup);
+ const edge=muted?5:10+bright*26;
+ const slope=2.24-.41*bright-.3*bite;
+ const count=Math.min(40,Math.floor(.88*Math.PI/omega));
+ line.fill(0);
+ for(let h=1;h<=count;h++){
+  const angle=h*omega;
+  const weight=Math.sin(Math.PI*h*contact)*Math.sin(Math.PI*h*pickup)/
+   (norm*h**slope*(1+(h/edge)**2));
+  const mul=2*Math.cos(angle);
+  let a=Math.sin(-3*angle),b=Math.sin(-2*angle);
+  for(let i=0;i<line.length;i++){
+   line[i]+=b*weight;
+   const next=mul*b-a;
+   a=b;b=next;
+  }
+ }
+}
+function _synthPluckBuf(ctx, freq, durSec, {damp=0.994, pickPos=0.22, bright=0.72, nylon=false, seed=101, muted=false, strokeVar=0, pickSnap=0.45,precision=false,stringBody=false}={}){
  const bag = _getCtxBag(ctx);
  const sr = ctx.sampleRate;
  const f = clamp(freq, precision?30:36, 2600);
@@ -24674,13 +24698,16 @@ function _synthPluckBuf(ctx, freq, durSec, {damp=0.994, pickPos=0.22, bright=0.7
  const weight=precision?Math.sin(omega*fraction)/(Math.sin(omega*fraction)+Math.sin(omega*(1-fraction))):0;
  const N=Math.max(8,precision?delay+2:Math.round(sr/f));
  const total=Math.max(N+64,requestedFrames);
- const pKey=`${precision?f.toFixed(5):Math.round(f*2)}:${total}:${Math.round(damp*1000)}:${Math.round(pickPos*24)}:${Math.round(bright*24)}:${nylon?1:0}:${muted?1:0}:${strokeVar|0}:${seed}:${Math.round(pickSnap*100)}:${precision?1:0}`;
+ const pKey=`${precision?f.toFixed(5):Math.round(f*2)}:${total}:${Math.round(damp*1000)}:${Math.round(pickPos*24)}:${Math.round(bright*24)}:${nylon?1:0}:${muted?1:0}:${strokeVar|0}:${seed}:${Math.round(pickSnap*100)}:${precision?1:0}`+(stringBody?':bass:'+pickPos+':'+bright+':'+pickSnap:'');
  const cached=bag.plucks.get(pKey);
  if(cached){bag.plucks.delete(pKey);bag.plucks.set(pKey,cached);return cached;}
  const buf = ctx.createBuffer(1, total, sr), out = buf.getChannelData(0);
  const line = new Float32Array(N);
  const rnd = _detRand(seed + Math.round(f*13) + (strokeVar|0)*257);
 
+ if(stringBody){
+  exciteBassLine(line,omega,pickPos,bright,strokeVar,muted,pickSnap);
+ }else{
  // Excitation burst (velocity-sensitive pick/nail shaped noise + comb pickup position + alternating stroke tilt!)
  let lp = 0;
  const alpha = nylon ? clamp(0.18 + bright*0.18, 0.14, 0.42) : clamp(0.22 + bright*0.66, 0.16, 0.96);
@@ -24695,9 +24722,14 @@ function _synthPluckBuf(ctx, freq, durSec, {damp=0.994, pickPos=0.22, bright=0.7
  const exc = new Float32Array(N);
  for(let i=0;i<N;i++) exc[i] = line[i] - 0.68*line[(i+pOff)%N];
  for(let i=0;i<N;i++) line[i] = exc[i];
+ }
 
  // Waveguide feedback loop with fractional-style 2-point dispersion & palm-mute damping
- const gDamp = muted ? 0.945 : clamp(damp, 0.96, 0.9988);
+ const gDamp=stringBody?Math.exp(-(muted?23:1.45+(1-damp)*80)/f):muted?.945:clamp(damp,.96,.9988);
+ // A one-shot contact transient stays out of the delay loop.
+ const contactFrames=stringBody?Math.floor(sr*.028):0;
+ let contact=pickSnap*.55,previousNoise=0;
+ const contactDecay=Math.exp(-1/(sr*.004));
  let idx=0,prev=line[N-1],maxA=.001;
  let snap=precision?clamp(pickSnap,0,1)*.45:0;
  const snapDecay=Math.exp(-1/(sr*.0025));
@@ -24708,6 +24740,12 @@ function _synthPluckBuf(ctx, freq, durSec, {damp=0.994, pickPos=0.22, bright=0.7
    cur=line[recent]+(line[older]-line[recent])*weight;
   }
   out[i]=cur+snap*(cur-prev);
+  if(i<contactFrames){
+   const noise=rnd()*2-1;
+   out[i]+=contact*(noise-previousNoise*.65);
+   previousNoise=noise;contact*=contactDecay;
+   out[i]*=Math.min(1,i/(sr*.001));
+  }
   snap*=snapDecay;
   const a=Math.abs(out[i]); if(a>maxA)maxA=a;
   const filt = (cur*(1-brMix) + prev*brMix) * gDamp;
@@ -24937,6 +24975,25 @@ async function auditionZoneVoice(tr,zone){
  }finally{setTimeout(()=>out.disconnect(),5900);}
 }
 
+function samplerSelection(p,zones,midi,vel,art,media){
+ const velocity=vel||100,requested=Object.hasOwn(SAMPLER_ARTICULATIONS,art)?art:'sustain';
+ const exact=[],normal=[];
+ let nearest=null,nearestDistance=Infinity;
+ for(const zone of zones){
+  const tagged=zone.articulation&&Object.hasOwn(SAMPLER_ARTICULATIONS,zone.articulation);
+  if(tagged&&zone.articulation!==requested)continue;
+  const asset=media.get(zone.assetId);
+  if(!asset||asset.missing||!asset.channels?.[0]?.length)continue;
+  if(midi>=(zone.loKey??0)&&midi<=(zone.hiKey??127)&&velocity>=(zone.velLo??0)&&velocity<=(zone.velHi??127)){
+   (tagged?exact:normal).push(zone);
+  }
+  const distance=Math.abs((zone.rootMidi??60)-midi);
+  if(!p.strictZones&&distance<nearestDistance){nearest=zone;nearestDistance=distance;}
+ }
+ const matches=exact.length?exact:normal.length?normal:nearest?[nearest]:[];
+ const exactMatch=exact.length+normal.length>0;
+ return {matches,exactMatch,velocity};
+}
 function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
  const {bpm=100, chordIdx=0, offline=false, art='', elapsed=0, _sub=false, _captured=false} = opts;
  if(!offline && !_captured && !(typeof OfflineAudioContext!=='undefined' && ctx instanceof OfflineAudioContext)){
@@ -25449,14 +25506,18 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    src.detune.linearRampToValueAtTime(0,t0+remaining);
   };
 
+  const cutoffEnvelope=(param,attack,target,time)=>{
+   const part=Math.min(1,age/time);
+   param.setValueAtTime(attack*(target/attack)**part,t0);
+   if(age<time)param.exponentialRampToValueAtTime(target,t0+time-age);
+  };
   if(m==='synth'){
    const sub = ctx.createOscillator(), saw = ctx.createOscillator();
    sub.type='sine'; sub.frequency.value = f;
    saw.type='sawtooth'; saw.frequency.value = f;
    if(tech==='slide')glide(sub,saw);
    const flt = ctx.createBiquadFilter(); flt.type='lowpass'; flt.Q.value = 3.2;
-   flt.frequency.setValueAtTime(isMuted?520:Math.min(7200, toneHz*(1.1+vNorm*0.9)), t0);
-   flt.frequency.exponentialRampToValueAtTime(Math.max(120, toneHz*0.28), t0 + 0.16);
+   cutoffEnvelope(flt.frequency,isMuted?520:Math.min(7200,toneHz*(1.1+vNorm*.9)),Math.max(120,toneHz*.28),.16);
    const sg = ctx.createGain(), wg = ctx.createGain(), env = ctx.createGain();
    sg.gain.value = steadySubGain*0.72; wg.gain.value = 0.48 * vNorm * clamp((p.gain??90)/90,0,120/90);
    env.gain.setValueAtTime(0.001,t0);env.gain.linearRampToValueAtTime(age?.86:.95,t0+Math.min(age?.002:.006,gate));
@@ -25468,8 +25529,9 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    // Fender Jazz Bass 60s (Finger or Pick) with Velocity-Responsive Attack + Firm Sub Anchor
    const isPick = pop||(!smooth&&!slap&&m==='pick');
    const pickPos = pop?.14:slap?.42:0.34 - clamp((p.pickup??55)/100, 0, 1)*0.22;
+   const bite=p.stringBody&&isPick&&!pop?.7+clamp(p.pickAtk/100,0,1)*.6:.7;
    const bassBright = clamp((pop?.81:slap?.68:smooth?.14:isPick?.62:.32) + vNorm*0.36, 0.2, 0.98) * (isMuted?0.45:1);
-   const buf = _synthPluckBuf(ctx, f, Math.max(0.22, Math.min(dec+0.15, age+dSec+0.2)), {damp:isMuted?0.94:(isPick?0.991:0.995), pickPos, bright:bassBright, nylon:false, muted:isMuted, seed:midi*23, precision:p.pluckPrecision, strokeVar:voiceState.bassPickCount++%4, pickSnap:vNorm*(pop?1.15:slap?1:smooth?.28:.7)});
+   const buf = _synthPluckBuf(ctx, f, Math.max(0.22, Math.min(dec+0.15, age+dSec+0.2)), {damp:isMuted?0.94:(isPick?0.991:0.995), pickPos, bright:bassBright, nylon:false, muted:isMuted, seed:midi*23, precision:p.pluckPrecision, stringBody:p.stringBody, strokeVar:(opts.take?.index??voiceState.bassPickCount++)%4, pickSnap:vNorm*(pop?1.15:slap?1:smooth?.28:bite)});
    const src = ctx.createBufferSource(); src.buffer = buf;
    const sub = ctx.createOscillator(), subG = ctx.createGain();
    sub.type='sine'; sub.frequency.value = f; subG.gain.value = steadySubGain;
@@ -25482,13 +25544,12 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    }
    if(tech==='slide')glide(sub,src);
    const flt = ctx.createBiquadFilter(); flt.type='lowpass';
-   flt.frequency.setValueAtTime(isMuted?560:clamp(toneHz*((pop?2.2:slap?1.6:smooth?.32:.7)+vNorm*.7), 320, 7800), t0);
-   flt.frequency.exponentialRampToValueAtTime(isMuted?380:toneHz, t0+0.075);
+   cutoffEnvelope(flt.frequency,isMuted?560:clamp(toneHz*((pop?2.2:slap?1.6:smooth?.32:.7)+vNorm*.7),320,7800),isMuted?380:toneHz,.075);
    const growl = ctx.createBiquadFilter(); growl.type='peaking';
    growl.frequency.value = slap?1260:pop?3100:smooth?570:isPick?2200:760; growl.Q.value = 1.4;
    growl.gain.value = isMuted ? 0 : (isPick ? (clamp((p.pickAtk??48)/100,0,1)*(3.8+vNorm*4.2)) : (clamp((p.pickup??55)/100,0,1)*(2.5+vNorm*3.2)));
    // Leave headroom for the brighter pick transient without compressing the sub.
-   const pluckLevel=gainAmt*(isMuted?.65:pop?.58:slap?.74:.94);
+   const pluckLevel=gainAmt*(isMuted?.65:pop?.58:slap?.74:.94)*(p.stringBody?.76:1);
    const pluckG = ctx.createGain(); pluckG.gain.value=pluckLevel;
    const subEnv = ctx.createGain();
    if(age){
@@ -25652,25 +25713,13 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
   const zones = p.zones || [];
   if(zones.length && !p.useStarter){
    const media=renderMedia(ctx);
-   const velocity=vel||100,requested=Object.hasOwn(SAMPLER_ARTICULATIONS,art)?art:'sustain';
-   const exact=[],normal=[];
-   let nearest=null,nearestDistance=Infinity;
-   for(const zone of zones){
-    const tagged=zone.articulation&&Object.hasOwn(SAMPLER_ARTICULATIONS,zone.articulation);
-    if(tagged&&zone.articulation!==requested)continue;
-    const asset=media.get(zone.assetId);
-    if(!asset||asset.missing||!asset.channels?.[0]?.length)continue;
-    if(midi>=(zone.loKey??0)&&midi<=(zone.hiKey??127)&&velocity>=(zone.velLo??0)&&velocity<=(zone.velHi??127)){
-     (tagged?exact:normal).push(zone);
-    }
-    const distance=Math.abs((zone.rootMidi??60)-midi);
-    if(!p.strictZones&&distance<nearestDistance){nearest=zone;nearestDistance=distance;}
-   }
-   const matches=exact.length?exact:normal.length?normal:nearest?[nearest]:[];
-   const exactMatch=exact.length+normal.length>0;
+   const {matches,exactMatch,velocity}=opts.take?.selection??samplerSelection(p,zones,midi,vel,art,media);
    if(!matches.length&&(p.strictZones||zones.some(zone=>Object.hasOwn(SAMPLER_ARTICULATIONS,zone.articulation))))return {pid:'vsampler',midi,vel,source:'none',exactMatch};
    let rrIdx=0;
-   if(p.rrMode&&matches.length>1){
+   if(opts.take&&p.rrMode&&matches.length){
+    if(p.rrIndependent)matches.sort((a,b)=>(a.rr??1)-(b.rr??1));
+    rrIdx=opts.take.index%matches.length;
+   }else if(p.rrMode&&matches.length>1){
     if(p.rrIndependent){
      // Stable order among identical slots, independent of file import order.
      matches.sort((a,b)=>(a.rr??1)-(b.rr??1));
@@ -27744,7 +27793,7 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
  }
 
  if(pid==='vbass'){
-  const bassPrecision=p.model!=='synth'?vsw('pluckPrecision','Afinación precisa · B0'):'';
+  const bassPrecision=p.model!=='synth'?vsw('pluckPrecision','Afinación precisa · B0')+vsw('stringBody','Cuerpo de cuerda'):'';
   const bassControls=`<div class="vd-vi-knobs" style="--vi-cols:${p.model==='synth'?4:6}">
    ${p.model==='synth'?'':vk('Pickup','pickup',0,100,1,'%')+vk('Pick Atk','pickAtk',0,100,1,'%')}
    ${vk('Tone LPF','tone',300,6500,50,'Hz')}
@@ -33980,17 +34029,21 @@ function synthPadPcm(pad){
  return pad.reverse?src.slice().reverse():src;
 }
 const _padVariations=new WeakMap();
-function makePadBuffer(ctx,pad,vel=105,rrPad=pad){
+function padLayerHits(layers,media,vel){
+ return layers.filter(layer=>{
+  if(vel<(layer.minVel??0)||vel>(layer.maxVel??127))return false;
+  const asset=media.get(layer.wavAssetId);
+  return asset?.channels?.[0]?.length&&!asset.missing;
+ });
+}
+function makePadBuffer(ctx,pad,vel=105,rrPad=pad,take=null){
  const media=renderMedia(ctx);
  let variations=_padVariations.get(ctx);
  if(!variations){variations=new WeakMap();_padVariations.set(ctx,variations);}
  let chans=null, sr=SR, layerGain=1, pitchOffset=0, assetObj=null;
  const layers=Array.isArray(pad.layers)?pad.layers:[];
  if(layers.length){
-  const hits=layers.filter(layer=>{
-   const asset=media.get(layer.wavAssetId);
-   return vel>=(layer.minVel??0)&&vel<=(layer.maxVel??127)&&asset?.channels?.[0]?.length&&!asset.missing;
-  });
+  const hits=take?.hits??padLayerHits(layers,media,vel);
   if(hits.length){
    const base=media.get(pad.wavAssetId);
    const baseAvailable=pad.wavAssetId?!!base?.channels?.[0]?.length&&!base.missing:!!pad.roundRobinBase;
@@ -34000,7 +34053,8 @@ function makePadBuffer(ctx,pad,vel=105,rrPad=pad){
    let state=variations.get(rrPad);
    if(!state){state={turn:0};variations.set(rrPad,state);}
    let count;
-   if(pad.rrMode==='layer'){
+   if(take)count=take.index;
+   else if(pad.rrMode==='layer'){
     const groups=state.groups??=new Map(),key=hits.map(layer=>layers.indexOf(layer)).join(',');
     count=groups.get(key)||0;
     groups.set(key,count+1);
@@ -34074,7 +34128,7 @@ function fadeDrumVoice(voice,at,tail=.025){
   voice.src.stop(at+tail);
  }catch{}
 }
-function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=null,dL=null,offline=false,sources=null,chokeMap=null,voices=null,trackGated=false,manualInput=false,rrPad=pad}={}){
+function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=null,dL=null,offline=false,sources=null,chokeMap=null,voices=null,trackGated=false,manualInput=false,rrPad=pad,take=null}={}){
  if(!pad)return null;
  const anySolo=Array.isArray(rack)&&rack.some(p=>p.solo);
  if(pad.mute||(anySolo&&!pad.solo))return null;
@@ -34102,7 +34156,7 @@ function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=
   }
  }
  if(pad.level===0)return null;
- const built=makePadBuffer(ctx,pad,vel,rrPad);
+ const built=makePadBuffer(ctx,pad,vel,rrPad,take);
  const src=ctx.createBufferSource(), g=ctx.createGain(), pn=ctx.createStereoPanner();
  const owned=offline?null:[g,pn];
  src.buffer=built.buffer;
@@ -35861,6 +35915,37 @@ function scheduleClipIntoStrip(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,
  const events=iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swingAmt,offline,sources,opts);
  while(!events.next().done){}
 }
+// Fixed-seed variations belong to one clip pass. Count earlier attacks on
+// seek without creating audio nodes or consuming the live audition counters.
+function clipTakes(ctx,project,tr,c){
+ const seed=renderSeed(project);
+ if(!seed)return null;
+ const start=seedForTrack(seed,tr.id+'|'+(c[layerRoute]?.originalId??c.id));
+ const counts=new Map(),media=renderMedia(ctx);
+ function next(key){
+  const turn=counts.get(key)??seedForTrack(start,key);
+  counts.set(key,turn+1);
+  return turn;
+ }
+ if(tr.kind==='drum')return (note,pad)=>{
+  if(!pad.layers?.length)return null;
+  const hits=padLayerHits(pad.layers,media,note.v??105);
+  if(!hits.length)return null;
+  const group=pad.rrMode==='layer'?hits.map(z=>pad.layers.indexOf(z)).join(','):'all';
+  return {index:next(pad.note+'/'+group),hits};
+ };
+ if(tr.pluginId==='vbass')return ()=>({index:next('stroke')});
+ if(tr.pluginId==='vpiano'&&tr.pluginParams?.zones?.length)return note=>({index:next('key/'+note.p)});
+ if(tr.pluginId==='vsampler'&&tr.pluginParams?.zones?.length&&!tr.pluginParams.useStarter&&tr.pluginParams.rrMode!==false){
+  const p=tr.pluginParams;
+  return note=>{
+   const selection=samplerSelection(p,p.zones,note.p,note.v,note.art,media);
+   const key=p.rrIndependent?selection.matches.map(z=>p.zones.indexOf(z)).join(','):'all';
+   return {index:selection.matches.length?next(key):0,selection};
+  };
+ }
+ return null;
+}
 // Live Arrangement pauses cleanly between scheduled events. Offline/Session consume the same cached events.
 function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swingAmt,offline,sources,opts={}){
  if(!c||!tr||!strip||c.muted||c.start>=endBar||(!opts.pianoPedals&&c.start+c.len<=startBar))return;
@@ -35901,15 +35986,18 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
   if(Array.isArray(rack))for(const pd of rack)if(pd&&pd.note!==undefined)padMap.set(pd.note|0,pd);
   // Ordered arrangement events share the same mono, choke and poly state across clip boundaries.
   const drumVoices=deferred?(strip._drumVoices??=new Map()):new Map();
+  const nextTake=clipTakes(ctx,proj,tr,c);
   const hitAt=offline||!UI.autoOff?padMovement(tr,modProject,rack):null;
   for(let i=0;i<sortedNotes.length;i++){
    const n=sortedNotes[i];
    if(n.muted)continue;
    const nb=c.start+n.s/spb;
-   if(nb<startBar||nb>=endBar||nb>=c.start+c.len)continue;
+   if((!nextTake&&nb<startBar)||nb>=endBar||nb>=c.start+c.len)continue;
    const pad=padMap.get(n.p|0)||resolveDrumPad(rack,n.p);
    if(!pad||(opts.onlyPadNote!=null&&proj.tracks[opts.onlyTrackIdx]===tr&&n.p!==opts.onlyPadNote))continue;
    if(!passesMidiProbability(proj,c,n))continue;
+   const take=nextTake?.(n,pad);
+   if(nb<startBar)continue;
    const hitT=tAt(nb);
    if(deferred){
     yield hitT;
@@ -35947,7 +36035,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    const rIn=(channel||strip.padInput||opts.incremental||sent.directFrames)&&hit.sendA>0?arrangementPadReturn(ctx,sent,opts.rIn,sent.revFrames):opts.rIn;
    const dL=(channel||strip.padInput||opts.incremental||sent.directFrames)&&hit.sendB>0?arrangementPadReturn(ctx,sent,opts.dL,sent.dlFrames):opts.dL;
    const setupAt=offline?0:performance.now();
-   const dv=connectAndTriggerDrumPad(ctx,tr,rack,hit,n.v??105,durSec,hitT,padDest,{rIn,dL,offline,sources,chokeMap:drumVoices,rrPad:pad,trackGated:opts.incremental});
+   const dv=connectAndTriggerDrumPad(ctx,tr,rack,hit,n.v??105,durSec,hitT,padDest,{rIn,dL,offline,sources,chokeMap:drumVoices,rrPad:pad,take,trackGated:opts.incremental});
    if(!offline&&dv){
     recordSetupCost(tr,'voice','Drum Rack',setupAt);
     if(dv.src)_trackStripPushSrc(strip,dv.src);
@@ -36137,6 +36225,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
   const procNotes=getCachedClipMidiEvents(tr,c,spb,modProject,offline||!UI.autoOff);
   const noteAt=offline||!UI.autoOff?noteAutomation(tr,modProject):null;
   const guitarMap=isGuitar?VigilioGuitar.plan(tr.pluginParams,procNotes):null;
+  const nextTake=clipTakes(ctx,proj,tr,c);
   let lastStep=-999, chordIdx=0;
   for(const n of procNotes){
    if(n.muted)continue;
@@ -36147,7 +36236,9 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    const noteParams=noteAt&&nb<endBar?noteAt(nb):null;
    const gesture=pedals?VigilioPiano.gesture(pedals,n.channel??0,nb,off,tAt,tr.pluginParams?.repedal!==false,noteParams?.half??tr.pluginParams?.half):null;
    const ne=gesture?.end??Math.min(c.start+c.len,midiSustainedEnd(c,expression.get(n.channel??0),nb+n.d/spb));
-   if(nb>=endBar||ne<=startBar||ne<=nb)continue;
+   if(nb>=endBar||ne<=nb)continue;
+   const take=nextTake?.(n);
+   if(ne<=startBar)continue;
    const t0=tAt(Math.max(startBar,nb)), dur=Math.max(.002,tAt(ne)-t0);
    if(deferred){
     yield t0;
@@ -36155,7 +36246,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    }
    const locBpm=hasTM?getTempoEventAtBar(proj,nb).bpm:proj.bpm;
    const elapsed=Math.max(0,t0-tAt(nb));
-   const noteOpts={bpm:locBpm,chordIdx,offline,art:n.art||'',elapsed,position:nb,channel:n.channel??0,slideFrom:n.from,sessionOwner:opts.sessionOwner};
+   const noteOpts={bpm:locBpm,chordIdx,take,offline,art:n.art||'',elapsed,position:nb,channel:n.channel??0,slideFrom:n.from,sessionOwner:opts.sessionOwner};
    if(isGuitar)Object.assign(noteOpts,{finger:guitarMap.get(n),fixed:!!n.string,bend:n.bend,vibrato:n.vibrato});
    if(gesture){noteOpts.pedal=gesture;noteOpts.keyOff=tAt(off)}
    if((isGuitar||expressiveInstrument(tr.pluginId))&&expression.size){
@@ -50160,7 +50251,7 @@ function wireAllUI(){
   dialog.setAttribute('aria-label','Semilla del proyecto');
   dialog.style.cssText='margin:auto;background:#131b27;color:#eff5ff;padding:20px;border:1px solid #43627e;border-radius:12px;width:min(410px,90vw);line-height:1.55';
   dialog.innerHTML=`<form><h3>Reproducción y exportación</h3>
-   <p>Fija el azar de fase, reverb, texturas y granos de Vigilio Synth en el arreglo y Session. Conserva las semillas que ya tienen valor y repite el dither de los WAV de máster y stems.</p>
+   <p>Fija el azar de fase, reverb, texturas y granos de Vigilio Synth en el arreglo y Session. Estabiliza por clip las tomas de Drum Rack, V-Sampler, V-Piano y la pulsación de V-Latin Bass. Conserva las semillas que ya tienen valor y repite el dither de los WAV de máster y stems.</p>
    <label style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">Semilla del proyecto <input required type="number" min="0" max="65535" step="1" value="${renderSeed(P)}"></label>
    <p>0 conserva el comportamiento anterior. Usa el mismo rango, frecuencia y ajustes. Un render nuevo puede variar ligeramente. Las pistas congeladas mantienen su audio.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-fix>Fijar en 73</button><button type="button" data-cancel>Cancelar</button><button type="submit" style="margin-left:auto">Aplicar</button></div></form>`;
@@ -59395,7 +59486,7 @@ const vigilioProduction=(()=>{
   vwinds:{model:['quena','quenacho','zampona','antara','toyo'],breath:[0,100],chiff:[0,100],vibrato:[0,100],vibSpeed:[50,180],vibRise:[5,600],glide:[0,100],trill:true,hocket:true,gain:[0,120]},
   vstrings:{model:['charango','arpa'],strumPattern:['huayno','repique','cumbia','pluck'],detune:[0,100],body:[0,100],bright:[0,100],gain:[0,120],gliss:true},
   vkeys:{model:['m1piano','organ','accordion','brass','lead','strings'],cutoff:[400,14500],musette:[0,100],attack:[2,400],release:[40,1500],chorus:[0,100],gain:[20,120],keysAttackMode:true,keysHarmonics:true,rotary:['off','slow','fast'],bendIn:[-12,12]},
-  vbass:{model:['finger','pick','synth'],pickup:[0,100],pickAtk:[0,100],tone:[200,8000],decay:[60,1200],subBoost:[0,100],subTrim:[0,100],subVel:[0,100],slideMs:[0,250],pluckPrecision:true,gain:[0,120],chromatic:true,fiveString:true,technique:['normal','slap','pop','fretless','palmMute','slide']},
+  vbass:{model:['finger','pick','synth'],pickup:[0,100],pickAtk:[0,100],tone:[200,8000],decay:[60,1200],subBoost:[0,100],subTrim:[0,100],subVel:[0,100],slideMs:[0,250],stringBody:true,pluckPrecision:true,gain:[0,120],chromatic:true,fiveString:true,technique:['normal','slap','pop','fretless','palmMute','slide']},
   vperc:{humanize:[0,100],punch:[0,100],gain:[0,120]},
   vsampler:{stretchMode:['classic','tones','beats','texture','complex'],stretchPct:[50,200],rrMode:true,rrIndependent:true,strictZones:true,useStarter:true,loopOn:true,loopStartXfade:true,transpose:[-24,24],fineCents:[-100,100],attack:[2,500],decay:[20,900],sustain:[5,100],release:[30,1800],filterCut:[250,17500],filterRes:[.5,10],layerFade:[0,24],loopXfadeMs:[0,40],gain:[0,120]}
  };
