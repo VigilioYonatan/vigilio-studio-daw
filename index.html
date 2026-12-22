@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v213">
+<meta name="vigilio-release" content="v214">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -4359,7 +4359,20 @@ function vdBindDeviceButton(button,onPress) {
 #vdInspector p{margin:4px 0 12px;color:#bfccda}
 #vdInspector [data-act="apply"]{background:#125047;color:#adfcee;border-color:#358d7d;margin-left:auto}
 #vdInspector footer{padding:12px 16px;color:#9cb0c5;border-top:1px solid #28394b;font-size:11px}
-.vd-orchestra .br-tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vd-brass:not(.vd-orchestra) .br-tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-height:880px){
+ .vd-pwin .vd-brass:not(.vd-orchestra) .br-tools{display:grid;gap:3px}
+ .vd-pwin .vd-brass:not(.vd-orchestra) .br-tools button{min-height:28px}
+ .vd-pwin .vd-brass:not(.vd-orchestra) .br-tools [aria-pressed="true"]{color:var(--br);border-color:var(--br)}
+ .vd-pwin .vd-brass:not(.vd-orchestra) .br-group:not(.current){display:none}
+ @container(min-width:511px){
+  .vd-pwin .vd-brass:not(.vd-orchestra) .br-panel .va-art{max-height:96px}
+ }
+}
+@container(max-width:410px){
+ .vd-brass .br-tools button{font-size:10px;min-width:0;padding:2px;overflow-wrap:anywhere}
+ .vd-brass .br-group .vd-knob-lbl{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+}
 @media(max-height:820px){
  .vd-orchestra .br-tools{display:grid;gap:3px}
  .vd-orchestra .br-group:not(.current){display:none}
@@ -4374,6 +4387,14 @@ function vdBindDeviceButton(button,onPress) {
  .vd-orchestra .br-panel .va-art{max-height:60px}
  .vd-orchestra .br-scale{flex-wrap:wrap}
  .vd-orchestra .br-group .vd-knob-lbl{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+}
+@container(max-width:355px){
+ .vd-brass:not(.vd-orchestra) .br-panel{grid-template-columns:34% minmax(0,1fr);gap:6px}
+ .vd-brass:not(.vd-orchestra) .br-scale{flex-wrap:wrap}
+ .vd-brass:not(.vd-orchestra) .br-head label{flex:1 1 40%;min-width:0}
+ .vd-brass:not(.vd-orchestra) .br-head select{min-width:0;width:100%}
+ .vd-brass:not(.vd-orchestra) .vd-skb-keys{height:50px!important}
+ .vd-brass:not(.vd-orchestra) .br-tools button{min-height:24px}
 }
 @container(max-width:300px){
  .vd-orchestra .br-head label{flex:1 1 40%}
@@ -5174,6 +5195,7 @@ body[data-theme="light"] .gp .gp-knobs .vd-knob:not([data-vd-param-edited]) .vd-
        <button type="button" class="vd-dd-item" role="menuitem" id="vdProductionBtn">Producción · MIDI, tomas y stems</button>
        <button type="button" class="vd-dd-item" role="menuitem" id="vdInspectMidi">Inspector musical · MIDI</button>
        <button type="button" class="vd-dd-item" role="menuitem" id="vdReferenceLab">Reference Lab · Reference Matching</button>
+       <button type="button" class="vd-dd-item" role="menuitem" id="vdSeedBtn">Semilla de reproducción y exportación…</button>
       </div>
      </div>
      <div class="vd-personal-hook"><button id="vdPersonalTrigger" type="button" aria-expanded="false" aria-controls="vdPersonalMenu" aria-label="Perfil"><span id="vdPersonalBadge" class="vd-ps-avatar" aria-hidden="true"></span><span id="vdPersonalName" class="vd-ps-toolbar-name"></span></button></div>
@@ -6706,6 +6728,10 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Mod Mixer.** Crea primero las fuentes de la pista, por ejemplo Random y Step Sequencer. Puedes dejarlas sin un destino directo. En Mod Mixer selecciona las entradas A y B, elige Producto y vincula la salida a Cutoff. Cuando un paso vale cero, el producto vale cero. Si quieres oír solo la combinación, evita vincular también las fuentes por separado al mismo control.
 - **Operaciones.** Se procesan de A a D hasta cuatro señales. Cada una permite inversión (1 − x) y nivel. Se aplica también la profundidad de la fuente. Las entradas sin señal se omiten. Sin ninguna señal se conserva el valor base. La media divide la suma por el número de señales presentes. También hay suma, resta, producto, mínimo, máximo y diferencia absoluta. Desplazar suma un valor antes de limitar el resultado a 0–100 %. La profundidad final determina cuánto cambia el destino.
 - **Rutas del mezclador.** Acepta LFO, Random, Shaper, Step Sequencer, macros y las tres fuentes de expresión o notas MIDI. Los seguidores de audio tienen su propia ruta. Los mezcladores se vinculan a parámetros físicos compatibles, sin realimentación entre mezcladores ni retorno a macros. La gráfica muestra el arreglo antes de la profundidad de salida.
+- **Raíz en Vigilio Synth.** En SPECTRAL activa el audio del oscilador y carga una nota aislada. Abre Parciales, sitúa Inicio en el tramo estable y pulsa Detectar raíz. Un La a 445 Hz debe rondar MIDI 69 y +20 ct. Confirma la octava antes de Aplicar raíz HQ. El ajuste en cents corrige el análisis. Para preservar la imagen estéreo selecciona HQ · estéreo con fase y Conservar fase L/R. Revisa en mono. El detector entre 32 y 1400 Hz puede confundir armónicos y acordes.
+- **Reference Lab.** Alinea la misma frase de 0,5 a 16 s, prepara A/B y escucha el tramo completo. Pulsa la banda de 60–120 Hz para comparar el bajo y vuelve a pulsarla para oír todo el espectro. Comparar tramo mantiene la ganancia de la frase. La cresta mide pico respecto al RMS y la correlación L/R ayuda a anticipar cancelaciones en mono. Ambas medidas usan el tramo a banda completa. Una diferencia en Δ también puede venir de un desfase.
+- **V-Brass y V-Woodwinds.** Abre Gestos. Prueba dos notas legato en el mismo canal con Enlace en 30 ms y Crecimiento en +25 %. Ajusta Soplo inicial para el ataque y Entrada vib. para desarrollar el vibrato después del retardo. Caída regula Fall y Doit. Usa canales separados para voces independientes y mantén el orden de las voces de cada acorde.
+- **Semilla de reproducción y exportación.** Junto a Reference Lab, prueba 73 y guarda el proyecto. Estabiliza las fuentes aleatorias de Vigilio Synth en Arrangement y Session y el dither de los WAV enteros del máster y stems. Se respetan las semillas explícitas. Cero conserva el comportamiento anterior. Repite el mismo rango, frecuencia y ajustes. El cuadro de exportación puede reutilizar el PCM mientras quepa en caché y no edites el proyecto. Comprueba renders independientes con Null Test. Pueden quedar diferencias numéricas y las pistas congeladas conservan el audio previo.
 - **Arco avanzado.** En V-Orchestral Strings activa Arco avanzado y prueba Cámara o Rock sobre la misma frase. Elige un modelo de sección para ajustar Intérpretes e independencia en Ensemble. Cero conserva el tamaño del modelo. En un solista usa legato y ajusta el enlace entre notas contiguas.
 - **V-Guitar Pro.** En Técnica activa Interpretación avanzada. Ajusta dureza y ángulo de púa, prueba el freno con palm mute y compara un bend con una nota sostenida. El armónico crece en notas eléctricas largas. Los proyectos anteriores conservan el modo clásico hasta que lo actives.
 - **Un Piano Roll, dos interpretaciones.** En Instrument Rack deja la primera ruta neutra y prueba Doble suave en la segunda. El retraso se mide en porcentaje de una semicorchea. Con Solo notas evitas enviar la expresión del clip a esa capa. La duración afecta a las notas programadas. En directo suelta la tecla para terminar.
@@ -7844,7 +7870,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-848 parámetros de 40 familias en v213. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+848 parámetros de 40 familias en v214. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 317
 
@@ -10621,7 +10647,8 @@ function hiFiTable(ctx,p,o,phase,pitch,audioSpec,channel=-1){
   const R=new Float32Array(maxHarm+1),I=new Float32Array(maxHarm+1);
   if(mode===4)lab.partials(R,I,maxHarm,design||undefined);
   else if(audioSpec){
-   const spectrum=engine?spectralHQ(audioSpec,samplePos,root,channel):null;
+   const analysisRoot=root+(design?.tune||0)*.01;
+   const spectrum=engine?spectralHQ(audioSpec,samplePos,analysisRoot,channel):null;
    const levels=spectrum?.levels||spectralSampleBins(audioSpec,samplePos,root);
    const shift=p[o+'formantShift']||0,focus=(p[o+'spectralFocus']||0)/100;
    let threshold=0;
@@ -10633,7 +10660,7 @@ function hiFiTable(ctx,p,o,phase,pitch,audioSpec,channel=-1){
    }
    if(design){
     const bins=Float32Array.from(levels,(x,k)=>k?Math.max(0,x-threshold)*(shift?shiftedEnvelope(levels,k,shift):1):0);
-    lab.partials(R,I,maxHarm,design,bins);
+    lab.partials(R,I,maxHarm,design,bins,design.sourcePhase&&engine===3&&channel>=0?spectrum.phase:null);
    }
   }else if(mode===0&&p[o+'wave']===0&&p[o+'basicExact']&&!design?.warp&&(!warp||warp===2||!amt)){
    exactBasicSpectrum(I,pos);
@@ -27346,9 +27373,10 @@ function expressivePanel(tr,p,floating,vk,audBtn){
   ['Mezcla',['tremRate','spread','bright','expression','gain']],
   ...(p.advanced?[['Ensemble',['players','freedom','grip','warmth','joinMs']]]:[])
  ]:[
-  ['Interpretación',['pressure','attack','tongue','expression','gain']],
+  ['Tocar',['pressure','attack','tongue','expression','gain']],
   ['Timbre',['air','body','bright','lip','growl']],
-  ['Fraseo',['vibrato','rate','delay','bendTime','release']]
+  ['Fraseo',['vibrato','rate','delay','bendTime','release']],
+  ['Gestos',['joinMs','swell','chiff','vibRise','fallDepth']]
  ];
  const active=clamp(Number(getInstUiPref(tr.id,'brassTab',0))||0,0,pages.length-1);
  const knob=k=>{
@@ -30204,6 +30232,7 @@ function enforceTruePeakCeilingPCM(chans,sr=48000,ceilDb=-1,releaseMs=55,master=
 
 function encodeWavChannels(chans,sr=44100,bits=16,opts={}){
  const dither=(opts?.dither!==false);
+ const random=opts?.random||Math.random;
  const L=chans[0], R=chans[1]||L, frames=L.length, chCount=2, is32=(bits===32), bps=is32?4:(bits===24?3:2);
  const ab=new ArrayBuffer(44+frames*chCount*bps), dv=new DataView(ab);
  const ws=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i));};
@@ -30221,7 +30250,7 @@ function encodeWavChannels(chans,sr=44100,bits=16,opts={}){
   const scale=8388607;
   for(let i=0;i<frames;i++){
    for(let ch=0;ch<2;ch++){
-    const d=dither?((Math.random()-Math.random())*(1/scale)):0;
+    const d=dither?((random()-random())*(1/scale)):0;
     const v=clamp(((ch===0?L[i]:R[i])||0)+d,-1,1);
     const s=clamp(Math.round(v*scale),-8388607,8388607);
     dv.setUint8(off++, s&0xFF); dv.setUint8(off++, (s>>8)&0xFF); dv.setUint8(off++, (s>>16)&0xFF);
@@ -30230,7 +30259,7 @@ function encodeWavChannels(chans,sr=44100,bits=16,opts={}){
  }else{
   const scale=32767;
   for(let i=0;i<frames;i++){
-   const dL=dither?((Math.random()-Math.random())*(1/scale)):0, dR=dither?((Math.random()-Math.random())*(1/scale)):0;
+   const dL=dither?((random()-random())*(1/scale)):0, dR=dither?((random()-random())*(1/scale)):0;
    dv.setInt16(off,clamp(Math.round(((L[i]||0)+dL)*scale),-32767,32767),true); off+=2;
    dv.setInt16(off,clamp(Math.round(((R[i]||0)+dR)*scale),-32767,32767),true); off+=2;
   }
@@ -33714,7 +33743,23 @@ function midiModSignature(project,tr){
 function macroAutomation(tr){
  return VigilioMod.macroSpecs(tr.modulators).map(m=>tr.automation?.[m.id]);
 }
-function collectSerumClipAuto(tr,cStart,cLen,patch,routes,project=P){
+// Opt-in per project. Do not write temporary seeds back to presets or automation.
+function renderSeed(project){
+ const seed=project?.renderSeed;
+ return Number.isInteger(seed)&&seed>0&&seed<=65535?seed:0;
+}
+function seedForTrack(seed,key){
+ let h=seed;
+ for(let i=0;i<key.length;i++)h=Math.imul(h^key.charCodeAt(i),16777619);
+ return ((h^h>>>16)>>>0)%65535+1;
+}
+function collectSerumClipAuto(tr,cStart,cLen,patch,routes,project=P,trackId=tr?.id){
+ const seed=renderSeed(project);
+ if(seed){
+  const key=String(trackId??'');
+  patch={...patch,engineSeed:patch.engineSeed||seedForTrack(seed,key+'phase'),
+   grainSeed:patch.grainSeed||seedForTrack(seed,key+'grains'),noiseSeed:patch.noiseSeed||seedForTrack(seed,key+'noise')};
+ }
  const mod=VigilioMod.compile(tr,project,k=>k.startsWith('serum:'));
  const auto=tr?.automation||{}, api=window.s3SerumApi, D=api?.D||{};
  const activeFields=[], flags={};
@@ -33753,16 +33798,16 @@ function collectSerumClipAuto(tr,cStart,cLen,patch,routes,project=P){
  });
  return {hasAny:true,flags,basePatch,fingerprint:JSON.stringify(mod?[fpObj,tr.modulators,macroAutomation(tr),midiModSignature(project,tr),cStart,project.tempoMap]:fpObj),evalAtBar};
 }
-function clipSerumCacheKey(tr,c,bpm){
+function clipSerumCacheKey(tr,c,bpm,sr){
  const st=P.serumStates[tr.id]||{};
  const p=st.patch||{};
  const wtSig=window.VigilioSynthLab.refs(p).map(id=>id+':'+(MediaPool.get(id)?._rev||0)).join(',')+'|'+['A','B','C','N'].map(o=>{const sample=MediaPool.get(p[o+'smpId']);const id=p[o+'wtId']||'';return `${id}:${id?(MediaPool.get(id)?._rev||1):0}:${p[o+'wtFrames']||16}:${p[o+'wtCycle']||0}:${p[o+'wtNorm']??1}:${sample?getAssetRev(sample):0}`;}).join('|');
  const sAuto=collectSerumClipAuto(tr,c.start,c.len,p,st.routes||[]);
- return tr.id+':'+c.id+':'+bpm+':'+(P.tsNum||4)+'/'+(P.tsDen||4)+':'+c.len+':'+(c.loopClip?c.loopLen:0)+':'+JSON.stringify(c.notes)+':'+JSON.stringify(st)+':'+wtSig+':'+_midiFxSig(tr,c)+':'+sAuto.fingerprint;
+ return tr.id+':'+c.id+':'+renderSeed(P)+':'+sr+':'+bpm+':'+(P.tsNum||4)+'/'+(P.tsDen||4)+':'+c.len+':'+(c.loopClip?c.loopLen:0)+':'+JSON.stringify(c.notes)+':'+JSON.stringify(st)+':'+wtSig+':'+_midiFxSig(tr,c)+':'+sAuto.fingerprint;
 }
 
-async function renderSerumClipOffline(tr,c,bpm,sr=22050){
- const key=clipSerumCacheKey(tr,c,bpm);
+async function renderSerumClipOffline(tr,c,bpm,sr=SR){
+ const key=clipSerumCacheKey(tr,c,bpm,sr);
  if(UI.serumAudioCache.has(key))return UI.serumAudioCache.get(key);
  const st=P.serumStates[tr.id]||makeSerumPreset('reese');
  const tm=getTimeSigMetrics({...P,bpm}), sec=tm.secPerBar, spb=tm.stepsPerBar, dur=Math.max(0.25,c.len*sec+0.45);
@@ -35871,7 +35916,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
     return;
    }
   }
-  const cached=offline||UI.autoOff||hasTM||opts.incremental||c.playMidiExpression||tr.midiRack||tr.instrumentRack||c[layerRoute]?null:UI.serumAudioCache.get(clipSerumCacheKey(tr,c,proj.bpm));
+  const cached=offline||UI.autoOff||hasTM||opts.incremental||c.playMidiExpression||tr.midiRack||tr.instrumentRack||c[layerRoute]?null:UI.serumAudioCache.get(clipSerumCacheKey(tr,c,proj.bpm,ctx.sampleRate));
   if(cached&&!offline){
    const buf=bufferForCtx(ctx,cached.channels,cached.sr,cached.channels);
    const src=ctx.createBufferSource(), g=ctx.createGain();
@@ -35882,7 +35927,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    const st=proj.serumStates[tr.id]||makeSerumPreset('reese'), api=window.s3SerumApi;
    if(api&&api.voice&&api.graphFor){
     const routes=st.routes||[];
-    const sAuto=collectSerumClipAuto(!offline&&UI.autoOff?null:tr,c.start,c.len,st.patch,routes,modProject);
+    const sAuto=collectSerumClipAuto(!offline&&UI.autoOff?null:tr,c.start,c.len,st.patch,routes,modProject,tr.id);
     const graphAuto=dest=>!!sAuto.flags[dest]||sAuto.hasAny&&routes.some(([src,param,,,disabled])=>!disabled&&param===dest&&
      ((/^M[1-8]$/.test(src)&&sAuto.flags['macro'+src[1]])||(src==='MW'&&sAuto.flags.modWheel)));
     const clipOptions=(!offline||opts.offlineWindow||opts.freezeSynth)?{
@@ -38810,11 +38855,13 @@ async function renderMasterAudioBuffer(bits=24,targetSr=SR,opts={}){
  const targetLabel=mode==='track'?(project.tracks[onlyTrackIdx]?.name||project.tracks.find(t=>t.id===onlyBusId)?.name||'Pista'):mode==='bus'?(project.tracks.find(t=>t.id===onlyBusId)?.name||'Bus'):(premaster?'Premaster':'Master Final');
  const truePeakDb=finalRep?.truePeakDb??0;
  const processingSummary=describeExportProcessing(mode,includeReturns,applyMasterLim);
- const report={mode,targetLabel,processingSummary,includeReturns,premaster,bits,sr:targetSr,startBar:sBar,endBar:eBar,frames,bars:Number((eBar-sBar).toFixed(2)),tailSec,dither:bits!==32&&opts?.dither!==false,masterRackDelayFrames:offsetFrames,ceilDb,limiterEnabled:applyMasterLim,inputTruePeakDb:rawRep?.truePeakDb??0,preLimiterPeakDb,truePeakDb,gainReductionDb,averageGrDb,safetyGrDb,normalizationGainDb,lra:finalRep?.lra??0,lufsI:finalRep?.lufsI??-14,clippedSamples:finalRep?.clippedSamples??0,durationSec:Number((frames/targetSr).toFixed(2))};
+ const report={renderSeed:renderSeed(project),mode,targetLabel,processingSummary,includeReturns,premaster,bits,sr:targetSr,startBar:sBar,endBar:eBar,frames,bars:Number((eBar-sBar).toFixed(2)),tailSec,dither:bits!==32&&opts?.dither!==false,masterRackDelayFrames:offsetFrames,ceilDb,limiterEnabled:applyMasterLim,inputTruePeakDb:rawRep?.truePeakDb??0,preLimiterPeakDb,truePeakDb,gainReductionDb,averageGrDb,safetyGrDb,normalizationGainDb,lra:finalRep?.lra??0,lufsI:finalRep?.lufsI??-14,clippedSamples:finalRep?.clippedSamples??0,durationSec:Number((frames/targetSr).toFixed(2))};
  return {chans,report};
 }
 
-async function encodeExportWav(chans,sr,bits,opts,progress){
+async function encodeExportWav(chans,sr,bits,opts={},progress){
+ // A single PRNG for the whole file, never restart a noise pattern at block boundaries.
+ if(bits!==32&&opts.dither!==false&&opts.renderSeed)opts={...opts,random:_detRand(opts.renderSeed)};
  const length=chans[0].length, block=65536;
  if(length<=block)return encodeWavChannels(chans,sr,bits,opts);
  const chunks=[_vdBuildWavHeader(length,sr,bits)];
@@ -38850,7 +38897,7 @@ async function downloadRenderedMaster(rendered,bits,targetSr,opts={}){
  const suffix=report.mode==='track'?('track-'+slug(report.targetLabel)):report.mode==='bus'?('bus-'+slug(report.targetLabel)):(report.premaster?'premaster':('master-'+bits+'bit-'+(targetSr/1000+'k')));
  const filename=`${(opts.projectName||'vigilio-daw').toLowerCase().replace(/\s+/g,'-')}-${suffix}.wav`;
  if(opts.onStage){opts.onStage('encode');await vdYieldSlice();}
- const wav=await encodeExportWav(chans,targetSr,bits,{dither:report.dither,checkCurrent:opts.checkCurrent},opts.onStage?(percent=>opts.onStage('encode',percent)):null);
+ const wav=await encodeExportWav(chans,targetSr,bits,{dither:report.dither,renderSeed:report.renderSeed,checkCurrent:opts.checkCurrent},opts.onStage?(percent=>opts.onStage('encode',percent)):null);
  opts.checkCurrent?.();
  downloadBlob(wav,filename);
  window.vdInteractionEvent?.('export');
@@ -38918,7 +38965,7 @@ async function exportStemsToBuffers(bits=24,targetSr=SR,opts={}){
   const {chans,finalRep}=await measureOfflineExport(buf,targetSr,{limit:!opts.rawStems&&opts.protectStems?-0.5:null,measureInput:false,offsetFrames},opts.signal);
   opts.checkCurrent?.();
   const filename=returnStem?'stem-retornos-master.wav':(isBus?'bus-':'stem-')+String(index+1).padStart(2,'0')+'-'+track.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.wav';
-  const report={trackIdx:index,trackId:track.id,name:track.name,isBusStem:isBus,isReturnStem:returnStem,busId:isBus?track.id:track.busId||null,
+  const report={renderSeed:renderSeed(project)?seedForTrack(renderSeed(project),filename):0,trackIdx:index,trackId:track.id,name:track.name,isBusStem:isBus,isReturnStem:returnStem,busId:isBus?track.id:track.busId||null,
    filename,sr:targetSr,bits,frames,startBar:sBar,endBar:eBar,tailSec,originTimeSec:0,includeReturns:renderReturns,
    processingSummary:returnStem?'Retornos compartidos antes de los buses':describeExportProcessing(isBus?'bus':'stems',renderReturns),truePeakDb:finalRep?.truePeakDb??-90,
    lufsI:finalRep?.lufsI??-70,clippedSamples:finalRep?.clippedSamples??0};
@@ -38938,7 +38985,7 @@ async function exportStemsWavInternal(bits=24,targetSr=SR,opts={}){
  const pkg=await exportStemsToBuffers(bits,targetSr,{...opts,onStem:async stem=>{
   opts.onStage?.('stem',stem.name);
   if(bits!==32&&stem.truePeakDb>0&&!opts.protectStems)throw new Error(stem.name+' supera 0 dBTP. Usa stems 32-bit float o activa el techo individual.');
-  const wav=await encodeExportWav(stem.chans,targetSr,bits,{dither:opts.dither!==false,checkCurrent:opts.checkCurrent});
+  const wav=await encodeExportWav(stem.chans,targetSr,bits,{dither:opts.dither!==false,renderSeed:stem.renderSeed,checkCurrent:opts.checkCurrent});
   opts.checkCurrent?.();
   if(writer)await writer.addEntry(stem.filename,wav.stream(),0);
   else downloadBlob(wav,stem.filename);
@@ -39015,7 +39062,7 @@ let proExportRender=null;
 function proExportRenderKey(cfg){
  const focusedTrack=(cfg.mode==='track'||cfg.mode==='bus')?UI.selTrack:null;
  const range=cfg.range==='selection'?[UI.arrRange?.startBar,UI.arrRange?.endBar]:getExportTimeRange(cfg.range);
- return JSON.stringify([_vdEditEpoch,P.name,P.bpm,P.tsNum,P.tsDen,P.master,range,focusedTrack,
+ return JSON.stringify([_vdEditEpoch,renderSeed(P),P.name,P.bpm,P.tsNum,P.tsDen,P.master,range,focusedTrack,
   cfg.mode,cfg.range,cfg.sr,cfg.tailSec,cfg.normalize,cfg.includeReturns,UI.prSwing,[...MediaPool].map(([id,a])=>[id,getAssetRev(a)])]);
 }
 
@@ -39085,6 +39132,7 @@ function showProExportReport(report){
  const box=$('vdExpReportBox'); if(!box)return;
  box.classList.remove('hidden');
  box.innerHTML=`<div><b>${esc(report.targetLabel)}</b> · ${report.durationSec} s (+${report.tailSec} s FX)</div>
+  ${report.renderSeed?'<div>Semilla <b>'+report.renderSeed+'</b> · '+(proExportRender?.project===P&&proExportRender.audio.report.renderSeed===report.renderSeed?'PCM en memoria':'Render independiente')+'</div>':''}
   <div>Entrada <b>${report.inputTruePeakDb.toFixed(2)} dBTP</b> · Normalización <b>${report.normalizationGainDb.toFixed(2)} dB</b></div>
   <div>Pre‑limitador <b>${report.preLimiterPeakDb.toFixed(2)} dBTP</b> · Salida <b>${report.truePeakDb.toFixed(2)} dBTP</b></div>
   <div>GR máx. <b>${report.gainReductionDb.toFixed(2)} dB</b> · GR media <b>${report.averageGrDb.toFixed(2)} dB</b> · LRA <b>${report.lra.toFixed(1)} LU</b></div>
@@ -50022,6 +50070,35 @@ function wireAllUI(){
   });
  }
  $('vdReferenceLab')?.addEventListener('click',openReferenceLab);
+ $('vdSeedBtn')?.addEventListener('click',()=>{
+  if(playbackState.recording)return toast('Termina la grabación antes de cambiar la semilla.');
+  if(diskListening?.compact)return toast('Vuelve a edición para cambiar la semilla.');
+  const project=P,dialog=document.createElement('dialog');
+  dialog.id='vdSeedPanel';
+  dialog.setAttribute('aria-label','Semilla del proyecto');
+  dialog.style.cssText='margin:auto;background:#131b27;color:#eff5ff;padding:20px;border:1px solid #43627e;border-radius:12px;width:min(410px,90vw);line-height:1.55';
+  dialog.innerHTML=`<form><h3>Reproducción y exportación</h3>
+   <p>Fija el azar de fase, reverb, texturas y granos de Vigilio Synth en el arreglo y Session. Conserva las semillas que ya tienen valor y repite el dither de los WAV de máster y stems.</p>
+   <label style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">Semilla del proyecto <input required type="number" min="0" max="65535" step="1" value="${renderSeed(P)}"></label>
+   <p>0 conserva el comportamiento anterior. Usa el mismo rango, frecuencia y ajustes. Un render nuevo puede variar ligeramente. Las pistas congeladas mantienen su audio.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-fix>Fijar en 73</button><button type="button" data-cancel>Cancelar</button><button type="submit" style="margin-left:auto">Aplicar</button></div></form>`;
+  const input=dialog.querySelector('input');
+  dialog.querySelector('[data-fix]').onclick=()=>input.value=73;
+  dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
+  dialog.onkeydown=e=>e.stopPropagation();
+  dialog.onclose=()=>dialog.remove();
+  dialog.querySelector('form').onsubmit=e=>{
+   e.preventDefault();dialog.close();
+   const seed=input.valueAsNumber;
+   if(P!==project||playbackState.recording||seed===renderSeed(P))return;
+   vdLibraryEnsureEditable();pushHistory();
+   if(seed)P.renderSeed=seed;else delete P.renderSeed;
+   UI.serumAudioCache.clear();scheduleAutosave();
+   if(playbackState.playing)restartActivePlaybackPreservingState();
+   toast(seed?'Semilla del proyecto · '+seed:'Azar libre');
+  };
+  document.body.append(dialog);dialog.showModal();
+ });
  $('vdInspectMidi')?.addEventListener('click',()=>openMidiInspector());
  $('vdProductionBtn')?.addEventListener('click',()=>vdProduction());
  $('vdPrProduction')?.addEventListener('click',()=>vdProduction('edit'));
@@ -52760,7 +52837,7 @@ function getDefaultPluginWinSize(kind, devType, pluginId){
   if(pluginId==='vbass'||pluginId==='vstrings') return {w:Math.min(790,vw-36), h:Math.min(475,availH), autoFit:true};
   if(pluginId==='vguitarpro')return {w:Math.min(815,vw-36),h:Math.min(812,availH),autoFit:true};
   if(pluginId==='vpiano')return {w:Math.min(725,vw-36),h:Math.min(635,availH),autoFit:true};
-  if(expressiveInstrument(pluginId)) return {w:Math.min(690,vw-36), h:Math.min(pluginId==='vorchestra'?817:565,availH), autoFit:true};
+  if(expressiveInstrument(pluginId)) return {w:Math.min(690,vw-36), h:Math.min(pluginId==='vorchestra'?817:780,availH), autoFit:true};
   if(pluginId==='vwinds') return {w:Math.min(760,vw-36), h:Math.min(455,availH), autoFit:true};
   return {w:Math.min(790,vw-36), h:Math.min(480,availH), autoFit:true};
  }

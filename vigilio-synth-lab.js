@@ -1,4 +1,4 @@
-/* Vigilio Synth Lab v213 */
+/* Vigilio Synth Lab v214 */
 (() => {
 'use strict';
 const max=(x,min,top,def=0)=>Number.isFinite(x)?Math.min(top,Math.max(min,x)):def;
@@ -28,11 +28,55 @@ function operators(x={}){
     attack:int(v.attack,0,3000,3),decay:int(v.decay,1,5000,260),sustain:int(v.sustain,0,100,i?40:85),release:int(v.release,5,5000,160)};
   }),links:arr(36,i=>{const r=x.links?.[i];return {mode:int(r?.mode,0,2),depth:int(r?.depth,-100,100,i===6?30:0)}})};
 }
+// Local normalized autocorrelation on the stronger channel. Analyze only on
+// request, never inside a voice. Decimate to a bounded workspace, then
+// refine the first credible period to avoid reporting a low octave.
+function estimateRoot(asset,pos=50){
+ const sr=asset?.sr,channels=asset?.channels;
+ if(!channels?.length||!Number.isFinite(sr)||sr<8000)return null;
+ const step=Math.max(1,Math.floor(sr/12000)),rate=sr/step;
+ const size=Math.min(Math.floor(channels[0].length/step),Math.round(.14*rate));
+ if(size<96)return null;
+ const begin=int(channels[0].length*max(pos,0,100)*.01-size*step/2,0,channels[0].length-size*step);
+ let power=0,signal;
+ for(const ch of channels.slice(0,2)){
+  const samples=new Float64Array(size);
+  let mean=0,sum=0;
+  for(let i=0,j=begin;i<size;i++){
+   let x=0;for(let k=0;k<step;k++)x+=ch[j++];
+   mean+=(samples[i]=x/step);
+  }
+  mean/=size;
+  for(let i=0;i<size;i++){samples[i]-=mean;sum+=samples[i]**2;}
+  if(sum>power){power=sum;signal=samples;}
+ }
+ if(power<size*1e-8)return null;
+ const limit=Math.min(Math.floor(size/3),Math.ceil(rate/32)),lo=Math.floor(rate/1400);
+ const corr=new Float64Array(limit+2);
+ let best=0;
+ for(let lag=lo-1;lag<=limit+1;lag++){
+  let aa=0,bb=0,ab=0;
+  for(let j=lag;j<size;j++){
+   const a=signal[j],b=signal[j-lag];aa+=a*a;bb+=b*b;ab+=a*b;
+  }
+  corr[lag]=ab/Math.max(1e-15,Math.sqrt(aa*bb));
+  if(lag>lo&&corr[lag-1]>corr[lag-2]&&corr[lag-1]>=corr[lag])best=Math.max(best,corr[lag-1]);
+ }
+ for(let i=lo;i<=limit;i++){
+  const l=corr[i-1],v=corr[i],r=corr[i+1];
+  if(v<.58||v<best*.94||v<=l||v<r)continue;
+  const hz=rate/(i+.5*(r-l)/(2*v-l-r));
+  const midi=69+12*Math.log2(hz/440),root=Math.round(midi);
+  if(hz<32||hz>1400||root<0||root>127)continue;
+  return {hz,root,cents:Math.round((midi-root)*100),periodicity:v};
+ }
+ return null;
+}
 function tone(x={}){
  return {gain:series(32,x.gain,0,100,i=>Math.round(90/(i+1))),phase:series(32,x.phase,-180,180,()=>0),
   shift:int(x.shift,-16,16),blur:int(x.blur,0,10),stretch:int(x.stretch,25,300,100),
-  filter:int(x.filter,1,128,128),morph:int(x.morph,0,100),noise:int(x.noise,-100,100),attack:int(x.attack,0,160),
-  sweep:int(x.sweep,0,8000),end:int(x.end,0,100,100),warp:int(x.warp,0,5),amount:int(x.amount,0,100,50)};
+  filter:int(x.filter,1,256,128),morph:int(x.morph,0,100),noise:int(x.noise,-100,100),attack:int(x.attack,0,160),
+  tune:int(x.tune,-50,50),sourcePhase:x.sourcePhase===true,sweep:int(x.sweep,0,8000),end:int(x.end,0,100,100),warp:int(x.warp,0,5),amount:int(x.amount,0,100,50)};
 }
 function zones(list){
  return Array.isArray(list)?list.slice(0,48).filter(z=>typeof z?.assetId==='string'&&z.assetId.length&&z.assetId.length<=128).map(z=>{
@@ -201,7 +245,7 @@ function secondary(type,amount,phase,x){
  if(type===5)return x*(1-a+a*Math.sin(4*Math.PI*w));
  return x;
 }
-function partials(R,I,limit,raw,levels){
+function partials(R,I,limit,raw,levels,phases){
  const z=tone(raw);
  // Drawn amplitudes are the additive source. Spectral mode morphs from the analysed frame.
  const size=Math.max(32,levels?.length-1||0);
@@ -225,7 +269,7 @@ function partials(R,I,limit,raw,levels){
    const w=z.blur+1-Math.abs(j-l);a+=w*src[l];weight+=w;
   }
   a/=weight;
-  const phase=(z.phase[j-1]||0)*Math.PI/180+(levels?Math.PI/2-j*2.399963229728653:0);
+  const phase=(z.phase[j-1]||0)*Math.PI/180+(levels?Math.PI/2-(phases?.[j]??j*2.399963229728653):0);
   for(let k=Math.floor(pos);k<=Math.min(limit,z.filter,Math.ceil(pos));k++){
    const y=a*(1-Math.abs(k-pos));
    R[k]+=y*Math.sin(phase);I[k]+=y*Math.cos(phase);energy+=y*y;
@@ -382,7 +426,8 @@ function open(bridge,tab='STEP',o='A'){
    row(...osc.map(s=>button('OSC '+s,()=>{o=s;zi=0;draw()},s===o)),bridge.modes[p[o+'mode']]+(p[o+'on']?' · ON':' · OFF'));
   }
   if(tab==='tone'){
-   const a=state[o]??=tone(),mode=p[o+'mode'];
+   const mode=p[o+'mode'];
+   const a=state[o]??=tone(mode===3?{filter:256,sourcePhase:true}:{});
    row(...[4,3,0].map(i=>button(bridge.modes[i],()=>save({[o+'mode']:i,[o+'on']:1,...(i===3?{[o+'spectralSource']:1}:{})}),mode===i&&!!p[o+'on'])));
    if(mode===0){
     info('Warp 2 procesa la forma resultante de Warp 1 antes de construir la tabla de armónicos.');
@@ -404,9 +449,34 @@ function open(bridge,tab='STEP',o='A'){
      a.gain=arr(32,i=>k===0?(i?0:100):k===3||k===2&&i%2?0:100/(i+1));
      a.phase=arr(32,i=>k===1&&i%2?180:0);save();
     })));
-    fields(row(),a,[['shift','Desplazar',-16,16],['stretch','Estirar %',25,300],['blur','Difusión',0,10],['filter','Hasta H',1,128]]);
+    fields(row(),a,[['shift','Desplazar',-16,16],['stretch','Estirar %',25,300],['blur','Difusión',0,10],['filter','Hasta H',1,mode===3?256:128]]);
     if(mode===3){
      info('Origen · '+(p[o+'spectralSource']&&p[o+'smpId']?p[o+'smpName']:'Activa SPECTRAL arriba y carga audio en el OSC')+'. Morph 100% usa el dibujo. Textura estima el fondo entre picos. Ataque mezcla el inicio original.');
+     const tuning=row();
+     field(tuning,'Raíz MIDI',p[o+'sampleRoot']??60,0,127,v=>save({[o+'sampleRoot']:Math.round(v)}));
+     field(tuning,'Ajuste HQ · ct',a.tune,-50,50,v=>{a.tune=v;save()});
+     const report=el('span','');report.setAttribute('role','status');
+     let estimate;
+     const use=button('Aplicar raíz HQ',()=>{
+      if(!estimate)return;
+      a.tune=estimate.cents;a.sourcePhase=true;
+      save({[o+'sampleRoot']:estimate.root,spectralEngine:p.spectralEngine||1});
+     });
+     use.disabled=true;
+     tuning.append(button('Detectar raíz',()=>{
+      const asset=window.__vdSerumWtBridge?.getSpectralMedia?.(p[o+'smpId']);
+      estimate=estimateRoot(asset,p[o+'smpPos']||0);
+      use.disabled=!estimate;
+      if(!estimate){report.textContent=asset?'Sin período claro. Prueba otra posición.':'Carga audio en el oscilador.';return}
+      const {hz,root,cents,periodicity}=estimate;
+      const name=['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si'][root%12];
+      report.textContent=name+' · MIDI '+root+' · '+hz.toFixed(1)+' Hz · '+(cents>0?'+':'')+cents+' ct · periodicidad '+Math.round(periodicity*100)+' %';
+     }),use);
+     row(report);
+     const hq=row();
+     select(hq,'Análisis global',p.spectralEngine||0,['Classic','HQ · L+R','HQ · estéreo','HQ · estéreo con fase'],v=>save({spectralEngine:v}));
+     if(p.spectralEngine===3)hq.append(button('Conservar fase L/R',()=>{a.sourcePhase=!a.sourcePhase;save()},a.sourcePhase));
+     info('Usa una nota aislada de 32 a 1400 Hz. Verifica la octava. Aplicar activa HQ si estaba en Classic. El ajuste en cents afina el análisis, sin transponer el teclado.');
      fields(row(),a,[['morph','Morph %',0,100],['noise','Textura ±',-100,100],['attack','Ataque ms',0,160]]);
      const t=row(button('Freeze',()=>save({[o+'spectralFreeze']:+!p[o+'spectralFreeze']}),!!p[o+'spectralFreeze']));
      field(t,'Inicio %',p[o+'smpPos']||0,0,100,v=>save({[o+'smpPos']:v}),.5);
@@ -460,5 +530,5 @@ function open(bridge,tab='STEP',o='A'){
  }
  draw();play.focus({preventScroll:true});
 }
-window.VigilioSynthLab={open,close,clean,refs,rhythmic,control,motion,mRate,zone,tone,secondary,partials,runOps,operators,lane,zones};
+window.VigilioSynthLab={open,close,estimateRoot,clean,refs,rhythmic,control,motion,mRate,zone,tone,secondary,partials,runOps,operators,lane,zones};
 })();

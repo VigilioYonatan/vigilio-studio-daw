@@ -44,6 +44,22 @@ async function testWind(wood=false){
     }
     check(hash.size===11,'duplicate profiles');
    }
+   const phrase=async params=>{
+    const ctx=new OfflineAudioContext(1,48000,48000),tr={id:'winds',kind:'vinst',pluginId:pid,pluginParams:{natural:true,...params}};
+    const hit=(ch,n,start,art='legato')=>d.triggerVInstNote(ctx,tr,n,96,start,.25,ctx.destination,{offline:true,art,channel:ch});
+    hit(0,60,0);hit(0,67,0);hit(1,72,0);
+    check(hit(1,74,.25).linkedFrom===72,'legato leaked to another channel');
+    check(hit(0,62,.25).linkedFrom===60&&hit(0,69,.25).linkedFrom===67,'lost voice in chord');
+    hit(0,65,.5,'fall');
+    const pcm=(await ctx.startRendering()).getChannelData(0);
+    check(pcm.every(x=>Number.isFinite(x)&&Math.abs(x)<1),'invalid gesture audio');
+    return pcm;
+   };
+   const ref=await phrase({});
+   for(const params of [{swell:80},{swell:-70},{chiff:0},{joinMs:85},{vibRise:25},{fallDepth:40}]){
+    const pcm=await phrase(params);
+    check(pcm.some((x,i)=>Math.abs(x-ref[i])>.00001),'inactive gesture '+JSON.stringify(params));
+   }
    // Repeated strikes may vary, but a given score must be reproducible.
    const strikes=async natural=>{
     const oc=new OfflineAudioContext(1,48000,48000);
@@ -83,7 +99,7 @@ async function testWind(wood=false){
   assert.match(await page.locator('.vd-th-sub').first().innerText(),wood?/Fagot/:/Tuba/);
   await page.locator('.vd-viewinst-btn[data-devfloat^=inst_]').click();await settle(page);
   await page.selectOption(sel,wood?'englishHorn':'horn');await settle(page);
-  assert.equal(await page.locator('.vd-brass [data-vip]').count(),15);
+  assert.equal(await page.locator('.vd-brass [data-vip]').count(),20);
   assert.equal(await page.locator('.vd-brass [data-visel=style] option').count(),11);
   await page.evaluate(async()=>{
    const d=VigilioDAW,t=d.getProject().tracks.at(-1);

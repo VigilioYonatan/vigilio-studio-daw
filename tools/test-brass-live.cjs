@@ -20,7 +20,7 @@ async function testWindLive(wood=false,strings=false){
   },{wood,strings});
   await settle(page);
   const panel=page.locator('.vd-brass');
-  for(let i=0;i<(strings?4:3);i++){
+  for(let i=0;i<4;i++){
    await panel.locator('[data-br-tab="'+i+'"]').click();
    assert.equal(await panel.locator('.vd-knob:visible').count(),5);
    assert.equal(await panel.locator('[data-br-page="'+i+'"] [data-vip]').count(),5);
@@ -73,7 +73,13 @@ async function testWindLive(wood=false,strings=false){
   }
   await page.locator('.vd-viewinst-btn[data-devfloat^=inst_]').click();
   await settle(page);
-  assert.equal(await panel.locator('.vd-knob:visible').count(),strings?20:15);
+  assert.equal(await panel.locator('.vd-knob:visible').count(),20);
+  if(!strings){
+   await page.setViewportSize({width:1366,height:840});await settle(page);
+   await panel.locator('[data-br-tab="3"]').click();
+   assert.equal(await panel.locator('.vd-knob:visible').count(),5);
+   assert.ok(await panel.evaluate(el=>el.querySelector('[data-vip=fallDepth]').getBoundingClientRect().bottom<=el.closest('.vd-pwin').getBoundingClientRect().bottom),'gestures cropped');
+  }
   for(const width of [390,320]){
    await page.setViewportSize({width,height:720});await settle(page);
    assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'horizontal overflow '+width);

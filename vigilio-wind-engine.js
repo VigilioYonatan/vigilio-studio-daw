@@ -1,7 +1,12 @@
-/* Vigilio Wind Engine v213 */
+/* Vigilio Wind Engine v214 */
 window.VigilioWindEngine=(()=>{
 'use strict';
 const sharedControls={
+ joinMs:['Enlace',0,95,0,'ms','Legato · 0 usa el tiempo natural de la familia'],
+ swell:['Crecimiento',-100,100,0,'%','Crescendo o diminuendo durante la nota'],
+ chiff:['Soplo inicial',0,200,100,'%','Ruido de aire en el ataque de lengua'],
+ vibRise:['Entrada vib.',15,900,180,'ms','Tiempo de llegada al vibrato completo'],
+ fallDepth:['Caída',0,150,100,'%','Recorrido del gesto Fall o Doit'],
  pressure:['Soplo',0,100,74,'%','Intensidad y apertura de los armónicos · CC2'],
  air:['Aire',0,100,18,'%','Ruido de la columna de aire'],
  attack:['Ataque',3,170,31,'ms','Tiempo de entrada relativo al instrumento'],
@@ -85,14 +90,20 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  const position=natural?(opts.held?(state.strikes=(state.strikes||0)+1):opts.position??start-elapsed):0;
  const strike=natural?variation(position,midi):0;
  const breath=natural?variation(position,midi+137):0;
- const prev=state[key];
+ // Match the same voice of the previous chord, separately per MIDI channel.
+ // Bound state to two chord onsets and do not join across channels.
+ const channels=state[key]??=[],ch=(opts.channel??0)&15;
+ let group=channels[ch];
+ if(!group||Math.abs(group.start-start)>.001)group=channels[ch]={start,notes:[],prior:group?.notes};
+ const prev=group.prior?.[group.notes.length];
  if(!opts.held){meta.gateEnd=end;meta.stop=stop;}
  const join=linked&&prev&&prev.model===p.model&&start>prev.start+.001&&(Math.abs(start-prev.end)<.075||prev.end===Infinity)&&elapsed===0;
  const current={start,end:sustained?Infinity:end,midi,model:p.model};
- const bind=natural&&join;
- const transition=m.family==='clarinet'||m.family==='flute'?.013:.022;
+ const bind=(natural||p.joinMs>0)&&join;
+ if(join)meta.linkedFrom=prev.midi;
+ const transition=p.joinMs?p.joinMs*.001:(m.family==='clarinet'||m.family==='flute'?.013:.022);
  if(bind&&!opts.held)prev.joinNext?.(start,transition);
- state[key]=current;
+ group.notes.push(current);
  const hz=440*Math.pow(2,(midi-69)/12),muted=p.model==='mutedTrumpet';
  const baseAttack=p.attack*.001*m.rise*(1.32-.56*v)*(linked?.55:accent||short?.63:1);
  const attack=Math.min(len*.48,Math.max(.003,bind?transition:baseAttack*(1+.16*strike)));
@@ -116,12 +127,12 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  if(art==='scoop')cents=-180;
  if(art==='rip')cents=-690;
  const gesture=Math.min(len*.76,p.bendTime/1000);
- const finish=art==='fall'||art==='doit';
+ const finish=art==='fall'||art==='doit',endPitch=(art==='fall'?-535:475)*p.fallDepth*.01;
  // A separate, rounded trill alternates between the played pitch and
  // its upper neighbour. Start at the lower note, including after a seek.
  const trill=art==='trillHalf'?50:art==='trillWhole'?100:0;
  const pitch=[[0,cents],[Math.min(finish?(len-gesture)*.85:len*.91,art==='rip'||art==='scoop'?gesture:bind?transition:join?.039:attack*1.64),0]];
- if(finish&&!sustained)pitch.push([len-gesture,0],[len,art==='fall'?-535:475]);
+ if(finish&&!sustained)pitch.push([len-gesture,0],[len,endPitch]);
  if(sax&&!join&&!finish&&art!=='scoop'){
   // Lip tension settles from slightly below the note with a soft overshoot.
   pitch.splice(1,0,[pitch[1][0]*.67,Math.min(12,p.lip*.22)*v]);
@@ -161,20 +172,30 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  const air=ctx.createBufferSource(),band=ctx.createBiquadFilter(),hiss=ctx.createGain(),puff=ctx.createGain();
  air.buffer=noise(ctx);air.loop=true;sources.push(air);
  band.type='bandpass';band.frequency.value=freq(m.airHz??m.edge*1.12);band.Q.value=m.airQ??1.18;
- ramp(puff.gain,[[0,1+(m.chiff??6)*tongue],[attack,1+4*tongue],[Math.min(len,attack+.051),1]],start,elapsed);
+ const airAttack=tongue*p.chiff*.01;
+ ramp(puff.gain,[[0,1+(m.chiff??6)*airAttack],[attack,1+4*airAttack],[Math.min(len,attack+.051),1]],start,elapsed);
  air.connect(band).connect(hiss).connect(puff).connect(gateAmp);
  flow.connect(exp).connect(master).connect(out);
- if(!natural)gateAmp.connect(flow);
+ let inlet=flow;
+ if(p.swell){
+  // Independent gesture envelope, so pressure zero and CC11 still silence the note.
+  const swell=ctx.createGain(),amount=.0075*Math.abs(p.swell);
+  const top=sustained?1.25:len*.9;
+  ramp(swell.gain,[[0,p.swell>0?1-amount:1],[top,p.swell<0?1-amount:1]],start,elapsed);
+  swell.connect(flow);inlet=swell;
+ }
+ if(!natural&&!p.joinMs)gateAmp.connect(inlet);
  else{
   // Shape a breath independently from CC2, expression and note-off. A
   // muted note must always remain silent.
   const shape=ctx.createGain();
-  gateAmp.connect(shape).connect(flow);
+  gateAmp.connect(shape).connect(inlet);
   const swell=Math.min(.46+.09*breath,len*.55);
   const crest=swell*.28;
   const arc=[[0,bind?.98:.91],[crest,.96+.02*strike],[swell,1.045]];
   if(sustained)arc.push([1.25,.986],[2.7,1]);
   else if(len>.2)arc.push([len*.81,.98],[len,.92],[len+tail,.61]);
+  if(!natural)arc.splice(0,arc.length,[0,1]);
   ramp(shape.gain,arc,start,elapsed);
   if(!opts.held){
    current.joinNext=(at,fade)=>{
@@ -199,7 +220,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  sources.push(vib);
  vib.connect(depth).connect(onset).connect(tone.detune);
  const wait=art==='shake'?0:p.delay/1000*(1+.14*strike);
- ramp(onset.gain,[[0,0],[wait,0],[wait+(art==='shake'?.03:.18),1]],start,elapsed);
+ ramp(onset.gain,[[0,0],[wait,0],[wait+(art==='shake'?.03:p.vibRise*.001),1]],start,elapsed);
  if(natural){
   // Low-level turbulence breathes through the bore and softly varies the
   // vibrato rate. Reuse the existing low-passed noise, without another LFO.
@@ -322,7 +343,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
     const r=sustained?fade:Math.min(fade,stop-t);
     if(finish){
      tone.detune.cancelScheduledValues(t);
-     tone.detune.setTargetAtTime(art==='fall'?-535:475,t,Math.min(p.bendTime/1000,r)*.42);
+     tone.detune.setTargetAtTime(endPitch,t,Math.min(p.bendTime/1000,r)*.42);
     }
     for(const src of sources)src.stop(t+r+.005);
    }}

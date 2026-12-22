@@ -6,7 +6,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  try{
   const page=await openStudio(browser,1220,840,false);
   const html=fs.readFileSync(__dirname+'/../index.html','utf8')
-   .replace('window.VigilioDAW={','window.qa={compareRenderPcm,makeDefaultDrumRack,connectAndTriggerDrumPad,triggerVInstNote,prepareProductionFx,connectDeviceChain,makeDefaultDevice,deviceDspAvailable,resolveSatOversample,addTrack,addVInstTrack,MediaPool};window.VigilioDAW={');
+   .replace('window.s3SerumApi={','window.testLabBridge=synthLabBridge;window.s3SerumApi={')
+   .replace('window.VigilioDAW={','window.qa={collectSerumClipAuto,encodeExportWav,clipSerumCacheKey,compareRenderPcm,makeDefaultDrumRack,connectAndTriggerDrumPad,triggerVInstNote,prepareProductionFx,connectDeviceChain,makeDefaultDevice,deviceDspAvailable,resolveSatOversample,addTrack,addVInstTrack,MediaPool};window.VigilioDAW={');
   await page.route('http://127.0.0.1/',r=>r.fulfill({contentType:'text/html;charset=utf-8',body:html}));
   page.on('pageerror',e=>console.error(e.message));await page.reload();await page.waitForFunction(()=>window.__vdIdbRestored&&window.qa);
   await page.waitForTimeout(500);
@@ -38,7 +39,25 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
    const phase=await play({spectralEngine:3,AsmpId:'inverse'});
    const l=phase.getChannelData(0),r=phase.getChannelData(1);
    check(rms(l)>.005&&rms(l.map((v,i)=>v+r[i]))<rms(l)*.02,'inverted stereo phase');
+   const edited=await play({spectralEngine:3,AsmpId:'inverse',lab:{A:{sourcePhase:true,filter:256}}});
+   const el=edited.getChannelData(0),er=edited.getChannelData(1);
+   check(rms(el)>.005&&rms(el.map((v,i)=>v+er[i]))<rms(el)*.02,'lab preserves relative phase');
    qa.MediaPool.delete(inverse.id);
+   const detect=VigilioSynthLab.estimateRoot;
+   for(const pos of [0,50,100]){
+    const note=detect({sr,channels:[tone(330,.05),tone(445,.55)]},pos);
+    check(note?.root===69&&Math.abs(note.cents-20)<=1,'detect root and cents '+JSON.stringify(note));
+   }
+   check(detect({sr,channels:[tone(440,0)]})===null,'silence is not pitched');
+   const base={engineSeed:17};
+   const seededPatch=(id,renderSeed)=>qa.collectSerumClipAuto(null,0,1,base,[],{renderSeed},id).basePatch;
+   const fixed=seededPatch('a',73);
+   check(fixed.engineSeed===17&&fixed.grainSeed&&fixed.noiseSeed&&fixed.noiseSeed===seededPatch('a',73).noiseSeed,'seed derivation');
+   check(!base.noiseSeed&&!seededPatch('a',0).grainSeed&&fixed.noiseSeed!==seededPatch('b',73).noiseSeed,'no patch mutation');
+   const wav=async renderSeed=>new Uint8Array(await (await qa.encodeExportWav([new Float32Array(68000)],sr,24,{renderSeed})).arrayBuffer());
+   const [x1,x2,x3]=await Promise.all([73,73,74].map(wav));
+   check(x1.every((x,i)=>x===x2[i])&&x1.some((x,i)=>x!==x3[i]),'seeded WAV dither');
+   check(x1.subarray(44,4096).some((x,i)=>x!==x1[44+65536*6+i]),'dither restarted on block');
    const seeded=async s=>(await play({engineSeed:s,Arand:95,Auni:3})).getChannelData(0);
    const x=await seeded(123),y=await seeded(123),z=await seeded(124);
    check(x.every((a,i)=>Math.abs(a-y[i])<1e-6)&&x.some((a,i)=>Math.abs(a-z[i])>.001),'phase seed');
@@ -120,16 +139,54 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   await dialog.locator('[data-render]').click();
   assert.match(await dialog.locator('[role=status]').innerText(),/ajuste 0.00 ms/);
   assert.match(await dialog.locator('[data-info]').innerText(),/2.00 dB/);
+  assert.match(await dialog.locator('[data-dynamics]').innerText(),/Correlación L\/R 1.00/);
+  await dialog.locator('[data-band]').selectOption('3');
+  await dialog.locator('[data-window]').selectOption('1');
   for(const choice of [0,1,2]){
    const btn=dialog.locator('[data-take="'+choice+'"]');
    await btn.click();
    await dialog.locator('[data-take="'+choice+'"][aria-pressed=true]').waitFor({timeout:3000});
   }
+  await dialog.locator('[data-solo="4"]').click();
+  assert.equal(await dialog.locator('[data-band]').inputValue(),'4');
+  await dialog.locator('[data-solo="4"]').click();
+  assert.equal(await dialog.locator('[data-band]').inputValue(),'-1');
+  await dialog.locator('[data-take="2"][aria-pressed=true]').waitFor({timeout:3000});
   await dialog.locator('input[type=number]').first().fill('5');
   assert.ok(await dialog.locator('[data-take]').first().isDisabled());
   await dialog.locator('[data-render]').click();
   assert.match(await dialog.locator('[role=status]').innerText(),/Revisa los tiempos/);
   await dialog.locator('[data-close]').click();
+  await page.evaluate(()=>document.getElementById('vdSeedBtn').click());
+  await page.click('#vdSeedPanel [data-fix]');
+  await page.click('#vdSeedPanel button[type=submit]');
+  assert.equal(await page.evaluate(async()=>{
+   const d=VigilioDAW;
+   if(d.getProject().renderSeed!==73)throw Error('project seed not applied');
+   const pkg=await d.exportProjectPackage({quiet:true,autoDownload:false,useSavePicker:false});
+   const result=await d.loadProjectPackage(new File([pkg.blob],'check.vdawpack'),{quiet:true});
+   if(!result.ok)throw Error(result.error);
+   return d.getProject().renderSeed;
+  }),73);
+  await page.evaluate(()=>{
+   const tr=VigilioDAW.getProject().tracks.at(-1),c={id:'clip',start:0,len:1,notes:[]};
+   const key=sr=>qa.clipSerumCacheKey(tr,c,120,sr);
+   if(!key(48000).startsWith(tr.id+':')||key(44100)===key(48000))throw Error('invalid cache key');
+   const samples=Float32Array.from({length:24000},(_,i)=>.5*Math.sin(2*Math.PI*445*i/48000));
+   qa.MediaPool.set('rootfile',{id:'rootfile',sr:48000,channels:[samples]});
+   Object.assign(s3SerumApi.patch,{Amode:3,AspectralSource:1,AsmpId:'rootfile',AsmpPos:50,AsampleRoot:60,spectralEngine:0});
+   VigilioSynthLab.open(testLabBridge,'tone','A');
+  });
+  const lab=page.locator('.vlab');
+  await lab.getByText('Detectar raíz',{exact:true}).click();
+  assert.match(await lab.innerText(),/MIDI 69/);
+  assert.equal(await page.evaluate(()=>s3SerumApi.patch.AsampleRoot),60);
+  await lab.getByText('Aplicar raíz HQ',{exact:true}).click();
+  assert.deepEqual(await page.evaluate(()=>{
+   const p=s3SerumApi.patch;
+   return [p.AsampleRoot,p.spectralEngine,p.lab.A.tune,p.lab.A.filter];
+  }),[69,1,20,256]);
+  await page.evaluate(()=>VigilioSynthLab.close());
   assert.deepEqual(errors,[]);
   console.log('Stereo, seed, stretch, dynamics, signed controls, clean creation OK');
  }finally{await browser.close();}

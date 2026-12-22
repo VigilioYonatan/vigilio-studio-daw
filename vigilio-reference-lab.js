@@ -1,18 +1,16 @@
-/* Vigilio Reference Lab v213 */
+/* Vigilio Reference Lab v214 */
 window.VigilioReferenceLab=(()=>{
  'use strict';
  const db=v=>20*Math.log10(Math.max(1e-6,v));
  const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
  function describe(ch,sr){
   const measured=window.__vdAnalyzePcm(ch,sr);
-  const [l,r=l]=ch,env=new Float32Array(320);
+  const [l,r=l]=ch;
   let mid=0,side=0;
   for(let i=0;i<l.length;i++){
    mid+=(l[i]+r[i])**2;side+=(l[i]-r[i])**2;
-   const k=Math.floor(i*env.length/l.length);
-   env[k]=Math.max(env[k],Math.abs(l[i]),Math.abs(r[i]));
   }
-  return {...measured,env,width:db(Math.sqrt(side/Math.max(mid,1e-9)))};
+  return {...measured,width:db(Math.sqrt(side/Math.max(mid,1e-9)))};
  }
  // Lower both takes to a common, peak-safe level. Leave headroom for A minus B.
  function match(a,b){
@@ -32,9 +30,39 @@ window.VigilioReferenceLab=(()=>{
    });
   });
  }
- function player(ctx,clips,gains,channel,output){
+ // Use the same gain and filter path for A, B and the difference signal.
+ function dynamics([l,r=l]){
+  let ll=0,rr=0,lr=0,peak=0;
+  for(let i=0;i<l.length;i++){
+   ll+=l[i]*l[i];rr+=r[i]*r[i];lr+=l[i]*r[i];
+   peak=Math.max(peak,Math.abs(l[i]),Math.abs(r[i]));
+  }
+  const rms=Math.sqrt((ll+rr)/(2*l.length));
+  return {crest:rms>1e-6?db(peak/rms):null,correlation:ll*rr>1e-12?clamp(lr/Math.sqrt(ll*rr),-1,1):null};
+ }
+ function player(ctx,clips,gains,channel,output,band){
   const at=ctx.currentTime+.03,ends=clips[0][0].length/ctx.sampleRate;
-  const group=ctx.createGain();group.gain.value=0;group.connect(output);
+  const group=ctx.createGain();group.gain.value=0;
+  // Keep both sources running. Switching bands must not restart or copy the loop.
+  const dry=ctx.createGain();group.connect(dry).connect(output);
+  let hp,lp,wet;
+  function listen(index){
+   if(index>=0&&!wet){
+    hp=ctx.createBiquadFilter();lp=ctx.createBiquadFilter();wet=ctx.createGain();
+    hp.type='highpass';lp.type='lowpass';hp.Q.value=lp.Q.value=-3.0103;
+    wet.gain.value=0;
+    group.connect(hp).connect(lp).connect(wet).connect(output);
+   }
+   const now=ctx.currentTime;
+   if(index>=0){
+    const low=edges[index],high=Math.min(ctx.sampleRate/2,edges[index+1]);
+    if(wet.gain.value<.001){hp.frequency.value=low;lp.frequency.value=high;}
+    hp.frequency.setTargetAtTime(low,now,.004);lp.frequency.setTargetAtTime(high,now,.004);
+   }
+   dry.gain.setTargetAtTime(index<0?1:0,now,.003);
+   wet?.gain.setTargetAtTime(index<0?0:1,now,.003);
+  }
+  listen(band);
   const voices=clips.map(([l,r=l],i)=>{
    const buf=ctx.createBuffer(2,l.length,ctx.sampleRate);
    if(channel==='stereo'){buf.copyToChannel(l,0);buf.copyToChannel(r,1);}
@@ -50,12 +78,13 @@ window.VigilioReferenceLab=(()=>{
   });
   group.gain.setTargetAtTime(1,at,.004);
   return {
+   listen,
    position:()=>Math.max(0,ctx.currentTime-at)%ends/ends,
    choose(k){voices.forEach(({volume},i)=>volume.gain.setTargetAtTime(k===2?(i?-1:1)*gains[i]:k===i?gains[i]:0,ctx.currentTime,.004));},
    stop(){
     group.gain.setTargetAtTime(0,ctx.currentTime,.003);
     const stopAt=Math.max(at,ctx.currentTime)+.024;
-    for(const {src} of voices){src.onended=()=>group.disconnect();src.stop(stopAt);}
+    for(const {src} of voices){src.onended=()=>{src.disconnect();group.disconnect();dry.disconnect();wet?.disconnect();};src.stop(stopAt);}
    }
   };
  }
@@ -90,7 +119,7 @@ window.VigilioReferenceLab=(()=>{
    const delta=b[i]-a[i],weak=Math.min(a[i],b[i])<-78;
    const label=hz(edges[i])+'–'+hz(upper);
    const bar=x=>`<span style="width:${clamp((x+78)*100/78,0,100)}%"></span>`;
-   rows.push(`<div class="match-row"><span>${label}</span><div>${bar(a[i])}${bar(b[i])}</div>
+   rows.push(`<div class="match-row"><button data-solo="${i}" aria-label="Escuchar ${label} Hz" aria-pressed="false">${label}</button><div>${bar(a[i])}${bar(b[i])}</div>
     <span>${a[i].toFixed(1)}</span><span>${b[i].toFixed(1)}</span><strong style="color:${weak?'inherit':delta>0?'#ffa769':'#73d9ff'}">${weak?'—':(delta>0?'+':'')+delta.toFixed(1)}</strong></div>`);
   }
   box.innerHTML=`<b>Reference Matching</b><div class="match-row"><span>Hz</span><span>Nivel · dB</span><span style="color:#73d9ff">A</span><span style="color:#ffa769">B</span><span>B − A</span></div>${rows.join('')}<small>Nivel RMS por banda con sonoridad igualada. + indica más energía en tu mezcla. — indica señal insuficiente. Compara partes musicales equivalentes antes de ecualizar.</small>`;
@@ -165,6 +194,7 @@ window.VigilioReferenceLab=(()=>{
    #vdMatchLab output{display:block;white-space:pre-line;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
    #vdMatchLab .match-row{display:grid;grid-template-columns:64px 1fr repeat(3,42px);align-items:center;gap:2px;text-align:right;font:11px monospace;margin:6px 0}
    #vdMatchLab .match-row>:first-child{text-align:left}
+   #vdMatchLab [data-solo]{min-height:24px;padding:2px 3px;font:inherit;cursor:pointer}
    #vdMatchLab .match-row div{background:#070e16}
    #vdMatchLab .match-row div span{display:block;height:4px;background:#73d9ff}
    #vdMatchLab .match-row div span+span{background:#ffa769;margin-top:2px}
@@ -179,12 +209,35 @@ window.VigilioReferenceLab=(()=>{
   <div class="graph"><canvas width="640" height="156" aria-label="Picos de A arriba y B abajo"></canvas><i hidden></i></div>
   <div class="ctrl"><button data-take="0" disabled>A · Original</button><button data-take="1" disabled>B · Mezcla</button>
    <button data-take="2" disabled>Δ · A − B</button><select aria-label="Escucha"><option value="stereo">Estéreo</option><option value="mid">Mono · Mid</option><option value="side">Side</option></select><button data-stop>■ Parar</button></div>
+  <div class="ctrl"><label>Escuchar banda <select data-band disabled><option value="-1">Completa</option></select></label>
+   <label>Comparar tramo <select data-window disabled><option value="-1">Completo</option></select></label></div>
+  <output data-dynamics></output>
   <output role="status"></output><section data-tonal></section>
   <small>B es una captura del máster. Vuelve a prepararla si editas el proyecto. Δ incluye diferencias de fase y tiempo. La referencia queda fuera de la exportación.</small>`;
   document.body.append(ui);
   const el=s=>ui.querySelector(s),status=el('[role=status]'),info=el('[data-info]'),line=el('i');
   const [a,b,d]=ui.querySelectorAll('input[type=number]'),buttons=[...ui.querySelectorAll('[data-take]')];
   a.value=options.offset.toFixed(3);b.value=options.start.toFixed(3);d.value=clamp(options.length||4,.5,16).toFixed(3);
+  const band=el('[data-band]'),part=el('[data-window]'),dyn=el('[data-dynamics]');
+  let whole,windows=[];
+  function chooseWindow(){
+   const [left,right]=windows[+part.value]||[0,whole[0][0].length];
+   clips=whole.map(ch=>ch.map(x=>x.subarray(left,right)));
+   const fmt=n=>n==null?'—':n.toFixed(2);
+   dyn.textContent=clips.map((channels,i)=>{
+    const {crest,correlation}=dynamics(channels);
+    return (i?'B':'A')+'  ·  Cresta '+fmt(crest)+' dB  ·  Correlación L/R '+fmt(correlation);
+   }).join('\n')+'\nMedidas de banda completa. Ganancia A/B fija en todos los tramos.';
+   scope(el('canvas'),clips.map(ch=>{
+    const env=new Float32Array(320);
+    for(const x of ch)for(let j=0;j<x.length;j++){
+     const k=Math.floor(j*320/x.length);env[k]=Math.max(env[k],Math.abs(x[j]));
+    }
+    return {env};
+   }),gains);
+   showMatch(el('[data-tonal]'),clips,gains,ref.sr);
+   highlightBand();
+  }
   let ref=options.reference,audio=null,af=0,clips=null,gains,token=0,current=-1,serial=0;
   el('[data-name]').textContent=ref?.name||'Sin archivo';
   function stop(){
@@ -192,7 +245,8 @@ window.VigilioReferenceLab=(()=>{
    buttons.forEach(btn=>btn.setAttribute('aria-pressed','false'));
   }
   function clear(){
-   ++token;stop();clips=null;el('[data-tonal]').replaceChildren();
+   ++token;stop();whole=clips=null;windows=[];dyn.textContent='';
+   band.disabled=part.disabled=true;band.length=part.length=1;el('[data-tonal]').replaceChildren();
    buttons.forEach(btn=>btn.disabled=true);info.textContent='Prepara los fragmentos para comparar.';
    el('canvas').getContext('2d').clearRect(0,0,640,156);status.textContent='';
   }
@@ -221,7 +275,7 @@ window.VigilioReferenceLab=(()=>{
     if(id!==token)return;
     const ext=ref.channels.map(ch=>ch.subarray(start,start+n));
     const alignment=el('[data-align]').checked?options.compare(ext,chans,{sampleRate:sr,maxShift:Math.round(sr*.05)}):null;
-    const lag=alignment?.delay||0;
+    const lag=alignment?.score>=.35?alignment.delay:0;
     const sync=!alignment?'sin alinear':alignment.score>=.35?'ajuste '+(1000*lag/sr).toFixed(2)+' ms':'correlación baja · sin ajuste';
     const l=Math.max(0,-lag),r=Math.max(0,lag),size=Math.min(n-l,chans[0].length-r);
     clips=[ext.map(ch=>ch.subarray(l,l+size)),chans.map(ch=>ch.subarray(r,r+size))];
@@ -231,8 +285,16 @@ window.VigilioReferenceLab=(()=>{
     if(Number.isFinite(report.gainReductionDb)&&Number.isFinite(report.averageGrDb)){
      info.textContent+='\nLimitador B · reducción máx. '+report.gainReductionDb.toFixed(2)+' dB · media '+report.averageGrDb.toFixed(2)+' dB';
     }
-    scope(el('canvas'),measurements,gains);
-    showMatch(el('[data-tonal]'),clips,gains,sr);
+    whole=clips;
+    for(let j=0;j<edges.length-1&&edges[j]<sr/2;j++)band.add(new Option(edges[j]+'–'+Math.min(edges[j+1],sr/2)+' Hz',j));
+    // Equal divisions avoid a final sliver and keep both sources sample-aligned.
+    const count=Math.min(16,Math.floor(size/(sr*.5)));
+    if(count>1)for(let j=0;j<count;j++){
+     const l=Math.round(size*j/count),r=Math.round(size*(j+1)/count);
+     windows.push([l,r]);part.add(new Option((l/sr).toFixed(2)+'–'+(r/sr).toFixed(2)+' s',j));
+    }
+    band.disabled=false;part.disabled=!windows.length;
+    chooseWindow();
     status.textContent='Escucha a '+(measurements[0].lufsI+db(gains[0])).toFixed(1)+' LUFS · '+sync+' · '+report.clippedSamples+' muestras recortadas en B';
     buttons.forEach(button=>button.disabled=false);
    }catch(err){if(id===token)status.textContent=err.message;}
@@ -244,15 +306,28 @@ window.VigilioReferenceLab=(()=>{
    try{
     await ctx.resume();if(!clips||serial!==id)return;
     if(ctx.sampleRate!==ref.sr)throw Error('Recarga la referencia a la frecuencia actual del motor.');
-    if(!audio){audio=player(ctx,clips,gains,el('select').value,window.__vdUtilApi?.ensureChain(ctx).output||ctx.destination);line.hidden=false;move();}
+    if(!audio){audio=player(ctx,clips,gains,el('select').value,window.__vdUtilApi?.ensureChain(ctx).output||ctx.destination,+band.value);line.hidden=false;move();}
     audio.choose(k);current=k;buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(k===i)));
    }catch(e){stop();status.textContent=e.message;}
   });
-  el('select').onchange=()=>{const k=current;stop();if(k>=0)buttons[k].click();};
+  function highlightBand(){
+   for(const row of ui.querySelectorAll('[data-solo]'))row.setAttribute('aria-pressed',String(row.dataset.solo===band.value));
+  }
+  band.onchange=()=>{highlightBand();audio?.listen(+band.value);};
+  el('[data-tonal]').onclick=e=>{
+   const b=e.target.closest('[data-solo]');if(!b)return;
+   band.value=b.dataset.solo===band.value?'-1':b.dataset.solo;
+   band.onchange();
+  };
+  el('select').onchange=part.onchange=e=>{
+   const k=current;stop();if(!whole)return;
+   if(e.target===part)chooseWindow();
+   if(k>=0)buttons[k].click();
+  };
   el('[data-stop]').onclick=stop;el('[data-close]').onclick=()=>ui.close();
   ui.onclose=()=>{clear();ref=null;ui.remove();};
   ui.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')ui.close();};
   ui.showModal();
  }
- return Object.freeze({open,describe,match,balance,phase});
+ return Object.freeze({open,describe,match,balance,phase,dynamics});
 })();
