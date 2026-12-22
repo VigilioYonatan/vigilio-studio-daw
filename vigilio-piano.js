@@ -1,4 +1,30 @@
-/* Vigilio Piano v215 */
+/* Vigilio Piano v216 */
+// Shared by V-Piano and V-Sampler. Never bridge a velocity gap, key split or articulation.
+// Restrict each transition to half of the narrower layer so a note needs at most two sources.
+window.VigilioLayerBlend=function(zone,value,radius,zones,media){
+ if(!radius||!zone||zone.bounceSlice||zone.keyUp)return null;
+ const lo=zone.velLo??0,hi=zone.velHi??127;
+ if(value<lo||value>hi)return null;
+ const lower=value-lo<hi-value;
+ const edge=lower?lo:hi,dist=Math.abs(value-edge)+.5;
+ if(dist>=radius||dist>=(hi-lo+1)/2)return null;
+ const hits=[];
+ for(const z of zones){
+  if(!z||z===zone||z.assetId===zone.assetId||z.keyUp||z.bounceSlice||
+     (z.rootMidi??60)!==(zone.rootMidi??60)||(z.loKey??0)!==(zone.loKey??0)||(z.hiKey??127)!==(zone.hiKey??127)||
+     (z.articulation||'')!==(zone.articulation||'')||z.bank!==zone.bank)continue;
+  if(lower?z.velHi!==lo-1:z.velLo!==hi+1)continue;
+  const asset=media.get(z.assetId);
+  if(!asset?.missing&&asset?.channels?.[0]?.length)hits.push(z);
+ }
+ if(!hits.length)return null;
+ const first=hits[0];
+ if(hits.some(z=>z.velLo!==first.velLo||z.velHi!==first.velHi))return null;
+ const span=Math.min(radius,(hi-lo+1)/2,((first.velHi??127)-(first.velLo??0)+1)/2);
+ if(dist>=span)return null;
+ const angle=(1-dist/span)*Math.PI/4;
+ return {hits,main:Math.cos(angle),other:Math.sin(angle)};
+};
 window.VigilioPiano=(()=>{
 'use strict';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -24,6 +50,7 @@ const controls={
  action:['Martillo',0,100,28],keyNoise:['Teclas',0,100,18],damper:['Apagador',0,100,22],pedalNoise:['Pedal',0,100,14],half:['Medio pedal',0,100,60],
  width:['Estéreo',0,100,72],room:['Sala',0,100,22],distance:['Distancia',0,100,22],air:['Ambiente',0,100,24],balance:['Perspectiva',-100,100,0],
  pickup:['Pastilla',0,100,51],drive:['Drive',0,100,12],tremolo:['Trémolo',0,100,23],rate:['Velocidad',1,12,4.2,'Hz'],chorus:['Chorus',0,100,19],
+ registerBalance:['Registro',-6,6,0,'dB'],layerFade:['Cruce WAV',0,24,0,'vel'],
  sampleMix:['Muestras',0,100,70],touch:['Curva',-90,90,0]
 };
 const curves={normal:'Normal',soft:'Suave',hard:'Firme',custom:'Personalizada'};
@@ -104,7 +131,7 @@ function mapZones(zones){
 }
 function zone(p,n,v,up,turn,media){
  if(!Array.isArray(p.zones)||!p.zones.length)return null;
- const matches=p.zones?.filter(z=>z&&!!z.keyUp===up&&n>=z.loKey&&n<=z.hiKey&&v>=z.velLo&&v<=z.velHi&&media.get(z.assetId)?.channels?.[0]?.length);
+ const matches=p.zones?.filter(z=>z&&!!z.keyUp===up&&n>=z.loKey&&n<=z.hiKey&&v>=z.velLo&&v<=z.velHi&&!media.get(z.assetId)?.missing&&media.get(z.assetId)?.channels?.[0]?.length);
  if(!matches?.length)return null;
  matches.sort((a,b)=>a.rr-b.rr||String(a.name).localeCompare(String(b.name)));
  return matches[turn%matches.length];
@@ -270,7 +297,8 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
  }
  // Reserve headroom for wide, forte chords without compressing the touch curve.
  const trim=ep ? .0012 : .00088;
- const level=gain(p.gain*trim,pan),cut=x=>Math.min(ctx.sampleRate*.455,freq*1.45+((300+16400*(.18+v*.82)*(1-soft*.65))*(x/55)**1.7)*(p.lid/125+.49)*(1-p.distance*.007));
+ const register=clamp((n-60)/24,-1,1)*p.registerBalance;
+ const level=gain(p.gain*trim*10**(register/20),pan),cut=x=>Math.min(ctx.sampleRate*.455,freq*1.45+((300+16400*(.18+v*.82)*(1-soft*.65))*(x/55)**1.7)*(p.lid/125+.49)*(1-p.distance*.007));
  const tone=filter('lowpass',cut(p.bright),-.5,level);
  const body=filter('peaking',m[7],.85,tone);body.gain.value=(p.body-50)*.15;
  let inputNode=body;
@@ -320,6 +348,13 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
   }
   // Equal-power, narrow transitions avoid abrupt layer changes, while
   // preserving one source per note outside the two crossover regions.
+  if(!c5&&!up&&p.layerFade){
+   const pair=window.VigilioLayerBlend(z,value,p.layerFade,p.zones,media);
+   if(pair){
+    pair.hits.sort((a,b)=>a.rr-b.rr||String(a.name).localeCompare(String(b.name)));
+    emit(z,pair.main);emit(pair.hits[turn%pair.hits.length],pair.other);return mix;
+   }
+  }
   const boundary=c5?[42.5,84.5].find(b=>Math.abs(value-b)<6):undefined;
   if(boundary!==undefined){
    const other=zone(p,n,value<boundary?Math.ceil(boundary):Math.floor(boundary),false,0,media);
@@ -530,7 +565,8 @@ function curvePath(p){
  return Array.from({length:33},(_,j)=>(j?'L':'M')+(j*4)+' '+(48-46*velocity(p,j/32)).toFixed(2)).join('');
 }
 function controlPage(key){
- if(key==='sampleMix')return 4;
+ if(key==='sampleMix'||key==='layerFade')return 4;
+ if(key==='registerBalance')return 3;
  if(['width','room','distance','air','balance','touch'].includes(key))return 3;
  if(['tune','stretch','unison','stiffness','dynamics'].includes(key))return 2;
  if(['action','keyNoise','damper','pedalNoise','half'].includes(key))return 1;
@@ -651,8 +687,8 @@ function panel(tr,input,{vk,vsw,keys}){
   ()=>knobs('bright body lid decay gain')+(isEP?knobs('pickup drive tremolo rate chorus'):knobs('hammer strike attack release resonance')),
   ()=>knobs('action keyNoise damper pedalNoise half')+knobs(isEP?'hammer strike attack release resonance':'dynamics stiffness unison touch gain'),
   ()=>knobs('tune stretch stiffness unison dynamics')+'<div class="vp-row">Ajuste por nota '+tune+'<input data-vp-cents aria-label="Cents" type="number" step="1" min="-100" max="100" value="'+clamp(+p.tuning?.[ui.n]||0,-100,100)+'"> ct <button data-vp-reset>Restablecer nota</button></div>',
-  ()=>knobs('width room distance air balance')+knobs('touch dynamics attack release gain'),
-  ()=>c5Panel(tr,zones)+'<div class="vp-row"><button data-vp-import '+(jobs.has(tr)||zones.some(z=>z?.bank===c5Bank)?'disabled':'')+'>+ WAV / FLAC</button><input hidden type="file" accept=".wav,.flac,audio/wav,audio/flac"  multiple data-vp-files><b>'+zones.length+' zonas</b><button data-vp-clear '+(!zones.length?'disabled':'')+'>Desvincular</button></div><p>Usa C4_v1_rr1.wav y C4_v2_rr2.wav. C4 = MIDI 60. Añade _rel para la salida. Las capas se ordenan por velocidad y las tomas rr se alternan. Sin archivo disponible suena el modelo.</p>'+knobs('sampleMix attack release gain')+
+  ()=>knobs('width room distance air balance')+knobs('touch dynamics registerBalance release gain'),
+  ()=>c5Panel(tr,zones)+'<div class="vp-row"><button data-vp-import '+(jobs.has(tr)||zones.some(z=>z?.bank===c5Bank)?'disabled':'')+'>+ WAV / FLAC</button><input hidden type="file" accept=".wav,.flac,audio/wav,audio/flac"  multiple data-vp-files><b>'+zones.length+' zonas</b><button data-vp-clear '+(!zones.length?'disabled':'')+'>Desvincular</button></div><p>Usa C4_v1_rr1.wav y C4_v2_rr2.wav. C4 = MIDI 60. Añade _rel para la salida. Las capas se ordenan por velocidad y las tomas rr se alternan. Sin archivo disponible suena el modelo.</p>'+knobs(zones.some(z=>z?.bank===c5Bank)?'sampleMix attack release gain':'sampleMix layerFade attack release gain')+
   (zones.length?'<details><summary>Mapa de notas</summary><div class="vp-map">'+zones.filter(Boolean).map(z=>note(z.rootMidi)+' · '+note(z.loKey)+'–'+note(z.hiKey)+' · V '+(+z.velLo)+'–'+(+z.velHi)+' · RR '+(+z.rr)+(z.keyUp?' · Salida':'')).join('<br>')+'</div></details>':'')
  ];
  return '<div class="vp-shell">'+VigilioInstrumentArt.header('vpiano')+'<div class="vp-row">'+sel('model',models)+sel('poly',limits)+'<button data-vp-demo>▶ Frase</button></div>'+

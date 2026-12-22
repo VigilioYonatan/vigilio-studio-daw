@@ -599,6 +599,10 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Mod Mixer.** Crea primero las fuentes de la pista, por ejemplo Random y Step Sequencer. Puedes dejarlas sin un destino directo. En Mod Mixer selecciona las entradas A y B, elige Producto y vincula la salida a Cutoff. Cuando un paso vale cero, el producto vale cero. Si quieres oír solo la combinación, evita vincular también las fuentes por separado al mismo control.
 - **Operaciones.** Se procesan de A a D hasta cuatro señales. Cada una permite inversión (1 − x) y nivel. Se aplica también la profundidad de la fuente. Las entradas sin señal se omiten. Sin ninguna señal se conserva el valor base. La media divide la suma por el número de señales presentes. También hay suma, resta, producto, mínimo, máximo y diferencia absoluta. Desplazar suma un valor antes de limitar el resultado a 0–100 %. La profundidad final determina cuánto cambia el destino.
 - **Rutas del mezclador.** Acepta LFO, Random, Shaper, Step Sequencer, macros y las tres fuentes de expresión o notas MIDI. Los seguidores de audio tienen su propia ruta. Los mezcladores se vinculan a parámetros físicos compatibles, sin realimentación entre mezcladores ni retorno a macros. La gráfica muestra el arreglo antes de la profundidad de salida.
+- **V-Sampler · Sonido.** Importa dos tomas con la misma raíz, teclas y articulación. Asigna velocidades 1–64 y 65–127. Prueba 60, 64, 65 y 69 con Cruce WAV a 0 y luego a 8. El cruce de potencia constante usa hasta dos muestras y se acorta en capas estrechas. Comprueba el nivel en mono si ambas tomas se parecen mucho. Los huecos de velocidad, las zonas Bounce y los bancos de inicio quedan fuera del cruce.
+- **Drum Rack.** En el pad de Snare elige RR por capa si hay varias tomas suaves y fuertes. Alterna velocidades 45 y 110 para comprobar que cada grupo cambia de toma. RR global conserva el contador compartido. Prueba Mono para cortes, Poly 2 para golpes cortos y Poly 8 o 16 para platos con colas largas. Poly 4 sigue siendo el valor inicial. Más voces simultáneas consumen más recursos.
+- **V-Piano.** En Espacio, Registro equilibra los extremos alrededor de Do4. Con +3 dB, Do2 baja 3 dB y Do6 sube 3 dB. En Muestras, Cruce WAV suaviza el cambio entre capas importadas. Las muestras de salida se mantienen independientes y C5 Stereo conserva su propio cruce.
+- **V-Latin Bass.** Prueba el Si0 de la quinta cuerda con Afinación precisa y Sub · Nivel al 0 %. Vuelve a subirlo y alterna velocidades 45 y 115. Vel → Sub al 0 % mantiene la base estable y al 100 % hace que siga la interpretación. Slide actúa solo en notas con esa técnica. En Auto usa 72 ms para cuerda y 68 ms para Synth. Las pistas antiguas sin ajuste de precisión conservan su modelo de cuerda.
 - **Raíz en Vigilio Synth.** En SPECTRAL activa el audio del oscilador y carga una nota aislada. Abre Parciales, sitúa Inicio en el tramo estable y pulsa Detectar raíz. Un La a 445 Hz debe rondar MIDI 69 y +20 ct. Confirma la octava antes de Aplicar raíz HQ. El ajuste en cents corrige el análisis. Para preservar la imagen estéreo selecciona HQ · estéreo con fase y Conservar fase L/R. Revisa en mono. El detector entre 32 y 1400 Hz puede confundir armónicos y acordes.
 - **Reference Lab.** Alinea la misma frase de 0,5 a 16 s, prepara A/B y escucha el tramo completo. Pulsa la banda de 60–120 Hz para comparar el bajo y vuelve a pulsarla para oír todo el espectro. Comparar tramo mantiene la ganancia de la frase. La cresta mide pico respecto al RMS y la correlación L/R ayuda a anticipar cancelaciones en mono. Ambas medidas usan el tramo a banda completa. La alineación analiza la sección con energía común, incluso después de un silencio. Si el resultado es ambiguo se conserva la posición. Revisa la polaridad antes de interpretar Δ.
 - **V-Brass y V-Woodwinds.** Abre Gestos. Prueba dos notas legato en el mismo canal con Enlace en 30 ms y Crecimiento en +25 %. Ajusta Soplo inicial para el ataque y Entrada vib. para desarrollar el vibrato después del retardo. Mientras sostienes la tecla puedes cambiar Crecimiento y la entrada del vibrato. Caída regula Fall y Doit al soltarla. Enlace y Soplo inicial actúan en el ataque siguiente. Usa canales separados para voces independientes y mantén el orden de las voces de cada acorde.
@@ -1096,7 +1100,7 @@ glide · PORTA · 0…500 · 0 · 1
 | V-Andes Winds | Aire (Breath) (breath) 0 a 100 % · paso 1 · Chiff (Caña) (chiff) 0 a 100 % · paso 1 · Vibrato (vibrato) 0 a 100 % · paso 1 · Glide Andino (glide) 0 a 100 % · paso 1 |
 | V-Andes Strings | Doble Cuerda (detune) 0 a 100 % · paso 1 · Caja Madera (body) 0 a 100 % · paso 1 · Brillo Uña (bright) 15 a 100 % · paso 1 · Nivel (gain) 20 a 120 % · paso 1 |
 | V-Cumbia Keys | Cutoff (cutoff) 400 a 14500 Hz · paso 100 · Musette (musette) 0 a 100 % · paso 1 · Chorus (chorus) 0 a 100 % · paso 1 · Attack (attack) 2 a 400 ms · paso 1 · Release (release) 40 a 1500 ms · paso 10 · Nivel (gain) 20 a 120 % · paso 1 |
-| V-Latin Bass | Pickup (pickup) 0 a 100 % · paso 1 · Pick Atk (pickAtk) 0 a 100 % · paso 1 · Tone LPF (tone) 300 a 6500 Hz · paso 50 · Decay (decay) 150 a 1500 ms · paso 20 · Sub Lock (subBoost) 0 a 100 % · paso 1 · Nivel (gain) 20 a 120 % · paso 1 |
+| V-Latin Bass | Pickup (pickup) 0 a 100 % · paso 1 · Pick Atk (pickAtk) 0 a 100 % · paso 1 · Tone LPF (tone) 300 a 6500 Hz · paso 50 · Decay (decay) 150 a 1500 ms · paso 20 · Sub Lock (subBoost) 0 a 100 % · paso 1 · Sub · Nivel (subTrim) 0 a 100 % · Vel → Sub (subVel) 0 a 100 % · Slide (slideMs) 0 a 250 ms · Nivel (gain) 20 a 120 % · paso 1 |
 | V-Percussion | Afinación (tune) -7 a 7 st · paso 1 · Humanize RR (humanize) 0 a 100 % · paso 1 · Punch (punch) 0 a 100 % · paso 1 |
 | V-Sampler | Attack (attack) 2 a 500 ms · paso 1 · Decay (decay) 20 a 2000 ms · paso 10 · Sustain (sustain) 5 a 100 % · paso 1 · Release (release) 30 a 1800 ms · paso 10 · Filter LPF (filterCut) 250 a 17500 Hz · paso 100 · Resonance (filterRes) 0.5 a 10 q · paso 0.2 |
 
@@ -1741,7 +1745,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-848 parámetros de 40 familias en v215. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+881 parámetros de 40 familias en v216. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 317
 
@@ -2065,7 +2069,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | pbRangeDown | PB- | number | 0 a 24 | 1 | 2 | — | No | No |
 | modWheel | MW | number | 0 a 100 | 0.5 | 0 | — | Sí | No |
 
-#### Drum Rack · drum · 15
+#### Drum Rack · drum · 16
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2081,7 +2085,8 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | trimStart | — | number | 0 a 90 | — | — | — | No | — |
 | trimEnd | — | number | 10 a 100 | — | — | — | No | — |
 | playMode | — | string | — | — | — | oneshot · gate | No | — |
-| poly | — | string | — | — | — | mono · poly | No | — |
+| poly | — | string | — | — | — | mono · poly2 · poly · poly8 · poly16 | No | — |
+| rrMode | Alternancia | string | — | — | — | global · layer | No | — |
 | sendA | — | number | 0 a 100 | — | — | — | Sí | — |
 | sendB | — | number | 0 a 100 | — | — | — | Sí | — |
 
@@ -2107,7 +2112,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | bodyMix | Cuerpo | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | pluckBend | Tensión | number · ct | 0 a 35 | 1 | 0 | — | Sí | — |
 
-#### V-Guitar Pro · vguitarpro · 49
+#### V-Guitar Pro · vguitarpro · 57
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2160,8 +2165,16 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | cable | Cable | number | 0 a 100 | 1 | 35 | — | Sí | — |
 | hum | Hum | number | 0 a 100 | 1 | 0 | — | Sí | — |
 | master | Master | number · % | 0 a 120 | 1 | 90 | — | Sí | — |
+| advanced | advanced | boolean | — | — | true | — | No | — |
+| hardness | Dureza | number · % | 0 a 100 | 1 | 53 | — | Sí | — |
+| angle | Ángulo | number · ° | 0 a 85 | 1 | 25 | — | Sí | — |
+| damping | Freno | number · % | 0 a 100 | 1 | 47 | — | Sí | — |
+| bendTime | Tiempo bend | number · ms | 25 a 900 | 1 | 255 | — | Sí | — |
+| vibDelay | Vib. inicio | number · ms | 0 a 700 | 1 | 145 | — | Sí | — |
+| feedback | Armónico | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| variation | Variación | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
 
-#### V-Piano · vpiano · 36
+#### V-Piano · vpiano · 38
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2199,10 +2212,12 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | tremolo | Trémolo | number | 0 a 100 | 1 | 23 | — | Sí | — |
 | rate | Velocidad | number · Hz | 1 a 12 | 0.1 | 4.2 | — | Sí | — |
 | chorus | Chorus | number | 0 a 100 | 1 | 19 | — | Sí | — |
+| registerBalance | Registro | number · dB | -6 a 6 | 1 | 0 | — | Sí | — |
+| layerFade | Cruce WAV | number · vel | 0 a 24 | 1 | 0 | — | Sí | — |
 | sampleMix | Muestras | number | 0 a 100 | 1 | 70 | — | Sí | — |
 | touch | Curva | number | -90 a 90 | 1 | 0 | — | Sí | — |
 
-#### V-Orchestral Strings · vorchestra · 18
+#### V-Orchestral Strings · vorchestra · 25
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2224,8 +2239,15 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | bright | Brillo | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
 | expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
 | gain | Ganancia | number · % | 0 a 120 | 1 | 75 | — | Sí | — |
+| advanced | Arco avanzado | boolean | — | — | true | — | No | — |
+| direction | direction | string | — | — | "auto" | auto · down · up | No | — |
+| players | Intérpretes | number | 0 a 8 | 1 | 0 | — | Sí | — |
+| freedom | Independencia | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
+| grip | Mordida | number · % | 0 a 100 | 1 | 36 | — | Sí | — |
+| warmth | Calidez | number · % | 0 a 100 | 1 | 54 | — | Sí | — |
+| joinMs | Enlace | number · ms | 5 a 85 | 1 | 38 | — | Sí | — |
 
-#### V-Woodwinds · vwoodwinds · 18
+#### V-Woodwinds · vwoodwinds · 23
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2247,8 +2269,13 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | release | Salida | number · ms | 12 a 480 | 1 | 92 | — | Sí | — |
 | expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
 | gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | Sí | — |
+| joinMs | Enlace | number · ms | 0 a 95 | 1 | 0 | — | Sí | — |
+| swell | Crecimiento | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| chiff | Soplo inicial | number · % | 0 a 200 | 1 | 100 | — | Sí | — |
+| vibRise | Entrada vib. | number · ms | 15 a 900 | 1 | 180 | — | Sí | — |
+| fallDepth | Caída | number · % | 0 a 150 | 1 | 100 | — | Sí | — |
 
-#### V-Brass · vbrass · 18
+#### V-Brass · vbrass · 23
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2270,6 +2297,11 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | release | Salida | number · ms | 12 a 480 | 1 | 87 | — | Sí | — |
 | expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
 | gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | Sí | — |
+| joinMs | Enlace | number · ms | 0 a 95 | 1 | 0 | — | Sí | — |
+| swell | Crecimiento | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| chiff | Soplo inicial | number · % | 0 a 200 | 1 | 100 | — | Sí | — |
+| vibRise | Entrada vib. | number · ms | 15 a 900 | 1 | 180 | — | Sí | — |
+| fallDepth | Caída | number · % | 0 a 150 | 1 | 100 | — | Sí | — |
 
 #### V-Andes Winds · vwinds · 10
 
@@ -2318,7 +2350,7 @@ En Organ, los tiradores cambian las notas mantenidas en directo. Rotary modula p
 
 En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladores principales durante 20 ms. Al reproducir la pista, su pantalla muestra la forma de onda del mezclador. La gráfica de Brass representa la serie ideal de una sierra. En Strings, el ataque mínimo es 90 ms y la cola mínima es 350 ms. En Acordeón el ataque mínimo es 18 ms. La cola se limita a 180 ms en Organ, 220 ms en Acordeón y Lead y 250 ms en Brass.
 
-#### V-Latin Bass · vbass · 10
+#### V-Latin Bass · vbass · 14
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2327,6 +2359,10 @@ En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladore
 | pickAtk | Pick Atk | number · % | 0 a 100 | 1 | 48 | — | Sí | — |
 | tone | Tone LPF | number · Hz | 300 a 6500 | 50 | 2400 | — | Sí | — |
 | decay | Decay | number · ms | 150 a 1500 | 20 | 650 | — | Sí | — |
+| subTrim | Sub · Nivel | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| subVel | Vel → Sub | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| slideMs | Slide | number · ms | 0 a 250 | 1 | 0 | — | Sí | — |
+| pluckPrecision | Afinación precisa · B0 | boolean | — | — | true | — | No | — |
 | subBoost | Sub Lock | number · % | 0 a 100 | 1 | 42 | — | Sí | — |
 | gain | Nivel | number · % | 20 a 120 | 1 | 90 | — | Sí | — |
 | fiveString | 5.ª cuerda B0 | boolean | — | — | false | — | No | — |
@@ -2345,7 +2381,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | grooveStyle | — | string | — | — | "chicha" | chicha = Groove: Chicha Lima · selvatica = Groove: Selvática · huayno = Groove: Huayno · cumbia_arg = Groove: Cumbia Arg | No | — |
 | tune | Afinación | number · st | -7 a 7 | 1 | 0 | — | Sí | — |
 
-#### V-Sampler Engine · vsampler · 18
+#### V-Sampler Engine · vsampler · 19
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2365,6 +2401,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | release | Release | number · ms | 30 a 1800 | 10 | 320 | — | Sí | — |
 | filterCut | Filter LPF | number · Hz | 250 a 17500 | 50 | 12500 | — | Sí | — |
 | filterRes | Resonance | number · q | 0.5 a 10 | 0.1 | 1.2 | — | Sí | — |
+| layerFade | Cruce WAV | number · vel | 0 a 24 | 1 | 0 | — | Sí | — |
 | loopXfadeMs | loopXfadeMs | number | 0 a 40 | — | 8 | — | Sí | — |
 | gain | — | number | 0 a 120 | — | 88 | — | Sí | — |
 

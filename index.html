@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v215">
+<meta name="vigilio-release" content="v216">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -5914,10 +5914,11 @@ body[data-theme="light"] .gp .gp-knobs .vd-knob:not([data-vd-param-edited]) .vd-
            <div class="vd-knob" data-kwrap="vdPadLevel" data-min="0" data-max="150" data-step="1" data-def="100" data-unit="%" data-bip="0" data-prec="0" title="Arrastra vertical (Shift=fino) · Doble clic = reset · Rueda"><span class="vd-knob-lbl">Level</span><div class="vd-knob-dial"><svg class="vd-knob-svg" viewBox="0 0 40 40" aria-hidden="true"><path class="vd-knob-trk" d="M 8.69 31.31 A 16 16 0 1 1 31.31 31.31"/><path class="vd-knob-arc" d="M 8.69 31.31 A 16 16 0 0 1 20 4"/><circle class="vd-knob-cap" cx="20" cy="20" r="11.5"/><line class="vd-knob-pin" x1="20" y1="20" x2="20" y2="10.5"/></svg><input id="vdPadLevel" class="vd-knob-rng" type="range" min="0" max="150" step="1" value="100"></div><output id="vdPadLevelOut" class="vd-knob-val">100 %</output></div>
            <div class="vd-knob" data-kwrap="vdPadPan" data-min="-100" data-max="100" data-step="1" data-def="0" data-unit="pan" data-bip="1" data-prec="0" title="Arrastra vertical (Shift=fino) · Doble clic = reset · Rueda"><span class="vd-knob-lbl">Pan</span><div class="vd-knob-dial"><svg class="vd-knob-svg" viewBox="0 0 40 40" aria-hidden="true"><path class="vd-knob-trk" d="M 8.69 31.31 A 16 16 0 1 1 31.31 31.31"/><path class="vd-knob-arc" d="M 8.69 31.31 A 16 16 0 0 1 20 4"/><circle class="vd-knob-cap" cx="20" cy="20" r="11.5"/><line class="vd-knob-pin" x1="20" y1="20" x2="20" y2="10.5"/></svg><input id="vdPadPan" class="vd-knob-rng" type="range" min="-100" max="100" step="1" value="0"></div><output id="vdPadPanOut" class="vd-knob-val">C</output></div>
           </div>
-          <div class="row" style="justify-content:space-between;font-size:9.5px;color:var(--vd-muted)">
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap;font-size:9.5px;color:var(--vd-muted)">
            <label class="row">Send Rev <input id="vdPadSendA" type="number" min="0" max="100" step="5" value="0" style="width:44px">%</label>
            <label class="row">Send Del <input id="vdPadSendB" type="number" min="0" max="100" step="5" value="0" style="width:44px">%</label>
-           <select id="vdPadPolySel" style="font-size:9.5px"><option value="poly">Polifónico (Poly 4)</option><option value="mono">Monofónico (Self-Choke)</option></select>
+           <select id="vdPadPolySel" aria-label="Voces por pad" title="Voces por pad · al superar el límite se desvanece la más antigua" style="font-size:9.5px"><option value="mono">Mono</option><option value="poly2">Poly 2</option><option value="poly">Poly 4</option><option value="poly8">Poly 8</option><option value="poly16">Poly 16</option></select>
+           <select id="vdPadRrSel" aria-label="Alternancia de muestras" title="RR por capa · alterna las tomas de cada rango de velocidad por separado" style="font-size:9.5px"><option value="global">RR global</option><option value="layer">RR por capa</option></select>
            <select id="vdPadOutSel" style="font-size:9.5px" title="Destino de salida de audio del Pad (Pista / Master / Bus)"><option value="track">Out: Pista</option><option value="master">Out: Master</option></select>
           </div>
          </div>
@@ -6728,6 +6729,10 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Mod Mixer.** Crea primero las fuentes de la pista, por ejemplo Random y Step Sequencer. Puedes dejarlas sin un destino directo. En Mod Mixer selecciona las entradas A y B, elige Producto y vincula la salida a Cutoff. Cuando un paso vale cero, el producto vale cero. Si quieres oír solo la combinación, evita vincular también las fuentes por separado al mismo control.
 - **Operaciones.** Se procesan de A a D hasta cuatro señales. Cada una permite inversión (1 − x) y nivel. Se aplica también la profundidad de la fuente. Las entradas sin señal se omiten. Sin ninguna señal se conserva el valor base. La media divide la suma por el número de señales presentes. También hay suma, resta, producto, mínimo, máximo y diferencia absoluta. Desplazar suma un valor antes de limitar el resultado a 0–100 %. La profundidad final determina cuánto cambia el destino.
 - **Rutas del mezclador.** Acepta LFO, Random, Shaper, Step Sequencer, macros y las tres fuentes de expresión o notas MIDI. Los seguidores de audio tienen su propia ruta. Los mezcladores se vinculan a parámetros físicos compatibles, sin realimentación entre mezcladores ni retorno a macros. La gráfica muestra el arreglo antes de la profundidad de salida.
+- **V-Sampler · Sonido.** Importa dos tomas con la misma raíz, teclas y articulación. Asigna velocidades 1–64 y 65–127. Prueba 60, 64, 65 y 69 con Cruce WAV a 0 y luego a 8. El cruce de potencia constante usa hasta dos muestras y se acorta en capas estrechas. Comprueba el nivel en mono si ambas tomas se parecen mucho. Los huecos de velocidad, las zonas Bounce y los bancos de inicio quedan fuera del cruce.
+- **Drum Rack.** En el pad de Snare elige RR por capa si hay varias tomas suaves y fuertes. Alterna velocidades 45 y 110 para comprobar que cada grupo cambia de toma. RR global conserva el contador compartido. Prueba Mono para cortes, Poly 2 para golpes cortos y Poly 8 o 16 para platos con colas largas. Poly 4 sigue siendo el valor inicial. Más voces simultáneas consumen más recursos.
+- **V-Piano.** En Espacio, Registro equilibra los extremos alrededor de Do4. Con +3 dB, Do2 baja 3 dB y Do6 sube 3 dB. En Muestras, Cruce WAV suaviza el cambio entre capas importadas. Las muestras de salida se mantienen independientes y C5 Stereo conserva su propio cruce.
+- **V-Latin Bass.** Prueba el Si0 de la quinta cuerda con Afinación precisa y Sub · Nivel al 0 %. Vuelve a subirlo y alterna velocidades 45 y 115. Vel → Sub al 0 % mantiene la base estable y al 100 % hace que siga la interpretación. Slide actúa solo en notas con esa técnica. En Auto usa 72 ms para cuerda y 68 ms para Synth. Las pistas antiguas sin ajuste de precisión conservan su modelo de cuerda.
 - **Raíz en Vigilio Synth.** En SPECTRAL activa el audio del oscilador y carga una nota aislada. Abre Parciales, sitúa Inicio en el tramo estable y pulsa Detectar raíz. Un La a 445 Hz debe rondar MIDI 69 y +20 ct. Confirma la octava antes de Aplicar raíz HQ. El ajuste en cents corrige el análisis. Para preservar la imagen estéreo selecciona HQ · estéreo con fase y Conservar fase L/R. Revisa en mono. El detector entre 32 y 1400 Hz puede confundir armónicos y acordes.
 - **Reference Lab.** Alinea la misma frase de 0,5 a 16 s, prepara A/B y escucha el tramo completo. Pulsa la banda de 60–120 Hz para comparar el bajo y vuelve a pulsarla para oír todo el espectro. Comparar tramo mantiene la ganancia de la frase. La cresta mide pico respecto al RMS y la correlación L/R ayuda a anticipar cancelaciones en mono. Ambas medidas usan el tramo a banda completa. La alineación analiza la sección con energía común, incluso después de un silencio. Si el resultado es ambiguo se conserva la posición. Revisa la polaridad antes de interpretar Δ.
 - **V-Brass y V-Woodwinds.** Abre Gestos. Prueba dos notas legato en el mismo canal con Enlace en 30 ms y Crecimiento en +25 %. Ajusta Soplo inicial para el ataque y Entrada vib. para desarrollar el vibrato después del retardo. Mientras sostienes la tecla puedes cambiar Crecimiento y la entrada del vibrato. Caída regula Fall y Doit al soltarla. Enlace y Soplo inicial actúan en el ataque siguiente. Usa canales separados para voces independientes y mantén el orden de las voces de cada acorde.
@@ -7225,7 +7230,7 @@ glide · PORTA · 0…500 · 0 · 1
 | V-Andes Winds | Aire (Breath) (breath) 0 a 100 % · paso 1 · Chiff (Caña) (chiff) 0 a 100 % · paso 1 · Vibrato (vibrato) 0 a 100 % · paso 1 · Glide Andino (glide) 0 a 100 % · paso 1 |
 | V-Andes Strings | Doble Cuerda (detune) 0 a 100 % · paso 1 · Caja Madera (body) 0 a 100 % · paso 1 · Brillo Uña (bright) 15 a 100 % · paso 1 · Nivel (gain) 20 a 120 % · paso 1 |
 | V-Cumbia Keys | Cutoff (cutoff) 400 a 14500 Hz · paso 100 · Musette (musette) 0 a 100 % · paso 1 · Chorus (chorus) 0 a 100 % · paso 1 · Attack (attack) 2 a 400 ms · paso 1 · Release (release) 40 a 1500 ms · paso 10 · Nivel (gain) 20 a 120 % · paso 1 |
-| V-Latin Bass | Pickup (pickup) 0 a 100 % · paso 1 · Pick Atk (pickAtk) 0 a 100 % · paso 1 · Tone LPF (tone) 300 a 6500 Hz · paso 50 · Decay (decay) 150 a 1500 ms · paso 20 · Sub Lock (subBoost) 0 a 100 % · paso 1 · Nivel (gain) 20 a 120 % · paso 1 |
+| V-Latin Bass | Pickup (pickup) 0 a 100 % · paso 1 · Pick Atk (pickAtk) 0 a 100 % · paso 1 · Tone LPF (tone) 300 a 6500 Hz · paso 50 · Decay (decay) 150 a 1500 ms · paso 20 · Sub Lock (subBoost) 0 a 100 % · paso 1 · Sub · Nivel (subTrim) 0 a 100 % · Vel → Sub (subVel) 0 a 100 % · Slide (slideMs) 0 a 250 ms · Nivel (gain) 20 a 120 % · paso 1 |
 | V-Percussion | Afinación (tune) -7 a 7 st · paso 1 · Humanize RR (humanize) 0 a 100 % · paso 1 · Punch (punch) 0 a 100 % · paso 1 |
 | V-Sampler | Attack (attack) 2 a 500 ms · paso 1 · Decay (decay) 20 a 2000 ms · paso 10 · Sustain (sustain) 5 a 100 % · paso 1 · Release (release) 30 a 1800 ms · paso 10 · Filter LPF (filterCut) 250 a 17500 Hz · paso 100 · Resonance (filterRes) 0.5 a 10 q · paso 0.2 |
 
@@ -7870,7 +7875,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-848 parámetros de 40 familias en v215. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+881 parámetros de 40 familias en v216. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 317
 
@@ -8194,7 +8199,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | pbRangeDown | PB- | number | 0 a 24 | 1 | 2 | — | No | No |
 | modWheel | MW | number | 0 a 100 | 0.5 | 0 | — | Sí | No |
 
-#### Drum Rack · drum · 15
+#### Drum Rack · drum · 16
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -8210,7 +8215,8 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | trimStart | — | number | 0 a 90 | — | — | — | No | — |
 | trimEnd | — | number | 10 a 100 | — | — | — | No | — |
 | playMode | — | string | — | — | — | oneshot · gate | No | — |
-| poly | — | string | — | — | — | mono · poly | No | — |
+| poly | — | string | — | — | — | mono · poly2 · poly · poly8 · poly16 | No | — |
+| rrMode | Alternancia | string | — | — | — | global · layer | No | — |
 | sendA | — | number | 0 a 100 | — | — | — | Sí | — |
 | sendB | — | number | 0 a 100 | — | — | — | Sí | — |
 
@@ -8236,7 +8242,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | bodyMix | Cuerpo | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | pluckBend | Tensión | number · ct | 0 a 35 | 1 | 0 | — | Sí | — |
 
-#### V-Guitar Pro · vguitarpro · 49
+#### V-Guitar Pro · vguitarpro · 57
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -8289,8 +8295,16 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | cable | Cable | number | 0 a 100 | 1 | 35 | — | Sí | — |
 | hum | Hum | number | 0 a 100 | 1 | 0 | — | Sí | — |
 | master | Master | number · % | 0 a 120 | 1 | 90 | — | Sí | — |
+| advanced | advanced | boolean | — | — | true | — | No | — |
+| hardness | Dureza | number · % | 0 a 100 | 1 | 53 | — | Sí | — |
+| angle | Ángulo | number · ° | 0 a 85 | 1 | 25 | — | Sí | — |
+| damping | Freno | number · % | 0 a 100 | 1 | 47 | — | Sí | — |
+| bendTime | Tiempo bend | number · ms | 25 a 900 | 1 | 255 | — | Sí | — |
+| vibDelay | Vib. inicio | number · ms | 0 a 700 | 1 | 145 | — | Sí | — |
+| feedback | Armónico | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| variation | Variación | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
 
-#### V-Piano · vpiano · 36
+#### V-Piano · vpiano · 38
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -8328,10 +8342,12 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | tremolo | Trémolo | number | 0 a 100 | 1 | 23 | — | Sí | — |
 | rate | Velocidad | number · Hz | 1 a 12 | 0.1 | 4.2 | — | Sí | — |
 | chorus | Chorus | number | 0 a 100 | 1 | 19 | — | Sí | — |
+| registerBalance | Registro | number · dB | -6 a 6 | 1 | 0 | — | Sí | — |
+| layerFade | Cruce WAV | number · vel | 0 a 24 | 1 | 0 | — | Sí | — |
 | sampleMix | Muestras | number | 0 a 100 | 1 | 70 | — | Sí | — |
 | touch | Curva | number | -90 a 90 | 1 | 0 | — | Sí | — |
 
-#### V-Orchestral Strings · vorchestra · 18
+#### V-Orchestral Strings · vorchestra · 25
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -8353,8 +8369,15 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | bright | Brillo | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
 | expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
 | gain | Ganancia | number · % | 0 a 120 | 1 | 75 | — | Sí | — |
+| advanced | Arco avanzado | boolean | — | — | true | — | No | — |
+| direction | direction | string | — | — | "auto" | auto · down · up | No | — |
+| players | Intérpretes | number | 0 a 8 | 1 | 0 | — | Sí | — |
+| freedom | Independencia | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
+| grip | Mordida | number · % | 0 a 100 | 1 | 36 | — | Sí | — |
+| warmth | Calidez | number · % | 0 a 100 | 1 | 54 | — | Sí | — |
+| joinMs | Enlace | number · ms | 5 a 85 | 1 | 38 | — | Sí | — |
 
-#### V-Woodwinds · vwoodwinds · 18
+#### V-Woodwinds · vwoodwinds · 23
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -8376,8 +8399,13 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | release | Salida | number · ms | 12 a 480 | 1 | 92 | — | Sí | — |
 | expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
 | gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | Sí | — |
+| joinMs | Enlace | number · ms | 0 a 95 | 1 | 0 | — | Sí | — |
+| swell | Crecimiento | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| chiff | Soplo inicial | number · % | 0 a 200 | 1 | 100 | — | Sí | — |
+| vibRise | Entrada vib. | number · ms | 15 a 900 | 1 | 180 | — | Sí | — |
+| fallDepth | Caída | number · % | 0 a 150 | 1 | 100 | — | Sí | — |
 
-#### V-Brass · vbrass · 18
+#### V-Brass · vbrass · 23
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -8399,6 +8427,11 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | release | Salida | number · ms | 12 a 480 | 1 | 87 | — | Sí | — |
 | expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
 | gain | Ganancia | number · % | 0 a 120 | 1 | 76 | — | Sí | — |
+| joinMs | Enlace | number · ms | 0 a 95 | 1 | 0 | — | Sí | — |
+| swell | Crecimiento | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| chiff | Soplo inicial | number · % | 0 a 200 | 1 | 100 | — | Sí | — |
+| vibRise | Entrada vib. | number · ms | 15 a 900 | 1 | 180 | — | Sí | — |
+| fallDepth | Caída | number · % | 0 a 150 | 1 | 100 | — | Sí | — |
 
 #### V-Andes Winds · vwinds · 10
 
@@ -8447,7 +8480,7 @@ En Organ, los tiradores cambian las notas mantenidas en directo. Rotary modula p
 
 En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladores principales durante 20 ms. Al reproducir la pista, su pantalla muestra la forma de onda del mezclador. La gráfica de Brass representa la serie ideal de una sierra. En Strings, el ataque mínimo es 90 ms y la cola mínima es 350 ms. En Acordeón el ataque mínimo es 18 ms. La cola se limita a 180 ms en Organ, 220 ms en Acordeón y Lead y 250 ms en Brass.
 
-#### V-Latin Bass · vbass · 10
+#### V-Latin Bass · vbass · 14
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -8456,6 +8489,10 @@ En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladore
 | pickAtk | Pick Atk | number · % | 0 a 100 | 1 | 48 | — | Sí | — |
 | tone | Tone LPF | number · Hz | 300 a 6500 | 50 | 2400 | — | Sí | — |
 | decay | Decay | number · ms | 150 a 1500 | 20 | 650 | — | Sí | — |
+| subTrim | Sub · Nivel | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| subVel | Vel → Sub | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| slideMs | Slide | number · ms | 0 a 250 | 1 | 0 | — | Sí | — |
+| pluckPrecision | Afinación precisa · B0 | boolean | — | — | true | — | No | — |
 | subBoost | Sub Lock | number · % | 0 a 100 | 1 | 42 | — | Sí | — |
 | gain | Nivel | number · % | 20 a 120 | 1 | 90 | — | Sí | — |
 | fiveString | 5.ª cuerda B0 | boolean | — | — | false | — | No | — |
@@ -8474,7 +8511,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | grooveStyle | — | string | — | — | "chicha" | chicha = Groove: Chicha Lima · selvatica = Groove: Selvática · huayno = Groove: Huayno · cumbia_arg = Groove: Cumbia Arg | No | — |
 | tune | Afinación | number · st | -7 a 7 | 1 | 0 | — | Sí | — |
 
-#### V-Sampler Engine · vsampler · 18
+#### V-Sampler Engine · vsampler · 19
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -8494,6 +8531,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | release | Release | number · ms | 30 a 1800 | 10 | 320 | — | Sí | — |
 | filterCut | Filter LPF | number · Hz | 250 a 17500 | 50 | 12500 | — | Sí | — |
 | filterRes | Resonance | number · q | 0.5 a 10 | 0.1 | 1.2 | — | Sí | — |
+| layerFade | Cruce WAV | number · vel | 0 a 24 | 1 | 0 | — | Sí | — |
 | loopXfadeMs | loopXfadeMs | number | 0 a 40 | — | 8 | — | Sí | — |
 | gain | — | number | 0 a 120 | — | 88 | — | Sí | — |
 
@@ -22085,7 +22123,7 @@ const vdParameterChanges=(()=>{
  const padKeys={
   vdPadPitch:'pitch',vdPadDecay:'decay',vdPadLevel:'level',vdPadPan:'pan',vdPadAtk:'attackMs',
   vdPadFadeOut:'fadeOutMs',vdPadTrimS:'trimStart',vdPadTrimE:'trimEnd',vdPadSendA:'sendA',vdPadSendB:'sendB',
-  vdPadChokeSel:'choke',vdPadPolySel:'poly',vdPadMuteBtn:'mute',vdPadSoloBtn:'solo',vdPadRevBtn:'reverse',
+  vdPadChokeSel:'choke',vdPadPolySel:'poly',vdPadRrSel:'rrMode',vdPadMuteBtn:'mute',vdPadSoloBtn:'solo',vdPadRevBtn:'reverse',
   vdPadGateBtn:'playMode',vdPadFxEqOn:'fx.eqOn',vdPadFxEqL:'fx.lowDb',vdPadFxEqM:'fx.midDb',
   vdPadFxEqH:'fx.highDb',vdPadFxSatOn:'fx.satOn',vdPadFxSatDrv:'fx.drive',vdPadSatHQ:'fx.satHQ',vdPadInvert:'fx.invert',vdPadVelocityCurve:'fx.velCurve',
   vdPadFxCompOn:'fx.compOn',vdPadFxCompTh:'fx.thresh',
@@ -24363,9 +24401,9 @@ function makeDefaultVInstParams(pluginId,existing=false){
  if(pluginId==='vwinds')return {model:'quena',breath:34,chiff:58,vibrato:48,vibSpeed:100,vibRise:220,glide:42,trill:false,hocket:false,gain:88};
  if(pluginId==='vstrings')return {model:'charango',strumPattern:'huayno',detune:45,body:68,bright:76,gliss:false,gain:86};
  if(pluginId==='vkeys')return {model:'m1piano',rotary:'off',keysHarmonics:!existing,bendIn:-3,cutoff:7200,musette:42,attack:8,release:380,chorus:35,gain:84};
- if(pluginId==='vbass')return {model:'finger',pickup:55,pickAtk:48,tone:2400,decay:650,subBoost:42,gain:90,chromatic:false,fiveString:false,technique:'normal'};
+ if(pluginId==='vbass')return {model:'finger',pickup:55,pickAtk:48,tone:2400,decay:650,subBoost:42,subTrim:100,subVel:0,slideMs:0,pluckPrecision:!existing,gain:90,chromatic:false,fiveString:false,technique:'normal'};
  if(pluginId==='vperc')return {tune:0,room:18,humanize:35,punch:55,gain:92,grooveStyle:'chicha'};
- if(pluginId==='vsampler')return {bank:'quena_multi',stretchMode:'classic',stretchPct:100,attack:12,decay:280,sustain:82,release:320,filterCut:12500,filterRes:1.2,loopOn:false,loopStartXfade:!existing,loopXfadeMs:8,rrMode:true,gain:88,zones:[],useStarter:false,octStd:'c4',selZoneIdx:0,subTab:'quick'};
+ if(pluginId==='vsampler')return {bank:'quena_multi',stretchMode:'classic',stretchPct:100,attack:12,decay:280,sustain:82,release:320,filterCut:12500,filterRes:1.2,loopOn:false,loopStartXfade:!existing,loopXfadeMs:8,layerFade:0,rrMode:true,gain:88,zones:[],useStarter:false,octStd:'c4',selZoneIdx:0,subTab:'quick'};
  return {gain:85};
 }
 
@@ -24626,7 +24664,7 @@ function connectAmpPedalboard(ctx, d, inNode, {offline=false, autoStopSec=0}={})
 function _synthPluckBuf(ctx, freq, durSec, {damp=0.994, pickPos=0.22, bright=0.72, nylon=false, seed=101, muted=false, strokeVar=0, pickSnap=0.45,precision=false}={}){
  const bag = _getCtxBag(ctx);
  const sr = ctx.sampleRate;
- const f = clamp(freq, 36, 2600);
+ const f = clamp(freq, precision?30:36, 2600);
  const requestedFrames=Math.floor(sr*clamp(durSec,.18,2.8));
  const brMix=nylon?clamp(.42+(1-bright)*.22,.3,.68):clamp(.14+(1-bright)*.52,.1,.72);
  const omega=2*Math.PI*f/sr;
@@ -25391,27 +25429,37 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
   const f=!p.chromatic&&midi>58?freq*.5:freq;
   const toneHz = clamp(p.tone??2400, 260, 7500);
   const isMuted = (tech==='palmMute' || tech==='ghost');
-  const isShort = (tech==='staccato' || dSec <= 0.22);
+  const isShort = (tech==='staccato' || dSec+elapsed <= 0.22);
   const dec = isMuted ? 0.11 : clamp((p.decay??650)/1000, 0.14, 1.8);
   const subLvl = clamp((p.subBoost??42)/100, 0, 1);
-  // Keep steady sub floor consistent even when pick velocity modulates attack bite!
-  const steadySubGain = (0.38 + subLvl*0.42) * clamp((p.gain??90)/100, 0.2, 1.3) * (isMuted ? 0.42 : (tech==='ghost'?0.35:0.88));
+  // Sub Lock retains its original range. Trim can remove the oscillator completely.
+  const age=Math.max(0,elapsed),gate=Math.min(dSec,dec-age);
+  if(!gainAmt||gate<=0)return {pid,midi,vel,model:m,silent:true};
+  const relT=t0+gate;
+  const subResponse=1-clamp(p.subVel/100,0,1)*(1-clamp(vel/127,0,1));
+  const steadySubGain=(.38+subLvl*.42)*clamp(p.gain/100,0,1.3)*(isMuted?.42:.88)*clamp(p.subTrim/100,0,1)*subResponse;
+  const glide=(sub,src)=>{
+   const length=clamp(p.slideMs,0,250)/1000||(m==='synth'?.068:.072);
+   if(age>=length)return;
+   const delta=Number.isInteger(opts.slideFrom)?clamp(opts.slideFrom-midi,-12,12):(m==='synth'?-2:-1.8);
+   const remaining=length-age,from=delta*remaining/length;
+   sub.frequency.setValueAtTime(f*2**(from/12),t0);
+   sub.frequency.exponentialRampToValueAtTime(f,t0+remaining);
+   src.detune.setValueAtTime(from*100,t0);
+   src.detune.linearRampToValueAtTime(0,t0+remaining);
+  };
 
   if(m==='synth'){
    const sub = ctx.createOscillator(), saw = ctx.createOscillator();
    sub.type='sine'; sub.frequency.value = f;
    saw.type='sawtooth'; saw.frequency.value = f;
-   if(tech==='slide'){
-    sub.frequency.setValueAtTime(f*Math.pow(2,-2/12), t0); sub.frequency.exponentialRampToValueAtTime(f, t0+0.068);
-    saw.frequency.setValueAtTime(f*Math.pow(2,-2/12), t0); saw.frequency.exponentialRampToValueAtTime(f, t0+0.068);
-   }
+   if(tech==='slide')glide(sub,saw);
    const flt = ctx.createBiquadFilter(); flt.type='lowpass'; flt.Q.value = 3.2;
    flt.frequency.setValueAtTime(isMuted?520:Math.min(7200, toneHz*(1.1+vNorm*0.9)), t0);
    flt.frequency.exponentialRampToValueAtTime(Math.max(120, toneHz*0.28), t0 + 0.16);
    const sg = ctx.createGain(), wg = ctx.createGain(), env = ctx.createGain();
    sg.gain.value = steadySubGain*0.72; wg.gain.value = 0.48 * vNorm * clamp((p.gain??90)/90,0,120/90);
-   const relT = t0 + Math.min(dSec, dec);
-   env.gain.setValueAtTime(0.001, t0); env.gain.linearRampToValueAtTime(0.95, t0+0.006);
+   env.gain.setValueAtTime(0.001,t0);env.gain.linearRampToValueAtTime(age?.86:.95,t0+Math.min(age?.002:.006,gate));
    env.gain.setValueAtTime(0.86, relT);
    env.gain.exponentialRampToValueAtTime(0.0008, relT + (isShort?0.045:0.10));
    sub.connect(sg).connect(env); saw.connect(flt).connect(wg).connect(env); env.connect(destNode);
@@ -25421,22 +25469,18 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    const isPick = pop||(!smooth&&!slap&&m==='pick');
    const pickPos = pop?.14:slap?.42:0.34 - clamp((p.pickup??55)/100, 0, 1)*0.22;
    const bassBright = clamp((pop?.81:slap?.68:smooth?.14:isPick?.62:.32) + vNorm*0.36, 0.2, 0.98) * (isMuted?0.45:1);
-   const buf = _synthPluckBuf(ctx, f, Math.max(0.22, Math.min(dec+0.15, dSec+0.2)), {damp:isMuted?0.94:(isPick?0.991:0.995), pickPos, bright:bassBright, nylon:false, muted:isMuted, seed:midi*23, strokeVar:voiceState.bassPickCount++%4, pickSnap:vNorm*(pop?1.15:slap?1:smooth?.28:.7)});
+   const buf = _synthPluckBuf(ctx, f, Math.max(0.22, Math.min(dec+0.15, age+dSec+0.2)), {damp:isMuted?0.94:(isPick?0.991:0.995), pickPos, bright:bassBright, nylon:false, muted:isMuted, seed:midi*23, precision:p.pluckPrecision, strokeVar:voiceState.bassPickCount++%4, pickSnap:vNorm*(pop?1.15:slap?1:smooth?.28:.7)});
    const src = ctx.createBufferSource(); src.buffer = buf;
    const sub = ctx.createOscillator(), subG = ctx.createGain();
    sub.type='sine'; sub.frequency.value = f; subG.gain.value = steadySubGain;
-   if(smooth||slap||pop){
+   if(!age&&(smooth||slap||pop)){
     const cents=smooth?-43:pop?36:19;
     for(const node of [src,sub]){
      node.detune.setValueAtTime(cents,t0);
      node.detune.linearRampToValueAtTime(0,t0+(smooth?.083:.018));
     }
    }
-   if(tech==='slide'){
-    const delta=Number.isInteger(opts.slideFrom)?clamp(opts.slideFrom-midi,-12,12):-1.8;
-    src.detune.setValueAtTime(delta*100, t0); src.detune.linearRampToValueAtTime(0, t0+0.072);
-    sub.frequency.setValueAtTime(f*Math.pow(2,delta/12), t0); sub.frequency.exponentialRampToValueAtTime(f, t0+0.072);
-   }
+   if(tech==='slide')glide(sub,src);
    const flt = ctx.createBiquadFilter(); flt.type='lowpass';
    flt.frequency.setValueAtTime(isMuted?560:clamp(toneHz*((pop?2.2:slap?1.6:smooth?.32:.7)+vNorm*.7), 320, 7800), t0);
    flt.frequency.exponentialRampToValueAtTime(isMuted?380:toneHz, t0+0.075);
@@ -25447,16 +25491,20 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    const pluckLevel=gainAmt*(isMuted?.65:pop?.58:slap?.74:.94);
    const pluckG = ctx.createGain(); pluckG.gain.value=pluckLevel;
    const subEnv = ctx.createGain();
-   const relT = t0 + Math.min(dSec, dec);
+   if(age){
+    pluckG.gain.setValueAtTime(0,t0);
+    pluckG.gain.linearRampToValueAtTime(pluckLevel,t0+Math.min(.002,gate));
+   }
    const relTail = isMuted ? 0.035 : (isShort ? 0.048 : 0.09);
    pluckG.gain.setValueAtTime(pluckLevel, Math.max(t0+0.01, relT));
    pluckG.gain.exponentialRampToValueAtTime(0.0008, relT + relTail);
-   subEnv.gain.setValueAtTime(1, t0);
+   subEnv.gain.setValueAtTime(age?0:1,t0);
+   if(age)subEnv.gain.linearRampToValueAtTime(1,t0+Math.min(.002,gate));
    subEnv.gain.setValueAtTime(1, Math.max(t0+0.01, relT));
    subEnv.gain.exponentialRampToValueAtTime(0.0008, relT + relTail);
    src.connect(growl).connect(flt).connect(pluckG).connect(destNode);
    sub.connect(subG).connect(subEnv).connect(destNode);
-   src.start(t0); sub.start(t0); src.stop(relT+relTail+0.04); sub.stop(relT+relTail+0.04);
+   src.start(t0,age); sub.start(t0); src.stop(relT+relTail+0.04); sub.stop(relT+relTail+0.04);
   }
   return {pid:'vbass',model:m,midi,vel,art:tech==='normal'?art:tech,isMuted};
  }
@@ -25634,10 +25682,30 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
      if(groups.size>128)groups.delete(groups.keys().next().value);
     }else rrIdx=voiceState.rrCounter++%matches.length;
    }else if(p.rrMode&&matches.length&&!p.rrIndependent)voiceState.rrCounter++;
-   const chosen = matches[rrIdx];
-   const zIdx = zones.indexOf(chosen);
-   const asset = media.get(chosen?.assetId);
-   if(asset&&!asset.missing&&asset.channels?.[0]?.length){
+   const primary=matches[rrIdx];
+   if(primary&&gainAmt===0)return {source:'none',pid,midi,vel,silent:true};
+   if(primary){
+    const pair=exactMatch&&p.layerFade>0&&window.VigilioLayerBlend(primary,velocity,clamp(p.layerFade,0,24),zones,media);
+    let meta=playZone(primary,gainAmt*(pair?pair.main:1));
+    if(pair){
+     // Match alternate takes across the boundary without advancing round robin twice.
+     const other=(p.rrMode&&pair.hits.find(z=>(z.rr??1)===(primary.rr??1)))||pair.hits[rrIdx%pair.hits.length];
+     const secondary=playZone(other,gainAmt*pair.other);
+     if(meta.source==='none')meta=secondary;
+     else if(secondary.source==='wav'){
+      meta.secondaryZone=secondary.zoneIdx;
+      meta.assetName=[primary.name||primary.assetId,other.name||other.assetId].join(' + ');
+      meta.reason='Cruce '+Math.round(100*pair.other**2)+' % · '+meta.reason;
+     }
+    }
+    if(!offline&&tr?.id&&meta.source==='wav'&&typeof document!=='undefined'){
+     _vdSamplerLastDiag.set(tr.id,meta);
+     document.querySelectorAll(`[data-vi-track="${tr.id}"] [data-vs-diag]`).forEach(el=>writeSamplerReadout(el,meta));
+    }
+    return meta;
+   }
+   function playZone(chosen,gainAmt){
+    const zIdx=zones.indexOf(chosen),asset=media.get(chosen.assetId);
     if(chosen.bounceSlice){
      return triggerSamplerBounceSlice(ctx,destNode,asset,chosen,midi,vel,t0,dSec,p,gainAmt,zIdx,elapsed);
     }
@@ -25728,14 +25796,6 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
      rr:chosen.rr||1, rrSlot:rrIdx+1, rrTotal:matches.length, rate, exactMatch,
      reason:`${stretch?.fallback||samplerStretchModes[p.stretchMode]||'Classic'} · ${exactMatch?'Keyzone':'Más cercana'} ${noteName(chosen.loKey??0)}–${noteName(chosen.hiKey??127)} · Vel ${chosen.velLo??0}–${chosen.velHi??127} · RR ${rrIdx+1}/${matches.length} · ×${rate.toFixed(2)}${pitchLimited?' · Límite ±24 st (solicitado '+semis.toFixed(1)+')':''}`
     };
-    if(!offline&&tr?.id){
-     _vdSamplerLastDiag.set(tr.id, meta);
-     if(typeof document!=='undefined'){
-      document.querySelectorAll(`[data-vi-track="${tr.id}"] [data-vs-diag]`).forEach(dEl=>{
-       writeSamplerReadout(dEl,meta);
-      });
-     }
-    }
     return meta;
    }
   }
@@ -27684,6 +27744,18 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
  }
 
  if(pid==='vbass'){
+  const bassPrecision=p.model!=='synth'?vsw('pluckPrecision','Afinación precisa · B0'):'';
+  const bassControls=`<div class="vd-vi-knobs" style="--vi-cols:${p.model==='synth'?4:6}">
+   ${p.model==='synth'?'':vk('Pickup','pickup',0,100,1,'%')+vk('Pick Atk','pickAtk',0,100,1,'%')}
+   ${vk('Tone LPF','tone',300,6500,50,'Hz')}
+   ${vk('Decay','decay',150,1500,20,'ms')}
+   ${vk('Sub Lock','subBoost',0,100,1,'%')}
+   ${vk('Nivel','gain',20,120,1,'%')}
+  </div><div class="vd-vi-knobs" style="--vi-cols:3">
+   ${vk('Sub · Nivel','subTrim',0,100,1,'%')}
+   ${vk('Vel → Sub','subVel',0,100,1,'%')}
+   ${vk('Slide','slideMs',0,250,1,'ms')}
+  </div>`;
   const mods = [['finger','Finger Bass (Jazz)'],['pick','Pick Bass (Chicha)'],['synth','Synth Bass (Villera)']];
   if(!floating){
    return `<div class="vd-vi-wrap va-native" data-help="vinst_vbass" data-vi-track="${tr.id}">
@@ -27693,19 +27765,11 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
      ${audBtn(45,'Probar '+noteName(45))}
     </div>
     <div class="vd-vi-compact-bar">
-     ${vsw('chromatic','Cromático MIDI')}
+     ${vsw('chromatic','Cromático MIDI')}${bassPrecision}
      ${p.model==='synth'?`<span class="vd-vi-tag">SYNTH SUB · ${p.subBoost??42}%</span>`:`<div class="vd-vb-balance" style="flex:1;min-width:160px"><span>Neck</span><div class="vd-vb-track" data-vbbal="1" title="Balance Neck ↔ Bridge"><div class="vd-vb-thumb" style="left:${clamp(p.pickup??55,0,100)}%"></div></div><span>Bridge</span><b class="mono" style="color:var(--vd-hl)">${Math.round(p.pickup??55)}%</b></div>`}
      <button type="button" class="pri" data-viopenfloat="inst_${tr.id}" style="padding:3px 9px;font-size:10px;font-weight:700">Ver instrumento</button>
     </div>
-    <div class="vd-vi-knobs" style="--vi-cols:6">
-     ${vk('Pickup','pickup',0,100,1,'%')}
-     ${vk('Pick Atk','pickAtk',0,100,1,'%')}
-     ${vk('Tone LPF','tone',300,6500,50,'Hz')}
-     ${vk('Decay','decay',150,1500,20,'ms')}
-     ${vk('Sub Lock','subBoost',0,100,1,'%')}
-     ${vk('Nivel','gain',20,120,1,'%')}
-    </div>
-    ${buildMiniRecipeStripHtml('vbass', tr)}
+    ${bassControls}${buildMiniRecipeStripHtml('vbass', tr)}
     ${buildSharedKeybedHtml(tr, {floating:false})}
    </div>`;
   }
@@ -27716,7 +27780,7 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
     ${audBtn(45,'Probar '+noteName(45))}
    </div>
    ${p.model!=='synth'?`<div class="row" style="gap:6px;flex-wrap:wrap">
-    ${vsw('fiveString','5.ª · B0')}
+    ${vsw('fiveString','5.ª · B0')}${bassPrecision}
     <label class="vd-vi-sel">Técnica <select data-visel="technique">${Object.entries({normal:'Normal',slap:'Slap',pop:'Pop',fretless:'Fretless',palmMute:'Palm mute',slide:'Slide'}).map(([id,name])=>`<option value="${id}" ${p.technique===id?'selected':''}>${name}</option>`).join('')}</select></label>
    </div>`:''}
    <div class="vd-vb-stage">
@@ -27735,15 +27799,7 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
      <div class="vd-vb-balance"><span>Neck</span><div class="vd-vb-track" data-vbbal="1" title="Clic para mover balance Neck ↔ Bridge"><div class="vd-vb-thumb" style="left:${clamp(p.pickup??55,0,100)}%"></div></div><span>Bridge</span><b class="mono" style="color:var(--vd-hl)">${Math.round(p.pickup??55)}%</b></div>
     `}
    </div>
-   <div class="vd-vi-knobs" style="--vi-cols:6">
-    ${vk('Pickup','pickup',0,100,1,'%')}
-    ${vk('Pick Atk','pickAtk',0,100,1,'%')}
-    ${vk('Tone LPF','tone',300,6500,50,'Hz')}
-    ${vk('Decay','decay',150,1500,20,'ms')}
-    ${vk('Sub Lock','subBoost',0,100,1,'%')}
-    ${vk('Nivel','gain',20,120,1,'%')}
-   </div>
-   ${buildMiniRecipeStripHtml('vbass', tr)}
+   ${bassControls}${buildMiniRecipeStripHtml('vbass', tr)}
    ${buildSharedKeybedHtml(tr, {floating:true})}
   </div>`;
  }
@@ -27892,6 +27948,7 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
     <label class="vd-vi-sel">Tiempo <select data-visel="stretchMode">${Object.entries(samplerStretchModes).map(([k,v])=>`<option value="${k}" ${(p.stretchMode||'classic')===k?'selected':''}>${v}</option>`).join('')}</select></label>
     ${p.stretchMode&&p.stretchMode!=='classic'?`<label class="vd-vi-sel">Duración <input type="number" min="50" max="200" data-vipnum="stretchPct" value="${p.stretchPct??100}"> %</label><small>Zonas WAV · 100 % mantiene el tiempo. Hasta 6 s de entrada y proceso, factor combinado ¼–4×. Fuera de rango usa Classic. Los cortes Bounce mantienen su motor.</small>`:''}
     ${vsw('rrMode','Round-Robin')}${p.rrMode?vsw('rrIndependent','RR por grupo de zonas'):''}${vsw('loopOn','Loop Sustain')}${vsw('strictZones','Solo zonas coincidentes')}${vsw('loopStartXfade','Crossfade desde inicio del recorte')}${p.loopOn&&!p.loopStartXfade&&p.loopXfadeMs>0?'<small role="status">Modo original · el fundido puede leer audio anterior al recorte.</small>':''}
+    <label class="vd-vi-sel" title="Mezcla dos capas WAV contiguas a ambos lados del límite de velocidad. 0 desactiva el cruce."><span>Cruce WAV</span><input type="number" min="0" max="24" step="1" data-vipnum="layerFade" value="${p.layerFade??0}"> vel</label>
     <label class="vd-vi-sel"><span>Transposición</span><input type="number" min="-24" max="24" value="${p.transpose??0}" data-vipnum="transpose"> st</label>
     <label class="vd-vi-sel"><span>Afinación</span><input type="number" min="-100" max="100" value="${p.fineCents??0}" data-vipnum="fineCents"> ct</label>
     <label class="vd-vi-sel" style="margin-left:auto"><span>Loop Xfade</span><input type="number" min="0" max="40" value="${p.loopXfadeMs??8}" data-vipnum="loopXfadeMs" style="width:46px;padding:2px 4px;font-size:9.5px"> ms</label>
@@ -30512,6 +30569,7 @@ const DEFAULT_PAD_DEF=[
  {name:'Impact Dark',type:'kick',pitch:-8,decay:580,level:90,pan:0,note:50}
 ];
 
+const padVoiceLimits=Object.freeze({mono:1,poly2:2,poly:4,poly8:8,poly16:16});
 function normalizeDrumPad(d={},idx=0){
  const base=DEFAULT_PAD_DEF[idx]||{name:'Pad '+(idx+1),type:'kick',pitch:0,decay:200,level:100,pan:0,note:36+idx};
  const fxIn=(d&&typeof d.fx==='object'&&d.fx)?d.fx:{};
@@ -30532,7 +30590,8 @@ function normalizeDrumPad(d={},idx=0){
   solo:!!d.solo,
   sendA:clamp(Number(d.sendA??0),0,100),
   sendB:clamp(Number(d.sendB??0),0,100),
-  poly:d.poly==='mono'?'mono':'poly',
+  poly:Object.hasOwn(padVoiceLimits,d.poly)?d.poly:'poly',
+  rrMode:d.rrMode==='layer'?'layer':'global',
   layers:Array.isArray(d.layers)?d.layers.map(l=>({...l})):[],
   _rrIdx:Number(d._rrIdx||0),
   fx:{
@@ -33921,7 +33980,7 @@ function synthPadPcm(pad){
  return pad.reverse?src.slice().reverse():src;
 }
 const _padVariations=new WeakMap();
-function makePadBuffer(ctx,pad,vel=105){
+function makePadBuffer(ctx,pad,vel=105,rrPad=pad){
  const media=renderMedia(ctx);
  let variations=_padVariations.get(ctx);
  if(!variations){variations=new WeakMap();_padVariations.set(ctx,variations);}
@@ -33937,8 +33996,17 @@ function makePadBuffer(ctx,pad,vel=105){
    const baseAvailable=pad.wavAssetId?!!base?.channels?.[0]?.length&&!base.missing:!!pad.roundRobinBase;
    // Keep velocity-specific layers authoritative. A distinct base belongs to a full-range round robin.
    const includeBase=baseAvailable&&hits.every(layer=>(layer.minVel??0)===0&&(layer.maxVel??127)===127&&layer.wavAssetId!==pad.wavAssetId);
-   const count=variations.get(pad)??0,index=count%(hits.length+Number(includeBase));
-   variations.set(pad,count+1);
+   // Automation creates a copy for each hit. Keep the turn on the original pad, outside the saved project.
+   let state=variations.get(rrPad);
+   if(!state){state={turn:0};variations.set(rrPad,state);}
+   let count;
+   if(pad.rrMode==='layer'){
+    const groups=state.groups??=new Map(),key=hits.map(layer=>layers.indexOf(layer)).join(',');
+    count=groups.get(key)||0;
+    groups.set(key,count+1);
+    if(groups.size>128)groups.delete(groups.keys().next().value);
+   }else count=state.turn++;
+   const index=count%(hits.length+Number(includeBase));
    const pick=hits[index-Number(includeBase)];
    if(pick){
     assetObj=media.get(pick.wavAssetId);
@@ -34006,7 +34074,7 @@ function fadeDrumVoice(voice,at,tail=.025){
   voice.src.stop(at+tail);
  }catch{}
 }
-function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=null,dL=null,offline=false,sources=null,chokeMap=null,voices=null,trackGated=false,manualInput=false}={}){
+function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=null,dL=null,offline=false,sources=null,chokeMap=null,voices=null,trackGated=false,manualInput=false,rrPad=pad}={}){
  if(!pad)return null;
  const anySolo=Array.isArray(rack)&&rack.some(p=>p.solo);
  if(pad.mute||(anySolo&&!pad.solo))return null;
@@ -34025,13 +34093,16 @@ function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=
  if(poly){
   active=(voiceMap.get(voiceKey)||[]).filter(voice=>!voice.src._ended&&voice.endTime>hitT);
   const started=active.filter(voice=>voice.hitT<=hitT);
-  if(started.length>=4){
+  const limit=padVoiceLimits[pad.poly]||4;
+  while(started.length>=limit){
    const oldest=started.reduce((a,b)=>a.hitT<=b.hitT?a:b);
+   started.splice(started.indexOf(oldest),1);
    fadeDrumVoice(oldest,hitT,.012);
    active.splice(active.indexOf(oldest),1);
   }
  }
- const built=makePadBuffer(ctx,pad,vel);
+ if(pad.level===0)return null;
+ const built=makePadBuffer(ctx,pad,vel,rrPad);
  const src=ctx.createBufferSource(), g=ctx.createGain(), pn=ctx.createStereoPanner();
  const owned=offline?null:[g,pn];
  src.buffer=built.buffer;
@@ -34039,7 +34110,7 @@ function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=
  const intensity=clamp((vel||105)/127,0.04,1);
  const curve=clamp(pad.fx?.velCurve??100,50,200);
  const gVal=(curve===100?intensity:intensity**(curve/100))*((pad.level??100)/100)*(built.layerGain||1);
- g.gain.setValueAtTime(Math.max(0.0001,gVal),hitT);
+ g.gain.setValueAtTime(gVal,hitT);
  pn.pan.value=clamp((pad.pan||0)/100,-1,1);
  let cur=pn;
  src.connect(g).connect(pn);
@@ -35828,9 +35899,9 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
   const sortedNotes=getCachedClipMidiEvents(tr,c,spb,modProject,offline||!UI.autoOff);
   const padMap=new Map();
   if(Array.isArray(rack))for(const pd of rack)if(pd&&pd.note!==undefined)padMap.set(pd.note|0,pd);
-  const lastChokeVoice=new Map();
+  // Ordered arrangement events share the same mono, choke and poly state across clip boundaries.
+  const drumVoices=deferred?(strip._drumVoices??=new Map()):new Map();
   const hitAt=offline||!UI.autoOff?padMovement(tr,modProject,rack):null;
-  const drumVoices=deferred?(strip._drumVoices??=new Map()):lastChokeVoice;
   for(let i=0;i<sortedNotes.length;i++){
    const n=sortedNotes[i];
    if(n.muted)continue;
@@ -35876,7 +35947,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    const rIn=(channel||strip.padInput||opts.incremental||sent.directFrames)&&hit.sendA>0?arrangementPadReturn(ctx,sent,opts.rIn,sent.revFrames):opts.rIn;
    const dL=(channel||strip.padInput||opts.incremental||sent.directFrames)&&hit.sendB>0?arrangementPadReturn(ctx,sent,opts.dL,sent.dlFrames):opts.dL;
    const setupAt=offline?0:performance.now();
-   const dv=connectAndTriggerDrumPad(ctx,tr,rack,hit,n.v??105,durSec,hitT,padDest,{rIn,dL,offline,sources,chokeMap:lastChokeVoice,voices:drumVoices,trackGated:opts.incremental});
+   const dv=connectAndTriggerDrumPad(ctx,tr,rack,hit,n.v??105,durSec,hitT,padDest,{rIn,dL,offline,sources,chokeMap:drumVoices,rrPad:pad,trackGated:opts.incremental});
    if(!offline&&dv){
     recordSetupCost(tr,'voice','Drum Rack',setupAt);
     if(dv.src)_trackStripPushSrc(strip,dv.src);
@@ -46170,6 +46241,7 @@ function syncDrumInspector(){
  _sk('vdPadSendA',pad.sendA||0);
  _sk('vdPadSendB',pad.sendB||0);
  if($('vdPadPolySel'))$('vdPadPolySel').value=pad.poly||'poly';
+ if($('vdPadRrSel'))$('vdPadRrSel').value=pad.rrMode||'global';
  const outSel=$('vdPadOutSel');
  if(outSel){
   const busOpts=P.tracks.filter(t=>t.kind==='bus'&&t.padSlot==null).map(b=>`<option value="bus:${b.id}">Out: ${esc(b.name)}</option>`).join('');
@@ -46903,7 +46975,7 @@ const vdHelpEq={
 const vdHelpPad={
  vdPadPitch:'pitch',vdPadDecay:'decay',vdPadLevel:'level',vdPadPan:'pan',vdPadAtk:'attack',
  vdPadFadeOut:'release',vdPadTrimS:'trimStart',vdPadTrimE:'trimEnd',vdPadSendA:'send',
- vdPadSendB:'send',vdPadChokeSel:'choke',vdPadPolySel:'poly',vdPadRevBtn:'reverse',
+ vdPadSendB:'send',vdPadChokeSel:'choke',vdPadPolySel:'poly',vdPadRrSel:'rrMode',vdPadRevBtn:'reverse',
  vdPadFxSatDrv:'drive',vdPadFxCompTh:'thresh'
 };
 const vdHelpLang=()=>document.documentElement.lang||'es';
@@ -49428,7 +49500,12 @@ function wireAllUI(){
    if(prop==='trimEnd'&&pad.trimEnd<=(pad.trimStart||0)+2)pad.trimStart=Math.max(0,pad.trimEnd-2);
   });
  });
- $('vdPadPolySel')?.addEventListener('change',e=>{const ctx=_curPad();if(!ctx)return;pushHistory();ctx.pad.poly=e.target.value==='mono'?'mono':'poly';scheduleAutosave();});
+ for(const [id,key] of [['vdPadPolySel','poly'],['vdPadRrSel','rrMode']]){
+  $(id)?.addEventListener('change',e=>{
+   const ctx=_curPad();if(!ctx||ctx.pad[key]===e.target.value)return;
+   pushHistory();ctx.pad[key]=e.target.value;scheduleAutosave();
+  });
+ }
  $('vdPadOutSel')?.addEventListener('change',e=>{const ctx=_curPad();if(!ctx)return;pushHistory();ctx.pad.outTarget=e.target.value||'track';scheduleAutosave();toast(`Salida ${ctx.pad.name}: ${e.target.selectedOptions[0]?.textContent||ctx.pad.outTarget}`);});
  vdBindDeviceButton($('vdPadFxEqOn'),on=>{const ctx=_curPad();if(!ctx)return;pushHistory();ctx.pad.fx.eqOn=on;renderDrumPads();scheduleAutosave();});
  vdBindDeviceButton($('vdPadInvert'),on=>{
@@ -53795,7 +53872,7 @@ function installMasterDials(){
 function renderKnobHtml({label, value, def=0, min=0, max=100, step=1, unit='%', bip=false, prec=0, attrs='', id='', small=false}){
  const v = clamp(Number(value??def), Number(min), Number(max));
  const g = knobGeometry(v, min, max, bip);
- const outTxt = formatKnobUnit(v, unit, prec, bip);
+ const outTxt = v===0&&attrs==='data-vip="slideMs"'?'Auto':formatKnobUnit(v, unit, prec, bip);
  const idAttr = id ? `id="${esc(id)}"` : '';
  const outIdAttr = id ? `id="${esc(id)}Out"` : '';
  const cls = small ? 'vd-knob vd-knob-sm' : 'vd-knob';
@@ -53832,7 +53909,7 @@ function syncKnobWrap(wrap, rawVal){
  const pin=w.querySelector('.vd-knob-pin');
  if(pin){pin.setAttribute('x2', String(g.nx)); pin.setAttribute('y2', String(g.ny));}
  const out=w.querySelector('.vd-knob-val');
- if(out)out.textContent=formatKnobUnit(v, unit, prec, bip);
+ if(out)out.textContent=v===0&&rng?.dataset.vip==='slideMs'?'Auto':formatKnobUnit(v, unit, prec, bip);
 }
 
 (()=>{
@@ -59318,12 +59395,12 @@ const vigilioProduction=(()=>{
   vwinds:{model:['quena','quenacho','zampona','antara','toyo'],breath:[0,100],chiff:[0,100],vibrato:[0,100],vibSpeed:[50,180],vibRise:[5,600],glide:[0,100],trill:true,hocket:true,gain:[0,120]},
   vstrings:{model:['charango','arpa'],strumPattern:['huayno','repique','cumbia','pluck'],detune:[0,100],body:[0,100],bright:[0,100],gain:[0,120],gliss:true},
   vkeys:{model:['m1piano','organ','accordion','brass','lead','strings'],cutoff:[400,14500],musette:[0,100],attack:[2,400],release:[40,1500],chorus:[0,100],gain:[20,120],keysAttackMode:true,keysHarmonics:true,rotary:['off','slow','fast'],bendIn:[-12,12]},
-  vbass:{model:['finger','pick','synth'],pickup:[0,100],pickAtk:[0,100],tone:[200,8000],decay:[60,1200],subBoost:[0,100],gain:[20,120],chromatic:true,fiveString:true,technique:['normal','slap','pop','fretless','palmMute','slide']},
+  vbass:{model:['finger','pick','synth'],pickup:[0,100],pickAtk:[0,100],tone:[200,8000],decay:[60,1200],subBoost:[0,100],subTrim:[0,100],subVel:[0,100],slideMs:[0,250],pluckPrecision:true,gain:[0,120],chromatic:true,fiveString:true,technique:['normal','slap','pop','fretless','palmMute','slide']},
   vperc:{humanize:[0,100],punch:[0,100],gain:[0,120]},
-  vsampler:{stretchMode:['classic','tones','beats','texture','complex'],stretchPct:[50,200],rrMode:true,rrIndependent:true,strictZones:true,useStarter:true,loopOn:true,loopStartXfade:true,transpose:[-24,24],fineCents:[-100,100],attack:[2,500],decay:[20,900],sustain:[5,100],release:[30,1800],filterCut:[250,17500],filterRes:[.5,10],loopXfadeMs:[0,40],gain:[0,120]}
+  vsampler:{stretchMode:['classic','tones','beats','texture','complex'],stretchPct:[50,200],rrMode:true,rrIndependent:true,strictZones:true,useStarter:true,loopOn:true,loopStartXfade:true,transpose:[-24,24],fineCents:[-100,100],attack:[2,500],decay:[20,900],sustain:[5,100],release:[30,1800],filterCut:[250,17500],filterRes:[.5,10],layerFade:[0,24],loopXfadeMs:[0,40],gain:[0,120]}
  };
  const mixSpec={vol:[0,1.5],pan:[-1,1],sendA:[0,1],sendB:[0,1],mute:true,solo:true,cutoff:[60,19000]};
- const padSpec={level:[0,150],pan:[-100,100],pitch:[-24,24],decay:[20,1800],attackMs:[0,80],fadeOutMs:[2,500],reverse:true,mute:true,solo:true,trimStart:[0,90],trimEnd:[10,100],playMode:['oneshot','gate'],poly:['mono','poly'],sendA:[0,100],sendB:[0,100]};
+ const padSpec={level:[0,150],pan:[-100,100],pitch:[-24,24],decay:[20,1800],attackMs:[0,80],fadeOutMs:[2,500],reverse:true,mute:true,solo:true,trimStart:[0,90],trimEnd:[10,100],playMode:['oneshot','gate'],poly:Object.keys(padVoiceLimits),rrMode:['global','layer'],sendA:[0,100],sendB:[0,100]};
  const masterSpec={gainDb:[-24,12],width:[0,200],bassMono:true,bassHz:[40,260],limiterOn:true,ceilDb:[-12,-.1],limRelease:[20,500],limLook:[1,10],limAuto:[0,100],limGuard:[0,2],revMix:[0,1],dlMix:[0,1]};
  const effectExtra={
   phasealign:{rotate:true,invert:true},

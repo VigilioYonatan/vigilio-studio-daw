@@ -1,4 +1,4 @@
-/* Vigilio Help Catalog v215 */
+/* Vigilio Help Catalog v216 */
 (() => {
  'use strict';
 
@@ -105,6 +105,11 @@
   bright:['Cambia el brillo del timbre.','Changes the brightness of the tone.'],
   gliss:['Activa el deslizamiento según el modelo.','Enables slides for the selected model.'],
   musette:['Ajusta cuánto se separa la afinación entre voces para crear batidos.','Sets the tuning spread between voices that creates beating.'],
+  subTrim:['Nivel de la fundamental del bajo. En 0 queda solo la cuerda o la sierra.','Sub oscillator level. At zero only the string or saw remains.'],
+  subVel:['En 0 el sub mantiene su fuerza. En 100 sigue la velocidad de cada nota.','At 0 the sub stays steady. At 100 it follows note velocity.'],
+  slideMs:['Tiempo que tarda el deslizamiento en llegar a la nota de destino. Auto usa 72 ms en la cuerda y 68 ms en el sintetizador.','Glide time on slide notes. Auto uses 72 ms for strings and 68 ms for synth.'],
+  registerBalance:['Equilibra graves y agudos alrededor de Do4. Un valor positivo realza los agudos y reduce los graves.','Balance low and high keys around C4. Positive values boost the upper register and reduce the lower register.'],
+  layerFade:['Cruce por velocidad entre capas WAV vecinas. 0 desactiva el cruce.','Velocity crossfade between adjacent WAV layers. Zero disables crossfading.'],
   subBoost:['Cambia qué tanto se refuerza la fundamental grave.','Changes how much the low fundamental is reinforced.'],
   room:['Ajusta la cantidad de ambiente del golpe.','Adjusts the amount of room around the hit.'],
   humanize:['Añade variación a la interpretación.','Adds variation to the performance.'],
