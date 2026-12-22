@@ -1,4 +1,4 @@
-/* Vigilio Guitar Pro v211 */
+/* Vigilio Guitar Pro v212 */
 window.VigilioGuitar=(()=>{
 'use strict';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),pid='vguitarpro';
@@ -45,7 +45,11 @@ const amps={
 const cabs={Off:null,'1×10':[128,4200,1.4],'1×12':[98,4700,2.1],'2×12':[88,5300,2.6],'4×12':[73,4400,3.5],'Open Back':[115,5950,1.1],'Closed Back':[82,4950,4],IR:null};
 const rates={'1/4':1,'1/8':2,'1/8T':3,'1/16':4,'1/16T':6,'1/32':8};
 const choices={model:models,tuning:tunings,picking:{auto:'Auto',...arts},sensor:names(['Model','Single Coil','Humbucker','P90','Piezo']),position:names(['Neck','N+M','Middle','M+B','Bridge']),engine:names(['Physical','Hybrid','Sample']),quality:names(['Eco','Balanced','High','Ultra']),division:rates,amp:amps,cab:cabs};
+const gestureKeys=['hardness','angle','damping','variation','bendTime','vibDelay','feedback'];
 const controls={
+ hardness:['Dureza',0,100,53,'%'],angle:['Ángulo',0,85,25,'°'],damping:['Freno',0,100,47,'%'],
+ bendTime:['Tiempo bend',25,900,255,'ms'],vibDelay:['Vib. inicio',0,700,145,'ms'],feedback:['Armónico',0,100,0,'%'],
+ variation:['Variación',0,100,35,'%'],
  tone:['Tono',0,100,70],sustain:['Sustain',10,180,100,'%'],release:['Release',20,1100,170,'ms'],gain:['Nivel',0,120,75,'%'],
  pick:['Púa',0,100,45],attack:['Ataque',0,100,44],body:['Cuerpo',0,100,52],noise:['Roce',0,100,22],
  resonance:['Simpatía',0,100,21],width:['Estéreo',0,100,36],tension:['Tensión',0,35,6,'ct'],capo:['Capo',0,12,0],
@@ -55,9 +59,9 @@ const controls={
  bass:['Graves',-12,12,0,'dB'],mid:['Medios',-12,12,0,'dB'],treble:['Agudos',-12,12,0,'dB'],presence:['Presencia',-12,12,0,'dB'],depth:['Resonancia',0,100,35],
  mic:['Mic · eje',0,100,44],distance:['Distancia',0,100,20],mix:['Muestras',0,100,66,'%'],height:['Altura',0,100,46],cable:['Cable',0,100,35],hum:['Hum',0,100,0],master:['Master',0,120,90,'%']
 };
-const defaults={...Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,Object.keys(x)[0]])),position:'N+M',quality:'Balanced',division:'1/16',split:false,invert:false,
+const defaults={advanced:false,...Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,Object.keys(x)[0]])),position:'N+M',quality:'Balanced',division:'1/16',split:false,invert:false,
  ...Object.fromEntries(Object.entries(controls).map(([k,x])=>[k,x[3]]))};
-const spec={...Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,Object.keys(x)])),split:true,invert:true,
+const spec={advanced:true,...Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,Object.keys(x)])),split:true,invert:true,
  ...Object.fromEntries(Object.entries(controls).map(([k,x])=>[k,x.slice(1,3)]))};
 function profile(p){return Object.hasOwn(models,p.model)?models[p.model]:Object.values(models)[0]}
 function strings(p){
@@ -325,6 +329,14 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  // Reserve strings from sounding live keys. Explicit fingering and clip plans take priority.
  const held=o.held&&!o.finger&&!o.string?new Set(voices.filter(x=>x.held&&x.end>start&&x.pitch!==n).map(x=>x.str)):undefined;
  const at=o.finger||locate(p,{p:n,string:o.string},3,held),str=at.string||1,fr=at.fret||0;
+ const advanced=p.advanced===true;
+ if(advanced){
+  // p is a note-local copy. Validate new gesture values from imported patches.
+  for(const k of gestureKeys){
+   const [,lo,hi,def]=controls[k];
+   p[k]=Number.isFinite(p[k])?clamp(p[k],lo,hi):def;
+  }
+ }
  const art=o.art||p.picking,age=o.elapsed||0,v=clamp((Number.isFinite(vel)?vel:100)/127,.008,1),bpm=clamp(o.bpm||120,20,400);
  const palm=art==='palmMute',dead=['dead','bodyTap','scrape','stop'].includes(art);
  const trem=!dead&&(art==='roll'||p.tremolo>0),step=60/bpm/rates[p.division];
@@ -333,13 +345,22 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  start+=Math.max(0,delay-age);
  const elapsed=Math.max(0,age-delay);
  const length=o.held?60:Math.max(.01,duration+age-delay);
- const gate=dead?Math.min(length,art==='scrape'?.31:.105):palm?Math.min(.32-p.mute*.0026,length):length;
+ const palmTime=advanced?clamp((.32-p.mute*.0026)*(.76+v*.42)*(1.28-p.damping*.0056),.035,.4):.32-p.mute*.0026;
+ const gate=dead?Math.min(length,art==='scrape'?.31:.105):palm?Math.min(palmTime,length):length;
  const tail=dead?.035:palm?.046:art==='ring'?2:p.release/1000;
  const gateEnd=start+gate-elapsed,stop=gateEnd+tail+.02;
  const meta={pid,midi:n,art,gateEnd,stop,string:at.string||0,fret:fr,conflict:!!at.conflict,strokes:strokes|| (trem?Math.ceil(gate/step):1)};
  if(stop<=start+.003)return {...meta,expired:true};
  for(let j=voices.length-1;j>=0;j--)if(voices[j].end<=start)voices.splice(j,1);
- for(const old of voices)if(art==='stop'||(!dead&&!at.conflict&&old.str===str&&old.end>start))old.cut(start);
+ // A later attack owns the string, but never suppress simultaneous chord
+ // notes when no playable fingering exists. Hand off energy for legato.
+ let carry=0;
+ for(const old of voices){
+  const same=old.str===str&&old.end>start;
+  const takeover=advanced&&same&&old.start<start-.002&&(!dead||art==='dead');
+  if(takeover&&connected.has(art))carry=Math.exp(-(start-old.start)/old.decay);
+  if(art==='stop'||takeover||(!dead&&!at.conflict&&same))old.cut(start);
+ }
  if(voices.length>=24)voices.shift().cut(start);
  const sources=[];
  let refill;
@@ -358,7 +379,7 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  const amp=gain(force,expression),toneHz=t=>650+Math.pow(t/100,1.48)*(nylon?7800:14700)*(.32+.8*v)*(1-p.cable*.004);
  const tone=filter('lowpass',toneHz(p.tone),.2,amp);
  const bus=gain(p.invert?-1:1,tone);
- const voice={str:dead?0:at.string,pitch:n,held:o.held,end:stop,cut(t){
+ const voice={start,decay:1,str:dead?0:at.string,pitch:n,held:o.held,end:stop,cut(t){
   if(voice.end<=t+.01)return;
   voice.held=false;clearTimeout(refill);
   voice.end=t+.011;
@@ -389,16 +410,31 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  automation(tone.frequency,'timbre',x=>toneHz(x/1.27));
  const from=Number.isFinite(at.from)?at.from:Number.isFinite(o.slideFrom)?o.slideFrom:Math.max(0,n+(art==='pull'?2:-2));
  const glide=Math.min(gate*.85,p.slide*.001),delta=clamp(o.bend??p.bend,-12,12)*100;
- const pitchPath=art==='slide'?[[0,(from-n)*100],[glide,0]]:art==='legato'?[[0,(from-n)*100],[Math.min(.027,glide),0]]:art==='bend'?[[0,0],[Math.min(.08,gate*.12),0],[Math.min(gate*.72,.38),delta]]:
+ let pitchPath=art==='slide'?[[0,(from-n)*100],[glide,0]]:art==='legato'?[[0,(from-n)*100],[Math.min(.027,glide),0]]:art==='bend'?[[0,0],[Math.min(.08,gate*.12),0],[Math.min(gate*.72,.38),delta]]:
   art==='prebend'?[[0,delta],[Math.min(gate*.72,.38),0]]:art==='return'?[[0,0],[Math.min(gate*.35,.26),delta],[Math.min(gate*.52,.44),delta],[Math.min(gate*.9,.67),0]]:
   !dead&&!connected.has(art)?[[0,p.tension*v],[.039,0]]:[[0,0]];
+ if(advanced){
+  const span=Math.min(gate*.72,p.bendTime*.001);
+  // Sample the ease curve once per note. Keep bends seekable, including a
+  // partial return and the transition between two fretted notes.
+  const curve=(a,b,t,d)=>Array.from({length:7},(_,i)=>{
+   const x=i/6;return [t+d*x,a+(b-a)*x*x*(3-2*x)];
+  });
+  if(art==='bend')pitchPath=curve(0,delta,gate*.07,span);
+  if(art==='prebend')pitchPath=curve(delta,0,0,span);
+  if(art==='return')pitchPath=[...curve(0,delta,0,span*.55),...curve(delta,0,span*.7,span*.55)];
+  if(connected.has(art)&&Number.isFinite(at.from??o.slideFrom)){
+   const ms=art==='slide'?glide:Math.min(gate*.6,art==='legato'?.029:.011);
+   pitchPath=curve((from-n)*100,0,0,ms);
+  }
+ }
  for(let i=0;i<pitchPath.length;i++){
   const [t,y]=pitchPath[i],next=pitchPath[i+1];
   if(t<=elapsed)pitch.offset.setValueAtTime(next&&next[0]>elapsed?y+(next[1]-y)*(elapsed-t)/(next[0]-t):y,start);
   else pitch.offset.linearRampToValueAtTime(y,start+t-elapsed);
  }
  const vibrato=ctx.createOscillator(),vib=gain(0,detune),depth=art==='vib'?42:(o.vibrato??p.vibrato)*.32;
- vibrato.frequency.value=p.speed;vib.gain.setTargetAtTime(depth,start+Math.max(0,.135-elapsed),.07);
+ vibrato.frequency.value=p.speed;vib.gain.setTargetAtTime(depth,start+Math.max(0,(advanced?p.vibDelay*.001:.135)-elapsed),.07);
  automation(vib.gain,'wheel',x=>x*.47);vibrato.connect(vib);add(vibrato);
  if(p.ampTrem){
   const lfo=ctx.createOscillator();lfo.frequency.value=p.rate;
@@ -410,12 +446,15 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  const pair=!!sensor&&p.position.includes('+');
  const counter=cache.guitarTurns??=new Map(),count=counter.get(n)||0;counter.set(n,count+1);
  const up=art==='up'||(['auto','alternate'].includes(art)&&count%2===1);
- const pos=clamp(Math.round(m[8]*100+(p.pick-45)*.22+fr*.36+str*.32+(up?-1:1)+(count%3-1)*.77),5,43);
+ const touch=advanced?Math.sin(n*13.31+str*17.19+(o.position??count)*93.7)*p.variation*.01:0;
+ const edge=advanced?clamp((p.hardness-50)*.009-(p.angle-25)*.006+touch*.09,-.68,.6):0;
+ const pos=clamp(Math.round(touch*2+m[8]*100+(p.pick-45)*.22+fr*.36+str*.32+(up?-1:1)+(count%3-1)*.77),5,43);
  const freq=440*2**((n-69)/12)*(art==='harmonic'?2:art==='pinch'?4:1);
  const finger=art==='finger'||connected.has(art)||art==='tap';
- const attack=Math.max(.0009,(m[7]+(art==='hammer'?.7:art==='tap'?1:art==='legato'?7:finger?4:0)+p.attack*.017)*.001);
+ const attack=Math.max(.0009,(1-edge*.47-carry*.28)*(m[7]+(art==='hammer'?.7:art==='tap'?1:art==='legato'?7:finger?4:0)+p.attack*.017)*.001);
  const decay=clamp(m[4]*p.sustain*.01*2**((55-n)/66)*(1+str*.024),.26,26);
- const level=({hammer:.84,pull:.72,legato:.71,slide:.88,tap:.78})[art]||1;
+ voice.decay=decay/5.6;
+ const level=(1+carry*.18+touch*.035)*({hammer:.84,pull:.72,legato:.71,slide:.88,tap:.78})[art]||1;
  const z=!dead&&sample(p,n,vel,art,str,false,count,media);
  const mix=z?p.engine==='Sample'?1:p.mix*.01:0;
  meta.sampled=!!mix;
@@ -449,13 +488,22 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
    if(w)node.setPeriodicWave(w);
    strike(g,amount*(1-mix),tau);node.connect(g);add(node);
   };
-  const dt=palm?.033:decay/(art==='ring'?4.5:5.6);
+  const dt=palm?(advanced?.033*(1.48-p.damping*.0096):.033):decay/(art==='ring'?4.5:5.6);
+  if(advanced&&p.feedback&&!palm&&!nylon&&gate>.22&&freq*3<ctx.sampleRate*.44){
+   // Feed-forward harmonic bloom. No unbounded feedback path.
+   const overtone=ctx.createOscillator(),g=gain(0,sounding);
+   overtone.frequency.value=freq*(str>3?3:2);detune.connect(overtone.detune);
+   const amount=.17*p.feedback*.01*(1-mix);
+   g.gain.setValueAtTime(amount*(1-Math.exp(-Math.max(0,elapsed-.18)/.38)),start);
+   g.gain.setTargetAtTime(amount,start+Math.max(0,.18-elapsed),.38);
+   overtone.connect(g);add(overtone);
+  }
   osc(freq,null,.69,dt);
   for(const [lo,hi,a,d] of [[2,4,.76,.67],[5,10,.54,.31],[11,lim,.42,.105]]){
    const end=Math.min(hi,Math.floor(ctx.sampleRate*.45/freq));if(end<lo)continue;
    const w=band(ctx,lo,end,pos,sensor,width,slope,pair);
    const loud=a*(v*.54+.55)*(nylon?.84:1)*(finger?.74:1)*(palm?.56:1)*(lo>4?1.2-width*.086:1)*(lo>10?p.attack*.017+.35:1);
-   osc(freq,w,loud,dt*d,(nylon?.035:.12)*lo*(1+fr*.1));
+   osc(freq,w,loud*(1+edge*(lo>4?.91:.32)),dt*d*(advanced&&lo>=5?1+edge*.42:1),(nylon?.035:.12)*lo*(1+fr*.1));
   }
   if(m===models['Twelve String'])osc(freq*(str>2?2:1),null,.43,dt*.93,str%2?6:-7);
   if(p.resonance&&p.quality!=='Eco'&&!palm){
@@ -505,7 +553,7 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
   if(dead){
    if(art!=='stop')click(start,art==='bodyTap'?162:art==='scrape'?3600:890,art==='bodyTap'?5:1.28,gate);
    if(art==='dead')click(start,2650,.73,.031);
-  }else if(!finger)click(start,nylon?1230:2750,(1-mix)*p.attack*.006,.041);
+  }else if(!finger)click(start,(nylon?1230:2750)*(1+edge*.55),(1-mix)*p.attack*.006*(1+edge*.8),.041);
   if(art==='slide')click(start,1900,p.noise*.005,glide);
   if(art==='hammer'||art==='tap')click(start,art==='hammer'?830:1300,art==='hammer'?.16:.27,.026);
   if(art==='pull')click(start,2300,.083,.019);
@@ -889,6 +937,9 @@ function panel(tr,p,{vk,vsw,keys:bed,clip,floating}){
  '<p>Split divide la pastilla humbucker. Posición afecta a las pastillas magnéticas. Capo mueve la cejilla y conserva la altura MIDI.</p>',
  ()=>row(select('picking','Técnica',{auto:'Auto',...arts},p.picking),menu('division','Repiques'),menu('quality','Calidad'))+
  knobs('vibrato speed bend slide mute tremolo accent ampTrem rate strumMs')+
+ row(vsw('advanced','Interpretación avanzada'),'<span>Desde la próxima nota · relevo por cuerda</span>')+
+ (p.advanced?knobs('hardness angle damping variation bendTime vibDelay feedback')+
+ '<p>Dureza y ángulo cambian la púa física. Freno controla el palm mute. Armónico hace crecer un parcial en eléctricas sostenidas. Tiempo bend ajusta la curva de Bend, Prebend y Return.</p>':'')+
  '<p>Usa Art en el Piano Roll para cada nota. Repiques controla la intensidad de los ataques repetidos. Amp trem modula el volumen. Bend MIDI ±2 st · CC1 vibrato · CC11 expresión · CC74 tono.</p>',
  ()=>'<div class="gp-live" tabindex="0">'+manual+'<p>'+(
  u.mode==='edit'?'Toca un traste para incluirlo. Repite para apagar esa cuerda.':

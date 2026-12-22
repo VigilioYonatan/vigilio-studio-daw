@@ -1,4 +1,4 @@
-/* Vigilio MIDI Racks v211 */
+/* Vigilio MIDI Racks v212 */
 'use strict';
 window.VigilioMidiRacks=(()=>{
  const playable=t=>['serum','drum','vinst','midi'].includes(t?.kind)&&t.padSlot==null;
@@ -44,6 +44,10 @@ window.VigilioMidiRacks=(()=>{
   e.p+=delta;
   if(Number.isFinite(e.from))e.from=n(e.from+delta,0,0,127);
  }
+ function arts(t){
+  return ({vguitarpro:window.VigilioGuitar,vorchestra:window.VigilioOrchestralStrings,
+   vbrass:window.VigilioBrass,vwoodwinds:window.VigilioWoodwinds})[t?.pluginId||t?.type]?.arts||{};
+ }
  function normalize(data,inst,scales=[]){
   if(!Array.isArray(data?.chains))return;
   const chains=[],seen=new Set();
@@ -55,6 +59,11 @@ window.VigilioMidiRacks=(()=>{
    if(inst){
     if(typeof c.target!=='string'||c.target.length>160||seen.has(c.target))continue;
     x.target=c.target;seen.add(c.target);
+    x.gate=n(c.gate,100,5,200);x.lag=n(c.lag,0,0,100);x.curve=n(c.curve,0,-100,100);
+    x.feel=n(c.feel,0,0,100);
+    x.art=typeof c.art==='string'&&/^[a-zA-Z]{1,24}$/.test(c.art)&&
+     (c.art==='preset'||['vguitarpro','vorchestra','vbrass','vwoodwinds'].some(pluginId=>Object.hasOwn(arts({pluginId}),c.art)))?c.art:'';
+    x.expression=['all','noBend','none'].includes(c.expression)?c.expression:'all';
     if(c.target&&c.nested===true)x.nested=true;
    }else Object.assign(x,{
     scale:scales.some(s=>s.id===c.scale)?c.scale:'off',root:n(c.root,0,0,11),scaleRegister:'full',
@@ -83,12 +92,28 @@ window.VigilioMidiRacks=(()=>{
   for(const note of notes){
    const gain=at?weight(r,c,at(note.s)):level;
    if(!gain)continue;
-   const v=note.v??100,key=note.p+c.shift;
+   const touch=c.target&&note.layerTouch?.target===c.target?note.layerTouch:null;
+   const v=touch?n((note.v??100)+touch.v,note.v??100,1,127):note.v??100,key=note.p+c.shift;
    if(note.p<c.lo||note.p>c.hi||v<c.min||v>c.max||key<0||key>127)continue;
    const x={...note,p:key,v:n(v*gain*c.velocity/100,100,1,127)};
+   if(touch&&Number.isFinite(touch.d))x.d=Math.max(.001,x.d+touch.d);
+   if(c.gate!=null){
+    // Clip timing uses fractions of a sixteenth. Held live keys follow the
+    // physical key-up, while generated notes and clips have known lengths.
+    if(c.gate!==100&&x[heldArpWindow]===undefined)x.d*=c.gate/100;
+    if(c.lag)x.s+=c.lag*.01;
+    if(c.curve)x.v=n(127*(x.v/127)**(2**(-c.curve/70)),x.v,1,127);
+    if(c.feel){
+     const phase=13.7*(note[attack]??note.s)+note.p*43.31;
+     x.v=n(x.v+Math.sin(phase)*c.feel*.13,x.v,1,127);
+     x.s+=(1+Math.sin(phase*2.37))*.0006*c.feel;
+    }
+    if(c.art)x.art=c.art==='preset'?'':c.art;
+   }
    if(c.shift&&Number.isFinite(x.from))x.from=n(x.from+c.shift,0,0,127);
    out.push(x);
   }
+  if(c.feel)out.sort((a,b)=>a.s-b.s||a.p-b.p);
   return out;
  }
  function midi(r,notes,fx,at,end=Infinity){
@@ -254,6 +279,8 @@ window.VigilioMidiRacks=(()=>{
    const c=r.chains[idx];
    const num=(k,l,a,b)=>`<label>${l}<input type="number" data-k="${k}" min="${a}" max="${b}" value="${c[k]}"></label>`;
    const select=(k,l,opts)=>`<label>${l}<select data-k="${k}">${opts.map(([v,t])=>opt(v,t,c[k])).join('')}</select></label>`;
+   const dest=c.target?draftTracks.find(t=>t.id===c.target):tr;
+   const artChoices=[['','Heredar'],['preset','Del instrumento'],...Object.entries(arts(dest))];
    const choices=draftTracks.filter(t=>t!==tr&&target(t)&&(!t.frozen||isPrinted(t))&&!r.chains.some(x=>x!==c&&x.target===t.id)).map(t=>[t.id,t.name+(pending.has(t.id)?' · nueva':'')]);
    if(target(tr)&&!r.chains.some(x=>x!==c&&x.target===''))choices.unshift(['',tr.name+' · origen']);
    const free=choices.find(([v])=>v!==c.target);
@@ -275,7 +302,11 @@ window.VigilioMidiRacks=(()=>{
     <div class="nr-grid">${num('lo','Nota mín.',0,127)}${num('hi','Nota máx.',0,127)}${num('min','Vel. mín.',1,127)}${num('max','Vel. máx.',1,127)}
     ${num('shift','Semitonos',-48,48)}${num('velocity','Velocity %',1,200)}${num('start','Selector de',0,127)}${num('end','Hasta',0,127)}${num('fade','Fundido',0,127)}</div>
     ${inst?'':`<div class="nr-grid fx">${select('scale','Escala',[['off','Libre'],...scales.filter(x=>x.id!=='all').map(x=>[x.id,x.name])])}${select('root','Tónica',roots.map((v,i)=>[i,v]))}${select('chord','Acorde',Object.entries(chords))}${select('arp','Arpegio',Object.entries(arps))}${select('arpRate','División',rates)}${num('arpOct','Octavas',1,3)}${num('arpGate','Gate %',20,110)}</div>`}
-    ${inst?'':panelMarkup(c)}
+    ${inst?`<div class="nr-devices nr-performance"><div class="nr-line"><strong>Interpretación</strong>${tools('neutral','Neutra')}${tools('double','Doble suave')}${tools('short','Corta')}</div>
+     <div class="nr-grid">${num('gate','Duración %',5,200)}${num('lag','Retraso %',0,100)}${num('curve','Curva vel.',-100,100)}${num('feel','Variación',0,100)}</div>
+     <div class="nr-line">${artChoices.length>2?select('art','Articulación',artChoices):''}${select('expression','Expresión del clip',[['all','Heredar'],['noBend','Sin pitch bend'],['none','Solo notas']])}</div>
+     <small>Retraso relativo a una semicorchea. La duración respeta el fin del clip. En vivo, suelta la tecla para terminar. La variación modifica tiempo e intensidad.</small>
+     <svg id="nrNotes" viewBox="0 0 500 54" preserveAspectRatio="none" aria-label="Respuesta de la capa"></svg><small id="nrSummary"></small></div>`:panelMarkup(c)}
     <div class="nr-line">${tools('split','Dividir en '+noteName(60)+' · 60',r.chains.length!==2)}${tools('vel','Dividir por fuerza',r.chains.length!==2)}${tools('all','Capas')}</div>
     <div class="nr-grid check"><label>Prueba MIDI<input type="number" min="0" max="127" value="${pitch}" id="nrPitch"></label><label>Velocidad<input type="number" min="1" max="127" value="${velocity}" id="nrVel"></label><output aria-live="polite" id="nrResult"></output>${inst?'':tools('test','▶ Escuchar prueba')}</div>
     ${inst?'':'<div class="nr-scope"><svg id="nrNotes" viewBox="0 0 500 54" preserveAspectRatio="none" aria-label="Notas de salida de las rutas"></svg><small id="nrSummary"></small></div>'}
@@ -309,6 +340,7 @@ window.VigilioMidiRacks=(()=>{
       if(hits.length)list.push(label(x,i)+' → '+noteName(hits[0].p)+' · Vel '+hits[0].v);
      }
     });
+    if(inst)drawNotes(r.on?zone(r,c,input):input);
     const output=inst?[]:probe(r,input);
     if(!inst){
      drawNotes(output);
@@ -377,7 +409,7 @@ window.VigilioMidiRacks=(()=>{
    for(const b of dialog.querySelectorAll('[data-k]'))b.onchange=()=>{
     const k=b.dataset.k;
     c[k]=typeof c[k]==='number'?(b.value===''?c[k]:+b.value):b.value;
-    if(k==='target')delete c.nested;
+    if(k==='target'){delete c.nested;c.art='';}
     if(k==='lo'&&c.lo>c.hi)c.hi=c.lo;
     if(k==='min'&&c.min>c.max)c.max=c.min;
     if(k==='start'&&c.start>c.end)c.end=c.start;
@@ -399,6 +431,11 @@ window.VigilioMidiRacks=(()=>{
      c.random=device('random',{...c.random,seed:(c.random?.seed||1)%65535+1});
      el('[data-fx="seed"]').value=c.random.seed;
      preview();return;
+    }
+    if(inst&&['neutral','double','short'].includes(a)){
+     Object.assign(c,{gate:100,lag:0,curve:0,feel:0,expression:'all',art:''},
+      a==='double'?{gate:94,lag:9,curve:-14,feel:33}:a==='short'?{gate:52,curve:12}:{});
+     paint();return;
     }
     if(a==='remove'&&!confirm('Se retirarán este rack y las asignaciones de su selector. Las pistas se conservan. ¿Continuar?'))return;
     if(a==='apply'||a==='lane'||a==='remove'){

@@ -97,13 +97,13 @@ async function checkStrings(){
    if(!(diff<.00001))throw Error('live and export diverged '+diff);
    // Compare control endpoints on the technique that actually uses them.
    for (const [param,[,min,max]] of Object.entries(api.controls)){
-    const model=param==='spread'?'violins':'violin';
-    const art=param==='glide'?'portamento':param==='tremRate'?'tremolo':'sustain';
+    const model=['spread','players','freedom'].includes(param)?'violins':'violin';
+    const art=param==='joinMs'?'legato':param==='glide'?'portamento':param==='tremRate'?'tremolo':'sustain';
     const outs=[];
     for (const value of [min,max]){
-     const tr={id:param,pluginId:'vorchestra',pluginParams:{...api.defaults,model,[param]:value}};
+     const tr={id:param,pluginId:'vorchestra',pluginParams:{...api.defaults,advanced:true,model,[param]:value}};
      const ctx=new OfflineAudioContext(2,48000,48000);
-     if(art==='portamento')d.triggerVInstNote(ctx,tr,62,89,0,.2,ctx.destination,{offline:true});
+     if(art==='portamento'||art==='legato')d.triggerVInstNote(ctx,tr,62,89,0,.2,ctx.destination,{offline:true});
      d.triggerVInstNote(ctx,tr,69,102,.2,.6,ctx.destination,{offline:true,position:0,art});
      outs.push((await ctx.startRendering()).getChannelData(0));
     }

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v211">
+<meta name="vigilio-release" content="v212">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -2257,6 +2257,11 @@ body[data-theme="light"] .vd-vst-badge{background:#FEF3C7;color:#92400E;border-c
 .vi-touch [data-ex-xy]{width:100%;height:68px;cursor:crosshair;touch-action:none;color:white;overflow:hidden;background:radial-gradient(circle at var(--x,55%) var(--y,32%),#fff 0 3px,#76ffdc66 4px,transparent 24px),repeating-linear-gradient(90deg,#beeaff14 0 1px,transparent 1px 10%),linear-gradient(15deg,#112030,#195469)}
 .vi-repeat{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--vd-muted)}
 .vd-brass .br-tools{display:none}
+.vd-bow-mode{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 7px;background:linear-gradient(110deg,#281b26,#141d29);border:1px solid #553844;border-radius:7px}
+.vd-bow-mode label{display:flex;gap:6px;align-items:center}
+.vd-bow-mode select{max-width:150px}
+.vd-bow-mode small{color:#deb4b6}
+.vd-orchestra .br-tools{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}
 .vd-brass .br-controls{display:grid;gap:6px}
 .vd-brass .br-group{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:6px}
 .vd-brass .br-caption{font-size:10px;color:var(--vd-muted);font-weight:650}
@@ -4334,6 +4339,49 @@ function vdBindDeviceButton(button,onPress) {
 .vd-devcard[data-devtype="mb"]{--vd-fx-card-width:390px}
 .vd-devcard[data-devtype="shaper"]{--vd-fx-card-width:368px}
 
+#vdInspector{width:min(700px,94vw);max-height:88dvh;box-sizing:border-box;margin:auto;padding:0;background:#101722;color:#e5eff9;border:1px solid #385166;border-radius:14px;box-shadow:0 24px 96px #0009;font:13px/1.45 system-ui}
+#vdInspector[open]{display:flex;flex-direction:column}
+#vdInspector::backdrop{background:#030911b8}
+#vdInspector :is(header,.vi-tools,.vi-actions,.vi-info){display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#vdInspector header{justify-content:space-between;padding:16px 18px 10px;background:linear-gradient(110deg,#153038,#131b29)}
+#vdInspector h2{margin:0;font-size:19px}
+#vdInspector small{letter-spacing:.14em;font:600 10px monospace;color:#67e2d1}
+#vdInspector :is(button,select){font-size:12px;padding:6px 10px;border-radius:6px;min-width:0;max-width:100%;min-height:32px}
+#vdInspector select{flex:1 1 110px}
+#vdInspector .vi-tools{padding:12px 16px 6px}
+#vdInspector output{color:#9ac1df;padding:4px 16px 12px;font-size:12px}
+#vdInspector main{overflow:auto;overscroll-behavior:contain;padding:0 16px}
+#vdInspector article{border:1px solid #2c3d51;border-radius:10px;padding:12px;background:#161f2c;margin-bottom:9px;overflow-wrap:anywhere}
+#vdInspector .vi-info{justify-content:space-between;margin-bottom:6px;color:#9ab6cb;font:11px monospace}
+#vdInspector .vi-info b{color:#ffbe88}
+#vdInspector [data-issue="Capas"] b{color:#80caff}
+#vdInspector strong{font-size:14px}
+#vdInspector p{margin:4px 0 12px;color:#bfccda}
+#vdInspector [data-act="apply"]{background:#125047;color:#adfcee;border-color:#358d7d;margin-left:auto}
+#vdInspector footer{padding:12px 16px;color:#9cb0c5;border-top:1px solid #28394b;font-size:11px}
+.vd-orchestra .br-tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-height:820px){
+ .vd-orchestra .br-tools{display:grid;gap:3px}
+ .vd-orchestra .br-group:not(.current){display:none}
+ .vd-orchestra .br-panel .va-art{max-height:96px}
+}
+@container(max-width:510px){
+ .vd-orchestra .vd-bow-mode{display:grid;grid-template-columns:auto 1fr 1fr;gap:3px;padding:3px}
+ .vd-bow-mode :is(label,select){min-width:0;width:100%;font-size:10px}
+ .vd-bow-mode label span,.vd-bow-mode small{display:none}
+ .vd-orchestra .br-tools button{font-size:10px;min-width:0;padding:2px}
+ .vd-orchestra .br-panel{grid-template-columns:30% minmax(0,1fr)}
+ .vd-orchestra .br-panel .va-art{max-height:60px}
+ .vd-orchestra .br-scale{flex-wrap:wrap}
+ .vd-orchestra .br-group .vd-knob-lbl{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+}
+@container(max-width:300px){
+ .vd-orchestra .br-head label{flex:1 1 40%}
+ .vd-orchestra .br-head select{min-width:0;width:100%}
+ .vd-orchestra .br-panel .br-scale:first-child{display:none}
+ .vd-orchestra .br-panel .va-art{max-height:38px}
+ .vd-orchestra .vd-skb-keys{height:48px!important}
+}
 .vd-note-racks{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px}
 .vd-note-racks button{padding:5px 2px;font-size:10px}
 #vdNoteRack{width:min(868px,96vw);padding:0;box-sizing:border-box;max-height:93dvh;background:#101720;border:1px solid #39495a;border-radius:12px;color:#eef5fc;font:12px system-ui;box-shadow:0 25px 100px #000b;color-scheme:dark}
@@ -4364,6 +4412,10 @@ function vdBindDeviceButton(button,onPress) {
 #vdNoteRack u{position:absolute;inset-block:0;background:#7991af}
 #vdNoteRack .hit u{background:#58e6cd}
 #vdNoteRack .nr-devices,#vdNoteRack .nr-scope{display:grid;gap:8px;background:#0c121d;border:1px solid #26394d;border-radius:8px;padding:10px}
+#vdNoteRack .nr-performance .nr-line label{flex:1 1 135px}
+#vdNoteRack .nr-performance .nr-line select{width:100%}
+#vdNoteRack .nr-performance strong{color:#58e6cd;margin-right:auto}
+#vdNoteRack .nr-performance svg{width:100%;height:34px;background:#152232}
 #vdNoteRack .nr-midi .check{grid-template-columns:1fr 1fr;gap:6px}
 #vdNoteRack .nr-midi .check :is(output,button){grid-column:1/-1}
 #vdNoteRack [data-do=test]{color:#58e6cd;border-color:#286a65}
@@ -5120,6 +5172,7 @@ body[data-theme="light"] .gp .gp-knobs .vd-knob:not([data-vd-param-edited]) .vd-
        <button type="button" class="vd-dd-item" role="menuitem" id="vdSoundLabBtn" data-help="soundlab"><svg class="vd-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-9 5 18 3-9h5"/></svg> Sound Lab</button>
        <button type="button" class="vd-dd-item" role="menuitem" onclick="document.getElementById('vdRefBtn')?.click()">Comparar Referencia A/B</button>
        <button type="button" class="vd-dd-item" role="menuitem" id="vdProductionBtn">Producción · MIDI, tomas y stems</button>
+       <button type="button" class="vd-dd-item" role="menuitem" id="vdInspectMidi">Inspector musical · MIDI</button>
        <button type="button" class="vd-dd-item" role="menuitem" id="vdReferenceLab">Reference Lab · Reference Matching</button>
       </div>
      </div>
@@ -6653,6 +6706,10 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Mod Mixer.** Crea primero las fuentes de la pista, por ejemplo Random y Step Sequencer. Puedes dejarlas sin un destino directo. En Mod Mixer selecciona las entradas A y B, elige Producto y vincula la salida a Cutoff. Cuando un paso vale cero, el producto vale cero. Si quieres oír solo la combinación, evita vincular también las fuentes por separado al mismo control.
 - **Operaciones.** Se procesan de A a D hasta cuatro señales. Cada una permite inversión (1 − x) y nivel. Se aplica también la profundidad de la fuente. Las entradas sin señal se omiten. Sin ninguna señal se conserva el valor base. La media divide la suma por el número de señales presentes. También hay suma, resta, producto, mínimo, máximo y diferencia absoluta. Desplazar suma un valor antes de limitar el resultado a 0–100 %. La profundidad final determina cuánto cambia el destino.
 - **Rutas del mezclador.** Acepta LFO, Random, Shaper, Step Sequencer, macros y las tres fuentes de expresión o notas MIDI. Los seguidores de audio tienen su propia ruta. Los mezcladores se vinculan a parámetros físicos compatibles, sin realimentación entre mezcladores ni retorno a macros. La gráfica muestra el arreglo antes de la profundidad de salida.
+- **Arco avanzado.** En V-Orchestral Strings activa Arco avanzado y prueba Cámara o Rock sobre la misma frase. Elige un modelo de sección para ajustar Intérpretes e independencia en Ensemble. Cero conserva el tamaño del modelo. En un solista usa legato y ajusta el enlace entre notas contiguas.
+- **V-Guitar Pro.** En Técnica activa Interpretación avanzada. Ajusta dureza y ángulo de púa, prueba el freno con palm mute y compara un bend con una nota sostenida. El armónico crece en notas eléctricas largas. Los proyectos anteriores conservan el modo clásico hasta que lo actives.
+- **Un Piano Roll, dos interpretaciones.** En Instrument Rack deja la primera ruta neutra y prueba Doble suave en la segunda. El retraso se mide en porcentaje de una semicorchea. Con Solo notas evitas enviar la expresión del clip a esa capa. La duración afecta a las notas programadas. En directo suelta la tecla para terminar.
+- **Inspector musical · MIDI.** Abre Inspector MIDI en Device Chain o analiza todo el arreglo desde el menú. Detén la reproducción para comparar hasta cuatro segundos por escucha. Revisa la digitación, los solapes y las coincidencias entre capas. Unificar en rack se ofrece solo para parejas compatibles. Mantiene ambos instrumentos y guarda las diferencias de duración e intensidad respecto al patrón común. Ctrl+Z deshace la operación. El inspector analiza las notas escritas antes de efectos MIDI y omite clips en loop, con recorte o con groove.
 - **Instrument Rack.** En Device Chain abre Instrument Rack, junto a Modulación. Desde una pista de piano, crea V-Orchestral Strings o vincula una pista existente. Usa Capas para oírlas juntas o Dividir por fuerza para tocar piano con velocity 1–80 y cuerdas con 81–127. El corte en MIDI 60 (C3 o C4 según tus preferencias) envía 0–59 a la primera ruta y 60–127 a la segunda. Prueba MIDI indica el destino de una nota a la entrada del rack. Pulsa Aplicar y toca el teclado o reproduce el clip.
 - **Mezcla de capas.** Hay hasta ocho destinos distintos por rack, contando el propio instrumento. Cada pista conserva mezclador, efectos, automatización y clips. Los controles Solo y Silenciar dentro del rack afectan únicamente al envío de notas. Al retirar el rack se conservan las pistas. Por defecto cada capa aplica sus MIDI FX y toca su instrumento. En una pista MIDI vacía se propone un Synth nuevo al aplicar. Puedes elegir otra pista antes de guardar.
 - **Capas anidadas.** Marca Seguir el Instrument Rack del destino para continuar por sus rutas. Por ejemplo, un piano puede disparar un rack de cuerdas que reparte graves y agudos entre cello y violín. Cada nivel aplica sus MIDI FX y después su zona de teclado, velocity y selector. Para oír también el instrumento intermedio incluye su propia pista entre los destinos. Se admiten cuatro niveles de envío y hasta 32 conexiones por origen. Las rutas circulares se rechazan al aplicar.
@@ -7787,7 +7844,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-848 parámetros de 40 familias en v211. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+848 parámetros de 40 familias en v212. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 #### Vigilio Synth · synth · 317
 
@@ -15464,6 +15521,7 @@ drawIdle(); syncUi();
 <script src="./vigilio-instrument-art.js"></script>
 <script src="./vigilio-modulation.js"></script>
 <script src="./vigilio-midi-racks.js"></script>
+<script src="./vigilio-inspector.js"></script>
 <script src="./vigilio-performance.js"></script>
 <script src="./vigilio-guitar-pro.js"></script>
 <script src="./vigilio-piano.js"></script>
@@ -20384,6 +20442,58 @@ function openNoteRack(tr,inst){
    return true;
   }});
 }
+function openMidiInspector(startTrack=-1){
+ const project=P,epoch=_vdEditEpoch;
+ const current=()=>P===project&&epoch===_vdEditEpoch;
+ let rendering=false;
+ VigilioInspector.open({project,esc,current,startTrack,steps:c=>getClipTimeSigMetrics(c,project).stepsPerBar,
+  go(clip){
+   openClipInDetailView(clip);scrollToTrackAndLane(clip.track);
+   $('vdTimelineScroll').scrollLeft=Math.max(0,clip.start*(P.zoom||72)-48);
+  },
+  rack:tr=>openNoteRack(tr,true),
+  commit(row,link){
+   vdLibraryEnsureEditable();
+   if(!current()||P.tracks[row.i].frozen)throw Error('Revisa la pista y vuelve a analizar.');
+   if(link){
+    const plan=VigilioInspector.pairing(P,row,c=>getClipTimeSigMetrics(c,P).stepsPerBar);
+    if(!plan)throw Error('Las capas cambiaron. Vuelve a analizar.');
+    pushHistory();VigilioInspector.consolidate(P,plan);
+    UI.selTrack=row.peer;UI.selNotes.clear();UI.selClips=new Set([plan.source[0].id]);
+    invalidateTrackSerumCache(plan.b);renderDeviceChain();autoFinish(plan.a);
+    toast('Un patrón MIDI para ambas capas · Ctrl+Z para deshacer');return;
+   }
+   pushHistory();VigilioInspector.apply(P,row);autoFinish(P.tracks[row.i]);
+   toast('Ajustes MIDI aplicados · Ctrl+Z para deshacer');
+  },
+  async listen(c,proposal,visible,ended){
+   if(playbackState.playing||playbackState.recording)throw Error('Detén el transporte para escuchar en aislamiento.');
+   if(rendering)throw Error('Espera a que termine la preparación anterior.');
+   rendering=true;
+   try{
+    const ctx=window.vdGetMasterCtx();
+    if(ctx.state==='suspended')await ctx.resume();
+    const state=captureAudioRender();
+    if(proposal)VigilioInspector.apply(state.project,proposal);
+    const clip=state.project.clips.find(x=>x.id===c.id);
+    state.project=clipPreviewProject({project:state.project,clip});
+    state.selection={startBar:c.start,endBar:Math.min(c.start+c.len,secToBar(barToSec(c.start)+4))};
+    const {chans}=await renderMasterAudioBuffer(24,48000,{range:'selection',tailSec:0,renderState:state});
+    if(!visible()||!current())return;
+    const src=ctx.createBufferSource(),gain=ctx.createGain(),buf=ctx.createBuffer(chans.length,chans[0].length,48000);
+    chans.forEach((ch,i)=>buf.copyToChannel(ch,i));
+    src.buffer=buf;src.connect(gain).connect(ctx.destination);
+    const now=ctx.currentTime;
+    gain.gain.setValueAtTime(.64,now);
+    gain.gain.setValueAtTime(.64,now+Math.max(0,buf.duration-.018));
+    gain.gain.linearRampToValueAtTime(0,now+buf.duration);
+    src.onended=()=>{src.disconnect();gain.disconnect();ended();};
+    src.start(now);
+    return ()=>{const t=ctx.currentTime;gain.gain.cancelAndHoldAtTime(t);gain.gain.linearRampToValueAtTime(0,t+.012);src.stop(t+.014);};
+   }finally{rendering=false;}
+  }
+ });
+}
 function renderNoteRacks(host,tr){
  if(!MR.playable(tr))return;
  const box=document.createElement('div');
@@ -20396,6 +20506,8 @@ function renderNoteRacks(host,tr){
   btn.onclick=()=>openNoteRack(tr,key==='instrumentRack');
   box.append(btn);
  }
+ const inspect=document.createElement('button');inspect.type='button';inspect.textContent='Inspector MIDI';
+ inspect.dataset.inspectMidi='';inspect.onclick=()=>openMidiInspector(P.tracks.indexOf(tr));box.append(inspect);
  host.querySelector('#vdModOpen').after(box);
 }
 // Env-follower Rectifier + Gate / DeEsser WaveShaper Helpers (Live & Offline deterministic)
@@ -24218,9 +24330,9 @@ const SAMPLER_ARTICULATIONS={
 };
 function makeDefaultVInstParams(pluginId,existing=false){
  if(pluginId==='vguitar')return {model:'chicha',pickup:1,pickBright:72,sustain:74,strumMs:10,tremolo:0,vibrato:28,vibSpeed:100,vibRise:160,stringNoise:24,gain:85,pluckPrecision:false,pickSnap:45,bodyMix:0,pluckBend:0};
- if(pluginId==='vguitarpro')return {...VigilioGuitar.defaults,zones:[]};
+ if(pluginId==='vguitarpro')return {...VigilioGuitar.defaults,advanced:!existing,zones:[]};
  if(pluginId==='vpiano')return {...VigilioPiano.defaults,zones:[],tuning:{}};
- if(expressiveInstrument(pluginId))return {...expressiveInstrument(pluginId).defaults,natural:pluginId==='vorchestra'||!existing};
+ if(expressiveInstrument(pluginId))return {...expressiveInstrument(pluginId).defaults,...(pluginId==='vorchestra'?{advanced:!existing}:{}),natural:pluginId==='vorchestra'||!existing};
  if(pluginId==='vwinds')return {model:'quena',breath:34,chiff:58,vibrato:48,vibSpeed:100,vibRise:220,glide:42,trill:false,hocket:false,gain:88};
  if(pluginId==='vstrings')return {model:'charango',strumPattern:'huayno',detune:45,body:68,bright:76,gliss:false,gain:86};
  if(pluginId==='vkeys')return {model:'m1piano',rotary:'off',keysHarmonics:!existing,bendIn:-3,cutoff:7200,musette:42,attack:8,release:380,chorus:35,gain:84};
@@ -27216,6 +27328,13 @@ function orchestraReadout(host,tr,n,art){
   n==null?(m.id==='orchestra'?'Tutti por registro · tono real':tuning):
   playing+(index>=0?' · guía '+noteName(open):' · fuera de registro'));
 }
+// Touch only the gesture. Preserve model, gain, articulation and MIDI lanes.
+const bowProfiles={
+ 'Cámara':{pressure:50,speed:63,contact:39,grip:22,warmth:62,freedom:45,joinMs:43,vibrato:32},
+ 'Rock':{pressure:63,speed:78,contact:38,grip:64,warmth:69,freedom:57,joinMs:24,vibrato:41},
+ 'Oscuro':{pressure:48,speed:66,contact:21,grip:34,warmth:84,freedom:64,joinMs:50,vibrato:24},
+ 'Cantabile':{pressure:58,speed:68,contact:45,grip:27,warmth:56,freedom:70,joinMs:67,vibrato:54}
+};
 function expressivePanel(tr,p,floating,vk,audBtn){
  const strings=tr.pluginId==='vorchestra',wood=tr.pluginId==='vwoodwinds',name=strings?'V-Orchestral Strings':wood?'V-Woodwinds':'V-Brass';
  const {models,arts,controls,get}=expressiveInstrument(tr.pluginId),m=get(p.model);
@@ -27224,7 +27343,8 @@ function expressivePanel(tr,p,floating,vk,audBtn){
  const pages=strings?[
   ['Arco',['pressure','speed','contact','friction','body']],
   ['Fraseo',['attack','release','vibrato','rate','glide']],
-  ['Mezcla',['tremRate','spread','bright','expression','gain']]
+  ['Mezcla',['tremRate','spread','bright','expression','gain']],
+  ...(p.advanced?[['Ensemble',['players','freedom','grip','warmth','joinMs']]]:[])
  ]:[
   ['Interpretación',['pressure','attack','tongue','expression','gain']],
   ['Timbre',['air','body','bright','lip','growl']],
@@ -27235,7 +27355,7 @@ function expressivePanel(tr,p,floating,vk,audBtn){
   const [label,min,max,,unit,help]=controls[k];
   const step=k==='rate'||k==='tremRate'?.1:1;
   const html=vk(label,k,min,max,step,unit,step<1?1:0,false,!floating).replace(' · arrastra',' · '+help+' · arrastra');
-  return strings&&k==='spread'&&m.count===1?'<div inert style="opacity:.48">'+html+'</div>':html;
+  return strings&&['spread','players','freedom'].includes(k)&&m.count===1?'<div inert style="opacity:.48">'+html+'</div>':html;
  };
  const keys=buildSharedKeybedHtml(tr,{floating});
  return `<div class="vd-vi-wrap vd-brass${strings?' vd-orchestra':wood?' vd-woodwinds':''}" data-vi-track="${tr.id}" data-help="vinst_${tr.pluginId}">
@@ -27250,6 +27370,9 @@ function expressivePanel(tr,p,floating,vk,audBtn){
    <div class="br-scale"><span>Registro · ${noteName(m.lo)} – ${noteName(m.hi)}</span><span>${strings?(m.count===1?'Solista':m.count===3?'Sección':'Tutti'):'Tono real'}</span></div>
    ${strings?'<div class="os-readout" data-os-info></div>':''}</div>
   </div>
+  ${strings?`<div class="vd-bow-mode"><button type="button" class="br-natural" data-vitog="advanced" aria-pressed="${!!p.advanced}">Arco avanzado</button>
+   ${p.advanced?`<label><span>Dirección</span><select aria-label="Dirección del arco" data-visel="direction">${opt('direction','auto','Alternar')}${opt('direction','down','↓ Abajo')}${opt('direction','up','↑ Arriba')}</select></label>
+    <label><span>Carácter</span><select aria-label="Carácter del arco" data-bow-preset><option value="">Ajustar…</option>${Object.keys(bowProfiles).map(k=>'<option>'+k+'</option>').join('')}</select></label><small>${m.count===1?'Solista':(p.players||m.count)+' voces por nota'}</small>`:'<small>Activa presión, contacto y vibrato por intérprete</small>'}</div>`:''}
   ${VigilioPerformance.surface(m,p.model,tr.pluginId,noteName)}
   <div class="br-tools" role="group" aria-label="Controles de ${name}">${pages.map(([label],i)=>`<button type="button" data-br-tab="${i}" aria-pressed="${i===active}">${label}</button>`).join('')}</div>
   <div class="br-controls">${pages.map(([label,list],i)=>`<div class="br-group ${i===active?'current':''}" data-br-page="${i}" role="group" aria-label="${label}"><span class="br-caption">${label}</span><div class="vd-vi-knobs">${list.map(knob).join('')}</div></div>`).join('')}</div>
@@ -27956,7 +28079,14 @@ function wireVInstCardEvents(host, tr){
  if(artwork)VigilioInstrumentArt.bind(host,tr.pluginId,artwork.models);
  if(tr.pluginId==='vpiano')VigilioPiano.bind(host,tr,{Zip:VdawZipReader,pool:MediaPool,tracks:()=>P.tracks,uid,computePeaks,renderPoolList,current:()=>P.tracks.includes(tr),recordPianoPedal,toast,renderTrackHeads,pushHistory,rerenderAll,scheduleAutosave,playNativeDemo,loadFilesIntoVSampler});
  if(expressiveInstrument(tr.pluginId)){
-  if(tr.pluginId==='vorchestra')orchestraReadout(host,tr,null);
+  if(tr.pluginId==='vorchestra'){
+   orchestraReadout(host,tr,null);
+   const menu=host.querySelector('[data-bow-preset]');
+   if(menu)menu.onchange=()=>{
+    if(!Object.hasOwn(bowProfiles,menu.value))return;
+    pushHistory();Object.assign(p,bowProfiles[menu.value]);rerenderAll();autoFinish(tr);
+   };
+  }
   host.querySelectorAll('[data-br-tab]').forEach(button=>button.onclick=()=>{
    const id=button.dataset.brTab;
    setInstUiPref(tr.id,'brassTab',Number(id),{persist:false});
@@ -27985,6 +28115,10 @@ function wireVInstCardEvents(host, tr){
   }
   if(tr.pluginId==='vguitarpro'&&key==='capo'){
    document.querySelectorAll(`[data-vi-track="${tr.id}"]`).forEach(surface=>VigilioGuitar.refreshCapo(surface,tr));
+  }
+  if(tr.pluginId==='vorchestra'&&key==='players'){
+   const size=VigilioOrchestralStrings.get(p.model).count;
+   if(size>1)host.querySelectorAll('.vd-bow-mode small').forEach(e=>e.textContent=(val||size)+' voces por nota');
   }
   if(tr.pluginId==='vorchestra'&&key==='contact'){
    document.querySelectorAll(`[data-vi-track="${tr.id}"] [data-os-bow]`).forEach(bow=>bow.setAttribute('transform','translate('+(VigilioInstrumentArt.bowX(val))+' 0)'));
@@ -30156,11 +30290,23 @@ function clipMidiExpression(clip){
  }
  return events;
 }
-function playbackMidiExpression(clip){
+function layerExpression(clip,tr){
+ const route=clip[layerRoute];
+ let mode='all';
+ const restrict=key=>{
+  if(key==='none'||key==='noBend'&&mode==='all')mode=key;
+ };
+ for(const step of route?.steps||[])restrict(step.chain.expression);
+ if(MR.enabled(tr?.instrumentRack)&&(!route||route.nested))restrict(tr.instrumentRack.chains.find(c=>!c.target)?.expression);
+ return mode;
+}
+function playbackMidiExpression(clip,tr){
  const channels=new Map();
  if(!clip.playMidiExpression)return channels;
+ const mode=layerExpression(clip,tr);
+ if(mode==='none')return channels;
  for(const event of clipMidiExpression(clip)){
-  if(event.playbackDisabled)continue;
+  if(event.playbackDisabled||mode==='noBend'&&(event.status&240)===224)continue;
   const type=event.status&240,channel=event.status&15;
   const key=type===224?'bend':type===208?'pressure':type===160?'poly'+event.data[0]:
    type===176?({1:'wheel',2:'breath',11:'expression',64:'pedal',66:'sostenuto',67:'soft',74:'timbre'})[event.data[0]]:null;
@@ -35562,6 +35708,7 @@ function getCachedClipMidiEvents(tr, c, spb,proj=P,read=true){
   h=Math.imul(h^((n.p|0)<<12)^((n.v|0)<<20)^(n.muted?0x111:0)^((n.prob??100)<<3)^((n.channel??0)<<25),16777619);
   const id=String(n.id??'');
   for(let i=0;i<id.length;i++)h=Math.imul(h^id.charCodeAt(i),16777619);
+  if(n.layerTouch&&n.layerTouch.target===tr.id)h=mixMidiNumber(mixMidiNumber(h,n.layerTouch.d),n.layerTouch.v);
   if(n.releaseVelocity)h=mixMidiNumber(h,n.releaseVelocity);
   if(tr.pluginId==='vguitarpro')for(const val of [n.from,n.string,n.bend,n.vibrato])h=mixMidiNumber(h,val??-999);
   if(n.art)for(let i=0;i<n.art.length;i++)h=Math.imul(h^n.art.charCodeAt(i),16777619);
@@ -35776,7 +35923,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
      }
      return sg;
     };
-    const expression=playbackMidiExpression(c);
+    const expression=playbackMidiExpression(c,tr);
     const voiceAuto=api.compileVoiceAutomation(routes,sAuto.flags);
     const channelPlans=new Map();
     const tempo=serumTempoClock(proj,hasTM);
@@ -35859,8 +36006,8 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    }
    return;
   }
-  const pedals=opts.pianoPedals??(tr.pluginId==='vpiano'?VigilioPiano.timeline(proj,c,clipMidiExpression):null);
-  const expression=playbackMidiExpression(c);
+  const pedals=tr.pluginId==='vpiano'&&layerExpression(c,tr)!=='none'?(opts.pianoPedals??VigilioPiano.timeline(proj,c,clipMidiExpression)):null;
+  const expression=playbackMidiExpression(c,tr);
   const isGuitar=tr.pluginId==='vguitarpro';
   const procNotes=getCachedClipMidiEvents(tr,c,spb,modProject,offline||!UI.autoOff);
   const noteAt=offline||!UI.autoOff?noteAutomation(tr,modProject):null;
@@ -43843,7 +43990,7 @@ function rackKeyDown(kid,tr,midi,vel,opts,audition){
  }
  const events=[],pending=[];
  function append(track,c){
-  const input=audition?.notes||[{s:0,d:span,p:midi,v:vel,[heldArpWindow]:cycle,[MR.attack]:attack}];
+  const input=audition?.notes||[{s:0,d:span,p:midi,v:vel,art:opts.art||'',[heldArpWindow]:cycle,[MR.attack]:attack}];
   const clip=audition?{...c,[rackAudition]:tr}:read?{...c,liveStepBar,watchArp}:c;
   const pads=audition&&track.kind==='drum'?(P.drumRacks[track.id]||makeDefaultDrumRack()):null;
   for(const e of applyTrackMidiFx(track,input,clip,spb,read?P:undefined)){
@@ -43893,7 +44040,7 @@ function rackKeyDown(kid,tr,midi,vel,opts,audition){
    if(!e){finite.delete(key);if(active.delete(key))window.vdLiveNoteOff(key);continue;}
    if(held&&cycle||!P.tracks.includes(track)||!held&&anchor+(at+e.d)*step<=now)continue;
    active.add(key);
-   window.vdLiveNoteOn(key,e.p,{...opts,track,vel:e.v,rackChild:true});
+   window.vdLiveNoteOn(key,e.p,{...opts,track,vel:e.v,art:e.art??opts.art,rackChild:true});
   }
   if(released&&!finite.size){_vdActiveLive.delete(owner);return;}
   if(i===events.length){
@@ -49870,6 +50017,7 @@ function wireAllUI(){
   });
  }
  $('vdReferenceLab')?.addEventListener('click',openReferenceLab);
+ $('vdInspectMidi')?.addEventListener('click',()=>openMidiInspector());
  $('vdProductionBtn')?.addEventListener('click',()=>vdProduction());
  $('vdPrProduction')?.addEventListener('click',()=>vdProduction('edit'));
  $('vdAeProduction')?.addEventListener('click',()=>vdProduction('pitch'));
@@ -51501,6 +51649,7 @@ function drawMiniMap(forceBg=false){
 let _cmdSelIdx=0, _cmdFiltered=[];
 function getCommandPaletteItems(){
  const items=[
+  {cat:'Creatividad',name:'Inspector musical · Capas, registro, expresión y digitación MIDI',run:()=>openMidiInspector()},
   {cat:'Creatividad',name:'Producción · Groove Pool, tomas, audio a MIDI, stems, MPE, Follow Actions, curvas de clip, multiclip, generador, resampling y Freeze',run:()=>vdProduction()},
   {cat:'Creatividad',name:'Capture MIDI (últimas notas tocadas)',key:'Ctrl+Shift+C',run:captureMidiToClip},
   {cat:'Piano Roll',name:'Chop Notas Seleccionadas (Redoble)',key:'Alt+U',run:chopSelectedNotes},
@@ -52606,7 +52755,7 @@ function getDefaultPluginWinSize(kind, devType, pluginId){
   if(pluginId==='vbass'||pluginId==='vstrings') return {w:Math.min(790,vw-36), h:Math.min(475,availH), autoFit:true};
   if(pluginId==='vguitarpro')return {w:Math.min(815,vw-36),h:Math.min(812,availH),autoFit:true};
   if(pluginId==='vpiano')return {w:Math.min(725,vw-36),h:Math.min(635,availH),autoFit:true};
-  if(expressiveInstrument(pluginId)) return {w:Math.min(690,vw-36), h:Math.min(pluginId==='vorchestra'?596:565,availH), autoFit:true};
+  if(expressiveInstrument(pluginId)) return {w:Math.min(690,vw-36), h:Math.min(pluginId==='vorchestra'?817:565,availH), autoFit:true};
   if(pluginId==='vwinds') return {w:Math.min(760,vw-36), h:Math.min(455,availH), autoFit:true};
   return {w:Math.min(790,vw-36), h:Math.min(480,availH), autoFit:true};
  }

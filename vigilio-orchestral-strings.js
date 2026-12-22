@@ -1,4 +1,4 @@
-/* Vigilio Orchestral Strings v211 */
+/* Vigilio Orchestral Strings v212 */
 window.VigilioOrchestralStrings=(()=>{
 'use strict';
 const pid='vorchestra',clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -19,6 +19,11 @@ for(const [id,base,name,alias] of [
 models.orchestra={id:'orchestra',name:'Orquesta de cuerdas',alias:'full strings orchestra orquesta completa tutti',lo:28,hi:103,root:60,count:5};
 const arts={sustain:'Sustain',legato:'Legato',staccato:'Staccato',spiccato:'Spiccato',pizzicato:'Pizzicato',tremolo:'Trémolo',portamento:'Portamento',glissando:'Glissando',harmonics:'Armónicos naturales',colLegno:'Col legno',ponticello:'Sul ponticello',tasto:'Sul tasto'};
 const controls={
+ players:['Intérpretes',0,8,0,'','0 conserva el tamaño del modelo. Solo para secciones.'],
+ freedom:['Independencia',0,100,55,'%','Desfase de vibrato y afinación entre intérpretes'],
+ grip:['Mordida',0,100,36,'%','Ataque y fricción inicial del arco'],
+ warmth:['Calidez',0,100,54,'%','Equilibrio entre cuerpo y armónicos superiores'],
+ joinMs:['Enlace',5,85,38,'ms','Fundido del legato ligado'],
  pressure:['Presión',0,100,67,'%','Fuerza del arco. CC2 o presión de canal'],
  speed:['Velocidad',0,100,63,'%','Energía del movimiento del arco'],
  contact:['Posición',0,100,47,'%','Del diapasón al puente · CC74'],
@@ -48,8 +53,8 @@ function audition(model,style){
  if(style==='harmonics')return [note(section(m,m.root).strings[0]+12,0,8,98)];
  return [note(m.root+7,0,8,97)];
 }
-const defaults={model:'violin',style:'sustain',natural:true,...Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v[3]]))};
-const spec={model:Object.keys(models),style:Object.keys(arts),natural:true,...Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.slice(1,3)]))};
+const defaults={advanced:false,direction:'auto',model:'violin',style:'sustain',natural:true,...Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v[3]]))};
+const spec={advanced:true,direction:['auto','down','up'],model:Object.keys(models),style:Object.keys(arts),natural:true,...Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.slice(1,3)]))};
 const cc={wheel:'vibrato',timbre:'contact',expression:'expression',pressure:'pressure',breath:'pressure',bend:'bend'};
 function convert(lane,x){
  if(!Object.hasOwn(cc,lane)||!Number.isFinite(x))return {};
@@ -67,10 +72,10 @@ function partial(m,n){
  return null;
 }
 const cache=new WeakMap();
-function wave(ctx,m,kind,seat){
+function wave(ctx,m,kind,seat,position=0){
  let bag=cache.get(ctx);
  if(!bag)cache.set(ctx,bag=new Map());
- const key=m.id+':'+kind+':'+seat;
+ const key=m.id+':'+kind+':'+seat+':'+position;
  if(!bag.has(key)){
   const re=new Float32Array(97),im=new Float32Array(97);
   for(let h=1;h<im.length;h++){
@@ -81,7 +86,7 @@ function wave(ctx,m,kind,seat){
    else{
     // A bowed string has a strong fundamental. A moving contact point
     // suppresses subsets of upper partials, never the entire low register.
-    const bow=kind==='tasto'?.205:kind==='ponticello'?.048:.108;
+    const bow=position|| (kind==='tasto'?.205:kind==='ponticello'?.048:.108);
     const tilt=kind==='tasto'?.24:kind==='ponticello'?-.18:-.105;
     const notch=h<3?1:1-.76*Math.pow(Math.max(0,Math.cos(2*Math.PI*h*bow)),6);
     a*=h**(-tilt)*notch*(1+.14*Math.sin(1.79*h+seat*.67));
@@ -129,21 +134,28 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  const tail=short?.041:stick?.026:pizz?.105:p.release/1000;
  const end=start+length-skip,stop=end+tail;
  if(!held){meta.gateEnd=end;meta.stop=stop}
+ const advanced=p.advanced===true&&!pluck&&!harmonic;
+ const voices=advanced&&m.count>1&&Math.round(p.players)?Math.round(p.players):m.count;
  const now={midi,start,end:held?Infinity:end,id:m.id};
  const prev=precedingVoice(state,opts,now);
  const slide=art==='portamento'||art==='glissando';
  const join=!skip&&prev&&prev.id===m.id&&start>prev.start+.002&&(prev.end===Infinity||Math.abs(start-prev.end)<.085);
  const linked=join&&(slide||art==='legato');
+ if(advanced){
+  const turn=opts.held?(state.arc=(state.arc||0)+1):Math.round((opts.position??start)*16);
+  now.up=p.direction==='auto'?(linked?!!prev.up:prev?!prev.up:!!(turn&1)):p.direction==='up';
+  meta.bow=now.up?'up':'down';meta.players=voices;
+ }
  if(linked){
   meta.linkedFrom=prev.midi;
-  if(!opts.held)prev.close?.(start);
+  if(!opts.held)prev.close?.(start,advanced?p.joinMs*.001:.024);
  }
  const seed=opts.held?(state.bowCount=(state.bowCount||0)+1):opts.position??start-skip;
  const variation=p.natural?Math.sin(seed*283.45+midi*91.31):0;
  const freq=440*2**((midi-69)/12),limit=f=>clamp(f,24,.47*ctx.sampleRate);
  const strength=(.16+.84*v**.79)*a.trim*(1+.027*variation);
- const attack=Math.min(length*(pluck?.2:.45),pluck?.0027:short?(art==='spiccato'?.012:.024):linked?.018:p.attack*.001*a.attack*(1.35-v*.64)*(1+.11*variation));
- const offsets=m.count>1&&p.natural?new Map():null;
+ const attack=Math.min(length*(pluck?.2:.45),pluck?.0027:short?(art==='spiccato'?.012:.024):linked?(advanced?p.joinMs*.00056:.018):p.attack*.001*a.attack*(1.35-v*.64)*(1+.11*variation));
+ const offsets=voices>1&&p.natural?new Map():null;
  const interactive=!!(opts.liveSources||opts.held);
  const hasLane=k=>!!opts.lanes?.[k]?.length;
  const sources=[],node=(x)=>{sources.push(x);return x};
@@ -158,14 +170,14 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  output.connect(level).connect(out);
  // Keep note release separate from the playing gesture and CC11.
  if(!held)envelope(release.gain,[[0,1],[length,1],[length+tail,0]],start,skip);
- if(!opts.held)now.close=at=>{
+ if(!opts.held)now.close=(at,fade)=>{
   if(at>=stop)return;
   const current=clamp((stop-at)/tail,0,1);
   release.gain.cancelScheduledValues(at);
   release.gain.setValueAtTime(current,at);
-  release.gain.linearRampToValueAtTime(0,Math.min(stop,at+.024));
+  release.gain.linearRampToValueAtTime(0,Math.min(stop,at+fade));
  };
- const resonant=m.count===1&&m.id!=='electricViolin'&&!stick&&!harmonic;
+ const resonant=voices===1&&m.id!=='electricViolin'&&!stick&&!harmonic;
  const peak=strength*(stick?.55:pluck?.46:harmonic?.34:.4)*(resonant?.85:1);
  const contour=pluck?[[0,0],[attack,peak],[attack+.16*(length-attack),.53*peak],[attack+.47*(length-attack),.19*peak],[length,.018*peak]]:
  short?[[0,0],[attack,peak*1.2],[length*.72,peak*.72],[length,.18*peak]]:
@@ -180,7 +192,19 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  const hollow=ctx.createBiquadFilter(),plate=ctx.createBiquadFilter();
  hollow.type='peaking';hollow.frequency.value=a.wood*1.56;hollow.Q.value=1.8;hollow.gain.value=a.id==='electricViolin'?-1:resonant?-3.8:-6.4;
  plate.type='peaking';plate.frequency.value=a.bridge*.59;plate.Q.value=2.5;plate.gain.value=a.id==='electricViolin'?1:resonant?2:3.3;
- mix.connect(body).connect(hollow).connect(plate).connect(bridge).connect(cut);
+ mix.connect(body).connect(hollow).connect(plate).connect(bridge);
+ // Bounded table bank for the initial contact point. A moving partial dip and
+ // a shelf respond to continuous CCs without rebuilding a waveform mid-note.
+ let notch,shelf;
+ if(advanced){
+  notch=ctx.createBiquadFilter();shelf=ctx.createBiquadFilter();
+  notch.type='peaking';notch.Q.value=2.3;
+  notch.gain.value=-3.8;shelf.type='highshelf';shelf.frequency.value=limit(a.bridge*.87);
+  bridge.connect(notch).connect(shelf).connect(cut);
+  const bite=linked?.08:p.grip*.01*(now.up?.76:1);
+  envelope(notch.detune,[[0,-230*bite],[attack,64*bite],[attack+.095,0]],start,skip);
+  envelope(shelf.frequency,[[0,limit(a.bridge*(.87-.35*bite))],[attack+.12,limit(a.bridge*.87)]],start,skip);
+ }else bridge.connect(cut);
  // Two early body reflections make different harmonics reinforce or cancel
  // as the player changes pitch. Feed-forward only, with no feedback tail.
  if(resonant){
@@ -253,7 +277,8 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   }
  }
  const kind=pluck||harmonic||art==='tasto'||art==='ponticello'?art:'bow';
- const pan=[],voices=m.count;
+ const pan=[],players=[];
+ const point=advanced?clamp((kind==='ponticello'?.055:kind==='tasto'?.19:.18-.0014*p.contact)+(now.up?.007:-.007),.035,.22):0;
 
  const parts=m.id==='orchestra'?['violin','viola','cello','doubleBass'].map(get).filter(f=>midi>=f.lo&&midi<=f.hi):[a];
  const finger=harmonic?partial(a,midi):null;
@@ -269,12 +294,12 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  for(let i=0;i<voices;i++){
   const instrument=parts[i%parts.length]||a;
   const osc=node(ctx.createOscillator()),side=voices===1?0:2*i/(voices-1)-1;
-  const cents=side*(p.natural?10+1.7*variation:6);
+  const cents=side*(p.natural?10+1.7*variation:6)*(advanced?.3+.012*p.freedom:1);
   if(i&&p.natural){
    const stagger=(.48+.45*Math.sin(i*7.19+variation+1.5))*(pluck?.007:short?.013:.029);
    offsets.set(osc,Math.max(0,Math.min(length*.29,stagger)-skip));
   }
-  osc.setPeriodicWave(wave(ctx,instrument,kind,i));
+  osc.setPeriodicWave(wave(ctx,instrument,kind,i,point?Math.round(point*80)/80:0));
   const natural=harmonic&&partial(instrument,midi);
   const pitchHz=natural?440*2**((natural.open-69)/12)*natural.h:freq;
   osc.frequency.value=pitchHz*2**(cents/1200);
@@ -282,7 +307,13 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   bend?.connect(osc.detune);
   tension?.connect(osc.detune);
   if(depth){
-   if(i&&p.natural){
+   if(i&&advanced&&p.freedom){
+    const vib=node(ctx.createOscillator()),amount=ctx.createGain(),fade=ctx.createGain();
+    const lag=delay+.0009*p.freedom*(1+Math.sin(7.14*i+variation));
+    envelope(fade.gain,[[0,0],[lag,0],[lag+.21,1]],start,skip);
+    vib.connect(fade).connect(amount).connect(osc.detune);
+    players.push({vib,amount,ratio:1+Math.sin(i*2.41+variation)*p.freedom*.0016});
+   }else if(i&&p.natural){
     const player=ctx.createGain();player.gain.value=i%2?-.53:.71;
     depth.connect(player).connect(osc.detune);
    }else depth.connect(osc.detune);
@@ -296,17 +327,27 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  }
  // Each independent CC owns one stage. Updating a knob never overwrites
  // automation of a different control. Keep pressure zero completely silent.
+ const gesture={pressure:p.pressure,speed:p.speed,contact:p.contact};
  function adjust(values,at,initial=false){
   const set=(param,x)=>initial?param.setValueAtTime(x,at):param.setTargetAtTime(x,at,.007);
   for(const [k,x] of Object.entries(values)){
    if(!Number.isFinite(x))continue;
+   if(advanced){
+    if(Object.hasOwn(gesture,k)){
+     gesture[k]=x;
+     set(shelf.gain,(gesture.speed-60)*.057+(gesture.pressure-58)*.065+(50-p.warmth)*.105+(now.up?-.5:.5));
+     if(k==='contact')set(notch.frequency,limit(freq*(3+x*.105)));
+    }
+    if(k==='rate')for(const seat of players)set(seat.vib.frequency,x*seat.ratio);
+    if(k==='vibrato')for(const seat of players)set(seat.amount.gain,x*.53);
+   }
    switch(k){
     case 'pressure':if(pressure)set(pressure.gain,(x*.01)**.76);set(bridge.gain,(x-48)*.068+(art==='ponticello'?6:resonant?3.6:2.6));break;
     case 'speed':set(mix.gain,(.31+.01095*x)*(voices===1?1:1.08/Math.sqrt(voices)));break;
     case 'body':set(body.gain,(x-37)*.091);break;
     case 'contact':set(cut.frequency,limit(freq*1.4+a.bridge*(.26+.027*x)*(art==='tasto'?.45:art==='ponticello'?1.57:1)*(pluck?.68:1)*(.67+.43*v)));break;
     case 'bright':set(cut.detune,(x-50)*21);break;
-    case 'friction':set(grain.gain,x*(stick?.0083:pluck?.0038:harmonic?.0011:resonant?.0064:.0034));break;
+    case 'friction':set(grain.gain,x*(advanced?.65+p.grip*.009:1)*(stick?.0083:pluck?.0038:harmonic?.0011:resonant?.0064:.0034));break;
     case 'tremRate':if(repeat)set(repeat.frequency,x);break;
     case 'vibrato':if(depth)set(depth.gain,x*(harmonic?.18:resonant?.73:.66));break;
     case 'rate':if(lfo)set(lfo.frequency,x*(1+.038*variation));break;
