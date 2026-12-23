@@ -1,4 +1,4 @@
-/* Vigilio Orchestral Strings v219 */
+/* Vigilio Orchestral Strings v220 */
 window.VigilioOrchestralStrings=(()=>{
 'use strict';
 const pid='vorchestra',clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -53,8 +53,8 @@ function audition(model,style){
  if(style==='harmonics')return [note(section(m,m.root).strings[0]+12,0,8,98)];
  return [note(m.root+7,0,8,97)];
 }
-const defaults={advanced:false,direction:'auto',model:'violin',style:'sustain',natural:true,...Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v[3]]))};
-const spec={acousticDetail:true,advanced:true,direction:['auto','down','up'],model:Object.keys(models),style:Object.keys(arts),natural:true,...Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.slice(1,3)]))};
+const defaults={bowMotion:false,divisi:false,takeMix:0,advanced:false,direction:'auto',model:'violin',style:'sustain',natural:true,...Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v[3]]))};
+const spec={bowMotion:true,divisi:true,takeMix:[0,100],acousticDetail:true,advanced:true,direction:['auto','down','up'],model:Object.keys(models),style:Object.keys(arts),natural:true,...Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.slice(1,3)]))};
 const cc={wheel:'vibrato',timbre:'contact',expression:'expression',pressure:'pressure',breath:'pressure',bend:'bend'};
 function convert(lane,x){
  if(!Object.hasOwn(cc,lane)||!Number.isFinite(x))return {};
@@ -72,10 +72,10 @@ function partial(m,n){
  return null;
 }
 const cache=new WeakMap();
-function wave(ctx,m,kind,seat,position=0,keyNote=null){
+function wave(ctx,m,kind,seat,position=0,keyNote=null,moving=false){
  let bag=cache.get(ctx);
  if(!bag)cache.set(ctx,bag=new Map());
- const key=m.id+':'+kind+':'+seat+':'+position+':'+keyNote;
+ const key=m.id+':'+kind+':'+seat+':'+position+':'+keyNote+':'+moving;
  if(!bag.has(key)){
   const re=new Float32Array(97),im=new Float32Array(97);
   // A fixed body responds to the actual partial frequencies. Resonance
@@ -102,6 +102,11 @@ function wave(ctx,m,kind,seat,position=0,keyNote=null){
      +.63*body(1.14*m.wood,.075)+.53*body(2.16*m.wood,.15)
      +.37*body(m.bridge,.18)-.24*body(.74*m.bridge,.085);
     a*=plate*(h===1?.86:h===2?1.33:h>9?.79:1)*(1+.17*Math.sin(h*3.8+seat*.6));
+   }
+   if(moving){
+    // Tame the bridge peak in the upper register and give the core
+    // harmonics room to change colour under pressure.
+    a*=(h===1?.82:h===2?1.44:h<5?1.24:1)/(1+.34*(h*f0/m.bridge)**2);
    }
    const phase=h*seat*.88+.5*Math.sin(h*1.32+seat);
    re[h]=a*Math.sin(phase);im[h]=a*Math.cos(phase);
@@ -132,7 +137,137 @@ function precedingVoice(state,opts,now){
  group.notes.push(now);
  return prev;
 }
-function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
+// Assign desks once per clip. Reserve sustained notes across later attacks,
+// keep a player on each sounding pitch and prefer short moves between chords.
+// If there are more notes than seats, share a desk as a double stop.
+function divide(p,notes,accept=()=>true){
+ const size=clamp(Math.round(p.players)||get(p.model).count,1,8);
+ const plan=new Map(),channels=new Map();
+ for(let i=0;i<notes.length;){
+  const onset=notes[i].s,batch=new Map();
+  const first=i;
+  while(i<notes.length&&(i===first||notes[i].s-onset<.05)){
+   const n=notes[i++];
+   if(n.muted||!accept(n))continue;
+   const ch=n.channel??0;
+   if(!batch.has(ch))batch.set(ch,[]);
+   batch.get(ch).push(n);
+  }
+  for(const [ch,group] of batch){
+   if(!channels.has(ch))channels.set(ch,{last:[],active:[]});
+   const state=channels.get(ch);
+   state.active=state.active.filter(n=>n.s+n.d>onset+.05);
+   const held=state.active,free=new Set(Array.from({length:size},(_,i)=>i));
+   const target=Math.max(1,Math.floor(size/(held.length+group.length)));
+   for(const n of held){
+    const seats=plan.get(n);
+    // The plan precedes playback, so reserve desks without cutting a bow.
+    if(seats.length>target)seats.length=target;
+    for(const id of seats)free.delete(id);
+   }
+   group.sort((a,b)=>a.p-b.p);
+   for(const n of group)plan.set(n,[]);
+   const available=free.size;
+   for(let j=0;j<Math.max(available,group.length);j++){
+    const rank=j%group.length,n=group[rank];
+    const desired=(rank+.5)*size/group.length-.5;
+    let best=Math.round(desired),cost=Infinity;
+    for(const id of free){
+     const d=Math.abs((state.last[id]??n.p)-n.p)+.37*Math.abs(desired-id);
+     if(d<cost){cost=d;best=id}
+    }
+    free.delete(best);plan.get(n).push(best);state.last[best]=n.p;
+   }
+   held.push(...group);
+  }
+ }
+ return plan;
+}
+// The live keyboard cannot look ahead. Crossfade only the desks whose
+// assignment changes. A released key keeps its own note-off envelope.
+function balance(keys,at){
+ const chord=[...keys].sort((a,b)=>a.midi-b.midi);
+ chord.forEach((k,i)=>{
+  const size=k.seats.length;
+  k.seats.forEach((g,j)=>{
+   const on=chord.length>size?j===i%size:Math.floor(j*chord.length/size)===i;
+   g.setTargetAtTime(on?1:0,at,.008);
+  });
+ });
+}
+// A four-stroke control loop, independent of wall-clock timers. Each pass
+// changes pressure and speed smoothly, with a short dip at a bow reversal.
+const gestures=new WeakMap();
+function gestureBuffer(ctx){
+ if(gestures.has(ctx))return gestures.get(ctx);
+ const b=ctx.createBuffer(1,4096,ctx.sampleRate),x=b.getChannelData(0);
+ for(let i=0;i<x.length;i++){
+  const t=i/1024,phase=t*Math.PI;
+  x[i]=.57*Math.sin(phase)+.32*Math.sin(phase*1.5)+.17*Math.sin(phase*4)
+   -1.65*Math.cos(phase)**96+.46*Math.sin(phase*2)**4;
+ }
+ gestures.set(ctx,b);
+ return b;
+}
+function send(ctx,from,to,value){
+ const gain=ctx.createGain();gain.gain.value=value;
+ from.connect(gain).connect(to);return gain.gain;
+}
+// Bounded friction approximation. A steep sticking region falls towards
+// sliding friction as the relative velocity grows. No recursive delay loop.
+const rosin=Float32Array.from({length:2049},(_,i)=>{
+ const u=(i-1024)/1024;
+ return 5.4*u/(1+24*u*u);
+});
+function bowContact(ctx,mix,body,cut,a){
+ const relative=ctx.createGain(),friction=ctx.createWaveShaper();
+ friction.curve=rosin;friction.oversample='2x';
+ const high=ctx.createBiquadFilter();
+ high.type='highpass';high.frequency.value=a.wood*.78;
+ mix.connect(relative).connect(friction).connect(high);
+ const load=send(ctx,high,body,0);
+ // Independent resonant paths for cavity, top plate and upper body.
+ const modes=ctx.createGain();
+ for(const [ratio,q,weight] of [[.59,7,.72],[.94,10,1],[1.14,14,.73]]){
+  const mode=ctx.createBiquadFilter();
+  mode.type='bandpass';mode.frequency.value=a.wood*ratio;mode.Q.value=q;
+  mix.connect(mode);high.connect(mode);
+  send(ctx,mode,modes,weight);
+ }
+ modes.connect(cut);
+ return {velocity:relative.gain,load,body:modes.gain};
+}
+// Estimate headroom once at import, outside audio callbacks. The quiet
+// layer remains quieter. Never raise a quiet room recording without bound.
+function recordingTrim(left,right,sr,layer){
+ let peak=0,sum=0;
+ const count=Math.min(left.length,Math.round(sr*2));
+ for(let i=0;i<left.length;i++){
+  const l=left[i],r=right[i];
+  peak=Math.max(peak,Math.abs(l),Math.abs(r));
+  if(i<count)sum+=l*l+r*r;
+ }
+ const rms=Math.sqrt(sum/Math.max(1,count*2));
+ return Math.min(1.65,.86/Math.max(.01,peak),(layer===1?.19:.245)/Math.max(.01,rms));
+}
+function mapTakes(zones){
+ const groups=new Map();
+ for(const z of zones){
+  const key=z.model+'/'+z.art;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(z);
+ }
+ for(const list of groups.values())VigilioPiano.mapZones(list);
+}
+function recording(p,art,n,v,media,take){
+ if(!media||!(p.takeMix>0)||!Array.isArray(p.zones))return;
+ const hits=p.zones.filter(z=>z.model===p.model&&z.art===art&&Math.abs(n-z.rootMidi)<=4&&
+  n>=z.loKey&&n<=z.hiKey&&v>=z.velLo&&v<=z.velHi&&media.get(z.assetId)?.channels?.[0]?.length&&!media.get(z.assetId).missing);
+ if(!hits.length)return;
+ hits.sort((a,b)=>a.rr-b.rr||String(a.name).localeCompare(String(b.name)));
+ return hits[take%hits.length];
+}
+function play(ctx,params,midi,vel,start,duration,out,opts,state,noise,media,bufferForCtx){
  const p={...defaults,...params};
  for(const [k,[,min,max,def]] of Object.entries(controls))p[k]=Number.isFinite(p[k])?clamp(p[k],min,max):def;
  const m=get(p.model),a=section(m,midi),v=clamp((vel??100)/127,0,1);
@@ -147,7 +282,16 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  const end=start+length-skip,stop=end+tail;
  if(!held){meta.gateEnd=end;meta.stop=stop}
  const advanced=p.advanced===true&&!pluck&&!harmonic;
- const voices=advanced&&m.count>1&&Math.round(p.players)?Math.round(p.players):m.count;
+ const motion=p.bowMotion===true&&advanced&&p.acousticDetail===true&&a.id!=='electricViolin';
+ const divisi=p.divisi===true&&m.count>1;
+ const total=(advanced||divisi)&&m.count>1&&Math.round(p.players)?Math.round(p.players):m.count;
+ // A per-note automation lane can shrink the ensemble after planning.
+ // Fold the assigned desks into the new range without doubling a player.
+ const assigned=divisi?opts.desks:null;
+ const seats=assigned?.some(id=>id>=total)?[...new Set(assigned.map(id=>id%total))]:assigned;
+ const voices=seats?.length||total;
+ if(seats)meta.desks=seats;
+ if(divisi)meta.players=voices;
  const now={midi,start,end:held?Infinity:end,id:m.id};
  const prev=precedingVoice(state,opts,now);
  const slide=art==='portamento'||art==='glissando';
@@ -158,16 +302,21 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   now.up=p.direction==='auto'?(linked?!!prev.up:prev?!prev.up:!!(turn&1)):p.direction==='up';
   meta.bow=now.up?'up':'down';meta.players=voices;
  }
+ const interval=linked?Math.abs(midi-prev.midi):0;
+ const sameString=linked&&a.strings.some(open=>Math.min(prev.midi,midi)>=open&&Math.max(prev.midi,midi)<=open+7);
+ const shift=motion&&linked&&art==='legato'?Math.min(1,interval/12+(sameString?0:.24)):0;
+ const blendMs=advanced?p.joinMs*(motion&&linked&&art==='legato'?.61+shift*1.05:1):24;
  if(linked){
   meta.linkedFrom=prev.midi;
-  if(!opts.held)prev.close?.(start,advanced?p.joinMs*.001:.024);
+  if(motion)meta.joinMs=blendMs;
+  if(!opts.held)prev.close?.(start,blendMs*.001);
  }
  const seed=opts.held?(state.bowCount=(state.bowCount||0)+1):opts.position??start-skip;
  const variation=p.natural?Math.sin(seed*283.45+midi*91.31):0;
  const freq=440*2**((midi-69)/12),limit=f=>clamp(f,24,.47*ctx.sampleRate);
  const strength=(.16+.84*v**.79)*a.trim*(1+.027*variation);
- const attack=Math.min(length*(pluck?.2:.45),pluck?.0027:short?(art==='spiccato'?.012:.024):linked?(advanced?p.joinMs*.00056:.018):p.attack*.001*a.attack*(1.35-v*.64)*(1+.11*variation));
- const offsets=voices>1&&p.natural?new Map():null;
+ const attack=Math.min(length*(pluck?.2:.45),pluck?.0027:short?(art==='spiccato'?.012:.024):linked?(advanced?blendMs*.00056:.018):p.attack*.001*a.attack*(1.35-v*.64)*(1+.11*variation));
+ const offsets=total>1&&p.natural?new Map():null;
  const interactive=!!(opts.liveSources||opts.held);
  const hasLane=k=>!!opts.lanes?.[k]?.length;
  const sources=[],node=(x)=>{sources.push(x);return x};
@@ -176,7 +325,36 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  const amp=ctx.createGain(),release=ctx.createGain(),level=ctx.createGain();
  const pressure=interactive||hasLane('pressure')||hasLane('breath')?ctx.createGain():null;
  const volume=interactive||hasLane('expression')?ctx.createGain():null;
- let output=amp.connect(release);
+ // Match takes by instrument, articulation, pitch, velocity and round robin.
+ // Only attenuate the native path while a usable recording is sounding.
+ let sample,sampleOffset;
+ if(p.takeMix>0&&p.zones?.length&&bufferForCtx){
+  const turn=opts.take?.index??(opts.held?(state.stringTurn=(state.stringTurn??-1)+1):Math.round(seed*997));
+  const z=recording(p,art,midi,vel??100,media,Math.abs(turn));
+  if(z){
+   const asset=media.get(z.assetId),rate=2**((midi-z.rootMidi)/12);
+   const buffer=bufferForCtx(ctx,asset.channels,asset.sr,asset);
+   const span=buffer.duration/rate;
+   if(span>skip+.012){
+    const wet=ctx.createGain(),dry=ctx.createGain(),amount=clamp(p.takeMix*.01,0,1);
+    sample=ctx.createBufferSource();
+    sample.buffer=buffer;sample.playbackRate.value=rate;sampleOffset=skip*rate;
+    const edge=Math.min(.115,span*.32);
+    // Blend unrelated signals at constant power, including the return
+    // to synthesis at the end of an unlooped take. No onset during seek.
+    const wetMix=Math.sin(Math.PI*.5*amount),dryMix=Math.cos(Math.PI*.5*amount);
+    const trim=clamp(Number.isFinite(z.trim)?z.trim:1,.15,1.65);
+    const fade=[[0,0],[Math.min(.004,span*.1),1],[span-edge,1],[span,0]];
+    envelope(wet.gain,fade.map(([t,x])=>[t,x*wetMix*strength*trim]),start,skip);
+    envelope(dry.gain,fade.map(([t,x])=>[t,1-x*(1-dryMix)]),start,skip);
+    sample.connect(wet).connect(release);
+    amp.connect(dry).connect(release);
+    meta.recording=z.name;
+   }
+  }
+ }
+ if(!sample)amp.connect(release);
+ let output=release;
  if(pressure)output=output.connect(pressure);
  if(volume)output=output.connect(volume);
  output.connect(level).connect(out);
@@ -190,7 +368,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   release.gain.linearRampToValueAtTime(0,Math.min(stop,at+fade));
  };
  const detail=p.acousticDetail===true&&!pluck&&!harmonic&&a.id!=='electricViolin';
- const resonant=voices===1&&m.id!=='electricViolin'&&!stick&&!harmonic;
+ const resonant=total===1&&m.id!=='electricViolin'&&!stick&&!harmonic;
  const peak=strength*(stick?.55:pluck?.46:harmonic?.34:.4)*(resonant?.85:1);
  const contour=pluck?[[0,0],[attack,peak],[attack+.16*(length-attack),.53*peak],[attack+.47*(length-attack),.19*peak],[length,.018*peak]]:
  short?[[0,0],[attack,peak*1.2],[length*.72,peak*.72],[length,.18*peak]]:
@@ -205,6 +383,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  const hollow=ctx.createBiquadFilter(),plate=ctx.createBiquadFilter();
  hollow.type='peaking';hollow.frequency.value=a.wood*1.56;hollow.Q.value=1.8;hollow.gain.value=a.id==='electricViolin'?-1:resonant?-3.8:-6.4;
  plate.type='peaking';plate.frequency.value=a.bridge*.59;plate.Q.value=2.5;plate.gain.value=a.id==='electricViolin'?1:resonant?2:3.3;
+ const contact=motion?bowContact(ctx,mix,body,cut,a):null;
  mix.connect(body).connect(hollow).connect(plate).connect(bridge);
  // Bounded table bank for the initial contact point. A moving partial dip and
  // a shelf respond to continuous CCs without rebuilding a waveform mid-note.
@@ -257,14 +436,15 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   repeat.connect(depth).connect(pulse.gain);cut.connect(pulse).connect(amp);
  }else cut.connect(amp);
  const bend=interactive||hasLane('bend')||opts.input?.bend?node(ctx.createConstantSource()):null;
- if(bend)bend.offset.value=0;
+ if(bend){bend.offset.value=0;if(sample)bend.connect(sample.detune)}
  const delay=linked?.025:.087+.039*variation;
- let lfo,depth;
+ let lfo,depth,vibratoOn;
  if(!pluck&&!short&&(interactive||p.vibrato||opts.input?.vibrato||hasLane('wheel'))){
   lfo=node(ctx.createOscillator());depth=ctx.createGain();
-  const onset=ctx.createGain();
-  const vibratoArc=[[0,0],[delay,0],[delay+.22,1]];
-  if(detail)vibratoArc.push([delay+.42,.76],[delay+.75,1.12],[delay+1.1,.91]);
+  const onset=vibratoOn=ctx.createGain();
+  const vibratoArc=[[0,0],[delay,0],[delay+.22,motion?.83:1]];
+  if(motion)vibratoArc.push([delay+.45,.63],[delay+.81,1.17],[delay+1.38,.83],[delay+2.05,1.08],[delay+2.56,.9]);
+  else if(detail)vibratoArc.push([delay+.42,.76],[delay+.75,1.12],[delay+1.1,.91]);
   envelope(onset.gain,vibratoArc,start,skip);
   lfo.connect(onset).connect(depth);
   if(p.natural){
@@ -315,13 +495,15 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   }
  }
  const kind=pluck||harmonic||art==='tasto'||art==='ponticello'?art:'bow';
- const pan=[],players=[];
+ const pan=[],players=[],strokes=[],entries=[];
+ const liveSplit=divisi&&opts.held&&held;
+ const sectionGain=total===1?1:1.08/Math.sqrt(total);
  const point=advanced?clamp((kind==='ponticello'?.055:kind==='tasto'?.19:.18-.0014*p.contact)+(now.up?.007:-.007),.035,.22):0;
 
  const parts=m.id==='orchestra'?['violin','viola','cello','doubleBass'].map(get).filter(f=>midi>=f.lo&&midi<=f.hi):[a];
  const finger=harmonic?partial(a,midi):null;
- const pitchStart=slide&&join?(prev.midi-midi)*100:art==='legato'&&join?Math.sign(prev.midi-midi)*21:pluck?7:-8*(1+.35*variation);
- const glide=Math.min(length*.8,slide?p.glide/1000:linked?.032:attack*1.15);
+ const pitchStart=slide&&join?(prev.midi-midi)*100:art==='legato'&&join?Math.sign(prev.midi-midi)*(motion?7+shift*47:21):pluck?7:-8*(1+.35*variation);
+ const glide=Math.min(length*.8,slide?p.glide/1000:linked?(motion?.012+.062*shift:.032):attack*1.15);
  const pitch=[[0,pitchStart]];
  if(art==='glissando'&&join&&pitchStart){
   const steps=Math.abs(prev.midi-midi);
@@ -330,14 +512,36 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   }
  }else pitch.push([glide,0]);
  for(let i=0;i<voices;i++){
-  const instrument=parts[i%parts.length]||a;
-  const osc=node(ctx.createOscillator()),side=voices===1?0:2*i/(voices-1)-1;
-  const cents=side*(p.natural?10+1.7*variation:6)*(advanced?.3+.012*p.freedom:1);
-  if(i&&p.natural){
-   const stagger=(.48+.45*Math.sin(i*7.19+variation+1.5))*(pluck?.007:short?.013:.029);
+  const id=seats?.[i]??i;
+  const instrument=parts[id%parts.length]||a;
+  const osc=node(ctx.createOscillator()),side=total===1?0:2*id/(total-1)-1;
+  const freedom=motion&&p.natural?p.freedom*.01:0;
+  const personal=freedom*Math.sin(2.21*id+1.2*variation);
+  const stroke=motion&&!short&&!trem&&(held||length>.21)?node(ctx.createBufferSource()):null;
+  if(stroke){
+   stroke.buffer=gestureBuffer(ctx);stroke.loop=true;
+   const ratio=1024/ctx.sampleRate*(1+.19*personal+.028*variation);
+   strokes.push({stroke,ratio,id});
+   if(i===0){
+    send(ctx,stroke,contact.velocity,.085);
+    send(ctx,stroke,notch.detune,180);
+    send(ctx,stroke,shelf.gain,2.8);
+    send(ctx,stroke,plate.detune,125);
+    send(ctx,stroke,bridge.gain,1.05);
+    send(ctx,stroke,transient.gain,-.17);
+    if(lfo&&p.natural){
+     send(ctx,stroke,lfo.frequency,.32);
+     send(ctx,stroke,vibratoOn.gain,.117);
+    }
+   }
+  }
+  const cents=side*(p.natural?(motion?6.4:10)+1.7*variation:6)*(advanced?.3+.012*p.freedom:1);
+  if(id&&p.natural){
+   const stagger=(.48+.45*Math.sin(id*7.19+variation+1.5))*(pluck?.007:short?.013:.029);
    offsets.set(osc,Math.max(0,Math.min(length*.29,stagger)-skip));
   }
-  osc.setPeriodicWave(wave(ctx,instrument,kind,i,point?Math.round(point*80)/80:0,detail?Math.round(midi):null));
+  const touch=point?Math.round((point+personal*.019)*80)/80:0;
+  osc.setPeriodicWave(wave(ctx,instrument,kind,id,touch,detail?Math.round(midi):null,motion));
   const natural=harmonic&&partial(instrument,midi);
   const pitchHz=natural?440*2**((natural.open-69)/12)*natural.h:freq;
   osc.frequency.value=pitchHz*2**(cents/1200);
@@ -347,21 +551,43 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   if(depth){
    if(i&&advanced&&p.freedom){
     const vib=node(ctx.createOscillator()),amount=ctx.createGain(),fade=ctx.createGain();
-    const lag=delay+.0009*p.freedom*(1+Math.sin(7.14*i+variation));
+    const lag=delay+.0009*p.freedom*(1+Math.sin(7.14*id+variation));
+    if(stroke&&p.natural){
+     send(ctx,stroke,vib.frequency,.27+.11*personal);
+     send(ctx,stroke,fade.gain,.09);
+    }
     envelope(fade.gain,[[0,0],[lag,0],[lag+.21,1]],start,skip);
     vib.connect(fade).connect(amount).connect(osc.detune);
-    players.push({vib,amount,ratio:1+Math.sin(i*2.41+variation)*p.freedom*.0016});
+    players.push({vib,amount,ratio:1+Math.sin(id*2.41+variation)*p.freedom*.0016});
    }else if(i&&p.natural){
     const player=ctx.createGain();player.gain.value=i%2?-.53:.71;
     depth.connect(player).connect(osc.detune);
    }else depth.connect(osc.detune);
   }
-  if(voices===1)osc.connect(mix);
+  let signal=osc;
+  if(stroke){
+   const intensity=ctx.createGain();
+   intensity.gain.value=.975+.036*personal;
+   send(ctx,stroke,intensity.gain,.094+.018*personal);
+   if(p.natural)send(ctx,stroke,osc.detune,3.4+personal);
+   signal=osc.connect(intensity);
+  }
+  if(total===1)signal.connect(mix);
   else{
    const seat=ctx.createStereoPanner(),entry=ctx.createGain();
-   envelope(entry.gain,[[0,0],[(offsets?.get(osc)||0)+.008,1]],start,skip);
-   osc.connect(entry).connect(seat).connect(mix);pan.push([seat.pan,side]);
+   envelope(entry.gain,[[0,0],[(offsets?.get(osc)||0)+.008,1+.06*personal]],start,skip);
+   if(liveSplit){
+    const desk=ctx.createGain();entries.push(desk.gain);
+    signal=signal.connect(desk);
+   }
+   signal.connect(entry).connect(seat).connect(mix);pan.push([seat.pan,side]);
   }
+ }
+ let keys,key;
+ if(liveSplit){
+  const channel=(opts.channel??0)&15;
+  keys=(state.desks??=[])[channel]??=new Set();
+  key={midi,seats:entries};keys.add(key);balance(keys,start);
  }
  // Each independent CC owns one stage. Updating a knob never overwrites
  // automation of a different control. Keep pressure zero completely silent.
@@ -373,6 +599,12 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
    if(advanced){
     if(Object.hasOwn(gesture,k)){
      gesture[k]=x;
+     if(contact){
+      const speed=gesture.speed*.01,force=gesture.pressure*.01;
+      set(contact.velocity,.33+.85*speed+gesture.contact*.002);
+      set(contact.load,(.025+.19*force**1.4)*(.35+p.grip*.012));
+      if(k==='speed')for(const seat of strokes)set(seat.stroke.playbackRate,seat.ratio*(.16+.42*speed));
+     }
      set(shelf.gain,(gesture.speed-60)*.057+(gesture.pressure-58)*.065+(50-p.warmth)*.105+(now.up?-.5:.5));
      if(k==='contact')set(notch.frequency,limit(freq*(3+x*.105)));
     }
@@ -381,11 +613,11 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
    }
    switch(k){
     case 'pressure':if(pressure)set(pressure.gain,(x*.01)**.76);set(bridge.gain,(x-48)*.068+(art==='ponticello'?6:resonant?3.6:2.6));break;
-    case 'speed':set(mix.gain,(.31+.01095*x)*(voices===1?1:1.08/Math.sqrt(voices)));break;
-    case 'body':set(body.gain,(x-37)*.091);break;
+    case 'speed':set(mix.gain,(.31+.01095*x)*sectionGain);break;
+    case 'body':set(body.gain,(x-37)*.091);if(contact)set(contact.body,x*.0026);break;
     case 'contact':set(cut.frequency,limit(freq*1.4+a.bridge*(.26+.027*x)*(art==='tasto'?.45:art==='ponticello'?1.57:1)*(pluck?.68:1)*(.67+.43*v)));break;
     case 'bright':set(cut.detune,(x-50)*21);break;
-    case 'friction':set(grain.gain,x*(detail?1.45:1)*(advanced?.65+p.grip*.009:1)*(stick?.0083:pluck?.0038:harmonic?.0011:resonant?.0064:.0034));break;
+    case 'friction':set(grain.gain,x*(motion?2.22:detail?1.45:1)*(advanced?.65+p.grip*.009:1)*(stick?.0083:pluck?.0038:harmonic?.0011:resonant?.0064:.0034));break;
     case 'tremRate':if(repeat)set(repeat.frequency,x);break;
     case 'vibrato':if(depth)set(depth.gain,x*(harmonic?.18:resonant?(detail?.58:.73):.66));break;
     case 'rate':if(lfo)set(lfo.frequency,x*(1+.038*variation));break;
@@ -422,9 +654,16 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   const fade=ctx.createGain();level.disconnect();level.connect(fade).connect(out);
   fade.gain.setValueAtTime(0,start);fade.gain.linearRampToValueAtTime(1,start+.004);
  }
+ // Keep a full-length source first for the live voice lifecycle.
+ if(sample)sources.push(sample);
  for(const src of sources){
   if(src===hiss)src.start(start,(midi*.035+skip+.41*(variation+1))%hiss.buffer.duration);
-  else src.start(start+(offsets?.get(src)||0));
+  else if(src===sample)src.start(start,sampleOffset);
+  else if(src.buffer){
+   const seat=strokes.find(x=>x.stroke===src);
+   const phase=(now.up?1:0)+.075+seat.id*.068*p.freedom*.01;
+   src.start(start,(phase*1024/ctx.sampleRate+skip*seat.ratio*(.16+.0042*gesture.speed))%src.buffer.duration);
+  }else src.start(start+(offsets?.get(src)||0));
   if(!held)src.stop(stop);
   opts.liveSources?.push(src);
  }
@@ -440,6 +679,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   meta.fadeMs=tail*1000;
   Object.defineProperty(meta,'release',{value:(at=ctx.currentTime,fade=meta.fadeMs*.001)=>{
    now.end=Math.min(now.end,at);
+   if(keys?.delete(key))balance(keys,at);
    if(held)for(const src of sources)src.stop(at+fade+.005);
   }});
  }
@@ -453,5 +693,5 @@ function phrase(model,style='chamber'){
  [[0,2,4,90],[4,5,2,77,'legato'],[6,7,3,86,'legato'],[9,9,3,101],[12,5,3.7,78,'legato']];
  return notes.map(([s,n,d,v,art])=>({s,p:root+n,d,v,...(art?{art}:{})}));
 }
-return {models,get,arts,controls,defaults,spec,convert,play,phrase,section,partial,audition};
+return {models,get,arts,controls,defaults,spec,convert,play,phrase,section,partial,audition,divide,mapTakes,recordingTrim};
 })();

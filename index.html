@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v219">
+<meta name="vigilio-release" content="v220">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -2267,6 +2267,12 @@ body[data-theme="light"] .vd-vst-badge{background:#FEF3C7;color:#92400E;border-c
 .vd-bow-mode label{display:flex;gap:6px;align-items:center}
 .vd-bow-mode select{max-width:150px}
 .vd-bow-mode small{color:#deb4b6}
+.vd-orchestra .os-takes{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px;border-radius:6px;background:color-mix(in srgb,var(--br) 8%,transparent)}
+.vd-orchestra .os-takes .br-natural:disabled{opacity:.48}
+.vd-orchestra .os-takes label{display:flex;gap:5px;align-items:center;font-size:11px;flex-wrap:wrap}
+.vd-orchestra .os-takes input[type=range]{width:95px;accent-color:var(--br)}
+.vd-orchestra .os-takes output{font:11px monospace;color:var(--br)}
+.vd-orchestra .os-takes small{width:100%;line-height:1.4}
 .vd-orchestra .br-tools{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}
 .vd-brass .br-controls{display:grid;gap:6px}
 .vd-brass .br-group{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:6px}
@@ -6751,6 +6757,9 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Reference Lab.** Alinea la misma frase de 0,5 a 16 s, prepara A/B y escucha el tramo completo. Pulsa la banda de 60–120 Hz para comparar el bajo y vuelve a pulsarla para oír todo el espectro. Comparar tramo mantiene la ganancia de la frase. La cresta mide pico respecto al RMS y la correlación L/R ayuda a anticipar cancelaciones en mono. Ambas medidas usan el tramo a banda completa. La alineación analiza la sección con energía común, incluso después de un silencio. Si el resultado es ambiguo se conserva la posición. Revisa la polaridad antes de interpretar Δ.
 - **V-Brass y V-Woodwinds.** Abre Gestos. Prueba dos notas legato en el mismo canal con Enlace en 30 ms y Crecimiento en +25 %. Ajusta Soplo inicial para el ataque y Entrada vib. para desarrollar el vibrato después del retardo. Mientras sostienes la tecla puedes cambiar Crecimiento y la entrada del vibrato. Caída regula Fall y Doit al soltarla. Enlace y Soplo inicial actúan en el ataque siguiente. Usa canales separados para voces independientes y mantén el orden de las voces de cada acorde.
 - **Semilla de reproducción y exportación.** Junto a Reference Lab, prueba 73 y guarda el proyecto. Estabiliza las fuentes aleatorias de Vigilio Synth en Arrangement y Session y el dither de los WAV enteros de máster, stems, pads y clips editados. En los clips MIDI, una semilla fija conserva el orden de las tomas de Drum Rack, V-Sampler y V-Piano y la variación de la cuerda de V-Latin Bass. Prueba tres golpes seguidos, toca el pad y vuelve a reproducir desde el segundo golpe. Las tomas se siguen alternando dentro del clip. Se respetan las semillas explícitas. Cero conserva el comportamiento anterior. Repite el mismo rango, frecuencia y ajustes. El cuadro de exportación puede reutilizar el PCM mientras quepa en caché y no edites el proyecto. Comprueba renders independientes con Null Test. Pueden quedar diferencias numéricas y las pistas congeladas conservan el audio previo.
+- **Arco vivo** (`bowMotion`) usa Arco avanzado y Detalle acústico. Mantén Mi4 cuatro segundos y liga Fa4, después Si4. Escucha el cambio de dirección y el tiempo de enlace según el salto. Natural permite variación de afinación y vibrato. En pizzicato, col legno, armónicos y violín eléctrico no se aplica el modelo de fricción.
+- **Divisi** reparte una sección entre las notas de un mismo clip y canal. Con seis violinistas y un acorde de tres notas simultáneas se asignan dos por nota. Con más notas que plazas se preservan todas compartiendo plazas. Desactívalo para doblar cada nota con la sección entera.
+- **Grabaciones** se importan en Interpretación para el instrumento y articulación seleccionados. Usa por ejemplo C4_v1_rr1.wav y C4_v1_rr2.wav, o FLAC. C4 es MIDI 60. Las capas v1, v2 se ordenan por intensidad y rr por toma. Hasta 256 zonas por pista. La primera carga con mezcla a cero activa un 35 % de grabación. Ajusta `takeMix` antes del siguiente ataque. El sonido nativo vuelve al agotarse la toma y cubre las notas a más de cuatro semitonos de la raíz. Guarda en .vdawpack para incluir el audio.
 - **Arco avanzado.** En V-Orchestral Strings activa Arco avanzado y prueba Cámara o Rock sobre la misma frase. Elige un modelo de sección para ajustar Intérpretes e independencia en Ensemble. Cero conserva el tamaño del modelo. En un solista usa legato y ajusta el enlace entre notas contiguas.
 - **V-Guitar Pro.** En Técnica activa Interpretación avanzada. Ajusta dureza y ángulo de púa, prueba el freno con palm mute y compara un bend con una nota sostenida. El armónico crece en notas eléctricas largas. Los proyectos anteriores conservan el modo clásico hasta que lo actives.
 - **Un Piano Roll, dos interpretaciones.** En Instrument Rack deja la primera ruta neutra y prueba Doble suave en la segunda. El retraso se mide en porcentaje de una semicorchea. Con Solo notas evitas enviar la expresión del clip a esa capa. La duración afecta a las notas programadas. En directo suelta la tecla para terminar.
@@ -7889,7 +7898,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-893 parámetros de 40 familias en v219. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+896 parámetros de 40 familias en v220. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -8373,7 +8382,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | sampleMix | Muestras | number | 0 a 100 | 1 | 70 | — | Sí | — |
 | touch | Curva | number | -90 a 90 | 1 | 0 | — | Sí | — |
 
-#### V-Orchestral Strings · vorchestra · 26
+#### V-Orchestral Strings · vorchestra · 29
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -8396,6 +8405,9 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | bright | Brillo | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
 | expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
 | gain | Ganancia | number · % | 0 a 120 | 1 | 75 | — | Sí | — |
+| bowMotion | Arco vivo | boolean | — | — | true | — | No | — |
+| divisi | Divisi | boolean | — | — | true | — | No | — |
+| takeMix | Grabación | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | advanced | Arco avanzado | boolean | — | — | true | — | No | — |
 | direction | direction | string | — | — | "auto" | auto · down · up | No | — |
 | players | Intérpretes | number | 0 a 8 | 1 | 0 | — | Sí | — |
@@ -24519,7 +24531,7 @@ function makeDefaultVInstParams(pluginId,existing=false){
  if(pluginId==='vguitar')return {model:'chicha',pickup:1,pickBright:72,sustain:74,strumMs:10,tremolo:0,vibrato:28,vibSpeed:100,vibRise:160,stringNoise:24,gain:85,pluckPrecision:false,pickSnap:45,bodyMix:0,pluckBend:0};
  if(pluginId==='vguitarpro')return {...VigilioGuitar.defaults,acousticDetail:!existing,advanced:!existing,zones:[]};
  if(pluginId==='vpiano')return {...VigilioPiano.defaults,acousticDetail:!existing,zones:[],tuning:{}};
- if(expressiveInstrument(pluginId))return {...expressiveInstrument(pluginId).defaults,acousticDetail:!existing,...(pluginId==='vorchestra'?{advanced:!existing}:{}),natural:pluginId==='vorchestra'||!existing};
+ if(expressiveInstrument(pluginId))return {...expressiveInstrument(pluginId).defaults,acousticDetail:!existing,...(pluginId==='vorchestra'?{advanced:!existing,bowMotion:!existing,divisi:!existing,zones:[]}:{}),natural:pluginId==='vorchestra'||!existing};
  if(pluginId==='vwinds')return {model:'quena',breath:34,chiff:58,vibrato:48,vibSpeed:100,vibRise:220,glide:42,trill:false,hocket:false,gain:88};
  if(pluginId==='vstrings')return {model:'charango',strumPattern:'huayno',detune:45,body:68,bright:76,gliss:false,gain:86};
  if(pluginId==='vkeys')return {model:'m1piano',rotary:'off',keysHarmonics:!existing,bendIn:-3,cutoff:7200,musette:42,attack:8,release:380,chorus:35,gain:84};
@@ -25145,6 +25157,7 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
 
  if(pid==='vguitarpro')return VigilioGuitar.play(ctx,p,midi,vel,t0,dSec,destNode,opts,voiceState,_getNoiseBuf,renderMedia(ctx),bufferForCtx);
  if(pid==='vpiano')return VigilioPiano.play(ctx,p,midi,vel,t0,dSec,destNode,opts,voiceState,_getNoiseBuf,renderMedia(ctx),bufferForCtx,tr);
+ if(pid==='vorchestra')return VigilioOrchestralStrings.play(ctx,p,midi,vel,t0,dSec,destNode,opts,voiceState,_getNoiseBuf,renderMedia(ctx),bufferForCtx);
  if(expressiveInstrument(pid))return expressiveInstrument(pid).play(ctx,p,midi,vel,t0,dSec,destNode,opts,voiceState,_getNoiseBuf);
 
  // ---------- 1. V-CHICHA GUITAR (Clean Strat, Chicha, Psychedelic, Muted, Spanish Nylon) ----------
@@ -26074,7 +26087,9 @@ function recomputeSamplerKeyzones(zones){
  });
 }
 async function loadFilesIntoVSampler(tr, files){
- const pro=tr?.pluginId==='vguitarpro',piano=tr?.pluginId==='vpiano'||pro;
+ const strings=tr?.pluginId==='vorchestra';
+ const pro=tr?.pluginId==='vguitarpro',piano=tr?.pluginId==='vpiano'||pro||strings;
+ const target=strings?{model:tr.pluginParams.model,art:tr.pluginParams.style}:null;
  if(!tr||(!piano&&tr.pluginId!=='vsampler')||!files?.length)return;
  const ctx = window.vdGetMasterCtx();
  if(ctx.state==='suspended')try{await ctx.resume();}catch{}
@@ -26087,12 +26102,20 @@ async function loadFilesIntoVSampler(tr, files){
   try{
    const meta=pro?VigilioGuitar.parse(f.name):piano?VigilioPiano.parse(f.name):parseMultisampleFilename(f.name,conv);
    if(piano&&!meta)continue;
+   if(strings){
+    if(meta.keyUp||p.zones.length>=256)continue;
+    Object.assign(meta,target);
+   }
    const rawAb = await f.arrayBuffer();
    const preserveOrig = (typeof PREFS==='undefined'||PREFS.preserveOrigMedia!==false);
    const origBlob=preserveOrig?new Blob([rawAb],{type:f.type}):null;
    const ab=await decodeMediaAtSourceRate(ctx,rawAb);
    const L = new Float32Array(ab.getChannelData(0));
    const R = ab.numberOfChannels>1 ? new Float32Array(ab.getChannelData(1)) : new Float32Array(L);
+   if(strings){
+    if(!P.tracks.includes(tr)||tr.pluginParams!==p)return;
+    meta.trim=VigilioOrchestralStrings.recordingTrim(L,R,ab.sampleRate,meta.layer);
+   }
    const aid = 'aud_vs_'+uid();
    MediaPool.set(aid,{id:aid,name:f.name,sr:ab.sampleRate,channels:[L,R],revChannels:null,duration:ab.duration,peaks:computePeaks([L,R],256),origBlob,origName:f.name,origMime:f.type||''});
 
@@ -26100,7 +26123,10 @@ async function loadFilesIntoVSampler(tr, files){
    added++;
   }catch{}
  }
- if(pro){VigilioGuitar.mapZones(p.zones);if(added&&p.engine==='Physical')p.engine='Hybrid'}
+ if(strings){
+  VigilioOrchestralStrings.mapTakes(p.zones);
+  if(added&&!p.takeMix)p.takeMix=35;
+ }else if(pro){VigilioGuitar.mapZones(p.zones);if(added&&p.engine==='Physical')p.engine='Hybrid'}
  else if(piano)VigilioPiano.mapZones(p.zones);
  else{
   p.useStarter = false;
@@ -26110,7 +26136,7 @@ async function loadFilesIntoVSampler(tr, files){
  renderPoolList(); renderDeviceChain();
  if(typeof refreshFloatingPluginBodies==='function')refreshFloatingPluginBodies();
  scheduleAutosave();
- toast(piano?(pro?'V-Guitar Pro · ':'V-Piano · ')+added+' de '+files.length+' archivos mapeados. Ejemplo C4_v1_rr1.wav':`V-Sampler: ${added} WAV(s) mapeados (${conv.toUpperCase()}=60)`);
+ toast(piano?(strings?'V-Orchestral Strings · ':pro?'V-Guitar Pro · ':'V-Piano · ')+added+' de '+files.length+' archivos mapeados. Ejemplo C4_v1_rr1.wav':`V-Sampler: ${added} WAV(s) mapeados (${conv.toUpperCase()}=60)`);
 }
 
 // ==================== D. REGIONAL GROOVES & FULL STARTER TEMPLATES ====================
@@ -27608,6 +27634,7 @@ function expressivePanel(tr,p,floating,vk,audBtn){
   ['Fraseo',['vibrato','rate','delay','bendTime','release']],
   ['Gestos',['joinMs','swell','chiff','vibRise','fallDepth']]
  ];
+ const takes=strings?p.zones?.filter(z=>z.model===p.model&&z.art===p.style).length||0:0;
  const active=clamp(Number(getInstUiPref(tr.id,'brassTab',0))||0,0,pages.length-1);
  const knob=k=>{
   const [label,min,max,,unit,help]=controls[k];
@@ -27631,11 +27658,21 @@ function expressivePanel(tr,p,floating,vk,audBtn){
   </div>
   ${strings?`<div class="vd-bow-mode"><button type="button" class="br-natural" data-vitog="advanced" aria-pressed="${!!p.advanced}">Arco avanzado</button>
    ${p.advanced?`<label><span>Dirección</span><select aria-label="Dirección del arco" data-visel="direction">${opt('direction','auto','Alternar')}${opt('direction','down','↓ Abajo')}${opt('direction','up','↑ Arriba')}</select></label>
-    <label><span>Carácter</span><select aria-label="Carácter del arco" data-bow-preset><option value="">Ajustar…</option>${Object.keys(bowProfiles).map(k=>'<option>'+k+'</option>').join('')}</select></label><small>${m.count===1?'Solista':(p.players||m.count)+' voces por nota'}</small>`:'<small>Activa presión, contacto y vibrato por intérprete</small>'}</div>`:''}
+    <label><span>Carácter</span><select aria-label="Carácter del arco" data-bow-preset><option value="">Ajustar…</option>${Object.keys(bowProfiles).map(k=>'<option>'+k+'</option>').join('')}</select></label><small>${m.count===1?'Solista':(p.players||m.count)+(p.divisi?' · divisi':' voces por nota')}</small>`:'<small>Activa presión, contacto y vibrato por intérprete</small>'}</div>`:''}
   ${VigilioPerformance.surface(m,p.model,tr.pluginId,noteName)}
   <div class="br-tools" role="group" aria-label="Controles de ${name}">${pages.map(([label],i)=>`<button type="button" data-br-tab="${i}" aria-pressed="${i===active}">${label}</button>`).join('')}</div>
   <div class="br-controls">${pages.map(([label,list],i)=>`<div class="br-group ${i===active?'current':''}" data-br-page="${i}" role="group" aria-label="${label}"><span class="br-caption">${label}</span><div class="vd-vi-knobs">${list.map(knob).join('')}</div></div>`).join('')}</div>
-  <details class="br-help"><summary>Cómo tocar · articulaciones y controles MIDI</summary>
+  <details class="br-help" ${strings&&getInstUiPref(tr.id,'osMore',false)?'open':''}><summary>${strings?'Interpretación · Divisi · Grabaciones':'Cómo tocar · articulaciones y controles MIDI'}</summary>
+   ${strings?`<div class="os-takes">
+    <button type="button" class="br-natural" data-vitog="bowMotion" aria-pressed="${!!p.bowMotion}">Arco vivo</button>
+    <button type="button" class="br-natural" data-vitog="divisi" aria-pressed="${m.count>1&&!!p.divisi}" ${m.count===1?'disabled title="Disponible en secciones y orquesta"':''}>Divisi</button>
+    <small>${!p.advanced||!p.acousticDetail?'Activa Arco avanzado y Detalle acústico para usar Arco vivo.':m.id==='electricViolin'?'Arco vivo solo afecta a cuerdas acústicas.':'Arco vivo cambia la presión al invertir el arco. Divisi reparte los músicos de la sección entre las notas.'}</small>
+    <input type="file" data-os-files multiple accept=".wav,.flac" hidden>
+    <button type="button" data-os-import>+ WAV / FLAC</button>
+    <label>Grabación <input type="range" min="0" max="100" step="1" data-os-mix value="${p.takeMix||0}"><output>${p.takeMix||0}%</output></label>
+    <button type="button" data-os-clear ${takes?'':'disabled'}>Desvincular (${takes})</button>
+    <small>${m.name} · ${arts[p.style]||arts.sustain} · ${takes} tomas. Ejemplo C4_v1_rr1.wav (C4 = 60). Hasta ±4 semitonos. Fuera del registro grabado o al terminar la toma, sigue el motor nativo.</small>
+   </div>`:''}
    ${strings?`<p>Las notas suenan en tono de concierto. Natural aporta pequeñas variaciones de arco. Las teclas tenues indican el registro orientativo. La línea iluminada sugiere una cuerda al aire para la nota actual. Probar toca un ejemplo de la articulación elegida.</p>
    <p>En Piano Roll elige Art por nota. Une dos notas para Legato, Portamento continuo o Glissando por semitonos. Deslizar ajusta su duración. En Trémolo, la perilla Trémolo mide las repeticiones por segundo.</p>
    <p>En Armónicos, toca la altura que quieres oír. El panel sugiere la cuerda al aire y el parcial cuando coinciden. Fuera de esos puntos oirás una aproximación. Amplitud separa las voces de secciones y orquesta.</p>
@@ -28337,6 +28374,29 @@ function wireVInstCardEvents(host, tr){
  if(expressiveInstrument(tr.pluginId)){
   if(tr.pluginId==='vorchestra'){
    orchestraReadout(host,tr,null);
+   const more=host.querySelector('.br-help'),mix=host.querySelector('[data-os-mix]');
+   if(more)more.ontoggle=()=>setInstUiPref(tr.id,'osMore',more.open,{persist:false});
+   if(mix){
+    let editing=false;
+    mix.oninput=()=>{
+     if(!editing){pushHistory();editing=true}
+     p.takeMix=Number(mix.value);
+     mix.nextElementSibling.value=p.takeMix+'%';
+     if(playbackState.playing){
+      const target=noteTargets(tr.pluginId).find(d=>d.key==='takeMix');
+      if(target)recordTouchAuto(tr,target.id,normalizeDeviceAuto(target,p.takeMix));
+     }
+     scheduleAutosave();
+    };
+    mix.onchange=()=>editing=false;
+    const files=host.querySelector('[data-os-files]');
+    host.querySelector('[data-os-import]').onclick=()=>files.click();
+    files.onchange=()=>{const list=[...files.files];files.value='';if(list.length)loadFilesIntoVSampler(tr,list)};
+    host.querySelector('[data-os-clear]').onclick=()=>{
+     pushHistory();p.zones=p.zones.filter(z=>z.model!==p.model||z.art!==p.style);
+     rerenderAll();scheduleAutosave();
+    };
+   }
    const menu=host.querySelector('[data-bow-preset]');
    if(menu)menu.onchange=()=>{
     if(!Object.hasOwn(bowProfiles,menu.value))return;
@@ -28374,7 +28434,7 @@ function wireVInstCardEvents(host, tr){
   }
   if(tr.pluginId==='vorchestra'&&key==='players'){
    const size=VigilioOrchestralStrings.get(p.model).count;
-   if(size>1)host.querySelectorAll('.vd-bow-mode small').forEach(e=>e.textContent=(val||size)+' voces por nota');
+   if(size>1)host.querySelectorAll('.vd-bow-mode small').forEach(e=>e.textContent=(val||size)+(p.divisi?' · divisi':' voces por nota'));
   }
   if(tr.pluginId==='vorchestra'&&key==='contact'){
    document.querySelectorAll(`[data-vi-track="${tr.id}"] [data-os-bow]`).forEach(bow=>bow.setAttribute('transform','translate('+(VigilioInstrumentArt.bowX(val))+' 0)'));
@@ -36081,7 +36141,7 @@ function clipTakes(ctx,project,tr,c){
   return {index:next(pad.note+'/'+group),hits};
  };
  if(tr.pluginId==='vbass')return ()=>({index:next('stroke')});
- if(tr.pluginId==='vpiano'&&tr.pluginParams?.zones?.length)return note=>({index:next('key/'+note.p)});
+ if((tr.pluginId==='vpiano'||tr.pluginId==='vorchestra')&&tr.pluginParams?.zones?.length)return note=>({index:next('key/'+note.p)});
  if(tr.pluginId==='vsampler'&&tr.pluginParams?.zones?.length&&!tr.pluginParams.useStarter&&tr.pluginParams.rrMode!==false){
   const p=tr.pluginParams;
   return note=>{
@@ -36391,6 +36451,8 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
   const procNotes=getCachedClipMidiEvents(tr,c,spb,modProject,offline||!UI.autoOff);
   const noteAt=offline||!UI.autoOff?noteAutomation(tr,modProject):null;
   const guitarMap=isGuitar?VigilioGuitar.plan(tr.pluginParams,procNotes):null;
+  const desks=tr.pluginId==='vorchestra'&&tr.pluginParams?.divisi&&VigilioOrchestralStrings.get(tr.pluginParams.model).count>1
+   ?VigilioOrchestralStrings.divide(tr.pluginParams,procNotes,n=>passesMidiProbability(proj,c,n)):null;
   const nextTake=clipTakes(ctx,proj,tr,c);
   let lastStep=-999, chordIdx=0;
   for(const n of procNotes){
@@ -36413,6 +36475,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    const locBpm=hasTM?getTempoEventAtBar(proj,nb).bpm:proj.bpm;
    const elapsed=Math.max(0,t0-tAt(nb));
    const noteOpts={bpm:locBpm,chordIdx,take,offline,art:n.art||'',elapsed,position:nb,channel:n.channel??0,slideFrom:n.from,sessionOwner:opts.sessionOwner};
+   if(desks)noteOpts.desks=desks.get(n);
    if(isGuitar)Object.assign(noteOpts,{finger:guitarMap.get(n),fixed:!!n.string,bend:n.bend,vibrato:n.vibrato});
    if(gesture){noteOpts.pedal=gesture;noteOpts.keyOff=tAt(off)}
    if((isGuitar||expressiveInstrument(tr.pluginId))&&expression.size){
@@ -60086,6 +60149,10 @@ const vigilioProduction=(()=>{
    spec.keysHarmonics.label='Tiradores independientes';
   }
   if(spec.acousticDetail)spec.acousticDetail.label='Detalle acústico';
+  if(type==='vorchestra'){
+   spec.divisi.label='Divisi';spec.bowMotion.label='Arco vivo';
+   Object.assign(spec.takeMix,{label:'Grabación',unit:'%',step:1});
+  }
   if(type==='vguitarpro'){
    for(const [id,[label,,,,unit]] of Object.entries(VigilioGuitar.controls))Object.assign(spec[id],{label,step:1,unit:unit||''});
   }

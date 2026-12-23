@@ -1,4 +1,4 @@
-/* Academy v219 */
+/* Academy v220 */
 window.vdRemix=function({box,row,index,prefs,tools,stop,context,save,finish,special,verifyPractice}){
  const SONGS=[
 ['Glass Horizon','Pop',100,53,[0,8,3,10],[0,3,7,10,7,3,2,0]],['Afterglow Circuit','House',126,57,[0,5,8,7],[0,7,3,7,8,5,2,7]],['Blue Signal','Trance',138,54,[0,10,8,10],[7,10,12,7,3,5,7,2]],['Concrete Echo','Techno',135,50,[0,1,0,7],[0,0,1,7,0,3,1,0]],['Static Bloom','Dubstep',140,48,[0,3,8,7],[0,7,0,3,8,7,3,0]],['Silver Thread','DnB',174,55,[0,8,5,7],[7,3,10,8,5,3,2,0]],['Night Pocket','Hip Hop',87,51,[0,5,3,7],[3,7,10,7,5,3,2,0]],['Slow Lantern','R&B',92,56,[0,8,5,7],[7,10,12,10,8,5,3,2]]];

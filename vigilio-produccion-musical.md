@@ -607,6 +607,9 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Reference Lab.** Alinea la misma frase de 0,5 a 16 s, prepara A/B y escucha el tramo completo. Pulsa la banda de 60–120 Hz para comparar el bajo y vuelve a pulsarla para oír todo el espectro. Comparar tramo mantiene la ganancia de la frase. La cresta mide pico respecto al RMS y la correlación L/R ayuda a anticipar cancelaciones en mono. Ambas medidas usan el tramo a banda completa. La alineación analiza la sección con energía común, incluso después de un silencio. Si el resultado es ambiguo se conserva la posición. Revisa la polaridad antes de interpretar Δ.
 - **V-Brass y V-Woodwinds.** Abre Gestos. Prueba dos notas legato en el mismo canal con Enlace en 30 ms y Crecimiento en +25 %. Ajusta Soplo inicial para el ataque y Entrada vib. para desarrollar el vibrato después del retardo. Mientras sostienes la tecla puedes cambiar Crecimiento y la entrada del vibrato. Caída regula Fall y Doit al soltarla. Enlace y Soplo inicial actúan en el ataque siguiente. Usa canales separados para voces independientes y mantén el orden de las voces de cada acorde.
 - **Semilla de reproducción y exportación.** Junto a Reference Lab, prueba 73 y guarda el proyecto. Estabiliza las fuentes aleatorias de Vigilio Synth en Arrangement y Session y el dither de los WAV enteros de máster, stems, pads y clips editados. En los clips MIDI, una semilla fija conserva el orden de las tomas de Drum Rack, V-Sampler y V-Piano y la variación de la cuerda de V-Latin Bass. Prueba tres golpes seguidos, toca el pad y vuelve a reproducir desde el segundo golpe. Las tomas se siguen alternando dentro del clip. Se respetan las semillas explícitas. Cero conserva el comportamiento anterior. Repite el mismo rango, frecuencia y ajustes. El cuadro de exportación puede reutilizar el PCM mientras quepa en caché y no edites el proyecto. Comprueba renders independientes con Null Test. Pueden quedar diferencias numéricas y las pistas congeladas conservan el audio previo.
+- **Arco vivo** (`bowMotion`) usa Arco avanzado y Detalle acústico. Mantén Mi4 cuatro segundos y liga Fa4, después Si4. Escucha el cambio de dirección y el tiempo de enlace según el salto. Natural permite variación de afinación y vibrato. En pizzicato, col legno, armónicos y violín eléctrico no se aplica el modelo de fricción.
+- **Divisi** reparte una sección entre las notas de un mismo clip y canal. Con seis violinistas y un acorde de tres notas simultáneas se asignan dos por nota. Con más notas que plazas se preservan todas compartiendo plazas. Desactívalo para doblar cada nota con la sección entera.
+- **Grabaciones** se importan en Interpretación para el instrumento y articulación seleccionados. Usa por ejemplo C4_v1_rr1.wav y C4_v1_rr2.wav, o FLAC. C4 es MIDI 60. Las capas v1, v2 se ordenan por intensidad y rr por toma. Hasta 256 zonas por pista. La primera carga con mezcla a cero activa un 35 % de grabación. Ajusta `takeMix` antes del siguiente ataque. El sonido nativo vuelve al agotarse la toma y cubre las notas a más de cuatro semitonos de la raíz. Guarda en .vdawpack para incluir el audio.
 - **Arco avanzado.** En V-Orchestral Strings activa Arco avanzado y prueba Cámara o Rock sobre la misma frase. Elige un modelo de sección para ajustar Intérpretes e independencia en Ensemble. Cero conserva el tamaño del modelo. En un solista usa legato y ajusta el enlace entre notas contiguas.
 - **V-Guitar Pro.** En Técnica activa Interpretación avanzada. Ajusta dureza y ángulo de púa, prueba el freno con palm mute y compara un bend con una nota sostenida. El armónico crece en notas eléctricas largas. Los proyectos anteriores conservan el modo clásico hasta que lo actives.
 - **Un Piano Roll, dos interpretaciones.** En Instrument Rack deja la primera ruta neutra y prueba Doble suave en la segunda. El retraso se mide en porcentaje de una semicorchea. Con Solo notas evitas enviar la expresión del clip a esa capa. La duración afecta a las notas programadas. En directo suelta la tecla para terminar.
@@ -1745,7 +1748,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-893 parámetros de 40 familias en v219. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+896 parámetros de 40 familias en v220. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -2229,7 +2232,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | sampleMix | Muestras | number | 0 a 100 | 1 | 70 | — | Sí | — |
 | touch | Curva | number | -90 a 90 | 1 | 0 | — | Sí | — |
 
-#### V-Orchestral Strings · vorchestra · 26
+#### V-Orchestral Strings · vorchestra · 29
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2252,6 +2255,9 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | bright | Brillo | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
 | expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
 | gain | Ganancia | number · % | 0 a 120 | 1 | 75 | — | Sí | — |
+| bowMotion | Arco vivo | boolean | — | — | true | — | No | — |
+| divisi | Divisi | boolean | — | — | true | — | No | — |
+| takeMix | Grabación | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | advanced | Arco avanzado | boolean | — | — | true | — | No | — |
 | direction | direction | string | — | — | "auto" | auto · down · up | No | — |
 | players | Intérpretes | number | 0 a 8 | 1 | 0 | — | Sí | — |

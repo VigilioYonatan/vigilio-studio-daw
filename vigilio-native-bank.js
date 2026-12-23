@@ -1,4 +1,4 @@
-/* Vigilio · Bancos nativos v219. No PCM or project data in catalogue entries. */
+/* Vigilio · Bancos nativos v220. No PCM or project data in catalogue entries. */
 window.VigilioNativeBank=(()=>{
 'use strict';
 const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -114,7 +114,7 @@ function settings(e){
   const preset=g==='pulse'?{style:'spiccato',pressure:79,speed:78,contact:64,friction:33,attack:16,release:67,vibrato:11}:
    g==='score'?{style:'sustain',pressure:71,contact:38,body:69,attack:128,release:310,spread:88,vibrato:47,glide:244}:
    {style:'legato',pressure:62,contact:46,friction:17,attack:51,release:145,vibrato:31,spread:61};
-  return {...api.defaults,model:m,rate:low?4.9:5.7,bright:low?61:51,...preset};
+  return {...api.defaults,model:m,advanced:true,bowMotion:true,acousticDetail:true,divisi:true,rate:low?4.9:5.7,bright:low?61:51,...preset};
  }
  case 'vwoodwinds':{
   const {family}=window.VigilioWoodwinds.get(m);
