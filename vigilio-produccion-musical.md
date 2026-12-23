@@ -1745,14 +1745,18 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-882 parámetros de 40 familias en v217. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+888 parámetros de 40 familias en v218. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
-#### Vigilio Synth · synth · 317
+En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
+
+#### Vigilio Synth · synth · 323
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Aon | ON | number | 0 a 1 | 1 | 1 | — | No | No |
-| Amode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
+| Amode | MOTOR | number | 0 a 7 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI · 6 = FM HD · 7 = PM HD | No | No |
+| AratioHD | RATIO | number | 1 a 16 | 1 | 2 | — | No | No |
+| AspreadMode | Distribución unison | number | 0 a 3 | 1 | 0 | 0 = Lineal · 1 = Centro · 2 = Extremos · 3 = Curva S | No | No |
 | Awave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
 | AbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
 | Aoct | OCT | number | -3 a 3 | 1 | 0 | — | Sí | Sí |
@@ -1771,7 +1775,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Awarp | WARP | number | 0 a 5 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal · 5 = Hard Sync | No | No |
 | Aamount | AMOUNT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Aroute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
-| AmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
+| AmorphMode | MORPH | number | 0 a 6 | 1 | 0 | 0 = Morph OFF · 1 = Tilt · 2 = Odd/Even · 3 = Shift · 4 = Formant · 5 = Peine · 6 = Metal | No | No |
 | AmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | AmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | Sí | Sí |
 | AsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | Sí | Sí |
@@ -1779,7 +1783,9 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | AgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
 | AgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
 | Bon | ON | number | 0 a 1 | 1 | 0 | — | No | No |
-| Bmode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
+| Bmode | MOTOR | number | 0 a 7 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI · 6 = FM HD · 7 = PM HD | No | No |
+| BratioHD | RATIO | number | 1 a 16 | 1 | 2 | — | No | No |
+| BspreadMode | Distribución unison | number | 0 a 3 | 1 | 0 | 0 = Lineal · 1 = Centro · 2 = Extremos · 3 = Curva S | No | No |
 | Bwave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
 | BbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
 | Boct | OCT | number | -3 a 3 | 1 | 0 | — | Sí | Sí |
@@ -1798,7 +1804,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Bwarp | WARP | number | 0 a 5 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal · 5 = Hard Sync | No | No |
 | Bamount | AMOUNT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Broute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
-| BmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
+| BmorphMode | MORPH | number | 0 a 6 | 1 | 0 | 0 = Morph OFF · 1 = Tilt · 2 = Odd/Even · 3 = Shift · 4 = Formant · 5 = Peine · 6 = Metal | No | No |
 | BmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | BmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | Sí | Sí |
 | BsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | Sí | Sí |
@@ -1806,7 +1812,9 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | BgrnLen | LEN | number | 15 a 350 | 1 | 80 | — | No | No |
 | BgrnSpread | SPREAD | number | 0 a 100 | 1 | 18 | — | No | No |
 | Con | ON | number | 0 a 1 | 1 | 0 | — | No | No |
-| Cmode | MOTOR | number | 0 a 5 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI | No | No |
+| Cmode | MOTOR | number | 0 a 7 | 1 | 0 | 0 = WT · 1 = SAMPLE · 2 = GRANULAR · 3 = SPECTRAL · 4 = ADDITIVE · 5 = MULTI · 6 = FM HD · 7 = PM HD | No | No |
+| CratioHD | RATIO | number | 1 a 16 | 1 | 2 | — | No | No |
+| CspreadMode | Distribución unison | number | 0 a 3 | 1 | 0 | 0 = Lineal · 1 = Centro · 2 = Extremos · 3 = Curva S | No | No |
 | Cwave | WT | number | 0 a 5 | 1 | 0 | 0 = Basic Shapes · 1 = Harmonic Morph · 2 = Digital Growl · 3 = Hollow · 4 = Bright Stack · 5 = Custom WAV | No | No |
 | CbasicExact | Basic Shapes · posiciones exactas | number | 0 a 1 | 1 | 0 | — | No | No |
 | Coct | OCT | number | -3 a 3 | 1 | 0 | — | Sí | Sí |
@@ -1825,7 +1833,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | Cwarp | WARP | number | 0 a 5 | 1 | 0 | 0 = OFF · 1 = BEND · 2 = FM internal · 3 = AM internal · 4 = RM internal · 5 = Hard Sync | No | No |
 | Camount | AMOUNT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | Croute | ROUTE | number | 0 a 2 | 1 | 1 | 0 = MAIN · 1 = F1 · 2 = F2 | No | No |
-| CmorphMode | MORPH | number | 0 a 4 | 1 | 0 | — | No | No |
+| CmorphMode | MORPH | number | 0 a 6 | 1 | 0 | 0 = Morph OFF · 1 = Tilt · 2 = Odd/Even · 3 = Shift · 4 = Formant · 5 = Peine · 6 = Metal | No | No |
 | CmorphAmt | M AMT | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | CmorphPos | M POS | number | 0 a 100 | 1 | 50 | — | Sí | Sí |
 | CsmpPos | POS | number | 0 a 100 | 0.5 | 0 | — | Sí | Sí |
@@ -1841,7 +1849,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 | grainSeed | GRAIN SEED | number | 0 a 65535 | 1 | 0 | — | No | No |
 | wtInterpolation | Interpolación wavetable | number | 0 a 1 | 1 | 0 | — | No | No |
 | outputClean | Salida del Synth | number | 0 a 1 | 1 | 0 | 0 = Procesada · 1 = Limpia | No | No |
-| driveOversampling | Oversampling de Drive y salida | number | 0 a 2 | 1 | 0 | 0 = 1× · 1 = 2× · 2 = 4× | No | No |
+| driveOversampling | Oversampling de Drive y salida | number | 0 a 3 | 1 | 0 | 0 = 1× · 1 = 2× · 2 = 4× · 3 = Auto HD | No | No |
 | comp3b | Compresión 3 bandas | number | 0 a 1 | 1 | 0 | — | No | No |
 | bodeSingleSide | Modo BODE | number | 0 a 1 | 1 | 0 | 0 = Modulación en anillo · 1 = Desplazamiento de frecuencia | No | No |
 | bodeAlignSsb | Alinear SSB | number | 0 a 1 | 1 | 0 | — | No | No |
@@ -2852,7 +2860,7 @@ En JSON usa el tipo exacto que publica el control. Por ejemplo, un índice de mo
 | `bModAMode`, `bModADepth` | `0` apagado, `1` FM, `2` RM, `3` AM, `4` PM senoidal con A en WT. 5–8 eligen FM, RM, AM o PM desde C. La profundidad se expresa de `0` a `100`. Comprueba que ambos osciladores cubran la nota y su velocidad en el mapa. |
 | `compMB`, `comp3b` | Para usar el compresor interno de tres bandas, activa el módulo y configura `comp3b: 1`. `compMB` por sí solo ajusta el carácter del compresor de una banda. |
 | `bodeSingleSide` | `0` modulación en anillo, `1` desplazamiento SSB. La ruta SSB actual añade 255 muestras de retardo en la rama procesada. Compara bypass y mezcla parcial en mono antes de decidir la cantidad. |
-| `driveOversampling`, `matrixDetail`, `AmorphMode` | Oversampling de Drive de `0` a `2` (1×, 2×, 4×). `matrixDetail: 1` usa una cuadrícula adaptativa, según las rutas. `AmorphMode` acepta `0–4`. Escucha un cambio por vez y comprueba carga y transitorios. |
+| `driveOversampling`, `matrixDetail`, `AmorphMode` | Oversampling de Drive de `0` a `3` (1×, 2×, 4×, Auto HD). `matrixDetail: 1` usa una cuadrícula adaptativa, según las rutas. `AmorphMode` acepta `0–6`. Escucha un cambio por vez y comprueba carga y transitorios. |
 | `mb.params.solo` | Entero `-1` para oír todas las bandas. `0`, `1` y `2` aíslan grave, medio y agudo. Conserva el estado de las demás bandas cuando ajustes una sola. |
 | `sat.params.mode` | Entero de `0` a `7`. En esta compilación, `5` es Asym Grit. Iguala la ganancia de salida al comparar. |
 | `rack.params.chains`, `rack.params.macros` | Conserva el ID y nombre de cada rama. Cada macro utilizable tiene `name`, `val` de 0 a 100 y `targets` con sus destinos y rangos. Para destinos de rama, verifica el índice de `chain` después de reordenar. |

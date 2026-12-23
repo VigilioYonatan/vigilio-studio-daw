@@ -22,6 +22,14 @@
 
 ![Vigilio Studio showing the DnB template in Arrangement with the transport and Piano Roll](media/arrangement.png)
 
+## Vigilio Synth HD
+
+- On OSC A, B or C, open **Forma**. **Motor FM** and **Filo PM** set up the selected oscillator in one undoable step. Play a new note after changing unison. The integer **Ratio** sets modulator cycles per carrier cycle. **Amount** sets depth and **WT POS** adds the second modulator harmonic. These are periodic two-partial modes. Use the separate B→A control for audio-rate cross-modulation.
+- Try **Peine** or **Metal** under Spectral Morph. In **Width**, select a tuning and pan distribution. With four or more voices, compare center and edge weighting at the same level. **Matrix** shows the base value and the estimated sum of internal routes for the displayed voice before smoothing.
+- **Global → Auto HD** sets Drive and output oversampling to 4× below 88.2 kHz, 2× from 88.2 kHz and 1× from 176.4 kHz. Existing settings stay unchanged. HD tables adapt cycle resolution to the modulation and limit harmonics by pitch and sample rate.
+- In the resource panel, opt into **Preparar solo en alta carga** to prepare eligible clips on Play when the estimated overlap reaches 48 oscillator voices. The cache uses the selected memory budget, adds preparation time and repeats the same random take in loops. It does not replace the export or prepare live keyboard notes.
+- Web Audio renders the audio graph. Classic analysis, HD cycles and HD unison rotation can use embedded WebAssembly SIMD with a JavaScript fallback. Developers can rebuild it with AssemblyScript 0.28.9 and `node tools/build-synth-vector.cjs`. Verify with `node tools/test-synth-hd.cjs`. To stress automatic preparation, run `tools/test-large-session.cjs` with `VD_LARGE=1`, `VD_DENSE=1` and `VD_SECONDS=10`.
+
 ## Vigilio Academy
 
 Open **Tutorial** or press **Alt + U**. Start with **01 · Teoría musical** (156 lessons and 24 workshops) or **02 · Composición** (100 lessons). The Spanish floating guide compares two musical examples, lets you isolate layers and transpose, and checks answers and missing notes. Your progress stays in this browser.

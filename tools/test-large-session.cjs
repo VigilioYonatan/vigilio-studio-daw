@@ -1,6 +1,7 @@
 // Compare before/after on the same Chromium host. Measure the hot paths
 // separately from rendering. Avoid timing assertions on shared runners.
 // VD_LARGE=1 runs prepared playback. VD_SECONDS=60 exercises loop turnover.
+// VD_DENSE=1 tests automatic preparation with distinct synth tunings.
 // VD_ACTIVE=16 keeps 112 other tracks outside the loop. VD_LIVE_SYNTH=1
 // disables preparation. Set VD_MAX_CUT_MS on a dedicated audio test host.
 const {chromium,openStudio}=require('./studio-test-page.cjs');
@@ -15,9 +16,10 @@ const fs=require('node:fs');
   await p.reload();
   await p.waitForFunction(()=>window.__vdIdbRestored&&window.measureDAW);
   await p.waitForTimeout(400);
-  const stats=await p.evaluate(async ({processOverride,live,seconds,active,raw,profile,flat})=>{
+  const stats=await p.evaluate(async ({processOverride,live,seconds,active,raw,profile,flat,dense})=>{
    const a=measureDAW,P=a.P;
    const check=(v,m)=>{if(!v)throw Error(m);};
+   if(dense)check(!raw&&active>=16,'VD_DENSE needs at least 16 active tracks with preparation enabled');
    const track=P.tracks.find(t=>t.kind==='serum');
    P.tracks=Array.from({length:128},(_,i)=>({...structuredClone(track),id:'large'+i,name:'Layer '+i,busId:null,devices:[],solo:false,mute:false,vol:.01}));
    P.clips=Array.from({length:8192},(_,i)=>({id:'clip'+i,track:i%128,name:'Test',kind:'midi',start:i>>7,len:1,
@@ -68,6 +70,7 @@ const fs=require('node:fs');
      if(flat)Object.assign(tr,{eqLow:0,eqMid:0,eqHigh:0});
      const state=s3SerumApi.initialSynthState();
      Object.assign(state.patch,{Alevel:55,Auni:3,Arand:0,F1on:1,Aroute:1,F1drive:12,F1cut:58,F1res:8,lfoRate:7,lfoDepth:95,matrixDetail:1});
+     if(dense)state.patch.Afine=i%41-20;
      state.routes=[['LFO1','F1cut',20],['LFO1','Alevel',18]];
      P.serumStates[tr.id]=state;
      Object.assign(P.clips[i],{start:i<active?0:4+i%3*2,len:2,notes:[{s:0,d:30,p:42+i%24,v:95}]});
@@ -79,17 +82,20 @@ const fs=require('node:fs');
     }
     const ctx=vdGetMasterCtx(),size=document.querySelector('#vdRehearsalSize');
     if(size)size.value='256';
-    const t=performance.now();
-    if(!raw)await a.prepareRehearsal(()=>{});
-    stats.prepared=a.rehearsalBuffers.size;
-    stats.prepareMs=Math.round(performance.now()-t);
-    stats.pcmMiB=+[...a.rehearsalBuffers.values()].reduce((sum,e)=>sum+e.buffer.length*8/1048576,0).toFixed(2);
-    check(stats.pcmMiB<=256,'cache budget');
     const before=window.__vdPerfStats.rehearsalHits||0;
     const cutsBefore=ctx.playbackStats?.underrunDuration;
     stats.sampleRate=ctx.sampleRate;
     stats.bufferMs=1000*ctx.baseLatency;
-    await app.startPlayback(0);
+    const t=performance.now();
+    if(dense){
+     document.querySelector('#vdDenseCache').checked=true;
+     await app.startPlayback(0);
+    }else if(!raw)await a.prepareRehearsal(()=>{});
+    stats.prepared=a.rehearsalBuffers.size;
+    stats.prepareMs=Math.round(performance.now()-t);
+    stats.pcmMiB=+[...a.rehearsalBuffers.values()].reduce((sum,e)=>sum+e.buffer.length*8/1048576,0).toFixed(2);
+    check(stats.pcmMiB<=256,'cache budget');
+    if(!dense)await app.startPlayback(0);
     await new Promise(done=>setTimeout(done,400));
     const old=ctx.playbackStats?.underrunDuration,wall=performance.now(),at=ctx.currentTime;
     stats.startupCutsMs=Number.isFinite(old)?Math.round((old-cutsBefore)*1000):null;
@@ -141,7 +147,7 @@ const fs=require('node:fs');
    return stats;
   },{processOverride:!!process.env.VD_BENCH_HTML,live:process.env.VD_LARGE==='1',
    seconds:Math.max(1,Number(process.env.VD_SECONDS)||2.5),active:Math.min(128,Math.max(1,Number(process.env.VD_ACTIVE)||128)),
-   flat:process.env.VD_FLAT_EQ==='1',profile:process.env.VD_PROFILE||'',raw:process.env.VD_LIVE_SYNTH==='1'});
+   flat:process.env.VD_FLAT_EQ==='1',profile:process.env.VD_PROFILE||'',dense:process.env.VD_DENSE==='1',raw:process.env.VD_LIVE_SYNTH==='1'});
   console.log(stats);
   if(process.env.VD_MAX_CLOCK_DELTA_MS!==undefined){
    if(!(Math.abs(stats.clockDeltaMs)<=Number(process.env.VD_MAX_CLOCK_DELTA_MS)))throw Error('Audio clock target not met');
