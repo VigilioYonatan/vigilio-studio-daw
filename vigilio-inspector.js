@@ -1,4 +1,4 @@
-/* Vigilio Inspector v218 */
+/* Vigilio Inspector v219 */
 window.VigilioInspector=(()=>{
  'use strict';
  const transforms=t=>t.devices?.some(d=>d.type==='midifx'&&d.on&&VigilioMidiRacks.changesNotes(d.params));

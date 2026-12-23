@@ -1,4 +1,4 @@
-/* Vigilio Orchestral Strings v218 */
+/* Vigilio Orchestral Strings v219 */
 window.VigilioOrchestralStrings=(()=>{
 'use strict';
 const pid='vorchestra',clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -54,7 +54,7 @@ function audition(model,style){
  return [note(m.root+7,0,8,97)];
 }
 const defaults={advanced:false,direction:'auto',model:'violin',style:'sustain',natural:true,...Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v[3]]))};
-const spec={advanced:true,direction:['auto','down','up'],model:Object.keys(models),style:Object.keys(arts),natural:true,...Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.slice(1,3)]))};
+const spec={acousticDetail:true,advanced:true,direction:['auto','down','up'],model:Object.keys(models),style:Object.keys(arts),natural:true,...Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.slice(1,3)]))};
 const cc={wheel:'vibrato',timbre:'contact',expression:'expression',pressure:'pressure',breath:'pressure',bend:'bend'};
 function convert(lane,x){
  if(!Object.hasOwn(cc,lane)||!Number.isFinite(x))return {};
@@ -72,12 +72,15 @@ function partial(m,n){
  return null;
 }
 const cache=new WeakMap();
-function wave(ctx,m,kind,seat,position=0){
+function wave(ctx,m,kind,seat,position=0,keyNote=null){
  let bag=cache.get(ctx);
  if(!bag)cache.set(ctx,bag=new Map());
- const key=m.id+':'+kind+':'+seat+':'+position;
+ const key=m.id+':'+kind+':'+seat+':'+position+':'+keyNote;
  if(!bag.has(key)){
   const re=new Float32Array(97),im=new Float32Array(97);
+  // A fixed body responds to the actual partial frequencies. Resonance
+  // peaks therefore move between harmonics as the left hand changes notes.
+  const f0=keyNote===null?0:440*2**((keyNote-69)/12);
   for(let h=1;h<im.length;h++){
    let a=h**(-m.slope);
    if(kind==='pizzicato')a*=Math.sin(Math.PI*h*.21)*Math.exp(-h*.045);
@@ -92,9 +95,18 @@ function wave(ctx,m,kind,seat,position=0){
     a*=h**(-tilt)*notch*(1+.14*Math.sin(1.79*h+seat*.67));
     if(m.id!=='electricViolin')a*=h===1?.67:h===2?.59:h<7?.93:1.26;
    }
+   if(f0){
+    const f=h*f0;
+    const body=(center,width)=>1/(1+((f-center)/(center*width))**2);
+    const plate=.57+.55*body(.59*m.wood,.14)+.88*body(.92*m.wood,.10)
+     +.63*body(1.14*m.wood,.075)+.53*body(2.16*m.wood,.15)
+     +.37*body(m.bridge,.18)-.24*body(.74*m.bridge,.085);
+    a*=plate*(h===1?.86:h===2?1.33:h>9?.79:1)*(1+.17*Math.sin(h*3.8+seat*.6));
+   }
    const phase=h*seat*.88+.5*Math.sin(h*1.32+seat);
    re[h]=a*Math.sin(phase);im[h]=a*Math.cos(phase);
   }
+  if(bag.size>=256)bag.delete(bag.keys().next().value);
   bag.set(key,ctx.createPeriodicWave(re,im));
  }
  return bag.get(key);
@@ -177,6 +189,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   release.gain.setValueAtTime(current,at);
   release.gain.linearRampToValueAtTime(0,Math.min(stop,at+fade));
  };
+ const detail=p.acousticDetail===true&&!pluck&&!harmonic&&a.id!=='electricViolin';
  const resonant=voices===1&&m.id!=='electricViolin'&&!stick&&!harmonic;
  const peak=strength*(stick?.55:pluck?.46:harmonic?.34:.4)*(resonant?.85:1);
  const contour=pluck?[[0,0],[attack,peak],[attack+.16*(length-attack),.53*peak],[attack+.47*(length-attack),.19*peak],[length,.018*peak]]:
@@ -205,6 +218,21 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   envelope(notch.detune,[[0,-230*bite],[attack,64*bite],[attack+.095,0]],start,skip);
   envelope(shelf.frequency,[[0,limit(a.bridge*(.87-.35*bite))],[attack+.12,limit(a.bridge*.87)]],start,skip);
  }else bridge.connect(cut);
+ if(detail){
+  // A fresh stroke bites into the string. A linked note inherits bow motion.
+  const grip=linked?.13:short?.62:advanced?.36+p.grip*.009:.86;
+  const tilt=-1430+v*1280;
+  const contour=[[0,tilt-920*grip],[attack*.87,tilt+410*grip],
+   [attack+.083,tilt-85],[attack+.29,tilt+83],[attack+.65,tilt-120]];
+  if(!held){
+   while(contour.length>1&&contour.at(-1)[0]>=length)contour.pop();
+   contour.push([length,tilt-125],[length+tail,tilt-1150]);
+  }
+  // Leave CC74 and contact independent of the pressure contour.
+  const pressureTone=node(ctx.createConstantSource());
+  pressureTone.connect(cut.detune);envelope(pressureTone.offset,contour,start,skip);
+  envelope(plate.detune,[[0,-230*grip],[attack,125*grip],[attack+.12,0]],start,skip);
+ }
  // Two early body reflections make different harmonics reinforce or cancel
  // as the player changes pitch. Feed-forward only, with no feedback tail.
  if(resonant){
@@ -235,7 +263,9 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  if(!pluck&&!short&&(interactive||p.vibrato||opts.input?.vibrato||hasLane('wheel'))){
   lfo=node(ctx.createOscillator());depth=ctx.createGain();
   const onset=ctx.createGain();
-  envelope(onset.gain,[[0,0],[delay,0],[delay+.22,1]],start,skip);
+  const vibratoArc=[[0,0],[delay,0],[delay+.22,1]];
+  if(detail)vibratoArc.push([delay+.42,.76],[delay+.75,1.12],[delay+1.1,.91]);
+  envelope(onset.gain,vibratoArc,start,skip);
   lfo.connect(onset).connect(depth);
   if(p.natural){
    // Small timbre movement follows the vibrato, including CC1 changes.
@@ -271,8 +301,16 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   }
   const stress=ctx.createGain();stress.gain.value=52*scale;
   drift.connect(stress).connect(bridge.gain);
+  if(detail){
+   const drag=ctx.createGain();
+   drag.gain.value=3600*scale;
+   drift.connect(drag).connect(bow.detune);
+   const grainMotion=ctx.createGain();
+   grainMotion.gain.value=6.5*scale;
+   drift.connect(grainMotion).connect(transient.gain);
+  }
   if(lfo){
-   const pulse=ctx.createGain();pulse.gain.value=8*scale;
+   const pulse=ctx.createGain();pulse.gain.value=(detail?14:8)*scale;
    drift.connect(pulse).connect(lfo.frequency);
   }
  }
@@ -299,7 +337,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
    const stagger=(.48+.45*Math.sin(i*7.19+variation+1.5))*(pluck?.007:short?.013:.029);
    offsets.set(osc,Math.max(0,Math.min(length*.29,stagger)-skip));
   }
-  osc.setPeriodicWave(wave(ctx,instrument,kind,i,point?Math.round(point*80)/80:0));
+  osc.setPeriodicWave(wave(ctx,instrument,kind,i,point?Math.round(point*80)/80:0,detail?Math.round(midi):null));
   const natural=harmonic&&partial(instrument,midi);
   const pitchHz=natural?440*2**((natural.open-69)/12)*natural.h:freq;
   osc.frequency.value=pitchHz*2**(cents/1200);
@@ -347,9 +385,9 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
     case 'body':set(body.gain,(x-37)*.091);break;
     case 'contact':set(cut.frequency,limit(freq*1.4+a.bridge*(.26+.027*x)*(art==='tasto'?.45:art==='ponticello'?1.57:1)*(pluck?.68:1)*(.67+.43*v)));break;
     case 'bright':set(cut.detune,(x-50)*21);break;
-    case 'friction':set(grain.gain,x*(advanced?.65+p.grip*.009:1)*(stick?.0083:pluck?.0038:harmonic?.0011:resonant?.0064:.0034));break;
+    case 'friction':set(grain.gain,x*(detail?1.45:1)*(advanced?.65+p.grip*.009:1)*(stick?.0083:pluck?.0038:harmonic?.0011:resonant?.0064:.0034));break;
     case 'tremRate':if(repeat)set(repeat.frequency,x);break;
-    case 'vibrato':if(depth)set(depth.gain,x*(harmonic?.18:resonant?.73:.66));break;
+    case 'vibrato':if(depth)set(depth.gain,x*(harmonic?.18:resonant?(detail?.58:.73):.66));break;
     case 'rate':if(lfo)set(lfo.frequency,x*(1+.038*variation));break;
     case 'gain':set(level.gain,x*.01);break;
     case 'expression':if(volume)set(volume.gain,x*.01);break;

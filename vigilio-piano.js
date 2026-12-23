@@ -1,4 +1,4 @@
-/* Vigilio Piano v218 */
+/* Vigilio Piano v219 */
 // Shared by V-Piano and V-Sampler. Never bridge a velocity gap, key split or articulation.
 // Restrict each transition to half of the narrower layer so a note needs at most two sources.
 window.VigilioLayerBlend=function(zone,value,radius,zones,media){
@@ -56,7 +56,7 @@ const controls={
 const curves={normal:'Normal',soft:'Suave',hard:'Firme',custom:'Personalizada'};
 const limits={32:'Eco · 32',64:'Balanced · 64',128:'High · 128',256:'Ultra · 256'};
 const defaults={model:'concert',curve:'normal',poly:'64',repedal:true,...Object.fromEntries(Object.entries(controls).map(([k,c])=>[k,c[3]]))};
-const spec={model:Object.keys(models),curve:Object.keys(curves),poly:Object.keys(limits),repedal:true,...Object.fromEntries(Object.entries(controls).map(([k,c])=>[k,c.slice(1,3)]))};
+const spec={acousticDetail:true,model:Object.keys(models),curve:Object.keys(curves),poly:Object.keys(limits),repedal:true,...Object.fromEntries(Object.entries(controls).map(([k,c])=>[k,c.slice(1,3)]))};
 function params(input){
  const p={...defaults,...input};
  for(const [k,[,a,b,v]] of Object.entries(controls))p[k]=Number.isFinite(p[k])?clamp(p[k],a,b):v;
@@ -276,6 +276,11 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
  const soft=(held?.[67]??opts.pedal?.soft??0)/127;
  const v=velocity(p,vel/127)*(1-.28*soft),force=(.035+.965*v)**(.47+p.dynamics*.011);
  const acoustic=m[1]==='Acústico';
+ const detail=acoustic&&p.acousticDetail===true;
+ // Stable key-to-hammer variation on the arrangement clock, independent
+ // of render chunk boundaries. Live presses use the per-track take count.
+ const ordinal=detail?(opts.held?(cache.pianoPress=(cache.pianoPress||0)+1):opts.position??start-elapsed):0;
+ const touch=detail?Math.sin(n*52.17+ordinal*137.32)*.043:0;
  const natural=clamp(m[3]*2**((60-n)/47)*p.decay/100,1,22);
  const release=half=>p.release*.001*(1+half/63*p.half*.065)*(n>=90&&!ep?5:1);
  const gateEnd=start+(held?natural:duration),tail=release(opts.pedal?.half||0);
@@ -371,8 +376,8 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
  const base=gain(0,synth),f0=osc(freq,base);add(f0);
  const mix=sample(false,start);synth.gain.value=1-mix;
  if(mix<1){
-  const decayT=natural/7.6,partials=n<57?9:6;
-  const strike=clamp(v+(p.hammer-53)*.004,0,1);
+  const decayT=natural/7.6,partials=n<57||detail&&n<=76?9:6;
+  const strike=clamp(v+(p.hammer-53)*.004+touch,0,1);
   const resonating=list.some(o=>o.gateEnd>start&&[0,5,7].includes(Math.abs(o.n-n)%12));
   for(let h=1;h<=partials;h++){
    let f=freq*h*Math.sqrt(1+m[5]*p.stiffness/50*(h*h-1));
@@ -383,12 +388,30 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
      (ep?1.35:h===2?1.16:h===3 ? .93:1.4)/h**m[2];
    const profile=acoustic?measured(n,strike,h):0;
    const contact=h===1?1:.58+.48*Math.abs(Math.sin(h*Math.PI*p.strike/100));
-   const a=acoustic?(.24*baseAmplitude+1.03*profile*contact*h**(.96-m[2])):baseAmplitude;
+   let a=acoustic?(.24*baseAmplitude+1.03*profile*contact*h**(.96-m[2])):baseAmplitude;
+   if(detail&&h>1){
+    // Soft felt suppresses the top end. A hard blow excites higher modes
+    // before the lower modes have finished building.
+    const hardness=clamp(strike*1.14-.12,0,1);
+    a*=1+(.91*hardness-.32)*Math.min(1,(h-1)*.4);
+   }
    const env=h===1?base:gain(0,synth),o=h===1?f0:osc(f,env);
    const ring=resonating&&h<=3?p.resonance*.006:0;
    const tau=decayT*(1+ring)/(1+(h-1)*.26);
-   decay(env.gain,a,tau,p.attack*.001+(ep?0:.004/h));
-   if(!ep&&h<5&&!elapsed&&stop>start+.135){
+   if(detail){
+    // A coupled string has two loss rates. Anchor both stages on seek
+    // so resuming in the decay cannot produce a second hammer blow.
+    const hit=p.attack*.001+.005/h;
+    const fast=.044+.056/h,slow=tau*(h<3?1.36:1.07);
+    const weight=clamp(.32+.049*h+.08*strike,.37,.77);
+    const at=t=>a*(weight*Math.exp(-t/fast)+(1-weight)*Math.exp(-t/slow));
+    const peak=Math.min(stop-.002,start+(elapsed?.002:hit)),age=Math.max(0,elapsed-hit);
+    const g=env.gain;
+    g.setValueAtTime(0,start);g.linearRampToValueAtTime(at(age),peak);
+    for(const t of [.027,.075,.156,.32])if(t>age&&peak+t-age<stop)g.linearRampToValueAtTime(at(t),peak+t-age);
+    g.setTargetAtTime(0,peak+Math.max(0,.32-age),slow);
+   }else decay(env.gain,a,tau,p.attack*.001+(ep?0:.004/h));
+   if(!detail&&!ep&&h<5&&!elapsed&&stop>start+.135){
     // Coupled strings lose energy quickly at first, then ring more slowly.
     env.gain.setTargetAtTime(a*(h===1 ? .64:.48),start+.069,.026);
     env.gain.setTargetAtTime(0,start+.124,tau*1.21);
@@ -416,10 +439,18 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
     add(osc(f,edge));
    }
   }
+  if(detail&&p.resonance){
+   // Early soundboard reflection stays inside the synthetic path.
+   // The dry signal and the reflection share pedal, note-off and steal.
+   const plate=filter('bandpass',m[7]*(1.05+.17*position),1.17,synth);
+   const reflection=ctx.createDelay(.012);
+   reflection.delayTime.value=.0026+.0008*position;
+   base.connect(reflection).connect(gain(.005*p.resonance,plate));
+  }
   if(p.unison&&m[6]&&n>31){
    const g=gain(0,synth);
    decay(g.gain,acoustic ? .27*measured(n,strike,1):.39,decayT*1.28,.007);
-   const cents=m[6]*p.unison/5500;
+   const cents=m[6]*p.unison/5500*(detail?1.64+.43*Math.sin(n*3.3):1);
    add(osc(freq*2**(cents/12),g));
    if(!ep&&n>=45&&freq*2<ctx.sampleRate*.42){
     const z=gain(0,synth);
@@ -429,7 +460,8 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
   }
   if(freq*4<ctx.sampleRate*.42){
    const g=gain(0,synth),ring=p.model==='toy'||p.model==='prepared';
-   decay(g.gain,(ep ? .18:acoustic ? .35:.51)*(.12+v)*p.hammer/57,ring ? .18:.017+decayT*.045);
+   if(detail)decay(g.gain,(.105+.55*strike**2)*p.hammer/57,.017+.024*strike,.0018);
+   else decay(g.gain,(ep ? .18:acoustic ? .35:.51)*(.12+v)*p.hammer/57,ring ? .18:.017+decayT*.045);
    add(osc(freq,g,hammerWave(ctx,p,m,v)));
   }
  }
@@ -440,11 +472,13 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
   const b=ctx.createBufferSource();b.buffer=noise(ctx);
   const g=gain(0,filter('bandpass',f,.75,amp));
   g.gain.setTargetAtTime(amount,t,.0006);g.gain.setTargetAtTime(0,t+.002,len*.16);
-  b.connect(g);add(b,t,(n%17)*.05,Math.min(stop,t+len));
+  const offset=detail&&t===start?Math.abs(n*.117+touch*8)%1:(n%17)*.05;
+  b.connect(g);add(b,t,offset,Math.min(stop,t+len));
  }
  if(!elapsed){
   tick(start,m[4]*p.action*.008*(.34+v)*(1-mix),900+v*3300,.034);
   if(!ep){
+   if(detail)tick(start,m[4]*p.action*.012*(1-mix)*(.3+v),m[7]*1.41,.093);
    tick(start,m[4]*p.action*.027*(.55+v)*(1-mix),190+freq*.48,.087);
    tick(start,m[4]*p.action*.026*(.46+v)*(1-mix),m[7]*.47,.055);
   }
@@ -589,7 +623,7 @@ function localBank(){
 }
 function patchOf(p){
  const values=params(p);
- return Object.fromEntries(Object.keys(defaults).map(k=>[k,values[k]]));
+ return {...Object.fromEntries(Object.keys(defaults).map(k=>[k,values[k]])),acousticDetail:values.acousticDetail===true};
 }
 function bankBar(ui){
  return '<details class="vp-bank" '+(ui.open?'open':'')+'><summary>Mis sonidos · A/B</summary><div class="vp-row"><button data-vp-copy>Guardar referencia</button><button data-vp-swap '+(ui.other?'':'disabled')+'>Escuchar '+(ui.b?'A':'B')+'</button><input data-vp-name aria-label="Nombre del sonido" maxlength="48" placeholder="Nombre del sonido"><button data-vp-save>Guardar</button><select aria-label="Mis sonidos" data-vp-presets><option value="">Mis sonidos</option></select></div><p>Guarda los controles en este navegador. La afinación por tecla y los archivos WAV se conservan en el proyecto.</p></details>';
@@ -702,7 +736,7 @@ function panel(tr,input,{vk,vsw,keys}){
  return '<div class="vp-shell">'+VigilioInstrumentArt.header('vpiano')+'<div class="vp-row">'+sel('model',models)+sel('poly',limits)+'<button data-vp-demo>▶ Frase</button></div>'+
  '<div class="vp-stage"><div class="vp-display">'+VigilioInstrumentArt.draw('vpiano',p.model,m,p)+'<div class="vp-frame"><div class="vp-strings">'+bars+'</div><b>'+(zones.some(z=>z?.bank===c5Bank)&&m[1]==='Acústico'&&p.sampleMix?'C5 STEREO':m[1].toUpperCase())+' &nbsp; / &nbsp; '+m[0]+'</b><output data-vp-notes>A0 — C8</output></div></div>'+
  '<div class="vp-touch"><svg viewBox="0 0 128 52" aria-label="Curva de velocidad"><path d="M0 24H128M64 0V50M0 48L128 2" stroke="#534739" fill="none"/><path data-vp-curve d="'+curvePath(p)+'" stroke="#eec481" stroke-width="2" fill="none"/><circle data-vp-dot cx="2" cy="48" r="3" fill="#74ffdb"/></svg>'+sel('curve',curves)+'</div></div>'+
- '<div class="vp-row">'+pedals+vsw('repedal','Repedal')+'</div><div class="vp-tabs">'+tabs.map((t,i)=>'<button aria-pressed="'+(i===ui.tab)+'" data-vp-tab="'+i+'">'+t+'</button>').join('')+'</div>'+
+ '<div class="vp-row">'+pedals+vsw('repedal','Repedal')+(models[p.model][1]==='Acústico'?vsw('acousticDetail','Detalle acústico'):'')+'</div><div class="vp-tabs">'+tabs.map((t,i)=>'<button aria-pressed="'+(i===ui.tab)+'" data-vp-tab="'+i+'">'+t+'</button>').join('')+'</div>'+
  sections[ui.tab]()+bankBar(ui)+'<details><summary>Cómo tocar</summary><p>Soft suaviza el ataque. Sostenuto recoge solo las teclas que ya pulsaste. Sustain prolonga todas las notas. Dibuja CC64 de 1 a 63 para medio pedal o desde 64 para sostener. Repedal permite recuperar una cola en 75 ms. Usa Curva en Espacio con respuesta Personalizada. El límite de voces se aplica por pista.</p></details>'+keys+'</div>';
 }
 function visual(host,tr,active,last,info={}){

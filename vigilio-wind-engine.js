@@ -1,4 +1,4 @@
-/* Vigilio Wind Engine v218 */
+/* Vigilio Wind Engine v219 */
 window.VigilioWindEngine=(()=>{
 'use strict';
 const sharedControls={
@@ -26,7 +26,7 @@ const sharedControls={
 function create({pid,models,arts,defaultModel,overrides={},spectrum,register}){
  const controls={...sharedControls,...overrides};
 const defaults={model:defaultModel,style:'sustain',natural:true,...Object.fromEntries(Object.entries(controls).map(([k,c])=>[k,c[3]]))};
-const spec={natural:true,model:Object.keys(models),style:Object.keys(arts),...Object.fromEntries(Object.entries(controls).map(([k,c])=>[k,c.slice(1,3)]))};
+const spec={acousticDetail:true,natural:true,model:Object.keys(models),style:Object.keys(arts),...Object.fromEntries(Object.entries(controls).map(([k,c])=>[k,c.slice(1,3)]))};
 const get=id=>Object.hasOwn(models,id)?models[id]:models[defaultModel];
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function sanitize(params){
@@ -40,19 +40,34 @@ function sanitize(params){
  return p;
 }
 const cache=new WeakMap();
-function wave(ctx,m,midi,natural){
+// Smooth changes by register. Velocity and CC2 stay continuous after this table.
+function bore(m,h,frequency){
+ const peak=(center,width)=>1/(1+((frequency-center)/width)**2);
+ switch(m.family){
+  case 'flute':return h===1?1:h===2?.82:1.3+.49*peak(2450,670);
+  case 'sax':return (h===1?.91:h===2?1.19:h===3?1.46:h%2?.94:.77)
+   *(.87+.5*peak(m.bell*1.35,300)+.31*peak(m.edge*.86,510));
+  case 'clarinet':return 1+.42*peak(m.bell*1.6,390);
+  case 'double':return (h===1?.87:1)*(.9+.52*peak(m.bell,360));
+  default:return (h===1?.69:h===2?1.13:1)*(.87+.75*peak(m.bell,440)+.6*peak(m.edge*.8,660));
+ }
+}
+function wave(ctx,m,midi,natural,detail){
  let bag=cache.get(ctx);
  if(!bag)cache.set(ctx,bag=new Map());
  const band=register?register(m,midi,natural):0;
- const key=register?m.name+'/'+band+(natural?'/n':''):m;
+ const note=Math.round(midi);
+ const key=detail?m.name+'/'+band+'/'+note+'/detail'+(natural?'/n':''):register?m.name+'/'+band+(natural?'/n':''):m;
  if(!bag.has(key)){
   const re=new Float32Array(97),im=new Float32Array(97);
   for(let h=1;h<im.length;h++){
-   const amplitude=spectrum?spectrum(m,h,band,natural):(h%2?1:m.even)*Math.pow(h,-m.slope);
-   const phase=.56*Math.log(h)+.14*Math.sin(h*1.7);
+   let amplitude=spectrum?spectrum(m,h,band,natural):(h%2?1:m.even)*Math.pow(h,-m.slope);
+   if(detail)amplitude*=bore(m,h,440*h*2**((note-69)/12));
+   const phase=.56*Math.log(h)+.14*Math.sin(h*1.7)+(detail&&m.family==='sax'?.63*Math.sin(1.49*h):0);
    re[h]=amplitude*Math.sin(phase);
    im[h]=amplitude*Math.cos(phase);
   }
+  if(bag.size>=192)bag.delete(bag.keys().next().value);
   bag.set(key,ctx.createPeriodicWave(re,im));
  }
  return bag.get(key);
@@ -108,13 +123,15 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  const baseAttack=p.attack*.001*m.rise*(1.32-.56*v)*(linked?.55:accent||short?.63:1);
  const attack=Math.min(len*.48,Math.max(.003,bind?transition:baseAttack*(1+.16*strike)));
  const tongue=linked?0:p.tongue*.01*(1+.13*breath);
- const sax=m.family==='sax';
+ const sax=m.family==='sax',flute=m.family==='flute',brass=!m.family;
+ const detail=p.acousticDetail===true;
  const tone=ctx.createOscillator(),filter=ctx.createBiquadFilter(),body=ctx.createBiquadFilter(),bell=ctx.createBiquadFilter();
  const gateAmp=ctx.createGain(),flow=ctx.createGain(),exp=ctx.createGain(),master=ctx.createGain();
  const sources=[tone];
- tone.setPeriodicWave(wave(ctx,m,midi,natural));
+ tone.setPeriodicWave(wave(ctx,m,midi,natural,detail));
  tone.frequency.value=hz;
- const peak=(.06+.94*v**.81)*.49*(m.trim??1)*(1+.033*breath);
+ const trim=detail?(sax?.86:brass?1.17:flute?.89:1):1;
+ const peak=(.06+.94*v**.81)*.49*(m.trim??1)*(1+.033*breath)*trim;
  const accentGain=1+tongue*(accent?.58:.22);
  const entrance=sax&&!join?[[attack*.53,peak*(.19+.23*v)]]:
   natural&&!bind?[[attack*.44,peak*(m.family==='flute'?.20:.34)]]:[];
@@ -172,6 +189,22 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  const air=ctx.createBufferSource(),band=ctx.createBiquadFilter(),hiss=ctx.createGain(),puff=ctx.createGain();
  air.buffer=noise(ctx);air.loop=true;sources.push(air);
  band.type='bandpass';band.frequency.value=freq(m.airHz??m.edge*1.12);band.Q.value=m.airQ??1.18;
+ // A breath starts with a moving noise band. The bell responds later
+ // than the pitch. These envelopes never overwrite pressure or CC74.
+ if(detail){
+  const base=band.frequency.value;
+  const bite=bind?.12:tongue;
+  const edge=brass?1.35:sax?.78:flute?.32:.51;
+  ramp(band.frequency,[[0,freq(base*(1-.66*bite))],[attack,freq(base*(1+.23*bite))],[attack+.078,base]],start,elapsed);
+  ramp(bell.detune,[[0,-620*bite],[attack*1.24,160*bite],[attack+.115,0]],start,elapsed);
+  const contour=[[0,-edge*(bind?110:850)],[attack*1.4,edge*(65+315*bite)],
+   [attack+.12,0],[attack+.39,-96*edge],[attack+.71,28*edge]];
+  if(!sustained){
+   while(contour.length>1&&contour.at(-1)[0]>=len)contour.pop();
+   contour.push([len,Math.min(0,contour.at(-1)[1])],[len+tail,-940*edge]);
+  }
+  ramp(filter.detune,contour,start,elapsed);
+ }
  const airAttack=tongue*p.chiff*.01;
  ramp(puff.gain,[[0,1+(m.chiff??6)*airAttack],[attack,1+4*airAttack],[Math.min(len,attack+.051),1]],start,elapsed);
  air.connect(band).connect(hiss).connect(puff).connect(gateAmp);
@@ -194,8 +227,15 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   const swell=Math.min(.46+.09*breath,len*.55);
   const crest=swell*.28;
   const arc=[[0,bind?.98:.91],[crest,.96+.02*strike],[swell,1.045]];
+  if(detail&&len>.8){
+   // Relax after the tongue, rebuild air support, then taper the last
+   // sustained syllable. The pitch and CC lanes remain independently editable.
+   const end=sustained?1.45:len*.81;
+   arc[1][1]=sax?.83:flute?.86:.92;
+   arc.push([swell+.48*(end-swell),sax?.90:flute?.93:.97]);
+  }
   if(sustained)arc.push([1.25,.986],[2.7,1]);
-  else if(len>.2)arc.push([len*.81,.98],[len,.92],[len+tail,.61]);
+  else if(len>.2)arc.push([len*.81,.98],[len,detail&&len>.8?(sax?.72:.79):.92],[len+tail,.61]);
   if(!natural)arc.splice(0,arc.length,[0,1]);
   ramp(shape.gain,arc,start,elapsed);
   if(!opts.held){
@@ -220,7 +260,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  const vib=ctx.createOscillator(),depth=ctx.createGain(),onset=ctx.createGain();
  sources.push(vib);
  vib.connect(depth).connect(onset).connect(tone.detune);
- const wait=art==='shake'?0:p.delay/1000*(1+.14*strike);
+ const wait=art==='shake'?0:p.delay/1000*(1+.14*strike)*(detail&&sax?1.19:1);
  ramp(onset.gain,[[0,0],[wait,0],[wait+(art==='shake'?.03:p.vibRise*.001),1]],start,elapsed);
  if(natural){
   // Low-level turbulence breathes through the bore and softly varies the
@@ -229,6 +269,27 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   rateDrift.gain.value=4.2;colourDrift.gain.value=m.family==='flute'?15:23;
   motion.connect(rateDrift).connect(vib.frequency);
   motion.connect(colourDrift).connect(body.gain);
+ }
+ if(detail){
+  // Couple pressure, turbulence and vibrato to the tone before the
+  // volume gates. A closed mouthpiece must remain completely silent.
+  const roughness=ctx.createGain(),colour=ctx.createGain();
+  roughness.gain.value=(flute?3600:sax?4600:2700)*Math.sqrt(ctx.sampleRate/48000);
+  motion.connect(roughness).connect(filter.detune);
+  colour.gain.value=art==='shake'?1.1:flute?12:sax?7:4;
+  onset.connect(colour).connect(filter.detune);
+  if(flute||sax){
+   const flutter=ctx.createGain();
+   flutter.gain.value=flute?.11:.052;
+   onset.connect(flutter).connect(body.gain);
+   // The shallow amplitude component of a flute vibrato is stronger
+   // than its pitch component. Use a separate gain before the air gate.
+   if(art!=='shake'){
+    const pulse=ctx.createGain();
+    pulse.gain.value=flute?.0085:.0026;
+    onset.connect(pulse).connect(puff.gain);
+   }
+  }
  }
  if(m.shimmer){
   // Vibrato nudges the body resonance in dB, keeping the amplitude
@@ -249,7 +310,8 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  function setCutoff(set,force,bright){
   const cutoff=freq(hz*1.22+m.edge*(.05+.018*bright)*(.12+force**1.65*1.39)*(.42+v*.65));
   const opening=sax?freq(cutoff*(.55+.58*force)):cutoff;
-  const colour=opening*(1+.045*strike);
+  const toneCurve=brass?.49+v*1.14:sax?.65+.54*v:flute?.62+v*.46:.82+v*.32;
+  const colour=opening*(1+.045*strike)*(detail?toneCurve:1);
   set(filter.frequency,colour);set(excite.offset,colour);
  }
  // Retarget held gestures from their current value. Do not retrigger the
@@ -287,9 +349,9 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   if(changed('pressure'))set(bell.gain,m.bite*(sax?.07+force*v*1.26:.42+force*.87));
   if(changed('lip'))set(drift.gain,(26+1.45*p.lip)*(m.drift??1));
   if(changed('body'))set(body.gain,(p.body-40)*.102+(m.resonance??0));
-  if(changed('air'))set(hiss.gain,p.air*.00165*(m.breath??1)*(1+.18*breath));
-  if(changed('vibrato'))set(depth.gain,art==='shake'?94:p.vibrato*.46);
-  if(changed('rate'))set(vib.frequency,art==='shake'?8.3:p.rate);
+  if(changed('air'))set(hiss.gain,p.air*.00165*(m.breath??1)*(1+.18*breath)*(detail?(flute?3.1:sax?2.33:1.91)*Math.sqrt(ctx.sampleRate/48000):1));
+  if(changed('vibrato'))set(depth.gain,art==='shake'?94:p.vibrato*(detail?(flute?.24:sax?.65:brass?.36:.42):.46));
+  if(changed('rate'))set(vib.frequency,art==='shake'?8.3:p.rate*(detail?1+.045*breath:1));
   if(changed('bend'))set(bend.offset,p.bend||0);
   if(changed('growl')||changed('gain'))roughUpdate?.(set);
  }

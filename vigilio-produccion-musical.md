@@ -1745,7 +1745,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-888 parámetros de 40 familias en v218. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+893 parámetros de 40 familias en v219. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -2120,7 +2120,9 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | bodyMix | Cuerpo | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | pluckBend | Tensión | number · ct | 0 a 35 | 1 | 0 | — | Sí | — |
 
-#### V-Guitar Pro · vguitarpro · 57
+**Detalle acústico** cambia la respuesta del motor nativo a partir de la próxima nota. Se activa en pistas nuevas de V-Guitar Pro, V-Piano, V-Orchestral Strings, V-Woodwinds y V-Brass. En proyectos anteriores se conserva el timbre al cargar. Para comparar, usa la misma frase con velocidades 60, 85 y 110 y una nota larga. En vientos prueba CC2 y CC11. En cuerdas prueba arco y legato, en guitarra revisa Técnica y en piano elige un modelo acústico. El detalle respeta las capas de muestras. Al usar únicamente una muestra, compara la propia grabación.
+
+#### V-Guitar Pro · vguitarpro · 58
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2173,6 +2175,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | cable | Cable | number | 0 a 100 | 1 | 35 | — | Sí | — |
 | hum | Hum | number | 0 a 100 | 1 | 0 | — | Sí | — |
 | master | Master | number · % | 0 a 120 | 1 | 90 | — | Sí | — |
+| acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
 | advanced | advanced | boolean | — | — | true | — | No | — |
 | hardness | Dureza | number · % | 0 a 100 | 1 | 53 | — | Sí | — |
 | angle | Ángulo | number · ° | 0 a 85 | 1 | 25 | — | Sí | — |
@@ -2182,13 +2185,14 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | feedback | Armónico | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | variation | Variación | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
 
-#### V-Piano · vpiano · 38
+#### V-Piano · vpiano · 39
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | Instrumento | string | — | — | "concert" | concert · studio · upright · felt · cinema · honky · tine · reed · egrand · digital · toy · prepared | No | — |
 | curve | Respuesta | string | — | — | "normal" | normal · soft · hard · custom | No | — |
 | poly | Polifonía | string | — | — | "64" | 32 · 64 · 128 · 256 | No | — |
+| acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
 | repedal | Repedal | boolean | — | — | true | — | No | — |
 | bright | Brillo | number | 0 a 100 | 1 | 52 | — | Sí | — |
 | body | Cuerpo | number | 0 a 100 | 1 | 52 | — | Sí | — |
@@ -2225,12 +2229,13 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | sampleMix | Muestras | number | 0 a 100 | 1 | 70 | — | Sí | — |
 | touch | Curva | number | -90 a 90 | 1 | 0 | — | Sí | — |
 
-#### V-Orchestral Strings · vorchestra · 25
+#### V-Orchestral Strings · vorchestra · 26
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | Instrumento | string | — | — | "violin" | violin · viola · cello · doubleBass · electricViolin · violins · violas · cellos · basses · orchestra | No | — |
 | style | Articulación | string | — | — | "sustain" | sustain · legato · staccato · spiccato · pizzicato · tremolo · portamento · glissando · harmonics · colLegno · ponticello · tasto | No | — |
+| acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
 | pressure | Presión | number · % | 0 a 100 | 1 | 67 | — | Sí | — |
 | speed | Velocidad | number · % | 0 a 100 | 1 | 63 | — | Sí | — |
@@ -2255,10 +2260,11 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | warmth | Calidez | number · % | 0 a 100 | 1 | 54 | — | Sí | — |
 | joinMs | Enlace | number · ms | 5 a 85 | 1 | 38 | — | Sí | — |
 
-#### V-Woodwinds · vwoodwinds · 23
+#### V-Woodwinds · vwoodwinds · 24
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
 | model | Instrumento | string | — | — | "altoSax" | altoSax · tenorSax · baritoneSax · sopranoSax · flute · clarinet · bassClarinet · piccoloFlute · oboe · bassoon · englishHorn | No | — |
 | style | Articulación | string | — | — | "sustain" | sustain · legato · staccato · marcato · scoop · fall · growl · flutter · trillHalf · trillWhole · doit | No | — |
@@ -2283,10 +2289,11 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | vibRise | Entrada vib. | number · ms | 15 a 900 | 1 | 180 | — | Sí | — |
 | fallDepth | Caída | number · % | 0 a 150 | 1 | 100 | — | Sí | — |
 
-#### V-Brass · vbrass · 23
+#### V-Brass · vbrass · 24
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
 | model | Instrumento | string | — | — | "trumpetBb" | trumpetBb · trumpetC · mutedTrumpet · tenorTrombone · bassTrombone · tuba · horn · flugelhorn · cornet · piccolo · euphonium | No | — |
 | style | Articulación | string | — | — | "sustain" | sustain · staccato · marcato · legato · scoop · fall · doit · growl · flutter · shake · rip | No | — |

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v218">
+<meta name="vigilio-release" content="v219">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -2314,7 +2314,12 @@ body[data-theme="light"] .vd-woodwinds .br-caption::before{border-color:#13776d}
 .vd-orchestra [data-br-note]{flex-shrink:0}
 @container (max-width:510px){
  .vd-orchestra .br-panel{grid-template-columns:88px minmax(0,1fr);gap:6px}
- .vd-orchestra .br-head label:first-child{flex-basis:100%}
+ .vd-orchestra .br-head{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ .vd-orchestra .br-head label{grid-column:span 3;min-width:0}
+ .vd-orchestra .br-head button{grid-column:span 2;min-width:0;padding-inline:2px}
+ .vd-orchestra .br-tools:has(button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+ .vd-brass .br-head .br-natural{padding-inline:4px;font-size:10px}
+ .vd-brass .br-head{column-gap:4px}
 }
 @container (max-width:355px){
  .vd-orchestra .br-panel{grid-template-columns:1fr}
@@ -4403,7 +4408,7 @@ function vdBindDeviceButton(button,onPress) {
  .vd-brass:not(.vd-orchestra) .br-tools button{min-height:24px}
 }
 @container(max-width:300px){
- .vd-orchestra .br-head label{flex:1 1 40%}
+ .vd-orchestra .br-head .br-natural{padding-inline:1px}
  .vd-orchestra .br-head select{min-width:0;width:100%}
  .vd-orchestra .br-panel .br-scale:first-child{display:none}
  .vd-orchestra .br-panel .va-art{max-height:38px}
@@ -7884,7 +7889,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-888 parámetros de 40 familias en v218. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+893 parámetros de 40 familias en v219. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -8259,7 +8264,9 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | bodyMix | Cuerpo | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | pluckBend | Tensión | number · ct | 0 a 35 | 1 | 0 | — | Sí | — |
 
-#### V-Guitar Pro · vguitarpro · 57
+**Detalle acústico** cambia la respuesta del motor nativo a partir de la próxima nota. Se activa en pistas nuevas de V-Guitar Pro, V-Piano, V-Orchestral Strings, V-Woodwinds y V-Brass. En proyectos anteriores se conserva el timbre al cargar. Para comparar, usa la misma frase con velocidades 60, 85 y 110 y una nota larga. En vientos prueba CC2 y CC11. En cuerdas prueba arco y legato, en guitarra revisa Técnica y en piano elige un modelo acústico. El detalle respeta las capas de muestras. Al usar únicamente una muestra, compara la propia grabación.
+
+#### V-Guitar Pro · vguitarpro · 58
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -8312,6 +8319,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | cable | Cable | number | 0 a 100 | 1 | 35 | — | Sí | — |
 | hum | Hum | number | 0 a 100 | 1 | 0 | — | Sí | — |
 | master | Master | number · % | 0 a 120 | 1 | 90 | — | Sí | — |
+| acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
 | advanced | advanced | boolean | — | — | true | — | No | — |
 | hardness | Dureza | number · % | 0 a 100 | 1 | 53 | — | Sí | — |
 | angle | Ángulo | number · ° | 0 a 85 | 1 | 25 | — | Sí | — |
@@ -8321,13 +8329,14 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | feedback | Armónico | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | variation | Variación | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
 
-#### V-Piano · vpiano · 38
+#### V-Piano · vpiano · 39
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | Instrumento | string | — | — | "concert" | concert · studio · upright · felt · cinema · honky · tine · reed · egrand · digital · toy · prepared | No | — |
 | curve | Respuesta | string | — | — | "normal" | normal · soft · hard · custom | No | — |
 | poly | Polifonía | string | — | — | "64" | 32 · 64 · 128 · 256 | No | — |
+| acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
 | repedal | Repedal | boolean | — | — | true | — | No | — |
 | bright | Brillo | number | 0 a 100 | 1 | 52 | — | Sí | — |
 | body | Cuerpo | number | 0 a 100 | 1 | 52 | — | Sí | — |
@@ -8364,12 +8373,13 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | sampleMix | Muestras | number | 0 a 100 | 1 | 70 | — | Sí | — |
 | touch | Curva | number | -90 a 90 | 1 | 0 | — | Sí | — |
 
-#### V-Orchestral Strings · vorchestra · 25
+#### V-Orchestral Strings · vorchestra · 26
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model | Instrumento | string | — | — | "violin" | violin · viola · cello · doubleBass · electricViolin · violins · violas · cellos · basses · orchestra | No | — |
 | style | Articulación | string | — | — | "sustain" | sustain · legato · staccato · spiccato · pizzicato · tremolo · portamento · glissando · harmonics · colLegno · ponticello · tasto | No | — |
+| acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
 | pressure | Presión | number · % | 0 a 100 | 1 | 67 | — | Sí | — |
 | speed | Velocidad | number · % | 0 a 100 | 1 | 63 | — | Sí | — |
@@ -8394,10 +8404,11 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | warmth | Calidez | number · % | 0 a 100 | 1 | 54 | — | Sí | — |
 | joinMs | Enlace | number · ms | 5 a 85 | 1 | 38 | — | Sí | — |
 
-#### V-Woodwinds · vwoodwinds · 23
+#### V-Woodwinds · vwoodwinds · 24
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
 | model | Instrumento | string | — | — | "altoSax" | altoSax · tenorSax · baritoneSax · sopranoSax · flute · clarinet · bassClarinet · piccoloFlute · oboe · bassoon · englishHorn | No | — |
 | style | Articulación | string | — | — | "sustain" | sustain · legato · staccato · marcato · scoop · fall · growl · flutter · trillHalf · trillWhole · doit | No | — |
@@ -8422,10 +8433,11 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | vibRise | Entrada vib. | number · ms | 15 a 900 | 1 | 180 | — | Sí | — |
 | fallDepth | Caída | number · % | 0 a 150 | 1 | 100 | — | Sí | — |
 
-#### V-Brass · vbrass · 23
+#### V-Brass · vbrass · 24
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
 | model | Instrumento | string | — | — | "trumpetBb" | trumpetBb · trumpetC · mutedTrumpet · tenorTrombone · bassTrombone · tuba · horn · flugelhorn · cornet · piccolo · euphonium | No | — |
 | style | Articulación | string | — | — | "sustain" | sustain · staccato · marcato · legato · scoop · fall · doit · growl · flutter · shake · rip | No | — |
@@ -24505,9 +24517,9 @@ const SAMPLER_ARTICULATIONS={
 };
 function makeDefaultVInstParams(pluginId,existing=false){
  if(pluginId==='vguitar')return {model:'chicha',pickup:1,pickBright:72,sustain:74,strumMs:10,tremolo:0,vibrato:28,vibSpeed:100,vibRise:160,stringNoise:24,gain:85,pluckPrecision:false,pickSnap:45,bodyMix:0,pluckBend:0};
- if(pluginId==='vguitarpro')return {...VigilioGuitar.defaults,advanced:!existing,zones:[]};
- if(pluginId==='vpiano')return {...VigilioPiano.defaults,zones:[],tuning:{}};
- if(expressiveInstrument(pluginId))return {...expressiveInstrument(pluginId).defaults,...(pluginId==='vorchestra'?{advanced:!existing}:{}),natural:pluginId==='vorchestra'||!existing};
+ if(pluginId==='vguitarpro')return {...VigilioGuitar.defaults,acousticDetail:!existing,advanced:!existing,zones:[]};
+ if(pluginId==='vpiano')return {...VigilioPiano.defaults,acousticDetail:!existing,zones:[],tuning:{}};
+ if(expressiveInstrument(pluginId))return {...expressiveInstrument(pluginId).defaults,acousticDetail:!existing,...(pluginId==='vorchestra'?{advanced:!existing}:{}),natural:pluginId==='vorchestra'||!existing};
  if(pluginId==='vwinds')return {model:'quena',breath:34,chiff:58,vibrato:48,vibSpeed:100,vibRise:220,glide:42,trill:false,hocket:false,gain:88};
  if(pluginId==='vstrings')return {model:'charango',strumPattern:'huayno',detune:45,body:68,bright:76,gliss:false,gain:86};
  if(pluginId==='vkeys')return {model:'m1piano',rotary:'off',keysHarmonics:!existing,bendIn:-3,cutoff:7200,musette:42,attack:8,release:380,chorus:35,gain:84};
@@ -27608,6 +27620,7 @@ function expressivePanel(tr,p,floating,vk,audBtn){
   ${VigilioInstrumentArt.header(tr.pluginId)}
   <div class="br-head"><label>${strings?'Instrumento':wood?'Madera':'Metal'}<select data-visel="model">${Object.entries(models).map(([id,a])=>opt('model',id,a.name)).join('')}</select></label>
   <label>Articulación<select data-visel="style">${Object.entries(arts).map(([id,name])=>opt('style',id,name)).join('')}</select></label>
+  <button type="button" class="br-natural" data-vitog="acousticDetail" aria-pressed="${!!p.acousticDetail}" title="${strings?'Resonancia de la caja y contacto del arco en cuerdas acústicas':'Respuesta del tubo, aire y ataque según el registro y la intensidad'} · Desde la siguiente nota">Detalle acústico</button>
   <button type="button" class="br-natural" data-vitog="natural" aria-pressed="${!!p.natural}" title="Variación de ataque y fraseo desde la siguiente nota">Natural</button>
   ${audBtn(m.root+7,'Probar')}${floating?'':`<button type="button" data-viopenfloat="inst_${tr.id}">Ampliar</button>`}</div>
   <div class="br-panel">${art}
@@ -27645,7 +27658,7 @@ function buildNativeInstrumentBody(tr, {floating=false, trackIdx=-1}={}){
  const playSvg = '<svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor" aria-hidden="true"><path d="M2.5 2l7.5 4-7.5 4z"/></svg>';
  const audBtn = (midi,lbl)=>`<button type="button" class="mint" data-viaud="${midi}" title="Audición directa en ${esc(tr.name)}" style="padding:3px 8px;font-size:10px;display:inline-flex;align-items:center;gap:4px">${playSvg}<span>${lbl}</span></button>`;
  const vk = (label,key,min,max,step,unit,prec=0,bip=false,small=false)=>renderKnobHtml({label,value:p[key],def:def[key],min,max,step,unit,prec,bip,small,attrs:`data-vip="${key}"`});
- const vsw = (key,label)=>`<button type="button" class="vd-sw ${p[key]?'on':''}" data-vitog="${key}"><i class="vd-sw-led"></i><span>${esc(label)}</span></button>`;
+ const vsw = (key,label)=>`<button type="button" class="vd-sw ${p[key]?'on':''}" data-vitog="${key}" aria-pressed="${!!p[key]}"><i class="vd-sw-led"></i><span>${esc(label)}</span></button>`;
  const actSet = _vdInstLiveNotes.get(tr.id);
 
  if(pid==='vguitarpro'){
@@ -60072,6 +60085,7 @@ const vigilioProduction=(()=>{
    spec.chorus.label='Detune / Ensamble';
    spec.keysHarmonics.label='Tiradores independientes';
   }
+  if(spec.acousticDetail)spec.acousticDetail.label='Detalle acústico';
   if(type==='vguitarpro'){
    for(const [id,[label,,,,unit]] of Object.entries(VigilioGuitar.controls))Object.assign(spec[id],{label,step:1,unit:unit||''});
   }

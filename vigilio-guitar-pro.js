@@ -1,4 +1,4 @@
-/* Vigilio Guitar Pro v218 */
+/* Vigilio Guitar Pro v219 */
 window.VigilioGuitar=(()=>{
 'use strict';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),pid='vguitarpro';
@@ -61,7 +61,7 @@ const controls={
 };
 const defaults={advanced:false,...Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,Object.keys(x)[0]])),position:'N+M',quality:'Balanced',division:'1/16',split:false,invert:false,
  ...Object.fromEntries(Object.entries(controls).map(([k,x])=>[k,x[3]]))};
-const spec={advanced:true,...Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,Object.keys(x)])),split:true,invert:true,
+const spec={acousticDetail:true,advanced:true,...Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,Object.keys(x)])),split:true,invert:true,
  ...Object.fromEntries(Object.entries(controls).map(([k,x])=>[k,x.slice(1,3)]))};
 function profile(p){return Object.hasOwn(models,p.model)?models[p.model]:Object.values(models)[0]}
 function strings(p){
@@ -460,6 +460,7 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  const z=!dead&&sample(p,n,vel,art,str,false,count,media);
  const mix=z?p.engine==='Sample'?1:p.mix*.01:0;
  meta.sampled=!!mix;
+ const detail=p.acousticDetail===true&&!dead&&mix<1;
  const sounding=gain(level*(.83+p.height*.004),bus);
  if(!dead&&p.body>0)for(const [ratio,q,a] of [[1,4,.66],[1.94,6,.35],[3.37,3,.24]]){
   const body=filter('bandpass',m[5]*ratio,q,gain(a*p.body*.01,bus));sounding.connect(body);
@@ -469,10 +470,10 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  // Clip playback and offline exports use their full, known note duration.
  const rolling=o.held&&rep&&!o.offline&&!ctx.length;
  const attacks=[];
- function strike(g,amount,tau){
+ function strike(g,amount,tau,contact=attack){
   attacks.push((i,age,t)=>{
    const a=amount*strokeGain(i);
-   const peak=Math.min(gateEnd,t+(age?.002:attack));
+   const peak=Math.min(gateEnd,t+(age?.002:contact));
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*Math.exp(-age/tau),peak);
    g.gain.setTargetAtTime(0,peak,tau);
    if(rep&&i+1<meta.strokes){
@@ -483,12 +484,12 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  }
  if(!dead&&mix<1){
   const lim={Eco:12,Balanced:28,High:48,Ultra:72}[p.quality],slope=+(m[3]+(finger?.31:0)+(palm?.33:0)+(1-v)*.26).toFixed(2);
-  const osc=(f,w,amount,tau,stretch=0)=>{
+  const osc=(f,w,amount,tau,stretch=0,contact=attack)=>{
    if(f>ctx.sampleRate*.44)return;
    const node=ctx.createOscillator(),g=gain(0,sounding);
    node.frequency.value=f;node.detune.value=stretch;detune.connect(node.detune);
    if(w)node.setPeriodicWave(w);
-   strike(g,amount*(1-mix),tau);node.connect(g);add(node);
+   strike(g,amount*(1-mix),tau,contact);node.connect(g);add(node);
   };
   const dt=palm?(advanced?.033*(1.48-p.damping*.0096):.033):decay/(art==='ring'?4.5:5.6);
   if(advanced&&p.feedback&&!palm&&!nylon&&gate>.22&&freq*3<ctx.sampleRate*.44){
@@ -500,12 +501,30 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
    g.gain.setTargetAtTime(amount,start+Math.max(0,.18-elapsed),.38);
    overtone.connect(g);add(overtone);
   }
-  osc(freq,null,.69,dt);
+  // The fixed pickup senses a different part of a fretted string.
+  // Resolve the lower modes separately and let the two upper bands
+  // brighten at contact, then shed energy faster than the fundamental.
+  const point=detail&&sensor?Math.min(46,Math.round(sensor*2**(fr/12))):sensor;
+  if(detail){
+   const take=up?-.035:.035;
+   const excitation=h=>Math.sin(h*pos*Math.PI/100);
+   const pickup=h=>!point?1:pair?.5*(Math.sin(h*point*Math.PI/100)+Math.sin(h*(point+15)*Math.PI/100)):Math.sin(h*point*Math.PI/100);
+   const stiff=(nylon?.36:1)*(1+fr*.099)*(str>3?1.46:.9);
+   osc(freq,null,.59+take,dt,0,attack*1.19);
+   for(const h of [2,3,4]){
+    const coupling=excitation(h)*pickup(h);
+    const a=(.21+.98*Math.abs(coupling))*Math.sign(coupling)*(finger?.66:1)*(palm?.69:1);
+    osc(freq*h,null,a*(.66+v*.57)*(1+.29*edge)/h**(slope*.84),dt*(.96-.09*h),stiff*(h*h-1)*.18,attack*(1.1-.11*h));
+   }
+  }else osc(freq,null,.69,dt);
   for(const [lo,hi,a,d] of [[2,4,.76,.67],[5,10,.54,.31],[11,lim,.42,.105]]){
+   if(detail&&lo===2)continue;
    const end=Math.min(hi,Math.floor(ctx.sampleRate*.45/freq));if(end<lo)continue;
-   const w=band(ctx,lo,end,pos,sensor,width,slope,pair);
+   const w=band(ctx,lo,end,pos,point,width,slope,pair);
    const loud=a*(v*.54+.55)*(nylon?.84:1)*(finger?.74:1)*(palm?.56:1)*(lo>4?1.2-width*.086:1)*(lo>10?p.attack*.017+.35:1);
-   osc(freq,w,loud*(1+edge*(lo>4?.91:.32)),dt*d*(advanced&&lo>=5?1+edge*.42:1),(nylon?.035:.12)*lo*(1+fr*.1));
+   const colour=detail?(.68+.68*v)*(lo>10?.94:1.11):1;
+   osc(freq,w,colour*loud*(1+edge*(lo>4?.91:.32)),dt*d*(advanced&&lo>=5?1+edge*.42:1)*(detail?(lo>10?.48:.71):1),
+    (nylon?.035:.12)*lo*(1+fr*.1),detail?attack*(lo>10?.32:.54):attack);
   }
   if(m===models['Twelve String'])osc(freq*(str>2?2:1),null,.43,dt*.93,str%2?6:-7);
   if(p.resonance&&p.quality!=='Eco'&&!palm){
@@ -556,6 +575,9 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
    if(art!=='stop')click(start,art==='bodyTap'?162:art==='scrape'?3600:890,art==='bodyTap'?5:1.28,gate);
    if(art==='dead')click(start,2650,.73,.031);
   }else if(!finger)click(start,(nylon?1230:2750)*(1+edge*.55),(1-mix)*p.attack*.006*(1+edge*.8),.041);
+  if(detail&&!finger){
+   click(start,(nylon?680:1480)*(1+.05*str+.14*touch),p.noise*.007*(1-mix)*(.45+v),.018);
+  }
   if(art==='slide')click(start,1900,p.noise*.005,glide);
   if(art==='hammer'||art==='tap')click(start,art==='hammer'?830:1300,art==='hammer'?.16:.27,.026);
   if(art==='pull')click(start,2300,.083,.019);
@@ -939,7 +961,7 @@ function panel(tr,p,{vk,vsw,keys:bed,clip,floating}){
  '<p>Split divide la pastilla humbucker. Posición afecta a las pastillas magnéticas. Capo mueve la cejilla y conserva la altura MIDI.</p>',
  ()=>row(select('picking','Técnica',{auto:'Auto',...arts},p.picking),menu('division','Repiques'),menu('quality','Calidad'))+
  knobs('vibrato speed bend slide mute tremolo accent ampTrem rate strumMs')+
- row(vsw('advanced','Interpretación avanzada'),'<span>Desde la próxima nota · relevo por cuerda</span>')+
+ row(vsw('advanced','Interpretación avanzada'),vsw('acousticDetail','Detalle acústico'),'<span>Desde la próxima nota · relevo por cuerda</span>')+
  (p.advanced?knobs('hardness angle damping variation bendTime vibDelay feedback')+
  '<p>Dureza y ángulo cambian la púa física. Freno controla el palm mute. Armónico hace crecer un parcial en eléctricas sostenidas. Tiempo bend ajusta la curva de Bend, Prebend y Return.</p>':'')+
  '<p>Usa Art en el Piano Roll para cada nota. Repiques controla la intensidad de los ataques repetidos. Amp trem modula el volumen. Bend MIDI ±2 st · CC1 vibrato · CC11 expresión · CC74 tono.</p>',
@@ -1087,12 +1109,12 @@ function bind(host,tr,api){
  action('clear',()=>change(()=>{p.zones=(p.zones||[]).filter(z=>z.ir);p.engine='Physical'}));
  const snapshot=()=>structuredClone(Object.fromEntries(Object.entries(p).filter(([k])=>k!=='zones')));
  action('ref',()=>{u.ref=snapshot();api.toast('Referencia A guardada')});
- action('ab',()=>{if(!u.ref)return api.toast('Primero pulsa Fijar A');change(()=>{const prev=snapshot();Object.assign(p,{open:undefined,pattern:undefined},u.ref);u.ref=prev})});
+ action('ab',()=>{if(!u.ref)return api.toast('Primero pulsa Fijar A');change(()=>{const prev=snapshot();Object.assign(p,{open:undefined,pattern:undefined,acousticDetail:false},u.ref);u.ref=prev})});
  action('save',()=>{
   const name=prompt('Nombre del sonido',p.model);if(!name?.trim())return;
   try{localStorage.setItem(savedKey,JSON.stringify([{name:name.trim(),patch:snapshot()},...saved().filter(x=>x.name!==name.trim())].slice(0,64)));api.refresh();api.toast('Ajustes guardados. Para incluir el audio guarda el paquete.')}catch{api.toast('Sin espacio para guardar el sonido')}
  });
- all('[data-gpu]',el=>el.onchange=()=>{const a=saved()[+el.value];if(a)change(()=>Object.assign(p,{pattern:undefined,open:undefined},a.patch))});
+ all('[data-gpu]',el=>el.onchange=()=>{const a=saved()[+el.value];if(a)change(()=>Object.assign(p,{pattern:undefined,open:undefined,acousticDetail:false},a.patch))});
  all('[data-tabnote]',b=>b.onclick=()=>{
   const i=+b.dataset.tabnote,c=api.clip(),n=c?.notes[i];if(!n)return;
   const x=plan(p,c.notes).get(n);api.select(i);

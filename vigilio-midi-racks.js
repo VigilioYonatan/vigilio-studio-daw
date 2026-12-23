@@ -1,4 +1,4 @@
-/* Vigilio MIDI Racks v218 */
+/* Vigilio MIDI Racks v219 */
 'use strict';
 window.VigilioMidiRacks=(()=>{
  const playable=t=>['serum','drum','vinst','midi'].includes(t?.kind)&&t.padSlot==null;
