@@ -67,7 +67,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
    const x=await seeded(123),y=await seeded(123),z=await seeded(124);
    check(x.every((a,i)=>Math.abs(a-y[i])<1e-6)&&x.some((a,i)=>Math.abs(a-z[i])>.001),'phase seed');
    const sampler=[];
-   for(const stretchMode of ['classic','tones','texture','beats','complex']){
+   for(const stretchMode of ['classic','tones','texture','beats','complex','hq','formant']){
     const c=new OfflineAudioContext(2,sr,sr),tr={id:'s',pluginId:'vsampler',pluginParams:{stretchMode,
      zones:[{assetId:'probe',rootMidi:69,loKey:0,hiKey:127,velLo:1,velHi:127}]}};
     qa.triggerVInstNote(c,tr,81,100,0,.9,c.destination,{offline:true});

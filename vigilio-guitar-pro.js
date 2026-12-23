@@ -1,4 +1,4 @@
-/* Vigilio Guitar Pro v220 */
+/* Vigilio Guitar Pro v221 */
 window.VigilioGuitar=(()=>{
 'use strict';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),pid='vguitarpro';
@@ -59,9 +59,9 @@ const controls={
  bass:['Graves',-12,12,0,'dB'],mid:['Medios',-12,12,0,'dB'],treble:['Agudos',-12,12,0,'dB'],presence:['Presencia',-12,12,0,'dB'],depth:['Resonancia',0,100,35],
  mic:['Mic · eje',0,100,44],distance:['Distancia',0,100,20],mix:['Muestras',0,100,66,'%'],height:['Altura',0,100,46],cable:['Cable',0,100,35],hum:['Hum',0,100,0],master:['Master',0,120,90,'%']
 };
-const defaults={advanced:false,...Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,Object.keys(x)[0]])),position:'N+M',quality:'Balanced',division:'1/16',split:false,invert:false,
+const defaults={stringMotion:false,advanced:false,...Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,Object.keys(x)[0]])),position:'N+M',quality:'Balanced',division:'1/16',split:false,invert:false,
  ...Object.fromEntries(Object.entries(controls).map(([k,x])=>[k,x[3]]))};
-const spec={acousticDetail:true,advanced:true,...Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,Object.keys(x)])),split:true,invert:true,
+const spec={stringMotion:true,acousticDetail:true,advanced:true,...Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,Object.keys(x)])),split:true,invert:true,
  ...Object.fromEntries(Object.entries(controls).map(([k,x])=>[k,x.slice(1,3)]))};
 function profile(p){return Object.hasOwn(models,p.model)?models[p.model]:Object.values(models)[0]}
 function strings(p){
@@ -81,6 +81,40 @@ function locate(p,n,hand=3,used=new Set(),prev){
 }
 // Plan equal-time notes together, including a fallback when the fingering is
 // impossible. Never rewrite the user's pitch or discard a note in the process.
+// Solve simultaneous notes as a grip, with fixed strings, sounding notes
+// and a four-finger stretch. Bound work on impossible or very dense scores.
+function grip(p,notes,held,hand,s){
+ if(notes.length>profile(p)[1])return;
+ let budget=700,best,cost=Infinity;
+ const options=notes.map(n=>positions(p,n.p).filter(x=>{
+  if(n.string&&n.string!==x.string)return false;
+  const old=held.get(x.string);
+  return !old||old.end<=s+.0001||connected.has(n.art||p.picking);
+ }).map(x=>{
+  const prev=held.get(x.string),leg=connected.has(n.art||p.picking);
+  const same=prev&&prev.end>=s-.25;
+  const price=(x.fret?Math.abs(x.fret-hand)*.64:.77)+(leg&&!same?12:0)+
+   (same?Math.abs(n.p-prev.pitch)*.16:0);
+  return {...x,price};
+ }).sort((a,b)=>a.price-b.price));
+ const selected=[];
+ function visit(i,mask,score){
+  if(--budget<0||score>=cost)return;
+  if(i===notes.length){
+   const frets=selected.map(x=>x.fret);
+   for(const [str,x] of held)if(x.end>s+.0001&&!(mask&(1<<str)))frets.push(x.fret);
+   const stopped=frets.filter(Boolean);
+   if(new Set(stopped).size>4||Math.max(...stopped)-Math.min(...stopped)>4)return;
+   cost=score;best=selected.slice();return;
+  }
+  for(const x of options[i]){
+   if(mask&(1<<x.string))continue;
+   selected[i]=x;visit(i+1,mask|(1<<x.string),score+x.price);
+  }
+ }
+ visit(0,0,0);
+ return best;
+}
 function plan(p,ns){
  const out=new Map(),groups=new Map(),held=new Map();let hand=3,last;
  for(const n of ns){
@@ -93,10 +127,13 @@ function plan(p,ns){
   const used=new Set(),s=notes[0].s;
   for(const [k,v] of held)if(v.end>s+.0001&&!connected.has(notes[0].art))used.add(k);
   const queue=notes.slice().sort((a,b)=>!!b.string-!!a.string||positions(p,a.p).length-positions(p,b.p).length||a.p-b.p);
-  for(const n of queue){
-   const x=locate(p,n,hand,used,last),old=held.get(x.string);
+  const match=p.stringMotion&&grip(p,queue,held,hand,s);
+  for(const [i,n] of queue.entries()){
+   const x=match?.[i]||locate(p,n,hand,used,last),old=held.get(x.string);
+   if(p.stringMotion&&!match)x.conflict=true;
+   if(p.stringMotion&&old&&old.end>=s-1)x.shift=x.fret-old.fret;
    x.from=n.from??(old&&old.end>=s-.25?old.pitch:undefined);
-   if(x.string){held.set(x.string,{pitch:n.p,end:n.s+n.d});used.add(x.string)}
+   if(x.string){held.set(x.string,{pitch:n.p,end:n.s+n.d,fret:x.fret});used.add(x.string)}
    out.set(n,x);
   }
   last=out.get(queue[0]);if(last.fret)hand=last.fret;
@@ -189,7 +226,7 @@ function catalogue(){
  return Object.entries(models).flatMap(([model,m],i)=>['Natural','Stage','Night'].map((variant,j)=>{
   const electric=m[0]==='Electric',heavy=/Metal|Seven|Eight/.test(model);
   const amp=j===0?'Direct Input':!electric?'Acoustic Preamp':heavy?'Modern High Gain':/Chicha|Surf|Selva/.test(model)?'Tropical Bright':j===2?'British Lead':'American Clean';
-  const params={...defaults,model,amp,cab:j&&electric?heavy?'4×12':'2×12':'Off',tone:74-j*12,body:38+j*14,vibrato:10+j*9,position:['N+M','Bridge','Neck'][j],drive:heavy?32:12+j*6};
+  const params={...defaults,stringMotion:true,advanced:true,acousticDetail:true,model,amp,cab:j&&electric?heavy?'4×12':'2×12':'Off',tone:74-j*12,body:38+j*14,vibrato:10+j*9,position:['N+M','Bridge','Neck'][j],drive:heavy?32:12+j*6};
   return {id:pid+'.'+i+'.'+j,family:pid,genre:m[0],style:'gtr',index:i*3+j,model,title:model+' · '+variant,bpm:heavy?135:104,part:0,params};
  }));
 }
@@ -330,6 +367,7 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  const held=o.held&&!o.finger&&!o.string?new Set(voices.filter(x=>x.held&&x.end>start&&x.pitch!==n).map(x=>x.str)):undefined;
  const at=o.finger||locate(p,{p:n,string:o.string},3,held),str=at.string||1,fr=at.fret||0;
  const advanced=p.advanced===true;
+ const motion=advanced&&p.stringMotion===true;
  if(advanced){
   // p is a note-local copy. Validate new gesture values from imported patches.
   for(const k of gestureKeys){
@@ -345,7 +383,8 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  start+=Math.max(0,delay-age);
  const elapsed=Math.max(0,age-delay);
  const length=o.held?60:Math.max(.01,duration+age-delay);
- const palmTime=advanced?clamp((.32-p.mute*.0026)*(.76+v*.42)*(1.28-p.damping*.0056),.035,.4):.32-p.mute*.0026;
+ const muteDepth=motion&&palm?clamp(.007*p.mute+.003*p.damping,0,1):0;
+ const palmTime=motion?(.052+.62*(1-muteDepth)**2)*(.8+.35*v):advanced?clamp((.32-p.mute*.0026)*(.76+v*.42)*(1.28-p.damping*.0056),.035,.4):.32-p.mute*.0026;
  const gate=dead?Math.min(length,art==='scrape'?.31:.105):palm?Math.min(palmTime,length):length;
  const tail=dead?.035:palm?.046:art==='ring'?2:p.release/1000;
  const gateEnd=start+gate-elapsed,stop=gateEnd+tail+.02;
@@ -354,10 +393,16 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  for(let j=voices.length-1;j>=0;j--)if(voices[j].end<=start)voices.splice(j,1);
  // A later attack owns the string, but never suppress simultaneous chord
  // notes when no playable fingering exists. Hand off energy for legato.
- let carry=0;
+ let carry=0,origin;
+ const last=motion?(cache.lastString??=[]):null;
+ const prior=last?.[str];
+ if(motion&&!dead&&!at.conflict){
+  if(prior&&prior.start<start-.001&&start-prior.end<.17)origin=prior.pitch;
+  last[str]={pitch:n,start,end:gateEnd};
+ }
  for(const old of voices){
   const same=old.str===str&&old.end>start;
-  const takeover=advanced&&same&&old.start<start-.002&&(!dead||art==='dead');
+  const takeover=advanced&&same&&!(motion&&at.conflict)&&old.start<start-.002&&(!dead||art==='dead');
   if(takeover&&connected.has(art))carry=Math.exp(-(start-old.start)/old.decay);
   if(art==='stop'||takeover||(!dead&&!at.conflict&&same))old.cut(start);
  }
@@ -408,7 +453,11 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  automation(wheel.offset,'bend',x=>(x-8192)/8192*200);add(wheel);
  automation(expression.gain,'expression',x=>x/127);
  automation(tone.frequency,'timbre',x=>toneHz(x/1.27));
- const from=Number.isFinite(at.from)?at.from:Number.isFinite(o.slideFrom)?o.slideFrom:Math.max(0,n+(art==='pull'?2:-2));
+ const previous=at.from??o.slideFrom??origin;
+ const connectedPick=motion&&Number.isFinite(previous)&&((art==='hammer'&&previous<n)||(art==='pull'&&previous>n)||art==='legato'||art==='slide');
+ const interval=connectedPick?Math.min(Math.abs(n-previous),12):0;
+ if(connectedPick)meta.linkedFrom=previous;
+ const from=Number.isFinite(previous)?previous:Math.max(0,n+(art==='pull'?2:-2));
  const glide=Math.min(gate*.85,p.slide*.001),delta=clamp(o.bend??p.bend,-12,12)*100;
  let pitchPath=art==='slide'?[[0,(from-n)*100],[glide,0]]:art==='legato'?[[0,(from-n)*100],[Math.min(.027,glide),0]]:art==='bend'?[[0,0],[Math.min(.08,gate*.12),0],[Math.min(gate*.72,.38),delta]]:
   art==='prebend'?[[0,delta],[Math.min(gate*.72,.38),0]]:art==='return'?[[0,0],[Math.min(gate*.35,.26),delta],[Math.min(gate*.52,.44),delta],[Math.min(gate*.9,.67),0]]:
@@ -418,14 +467,20 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
   // Sample the ease curve once per note. Keep bends seekable, including a
   // partial return and the transition between two fretted notes.
   const curve=(a,b,t,d)=>Array.from({length:7},(_,i)=>{
-   const x=i/6;return [t+d*x,a+(b-a)*x*x*(3-2*x)];
+   const x=i/6;
+   const u=motion?x**(a===0?1.32:.79):x;
+   const push=motion&&b!==0&&a===0&&i===5?Math.sign(b)*Math.min(8,Math.abs(b)*.035)*v:0;
+   return [t+d*x,a+(b-a)*u*u*(3-2*u)+push];
   });
   // Held keys reserve 60 seconds internally. The pick transient must
   // remain short even when the player sustains a note indefinitely.
   if(art==='bend')pitchPath=curve(0,delta,Math.min(.04,gate*.07),span);
   if(art==='prebend')pitchPath=curve(delta,0,0,span);
   if(art==='return')pitchPath=[...curve(0,delta,0,span*.55),...curve(delta,0,span*.7,span*.55)];
-  if(connected.has(art)&&Number.isFinite(at.from??o.slideFrom)){
+  if(connectedPick&&(art==='hammer'||art==='pull')){
+   const direction=art==='hammer'?1:-1;
+   pitchPath=[[0,direction*(5+interval*1.9)],[.009,-direction*3],[.031,0]];
+  }else if(connected.has(art)&&Number.isFinite(previous)&&(!motion||connectedPick)){
    const ms=art==='slide'?glide:Math.min(gate*.6,art==='legato'?.029:.011);
    pitchPath=curve((from-n)*100,0,0,ms);
   }
@@ -453,11 +508,14 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  const pos=clamp(Math.round(touch*2+m[8]*100+(p.pick-45)*.22+fr*.36+str*.32+(up?-1:1)+(count%3-1)*.77),5,43);
  const freq=440*2**((n-69)/12)*(art==='harmonic'?2:art==='pinch'?4:1);
  const finger=art==='finger'||connected.has(art)||art==='tap';
- const attack=Math.max(.0009,(1-edge*.47-carry*.28)*(m[7]+(art==='hammer'?.7:art==='tap'?1:art==='legato'?7:finger?4:0)+p.attack*.017)*.001);
+ const flex=motion?clamp(.51+.006*p.angle-.004*p.hardness+.36*touch+.18*(1-v),.05,1.42):0;
+ const attack=(motion?(.75+.56*flex)*(connectedPick?.82+.033*interval:1):1)*Math.max(.0009,(1-edge*.47-carry*.28)*(m[7]+(art==='hammer'?.7:art==='tap'?1:art==='legato'?7:finger?4:0)+p.attack*.017)*.001);
  const decay=clamp(m[4]*p.sustain*.01*2**((55-n)/66)*(1+str*.024),.26,26);
  voice.decay=decay/5.6;
- const level=(1+carry*.18+touch*.035)*({hammer:.84,pull:.72,legato:.71,slide:.88,tap:.78})[art]||1;
+ const level=connectedPick?(1+carry*.2)*(.84-.021*interval)*(art==='pull'?.86:1):
+  (1+carry*.18+touch*.035)*({hammer:.84,pull:.72,legato:.71,slide:.88,tap:.78})[art]||1;
  const z=!dead&&sample(p,n,vel,art,str,false,count,media);
+ if(z)meta.take=z.name;
  const mix=z?p.engine==='Sample'?1:p.mix*.01:0;
  meta.sampled=!!mix;
  const detail=p.acousticDetail===true&&!dead&&mix<1;
@@ -472,7 +530,7 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  const attacks=[];
  function strike(g,amount,tau,contact=attack){
   attacks.push((i,age,t)=>{
-   const a=amount*strokeGain(i);
+   const a=amount*strokeGain(i)*(motion&&i?1+Math.sin(i*2.37+str)*p.variation*.0012:1);
    const peak=Math.min(gateEnd,t+(age?.002:contact));
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*Math.exp(-age/tau),peak);
    g.gain.setTargetAtTime(0,peak,tau);
@@ -491,8 +549,8 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
    if(w)node.setPeriodicWave(w);
    strike(g,amount*(1-mix),tau,contact);node.connect(g);add(node);
   };
-  const dt=palm?(advanced?.033*(1.48-p.damping*.0096):.033):decay/(art==='ring'?4.5:5.6);
-  if(advanced&&p.feedback&&!palm&&!nylon&&gate>.22&&freq*3<ctx.sampleRate*.44){
+  const dt=palm?(motion?.015+.135*(1-muteDepth)**1.6:advanced?.033*(1.48-p.damping*.0096):.033):decay/(art==='ring'?4.5:5.6);
+  if(advanced&&p.feedback&&!palm&&!nylon&&gate>.22&&freq*3<ctx.sampleRate*.44&&(!motion||p.amp==='Direct Input')){
    // Feed-forward harmonic bloom. No unbounded feedback path.
    const overtone=ctx.createOscillator(),g=gain(0,sounding);
    overtone.frequency.value=freq*(str>3?3:2);detune.connect(overtone.detune);
@@ -507,31 +565,68 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
   const point=detail&&sensor?Math.min(46,Math.round(sensor*2**(fr/12))):sensor;
   if(detail){
    const take=up?-.035:.035;
-   const excitation=h=>Math.sin(h*pos*Math.PI/100);
+   // Deflection shifts the release point and reduces high modes on soft strokes.
+   const contact=motion&&!finger?clamp(pos+3.8*(flex-.5)+1.3*touch,4,46):pos;
+   const excitation=h=>Math.sin(h*contact*Math.PI/100);
    const pickup=h=>!point?1:pair?.5*(Math.sin(h*point*Math.PI/100)+Math.sin(h*(point+15)*Math.PI/100)):Math.sin(h*point*Math.PI/100);
    const stiff=(nylon?.36:1)*(1+fr*.099)*(str>3?1.46:.9);
    osc(freq,null,.59+take,dt,0,attack*1.19);
    for(const h of [2,3,4]){
     const coupling=excitation(h)*pickup(h);
-    const a=(.21+.98*Math.abs(coupling))*Math.sign(coupling)*(finger?.66:1)*(palm?.69:1);
+    const a=(.21+.98*Math.abs(coupling))*Math.sign(coupling)*(finger?.66:1)*(palm?.69:1)*(motion&&!finger?1+(v-.53)*.17*h:1);
     osc(freq*h,null,a*(.66+v*.57)*(1+.29*edge)/h**(slope*.84),dt*(.96-.09*h),stiff*(h*h-1)*.18,attack*(1.1-.11*h));
    }
   }else osc(freq,null,.69,dt);
   for(const [lo,hi,a,d] of [[2,4,.76,.67],[5,10,.54,.31],[11,lim,.42,.105]]){
    if(detail&&lo===2)continue;
    const end=Math.min(hi,Math.floor(ctx.sampleRate*.45/freq));if(end<lo)continue;
-   const w=band(ctx,lo,end,pos,point,width,slope,pair);
-   const loud=a*(v*.54+.55)*(nylon?.84:1)*(finger?.74:1)*(palm?.56:1)*(lo>4?1.2-width*.086:1)*(lo>10?p.attack*.017+.35:1);
+   const releasePoint=motion&&!finger?clamp(Math.round(pos+3.8*(flex-.5)+1.3*touch),4,46):pos;
+   const w=band(ctx,lo,end,releasePoint,point,width,slope,pair);
+   const loud=a*(motion?(1+.25*(1-flex))*(palm?1-.69*muteDepth:1):1)*(v*.54+.55)*(nylon?.84:1)*(finger?.74:1)*(palm?.56:1)*(lo>4?1.2-width*.086:1)*(lo>10?p.attack*.017+.35:1);
    const colour=detail?(.68+.68*v)*(lo>10?.94:1.11):1;
    osc(freq,w,colour*loud*(1+edge*(lo>4?.91:.32)),dt*d*(advanced&&lo>=5?1+edge*.42:1)*(detail?(lo>10?.48:.71):1),
     (nylon?.035:.12)*lo*(1+fr*.1),detail?attack*(lo>10?.32:.54):attack);
   }
   if(m===models['Twelve String'])osc(freq*(str>2?2:1),null,.43,dt*.93,str%2?6:-7);
-  if(p.resonance&&p.quality!=='Eco'&&!palm){
+  if(!motion&&p.resonance&&p.quality!=='Eco'&&!palm){
    for(const root of strings(p)){
     const ratio=2**((n-root)/12);
     if(ratio>1.5&&Math.abs(ratio-Math.round(ratio))<.025){osc(freq,null,p.resonance*.0011,dt*1.3,-4);break}
    }
+  }
+ }
+ if(motion&&!dead){
+  // The pickup signal excites matching partials of the other open
+  // strings. Independent of the played pitch bend, and muted by note off.
+  if(p.resonance&&!palm){
+   const modes=[];
+   for(const [i,root] of strings(p).entries()){
+    if(i+1===str||voices.some(x=>x.str===i+1&&x.end>start+.02))continue;
+    const f=440*2**((root-69)/12);
+    for(let h=1;h<=6;h++){
+     const ratio=f*h/freq,k=Math.round(ratio),error=Math.abs(ratio-k);
+     if(k>=1&&k<=4&&error<.028)modes.push({hz:f*h,weight:(1-error/.028)/Math.sqrt(h*k)});
+    }
+   }
+   for(const x of modes.sort((a,b)=>b.weight-a.weight).slice(0,p.quality==='Eco'?1:3)){
+    const ring=filter('bandpass',x.hz,Math.min(245,x.hz*.26),gain(p.resonance*.006*x.weight,bus));
+    sounding.connect(ring);
+   }
+  }
+  // Stable narrow-band acoustic return. The delay loop has strictly
+  // sub-unity gain even at maximum drive. Disconnect the excitation at
+  // note-off through the existing per-voice envelope.
+  if(p.feedback&&p.amp!=='Direct Input'&&m[0]==='Electric'&&!palm&&gate>.22){
+   const amount=p.feedback*.01,mode=freq*(str>3?3:2);
+   const returnGain=gain(0,bus),ring=filter('bandpass',mode,14,returnGain);
+   const echo=ctx.createDelay(.04);echo.delayTime.value=Math.ceil(mode*.009)/mode;
+   const loop=clamp(.42+.46*amount+.085*p.drive*.01,0,.965);
+   sounding.connect(ring);
+   ring.connect(echo).connect(gain(loop,ring));
+   pitch.addEventListener('ended',()=>{echo.disconnect();ring.disconnect();},{once:true});
+   const target=.24*amount*(.47+.01*p.drive);
+   returnGain.gain.setValueAtTime(target*(1-Math.exp(-Math.max(0,elapsed-.09)/.18)),start);
+   returnGain.gain.setTargetAtTime(target,start+Math.max(0,.09-elapsed),.18);
   }
  }
  function recording(hit,when,offset,amt){
@@ -579,6 +674,14 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
    click(start,(nylon?680:1480)*(1+.05*str+.14*touch),p.noise*.007*(1-mix)*(.45+v),.018);
   }
   if(art==='slide')click(start,1900,p.noise*.005,glide);
+  if(motion&&!dead){
+   const shift=at.shift??(prior&&start-prior.end<.24?n-prior.pitch:0);
+   if(Math.abs(shift)>2&&art!=='hammer'&&art!=='pull'&&art!=='slide'){
+    const travel=Math.min(1,Math.abs(shift)*.11);
+    click(start,shift>0?2250:1360,p.noise*.006*travel*(str>=4?1:.47),.026+.062*travel);
+   }
+   if(!finger&&mix<1)click(start+attack*.45,1250+3400*(1-flex*.57),p.pick*.0035*(1-mix)*v,.009+flex*.009);
+  }
   if(art==='hammer'||art==='tap')click(start,art==='hammer'?830:1300,art==='hammer'?.16:.27,.026);
   if(art==='pull')click(start,2300,.083,.019);
  }
@@ -961,9 +1064,9 @@ function panel(tr,p,{vk,vsw,keys:bed,clip,floating}){
  '<p>Split divide la pastilla humbucker. Posición afecta a las pastillas magnéticas. Capo mueve la cejilla y conserva la altura MIDI.</p>',
  ()=>row(select('picking','Técnica',{auto:'Auto',...arts},p.picking),menu('division','Repiques'),menu('quality','Calidad'))+
  knobs('vibrato speed bend slide mute tremolo accent ampTrem rate strumMs')+
- row(vsw('advanced','Interpretación avanzada'),vsw('acousticDetail','Detalle acústico'),'<span>Desde la próxima nota · relevo por cuerda</span>')+
+ row(vsw('advanced','Interpretación avanzada'),vsw('acousticDetail','Detalle acústico'),vsw('stringMotion','Cuerda viva'),'<span>Desde la próxima nota · relevo por cuerda</span>')+
  (p.advanced?knobs('hardness angle damping variation bendTime vibDelay feedback')+
- '<p>Dureza y ángulo cambian la púa física. Freno controla el palm mute. Armónico hace crecer un parcial en eléctricas sostenidas. Tiempo bend ajusta la curva de Bend, Prebend y Return.</p>':'')+
+ '<p>Dureza y ángulo cambian la púa física. Freno controla el palm mute. Cuerda viva usa el arco de los bends, el traste anterior y el apagado progresivo. Armónico añade retorno con amplificador en eléctricas sostenidas. Tiempo bend ajusta la curva de Bend, Prebend y Return.</p>':'')+
  '<p>Usa Art en el Piano Roll para cada nota. Repiques controla la intensidad de los ataques repetidos. Amp trem modula el volumen. Bend MIDI ±2 st · CC1 vibrato · CC11 expresión · CC74 tono.</p>',
  ()=>'<div class="gp-live" tabindex="0">'+manual+'<p>'+(
  u.mode==='edit'?'Toca un traste para incluirlo. Repite para apagar esa cuerda.':
@@ -1109,12 +1212,12 @@ function bind(host,tr,api){
  action('clear',()=>change(()=>{p.zones=(p.zones||[]).filter(z=>z.ir);p.engine='Physical'}));
  const snapshot=()=>structuredClone(Object.fromEntries(Object.entries(p).filter(([k])=>k!=='zones')));
  action('ref',()=>{u.ref=snapshot();api.toast('Referencia A guardada')});
- action('ab',()=>{if(!u.ref)return api.toast('Primero pulsa Fijar A');change(()=>{const prev=snapshot();Object.assign(p,{open:undefined,pattern:undefined,acousticDetail:false},u.ref);u.ref=prev})});
+ action('ab',()=>{if(!u.ref)return api.toast('Primero pulsa Fijar A');change(()=>{const prev=snapshot();Object.assign(p,{open:undefined,pattern:undefined,acousticDetail:false,stringMotion:false},u.ref);u.ref=prev})});
  action('save',()=>{
   const name=prompt('Nombre del sonido',p.model);if(!name?.trim())return;
   try{localStorage.setItem(savedKey,JSON.stringify([{name:name.trim(),patch:snapshot()},...saved().filter(x=>x.name!==name.trim())].slice(0,64)));api.refresh();api.toast('Ajustes guardados. Para incluir el audio guarda el paquete.')}catch{api.toast('Sin espacio para guardar el sonido')}
  });
- all('[data-gpu]',el=>el.onchange=()=>{const a=saved()[+el.value];if(a)change(()=>Object.assign(p,{pattern:undefined,open:undefined,acousticDetail:false},a.patch))});
+ all('[data-gpu]',el=>el.onchange=()=>{const a=saved()[+el.value];if(a)change(()=>Object.assign(p,{pattern:undefined,open:undefined,acousticDetail:false,stringMotion:false},a.patch))});
  all('[data-tabnote]',b=>b.onclick=()=>{
   const i=+b.dataset.tabnote,c=api.clip(),n=c?.notes[i];if(!n)return;
   const x=plan(p,c.notes).get(n);api.select(i);

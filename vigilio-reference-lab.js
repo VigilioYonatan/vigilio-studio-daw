@@ -1,4 +1,4 @@
-/* Vigilio Reference Lab v220 */
+/* Vigilio Reference Lab v221 */
 window.VigilioReferenceLab=(()=>{
  'use strict';
  const db=v=>20*Math.log10(Math.max(1e-6,v));
@@ -38,7 +38,7 @@ window.VigilioReferenceLab=(()=>{
    peak=Math.max(peak,Math.abs(l[i]),Math.abs(r[i]));
   }
   const rms=Math.sqrt((ll+rr)/(2*l.length));
-  return {crest:rms>1e-6?db(peak/rms):null,correlation:ll*rr>1e-12?clamp(lr/Math.sqrt(ll*rr),-1,1):null};
+  return {rms,crest:rms>1e-6?db(peak/rms):null,correlation:ll*rr>1e-12?clamp(lr/Math.sqrt(ll*rr),-1,1):null};
  }
  function player(ctx,clips,gains,channel,output,band){
   const ends=clips[0][0].length/ctx.sampleRate;
@@ -207,7 +207,7 @@ window.VigilioReferenceLab=(()=>{
   <div class="ctrl"><button data-file>Cargar referencia A</button><input hidden type="file" accept="audio/*"><span data-name style="overflow-wrap:anywhere"></span></div>
   <div class="ctrl"><label>Inicio A · s<input type="number" min="0" step=".001"></label>
    <label>Proyecto B · s<input type="number" min="0" step=".001"></label>
-   <label>Duración · s<input type="number" min=".5" max="16" step=".001"></label></div>
+   <label>Duración · s<input type="number" min=".5" max="120" step=".001"></label></div>
   <div class="ctrl"><button data-render>Preparar A/B</button><label><input type="checkbox" data-align> Alinear ±50 ms</label></div>
   <output data-info>Elige el inicio en cada audio. B usa la selección del arreglo o el inicio del loop.</output>
   <div class="graph"><canvas width="640" height="156" aria-label="Picos de A arriba y B abajo"></canvas><i hidden></i></div>
@@ -215,16 +215,38 @@ window.VigilioReferenceLab=(()=>{
    <button data-take="2" disabled>Δ · A − B</button><select aria-label="Escucha"><option value="stereo">Estéreo</option><option value="mid">Mono · Mid</option><option value="side">Side</option></select><button data-stop>■ Parar</button></div>
   <div class="ctrl"><label>Escuchar banda <select data-band disabled><option value="-1">Completa</option></select></label>
    <label>Comparar tramo <select data-window disabled><option value="-1">Completo</option></select></label></div>
+  <section data-timeline hidden>
+   <small>Δ RMS · B respecto a A · ±12 dB · elige un tramo</small>
+   <div data-segments style="display:flex;align-items:stretch;height:46px;background:#0a111b"></div>
+   <output data-compare></output></section>
   <output data-dynamics></output>
   <output role="status"></output><section data-tonal></section>
   <small>B es una captura del máster. Vuelve a prepararla si editas el proyecto. Δ incluye diferencias de fase y tiempo. La referencia queda fuera de la exportación.</small>`;
   document.body.append(ui);
   const el=s=>ui.querySelector(s),status=el('[role=status]'),info=el('[data-info]'),line=el('i');
   const [a,b,d]=ui.querySelectorAll('input[type=number]'),buttons=[...ui.querySelectorAll('[data-take]')];
-  a.value=options.offset.toFixed(3);b.value=options.start.toFixed(3);d.value=clamp(options.length||4,.5,16).toFixed(3);
+  a.value=options.offset.toFixed(3);b.value=options.start.toFixed(3);d.value=clamp(options.length||4,.5,120).toFixed(3);
   const band=el('[data-band]'),part=el('[data-window]'),dyn=el('[data-dynamics]');
   let whole,windows=[];
+  function timeline(){
+   const box=el('[data-segments]'),timeline=el('[data-timeline]'),label=el('[data-compare]');
+   box.replaceChildren();label.textContent='';timeline.hidden=!windows.length;
+   const rows=windows.map(([l,r],i)=>{
+    const [a,b]=whole.map((ch,k)=>dynamics(ch.map(x=>x.subarray(l,r))).rms*gains[k]);
+    const diff=db(b)-db(a);
+    const title=part.options[i+1].text+'   '+(Math.max(a,b)<1e-6?'Silencio':'Δ '+(diff>0?'+':'')+diff.toFixed(1)+' dB');
+    const btn=document.createElement('button'),pct=clamp(Math.abs(diff)/12*50,2,50);
+    btn.type='button';btn.title=title;btn.setAttribute('aria-label',title);
+    const top=diff>0?50-pct:50,color=diff>0?'#ffa64d':'#3dc6f0';
+    btn.style.cssText='flex:1;min-width:0;padding:0;border:0;border-right:1px solid #121d29;border-radius:0;background:linear-gradient(transparent '+top+'%,'+color+' '+top+'% '+(top+pct)+'%,transparent '+(top+pct)+'%)';
+    btn.onfocus=btn.onmouseenter=()=>{label.textContent=title};
+    btn.onclick=()=>{part.value=String(i);part.onchange({target:part})};
+    box.append(btn);return {title,diff};
+   });
+   if(rows.length)label.textContent='Mayor diferencia · '+rows.reduce((x,y)=>Math.abs(x.diff)>=Math.abs(y.diff)?x:y).title;
+  }
   function chooseWindow(){
+   [...el('[data-segments]').children].forEach((btn,i)=>{btn.style.outline=i===+part.value?'1px solid white':'';btn.setAttribute('aria-pressed',String(i===+part.value))});
    const [left,right]=windows[+part.value]||[0,whole[0][0].length];
    clips=whole.map(ch=>ch.map(x=>x.subarray(left,right)));
    const fmt=n=>n==null?'—':n.toFixed(2);
@@ -249,7 +271,7 @@ window.VigilioReferenceLab=(()=>{
    buttons.forEach(btn=>btn.setAttribute('aria-pressed','false'));
   }
   function clear(){
-   ++token;stop();whole=clips=null;windows=[];dyn.textContent='';
+   ++token;stop();whole=clips=null;windows=[];dyn.textContent='';el('[data-timeline]').hidden=true;el('[data-segments]').replaceChildren();
    band.disabled=part.disabled=true;band.length=part.length=1;el('[data-tonal]').replaceChildren();
    buttons.forEach(btn=>btn.disabled=true);info.textContent='Prepara los fragmentos para comparar.';
    el('canvas').getContext('2d').clearRect(0,0,640,156);status.textContent='';
@@ -273,7 +295,7 @@ window.VigilioReferenceLab=(()=>{
    try{
     if(!ref)throw Error('Carga una referencia de audio.');
     const sr=ref.sr,len=d.valueAsNumber,start=Math.round(sr*a.valueAsNumber),n=Math.round(len*sr);
-    if([a,b,d].some(x=>!Number.isFinite(x.valueAsNumber)||!x.checkValidity())||start+n>ref.channels[0].length)throw Error('Revisa los tiempos. Selecciona entre 0,5 y 16 s dentro de ambos audios.');
+    if([a,b,d].some(x=>!Number.isFinite(x.valueAsNumber)||!x.checkValidity())||start+n>ref.channels[0].length)throw Error('Revisa los tiempos. Selecciona entre 0,5 y 120 s dentro de ambos audios.');
     btn.disabled=true;el('[data-file]').disabled=true;status.textContent='Procesando solo el fragmento…';
     const {chans,report}=await options.mix(b.valueAsNumber,len,sr);
     if(id!==token)return;
@@ -296,12 +318,12 @@ window.VigilioReferenceLab=(()=>{
     whole=clips;
     for(let j=0;j<edges.length-1&&edges[j]<sr/2;j++)band.add(new Option(edges[j]+'–'+Math.min(edges[j+1],sr/2)+' Hz',j));
     // Equal divisions avoid a final sliver and keep both sources sample-aligned.
-    const count=Math.min(16,Math.floor(size/(sr*.5)));
+    const count=Math.min(96,Math.floor(size/(sr*.5)));
     if(count>1)for(let j=0;j<count;j++){
      const l=Math.round(size*j/count),r=Math.round(size*(j+1)/count);
      windows.push([l,r]);part.add(new Option((l/sr).toFixed(2)+'–'+(r/sr).toFixed(2)+' s',j));
     }
-    band.disabled=false;part.disabled=!windows.length;
+    band.disabled=false;part.disabled=!windows.length;timeline();
     chooseWindow();
     status.textContent='Escucha a '+(measurements[0].lufsI+db(gains[0])).toFixed(1)+' LUFS · '+sync+' · '+report.clippedSamples+' muestras recortadas en B';
     buttons.forEach(button=>button.disabled=false);

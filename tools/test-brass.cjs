@@ -132,6 +132,7 @@ async function testWind(wood=false){
   await page.waitForFunction(()=>document.querySelector('.br-range i')?.hidden===true);
   const saved=await page.evaluate(async()=>{
    const d=VigilioDAW,p=d.getProject(),c=p.clips[0],t=p.tracks[c.track];
+   t.pluginParams.windMotion=false;
    p.bpm=120;t.devices=[];t.sendA=t.sendB=0;
    c.notes=[{p:60,s:0,d:15,v:104,art:'marcato',channel:2}];
    c.playMidiExpression=true;
@@ -146,7 +147,16 @@ async function testWind(wood=false){
    const loaded=await d.loadProjectPackage(new File([pack.blob],'brass.vdawpack'),{quiet:true});
    if(!loaded.ok)throw Error(loaded.error);
    const project=d.getProject(),clip=project.clips[0];
-   return {before,after:await energy(),art:clip.notes[0].art,params:project.tracks[clip.track].pluginParams};
+   const after=await energy();
+   project.tracks[clip.track].pluginParams.windMotion=true;
+   const render=async()=>(await d.renderOffline(48000,1,{premaster:true})).getChannelData(0);
+   const x=await render(),enhanced=await d.exportProjectPackage({autoDownload:false,useSavePicker:false,quiet:true});
+   if(!enhanced.ok)throw Error(enhanced.error);
+   const reloaded=await d.loadProjectPackage(new File([enhanced.blob],'wind.vdawpack'),{quiet:true});
+   if(!reloaded.ok||!d.getProject().tracks[clip.track].pluginParams.windMotion)throw Error('windMotion lost');
+   const y=await render(),delta=x.reduce((m,v,i)=>Math.max(m,Math.abs(v-y[i])),0);
+   if(!(x.length===y.length&&delta<1e-5&&x.some(v=>Math.abs(v)>.01)))throw Error('Wind PCM delta '+delta);
+   return {before,after,delta,art:clip.notes[0].art,params:project.tracks[clip.track].pluginParams};
   });
   console.log(saved);
   assert.deepEqual(saved.before,saved.after);

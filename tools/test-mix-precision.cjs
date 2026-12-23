@@ -85,6 +85,8 @@ async function run(){
   }));
   await p.waitForSelector('#vdMatchLab .match-row');
   assert.equal(await p.locator('#vdMatchLab .match-row').count(),11);
+  await p.locator('#vdMatchLab [data-segments] button').last().click();
+  assert.equal(await p.locator('#vdMatchLab [data-window]').inputValue(),'1');
   await p.locator('#vdMatchLab [data-close]').click();
   assert.deepEqual(errors,[]);
   console.log('Mix precision OK');

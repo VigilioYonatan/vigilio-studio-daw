@@ -1,4 +1,4 @@
-/* Vigilio · Bancos nativos v220. No PCM or project data in catalogue entries. */
+/* Vigilio · Bancos nativos v221. No PCM or project data in catalogue entries. */
 window.VigilioNativeBank=(()=>{
 'use strict';
 const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -119,12 +119,12 @@ function settings(e){
  case 'vwoodwinds':{
   const {family}=window.VigilioWoodwinds.get(m);
   const [attack,air,bright,vibrato]=({sax:[23,23,59,35],clarinet:[19,12,42,10],flute:[32,31,49,40],double:[27,17,43,26]})[family];
-  return {...window.VigilioWoodwinds.defaults,model:m,attack,air,bright,vibrato,...(g==='chamber'?
+  return {...window.VigilioWoodwinds.defaults,acousticDetail:true,windMotion:true,model:m,attack,air,bright,vibrato,...(g==='chamber'?
    {style:'legato',attack:attack+13,bright:bright-10,pressure:64,delay:275,release:135,tongue:27}:
    g==='fun'?{style:'staccato',attack:attack-8,bright:bright+17,pressure:88,vibrato:10,release:48,tongue:83}:
    {style:'sustain',pressure:76,tongue:48,delay:185,air:air+5})};
  }
- case 'vbrass':return {...window.VigilioBrass.defaults,model:m,...(g==='sal'?
+ case 'vbrass':return {...window.VigilioBrass.defaults,acousticDetail:true,windMotion:true,model:m,...(g==='sal'?
   {style:'marcato',tongue:77,attack:16,bright:64,pressure:82,vibrato:12,release:57}:
   g==='bol'?{style:'legato',tongue:26,attack:45,bright:39,pressure:66,vibrato:48,delay:310,air:28,release:128}:
   {style:'staccato',attack:11,bright:74,tongue:84,pressure:91,growl:16,release:42})};

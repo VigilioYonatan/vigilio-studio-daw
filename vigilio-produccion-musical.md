@@ -556,6 +556,7 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **Decide por oído.** Compara el mismo pasaje a volumen percibido similar con el efecto activado y desactivado. Conserva el procesamiento solo si resuelve un problema concreto.
 - **Subgrave poco audible en altavoces pequeños.** Prueba bassharm con frequency 95, amount 15 y even 65. Escucha listen 1 para identificar los armónicos y vuelve a 0 antes de mezclar. Compara en mono y comprueba el pico del máster.
 - **Frases de voz desiguales.** Prueba rider con targetDb −20, rise 3, cut 5 y response 220 ms. Ajusta floorDb por encima del ruido de fondo. Si suben las respiraciones, reduce rise.
+- **T90.** Con el detector T90 y RMS en 0, Attack y Release indican el tiempo para recorrer el 90 % del cambio pedido en dB. Prueba 10 ms de ataque y 100 ms de recuperación. Con RMS por encima de cero se integra la energía de ambos canales antes de medir el cambio. Esto añade suavizado.
 - **Dinámica y espacio.** En comp compara vca para batería y optical para voz. Son respuestas de detector, sin pretensión de emular un circuito concreto. En trackfx prueba room plate, revMix 12 y duck 35 para despejar las palabras. Escucha también el final de cada frase.
 - **DSP Lab.** La prueba de Saturator compara dos componentes de aliasing en una señal de 7 kHz a 48 kHz. Usa esta prueba para comprobar esa configuración. Para una canción confirma también el balance, los transitorios y la carga de CPU al elegir 4×.
 
@@ -604,7 +605,12 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 - **V-Piano.** En Espacio, Registro equilibra los extremos alrededor de Do4. Con +3 dB, Do2 baja 3 dB y Do6 sube 3 dB. En Muestras, Cruce WAV suaviza el cambio entre capas importadas. Las muestras de salida se mantienen independientes y C5 Stereo conserva su propio cruce.
 - **V-Latin Bass.** Activa Cuerpo de cuerda en Finger o Pick para separar el ruido del ataque de los armónicos sostenidos. Viene activo en las pistas nuevas. En Pick compara Pick Atk al 20 % y al 80 % a la misma velocidad. Prueba el Si0 de la quinta cuerda con Afinación precisa y Sub · Nivel al 0 %. Vuelve a subirlo y alterna velocidades 45 y 115. Vel → Sub al 0 % mantiene la base estable y al 100 % hace que siga la interpretación. Slide actúa solo en notas con esa técnica. En Auto usa 72 ms para cuerda y 68 ms para Synth. Las pistas antiguas sin ajuste de precisión conservan su modelo de cuerda.
 - **Raíz en Vigilio Synth.** En SPECTRAL activa el audio del oscilador y carga una nota aislada. Abre Parciales, sitúa Inicio en el tramo estable y pulsa Detectar raíz. Un La a 445 Hz debe rondar MIDI 69 y +20 ct. Confirma la octava antes de Aplicar raíz HQ. El ajuste en cents corrige el análisis. Para preservar la imagen estéreo selecciona HQ · estéreo con fase y Conservar fase L/R. Revisa en mono. El detector entre 32 y 1400 Hz puede confundir armónicos y acordes.
-- **Reference Lab.** Alinea la misma frase de 0,5 a 16 s, prepara A/B y escucha el tramo completo. Pulsa la banda de 60–120 Hz para comparar el bajo y vuelve a pulsarla para oír todo el espectro. Comparar tramo mantiene la ganancia de la frase. La cresta mide pico respecto al RMS y la correlación L/R ayuda a anticipar cancelaciones en mono. Ambas medidas usan el tramo a banda completa. La alineación analiza la sección con energía común, incluso después de un silencio. Si el resultado es ambiguo se conserva la posición. Revisa la polaridad antes de interpretar Δ.
+- **Resíntesis local.** En Producción → Stems selecciona un clip de hasta 30 s y elige Resíntesis. Obtendrás armónicos, ruido y ataques como audio estéreo alineado a 48 kHz. Para un bajo de nota fija activa Desglosar bajo. En La1 prueba 55 Hz y ajusta el segundo centro a una resonancia que hayas medido. Automatiza la resonancia y satura solo los armónicos. Compara a igual ganancia antes de procesar. La suma corresponde a la señal del clip antes de los efectos de pista. Comprueba volumen, envíos y buses al sustituir el original. Una resonancia aislada por frecuencia puede contener varios sonidos.
+- **V-Sampler.** Tramo WAV lee solo el intervalo del archivo elegido en PCM estándar. El tramo permanece en RAM. HQ · ataques mantiene una referencia de fase común en estéreo. HQ · formantes aproxima la envolvente espectral al transponer. Prueba un chop de 0,5 s a +5 st con Duración 100 %. Para procesar en HQ limita la entrada y la salida a 6 s y usa un factor combinado de ¼ a 4. El motor vuelve a Classic fuera de rango. Para medir el coste prueba una segunda reproducción con caché.
+- **Drum Rack.** Ordena seis golpes de suave a fuerte, selecciona dos tomas por nivel y pulsa Distribuir 1–127. Barajar por capa recorre las tomas de cada nivel sin repetir la frontera. Usa ida y vuelta para un redoble regular. Un hat cerrado en el mismo grupo del abierto puede cortarlo en 35 ms. Aplicar al grupo copia alternancia, polifonía y duración de cierre, sin sustituir sonidos ni niveles.
+- **Vientos y guitarra.** Con detalle acústico prueba Columna de aire y compara un ataque suave con uno acentuado sobre la misma nota. En V-Guitar Pro activa interpretación avanzada y Cuerda viva. Prueba hammer-on y pull-off en la misma cuerda y verifica los avisos de digitación. Para tomas propias usa Muestras y nombres como Emily_E2_v1_rr1.flac, con intensidades v1 a v4 y alternancias rr1 a rr3.
+- **Mezcla.** EQ Eight muestra la fase de la curva base en la banda seleccionada y el desplazamiento dinámico con el seguidor activo. Para Glue Compressor Pro compara una ventana RMS de 8 y 30 ms y añade Calidez con moderación. En Multiband Dynamics, Suma directa conserva la fase con ganancias unitarias y cruces suaves. Conserva LR 24 para aislar bandas con más pendiente. En Saturator combina Peso con A/B para estimar la compensación y comprueba el nivel real después. En Cámara · Cinta ajusta el tiempo de eco durante una cola para escuchar la transición.
+- **Reference Lab.** El gráfico de Δ RMS permite elegir una ventana y comparar B respecto a A. Alinea la misma frase de 0,5 a 120 s, prepara A/B y escucha el tramo completo. Pulsa la banda de 60–120 Hz para comparar el bajo y vuelve a pulsarla para oír todo el espectro. Comparar tramo mantiene la ganancia de la frase. La cresta mide pico respecto al RMS y la correlación L/R ayuda a anticipar cancelaciones en mono. Ambas medidas usan el tramo a banda completa. La alineación analiza la sección con energía común, incluso después de un silencio. Si el resultado es ambiguo se conserva la posición. Revisa la polaridad antes de interpretar Δ.
 - **V-Brass y V-Woodwinds.** Abre Gestos. Prueba dos notas legato en el mismo canal con Enlace en 30 ms y Crecimiento en +25 %. Ajusta Soplo inicial para el ataque y Entrada vib. para desarrollar el vibrato después del retardo. Mientras sostienes la tecla puedes cambiar Crecimiento y la entrada del vibrato. Caída regula Fall y Doit al soltarla. Enlace y Soplo inicial actúan en el ataque siguiente. Usa canales separados para voces independientes y mantén el orden de las voces de cada acorde.
 - **Semilla de reproducción y exportación.** Junto a Reference Lab, prueba 73 y guarda el proyecto. Estabiliza las fuentes aleatorias de Vigilio Synth en Arrangement y Session y el dither de los WAV enteros de máster, stems, pads y clips editados. En los clips MIDI, una semilla fija conserva el orden de las tomas de Drum Rack, V-Sampler y V-Piano y la variación de la cuerda de V-Latin Bass. Prueba tres golpes seguidos, toca el pad y vuelve a reproducir desde el segundo golpe. Las tomas se siguen alternando dentro del clip. Se respetan las semillas explícitas. Cero conserva el comportamiento anterior. Repite el mismo rango, frecuencia y ajustes. El cuadro de exportación puede reutilizar el PCM mientras quepa en caché y no edites el proyecto. Comprueba renders independientes con Null Test. Pueden quedar diferencias numéricas y las pistas congeladas conservan el audio previo.
 - **Arco vivo** (`bowMotion`) usa Arco avanzado y Detalle acústico. Mantén Mi4 cuatro segundos y liga Fa4, después Si4. Escucha el cambio de dirección y el tiempo de enlace según el salto. Natural permite variación de afinación y vibrato. En pizzicato, col legno, armónicos y violín eléctrico no se aplica el modelo de fricción.
@@ -1748,7 +1754,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-896 parámetros de 40 familias en v220. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+906 parámetros de 40 familias en v221. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -2080,7 +2086,7 @@ En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra 
 | pbRangeDown | PB- | number | 0 a 24 | 1 | 2 | — | No | No |
 | modWheel | MW | number | 0 a 100 | 0.5 | 0 | — | Sí | No |
 
-#### Drum Rack · drum · 16
+#### Drum Rack · drum · 17
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2097,7 +2103,8 @@ En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra 
 | trimEnd | — | number | 10 a 100 | — | — | — | No | — |
 | playMode | — | string | — | — | — | oneshot · gate | No | — |
 | poly | — | string | — | — | — | mono · poly2 · poly · poly8 · poly16 | No | — |
-| rrMode | Alternancia | string | — | — | — | global · layer | No | — |
+| rrMode | Alternancia | string | — | — | — | global · layer · pingpong · shuffle | No | — |
+| chokeMs | — | number | 2 a 300 | — | — | — | No | — |
 | sendA | — | number | 0 a 100 | — | — | — | Sí | — |
 | sendB | — | number | 0 a 100 | — | — | — | Sí | — |
 
@@ -2125,7 +2132,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 
 **Detalle acústico** cambia la respuesta del motor nativo a partir de la próxima nota. Se activa en pistas nuevas de V-Guitar Pro, V-Piano, V-Orchestral Strings, V-Woodwinds y V-Brass. En proyectos anteriores se conserva el timbre al cargar. Para comparar, usa la misma frase con velocidades 60, 85 y 110 y una nota larga. En vientos prueba CC2 y CC11. En cuerdas prueba arco y legato, en guitarra revisa Técnica y en piano elige un modelo acústico. El detalle respeta las capas de muestras. Al usar únicamente una muestra, compara la propia grabación.
 
-#### V-Guitar Pro · vguitarpro · 58
+#### V-Guitar Pro · vguitarpro · 59
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2179,6 +2186,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | hum | Hum | number | 0 a 100 | 1 | 0 | — | Sí | — |
 | master | Master | number · % | 0 a 120 | 1 | 90 | — | Sí | — |
 | acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
+| stringMotion | Cuerda viva | boolean | — | — | true | — | No | — |
 | advanced | advanced | boolean | — | — | true | — | No | — |
 | hardness | Dureza | number · % | 0 a 100 | 1 | 53 | — | Sí | — |
 | angle | Ángulo | number · ° | 0 a 85 | 1 | 25 | — | Sí | — |
@@ -2266,12 +2274,14 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | warmth | Calidez | number · % | 0 a 100 | 1 | 54 | — | Sí | — |
 | joinMs | Enlace | number · ms | 5 a 85 | 1 | 38 | — | Sí | — |
 
-#### V-Woodwinds · vwoodwinds · 24
+#### V-Woodwinds · vwoodwinds · 26
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
+| windMotion | Columna de aire | boolean | — | — | true | — | No | — |
+| attackMode | Ataque de lengua | string | — | — | "auto" | auto · soft · normal · hard | No | — |
 | model | Instrumento | string | — | — | "altoSax" | altoSax · tenorSax · baritoneSax · sopranoSax · flute · clarinet · bassClarinet · piccoloFlute · oboe · bassoon · englishHorn | No | — |
 | style | Articulación | string | — | — | "sustain" | sustain · legato · staccato · marcato · scoop · fall · growl · flutter · trillHalf · trillWhole · doit | No | — |
 | pressure | Soplo | number · % | 0 a 100 | 1 | 74 | — | Sí | — |
@@ -2295,12 +2305,14 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | vibRise | Entrada vib. | number · ms | 15 a 900 | 1 | 180 | — | Sí | — |
 | fallDepth | Caída | number · % | 0 a 150 | 1 | 100 | — | Sí | — |
 
-#### V-Brass · vbrass · 24
+#### V-Brass · vbrass · 26
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
+| windMotion | Columna de aire | boolean | — | — | true | — | No | — |
+| attackMode | Ataque de lengua | string | — | — | "auto" | auto · soft · normal · hard | No | — |
 | model | Instrumento | string | — | — | "trumpetBb" | trumpetBb · trumpetC · mutedTrumpet · tenorTrombone · bassTrombone · tuba · horn · flugelhorn · cornet · piccolo · euphonium | No | — |
 | style | Articulación | string | — | — | "sustain" | sustain · staccato · marcato · legato · scoop · fall · doit · growl · flutter · shake · rip | No | — |
 | pressure | Soplo | number · % | 0 a 100 | 1 | 74 | — | Sí | — |
@@ -2407,7 +2419,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| stretchMode | — | string | — | — | "classic" | classic · tones · beats · texture · complex | No | — |
+| stretchMode | — | string | — | — | "classic" | classic · tones · beats · texture · complex · hq · formant | No | — |
 | stretchPct | — | number | 50 a 200 | — | 100 | — | Sí | — |
 | rrMode | Round-Robin | boolean | — | — | true | — | No | — |
 | rrIndependent | RR por grupo de zonas | boolean | — | — | — | — | No | — |
@@ -2448,7 +2460,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | knee | Knee | number · dB | 0 a 30 | 1 | 6 | — | Sí | — |
 | makeup | Makeup | number · dB | -6 a 18 | 0.5 | 0 | — | Sí | — |
 | scHpf | SC HPF | number · Hz | 20 a 1000 | 5 | 90 | — | Sí | — |
-| model | Detector | string | — | — | "clean" | classic = Classic · clean = Clean · vca = VCA · fet = FET · optical = Optical · mu = Vari-Mu | No | — |
+| model | Detector | string | — | — | "clean" | classic = Classic · clean = Clean · vca = VCA · fet = FET · optical = Optical · mu = Vari-Mu · t90 = T90 | No | — |
 | scMode | — | string | — | — | — | curve = Interno / Curva · audio = Sidechain de audio | No | — |
 
 #### Gate / Expander · gate · 5
@@ -2471,7 +2483,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | listen | Escuchar banda de sibilancia aislada | boolean | — | — | false | — | No | — |
 | mode | — | string | — | — | — | split = Split Band · wide = Wideband | No | — |
 
-#### Saturator · sat · 23
+#### Saturator · sat · 24
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2497,6 +2509,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | negMode | — | number | — | — | 5 | 0 = - Soft Clip · 1 = - Analog Tube · 2 = - Hard Clip · 3 = - Sine Fold · 4 = - Digital Step · 5 = - Asym Grit · 6 = - Even Bias · 7 = - Warm Diode · 8 = - Tape Knee | No | — |
 | fbAmt | FB Amt | number · % | -90 a 90 | 1 | 52 | — | No | — |
 | fbDamp | Damp | number · Hz | 400 a 16000 | 100 | 4200 | — | Sí | — |
+| weightedMatch | — | boolean | — | — | — | — | No | — |
 | previewHq | Vista previa HQ | boolean | — | — | true | — | No | — |
 
 #### Transient Shaper · trans · 4
@@ -2520,7 +2533,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | hiCut | HiCut | number · Hz | 1000 a 16000 | 100 | 7200 | — | Sí | — |
 | revPre | Rev Pre | number · ms | 0 a 250 | 1 | — | — | Sí | — |
 | duck | Duck | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
-| room | Espacio | string | — | — | "classic" | classic · room · plate · hall · wood | No | — |
+| room | Espacio | string | — | — | "classic" | classic · room · plate · hall · wood · chamber | No | — |
 
 #### Multiband 3B · mb · 41
 
@@ -2693,7 +2706,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | mix | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | outDb | Salida | number · dB | -24 a 12 | 0.5 | 0 | — | Sí | — |
 
-#### Multiband Dynamics · multidyn · 33
+#### Multiband Dynamics · multidyn · 34
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2703,6 +2716,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | outDb | Salida | number · dB | -24 a 12 | 0.5 | 0 | — | Sí | — |
 | knee | Knee | number · dB | 0 a 24 | 0.5 | 6 | — | Sí | — |
 | rms | RMS | number · % | 0 a 100 | 1 | 75 | — | Sí | — |
+| directSum | Suma directa | number | 0 a 1 | 1 | 0 | — | Sí | — |
 | b0on | Low · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
 | b0threshold | Low · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
 | b0ratio | Low · Ratio | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
@@ -2731,7 +2745,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | b2release | High · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
 | b2trim | High · Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
 
-#### Glue Compressor Pro · gluebus · 12
+#### Glue Compressor Pro · gluebus · 14
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2743,6 +2757,8 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | range | Límite | number · dB | 0 a 36 | 0.5 | 10 | — | Sí | — |
 | adaptive | Auto release | number · % | 0 a 100 | 1 | 50 | — | Sí | — |
 | rms | RMS | number · % | 0 a 100 | 1 | 85 | — | Sí | — |
+| warmth | Calidez | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| senseMs | Ventana RMS | number · ms | 1 a 80 | 1 | 8 | — | Sí | — |
 | detHP | HPF detector | number · Hz | 10 a 1200 | 1 | 70 | — | Sí | — |
 | makeup | Makeup | number · dB | -12 a 24 | 0.5 | 0 | — | Sí | — |
 | mix | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
