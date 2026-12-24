@@ -377,7 +377,7 @@ PRISM_BREAK.vdawpack
 
 ### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
 
-**Timbre · v227**
+**Timbre · v228**
 
 En Vigilio Synth entra por Forma → Timbre o por MATRIX → Timbre. Desde Bases, elige un diseño, pulsa Aplicar en A y prueba una nota. Deshacer recupera los ajustes, las rutas y el orden de efectos. Las bases modifican OSC A y Distortion. Growl vocal y Neuro también ajustan F1. Empieza con un preset inicial si quieres oír la base sin las demás capas.
 
@@ -590,7 +590,21 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 
 ## Comprobación de audio, envíos y automatización
 
-### Editor de automatización · v227
+### Consola de mezcla · v228
+
+En Mixer abre **Consola de mezcla ↗**. Arrastra el título para moverla y la esquina para cambiar el tamaño. Los proyectos conservan el cálculo clásico hasta activar **PDC de rutas** o aplicar una ruta en la consola.
+
+- **Canales.** Fija con la estrella, filtra por buses o material y selecciona varios canales. El ajuste colectivo suma dB relativos con el límite de cada fader. Un VCA aplica ganancia adicional sin sobrescribir las curvas. Cada canal admite un grupo. Un envío pre-fader se mantiene independiente del VCA. Montaje mide tiempo acumulado al construir nodos, no CPU sostenida.
+- **Matriz.** Cada fila envía a la columna elegida. Para enviar una caja al 18 % a un bus paralelo selecciona Auxiliar, Post-fader y 18 %. Para sustituir su salida cambia a Salida principal. A y B tienen retornos de Reverb y Delay. Ø invierte la polaridad. Pre-FX toma antes de la EQ del canal, Post-FX al terminar los insertos, Pre-fader después del ducking y Post-fader después del panorama. Las rutas circulares están protegidas.
+- **Compensación.** Se calcula en muestras para la frecuencia del contexto y los retardos declarados por el motor. La demora musical de un eco, las rotaciones de fase de un filtro o la latencia de hardware quedan fuera de esa cuenta. Para comparar rutas usa la misma toma y el mismo filtro. Un impulso idéntico y su inverso deben cancelarse. Revisa también la exportación de buses por separado.
+- **Sidechain.** En cada destino con detector compatible elige una fuente pre-FX sin bus. Repite en otro destino para compartir una fuente sin duplicar clips. Ajusta por separado mono, nivel y polaridad. El detector externo necesita AudioWorklet. El vocoder sin fuente externa queda inactivo.
+- **Ganancia.** Selecciona una pista durante la reproducción. Compara pico de muestra, RMS y reducción disponible. Reinicia la medición y deja pasar un fragmento estable. Con el transporte detenido, **Medir cadena** cronometra un segundo de impulsos estéreo procesado sin salida audible, con ajustes fijos y sin entradas externas. Igualar ajusta la salida del inserto hasta ±18 dB a partir de ventanas estéreo ponderadas. Es una estimación para comparar con Bypass, no una medición integrada de LUFS ni un limitador.
+- **Fase y espectro.** Compara dos señales después del panorama, revisa L/R de los canales fijados y escucha en mono. Una barra alta indica coincidencia de energía en la banda. Comprueba si realmente enmascara antes de ecualizar.
+- **Estados.** Guarda A, edita la mezcla y guarda B. Recuperar restaura la configuración de mezcla del proyecto con insertos, rutas, VCA y automatización de pista. Conserva clips e instrumentos. Requiere los mismos canales en el mismo orden. La recuperación puede reiniciar el transporte.
+- **Control Room.** Prueba mono, laterales, inversión L/R, un canal, Dim o Mute sobre la escucha local. La exportación no pasa por esta matriz. Cerrar devuelve la escucha a estéreo y 0 dB.
+
+
+### Editor de automatización · v228
 
 Abre el menú contextual de una perilla compatible o de su carril y elige **Editor de automatización**. Los compases visibles empiezan en 1 y el final queda excluido. Ajusta el rango antes de aplicar. Deshacer recupera los puntos anteriores.
 
@@ -1815,7 +1829,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-906 parámetros de 40 familias en v227. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+906 parámetros de 40 familias en v228. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 

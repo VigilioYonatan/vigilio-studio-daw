@@ -1,4 +1,4 @@
-/* Vigilio Modulation v227 */
+/* Vigilio Modulation v228 */
 window.VigilioMod=(()=>{
  'use strict';
  const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -235,7 +235,7 @@ window.VigilioMod=(()=>{
   const raw=t?.automation?.[key],cfg=t?.autoSettings?.[key];
   if(!raw?.length||cfg?.off)return null;
   const pts=raw.slice().sort((a,b)=>a.bar-b.bar);
-  const shift=(clip(+cfg?.ms||0,-2000,2000)+(cfg?.pdc?latency:0))/1000;
+  const shift=(clip(+cfg?.ms||0,-2000,2000)+(cfg?.pdc||project?.mixDesk?.precision?latency:0))/1000;
   if(shift){
    const time=clock(project);
    for(let i=0;i<pts.length;i++)pts[i]={...pts[i],bar:time.bar(time.sec(pts[i].bar)+shift)};
