@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v228">
+<meta name="vigilio-release" content="v229">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -5623,6 +5623,7 @@ body[data-theme="light"] .gp .gp-knobs .vd-knob:not([data-vd-param-edited]) .vd-
     <label>Release <input type="number" id="s3uLimiterRelease" min="20" max="500" step="5" value="55" style="width:50px"> ms</label>
     <small id="s3uMasterDspState">Motor pendiente</small>
     <button id="s3uMasterFx" type="button">Cadena Master FX</button>
+    <button id="s3uMasterLab" type="button" class="cyan">Mastering Lab ↗</button>
    </div>
    <div class="s3u-row" style="flex-wrap:wrap;gap:7px">
     <b>True Peak 4×</b>
@@ -6625,7 +6626,7 @@ PRISM_BREAK.vdawpack
 
 ### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
 
-**Timbre · v228**
+**Timbre · v229**
 
 En Vigilio Synth entra por Forma → Timbre o por MATRIX → Timbre. Desde Bases, elige un diseño, pulsa Aplicar en A y prueba una nota. Deshacer recupera los ajustes, las rutas y el orden de efectos. Las bases modifican OSC A y Distortion. Growl vocal y Neuro también ajustan F1. Empieza con un preset inicial si quieres oír la base sin las demás capas.
 
@@ -6838,7 +6839,16 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 
 ## Comprobación de audio, envíos y automatización
 
-### Consola de mezcla · v228
+### Mastering Lab · v229
+
+Con el transporte detenido, abre **Mastering Lab** y selecciona proyecto, loop o selección. Ajusta la frecuencia, la resolución y la cola. **Analizar sin guardar** procesa el máster sin crear un archivo. **Exportar prueba WAV** guarda esa misma toma. Las mediciones corresponden al audio previo al dither. Vuelve a medir el archivo final en **Códec** para verificar los picos después de cuantizar o de codificar en otra aplicación. Usa el mismo rango y la misma cola para comparar.
+
+- **Limitador**. True Peak conserva la configuración anterior. Compara Transparent, Punch, Aggressive, Low Latency y Soft Clip sobre la misma selección. La reducción máxima aislada merece una escucha en contexto. Contrástala con la media y el historial.
+- **Multibanda**. Está apagada inicialmente. Selecciona estéreo o centro y laterales, ajusta los cruces y edita graves, medios, agudos o la suma. Arrastra los puntos o usa las flechas. Por ejemplo, baja la salida de −6 a −9 dB para comprimir esa región. Auto compensa la curva en −18 dB, sin igualar LUFS. El cruce complementario reconstruye la entrada con las curvas planas. LR4 cambia la fase. El sobremuestreo 2× o 4× se aplica a la saturación. Desactiva Solo antes de entregar.
+- **Verificación**. Aplica los ajustes al máster y repite la prueba. Comprueba los avisos de silencio interior, correlación negativa, picos y reducción. Revisa la mezcla en mono y compárala en Reference Lab. Los avisos localizan momentos que conviene escuchar. Un silencio puede ser intencional.
+
+
+### Consola de mezcla · v229
 
 En Mixer abre **Consola de mezcla ↗**. Arrastra el título para moverla y la esquina para cambiar el tamaño. Los proyectos conservan el cálculo clásico hasta activar **PDC de rutas** o aplicar una ruta en la consola.
 
@@ -6852,7 +6862,7 @@ En Mixer abre **Consola de mezcla ↗**. Arrastra el título para moverla y la e
 - **Control Room.** Prueba mono, laterales, inversión L/R, un canal, Dim o Mute sobre la escucha local. La exportación no pasa por esta matriz. Cerrar devuelve la escucha a estéreo y 0 dB.
 
 
-### Editor de automatización · v228
+### Editor de automatización · v229
 
 Abre el menú contextual de una perilla compatible o de su carril y elige **Editor de automatización**. Los compases visibles empiezan en 1 y el final queda excluido. Ajusta el rango antes de aplicar. Deshacer recupera los puntos anteriores.
 
@@ -8077,7 +8087,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-906 parámetros de 40 familias en v228. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+906 parámetros de 40 familias en v229. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -15254,7 +15264,7 @@ const noteNm=p=>NAMES[((p%12)+12)%12]+(Math.floor(p/12)+(window.vdGetOctaveOffse
 const drawer=$u('s3SerumDrawer'), serumWrap=$u('s3SerumWrap'), utilPanel=$u('s3uPanel'), statusEl=$u('s3BridgeStatus');
 const msg=s=>{if(statusEl)statusEl.textContent=s;};
 
-const masterDefaults={gainDb:0,width:100,bassMono:true,bassHz:120,invL:false,invR:false,mono:false,satMode:'soft',satDrive:0,ceilDb:-1,limiterOn:true,limRelease:55,limLook:4,limAuto:0,limGuard:.12,subOnly:false,msMode:'stereo'};
+const masterDefaults={gainDb:0,width:100,bassMono:true,bassHz:120,invL:false,invR:false,mono:false,satMode:'soft',satDrive:0,ceilDb:-1,limiterOn:true,limRelease:55,limLook:4,limAuto:0,limGuard:.12,limMode:'truePeak',masterBands:null,subOnly:false,msMode:'stereo'};
 const masterControls={GainDb:'gainDb',Width:'width',BassMono:'bassMono',BassFreq:'bassHz',PhaseInvL:'invL',PhaseInvR:'invR',MonoBtn:'mono',SatMode:'satMode',SatDrive:'satDrive',CeilDb:'ceilDb',LimiterOn:'limiterOn',LimiterRelease:'limRelease',LimiterLook:'limLook',LimiterAuto:'limAuto',LimiterGuard:'limGuard',SubOnly:'subOnly',MsMode:'msMode'};
 let M={...masterDefaults};
 const chains=new WeakMap();
@@ -15290,11 +15300,16 @@ function peakKernel(){
 }
 function masterLimiterSettings(sr,settings={}){
  const cap=(value,lo,hi,fallback)=>Number.isFinite(value)?Math.min(hi,Math.max(lo,value)):fallback;
+ const mode=settings.limMode;
+ const lookMs=cap(Number(settings.lookaheadMs??4),1,10,4);
+ const relMs=cap(Number(settings.releaseMs??55),20,500,55);
+ const look=mode==='lowLatency'?.25:mode==='transparent'?Math.max(6,lookMs):mode==='punch'?Math.min(2,lookMs):lookMs;
+ const rel=mode==='transparent'?Math.max(relMs,105):mode==='punch'?relMs*.75:mode==='aggressive'?relMs*.55:relMs;
  return {
   target:10**((cap(Number(settings.ceilDb??-1),-12,-.05,-1)-cap(Number(settings.marginDb??.12),0,2,.12))/20),
-  auto:cap(Number(settings.autoRelease),0,100,0)/100,
-  look:Math.min(2000,Math.round(sr*cap(Number(settings.lookaheadMs??4),1,10,4)/1000)),
-  release:Math.exp(-1/(sr*cap(Number(settings.releaseMs??55),20,500,55)/1000))
+  auto:Math.max(mode==='transparent'?.6:0,cap(Number(settings.autoRelease),0,100,0)/100),
+  look:Math.min(2000,Math.round(sr*look/1000)),
+  release:Math.exp(-1/(sr*rel/1000))
  };
 }
 class StereoPeakHistory{
@@ -15340,14 +15355,22 @@ class MasterPeakLimiter{
  }
  configure(settings){
   const {target,look,release,auto}=masterLimiterSettings(this.sr,settings);
+  this.mode=settings?.limMode||'truePeak';
+  this.knee=this.mode==='softClip'?.74:this.mode==='aggressive'?.56:0;
   this.auto=auto;
   if(!auto)this.reduction=0;
   if(this.look!==look)this.head=this.tail=0;
   this.target=target;this.look=look;this.release=release;
-  this.attack=Math.exp(-1/Math.max(1,look/4));
+  this.attack=Math.exp(-1/Math.max(1,look/(this.mode==='punch'?1.4:this.mode==='transparent'?6:4)));
   this.latency=look+this.peakHistory.kernel.radius;
  }
+  soften(x){
+  const start=this.target*this.knee,k=this.target-start;
+  if(Math.abs(x)<=start)return x;
+  return Math.sign(x)*(start+k*Math.tanh((Math.abs(x)-start)/k));
+ }
  push(l,r){
+  if(this.knee){l=this.soften(l);r=this.soften(r);}
   const h=this.peakHistory,i=h.index,mask=h.mask,look=this.look,peak=h.push(l,r);
   const center=i-h.kernel.radius;
   this.inputPeak=peak;
@@ -15446,6 +15469,7 @@ function registerVigilioMaster(){
    super();
    this.timing=typeof globalThis.performance?.now==='function';
    this.blockIndex=0;this.blockMs=null;
+   this.configureBands(p);
    this.limiter=new MasterPeakLimiter(sampleRate,p);
    this.measure=new StereoPeakHistory();
    this.loudness=new MasterLoudnessWindows(sampleRate);
@@ -15457,6 +15481,7 @@ function registerVigilioMaster(){
      this.loudness.reset();
      this.peak=0;this.pre=0;this.samplePeak=0;this.minGain=1;
     }else{
+     this.configureBands(data);
      const look=this.limiter.look;
      if(data.enabled&&!this.enabled)this.limiter=new MasterPeakLimiter(sampleRate,data);
      else this.limiter.configure(data);
@@ -15465,13 +15490,20 @@ function registerVigilioMaster(){
     }
    };
   }
+  configureBands(data){
+   const key=JSON.stringify(data.masterBands||null);
+   if(key===this.bandKey)return;
+   this.bandKey=key;
+   this.bands=data.masterBands?.on?new VigilioMasterBands(sampleRate,data.masterBands):null;
+  }
   process(inputs,outputs){
    const input=inputs[0],output=outputs[0];
    if(!output?.length)return true;
    const left=input?.[0],right=input?.[1]||left;
    const sample=this.timing&&!(this.blockIndex++&15),start=sample?performance.now():0;
    for(let i=0;i<output[0].length;i++){
-    const a=left?.[i]||0,b=right?.[i]||0;
+    let a=left?.[i]||0,b=right?.[i]||0;
+    if(this.bands){this.bands.push(a,b);a=this.bands.left;b=this.bands.right;}
     let l=a,r=b,pre=0,knownPeak=null;
     if(this.enabled){
      const limiter=this.limiter,history=limiter.peakHistory,radius=history.kernel.radius;
@@ -15491,7 +15523,7 @@ function registerVigilioMaster(){
     this.samplePeak=Math.max(this.samplePeak,Math.abs(l),Math.abs(r));
     if(this.loudness.push(l,r)){
      this.port.postMessage({blockMs:this.blockMs,truePeak:this.peak,prePeak:this.pre,samplePeak:this.samplePeak,gain:this.minGain,
-      lufsM:this.loudness.m,lufsS:this.loudness.s,lufsI:this.loudness.i,lra:this.loudness.r,latency:this.enabled?this.limiter.latency:0});
+      lufsM:this.loudness.m,lufsS:this.loudness.s,lufsI:this.loudness.i,lra:this.loudness.r,bandGain:this.bands?.gr,latency:(this.bands?.latency||0)+(this.enabled?this.limiter.latency:0)});
      this.peak=0;this.pre=0;this.samplePeak=0;this.minGain=1;
     }
    }
@@ -15505,7 +15537,7 @@ function registerVigilioMaster(){
  registerProcessor('vigilio-master',VigilioMaster);
 }
 
-function measureTruePeak(L,R=L,samplePeak=null){
+function measureTruePeak(L,R=L,samplePeak=null,history=null){
  let peak=samplePeak||0;
  if(samplePeak===null){
   for(let i=0;i<L.length;i++)peak=Math.max(peak,Math.abs(L[i]),Math.abs(R[i]));
@@ -15527,7 +15559,8 @@ function measureTruePeak(L,R=L,samplePeak=null){
    for(const w of kernels){
     let l=0,r=0;
     for(let k=lo;k<hi;k++){l+=L[base+k]*w[k];r+=R[base+k]*w[k];}
-    peak=Math.max(peak,Math.abs(l),Math.abs(r));
+    const here=Math.max(Math.abs(l),Math.abs(r));
+    if(here>peak){peak=here;if(history)history.tpFrame=Math.max(0,i);}
    }
   }
  }
@@ -15544,9 +15577,21 @@ function analyzePcm(chans,sr=48000,history=null){
  let blkAcc=0, blkCnt=0;
  const hopBuf=new Float64Array(Math.ceil(N/hop)+1);
  let hopIdx=0;
+ let xy=0,xx=0,yy=0,totalX=0,totalY=0,totalXY=0,peakAt=0;
+ if(history){history.peaks=new Float32Array(hopBuf.length);history.corr=new Float32Array(hopBuf.length);history.firstClip=-1;}
  for(let i=0;i<N;i++){
   const a=L[i], b=R[i], ab=Math.max(Math.abs(a),Math.abs(b));
-  if(ab>sPeak)sPeak=ab;
+  if(ab>sPeak){sPeak=ab;peakAt=i;}
+  if(history){
+   if(!Number.isFinite(ab))throw Error('El render contiene una muestra no finita');
+   if(ab>=.9999&&history.firstClip<0)history.firstClip=i/sr;
+   xy+=a*b;xx+=a*a;yy+=b*b;
+   if(ab>history.peaks[hopIdx])history.peaks[hopIdx]=ab;
+   if(blkCnt+1===hop||i+1===N){
+    totalX+=xx;totalY+=yy;totalXY+=xy;
+    history.corr[hopIdx]=xx*yy>1e-20?xy/Math.sqrt(xx*yy):0;xy=xx=yy=0;
+   }
+  }
   if(Math.abs(a)>=0.9999)clippedSamples++;
   if(chans[1]&&Math.abs(b)>=0.9999)clippedSamples++;
   sumSq+=0.5*(a*a+b*b);
@@ -15557,16 +15602,21 @@ function analyzePcm(chans,sr=48000,history=null){
   blkAcc+=lv*lv+(stereo?rv*rv:0); blkCnt++;
   if(blkCnt>=hop){hopBuf[hopIdx++]=blkAcc/hop;blkAcc=0;blkCnt=0;}
  }
- if(history)history.hops=hopBuf.slice(0,hopIdx);
- const tPeak=measureTruePeak(L,R,sPeak);
+ if(history){
+  history.correlation=totalX*totalY>1e-20?totalXY/Math.sqrt(totalX*totalY):null;
+  history.hops=hopBuf.slice(0,hopIdx+(blkCnt?1:0));
+  if(blkCnt)history.hops[hopIdx]=blkAcc/blkCnt;
+  history.tpFrame=peakAt;history.sampleFrame=peakAt;
+ }
+ const tPeak=measureTruePeak(L,R,sPeak,history);
  const short=[];
  let shortSum=0,lufsS=-70;
  for(let i=0;i<hopIdx;i++){
   shortSum+=hopBuf[i];
   if(i>=30)shortSum-=hopBuf[i-30];
-  if(i>=29&&(i-29)%10===0){
+  if(i>=29){
    const power=Math.max(0,shortSum/30);
-   short.push(power);
+   if((i-29)%10===0)short.push(power);
    lufsS=Math.max(lufsS,loudnessDb(power));
   }
  }
@@ -15593,7 +15643,7 @@ window.__vdAnalyzePcm=analyzePcm;
 window.__vdMeasureTruePeak=measureTruePeak;
 window.__vdPcmAnalyzerSource=()=>[
  makeKWeightCoeffs,peakKernel,measureTruePeak,loudnessDb,loudnessRange,analyzePcm,
- masterLimiterSettings,StereoPeakHistory,MasterPeakLimiter
+ window.VigilioMasterBands,masterLimiterSettings,StereoPeakHistory,MasterPeakLimiter
 ].map(fn=>fn.toString()).join('\n')+'\nglobalThis.__vdMeasureTruePeak=measureTruePeak;';
 window.__vdMasterLimiterCore=MasterPeakLimiter;
 window.__vdMasterLimiterSettings=masterLimiterSettings;
@@ -15639,11 +15689,11 @@ function updateMasterProcessorLabel(ch){
  const el=$u('s3uMasterDspState');
  if(!el||ch!==activeChain)return;
  const latency=(ch.meter?.latency||0)/ch.ac.sampleRate*1000;
- const label=ch.processor?(M.limiterOn!==false?'True Peak 4× · '+latency.toFixed(1)+' ms':'Limitador apagado')
+ const label=ch.processor?(M.limiterOn!==false?(window.VigilioMastering?.modes[M.limMode]||'True Peak')+' · TP 4× · '+latency.toFixed(1)+' ms':'Limitador apagado')
   :ch.fallback?(M.limiterOn!==false?'Clipper de respaldo · dBFS de muestras':'Limitador apagado · dBFS de muestras'):'Inicializando audio';
  if(el.textContent!==label)el.textContent=label;
 }
-const masterProcessorSource=()=>[makeKWeightCoeffs,peakKernel,masterLimiterSettings,StereoPeakHistory,MasterPeakLimiter,loudnessDb,MasterLoudnessWindows,registerVigilioMaster]
+const masterProcessorSource=()=>[window.VigilioMasterBands,makeKWeightCoeffs,peakKernel,masterLimiterSettings,StereoPeakHistory,MasterPeakLimiter,loudnessDb,MasterLoudnessWindows,registerVigilioMaster]
  .map(fn=>fn.toString()).join('\n')+'\nregisterVigilioMaster();';
 window.__vdRegisterMasterProbe=ctx=>ctx.audioWorklet.addModule('data:application/javascript,'+encodeURIComponent(masterProcessorSource()));
 async function attachMasterProcessor(ch){
@@ -15675,7 +15725,7 @@ async function attachMasterProcessor(ch){
  }
 }
 function masterLiveOptions(){
- return {ceilDb:M.ceilDb,releaseMs:M.limRelease??55,lookaheadMs:M.limLook??4,autoRelease:M.limAuto??0,marginDb:M.limGuard??.12,enabled:M.limiterOn!==false};
+ return {limMode:M.limMode,masterBands:M.masterBands,ceilDb:M.ceilDb,releaseMs:M.limRelease??55,lookaheadMs:M.limLook??4,autoRelease:M.limAuto??0,marginDb:M.limGuard??.12,enabled:M.limiterOn!==false};
 }
 function ensureChain(ac){
  if(chains.has(ac)){activeChain=chains.get(ac);activeAc=ac;return activeChain;}
@@ -15926,7 +15976,7 @@ function syncUi(){
 }
 const upd=(persistent=false)=>{
  if(persistent)window.__vdSaveMasterSound?.(Object.fromEntries(
-  ['gainDb','width','bassMono','bassHz','satMode','satDrive','ceilDb','limiterOn','limRelease','limLook','limAuto','limGuard'].map(k=>[k,M[k]])
+  ['gainDb','width','bassMono','bassHz','satMode','satDrive','ceilDb','limiterOn','limRelease','limLook','limAuto','limGuard','limMode','masterBands'].map(k=>[k,M[k]])
  ));
  syncUi();
 };
@@ -16008,7 +16058,7 @@ $u('s3PushClipBtn')?.addEventListener('click',pushTo03);
 $u('s3s_bridgePullInline')?.addEventListener('click',pullFrom03);
 $u('s3s_bridgePushInline')?.addEventListener('click',pushTo03);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('s3-open'))closeDrawer();});
-window.__vdUtilApi={getConfig:()=>({...M}),setConfig:(ov)=>{Object.assign(M,ov||{});syncUi();},startMeters,drawIdle,ensureChain,buildMasterCore,applyChainParams,getChain:()=>activeChain,analyzePcm:window.__vdAnalyzePcm};
+window.__vdUtilApi={getConfig:()=>({...M}),setConfig:(ov)=>{if(ov?.limiterOn!==undefined&&ov.devices){M.limMode='truePeak';M.masterBands=null;}Object.assign(M,ov||{});syncUi();},startMeters,drawIdle,ensureChain,buildMasterCore,applyChainParams,getChain:()=>activeChain,analyzePcm:window.__vdAnalyzePcm};
 window.__s3uDrawIdle=drawIdle;
 window.__s3uSyncUi=syncUi;
 drawIdle(); syncUi();
@@ -16023,6 +16073,7 @@ drawIdle(); syncUi();
 <script src="./vigilio-instrument-art.js"></script>
 <script src="./vigilio-modulation.js"></script>
 <script src="./vigilio-mix.js"></script>
+<script src="./vigilio-mastering.js"></script>
 <script src="./vigilio-midi-racks.js"></script>
 <script src="./vigilio-inspector.js"></script>
 <script src="./vigilio-performance.js"></script>
@@ -31043,17 +31094,20 @@ function limitMasterPcm(chans,sr,settings){
  const config=globalThis.__vdMasterLimiterSettings||masterLimiterSettings;
  const target=config(sr,settings).target;
  const raw=globalThis.__vdMeasureTruePeak(L,R);
- if(!n||raw<=target)return {chans,maxGrDb:0,averageGrDb:0,safetyGrDb:0};
+ if(!n||raw<=target*(settings.limMode==='softClip'?.74:settings.limMode==='aggressive'?.56:1))return {chans,maxGrDb:0,averageGrDb:0,safetyGrDb:0};
  const Core=globalThis.__vdMasterLimiterCore||MasterPeakLimiter;
  const limiter=new Core(sr,settings);
  const outL=new Float32Array(n),outR=chans[1]?new Float32Array(n):outL;
- let minGain=1,gainSum=0;
+ const hop=Math.round(sr*.1),curve=settings.inspect?new Float32Array(Math.ceil(n/hop)):null;
+ let minGain=1,gainSum=0,maxGrFrame=0;
  for(let i=0;i<n+limiter.latency;i++){
   limiter.push(L[i]??0,R[i]??0);
   const j=i-limiter.latency;
   if(j<0)continue;
   outL[j]=limiter.left;
   if(outR!==outL)outR[j]=limiter.right;
+  if(limiter.gain<minGain)maxGrFrame=j;
+  if(curve){const k=Math.floor(j/hop);curve[k]=Math.max(curve[k],1-limiter.gain);}
   minGain=Math.min(minGain,limiter.gain);gainSum+=limiter.gain;
  }
  const post=globalThis.__vdMeasureTruePeak(outL,outR);
@@ -31061,11 +31115,11 @@ function limitMasterPcm(chans,sr,settings){
  if(safety<1){
   for(let i=0;i<n;i++){outL[i]*=safety;if(outR!==outL)outR[i]*=safety;}
  }
- return {chans:chans[1]?[outL,outR]:[outL],maxGrDb:-20*Math.log10(minGain*safety),
+ return {curve,maxGrFrame,chans:chans[1]?[outL,outR]:[outL],maxGrDb:-20*Math.log10(minGain*safety),
   averageGrDb:-20*Math.log10(gainSum/n*safety),safetyGrDb:-20*Math.log10(safety)};
 }
 function enforceTruePeakCeilingPCM(chans,sr=48000,ceilDb=-1,releaseMs=55,master={}){
- return limitMasterPcm(chans,sr,{ceilDb,releaseMs,lookaheadMs:master.limLook,autoRelease:master.limAuto,marginDb:master.limGuard}).chans;
+ return limitMasterPcm(chans,sr,{limMode:master.limMode,ceilDb,releaseMs,lookaheadMs:master.limLook,autoRelease:master.limAuto,marginDb:master.limGuard}).chans;
 }
 
 function encodeWavChannels(chans,sr=44100,bits=16,opts={}){
@@ -31470,7 +31524,7 @@ function buildTemplate(kind='dnb'){
  return {
   version:2, format:'vigilio-vdaw-2', name:'Vigilio Studio Session', allowEmptyTracks:kind==='empty_master', bpm, tsNum:4, tsDen:4, bars, loopOn:true, loopStart:0, loopEnd:8, snap:0.25, zoom:72, trackH:64,
   tempoMap:[{bar:0,bpm,tsNum:4,tsDen:4}],
-  master:{gainDb:0,width:100,bassMono:true,bassHz:120,mono:false,satMode:'soft',satDrive:0,ceilDb:-1.0,limiterOn:true,limRelease:55,limLook:4,limAuto:0,limGuard:.12,revMix:0.22,dlMix:0.18,revOut:'master',dlOut:'master'},
+  master:{gainDb:0,width:100,bassMono:true,bassHz:120,mono:false,satMode:'soft',satDrive:0,ceilDb:-1.0,limiterOn:true,limRelease:55,limLook:4,limAuto:0,limGuard:.12,limMode:'truePeak',masterBands:null,revMix:0.22,dlMix:0.18,revOut:'master',dlOut:'master'},
   locators:kind==='empty_master'||kind==='empty'?[]:[{bar:0,name:'Intro'},{bar:4,name:'Drop 1'},{bar:8,name:'Break'},{bar:12,name:'Drop 2'}],
   scenes:kind==='empty_master'||kind==='empty'
    ?[{name:'Escena 1',slots:{}},{name:'Escena 2',slots:{}},{name:'Escena 3',slots:{}},{name:'Escena 4',slots:{}}]
@@ -31665,7 +31719,7 @@ function migrateProjectSchema(obj){
   obj.tempoMap=obj.tempoMap.map(m=>({bar:Math.max(0,Number(m.bar||0)),bpm:clamp(Number(m.bpm||obj.bpm),40,300),tsNum:clamp(Math.round(m.tsNum||obj.tsNum),2,16),tsDen:[2,4,8,16].includes(m.tsDen)?m.tsDen:obj.tsDen})).sort((a,b)=>a.bar-b.bar);
  }
  if(!obj.master||typeof obj.master!=='object')obj.master={};
- obj.master={gainDb:0,width:100,bassMono:true,bassHz:120,mono:false,satMode:'soft',satDrive:0,ceilDb:-1.0,limiterOn:true,limRelease:55,limLook:4,limAuto:0,limGuard:.12,revMix:0.22,dlMix:0.18,revOut:'master',dlOut:'master',...obj.master};
+ obj.master={gainDb:0,width:100,bassMono:true,bassHz:120,mono:false,satMode:'soft',satDrive:0,ceilDb:-1.0,limiterOn:true,limRelease:55,limLook:4,limAuto:0,limGuard:.12,limMode:'truePeak',masterBands:null,revMix:0.22,dlMix:0.18,revOut:'master',dlOut:'master',...obj.master};
  obj.tracks.forEach((t,i)=>{
   if(!Array.isArray(t.devices))t.devices=defaultDevicesForKind(t.kind,i===1?'reese':'');
   if(t.instFolded===undefined)t.instFolded=false;
@@ -39858,16 +39912,19 @@ async function toggleRecording(opts={}){
  }finally{recStarting=false;window.vdInteractionRefresh?.();}
 }
 
-function describeExportProcessing(mode, includeReturns, limiterEnabled=P.master?.limiterOn!==false){
+function describeExportProcessing(mode, includeReturns, limiterEnabled=P.master?.limiterOn!==false,master=P.master){
  if(mode==='premaster') return 'Premaster · Mezcla + Track EQ/FX + Buses'+(includeReturns?' + Retornos Rev/Del':'')+' (SIN Limitador/Clipper)';
  if(mode==='stems') return 'Stems individuales · Origen t=0 común, silencio inicial + colas + fades + Track FX'+(includeReturns?' + Retornos':'');
  if(mode==='track') return 'Stem Pista · Cadena Track FX/Amp + Fades (SIN Bus ni Limitador Master)';
  if(mode==='bus') return 'Aux Bus Stem · Suma de pistas asignadas + FX de Bus + Fades (SIN Limitador Master)';
- return 'Master Final · Pistas + Buses'+(includeReturns?' + Retornos Rev/Del':'')+' + M/S/Width + Saturador'+(masterDeviceList(P.master?.devices).some(x=>x.on)?' + Master FX':'')+(limiterEnabled?' + Limitador True Peak':' · sin limitador');
+ return 'Master Final · Pistas + Buses'+(includeReturns?' + Retornos Rev/Del':'')+' + M/S/Width + Saturador'+(masterDeviceList(master?.devices).some(x=>x.on)?' + Master FX':'')+
+  (master?.masterBands?.on?' + Multibanda '+(master.masterBands.stereo==='ms'?'M/S':'L/R'):'')+
+  (limiterEnabled?' + Limitador '+(window.VigilioMastering?.modes[master?.limMode]||'True Peak'):' · sin limitador');
 }
 
 function processExportPcm(rawChans,sr,settings,analyze){
  const {normalize,ceilDb,limit,measureInput,releaseMs}=settings;
+ if(settings.masterBands?.on)rawChans=VigilioMasterBands.process(rawChans,sr,settings.masterBands);
  let normalizationGainDb=0;
  let chans=rawChans;
  const rawRep=measureInput?analyze?.(rawChans,sr):null;
@@ -39881,10 +39938,12 @@ function processExportPcm(rawChans,sr,settings,analyze){
   }
  }
  const preLimiterPeakDb=rawRep?rawRep.truePeakDb+normalizationGainDb:null;
- const limited=limit===null?{chans,maxGrDb:0,averageGrDb:0,safetyGrDb:0}:limitMasterPcm(chans,sr,{ceilDb:limit,releaseMs,lookaheadMs:settings.lookaheadMs,autoRelease:settings.autoRelease,marginDb:settings.marginDb});
+ const limited=limit===null?{chans,maxGrDb:0,averageGrDb:0,safetyGrDb:0}:limitMasterPcm(chans,sr,{limMode:settings.limMode,inspect:settings.inspect,ceilDb:limit,releaseMs,lookaheadMs:settings.lookaheadMs,autoRelease:settings.autoRelease,marginDb:settings.marginDb});
  chans=limited.chans;
- const finalRep=chans===rawChans&&rawRep?rawRep:(analyze?.(chans,sr)||rawRep);
- return {chans,rawRep,finalRep,preLimiterPeakDb,normalizationGainDb,gainReductionDb:limited.maxGrDb,
+ const history=settings.inspect?{}:null;
+ const finalRep=chans===rawChans&&rawRep&&!history?rawRep:(analyze?.(chans,sr,history)||rawRep);
+ if(history){history.reduction=limited.curve;history.maxGrSec=(limited.maxGrFrame||0)/sr;}
+ return {history,chans,rawRep,finalRep,preLimiterPeakDb,normalizationGainDb,gainReductionDb:limited.maxGrDb,
   averageGrDb:limited.averageGrDb,safetyGrDb:limited.safetyGrDb};
 }
 
@@ -40066,13 +40125,13 @@ async function renderMasterAudioBuffer(bits=24,targetSr=SR,opts={}){
  const ceilDb=clamp(project.master?.ceilDb??-1.0,-12,-0.1);
  const applyMasterLim=(!premaster&&mode!=='track'&&mode!=='bus'&&project.master?.limiterOn!==false);
  const limit=applyMasterLim?ceilDb:null;
- const {chans,rawRep,finalRep,preLimiterPeakDb,normalizationGainDb,gainReductionDb,averageGrDb,safetyGrDb}=await measureOfflineExport(buf,targetSr,{normalize:!!opts.normalize,ceilDb,limit,releaseMs:project.master?.limRelease,lookaheadMs:project.master?.limLook,autoRelease:project.master?.limAuto,marginDb:project.master?.limGuard,offsetFrames,measureInput:true},opts.signal);
+ const {history,chans,rawRep,finalRep,preLimiterPeakDb,normalizationGainDb,gainReductionDb,averageGrDb,safetyGrDb}=await measureOfflineExport(buf,targetSr,{limMode:project.master?.limMode,masterBands:mode==='master'&&!premaster?project.master?.masterBands:null,inspect:!!opts.inspect,normalize:!!opts.normalize,ceilDb,limit,releaseMs:project.master?.limRelease,lookaheadMs:project.master?.limLook,autoRelease:project.master?.limAuto,marginDb:project.master?.limGuard,offsetFrames,measureInput:true},opts.signal);
  opts.checkCurrent?.();
  const targetLabel=mode==='track'?(project.tracks[onlyTrackIdx]?.name||project.tracks.find(t=>t.id===onlyBusId)?.name||'Pista'):mode==='bus'?(project.tracks.find(t=>t.id===onlyBusId)?.name||'Bus'):(premaster?'Premaster':'Master Final');
  const truePeakDb=finalRep?.truePeakDb??0;
- const processingSummary=describeExportProcessing(mode,includeReturns,applyMasterLim);
- const report={renderSeed:renderSeed(project),mode,targetLabel,processingSummary,includeReturns,premaster,bits,sr:targetSr,startBar:sBar,endBar:eBar,frames,bars:Number((eBar-sBar).toFixed(2)),tailSec,dither:bits!==32&&opts?.dither!==false,masterRackDelayFrames:offsetFrames,ceilDb,limiterEnabled:applyMasterLim,inputTruePeakDb:rawRep?.truePeakDb??0,preLimiterPeakDb,truePeakDb,gainReductionDb,averageGrDb,safetyGrDb,normalizationGainDb,lra:finalRep?.lra??0,lufsI:finalRep?.lufsI??-14,clippedSamples:finalRep?.clippedSamples??0,durationSec:Number((frames/targetSr).toFixed(2))};
- return {chans,report};
+ const processingSummary=describeExportProcessing(mode,includeReturns,applyMasterLim,project.master);
+ const report={limMode:project.master?.limMode||'truePeak',lufsS:finalRep?.lufsS,lufsM:finalRep?.lufsM,rmsDb:finalRep?.rmsDb,samplePeakDb:finalRep?.samplePeakDb,renderSeed:renderSeed(project),mode,targetLabel,processingSummary,includeReturns,premaster,bits,sr:targetSr,startBar:sBar,endBar:eBar,frames,bars:Number((eBar-sBar).toFixed(2)),tailSec,dither:bits!==32&&opts?.dither!==false,masterRackDelayFrames:offsetFrames,ceilDb,limiterEnabled:applyMasterLim,inputTruePeakDb:rawRep?.truePeakDb??0,preLimiterPeakDb,truePeakDb,gainReductionDb,averageGrDb,safetyGrDb,normalizationGainDb,lra:finalRep?.lra??0,lufsI:finalRep?.lufsI??-14,clippedSamples:finalRep?.clippedSamples??0,durationSec:Number((frames/targetSr).toFixed(2))};
+ return {chans,report,history};
 }
 
 async function encodeExportWav(chans,sr,bits,opts={},progress){
@@ -53910,6 +53969,7 @@ function getCommandPaletteItems(){
   {cat:'Audio',name:'Control de calidad · Medir FX',key:'',run:()=>openFxQuality()},
   {cat:'Audio',name:'Vigilio DSP Lab',key:'',run:openFxEngineLab},
   {cat:'Audio',name:'Null Test · comparar renders WAV',key:'',run:openNullTest},
+  {cat:'Audio',name:'Mastering Lab',key:'',run:openMasteringLab},
   {cat:'Audio',name:'Master DSP Lab',key:'',run:openMasterDspLab},
   {cat:'Audio',name:'Vigilio Engine Lab',key:'',run:openEngineLab},
   {cat:'Medios',name:'Retirar medios sin uso del Pool',key:'',run:removeUnusedMedia},
@@ -54524,6 +54584,18 @@ function measureEngineIntegrity(){
 }
 function openEngineLab(){return openFxEngineLab('Vigilio Engine Lab',async()=>measureEngineIntegrity());}
 function openMasterDspLab(){return openFxEngineLab('Master DSP Lab',measureMasterEngine);}
+function openMasteringLab(){
+ window.VigilioMastering.open({
+  panel:studioPanel,project:()=>P,render:renderMasterAudioBuffer,download:downloadRenderedMaster,
+  reference:()=>$('vdReferenceLab')?.click(),chain:()=>window.__vdOpenMasterDevices(),
+  audit:openMasterDspLab,playing:()=>playbackState.playing||playbackState.recording,
+  update:values=>{
+   pushHistory();Object.assign(P.master,values);
+   window.__vdUtilApi.setConfig(values);scheduleAutosave();
+  }
+ });
+}
+$('s3uMasterLab')?.addEventListener('click',openMasteringLab);
 function openFxEngineLab(title='Vigilio DSP Lab',measure=measureFxEngine,description='Señales de prueba a 48 kHz. Las mediciones se ejecutan localmente.'){
  if(typeof title!=='string')title='Vigilio DSP Lab';
  return window.vdDialog._openBase({title,hideCancel:true,confirmText:'Cerrar',render(body){
@@ -60283,10 +60355,11 @@ window.VigilioDAW={
   const rendered=await startOfflineRender(oc);
   const ab=offset?oc.createBuffer(2,frames,sr):rendered;
   if(offset)for(let ch=0;ch<2;ch++)ab.copyToChannel(rendered.getChannelData(ch).subarray(offset),ch);
-  if(!premaster&&P.master?.limiterOn!==false){
+  if(!premaster&&(P.master?.limiterOn!==false||P.master?.masterBands?.on)){
    const ceilDb=clamp(P.master?.ceilDb??-1.0,-12,-0.1);
    const L=ab.getChannelData(0), R=ab.numberOfChannels>1?ab.getChannelData(1):L;
-   const limited=enforceTruePeakCeilingPCM([new Float32Array(L),new Float32Array(R)],sr,ceilDb,P.master?.limRelease,P.master);
+   const pcm=VigilioMasterBands.process([L,R],sr,P.master?.masterBands);
+   const limited=P.master?.limiterOn===false?pcm:enforceTruePeakCeilingPCM(pcm,sr,ceilDb,P.master?.limRelease,P.master);
    L.set(limited[0]); if(ab.numberOfChannels>1)R.set(limited[1]);
   }
   return ab;

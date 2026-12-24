@@ -1,6 +1,6 @@
 /* Offline assets and user-approved updates for Vigilio DAW */
 const CACHE_PREFIX = 'vigilio-studio-';
-const VERSION = 228;
+const VERSION = 229;
 const CACHE_NAME = CACHE_PREFIX + 'v' + VERSION;
 const STATE_CACHE = CACHE_PREFIX + 'installation';
 const STATE_URL = new URL('./.vigilio-installation', self.registration.scope).href;
@@ -15,6 +15,7 @@ const WIND_ENGINE_URL = new URL('./vigilio-wind-engine.js', APP_URL).href;
 const ART_URL = new URL('./vigilio-instrument-art.js', APP_URL).href;
 const INSPECTOR_URL = new URL('./vigilio-inspector.js', APP_URL).href;
 const RACKS_URL = new URL('./vigilio-midi-racks.js', APP_URL).href;
+const MASTERING_URL = new URL('./vigilio-mastering.js', APP_URL).href;
 const MIX_URL = new URL('./vigilio-mix.js', APP_URL).href;
 const MODULATION_URL = new URL('./vigilio-modulation.js', APP_URL).href;
 const PERFORMANCE_URL = new URL('./vigilio-performance.js', APP_URL).href;
@@ -27,7 +28,7 @@ const NATIVE_BANK_URL = new URL("./vigilio-native-bank.js", self.registration.sc
 // Optional lessons join this release only after the user opens them.
 const LESSONS = new Set(['theory.html','academy.js','academy-01.js','academy-02.js','academy-03.js','academy-03.5.js','academy-04.js','academy-05.js','academy-06.js','academy-07.js','academy-08.js','academy-09.js','academy10/course.html','academy10/practice.js','academy10/practice.css'].map(file=>new URL(file,APP_URL).href));
 const CORE_ASSETS = [
-  APP_URL, HELP_URL, BANK_URL, NATIVE_BANK_URL, WIND_ENGINE_URL, BRASS_URL, WOODWINDS_URL, ORCHESTRA_URL, PIANO_URL, PERFORMANCE_URL, MIX_URL, MODULATION_URL, RACKS_URL, INSPECTOR_URL, GUITAR_URL, ART_URL, DSP_URL, LAB_URL, REFERENCE_URL,
+  APP_URL, HELP_URL, BANK_URL, NATIVE_BANK_URL, WIND_ENGINE_URL, BRASS_URL, WOODWINDS_URL, ORCHESTRA_URL, PIANO_URL, PERFORMANCE_URL, MASTERING_URL, MIX_URL, MODULATION_URL, RACKS_URL, INSPECTOR_URL, GUITAR_URL, ART_URL, DSP_URL, LAB_URL, REFERENCE_URL,
   ...['manifest.webmanifest','vigilio-produccion-musical.md',
       'assets/brand/logo-light.png','assets/brand/logo-dark.png',
       'assets/brand/favicon-light.png','assets/brand/favicon-dark.png',
@@ -54,6 +55,7 @@ async function verifyAsset(url, response, version) {
   if (url === ART_URL) return (await response.clone().text()).startsWith("/* Vigilio Instrument Art v"+version+" */");
   if (url === INSPECTOR_URL) return (await response.clone().text()).startsWith("/* Vigilio Inspector v"+version+" */");
   if (url === RACKS_URL) return (await response.clone().text()).startsWith("/* Vigilio MIDI Racks v"+version+" */");
+  if (url === MASTERING_URL) return (await response.clone().text()).startsWith("/* Vigilio Mastering v"+version+" */");
   if (url === MIX_URL) return (await response.clone().text()).startsWith("/* Vigilio Mix v"+version+" */");
   if (url === MODULATION_URL) return (await response.clone().text()).startsWith("/* Vigilio Modulation v"+version+" */");
   if (url === PERFORMANCE_URL) return (await response.clone().text()).startsWith("/* Vigilio Performance v"+version+" */");
@@ -81,7 +83,7 @@ async function verifyAsset(url, response, version) {
 async function isComplete(name) {
   const version = Number(/^vigilio-studio-v(\d+)$/.exec(name || '')?.[1]);
   if (!Number.isInteger(version)) return false;
-  const assets = (version<163?[...CORE_ASSETS,...LESSONS]:CORE_ASSETS).filter(url => (version >= 228 || url !== MIX_URL) && (version >= 212 || url !== INSPECTOR_URL) && (version >= 199 || url !== RACKS_URL) && (version >= 196 || url !== MODULATION_URL) && (version >= 195 || url !== PERFORMANCE_URL) && (version >= 192 || url !== ART_URL) && (version >= 189 || url !== GUITAR_URL) && (version >= 188 || url !== PIANO_URL) && (version >= 187 || url !== ORCHESTRA_URL) && (version >= 185 || (url !== WIND_ENGINE_URL && url !== WOODWINDS_URL)) && (version >= 184 || url !== BRASS_URL) && (version >= 168 || !url.endsWith('/theory.html')) && (version >= 167 || url !== LAB_URL) && (version >= 161 || !url.includes('/academy10/')) && (version >= 160 || !url.endsWith('/academy-09.js')) && (version >= 159 || !url.endsWith('/academy-08.js')) && (version >= 149 || !/\/academy-0[567]/.test(url)) && (version >= 147 || !/\/academy-0[34]/.test(url)) && (version >= 145 || !/\/academy(?:-0[12])?\.js$/.test(url)) && (version >= 127 || url !== HELP_URL) && (version >= 142 || url !== BANK_URL) && (version >= 143 || url !== NATIVE_BANK_URL));
+  const assets = (version<163?[...CORE_ASSETS,...LESSONS]:CORE_ASSETS).filter(url => (version >= 229 || url !== MASTERING_URL) && (version >= 228 || url !== MIX_URL) && (version >= 212 || url !== INSPECTOR_URL) && (version >= 199 || url !== RACKS_URL) && (version >= 196 || url !== MODULATION_URL) && (version >= 195 || url !== PERFORMANCE_URL) && (version >= 192 || url !== ART_URL) && (version >= 189 || url !== GUITAR_URL) && (version >= 188 || url !== PIANO_URL) && (version >= 187 || url !== ORCHESTRA_URL) && (version >= 185 || (url !== WIND_ENGINE_URL && url !== WOODWINDS_URL)) && (version >= 184 || url !== BRASS_URL) && (version >= 168 || !url.endsWith('/theory.html')) && (version >= 167 || url !== LAB_URL) && (version >= 161 || !url.includes('/academy10/')) && (version >= 160 || !url.endsWith('/academy-09.js')) && (version >= 159 || !url.endsWith('/academy-08.js')) && (version >= 149 || !/\/academy-0[567]/.test(url)) && (version >= 147 || !/\/academy-0[34]/.test(url)) && (version >= 145 || !/\/academy(?:-0[12])?\.js$/.test(url)) && (version >= 127 || url !== HELP_URL) && (version >= 142 || url !== BANK_URL) && (version >= 143 || url !== NATIVE_BANK_URL));
   const responses = await Promise.all(assets.map(url => caches.match(url,{cacheName:name})));
   const valid = await Promise.all(responses.map((response,i) => verifyAsset(assets[i],response,version)));
   return valid.every(Boolean);

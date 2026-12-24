@@ -1,4 +1,4 @@
-/* Vigilio · Bancos nativos v228. No PCM or project data in catalogue entries. */
+/* Vigilio · Bancos nativos v229. No PCM or project data in catalogue entries. */
 window.VigilioNativeBank=(()=>{
 'use strict';
 const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
