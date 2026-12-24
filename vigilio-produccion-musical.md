@@ -377,7 +377,7 @@ PRISM_BREAK.vdawpack
 
 ### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
 
-**Timbre · v226**
+**Timbre · v227**
 
 En Vigilio Synth entra por Forma → Timbre o por MATRIX → Timbre. Desde Bases, elige un diseño, pulsa Aplicar en A y prueba una nota. Deshacer recupera los ajustes, las rutas y el orden de efectos. Las bases modifican OSC A y Distortion. Growl vocal y Neuro también ajustan F1. Empieza con un preset inicial si quieres oír la base sin las demás capas.
 
@@ -590,9 +590,22 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 
 ## Comprobación de audio, envíos y automatización
 
+### Editor de automatización · v227
+
+Abre el menú contextual de una perilla compatible o de su carril y elige **Editor de automatización**. Los compases visibles empiezan en 1 y el final queda excluido. Ajusta el rango antes de aplicar. Deshacer recupera los puntos anteriores.
+
+- **Puntos.** Prueba un error máximo del 0,2 % para reducir curvas densas. La tolerancia se mide en el recorrido normalizado del parámetro. El campo vacío mantiene la densidad. El algoritmo respeta saltos, segmentos curvos y bordes protegidos. Escucha los ataques y revisa las rampas a igual volumen. Escala y desplazamiento modifican los valores deliberadamente. Bézier ajusta dos alturas relativas en un tercio y dos tercios del segmento.
+- **Clips y loops.** Una selección de dos compases puede repetirse cada 0,75 compases en cuatro instancias vinculadas. Se escriben tres compases en el destino. Elige un tramo libre para conservar la fuente. El mismo carril e inicio reemplazan el tramo. La vinculación se aplica a las instancias del carril de destino. Elige edición independiente para variantes. Copiar entre instancias de efectos requiere el mismo tipo, parámetro, unidad y rango.
+- **Biblioteca.** Guarda un movimiento por nombre en este navegador. Reemplazar ajusta su duración al tramo elegido. Los puntos aplicados viajan en el proyecto. Los favoritos guardados se quedan en el navegador.
+- **Lectura.** En relativa, un punto al 50 % conserva el valor base. Los extremos se limitan al intervalo normalizado. El desfase manual admite ±2000 ms. La compensación opcional usa la latencia declarada hasta el control del mezclador o inserto directo. Los moduladores conservan su reloj. Suspender afecta a la curva de ese parámetro en reproducción y exportación.
+- **Instrumentos.** Activa Continua en presión de V-Orchestral Strings, V-Brass o V-Woodwinds. Dibuja una bajada a mitad de una nota larga y compara con Al iniciar la nota. Se da prioridad a expresión MIDI existente. La interpretación continua usa una rejilla de control de 128 Hz y los puntos exactos. Otros destinos conservan su modo de lectura.
+- **Inspección.** Alt + clic muestra base, curva, aportes normalizados y resultado calculado en el cursor. Revisa las fuentes opuestas y los límites. En un destino por nota, la voz sostenida puede conservar el valor del ataque. El seguidor requiere audio en reproducción.
+- **Escritura en el arreglo.** Usa carriles absolutos activos. Touch escribe al mover, Latch mantiene al soltar hasta detener o alcanzar un bloque. Para Write arma parámetros desde su menú antes de reproducir. Requiere nuevo armado en la siguiente pasada. Preview permite escuchar un valor de mezclador o efecto y escribir un punto al confirmar. Cerrar descarta la prueba. Usa Reactivar solo este parámetro para volver a leer una curva intervenida manualmente.
+
+
 - **Null Test.** Abre la paleta de comandos y busca Null Test. Carga dos WAV del mismo rango, elige su frecuencia de muestreo y compara primero con desplazamiento manual en cero. Si conoces el desfase, indica las muestras que B lleva de retraso. La búsqueda automática cubre ±50 ms. Para evaluar un residual revisa por separado L/R, la cobertura del tramo común y el pico fuera del solapamiento.
 - **Envíos Pre / Post.** Desde Mixer, alterna A y B por canal. Pre toma la señal después de los efectos de pista y antes de fader y paneo. Post usa la salida de fader y paneo. Pre permite mantener una cola compartida mientras bajas el fader y Mute silencia ambas rutas. Prueba la mezcla y el stem del bus para verificar la contribución.
-- **Curvas en Arrangement.** Clic derecho en el tramo de un carril para escoger lineal, S suave, escalón, exponencial o logarítmica. El modo parte del punto anterior al clic. Prueba reproducir desde antes del cambio y desde el punto siguiente.
+- **Curvas en Arrangement.** Clic derecho en el tramo de un carril para escoger lineal, S suave, Bézier, escalón, exponencial o logarítmica. El modo parte del punto anterior al clic. Prueba reproducir desde antes del cambio y desde el punto siguiente.
 - **Espacios de trabajo.** En Ver, Arrangement Focus y Mixer Focus dan más espacio al panel central. Sound Design Focus abre Device Chain y MIDI Focus muestra el Piano Roll. La disposición se guarda con las preferencias de la vista.
 - **Banco de efectos.** En Comparar efecto elige Original, Procesada o Δ Diferencia. Δ incluye cambios de fase, tiempo y nivel. La preescucha usa una frase aislada, sin sidechain externo. Para conservar la mezcla al aplicar un preset nativo usa effect.preset con keepMix en true. Verifica el resultado en contexto.
 - **Decide por oído.** Compara el mismo pasaje a volumen percibido similar con el efecto activado y desactivado. Conserva el procesamiento solo si resuelve un problema concreto.
@@ -1802,7 +1815,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-906 parámetros de 40 familias en v226. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+906 parámetros de 40 familias en v227. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 

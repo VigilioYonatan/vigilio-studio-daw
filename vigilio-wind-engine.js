@@ -1,4 +1,4 @@
-/* Vigilio Wind Engine v226 */
+/* Vigilio Wind Engine v227 */
 window.VigilioWindEngine=(()=>{
 'use strict';
 const sharedControls={
@@ -491,6 +491,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   if(changed('growl')||changed('gain'))roughUpdate?.(set);
  }
  update(opts.input||{},start,true);
+ opts.followAutomation?.(update,start,maps);
  const editable=opts.liveSources&&!opts.held;
  let firstPoint,filterEvents;
  if(opts.lanes){

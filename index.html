@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v226">
+<meta name="vigilio-release" content="v227">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -877,6 +877,18 @@ body[data-theme="light"] #vdAutoTouchBtn.r-on{background:#FEE2E2!important;borde
 .vd-auto-fields label{color:var(--vd-muted);font-size:11px;display:grid;gap:4px}
 .vd-auto-actions{display:flex;gap:8px;justify-content:end}
 .vd-auto-shapes small{color:var(--vd-muted)}
+#vdApp dialog.vd-motion{width:min(530px,95vw);box-sizing:border-box}
+.vd-motion [hidden]{display:none!important}
+.vd-motion nav,.vd-motion .vd-motion-top{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.vd-motion nav button{flex:1 1 auto;min-height:30px}
+.vd-motion strong{font:12px/1.5 var(--vd-mono,monospace);overflow-wrap:anywhere}
+.vd-motion section,.vd-motion section>label{display:grid;gap:10px;min-width:0}
+.vd-motion input,.vd-motion select{width:100%;min-width:0;box-sizing:border-box;height:29px}
+.vd-motion button[aria-pressed=true],.vd-motion .vd-auto-actions button:last-child{background:#123936;border-color:#32ceaf;color:#99ffe5}
+.vd-motion output{color:#ffbb83}
+.vd-motion small{line-height:1.5}
+.vd-motion canvas{height:76px}
+.vd-motion button{min-height:29px}
 
 #vdArrRuler{position:sticky;left:0;top:0;z-index:6;display:block;height:30px;margin-bottom:-30px;touch-action:none;cursor:crosshair;outline-offset:-2px}
 #vdArrRuler:focus-visible{outline:2px solid var(--vd-accent,#38bdf8)}
@@ -956,6 +968,8 @@ body[data-theme="light"] #vdAutoTouchBtn.r-on{background:#FEE2E2!important;borde
 .vd-popmenu button.pri{background:var(--vd-hl)!important;border-color:var(--vd-hl)!important;color:var(--vd-active-fg)!important;font-weight:700}
 .vd-devcard.focused.kbd-armed{border-color:var(--vd-hl)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--vd-hl) 52%,transparent),0 8px 22px color-mix(in srgb,var(--vd-hl2) 18%,transparent)!important}
 .vd-qwerty-tag{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:800;padding:1px 6px;border-radius:4px;background:color-mix(in srgb,var(--vd-hl) 16%,var(--vd-panel));color:var(--vd-hl);border:1px solid color-mix(in srgb,var(--vd-hl) 50%,transparent);white-space:nowrap;max-width:165px;overflow:hidden;text-overflow:ellipsis;flex:none}
+/* The instrument name changes at pointerdown. Never move the target before click. */
+#vdBottomDock #vdMidiInPill{width:clamp(92px,100vw - 1350px,180px);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
 #vdMidiInPill.focus-armed{border-color:var(--vd-hl);color:var(--vd-hl);background:color-mix(in srgb,var(--vd-hl) 14%,var(--vd-panel))}
 #vdDropHintPill{position:fixed;z-index:99999;pointer-events:none;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:700;background:#090D16;color:#E2E8F0;border:1px solid var(--vd-hl);box-shadow:0 8px 24px rgba(0,0,0,.55);white-space:nowrap}
 #vdDropHintPill.invalid{border-color:var(--vd-red);color:#FCA5A5}
@@ -6610,7 +6624,7 @@ PRISM_BREAK.vdawpack
 
 ### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
 
-**Timbre · v226**
+**Timbre · v227**
 
 En Vigilio Synth entra por Forma → Timbre o por MATRIX → Timbre. Desde Bases, elige un diseño, pulsa Aplicar en A y prueba una nota. Deshacer recupera los ajustes, las rutas y el orden de efectos. Las bases modifican OSC A y Distortion. Growl vocal y Neuro también ajustan F1. Empieza con un preset inicial si quieres oír la base sin las demás capas.
 
@@ -6823,9 +6837,22 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 
 ## Comprobación de audio, envíos y automatización
 
+### Editor de automatización · v227
+
+Abre el menú contextual de una perilla compatible o de su carril y elige **Editor de automatización**. Los compases visibles empiezan en 1 y el final queda excluido. Ajusta el rango antes de aplicar. Deshacer recupera los puntos anteriores.
+
+- **Puntos.** Prueba un error máximo del 0,2 % para reducir curvas densas. La tolerancia se mide en el recorrido normalizado del parámetro. El campo vacío mantiene la densidad. El algoritmo respeta saltos, segmentos curvos y bordes protegidos. Escucha los ataques y revisa las rampas a igual volumen. Escala y desplazamiento modifican los valores deliberadamente. Bézier ajusta dos alturas relativas en un tercio y dos tercios del segmento.
+- **Clips y loops.** Una selección de dos compases puede repetirse cada 0,75 compases en cuatro instancias vinculadas. Se escriben tres compases en el destino. Elige un tramo libre para conservar la fuente. El mismo carril e inicio reemplazan el tramo. La vinculación se aplica a las instancias del carril de destino. Elige edición independiente para variantes. Copiar entre instancias de efectos requiere el mismo tipo, parámetro, unidad y rango.
+- **Biblioteca.** Guarda un movimiento por nombre en este navegador. Reemplazar ajusta su duración al tramo elegido. Los puntos aplicados viajan en el proyecto. Los favoritos guardados se quedan en el navegador.
+- **Lectura.** En relativa, un punto al 50 % conserva el valor base. Los extremos se limitan al intervalo normalizado. El desfase manual admite ±2000 ms. La compensación opcional usa la latencia declarada hasta el control del mezclador o inserto directo. Los moduladores conservan su reloj. Suspender afecta a la curva de ese parámetro en reproducción y exportación.
+- **Instrumentos.** Activa Continua en presión de V-Orchestral Strings, V-Brass o V-Woodwinds. Dibuja una bajada a mitad de una nota larga y compara con Al iniciar la nota. Se da prioridad a expresión MIDI existente. La interpretación continua usa una rejilla de control de 128 Hz y los puntos exactos. Otros destinos conservan su modo de lectura.
+- **Inspección.** Alt + clic muestra base, curva, aportes normalizados y resultado calculado en el cursor. Revisa las fuentes opuestas y los límites. En un destino por nota, la voz sostenida puede conservar el valor del ataque. El seguidor requiere audio en reproducción.
+- **Escritura en el arreglo.** Usa carriles absolutos activos. Touch escribe al mover, Latch mantiene al soltar hasta detener o alcanzar un bloque. Para Write arma parámetros desde su menú antes de reproducir. Requiere nuevo armado en la siguiente pasada. Preview permite escuchar un valor de mezclador o efecto y escribir un punto al confirmar. Cerrar descarta la prueba. Usa Reactivar solo este parámetro para volver a leer una curva intervenida manualmente.
+
+
 - **Null Test.** Abre la paleta de comandos y busca Null Test. Carga dos WAV del mismo rango, elige su frecuencia de muestreo y compara primero con desplazamiento manual en cero. Si conoces el desfase, indica las muestras que B lleva de retraso. La búsqueda automática cubre ±50 ms. Para evaluar un residual revisa por separado L/R, la cobertura del tramo común y el pico fuera del solapamiento.
 - **Envíos Pre / Post.** Desde Mixer, alterna A y B por canal. Pre toma la señal después de los efectos de pista y antes de fader y paneo. Post usa la salida de fader y paneo. Pre permite mantener una cola compartida mientras bajas el fader y Mute silencia ambas rutas. Prueba la mezcla y el stem del bus para verificar la contribución.
-- **Curvas en Arrangement.** Clic derecho en el tramo de un carril para escoger lineal, S suave, escalón, exponencial o logarítmica. El modo parte del punto anterior al clic. Prueba reproducir desde antes del cambio y desde el punto siguiente.
+- **Curvas en Arrangement.** Clic derecho en el tramo de un carril para escoger lineal, S suave, Bézier, escalón, exponencial o logarítmica. El modo parte del punto anterior al clic. Prueba reproducir desde antes del cambio y desde el punto siguiente.
 - **Espacios de trabajo.** En Ver, Arrangement Focus y Mixer Focus dan más espacio al panel central. Sound Design Focus abre Device Chain y MIDI Focus muestra el Piano Roll. La disposición se guarda con las preferencias de la vista.
 - **Banco de efectos.** En Comparar efecto elige Original, Procesada o Δ Diferencia. Δ incluye cambios de fase, tiempo y nivel. La preescucha usa una frase aislada, sin sidechain externo. Para conservar la mezcla al aplicar un preset nativo usa effect.preset con keepMix en true. Verifica el resultado en contexto.
 - **Decide por oído.** Compara el mismo pasaje a volumen percibido similar con el efecto activado y desactivado. Conserva el procesamiento solo si resuelve un problema concreto.
@@ -8035,7 +8062,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-906 parámetros de 40 familias en v226. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+906 parámetros de 40 familias en v227. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -20833,8 +20860,8 @@ function selectorAt(tr,key,clip,spb,project){
   mod=VigilioMod.compile({...tr,modulators},project,k=>k===id);
  }
  const base=rack.selector/127,move=mod?.bind(id,base);
- if(!points?.length&&!move)return;
- const lane=points?.slice().sort((a,b)=>a.bar-b.bar);
+ const lane=VigilioMod.lane(tr,id,base,project);
+ if(!lane&&!move)return;
  return step=>{
   const bar=clip.liveStepBar?clip.liveStepBar(step):clip.start+step/spb;
   const value=valueAtSortedAuto(lane,bar,base);
@@ -34320,10 +34347,10 @@ function padMovement(track,project,rack){
  if(!mod&&!Object.keys(track.automation||{}).some(k=>k.startsWith('pad:')&&track.automation[k]?.length))return null;
  const groups=new Map();
  for(const pad of rack)for(const d of padTargets(pad)){
-  const pts=track.automation?.[d.id],base=normalizeDeviceAuto(d,pad[d.key]??0),move=mod?.bind(d.id,base);
+  const base=normalizeDeviceAuto(d,pad[d.key]??0),pts=VigilioMod.lane(track,d.id,base,project),move=mod?.bind(d.id,base);
   if(!move&&!pts?.length)continue;
   if(!groups.has(pad))groups.set(pad,[]);
-  groups.get(pad).push({d,base,move,pts:pts?.slice().sort((a,b)=>a.bar-b.bar)});
+  groups.get(pad).push({d,base,move,pts});
  }
  return (source,bar)=>{
   const fields=groups.get(source);if(!fields)return source;
@@ -34530,11 +34557,11 @@ function collectSerumClipAuto(tr,cStart,cLen,patch,routes,project=P,trackId=tr?.
  const auto=tr?.automation||{}, api=window.s3SerumApi, D=api?.D||{};
  const activeFields=[], flags={};
  for(const [fld,_,sk] of SERUM_AUTO_FIELDS){
-  const points=auto[fld],d=D[sk];
+  const points=tr?.autoSettings?.[fld]?.off?null:auto[fld],d=D[sk];
   const base=sk&&d?clamp(((patch[sk]??d.val)-d.min)/(d.max-d.min||1),0,1):.5;
   const move=mod?.bind(fld,base);
   if(move||points?.length){
-   activeFields.push({fld,sk,base,move,pts:points?.length?points.slice().sort((a,b)=>a.bar-b.bar):[]});
+   activeFields.push({fld,sk,base,move,pts:VigilioMod.lane(tr,fld,base,project)||[]});
    flags[sk||'pitchBend']=true;
    if(move)flags.modHz=Math.min(60,mod.fastest);
   }
@@ -34559,7 +34586,7 @@ function collectSerumClipAuto(tr,cStart,cLen,patch,routes,project=P,trackId=tr?.
  const fpObj=activeFields.map(({fld,pts})=>{
   const samp=[];
   for(let si=0;si<=16;si++)samp.push(Number(clamp(valueAtSortedAuto(pts,cStart+(si/16)*Math.max(0.05,cLen),0.5),0,1).toFixed(4)));
-  const relKnots=pts.filter(pt=>pt.bar>=cStart-0.01&&pt.bar<=cStart+cLen+0.01).map(pt=>[Number((pt.bar-cStart).toFixed(4)),Number(pt.v.toFixed(4)),pt.curve||0,pt.shape||'']);
+  const relKnots=pts.filter(pt=>pt.bar>=cStart-0.01&&pt.bar<=cStart+cLen+0.01).map(pt=>[Number((pt.bar-cStart).toFixed(4)),Number(pt.v.toFixed(4)),pt.curve||0,pt.shape||'',pt.c1,pt.c2]);
   return [fld,samp,relKnots];
  });
  return {hasAny:true,flags,basePatch,fingerprint:JSON.stringify(mod?[fpObj,tr.modulators,macroAutomation(tr),midiModSignature(project,tr),cStart,project.tempoMap]:fpObj),evalAtBar};
@@ -34944,6 +34971,18 @@ function valueAtAuto(pts,bar,def){
  return valueAtSortedAuto(pts?.slice().sort((a,b)=>a.bar-b.bar),bar,def);
 }
 function valueAtSortedAuto(s,bar,def){return VigilioMod.valueAtSortedAuto(s,bar,def);}
+function adaptiveLaneRamp(from,to,value,time,ramp){
+ function split(a,b,va,vb,ta,tb,depth){
+  if(depth>=12||tb-ta<1/24000)return;
+  const m=(a+b)*.5,vm=value(m),tm=time(m);
+  const limit=.00012*Math.max(1,Math.abs(va),Math.abs(vb));
+  const error=(t,v)=>Math.abs(v-va-(vb-va)*(t-ta)/(tb-ta));
+  if(error(tm,vm)<=limit&&[.25,.75].every(f=>{const x=a+(b-a)*f;return error(time(x),value(x))<=limit;}))return;
+  split(a,m,va,vm,ta,tm,depth+1);ramp(m);
+  split(m,b,vm,vb,tm,tb,depth+1);
+ }
+ split(from,to,value(from),value(to),time(from),time(to),0);
+}
 
 const SIDECHAIN_PRESETS={
  short:{label:'Corto',syncMode:'sync',syncDiv:'1/8',ms:120,pts:[{x:0,y:0.9,c:0},{x:0.03,y:0,c:-0.35},{x:0.42,y:0.78,c:0.15},{x:1,y:1,c:0}]},
@@ -36326,10 +36365,11 @@ function freezeArrangementSignature(proj,tr,clips,rackPrint=false){
   const sources=new Set([tr]);
   for(const clip of clips)for(const {host} of clip[layerRoute]?.steps||[])sources.add(host);
   synthAuto.rackPrint=[proj.musicalSeed,[...sources].map(t=>[t.id,_midiFxSig(t),t.modulators,
-   t.automation?.['select:midiRack'],t.automation?.['select:instrumentRack'],macroAutomation(t),midiModSignature(proj,t)])];
+   t.autoSettings,t.automation?.['select:midiRack'],t.automation?.['select:instrumentRack'],macroAutomation(t),midiModSignature(proj,t)])];
  }
  // Old rack prints evaluated CC64 independently for each virtual clip.
  if(rackPrint&&tr.pluginId==='vpiano'&&clips.some(c=>c.playMidiExpression))synthAuto.sharedPedals=true;
+ if(tr.autoSettings)synthAuto.autoSettings=tr.autoSettings;
  if(tr.midiRack)synthAuto.midiRack=[tr.midiRack,tr.automation?.['select:midiRack']];
  const json=JSON.stringify([proj.bpm,proj.tsNum,proj.tsDen,proj.tempoMap,_projectRenderState.get(proj)?.swing??UI.prSwing,
   tr.kind,tr.pluginId,tr.pluginParams,tr.midiFx,synthAuto,tr.modulators,midiModSignature(proj,tr),state,revs,
@@ -36354,7 +36394,7 @@ function clearRehearsal(){
 function rehearsalSignature(project,tr,c){
  const patch=project.serumStates?.[tr.id];
  const automation=SERUM_AUTO_FIELDS.map(([key])=>tr.automation?.[key]);
- automation.push(...macroAutomation(tr),midiModSignature(project,tr),tr.automation?.['select:midiRack'],tr.automation?.['select:instrumentRack']);
+ automation.push(tr.autoSettings,...macroAutomation(tr),midiModSignature(project,tr),tr.automation?.['select:midiRack'],tr.automation?.['select:instrumentRack']);
  return JSON.stringify([tr.id,project.bpm,project.tsNum,project.tsDen,project.tempoMap,
   project.musicalSeed,UI.prSwing,patch,automation,tr.modulators,_midiFxSig(tr),instrumentMediaRevisions(project,tr),c]);
 }
@@ -37059,6 +37099,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
     noteOpts.index=midiLaneIndex;
    }
    if(noteParams)noteOpts.noteParams=noteParams;
+   noteAt?.follow?.(noteOpts,Math.max(startBar,nb),Math.min(ne,endBar));
    const setupAt=offline?0:performance.now();
    let trigMeta=null;
    if(!offline&&!pedals&&!isGuitar&&!expressiveInstrument(tr.pluginId)&&typeof window.__vdCaptureLiveAudioNodes==='function'){
@@ -37261,9 +37302,32 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   for(const key of Object.keys(clip.clipLanes))sessionFields.get(clip.track).add(key);
  }
  const laneIndex=vdLaneIndex(proj,session);
+ let laneTrack,laneDelay=0;
  const scheduleParam=(param,pts,def,mapFn=v=>v,mod,field)=>{
-  const points=(!offline&&UI.autoOff)||!pts?.length?null:pts.slice().sort((a,b)=>a.bar-b.bar);
+  const cfg=laneTrack.autoSettings?.[field];
+  if(!offline&&!session&&manualLanes.size){
+   const hold=manualLanes.get(motionID(laneTrack,field));
+   if(hold&&(!hold.owner||hold.owner.open&&P.tracks.includes(hold.t))){param.setValueAtTime(mapFn(hold.v),when);return;}
+  }
+  if(cfg?.off)pts=null;
+  const points=(!offline&&UI.autoOff)||!pts?.length?null:
+   VigilioMod.lane(laneTrack,field,cfg?.relative?getAutoDefaultNorm(laneTrack,field):def,proj,laneDelay);
   const move=mod?.bind(field,def);
+  if(!offline&&UI.autoTouch&&!UI.autoLatch&&!session&&(points||move)&&!mod?.audio?.has(field)){
+   const ti=proj.tracks.indexOf(laneTrack),clock=mod?.time||VigilioMod.clock(proj),driver=mod||{time:clock,rates:new Map(),fastest:16};
+   liveTouchSchedules.set(param,(bar,arr)=>{
+    const from=Math.max(startBar,bar),at=Math.max(ctx.currentTime,tAt(from)),duration=tAt(endBar)-at;
+    if(duration<=0)return;
+    param.cancelScheduledValues(at);
+    const dc=ctx.createConstantSource(),bias=param.value;
+    VigilioMod.schedule(dc.offset,driver,clock.sec(from),duration,at,b=>{
+     const v=valueAtSortedAuto(arr,b,def);return mapFn(move?move(b,v):v)-bias;
+    },field);
+    dc.connect(param);dc.start(at);dc.stop(at+duration);
+    const strip=getLiveTrackStrips(ti)[0];
+    if(strip)(strip.modSources??=new Map()).set(param,dc);
+   });
+  }
   if(clipBindings?.fields.has(field)&&!mod?.audio?.has(field)){
    clipBindings.bindings.push({param,field,def,mapFn,baseline:param.value,mod});
    return;
@@ -37317,9 +37381,9 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
     param.setValueAtTime(value(q.bar),tAt(q.bar));
     previousBar=q.bar;
    }else if(q.bar>startBar)ramp(q.bar);
-   if(next?.bar>startBar&&q.shape!=='step'&&(q.shape==='s'||(q.curve||0)!==0)){
+   if(next?.bar>startBar&&q.shape!=='step'&&(hasTM||cfg?.relative||q.shape==='s'||q.shape==='bezier'||q.curve||field.startsWith('dev:'))){
     const from=Math.max(startBar,q.bar),to=Math.min(endBar,next.bar);
-    for(let k=1;k<8;k++)ramp(from+(to-from)*k/8);
+    if(to>from)adaptiveLaneRamp(from,to,value,tAt,ramp);
    }
   }
   ramp(endBar);
@@ -37372,11 +37436,14 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
  // channel state, EQ, effects, detector taps and return wiring stay connected.
  if(loopMixer)for(let i=0;i<reused;i++){
   const t=proj.tracks[i],s=trackStripNodes[i],a=t.automation;
+  laneTrack=t;laneDelay=s.autoDelayMs||0;
   pruneEndedSources(s._trackSources);
   if(!a||UI.autoOff)continue;
   if(a.vol?.length)scheduleParam(s.fader.gain,a.vol,t.vol,v=>clamp(v,0,1.5),null,'vol');
   if(a.pan?.length)scheduleParam(s.panN.pan,a.pan,(t.pan+1)/2,v=>clamp(v*2-1,-1,1),null,'pan');
+  laneDelay=s.stageDelays?.get('cutoff')||0;
   if(a.cutoff?.length)scheduleParam(s.loopCutoff,a.cutoff,flatPadInput(t)?ctx.sampleRate/2:1,v=>v>1?v:clamp(200+v*17800,60,19000),null,'cutoff');
+  laneDelay=s.autoDelayMs||0;
   if(a.sendA?.length)scheduleParam(s.sAG.gain,a.sendA,t.sendA||0,v=>v,null,'sendA');
   if(a.sendB?.length)scheduleParam(s.sBG.gain,a.sendB,t.sendB||0,v=>v,null,'sendB');
  }
@@ -37421,6 +37488,21 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   const preRetGate=t.sendAPre||t.sendBPre?ctx.createGain():null;
   if(preRetGate){preRetGate.gain.value=retGateG.gain.value;scG.connect(preRetGate);}
   // Extra strips start flat, without a second 18 kHz filter on the original sound.
+  laneTrack=t;laneDelay=0;
+  // Only latency preceding an insert belongs to its automation clock.
+  let stageDelays;
+  if(!bypassDevices&&Object.keys(t.autoSettings||{}).some(k=>t.autoSettings[k]?.pdc)){
+   const total=getTrackLatencyMs(t,proj,ctx.sampleRate,offline,!!spectralLatencyRate,prints);
+   const upstream=isFedBus?Math.max(0,maxTrackLatMs-downstreamBusLatMs-total):0;
+   laneDelay=upstream+(usesLiveSynth(t,proj,offline,prints)?synthLatencyFrames(proj.serumStates?.[t.id],ctx.sampleRate)*1000/ctx.sampleRate:0);
+   stageDelays=new Map([['cutoff',laneDelay]]);
+   let elapsed=laneDelay;
+   for(const d of t.devices||[]){
+    stageDelays.set(d.id,elapsed);
+    elapsed+=getDeviceLatencyMs(d,proj,t,ctx.sampleRate,offline,!!spectralLatencyRate);
+   }
+   stageDelays.set('post',upstream+total+clamp(compTargetMs-total,0,500));
+  }
   const mod=offline||!UI.autoOff?VigilioMod.compile(t,mixProject,k=>!k.startsWith('select:')&&!k.startsWith('serum:')&&(!k.startsWith('inst:')||devMap.guitar?.has(k.split(':')[2]))&&!k.startsWith('pad:')):null;
   if(session&&mod&&t.modulators.some(m=>m.on&&['steps','expression','key','envelope','random','mixer'].includes(m.kind)))mod.session={track:t,bindings:[]};
   if(!bypassDevices&&glueReady.has(ctx))VigilioMod.attachFollowers(ctx,t,proj,mod,detectorInputs);
@@ -37431,6 +37513,7 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   clipBindings=sessionFields.has(i)?{fields:sessionFields.get(i),bindings:[]}:null;
   const unityInput=flatPadInput(t);
   scheduleParam(lpf.frequency,t.automation?.cutoff,unityInput&&!mod?.fields.has('cutoff')&&!mod?.audio?.has('cutoff')?ctx.sampleRate/2:1,v=>v>1?v:clamp(200+v*17800,60,19000),mod,'cutoff');
+  laneDelay=stageDelays?.get('post')||0;
   scheduleParam(fader.gain,t.automation?.vol,t.vol,v=>clamp(v,0,1.5),mod,'vol');
   scheduleParam(panN.pan,t.automation?.pan,(t.pan+1)/2,v=>clamp(v*2-1,-1,1),mod,'pan');
   const allowReturns=includeReturns!==false;
@@ -37452,17 +37535,20 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
    wireOutput(window.vdPhase.align(ctx,send,Math.max(0,skipped-dlFrames),tapNodes),dL);
    scheduleParam(sBG.gain,t.automation?.sendB,t.sendB||0,v=>v,mod,'sendB');
   }
-  if(!bypassDevices&&(t.automation||mod)&&(offline||!UI.autoOff)){
+  if(!bypassDevices&&(t.automation||mod||!offline&&manualLanes.size)&&(offline||!UI.autoOff)){
    const devices=new Map(trackAutomationDevices(t).map(d=>[d.id,d]));
    const keys=Object.keys(t.automation||{});
+   if(!offline&&!session)for(const h of manualLanes.values())if(h.t.id===t.id&&!keys.includes(h.k))keys.push(h.k);
    if(clipBindings)for(const key of clipBindings.fields)if(!keys.includes(key))keys.push(key);
    for(const field of mod?new Set([...keys,...mod.fields.keys(),...(mod.audio?.keys()||[])]):keys){
     const pts=t.automation?.[field];
-    if(!field.startsWith('dev:')||(!pts?.length&&!mod?.fields.has(field)&&!mod?.audio?.has(field)&&!clipBindings?.fields.has(field)))continue;
+    if(!field.startsWith('dev:')||(!pts?.length&&(offline||!manualLanes.has(motionID(t,field)))&&!mod?.fields.has(field)&&!mod?.audio?.has(field)&&!clipBindings?.fields.has(field)))continue;
     const [,deviceId,key]=field.split(':'),device=devices.get(deviceId),nodes=devMap.get(deviceId);
     const definition=device&&DEVICE_AUTOMATION[device.type]?.[key];
     if(!nodes||!definition)continue;
+    laneDelay=stageDelays?.get(deviceId)||0;
     for(const [param,convert] of definition.bind(nodes,device.params||{})){
+     if(t.autoSettings?.[field]?.off&&!mod?.fields.has(field)&&!mod?.audio?.has(field)&&!clipBindings?.fields.has(field))continue;
      if(param)scheduleParam(param,pts,mod||clipBindings?.fields.has(field)||key==='selector'?getAutoDefaultNorm(t,field):0,v=>convert(deviceAutoValue(definition,v)),mod,field);
     }
    }
@@ -37472,7 +37558,7 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   if(an){an.fftSize=256;(UI.mixPreMeter?scG:muteSoloG).connect(an);}
   const detectorTap=detectorInputs.get(i);
   ownedNodes.push(preRetGate,an,detectorTap,...tapNodes);
-  trackStripNodes.push({loopCutoff:lpf.frequency,clipBindings,sessionMovement:mod?.session,meterRoutes:mod?.audio,modDetectors:mod?.detectors,modManual:mod?.manual,modSources:mod?.sources,inN,scG,fader,panN,detectorTap,muteSoloG,retGateG,preRetGate,muteGates,...eq,sAG,sBG,an,devMap,ownedNodes,directFrames,revFrames,dlFrames,busId:t.busId,dryAudible,userAudible:aud.userAudible??dryAudible,returnsAudible:aud.returnsAudible});
+  trackStripNodes.push({stageDelays,autoDelayMs:stageDelays?.get('post')||0,loopCutoff:lpf.frequency,clipBindings,sessionMovement:mod?.session,meterRoutes:mod?.audio,modDetectors:mod?.detectors,modManual:mod?.manual,modSources:mod?.sources,inN,scG,fader,panN,detectorTap,muteSoloG,retGateG,preRetGate,muteGates,...eq,sAG,sBG,an,devMap,ownedNodes,directFrames,revFrames,dlFrames,busId:t.busId,dryAudible,userAudible:aud.userAudible??dryAudible,returnsAudible:aud.returnsAudible});
   if(deferMeter){
    const strip=trackStripNodes[i],from=UI.mixPreMeter?scG:muteSoloG;
    Object.defineProperty(strip,'an',{enumerable:true,configurable:true,get(){
@@ -38883,7 +38969,7 @@ async function startPlayback(fromBar=null,opts={}){
  pdStopAudition?.();
  if(typeof REF_AB!=='undefined'&&REF_AB.active)toggleReferenceListen();
  setupCosts.clear();
- stopPlayback(false);
+ stopPlayback(false,{keepManual:opts.keepManual});
  playbackState.sessionMode=false;
  resetArrangementFollow();
  const myGen=++_playGen;
@@ -39050,7 +39136,7 @@ function stopPerformanceInputs(){
 }
 function stopPlayback(resetPos=true, opts={}){
  cancelAhead();
- resetAutoWrites();
+ resetAutoWrites(opts.keepManual);
    window.VigilioSynthBank?.stop();
   window.VigilioNativeBank?.stop();
  vdSoundLab.stopPreview();
@@ -39301,6 +39387,7 @@ function tickPlayhead(){
  tickHeadMeters(ctx.currentTime,nowMs);
  const doSecondaryUi=(nowMs-_lastUiMeterTickMs)>=32;
  if(doSecondaryUi){
+  if(UI.autoWrite&&writeArms.size)beginWrite(playbackState.startBar??cur);
   if(autoWrites.size)advanceLatch(cur);
   _lastUiMeterTickMs=nowMs;
   if(window.__s3uMeters&&$('vdCorrBadge')){
@@ -40647,6 +40734,7 @@ function copyMixerTrack(src){
   for(const d of devices)d.id=devIds.get(d.id);
   const remapKey=key=>key.replace(/^dev:([^:]+):/, (prefix,id)=>devIds.has(id)?'dev:'+devIds.get(id)+':':prefix);
   if(cp.automation)cp.automation=Object.fromEntries(Object.entries(cp.automation).map(([key,val])=>[remapKey(key),val]));
+  if(cp.autoSettings)cp.autoSettings=Object.fromEntries(Object.entries(cp.autoSettings).map(([key,val])=>[remapKey(key),val]));
   for(const l of cp.modulators||[])for(const r of l.targets)r.field=remapKey(r.field);
   if(Array.isArray(cp.autoLanes))cp.autoLanes=cp.autoLanes.map(remapKey);
   if(Array.isArray(cp.autoRegions))for(const r of cp.autoRegions){r.id=uid();r.field=remapKey(r.field);}
@@ -41525,17 +41613,33 @@ function noteTargets(type){
  }
  return noteTargetCache.get(type);
 }
+const expressiveLanes={
+ vorchestra:new Set('pressure speed body contact bright friction tremRate vibrato rate gain expression spread'.split(' ')),
+ vbrass:new Set('pressure expression gain bright lip body air vibrato rate growl'.split(' '))
+};
+expressiveLanes.vwoodwinds=expressiveLanes.vbrass;
+function sustainedLane(k){
+ const [type,id,key]=k.split(':');
+ return type==='inst'&&!!expressiveLanes[id]?.has(key);
+}
+function laneTiming(t,k){
+ if(sustainedLane(k)&&t.autoSettings?.[k]?.continuous)return 'Continua · prioridad a CC MIDI';
+ if(k.startsWith('inst:')&&!noteTargets(t.pluginId).find(x=>x.id===k)?.board||/^(pad|select):/.test(k))return 'Al iniciar la nota';
+ return k.startsWith('serum:')?'Según destino del sintetizador':'Continua';
+}
 function noteAutomation(tr,project){
  const mod=VigilioMod.compile(tr,project,k=>k.startsWith('inst:'));
  if(!mod&&!Object.keys(tr.automation||{}).some(k=>k.startsWith('inst:')&&tr.automation[k]?.length))return null;
  const active=[];
  for(const d of noteTargets(tr.pluginId)){
   if(d.board)continue;
-  const pts=tr.automation?.[d.id],base=getAutoDefaultNorm(tr,d.id),move=mod?.bind(d.id,base);
-  if(move||pts?.length)active.push({d,base,move,pts:pts?.slice().sort((a,b)=>a.bar-b.bar)});
+  const base=getAutoDefaultNorm(tr,d.id),pts=VigilioMod.lane(tr,d.id,base,project),move=mod?.bind(d.id,base);
+  if(move||pts?.length)active.push({d,base,move,pts});
  }
  if(!active.length)return null;
- return bar=>{
+ const flowing=active.filter(({d})=>sustainedLane(d.id)&&tr.autoSettings?.[d.id]?.continuous);
+ const clock=flowing.length?VigilioMod.clock(project):null;
+ const read=bar=>{
   const pluginParams={...tr.pluginParams};
   for(const {d,base,move,pts} of active){
    const v=valueAtSortedAuto(pts,bar,base);
@@ -41544,6 +41648,48 @@ function noteAutomation(tr,project){
   }
   return pluginParams;
  };
+ // Use the same score clock for seeking, live playback and bounce. Keep
+ // per-note expression in charge when CC and arrangement share a destination.
+ if(clock)read.follow=(opts,from,to)=>{
+  const wind=tr.pluginId!=='vorchestra',locked=new Set();
+  for(const [cc,events] of Object.entries(opts.lanes||{}))if(events?.length){
+   const key=({wheel:'vibrato',pressure:'pressure',breath:'pressure',timbre:wind?'bright':'contact'})[cc]||cc;
+   locked.add(key);
+   if(wind&&(key==='pressure'||key==='bright')){locked.add('pressure');locked.add('bright');}
+  }
+  const rows=flowing.filter(x=>!locked.has(x.d.key));
+  if(!rows.length)return;
+  opts.continuousKeys=new Set(rows.map(x=>x.d.key));
+  opts.followAutomation=(apply,start)=>{
+   const origin=clock.sec(from),duration=clock.sec(to)-origin;
+   const last=Object.create(null);
+   const emit=(bar,dt)=>{
+    let values;
+    for(const {d,base,move,pts} of rows){
+     const v=valueAtSortedAuto(pts,bar,base),x=deviceAutoValue(d,move?move(bar,v):v);
+     if(last[d.key]===x)continue;
+     (values??={})[d.key]=last[d.key]=x;
+    }
+    if(values)apply(values,start+dt,dt===0);
+   };
+   emit(from,0);
+   // Merge exact knots with a 128 Hz control grid, skip unchanged holds.
+   const knots=[];
+   for(const {pts} of rows)if(pts){
+    let a=0,b=pts.length;
+    while(a<b){const i=(a+b)>>1;if(pts[i].bar<=from)a=i+1;else b=i;}
+    for(;a<pts.length&&pts[a].bar<to;a++)knots.push(pts[a].bar);
+   }
+   knots.sort((a,b)=>a-b);
+   for(let i=1,j=0;;i++){
+    const dt=i/128,bar=dt>=duration?to:clock.bar(origin+dt);
+    while(j<knots.length&&knots[j]<=bar){const at=knots[j++];emit(at,clock.sec(at)-origin);}
+    if(dt>=duration)break;
+    emit(bar,dt);
+   }
+  };
+ };
+ return read;
 }
 function describeTrackAutomation(track,project=P){
  const base=[
@@ -41591,7 +41737,7 @@ function setTrackAutomationPoints(trackIdx,field,pts){
   if(!pt||!Number.isFinite(pt.bar)||!Number.isFinite(pt.v))continue;
   const bar=Math.max(0,pt.bar);
   const curve=Number.isFinite(pt.curve)?clamp(pt.curve,-1,1):0;
-  normalized.set(bar,{bar,v:clamp(pt.v,0,1),curve,...(['step','s'].includes(pt.shape)?{shape:pt.shape}:{})});
+  normalized.set(bar,{bar,v:clamp(pt.v,0,1),curve,...(pt.shape==='bezier'?{shape:pt.shape,c1:clamp(Number.isFinite(pt.c1)?pt.c1:.15,0,1),c2:clamp(Number.isFinite(pt.c2)?pt.c2:.85,0,1)}:{}),...(['step','s'].includes(pt.shape)?{shape:pt.shape}:{})});
  }
  if(Array.isArray(tr.autoRegions))tr.autoRegions=tr.autoRegions.filter(r=>r.field!==field);
  tr.automation[field]=[...normalized.values()].sort((a,b)=>a.bar-b.bar);
@@ -41881,7 +42027,8 @@ function openRoutes(t,key){
   const spec=valid.get(key);
   body.innerHTML=`<small>Arrastra una fuente a una perilla de esta pista o pulsa para asignarla al destino elegido. Alt + clic en una perilla abre sus rutas.</small>
    <select aria-label="Destino" data-field></select><div class="row" data-chips></div>
-   <div><output></output><meter min="0" max="1" aria-label="Base"></meter><meter min="0" max="1" aria-label="Modulado"></meter></div>
+   <div><output></output><div style="display:flex;gap:8px;flex-wrap:wrap"><meter min="0" max="1" aria-label="Base"></meter><meter min="0" max="1" aria-label="Modulado"></meter></div><small data-times></small></div>
+   <div data-contrib></div><button data-editor>Editar curva y lectura…</button>
    <div data-links></div><small data-warn style="color:#ffbc7c"></small>
    <div class="row"><select data-to aria-label="Copiar hacia"></select><button data-copy>Copiar rutas</button></div>
    <small>Incluye fuentes, mezcladores, variaciones y automatización de macros. Conserva las demás curvas de la pista destino.</small>`;
@@ -41910,7 +42057,11 @@ function openRoutes(t,key){
    line.querySelector('button').onclick=()=>openTrackModulation(t,key,l.kind||'lfo',i);q('[data-links]').append(line);
   });
   for(const name of ['lfo','macro','shaper','follow','steps','random','envelope','expression','key'])chip(name,'+ '+names[name]);
-  const pts=t.automation?.[key]?.slice().sort((a,b)=>a.bar-b.bar);
+  q('[data-editor]').onclick=()=>openMotionLab(t,key,autoWindow(t,key,playbackState.posBar||0));
+  const config=t.autoSettings?.[key],ti=P.tracks.indexOf(t),timing=q('[data-times]'),contrib=q('[data-contrib]');
+  const delayNow=()=>playbackState.activeTrackNodes?.[ti]?.stageDelays?.get(key.startsWith('dev:')?key.split(':')[1]:key==='cutoff'?key:'post')||0;
+  let delay=delayNow();
+  let pts=VigilioMod.lane(t,key,getAutoDefaultNorm(t,key),P,delay);
   if(active>1)alerts.add(active+' fuentes sumadas. Revisa extremos y cancelaciones.');
   if(active&&pts?.length)alerts.add('También hay automatización escrita.');
   if(!q('[data-links]').children.length)q('[data-links]').textContent='Sin fuentes en este parámetro.';
@@ -41929,8 +42080,20 @@ function openRoutes(t,key){
   const fmt=v=>Number(deviceAutoValue(spec,v).toFixed(2))+(spec.unit||'');
   update=()=>{
    const base=getAutoDefaultNorm(t,key),bar=playbackState.posBar||0;
-   const read=!UI.autoOff,move=mod?.bind(key,base),v=read&&pts?.length?valueAtSortedAuto(pts,bar,base):base;
-   let value=read&&move?move(bar,v):v,missing=false;
+   const newDelay=delayNow();
+   if(config?.pdc&&delay!==newDelay){delay=newDelay;pts=VigilioMod.lane(t,key,base,P,delay);}
+   if(config?.relative&&pts)pts.delta=clamp(base,0,1)-.5;
+   const hold=manualLanes.get(motionID(t,key)),read=!UI.autoOff&&!hold;
+   const v=read&&pts?.length?valueAtSortedAuto(pts,bar,base):base;
+   const parts=[];let sum=v,pos=false,neg=false;
+   if(read)for(const route of mod?.fields.get(key)||[]){
+    const y=route.get(bar);if(y===null)continue;
+    const x=route.depth*(VigilioMod.response(route.r,y)-base);
+    sum+=x;pos||=x>.0001;neg||=x<-.0001;
+    parts.push((route.name||names[route.kind]||route.kind||'LFO')+' '+(x>=0?'+':'')+(100*x).toFixed(1)+' %');
+   }
+   let value=hold?.v??clamp(sum,0,1),missing=false;
+   timing.textContent=laneTiming(t,key)+' · '+(config?.off?'Curva suspendida':config?.relative?'Relativa':'Absoluta')+' · '+((config?.ms||0)+(config?.pdc?delay:0)).toFixed(2)+' ms';
    if(read&&mod?.followers.length){
     const strip=playbackState.activeTrackNodes?.[P.tracks.indexOf(t)];
     const routes=strip?.meterRoutes?.get(key);
@@ -41938,12 +42101,25 @@ function openRoutes(t,key){
     else for(const {detector,r,depth} of routes){
      detector.port.postMessage('read');
      if(detector.vdMeter==null)missing=true;
-     else value+=depth*(r.lo+(r.hi-r.lo)*detector.vdMeter-base);
+     else{const x=depth*(r.lo+(r.hi-r.lo)*detector.vdMeter-base);value+=x;parts.push('Follower '+(x*100).toFixed(1)+' %');}
     }
    }
    a.value=base;b.value=clamp(value,0,1);
-   out.textContent='Base '+fmt(base)+'  →  '+(missing?'Esperando audio':fmt(b.value))+(read?'':' · Read OFF');
-   warn.textContent=[...alerts,active&&read&&(value<=0||value>=1)?'El valor alcanza el límite.':''].join(' ');
+   out.textContent='Base '+fmt(base)+'  ·  Curva '+(read&&pts?.length?fmt(v):'—')+'  ·  '+(hold?'Manual ':read?'Calculado ':'Read OFF ')+(missing?'Esperando audio':fmt(b.value));
+   const strip=playbackState.playing&&playbackState.activeTrackNodes?.[ti];
+   if(strip){
+    const param={vol:strip.fader?.gain,pan:strip.panN?.pan,sendA:strip.sAG?.gain,sendB:strip.sBG?.gain,cutoff:strip.loopCutoff}[key];
+    const control=param&&strip.modSources?.get(param);
+    // Intrinsic AudioParam values exclude audio-rate inputs. Only add offsets
+    // whose control source is directly accessible. Never label a follower estimate as measured.
+    if(param&&(!control||control.offset)&&!strip.meterRoutes?.has(key)){
+     const x=param.value+(control?.offset?.value||0);
+     const physical=key==='cutoff'?x:100*x;
+     if(Number.isFinite(x))out.textContent+='  ·  Motor '+Number(physical.toFixed(2))+(key==='cutoff'?' Hz':' %');
+    }
+   }
+   contrib.textContent=parts.join('   /   ');
+   warn.textContent=[...alerts,pos&&neg?'Hay aportes opuestos.':'',read&&(sum<0||sum>1||value<0||value>1)?'Recorte en el límite del parámetro.':''].join(' ');
   };
   update();
  }
@@ -42017,6 +42193,7 @@ function onAutoControlMenu(e){
  window.__vdShowContextMenu(e,[
   {label:spec.label+' · '+t.name,disabled:true},
   {label:'Rutas y valor efectivo',run:()=>openRoutes(t,k)},
+  ...motionCommands(t,k,autoWindow(t,k,pos)),
   ...[['lfo','LFO'],['macro','macro'],['shaper','Shaper'],['envelope','Envelope MIDI'],['expression','Expression Control'],['key','Key Tracker'],['steps','Step Sequencer'],['random','Random'],...(!k.startsWith('macro:')?[['mixer','Mod Mixer']]:[]),...(/^(dev:|vol$|pan$|send[AB]$|cutoff$)/.test(k)?[['follow','Envelope Follower']]:[])].map(([mode,name])=>({
    label:(t.modulators?.some(l=>(l.kind||'lfo')===mode&&l.targets.some(r=>r.field===k))?'Editar ':'Vincular ')+name+'…',
    run:()=>openTrackModulation(t,k,mode)
@@ -42027,12 +42204,380 @@ function onAutoControlMenu(e){
   {sep:true},{label:'Menú original',key:'Shift + clic derecho',run:()=>e.target.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY,shiftKey:true}))}
  ]);
 }
+// Motion clips use ordinary points, so playback, older readers and undo share one timeline.
+const motionLibraryKey='vd-motion-library-1';
+function motionLibrary(){
+ try{
+  const rows=JSON.parse(localStorage.getItem(motionLibraryKey)||'[]');
+  return rows.filter(x=>typeof x?.name==='string'&&x.name.length<=64&&Array.isArray(x.points)&&x.points.length&&x.points.length<=20000&&
+   x.points.every(p=>p&&Number.isFinite(p.bar)&&p.bar>=0&&p.bar<=1&&Number.isFinite(p.v)&&p.v>=0&&p.v<=1)).slice(0,64);
+ }catch{return [];}
+}
+function motionSignature(t,k){
+ if(!k.startsWith('dev:'))return k;
+ const [,id,key]=k.split(':'),device=trackAutomationDevices(t).find(d=>d.id===id);
+ return device?'dev:'+device.type+':'+key:null;
+}
+function motionRepeat(t,k,points,start,period,count,link,source=null){
+ const end=start+period*count;
+ if(!points.length||!Number.isFinite(end)||start<0||period<1/128||end>Math.max(P.bars,65536)||!Number.isInteger(count)||count<1||count>256||points.length*count>100000)
+  throw Error('Revisa duración, cantidad y tamaño del movimiento.');
+ if(source?.muted||autoConflicts(t,{field:k,start,end},source))throw Error('Hay otro bloque en el destino.');
+ const before=t.automation?.[k]||[];
+ const keep=before.filter(p=>!source||!autoInside(source,p));
+ if(keep.some(p=>p.bar>=start&&p.bar<end&&!p.autoGuard))throw Error('Hay puntos en el destino. Usa un tramo libre.');
+ const group=link&&(count>1||source?.link)?source?.link||uid():null;
+ const blocks=[],out=keep.filter(p=>p.bar<start||p.bar>=end);
+ for(let i=0;i<count;i++){
+  const a=start+i*period,b=start+(i+1)*period;
+  blocks.push({id:i===0&&source?.id||uid(),field:k,start:a,end:b,...(group?{link:group}:{})});
+  for(const p of points)out.push({...p,bar:a+Math.min(p.bar*period,period-AUTO_EPS)});
+ }
+ pushHistory();
+ t.autoRegions=(t.autoRegions||[]).filter(b=>b!==source).concat(blocks);
+ autoDrawPoints(t,k,out);
+ guardAutoEdges(t,{field:k,start,end},before);
+ if(source?.link&&link)syncLinkedAuto(t,blocks[0]);
+ t.autoOpen=true;t.autoLanes=[...new Set([...(t.autoLanes||[]),k])];
+ P.bars=Math.max(P.bars,Math.ceil(end));UI.autoField=k;autoFinish(t);
+}
+function motionEdit(t,k,start,end,params){
+ const src=(t.automation?.[k]||[]).slice().sort((a,b)=>a.bar-b.bar);
+ const blocks=autoRegions(t,k).filter(r=>r.start<end&&r.end>start);
+ const selected=p=>p.bar>=start&&p.bar<end&&!p.autoGuard;
+ const protectedPts=new Set(),touch=new Map();
+ for(const r of blocks){
+  let lo=0,hi=src.length;
+  while(lo<hi){const mid=(lo+hi)>>>1;if(src[mid].bar<r.start)lo=mid+1;else hi=mid;}
+  const first=lo<src.length?lo:-1;
+  if(first<0||src[first].bar>=r.end)continue;
+  let i=first;while(i+1<src.length&&src[i+1].bar<r.end)i++;
+  protectedPts.add(src[first]);protectedPts.add(src[i]);
+  if(r.muted)for(let j=first;j<=i;j++)protectedPts.add(src[j]);
+  if(r.link&&!r.muted){
+   if(touch.has(r.link)){
+    const first=touch.get(r.link);
+    if(first.start<start||first.end>end||r.start<start||r.end>end)throw Error('Incluye bloques vinculados completos o selecciona una sola instancia.');
+   }else touch.set(r.link,r);
+  }
+ }
+ const changing=params.gain!==1||params.offset!==0||params.shape;
+ if(changing&&blocks.some(r=>r.muted))throw Error('Activa los bloques silenciados o acota la selección.');
+ const out=changing?src.map(p=>{
+  if(!selected(p))return p;
+  const q={...p,v:clamp(p.v*params.gain+params.offset,0,1)};
+  if(params.shape){
+   delete q.c1;delete q.c2;delete q.shape;q.curve=0;
+   if(params.shape!=='linear')q.shape=params.shape;
+   if(q.shape==='bezier'){q.c1=params.c1;q.c2=params.c2;}
+  }
+  if(protectedPts.has(p))protectedPts.add(q);
+  return q;
+ }):src;
+ const points=params.tol===null?out:VigilioMod.simplify(out,params.tol,(p,i)=>
+  protectedPts.has(p)||!selected(p)||!selected(out[i-1])||!out[i+1]||!selected(out[i+1]));
+ return {src,points,touch,removed:src.length-points.length};
+}
+function openMotionLab(t,k,r){
+ const root=P,epoch=_vdEditEpoch,spec=describeTrackAutomation(t).find(x=>x.id===k);
+ if(!spec)return toast('Destino no disponible.');
+ const d=document.createElement('dialog'),cfg=t.autoSettings?.[k]||{},post=/^(vol|pan|sendA|sendB|cutoff)$/.test(k)||k.startsWith('dev:')&&t.devices?.some(dev=>dev.id===k.split(':')[1]);
+ d.className='vd-auto-shapes vd-motion';
+ d.innerHTML=`<form method="dialog">
+  <div class="vd-motion-top"><b>Automatización</b><button type="submit" aria-label="Cerrar" formnovalidate>✕</button></div>
+  <strong></strong><canvas width="960" height="140"></canvas><small role="status"></small>
+  <div class="vd-auto-fields">
+   <label>Desde · compás<input name="a" type="number" min="1" step="any" required></label>
+   <label>Hasta · exclusivo<input name="b" type="number" min="1" step="any" required></label>
+  </div>
+  <nav><button type="button" data-page="edit">Puntos</button><button type="button" data-page="loop">Clips y loops</button><button type="button" data-page="bank">Biblioteca</button><button type="button" data-page="read">Lectura</button></nav>
+  <section data-tab="edit">
+   <div class="vd-auto-fields">
+    <label>Simplificar · error máximo %<input name="tol" type="number" min="0" max="100" step="any" placeholder="Sin simplificar"></label>
+    <label>Forma de los segmentos<select name="shape"><option value="">Mantener</option><option value="bezier">Bézier cúbica</option><option value="linear">Lineal</option><option value="s">S suave</option><option value="step">Escalón</option></select></label>
+    <label>Escala %<input type="number" name="gain" min="-400" max="400" value="100" step="any"></label>
+    <label>Desplazar %<input type="number" name="offset" min="-100" max="100" value="0" step="any"></label>
+    <label>Control 1 · ⅓ (%)<input type="range" name="c1" value="15"></label>
+    <label>Control 2 · ⅔ (%)<input type="range" name="c2" value="85"></label>
+   </div>
+   <div class="vd-auto-actions"><button type="button" data-act="all">Todo el carril</button><button type="button" data-act="edit">Aplicar a puntos</button></div>
+  </section>
+  <section data-tab="loop">
+   <label>Destino compatible<select name="dest"></select></label>
+   <div class="vd-auto-fields">
+    <label>Insertar en compás<input name="at" type="number" min="1" step="any"></label>
+    <label>Periodo · compases<input name="period" type="number" min="0.0078125" step="any"></label>
+    <label>Instancias<input name="count" type="number" min="1" max="256" value="2"></label>
+    <label>Edición<select name="link"><option value="1">Vinculada en destino</option><option value="0">Independiente</option></select></label>
+   </div>
+   <small>El periodo es independiente del clip musical. Para convertir el tramo original, conserva el inicio y elige el mismo carril.</small>
+   <div class="vd-auto-actions"><button type="button" data-act="loop">Crear clips</button></div>
+  </section>
+  <section data-tab="bank">
+   <label>Nombre del movimiento<input name="title" maxlength="64" placeholder="Ej. Apertura de filtro"></label>
+   <div class="vd-auto-actions"><button type="button" data-act="save">Guardar selección</button></div>
+   <label>Movimientos de este navegador<select name="preset"></select></label>
+   <div class="vd-auto-actions"><button type="button" data-act="remove">Eliminar</button><button type="button" data-act="load">Reemplazar tramo</button></div>
+  </section>
+  <section data-tab="read">
+   <div class="vd-auto-fields">
+    <label>Lectura del carril<select name="mode"><option value="absolute">Absoluta</option><option value="relative">Relativa · 50 % = base</option></select></label>
+    <label>Desfase de curva · ms<input name="ms" type="number" step="any" min="-2000" max="2000"></label>
+    <label>Estado<select name="on"><option value="1">Activa</option><option value="0">Suspendida</option></select></label>
+    <label>Interpretación<select name="flow"><option value="0">Al iniciar la nota</option><option value="1">Continua · CC prioritario</option></select></label>
+    <label>Latencia del mezclador<select name="pdc"><option value="0">Manual</option><option value="1">Compensar ruta</option></select></label>
+   </div>
+   <small>El desfase positivo retrasa la curva. La curva verde muestra el resultado calculado. Los moduladores conservan su reloj.</small>
+   <div class="vd-auto-actions"><button type="button" data-act="read">Guardar lectura</button></div>
+  </section>
+  <output role="alert"></output>
+ </form>`;
+ const form=d.querySelector('form'),el=name=>form.elements.namedItem(name),num=name=>el(name).valueAsNumber;
+ const btn=name=>d.querySelector('[data-act="'+name+'"]'),status=d.querySelector('small'),error=d.querySelector('output');
+ const set=(key,v)=>el(key).value=v,canvas=d.querySelector('canvas'),g=canvas.getContext('2d');
+ const targets=[[t,k,spec.label]],sig=motionSignature(t,k);
+ let page='edit',bank=motionLibrary();
+ d.querySelector('strong').textContent=t.name+'  /  '+spec.label+'  ·  '+laneTiming(t,k);
+ set('a',r.start+1);set('b',r.end+1);set('period',r.end-r.start);set('at',r.start+1);
+ set('mode',cfg.relative?'relative':'absolute');set('ms',cfg.ms||0);set('on',+!cfg.off);set('flow',+!!cfg.continuous);set('pdc',+!!cfg.pdc);
+ el('pdc').parentNode.hidden=!post;el('flow').parentNode.hidden=!sustainedLane(k);
+ function fillBank(){
+  el('preset').replaceChildren();
+  for(const [i,x] of bank.entries())el('preset').add(new Option(x.name,i));
+  btn('load').disabled=btn('remove').disabled=!bank.length;
+ }
+ fillBank();
+ function range(){
+  const a=num('a')-1,b=num('b')-1;
+  if(!(a>=0&&b-a>=1/128&&b<=Math.max(P.bars+1,65536)))throw Error('Elige un rango válido de compases.');
+  return Math.abs(r.start-a)<1e-9&&Math.abs(r.end-b)<1e-9?r:{field:k,start:a,end:b};
+ }
+ function options(){
+  for(const name of ['gain','offset','tol','ms'])if(!el(name).validity.valid||name!=='tol'&&!Number.isFinite(num(name)))throw Error('Revisa los valores del editor.');
+  return {tol:el('tol').value===''?null:num('tol')/100,shape:el('shape').value,gain:num('gain')/100,offset:num('offset')/100,c1:num('c1')/100,c2:num('c2')/100};
+ }
+ function plot(points,a,b,base,color){
+  g.strokeStyle=color;g.lineWidth=3;g.beginPath();
+  for(let i=0;i<=960;i++)g.lineTo(i,134-128*clamp(valueAtSortedAuto(points,a+(b-a)*i/960,base),0,1));
+  g.stroke();
+ }
+ function preview(){
+  g.clearRect(0,0,960,140);error.textContent='';status.textContent='';
+  try{
+   const {start:a,end:b}=range(),base=getAutoDefaultNorm(t,k),src=t.automation?.[k]||[];
+   plot(src,a,b,base,'#8696ad');
+   const total=src.filter(p=>p.bar>=a&&p.bar<b).length;
+   status.textContent=total+' puntos en el tramo · '+src.length+' en el carril';
+   if(page==='edit'){
+    const params=options(),plan=motionEdit(t,k,a,b,params);
+    plot(plan.points,a,b,base,'#47edcd');
+    status.textContent=total+' → '+(total-plan.removed)+' puntos · '+plan.removed+' eliminables';
+    if(params.shape==='bezier')status.textContent+=' · Bézier '+num('c1')+' / '+num('c2');
+    el('c1').disabled=el('c2').disabled=params.shape!=='bezier';
+   }else if(page==='bank'&&bank.length)plot(bank[+el('preset').value].points,0,1,base,'#47edcd');
+   else if(page==='read'){
+    const tmp={automation:t.automation,autoSettings:{[k]:settings()}};
+    plot(VigilioMod.lane(tmp,k,base,P),a,b,base,'#47edcd');
+   }
+  }catch(e){error.textContent=e.message;}
+ }
+ function settings(){
+  return {relative:el('mode').value==='relative',ms:num('ms'),off:el('on').value==='0',continuous:sustainedLane(k)&&el('flow').value==='1',pdc:post&&el('pdc').value==='1'};
+ }
+ function show(name){
+  page=name;
+  if(page==='loop'&&!el('dest').length){
+   for(const tr of P.tracks)for(const x of describeTrackAutomation(tr)){
+    if(tr===t&&x.id===k)continue;
+    if(sig&&motionSignature(tr,x.id)===sig&&x.min===spec.min&&x.max===spec.max&&x.unit===spec.unit)targets.push([tr,x.id,x.label]);
+   }
+   targets.forEach(([tr,id,label],i)=>el('dest').add(new Option(tr.name+' · '+label,i)));
+  }
+  for(const s of d.querySelectorAll('[data-tab]'))s.hidden=s.dataset.tab!==page;
+  for(const b of d.querySelectorAll('[data-page]'))b.setAttribute('aria-pressed',String(b.dataset.page===page));
+  preview();
+ }
+ function save(rows){
+  if(rows.length>64)throw Error('Biblioteca llena · máximo 64 movimientos.');
+  localStorage.setItem(motionLibraryKey,JSON.stringify(rows));bank=rows;fillBank();preview();
+ }
+ function perform(action){
+  if(P!==root||!P.tracks.includes(t)||epoch!==_vdEditEpoch||autoWriting)throw Error('La sesión cambió. Abre de nuevo el editor.');
+  if(action==='all'){
+   set('a',1);set('b',Math.max(P.bars,Math.ceil((t.automation?.[k]?.at(-1)?.bar||0)+AUTO_EPS))+1);return preview();
+  }
+  const win=range(),a=win.start,b=win.end;
+  if(action==='read'){
+   options();pushHistory();(t.autoSettings??={})[k]=settings();
+  }else if(action==='edit'){
+   const plan=motionEdit(t,k,a,b,options());
+   if(!plan.src.some(p=>p.bar>=a&&p.bar<b))throw Error('El tramo está vacío.');
+   pushHistory();t.automation[k]=plan.points;
+   for(const block of plan.touch.values())syncLinkedAuto(t,block);
+  }else{
+   if(action==='remove'){
+    if(confirm('¿Eliminar el movimiento de la biblioteca?'))save(bank.filter((x,i)=>i!==+el('preset').value));
+    return;
+   }
+   if(win.muted||autoConflicts(t,win,win))throw Error('Elige un solo bloque activo o un tramo libre.');
+   const points=localAuto(t,win);
+   if(action==='save'){
+    const name=el('title').value.trim();
+    if(!name||points.length>20000)throw Error('Introduce un nombre y selecciona hasta 20 000 puntos.');
+    if(bank.some(x=>x.name===name)&&!confirm('¿Reemplazar el movimiento guardado?'))return;
+    return save([{name,points},...bank.filter(x=>x.name!==name)]);
+   }
+   if(action==='load'){
+    const old=t.automation?.[k]||[],preset=bank[+el('preset').value];
+    if(!preset)return;
+    pushHistory();const block=registerRegion(t,win);
+    autoInstall(t,block,preset.points);guardAutoEdges(t,block,old);syncLinkedAuto(t,block);
+    t.autoOpen=true;t.autoLanes=[...new Set([...(t.autoLanes||[]),k])];P.bars=Math.max(P.bars,Math.ceil(b));
+   }
+   if(action==='loop'){
+    const [dest,id]=targets[+el('dest').value],at=num('at')-1;
+    motionRepeat(dest,id,points,at,num('period'),num('count'),el('link').value==='1',dest===t&&id===k&&at===a?win:null);
+    return d.close();
+   }
+  }
+  d.close();autoFinish(t);
+ }
+ d.onclick=e=>{
+  const {page,act}=e.target.dataset;
+  try{if(page)show(page);if(act)perform(act);}catch(err){error.textContent=err.message;}
+ };
+ form.oninput=e=>{
+  if(['a','b'].includes(e.target.name)){set('at',num('a'));set('period',num('b')-num('a'));}
+  preview();
+ };
+ el('dest').onchange=()=>set('count',1);
+ d.onclose=()=>d.remove();d.onkeydown=e=>e.stopPropagation();
+ $('vdApp').append(d);show('edit');d.showModal();
+}
+// The armed list and listening overrides belong to the transport, never to a saved project.
+const liveTouchSchedules=new WeakMap();
+const writeArms=new Map(),manualLanes=new Map(),touchedLanes=new Map();
+const motionID=(t,k)=>t.id+'|'+k;
+const liveDestination=k=>/^(vol|pan|sendA|sendB|cutoff|dev:.+)$/.test(k);
+function refreshManualLanes(){
+ autoOverride=manualLanes.size>0;
+ $('vdRecoverAuto').hidden=!autoOverride&&!UI.autoOff;
+ if(playbackState.playing&&!playbackState.recording&&!playbackState.sessionMode&&!playbackState.clipPreview)
+  startPlayback(playbackState.posBar,{keepManual:true});
+}
+function motionCommands(t,k,r){
+ const id=motionID(t,k),disabled=!!t.autoSettings?.[k]?.off,armed=writeArms.has(id);
+ return [
+  {label:'Editor de automatización…',key:'Puntos · Clips',run:()=>openMotionLab(t,k,r)},
+  {label:manualLanes.has(id)?'Reactivar solo este parámetro':disabled?'Reactivar este carril':'Suspender este carril',
+   disabled:playbackState.recording,run:()=>{
+    if(manualLanes.delete(id)){refreshManualLanes();return;}
+    pushHistory();(t.autoSettings??={})[k]={...t.autoSettings?.[k],off:!disabled};writeArms.delete(id);autoFinish(t);
+   }},
+  {label:armed?'Desarmar Write':'Armar para Write',disabled:disabled||playbackState.playing||!liveDestination(k)||!!t.autoSettings?.[k]?.relative,run:()=>{
+   if(armed)writeArms.delete(id);else writeArms.set(id,{t,k});
+   toast(writeArms.size+' parámetros armados · elige Write antes de reproducir');
+  }},
+  {label:'Preview · escuchar sin escribir…',disabled:!liveDestination(k)||playbackState.recording||UI.autoTouch||UI.autoOff,
+   run:()=>previewMotion(t,k)}
+ ];
+}
+function previewMotion(t,k){
+ const root=P,id=motionID(t,k),spec=describeTrackAutomation(t).find(x=>x.id===k);
+ if(!spec||!liveDestination(k))return;
+ if(manualLanes.get(id)?.owner?.open)return manualLanes.get(id).owner.focus();
+ const d=studioPanel('Preview · '+t.name+' / '+spec.label),body=d.querySelector('section');
+ body.innerHTML='<label>Escuchar valor <input type="range" min="0" max="1" step=".0001"><output></output></label><small>Escucha durante la reproducción del arreglo. Cerrar descarta el cambio. Aplicar escribe un punto en el cursor.</small><button>Aplicar en el cursor</button>';
+ const slider=body.querySelector('input'),out=body.querySelector('output');
+ const bar=()=>Math.max(0,playbackState.posBar||0),base=getAutoDefaultNorm(t,k);
+ slider.value=valueAtSortedAuto(VigilioMod.lane(t,k,base,P),bar(),base);
+ const previous=manualLanes.get(id);
+ function update(){
+  const v=+slider.value;
+  out.textContent=Number(deviceAutoValue(spec,v).toFixed(3))+(spec.unit||'');
+  if(P!==root||!P.tracks.includes(t)||UI.autoTouch||UI.autoOff||playbackState.recording||playbackState.sessionMode||playbackState.clipPreview)return;
+  manualLanes.set(id,{t,k,v,preview:true,owner:d});applyManualValue(t,k,v);
+ }
+ const before=playbackState.playing;
+ body.querySelector('button').onclick=()=>{
+  if(root!==P||!P.tracks.includes(t)||playbackState.recording||UI.autoTouch||UI.autoOff||playbackState.sessionMode||playbackState.clipPreview||t.autoSettings?.[k]?.off)return toast('Destino inactivo o en grabación');
+  const pos=bar(),block=autoAt(t,k,pos);
+  if(block?.muted)return toast('Bloque silenciado');
+  const val=+slider.value-(t.autoSettings?.[k]?.relative?base-.5:0);
+  if(val<0||val>1)return toast('Fuera del rango relativo');
+  pushHistory();
+  autoDrawPoints(t,k,[...(t.automation?.[k]||[]),{bar:pos,v:val}]);
+  syncLinkedAuto(t,block);t.autoOpen=true;t.autoLanes=[...new Set([...(t.autoLanes||[]),k])];
+  manualLanes.delete(id);d.close();autoFinish(t);
+ };
+ d.onclose=()=>{
+  if(manualLanes.get(id)?.owner!==d)return;
+  if(previous&&before)manualLanes.set(id,previous);else manualLanes.delete(id);
+  if(P===root)refreshManualLanes();
+ };
+ slider.oninput=update;update();d.show();
+}
+function applyManualValue(tr,key,normVal){
+ const now=window.vdGetMasterCtx?.()?.currentTime;
+ if(!Number.isFinite(now)||!playbackState.playing)return;
+ for(const sn of getLiveTrackStrips(P.tracks.indexOf(tr))){
+  const override=(param,value)=>{
+   if(!param||!Number.isFinite(value))return;
+   const resume=liveTouchSchedules.get(param);
+   if(resume)touchedLanes.get(motionID(tr,key))?.resume.add(resume);
+   const source=sn.modSources?.get(param);
+   if(source){source.stop();source.disconnect();sn.modSources.delete(param);}
+   param.cancelScheduledValues(now);param.setTargetAtTime(value,now,.004);
+  };
+  const direct={vol:sn.fader?.gain,pan:sn.panN?.pan,sendA:sn.sAG?.gain,sendB:sn.sBG?.gain,cutoff:sn.loopCutoff}[key];
+  if(direct)override(direct,key==='pan'?normVal*2-1:key==='cutoff'?200+17800*normVal:normVal);
+  else if(key.startsWith('dev:')){
+   const [,id,prop]=key.split(':'),nodes=sn.devMap?.get(id),device=trackAutomationDevices(tr).find(d=>d.id===id);
+   const spec=device&&DEVICE_AUTOMATION[device.type]?.[prop];
+   if(nodes&&spec)for(const [param,convert] of spec.bind(nodes,device.params))
+    override(param,convert(deviceAutoValue(spec,normVal)));
+  }
+ }
+}
+function beginWrite(bar){
+ if(!UI.autoWrite||playbackState.sessionMode||playbackState.clipPreview||!writeArms.size)return;
+ for(const [id,{t,k}] of writeArms){
+  writeArms.delete(id);
+  if(!P.tracks.includes(t)||autoAt(t,k,bar)||t.autoSettings?.[k]?.off||t.autoSettings?.[k]?.relative){
+   toast('Write omitido · destino inactivo, relativo o dentro de un bloque');continue;
+  }
+  recordTouchAuto(t,k,getAutoDefaultNorm(t,k),bar,true);
+ }
+}
+function releaseTouch(){
+ if(!touchedLanes.size)return;
+ const bar=playbackState.posBar,clock=VigilioMod.clock(P),until=clock.bar(clock.sec(bar)+.08);
+ advanceLatch(bar);
+ for(const [id,{tr,key,original,base}] of touchedLanes){
+  const entry=autoWrites.get(id);autoWrites.delete(id);
+  if(!entry||!original.length&&!VigilioMod.mapped(tr,key)||autoRegions(tr,key).some(r=>r.start>=bar&&r.start<=until))continue;
+  const arr=entry.arr,index=arr.indexOf(entry.pt);
+  if(index<0)continue;
+  while(arr[index+1]?.bar<=until)arr.splice(index+1,1);
+  arr.splice(index+1,0,{bar:until,v:valueAtSortedAuto(original,until,base)});
+  for(const resume of touchedLanes.get(id).resume)resume(bar,arr);
+ }
+ touchedLanes.clear();
+}
+let touchPointer=false,touchIdle;
+document.addEventListener('pointerdown',()=>{touchPointer=true;},true);
+function finishTouch(){touchPointer=false;clearTimeout(touchIdle);releaseTouch();}
+document.addEventListener('pointerup',finishTouch,true);
+document.addEventListener('pointercancel',finishTouch,true);
+window.addEventListener('blur',finishTouch);
 const autoWrites=new Map();
 let autoWriting=false,autoOverride=false;
-function resetAutoWrites(){
+function resetAutoWrites(keepManual=false){
+ touchedLanes.clear();
+ if(!keepManual)for(const [id,h] of manualLanes)if(!h.owner?.open||!P.tracks.includes(h.t))manualLanes.delete(id);
  if(autoWriting){scheduleAutosave();requestAnimationFrame(()=>{renderTrackHeads();drawArr();});}
- autoWrites.clear();autoWriting=false;autoOverride=false;
- const btn=$('vdRecoverAuto');if(btn)btn.hidden=!UI.autoOff;
+ autoWrites.clear();autoWriting=false;autoOverride=manualLanes.size>0;
+ const btn=$('vdRecoverAuto');if(btn)btn.hidden=!UI.autoOff&&!autoOverride;
 }
 function advanceLatch(bar){
  for(const [id,w] of autoWrites){
@@ -42048,34 +42593,24 @@ function advanceLatch(bar){
   else pt.bar=bar;
  }
 }
-function recordTouchAuto(tr,field,normVal){
+function recordTouchAuto(tr,field,normVal,position=playbackState.posBar,armed=false){
  if(!playbackState.playing||!tr||playbackState.sessionMode||playbackState.clipPreview||UI.autoOff||!Number.isFinite(normVal)||!P.tracks.includes(tr))return;
- const key=field||'vol',bar=Number(clamp(playbackState.posBar||0,0,Math.max(1,P.bars)).toFixed(5));
- if(UI.autoTouch&&autoAt(tr,key,bar)?.muted)return;
- const reading=tr.automation?.[key]?.length||VigilioMod.mapped(tr,key);
- if(reading&&!key.startsWith('serum:')){
-  const now=window.vdGetMasterCtx?.()?.currentTime;
-  if(Number.isFinite(now))for(const sn of getLiveTrackStrips(P.tracks.indexOf(tr))){
-   const override=(param,value)=>{
-    if(!param||!Number.isFinite(value))return;
-    const source=sn.modSources?.get(param);
-    if(source){source.stop();source.disconnect();sn.modSources.delete(param);}
-    param.cancelScheduledValues(now);param.setTargetAtTime(value,now,.004);
-   };
-   const direct={vol:sn.fader?.gain,pan:sn.panN?.pan,sendA:sn.sAG?.gain,sendB:sn.sBG?.gain}[key];
-   if(direct){
-    override(direct,tr[key]);
-   }else if(key.startsWith('dev:')){
-    const [,id,prop]=key.split(':'),nodes=sn.devMap?.get(id),device=trackAutomationDevices(tr).find(d=>d.id===id);
-    const spec=device&&DEVICE_AUTOMATION[device.type]?.[prop];
-    if(nodes&&spec)for(const [param,convert] of spec.bind(nodes,device.params)){
-     const v=convert(deviceAutoValue(spec,normVal));
-     override(param,v);
-    }
-   }
+ const key=field||'vol',bar=Number(clamp(position||0,0,Math.max(1,P.bars)).toFixed(5));
+ const id=motionID(tr,key),cfg=tr.autoSettings?.[key];
+ const allowed=UI.autoTouch&&!cfg?.off&&!cfg?.relative&&(!UI.autoWrite||armed||autoWrites.has(id));
+ if(allowed&&autoAt(tr,key,bar)?.muted)return;
+ const reading=(!cfg?.off&&tr.automation?.[key]?.length)||VigilioMod.mapped(tr,key);
+ if(allowed&&!UI.autoLatch&&reading&&!autoAt(tr,key,bar)&&!touchedLanes.has(id))
+  touchedLanes.set(id,{tr,key,base:getAutoDefaultNorm(tr,key),original:(tr.automation?.[key]||[]).map(p=>({...p})),resume:new Set()});
+ if(!touchPointer&&touchedLanes.size){clearTimeout(touchIdle);touchIdle=setTimeout(releaseTouch,180);}
+ if((reading||armed)&&liveDestination(key)){
+  if(!allowed){
+   if(cfg?.relative&&UI.autoTouch&&!manualLanes.has(id))toast('Para grabar elige lectura absoluta. La curva relativa se conserva.');
+   manualLanes.set(id,{t:tr,k:key,v:key==='vol'?tr.vol:normVal});
   }
+  applyManualValue(tr,key,key==='vol'?tr.vol:normVal);
  }
- if(!UI.autoTouch){
+ if(!allowed){
   if(reading&&!autoOverride){
    autoOverride=true;$('vdRecoverAuto').hidden=false;
   }
@@ -42084,7 +42619,6 @@ function recordTouchAuto(tr,field,normVal){
  if(key==='vol'&&tr.vol>1){if(!autoOverride){toast('La automatización de volumen admite hasta 100 %');autoOverride=true;$('vdRecoverAuto').hidden=false;}return;}
  if(!autoWriting){pushHistory();autoWriting=true;}
  const arr=(tr.automation??={})[key]??=[],v=clamp(normVal,0,1);
- const id=tr.id+'|'+key;
  if(UI.autoLatch)advanceLatch(bar);
  let i=arr.findIndex(p=>p.bar>=bar);
  if(i<0)i=arr.length;
@@ -42094,7 +42628,7 @@ function recordTouchAuto(tr,field,normVal){
  else arr.splice(i,0,pt);
  const block=autoAt(tr,key,bar);
  if(block)syncLinkedAuto(tr,block);
- if(UI.autoLatch&&!block)autoWrites.set(id,{tr,key,arr,pt});
+ if((UI.autoLatch||touchedLanes.has(id))&&!block)autoWrites.set(id,{tr,key,arr,pt});
  else autoWrites.delete(id);
  UI.autoField=key;tr.autoOpen=true;
  if(!tr.autoLanes?.includes(key))tr.autoLanes=[...(tr.autoLanes||[]),key];
@@ -42253,7 +42787,15 @@ function autoInstall(t,r,local){
 function syncLinkedAuto(t,r){
  if(!r?.link||r.muted)return;
  const src=localAuto(t,r);
- for(const other of autoRegions(t,r.field))if(other!==r&&other.link===r.link&&!other.muted)autoInstall(t,other,src);
+ const others=autoRegions(t,r.field).filter(x=>x!==r&&x.link===r.link&&!x.muted).sort((a,b)=>a.start-b.start);
+ if(!others.length)return;
+ const out=[];let i=0;
+ for(const p of t.automation[r.field]){
+  while(i<others.length&&p.bar>=others[i].end)i++;
+  if(!others[i]||p.bar<others[i].start)out.push(p);
+ }
+ for(const b of others)for(const p of src)out.push({...p,bar:b.start+Math.min(p.bar*(b.end-b.start),b.end-b.start-AUTO_EPS)});
+ autoDrawPoints(t,r.field,out);
 }
 function autoConflicts(t,r,skip){
  return autoRegions(t,r.field).some(other=>other!==skip&&other.start<r.end-1e-8&&other.end>r.start+1e-8);
@@ -42365,6 +42907,7 @@ function automationMenu(t,k,pos){
  const edit=fn=>()=>{pushHistory();fn();autoFinish(t);};
  const linked=r.link;
  const items=[
+  ...motionCommands(t,k,r),
   {label:'Insertar forma…',key:(r.start+1)+' → '+(r.end+1),run:()=>autoShapePanel(t,r)},
   {label:'Guardar forma como preset',disabled:r.muted,run:()=>{
    autoPreset=localAuto(t,r);try{localStorage.setItem('vd-auto-preset-v1',JSON.stringify(autoPreset));}catch{}
@@ -43395,11 +43938,13 @@ function _paintArrRegion(cv, g, rx0, ry0, rx1, ry1, W, totalH, ys, tm, pal, trac
      if(x===ax0)g.moveTo(x,py);else g.lineTo(x,py);
     }
     g.stroke();
-    const motion=laneMod?.bind(fld,defVal);
+    const cfg=tr.autoSettings?.[fld],move=laneMod?.bind(fld,defVal);
+    const effective=cfg?VigilioMod.lane(tr,fld,defVal,P):pts;
+    const motion=move||(cfg?(bar,v)=>v:null);
     if(motion){
      g.save();g.strokeStyle='#58e1c1';g.lineWidth=1.25;g.globalAlpha=UI.autoOff ? .32 : .92;g.beginPath();
      for(let x=ax0;x<=ax1;x+=2){
-      const bar=x/zoom,py=yAt(motion(bar,valueAtSortedAuto(pts,bar,defVal)));
+      const bar=x/zoom,py=yAt(motion(bar,valueAtSortedAuto(effective,bar,defVal)));
       if(x===ax0)g.moveTo(x,py);else g.lineTo(x,py);
      }
      g.stroke();g.restore();
@@ -44467,7 +45012,7 @@ function wireArrEvents(){
   if(field){
    const points=track.automation?.[field]||[];
    const point=points.filter(pt=>!pt.autoGuard&&pt.bar<=bar+4/zoom).sort((a,b)=>b.bar-a.bar)[0];
-   const styles=[['linear','Lineal',0],['s','S suave',0],['step','Escalón',0],['linear','Exponencial',.8],['linear','Logarítmica',-.8]];
+   const styles=[['linear','Lineal',0],['s','S suave',0],['bezier','Bézier',0],['step','Escalón',0],['linear','Exponencial',.8],['linear','Logarítmica',-.8]];
    showContextMenu(e,[
     ...automationMenu(track,field,bar),
     ...styles.map(([shape,label,curve])=>({label:'Tramo · '+label,disabled:!point,run:()=>{
@@ -50932,15 +51477,25 @@ function wireAllUI(){
  $('vdRippleBtn')?.addEventListener('click',()=>{UI.rippleOn=!UI.rippleOn;syncEditModeUi();toast(UI.rippleOn?'Edición Ripple ACTIVA':'Edición Ripple OFF');});
  const modeBtn=$('vdAutoTouchBtn');
  const changeAutoMode=mode=>{
-  const refresh=!!UI.autoOff!==(mode==='Off')||autoOverride||autoWriting;
-  UI.autoOff=mode==='Off';UI.autoLatch=mode==='Latch';UI.autoTouch=mode==='Touch'||UI.autoLatch;
+  const refresh=!!UI.autoOff!==(mode==='Off')||autoOverride||autoWriting||!!manualLanes.size;
+  for(const [id,h] of manualLanes)if(h.owner?.open){manualLanes.delete(id);h.owner.close();}
+  if(mode==='Preview'){
+   const t=P.tracks[UI.selTrack]||P.tracks[0];if(!t)return;
+   const k=liveDestination(UI.autoField)&&describeTrackAutomation(t).some(s=>s.id===UI.autoField)?UI.autoField:'vol';
+   if(UI.autoOff||UI.autoTouch)changeAutoMode('Read');
+   previewMotion(t,k);return;
+  }
+  if(mode==='Write'&&!writeArms.size)return toast('Primero arma un parámetro desde su menú contextual.');
+  if(mode!=='Write')writeArms.clear();
+  UI.autoWrite=mode==='Write';
+  UI.autoOff=mode==='Off';UI.autoLatch=mode==='Latch'||UI.autoWrite;UI.autoTouch=mode==='Touch'||UI.autoLatch;
   resetAutoWrites();syncEditModeUi();
   modeBtn.textContent=(UI.autoTouch?'● ':'')+mode+' ▾';
   $('vdCompactAutoMode').textContent='Automatización · '+mode;
   if(refresh&&playbackState.playing&&!playbackState.recording)restartActivePlaybackPreservingState();
-  toast({Read:'Lectura de automatización activa',Off:'Lectura suspendida en Arrangement · la exportación conserva las curvas',Touch:'Touch · escribe al mover controles compatibles',Latch:'Latch · escribe hasta detener, cambiar de modo o llegar a un bloque'}[mode]);
+  toast({Write:'Write · solo destinos armados, hasta el próximo bloque',Read:'Lectura de automatización activa',Off:'Lectura suspendida en Arrangement · la exportación conserva las curvas',Touch:'Touch · escribe al mover controles compatibles',Latch:'Latch · escribe hasta detener, cambiar de modo o llegar a un bloque'}[mode]);
  };
- modeBtn.title='Automatización · Read, Touch, Latch, Off y seguimiento de clips';
+ modeBtn.title='Automatización · Read, Touch, Latch, Write, Preview, Off y seguimiento de clips';
  modeBtn.setAttribute('aria-haspopup','menu');
  modeBtn.textContent='Read ▾';
  modeBtn.onclick=e=>modeBtn.oncontextmenu(e);
@@ -50949,9 +51504,9 @@ function wireAllUI(){
  modeBtn.oncontextmenu=e=>{
   e.preventDefault();e.stopPropagation();
   closeAllDropdowns();
-  const mode=UI.autoOff?'Off':UI.autoLatch?'Latch':UI.autoTouch?'Touch':'Read';
+  const mode=UI.autoOff?'Off':UI.autoWrite?'Write':UI.autoLatch?'Latch':UI.autoTouch?'Touch':'Read';
   window.__vdShowContextMenu(e,[
-   ...['Read','Touch','Latch','Off'].map((name,i)=>({label:name+' · '+['leer curvas','escribir al mover','mantener hasta detener','suspender lectura en vivo'][i],key:mode===name?'✓':'',disabled:playbackState.recording,run:()=>changeAutoMode(name)})),
+   ...['Read','Touch','Latch','Write','Preview','Off'].map((name,i)=>({label:name+' · '+['leer curvas','escribir al mover','mantener hasta detener','escribir armados ('+writeArms.size+')','escuchar y confirmar','suspender lectura en vivo'][i],key:mode===name?'✓':'',disabled:playbackState.recording,run:()=>changeAutoMode(name)})),
    {sep:true},{label:'Seguir clips en la misma pista',key:UI.followAuto?'✓':'',run:()=>{UI.followAuto=!UI.followAuto;toast(UI.followAuto?'Las curvas seguirán al arrastrar clips en su pista':'Curvas fijas en el tiempo');}}
   ],{anchor:modeBtn.offsetParent?modeBtn:$('vdEditModesDdBtn'),atAnchor:true,label:'Automatización del arreglo'});
  };
@@ -51346,6 +51901,7 @@ function wireAllUI(){
    el.classList.toggle('ok',!!midiDevName);
    el.classList.toggle('focus-armed',false);
   }
+  el.title=el.textContent+' · '+getKeybind('toggleQwerty');
  };
  window.syncQwertyPill=syncQwertyPill;
  const toggleQwerty=()=>{UI.qwertyOn=!UI.qwertyOn;syncQwertyPill();if(typeof saveWorkspacePrefs==='function')saveWorkspacePrefs();toast(UI.qwertyOn?'Teclado musical QWERTY ACTIVO (A–Ñ/P notas, Z/X octava, C/V vel)':'Teclado QWERTY desactivado (A=Auto · S=Solo · M=Mute)');};

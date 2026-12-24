@@ -1,4 +1,4 @@
-/* Vigilio Orchestral Strings v226 */
+/* Vigilio Orchestral Strings v227 */
 window.VigilioOrchestralStrings=(()=>{
 'use strict';
 const pid='vorchestra',clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -318,7 +318,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise,media,buff
  const attack=Math.min(length*(pluck?.2:.45),pluck?.0027:short?(art==='spiccato'?.012:.024):linked?(advanced?blendMs*.00056:.018):p.attack*.001*a.attack*(1.35-v*.64)*(1+.11*variation));
  const offsets=total>1&&p.natural?new Map():null;
  const interactive=!!(opts.liveSources||opts.held);
- const hasLane=k=>!!opts.lanes?.[k]?.length;
+ const hasLane=k=>opts.continuousKeys?.has(cc[k])||!!opts.lanes?.[k]?.length;
  const sources=[],node=(x)=>{sources.push(x);return x};
  // Merge constant gain stages only during offline bounces. Preserve independent
  // pressure and CC11 envelopes whenever the clip or player can change them.
@@ -633,6 +633,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise,media,buff
  if(!pressure)initial.gain*=(initial.pressure*.01)**.76;
  if(!volume)initial.gain*=initial.expression*.01;
  adjust(initial,start,true);
+ opts.followAutomation?.(adjust,start,cc);
  const first=interactive&&opts.lanes?new Map():null;
  if(opts.lanes){
   const events=[];

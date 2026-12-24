@@ -1,4 +1,4 @@
-/* Vigilio Modulation v226 */
+/* Vigilio Modulation v227 */
 window.VigilioMod=(()=>{
  'use strict';
  const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -230,7 +230,46 @@ window.VigilioMod=(()=>{
  function mapped(t,field){
   return Array.isArray(t?.modulators)&&t.modulators.some(l=>l?.on!==false&&l?.depth!==0&&Array.isArray(l?.targets)&&l.targets.some(r=>r?.on!==false&&r?.field===field));
  }
+ // Compile once per lane. Keep project coordinates untouched, including on seeks.
+ function lane(t,key,base,project,latency=0){
+  const raw=t?.automation?.[key],cfg=t?.autoSettings?.[key];
+  if(!raw?.length||cfg?.off)return null;
+  const pts=raw.slice().sort((a,b)=>a.bar-b.bar);
+  const shift=(clip(+cfg?.ms||0,-2000,2000)+(cfg?.pdc?latency:0))/1000;
+  if(shift){
+   const time=clock(project);
+   for(let i=0;i<pts.length;i++)pts[i]={...pts[i],bar:time.bar(time.sec(pts[i].bar)+shift)};
+  }
+  if(cfg?.relative)pts.delta=clip(base)-.5;
+  return pts;
+ }
+ // The admissible slope interval bounds the error at every original knot.
+ // Between linear knots the maximum error must also be at a knot.
+ function simplify(pts,tolerance=0,protect=()=>false){
+  if(pts.length<3)return pts.slice();
+  const eps=clip(+tolerance||0,0,1),out=[pts[0]];
+  let lo=-Infinity,hi=Infinity,a=pts[0];
+  const keep=p=>{if(out.at(-1)!==p)out.push(p);a=p;lo=-Infinity;hi=Infinity;};
+  for(let i=1;i<pts.length;i++){
+   const prev=pts[i-1],p=pts[i],next=pts[i+1];
+   if(prev.curve||prev.shape&&prev.shape!=='linear'||prev.bar>=p.bar){
+    keep(prev);keep(p);continue;
+   }
+   let dt=p.bar-a.bar,dv=p.v-a.v;
+   if(dv/dt<lo||dv/dt>hi){keep(prev);dt=p.bar-a.bar;dv=p.v-a.v;}
+   if(!next||p.autoGuard||protect(p,i)||p.curve||p.shape&&p.shape!=='linear'||
+      (p.v-prev.v)*(next.v-p.v)<0&&Math.min(Math.abs(p.v-prev.v),Math.abs(next.v-p.v))>eps){
+    keep(p);continue;
+   }
+   lo=Math.max(lo,(dv-eps)/dt);hi=Math.min(hi,(dv+eps)/dt);
+  }
+  return out;
+ }
  function valueAtSortedAuto(s,bar,def){
+  const v=rawValue(s,bar,def);
+  return s?.delta?clip(v+s.delta):v;
+ }
+ function rawValue(s,bar,def){
   if(!s?.length)return def;
   if(bar<=s[0].bar)return s[0].v;
   let lo=1,hi=s.length;
@@ -243,6 +282,11 @@ window.VigilioMod=(()=>{
     let u=clip((bar-previous.bar)/(s[i].bar-previous.bar||1),0,1);
     const cv=previous.curve||0;
     if(previous.shape==='s')u=u*u*(3-2*u);
+    else if(previous.shape==='bezier'){
+     const a=Number.isFinite(previous.c1)?clip(previous.c1):.15;
+     const b=Number.isFinite(previous.c2)?clip(previous.c2):.85;
+     u=u*(3*(1-u)*((1-u)*a+u*b)+u*u);
+    }
     else if(cv!==0)u=Math.pow(u,cv>0?(1+cv*2.2):(1/(1-cv*2.2)));
     return s[i-1].v+(s[i].v-s[i-1].v)*u;
   }
@@ -564,7 +608,7 @@ window.VigilioMod=(()=>{
     if(!exposed&&!needed.has(r.field))continue;
     const dest=exposed?fields:internal;
     if(!dest.has(r.field))dest.set(r.field,[]);
-    dest.get(r.field).push({get,r,depth:l.depth});
+    dest.get(r.field).push({get,r,depth:l.depth,kind:l.kind,name:l.name,sid:l.sid});
     if(exposed)fastest=Math.max(fastest,speed);
     rates.set(r.field,Math.max(rates.get(r.field)||0,speed));
    }
@@ -596,8 +640,7 @@ window.VigilioMod=(()=>{
   }
   for(const l of list){
    if(l.kind!=='macro'||!needed.has(macroKey(l)))continue;
-   const key=macroKey(l),move=bind(key,l.value),a=t.automation?.[key];
-   const pts=Array.isArray(a)?a.slice().sort((a,b)=>a.bar-b.bar):null;
+   const key=macroKey(l),move=bind(key,l.value),pts=lane(t,key,l.value,p);
    add(l,bar=>{
     const v=valueAtSortedAuto(pts,bar,l.value);
     return move?move(bar,v):v;
@@ -1712,5 +1755,5 @@ window.VigilioMod=(()=>{
   dlg.addEventListener('keydown',e=>e.stopPropagation());
   render();dlg.showModal();
  }
- return Object.freeze({matrix,sceneNames,recallScene,rekey,usedInputs,manual,noteOn,noteOff,control,response,clock,registerFollower,followerSources,attachFollowers,patchFollower,bindMidi,compile,sanitize,schedule,mapped,open,macroSpecs,valueAtSortedAuto,makeId});
+ return Object.freeze({lane,simplify,matrix,sceneNames,recallScene,rekey,usedInputs,manual,noteOn,noteOff,control,response,clock,registerFollower,followerSources,attachFollowers,patchFollower,bindMidi,compile,sanitize,schedule,mapped,open,macroSpecs,valueAtSortedAuto,makeId});
 })();
