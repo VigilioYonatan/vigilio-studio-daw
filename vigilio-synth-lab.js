@@ -1,4 +1,4 @@
-/* Vigilio Synth Lab v224 */
+/* Vigilio Synth Lab v225 */
 (() => {
 'use strict';
 const max=(x,min,top,def=0)=>Number.isFinite(x)?Math.min(top,Math.max(min,x)):def;
@@ -74,7 +74,10 @@ function estimateRoot(asset,pos=50){
  return null;
 }
 function tone(x={}){
- return {gain:series(32,x.gain,0,100,i=>Math.round(90/(i+1))),phase:series(32,x.phase,-180,180,()=>0),
+ const m=x.motion;
+ return {...(m?{motion:{on:m.on===true,morph:int(m.morph,0,100,80),noise:int(m.noise,-100,100,-30),
+  stretch:int(m.stretch,25,300,130),shift:int(m.shift,-16,16),points:series(9,m.points,0,100,i=>i*12.5)}}:{}),
+  gain:series(32,x.gain,0,100,i=>Math.round(90/(i+1))),phase:series(32,x.phase,-180,180,()=>0),
   shift:int(x.shift,-16,16),blur:int(x.blur,0,10),stretch:int(x.stretch,25,300,100),
   filter:int(x.filter,1,256,128),morph:int(x.morph,0,100),noise:int(x.noise,-100,100),attack:int(x.attack,0,160),
   tune:int(x.tune,-50,50),sourcePhase:x.sourcePhase===true,sweep:int(x.sweep,0,8000),end:int(x.end,0,100,100),warp:int(x.warp,0,5),amount:int(x.amount,0,100,50)};
@@ -85,10 +88,146 @@ function zones(list){
   return {assetId:z.assetId,root:int(z.root,0,127,60),low,high:int(z.high,low,127,127),vmin,vmax:int(z.vmax,vmin,127,127)};
  }):[];
 }
+// Optional timbre design. Keep absent on legacy patches and out of the per-sample path.
+const vowels={A:[800,1150,2900],E:[480,1850,2500],I:[280,2250,3100],O:[480,800,2600],U:[350,650,2400],Metal:[690,2710,5350]};
+// Local starting points. No oscillator audio, external samples or MIDI data.
+const starts=[
+ {name:'Growl vocal',engine:6,r:1,s:3,pos:32,amt:49,vowels:['U','A'],src:'LFO1',depth:38,mode:1,
+  text:'Abre la vocal con LFO 1 y ajusta la mezcla de los dos moduladores con WT Pos.'},
+ {name:'Neuro · barrido',engine:6,r:2,s:7,pos:24,amt:41,vowels:['O','E'],src:'ENV2',depth:59,mode:2,
+  text:'ENV 2 abre el banco de formantes. El cruce separa la textura aguda de la zona grave.'},
+ {name:'Metal · impacto',engine:7,r:3,s:11,pos:28,amt:35,nest:34,src:'ENV2',depth:32,mode:0,
+  text:'Cascada PM con ataque de ENV 2 sobre Amount. Ajusta el decaimiento en la envolvente.'},
+ {name:'Cristal · estéreo',engine:7,r:2,s:5,pos:37,amt:19,nest:12,src:'M1',depth:50,mode:3,
+  text:'Tres voces con centro estable. Mueve Macro 1 para variar WT Pos y compara en mono.'},
+ {name:'Reese · ancho',wide:true,engine:6,r:1,s:2,pos:18,amt:26,src:'LFO1',depth:12,mode:2,
+  text:'Tres voces desafinadas. LFO 1 mueve Amount. Revisa el balance del grave en mono.'},
+ {name:'Motor · pulsos',engine:7,r:1,s:4,pos:21,amt:22,nest:20,src:'STEP',depth:45,mode:1,
+  text:'Stepper controla Amount. Edita su curva en Stepper y el balance en Distorsión.'}
+];
+function startingPoint(t,d){
+ const stereo=t.mode===3||t.wide;
+ d.A={...d.A,dual:true,second:t.s,phase:0,nest:t.nest||0};
+ const fields={Aon:1,Amode:t.engine,AratioHD:t.r,Apos:t.pos,Aamount:t.amt,Awarp:0,
+  AmorphMode:0,Auni:stereo?3:1,Adet:stereo?17:0,Awidth:stereo?80:0,Alevel:65,Aroute:t.vowels?1:0,
+  fxDistOn:1,dist:15,distType:0,distStack:1,distFilterMode:0,distMix:55,oscQuality:1,phaseAlign:1};
+ if(t.vowels){
+  d.F1=design({F1:{on:true,bands:arr(3,i=>({from:vowels[t.vowels[0]][i],to:vowels[t.vowels[1]][i]}))}}).F1;
+  Object.assign(fields,{F1on:1,F1type:4,F1mix:78,F1res:36,F1cut:t.src==='ENV2'?15:48,F1level:100});
+ }
+ d.drive=design({drive:{on:true,mode:t.mode,split:200,stages:[
+  {type:0,amount:t.mode===2?4:16,trim:-5},{type:5,amount:21,trim:-7,filter:1,freq:135}
+ ]}}).drive;
+ return [fields,[t.src,t.vowels?'F1cut':t.src==='M1'?'Apos':'Aamount',t.depth]];
+}
+function design(x={}){
+ const out={};
+ for(const f of ['F1','F2']){
+  const v=x[f]||{};
+  out[f]={on:v.on===true,track:int(v.track,0,100),bands:arr(3,i=>{
+   const b=v.bands?.[i]||{};
+   return {from:int(b.from,40,18000,vowels.A[i]),to:int(b.to,40,18000,vowels.I[i]),
+    q:max(b.q,.3,30,[5,7,9][i]),level:int(b.level,0,100,[100,75,48][i])};
+  })};
+ }
+ for(const o of osc){
+  const a=x[o]||{};
+  out[o]={mode:int(a.mode,0,2),ratio:max(a.ratio,.125,16,2),hz:max(a.hz,1,16000,220),
+   dual:a.dual===true,second:int(a.second,1,32,5),phase:int(a.phase,-180,180),nest:int(a.nest,0,100)};
+ }
+ const d=x.drive||{};
+ out.drive={on:d.on===true,mode:int(d.mode,0,3),split:int(d.split,40,12000,210),
+  mix:int(d.mix,0,100,50),stages:arr(2,i=>{
+   const b=d.stages?.[i]||{};
+   return {type:int(b.type,0,6,i?5:0),amount:max(b.amount,0,100,i?18:24),
+    trim:max(b.trim,-36,6,-6),filter:int(b.filter,0,4),freq:int(b.freq,30,18000,i?3500:160),
+    q:max(b.q,.3,12,.707)};
+  })};
+ return out;
+}
+function centres(v,x,key=1,ceiling=20000){
+ return v.bands.map(b=>max(b.from*(b.to/b.from)**x*key,20,ceiling,20));
+}
+function formants(ctx,nodes,v,n){
+ const input=ctx.createGain(),output=ctx.createGain();
+ nodes.push(input,output);
+ const key=2**((n-60)*v.track/1200),limit=ctx.sampleRate*.475;
+ const sum=Math.max(1,v.bands.reduce((s,b)=>s+b.level,0));
+ const targets=[];
+ for(const b of v.bands){
+  if(!b.level)continue;
+  const filter=ctx.createBiquadFilter(),weight=ctx.createGain();
+  filter.type='bandpass';weight.gain.value=b.level/sum;
+  input.connect(filter).connect(weight).connect(output);nodes.push(filter,weight);
+  const slope=Math.log(b.to/b.from)/Math.log(1000),base=b.from*key;
+  targets.push([filter.frequency,'cut',cut=>max(base*(cut/20)**slope,20,limit,20)],
+   [filter.Q,'q',q=>max(b.q*q/4,.2,40,1)]);
+ }
+ return {input,output,signature:JSON.stringify([v.bands,key,limit]),
+  map:(i,cut,q)=>targets[i][2](targets[i][1]==='cut'?cut:q),
+  parameters:(cut,q)=>targets.map(([p,axis,fn])=>[p,fn(axis==='cut'?cut:q),axis])};
+}
+function driveCount(d){return d?.on?(d.mode===0?2:1):0}
+function drivePair(ctx,nodes,d,out,curve){
+ const keep=n=>(nodes.push(n),n);
+ const gain=value=>{const g=keep(ctx.createGain());g.gain.value=value;return g};
+ function stage(src,i){
+  const s=d.stages[i];
+  if(s.filter){
+   const filter=keep(ctx.createBiquadFilter());
+   filter.type=['','highpass','lowpass','bandpass','notch'][s.filter];
+   filter.frequency.value=Math.min(ctx.sampleRate*.475,s.freq);
+   filter.Q.value=s.filter<3?20*Math.log10(s.q):s.q;
+   src=src.connect(filter);
+  }
+  const shaper=keep(ctx.createWaveShaper());
+  shaper.oversample='4x';
+  const shape=curve(s.amount/100,s.type,1);
+  // The classic rectifier has fixed strength. Blend its transfer curve
+  // with identity here so the new stage has continuously adjustable drive.
+  shaper.curve=s.type===4&&s.amount<100?shape.map((v,j)=>{
+   const x=2*j/(shape.length-1)-1;
+   return x+(v-x)*s.amount*.01;
+  }):shape;
+  return src.connect(shaper).connect(gain(10**(s.trim/20)));
+ }
+ const input=gain(1);
+ if(d.mode===0)stage(stage(input,0),1).connect(out);
+ else if(d.mode===1){
+  stage(input,0).connect(gain(1-d.mix*.01)).connect(out);
+  stage(input,1).connect(gain(d.mix*.01)).connect(out);
+ }else if(d.mode===2){
+  // Complementary first-order pair. Hlow + Hhigh = 1 before processing.
+  const k=Math.tan(Math.PI*Math.min(.45,d.split/ctx.sampleRate)),a=1/(1+k);
+  for(let i=0;i<2;i++){
+   const filter=keep(ctx.createIIRFilter(i?[a,-a]:[a*k,a*k],[1,(k-1)*a]));
+   stage(input.connect(filter),i).connect(out);
+  }
+ }else{
+  input.channelCountMode='explicit';input.channelCount=2;
+  const split=keep(ctx.createChannelSplitter(2)),merge=keep(ctx.createChannelMerger(2));
+  input.connect(split);
+  const mid=gain(.5),side=gain(.5),neg=gain(-1);
+  split.connect(mid,0);split.connect(mid,1);split.connect(side,0);split.connect(neg,1);neg.connect(side);
+  const m=stage(mid,0),s=stage(side,1);
+  m.connect(merge,0,0);m.connect(merge,0,1);s.connect(merge,0,0);
+  s.connect(gain(-1)).connect(merge,0,1);merge.connect(out);
+ }
+ return input;
+}
+// Progress follows source position, including reverse sweeps and Freeze.
+function evolve(z,pos){
+ if(!z?.motion?.on)return z;
+ const m=z.motion,u=max(pos,0,100)*.08,i=Math.min(7,Math.floor(u)),t=u-i;
+ const x=(m.points[i]+(m.points[i+1]-m.points[i])*t*t*(3-2*t))*.01;
+ return {...z,morph:z.morph+(m.morph-z.morph)*x,noise:z.noise+(m.noise-z.noise)*x,
+  stretch:z.stretch+(m.stretch-z.stretch)*x,shift:z.shift+(m.shift-z.shift)*x};
+}
 function clean(x){
  if(!x||typeof x!=='object')return null;
  const y={};
  for(const k of ['STEP','PERF'])if(x[k])y[k]=lane(x[k]);
+ if(x.design)y.design=design(x.design);
  if(x.ops)y.ops=operators(x.ops);
  for(const o of osc){
   if(x[o])y[o]=tone(x[o]);
@@ -246,8 +385,8 @@ function secondary(type,amount,phase,x){
  if(type===5)return x*(1-a+a*Math.sin(4*Math.PI*w));
  return x;
 }
-function partials(R,I,limit,raw,levels,phases){
- const z=tone(raw);
+function partials(R,I,limit,raw,levels,phases,pos=0){
+ const z=evolve(tone(raw),pos);
  // Drawn amplitudes are the additive source. Spectral mode morphs from the analysed frame.
  const size=Math.max(32,levels?.length-1||0);
  const src=new Float32Array(size+1);
@@ -282,7 +421,7 @@ function partials(R,I,limit,raw,levels,phases){
 
 let active;
 function close(){active?.dispose();active=null}
-function open(bridge,tab='STEP',o='A'){
+function open(bridge,tab='STEP',o='A',pane=0){
  close();
  const el=(tag,text,cls)=>{const d=document.createElement(tag);if(cls)d.className=cls;if(text!=null)d.textContent=text;return d};
  const box=el('section',null,'vlab'),header=el('div',null,'vl-top'),body=el('div',null,'vl-body'),status=el('div','Los cambios se aplican a la siguiente nota.','vl-status');
@@ -303,6 +442,15 @@ function open(bridge,tab='STEP',o='A'){
  .vlab button.vl-hit{border-color:#32c7ae;background-color:#18a28d30}.vlab p{margin:8px 0;font-size:12px}
  .vlab canvas{display:block;width:100%;height:136px;border-radius:6px;background:#0b1621;touch-action:none;cursor:crosshair}
  .vlab button:focus-visible{outline:2px solid #eca447}.vlab .vl-zone{max-width:200px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .vlab .vl-bases{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+ .vlab .vl-bases button{min-height:44px}
+ .vlab .vl-stage,.vlab .vl-tools{padding:4px 10px;border:1px solid #7aafda44;background:#508ecc0c;border-radius:8px;margin:7px 0}
+ .vlab .vl-stage strong{color:var(--vd-hl,#ffb649);min-width:60px}
+ .vlab .vl-formants{background:repeating-linear-gradient(90deg,#8695ac30 0 1px,transparent 1px 10%),#0c1722;padding:5px 9px;border-radius:6px}
+ .vlab .vl-formants div{position:relative;height:14px;color:#5ad3ff}
+ .vlab .vl-formants div:nth-child(2){color:#ffb45b}.vlab .vl-formants div:last-child{color:#76e2b8}
+ .vlab .vl-formants span,.vlab .vl-formants b{position:absolute;background:currentColor;top:5px;height:4px;opacity:.44}
+ .vlab .vl-formants b{height:10px;width:10px;border-radius:50%;margin-left:-5px;top:2px;opacity:1}
  @media(max-width:460px){.vlab .vl-grid button{font-size:10px}.vlab .vl-body{padding:4px 7px}.vlab .vl-row{gap:4px}}
  `);
  let step=0,bank=0,link=6,op=0,h=0,zi=0,phase=false,dst='F1cut',depth=43,drag=null;
@@ -347,7 +495,7 @@ function open(bridge,tab='STEP',o='A'){
   cv.onpointerup=()=>save();cv.onpointercancel=draw;
   body.append(cv);plot();
  }
- let state;
+ let state,filter="F1",example=0;
  function save(fields={},route){
   bridge.commit(state,fields,route);draw();
   status.textContent=route?'Ruta activa · '+route.join(' → '):'Aplicado · toca otra nota o pulsa Probar.';
@@ -356,11 +504,107 @@ function open(bridge,tab='STEP',o='A'){
   const p=bridge.get();state=clean(p.lab)||{};
   const focused=box.querySelector('label:focus-within')?.firstChild?.textContent;
   body.replaceChildren();
-  const tabs={STEP:'Stepper',PERF:'Performer',ops:'Operadores',tone:'Parciales',multi:'Multi'};
+  const tabs={STEP:'Stepper',PERF:'Performer',ops:'Operadores',tone:'Parciales',multi:'Multi',design:'Timbre'};
   row(...Object.entries(tabs).map(([id,t])=>button(t,()=>{tab=id;draw()},tab===id)));
   const fields=(r,x,defs)=>{for(const [k,name,lo,hi,inc] of defs)field(r,name,x[k],lo,hi,v=>{x[k]=v;save()},inc)};
   const choose=(r,x,k,name,items)=>select(r,name,x[k],items,i=>{x[k]=i;save()});
   const toggle=(x,k,t)=>button(t,()=>{x[k]=!x[k];save()},x[k]);
+  if(tab==='design'){
+   const d=state.design??=design();
+   const bar=row(...['Formantes','FM','Distorsión','Bases'].map((name,i)=>button(name,()=>{pane=i;draw()},pane===i)));
+   bar.classList.add('vl-tools');
+   if(pane<2)bar.append(...osc.map(id=>button('OSC '+id,()=>{o=id;draw()},o===id)));
+   if(pane===3){
+    const t=starts[example];
+    const cards=row();cards.classList.add('vl-bases');
+    starts.forEach((s,i)=>cards.append(button(s.name,()=>{example=i;draw()},i===example)));
+    const preview=el('section',null,'vl-stage');body.append(preview);
+    preview.append(el('strong',(t.engine===6?'FM':'PM')+' HD   ·   ×'+t.r+' / ×'+t.s+'   ·   '+t.src+'   ·   '+['Serie','Paralelo','Graves / Agudos','Centro / Lados'][t.mode]));
+    preview.append(el('p',t.text));
+    info('Aplicar cambia OSC A, Distortion, la ruta indicada y la calidad HD.'+(t.vowels?' También configura F1.':'')+' Conserva los demás osciladores y las otras rutas. Deshacer recupera el estado anterior.');
+    row(button('Aplicar en A',()=>{
+     if(t.src==='STEP')state.STEP??=lane();
+     o='A';filter='F1';
+     save(...startingPoint(t,d));
+    }));
+   }else if(pane===0){
+    const v=d[filter],key=filter+'cut',id=Number(filter[1]),active=v.on&&p[filter+'on']&&p[filter+'type']===4;
+    const r=row(...['F1','F2'].map(f=>button(f,()=>{filter=f;draw()},filter===f)));
+    r.append(button('Ruta '+o+' → '+filter,()=>{
+     v.on=true;save({[o+'on']:1,[o+'route']:id,[filter+'on']:1,[filter+'type']:4,[filter+'mix']:100});
+    },!!active&&p[o+'route']===id&&!!p[o+'on']),toggle(v,'on','Banco editable'));
+    field(r,'Recorrido %',p[key],0,100,x=>save({[key]:x}));
+    fields(r,v,[['track','Teclado %',0,100]]);
+    const chart=el('div',null,'vl-formants');body.append(chart);
+    const hz=centres(v,p[key]*.01);
+    const left=f=>100*Math.log(f/40)/Math.log(18000/40);
+    for(const [i,b] of v.bands.entries()){
+     const line=el('div'),track=el('span'),dot=el('b');
+     track.style.left=left(Math.min(b.from,b.to))+'%';track.style.width=Math.abs(left(b.to)-left(b.from))+'%';
+     dot.style.left=left(hz[i])+'%';dot.title='Banda '+(i+1)+' · '+Math.round(hz[i])+' Hz';
+     line.append(track,dot);chart.append(line);
+    }
+    for(const [k,name] of [['from','Inicio'],['to','Final']]){
+     row(el('strong',name),...Object.entries(vowels).map(([name,set])=>button(name,()=>{
+      v.bands.forEach((b,i)=>b[k]=set[i]);save();
+     },set.every((hz,i)=>v.bands[i][k]===hz))));
+    }
+    v.bands.forEach((b,i)=>fields(row(el('strong','B'+(i+1))),b,[
+     ['from','Inicio '+(i+1)+' · Hz',40,18000],['to','Final '+(i+1)+' · Hz',40,18000],
+     ['q','Q '+(i+1),.3,30,.1],['level','Peso '+(i+1)+' %',0,100]]));
+    const routes=row(el('strong','Modular '+filter+' Cut'));
+    for(const src of ['LFO','ENV2','M1','STEP']){
+     const found=bridge.routes().find(r=>(r[0]===src||src==='LFO'&&r[0]==='LFO1')&&r[1]===key);
+     routes.append(button(src,()=>{
+      if(src==='STEP')state.STEP??=lane();
+      save({},[found?.[0]||src,key,found?.[2]??40]);
+     },!!found&&!found[4],'Activa esta ruta. Ajusta la profundidad en la matriz.'));
+    }
+    info((active?'Centros en C4 · '+hz.map(Math.round).join(' / ')+' Hz. ':'Activa la ruta para escuchar el banco. ')+
+     'Cut mueve las tres bandas y Res ajusta su Q. Los pesos se normalizan juntos. Apaga Banco editable para usar el formante clásico.');
+    if(!v.bands.some(b=>b.level))info('Sin salida del banco. Sube el peso de una banda.');
+   }else if(pane===1){
+    const a=d[o],r=row(),amount=o+'amount';
+    choose(r,a,'mode','Modulador',['Clásico ×2','Relación de frecuencias','Frecuencia fija']);
+    if(a.mode===1)fields(r,a,[['ratio','Relación ×',.125,16,.001]]);
+    if(a.mode===2)fields(r,a,[['hz','Frecuencia Hz',1,16000,.1]]);
+    field(r,'Cantidad %',p[amount],0,100,v=>save({[amount]:v}));
+    if(a.mode===1)row(...[.25,.5,1,1.414,1.5,2,3,4,8].map(x=>button('×'+x,()=>{a.ratio=x;save()},a.ratio===x)));
+    row(button('Activar FM en '+o,()=>save({[o+'on']:1,[o+'mode']:0,[o+'warp']:2,[amount]:p[amount]||30}),
+     !!p[o+'on']&&p[o+'mode']===0&&p[o+'warp']===2));
+    info('Activa Wavetable con Warp FM. Relación sigue la afinación central, el deslizamiento y la rueda de tono. Fija mantiene los Hz al cambiar de tecla. Modula Amount en la matriz para variar la profundidad.');
+    const hd=row(toggle(a,'dual','Doble HD'));
+    for(const i of [6,7])hd.append(button(i===6?'Activar FM HD':'Activar PM HD',()=>{
+     a.dual=true;save({[o+'mode']:i,[o+'on']:1,[o+'warp']:0,[amount]:p[amount]||38,[o+'pos']:p[o+'pos']||25,oscQuality:1});
+    },p[o+'mode']===i&&!!p[o+'on']));
+    field(hd,'Relación 1',p[o+'ratioHD']||2,1,16,x=>save({[o+'ratioHD']:Math.round(x)}));
+    fields(hd,a,[['second','Relación 2',1,32]]);
+    const color=row();fields(color,a,[['phase','Fase 2 °',-180,180],['nest','Cascada PM %',0,100]]);
+    field(color,'WT Pos %',p[o+'pos']||0,0,100,x=>save({[o+'pos']:x}));
+    info('Doble HD usa dos moduladores armónicos. WT Pos mezcla sus aportes. En PM, Cascada hace que el segundo module la fase del primero. En FM se integran por separado. Desactiva Doble HD para recuperar la relación clásica.');
+    info('Los modos HD limitan los armónicos antes de reproducir. La FM en vivo puede producir aliasing en registros agudos.');
+   }else{
+    const a=d.drive,enabled=bridge.hasDist?.()&&p.fxDistOn&&p.dist>.1&&p.distMix>0;
+    const r=row(toggle(a,'on','Etapas extra'));
+    choose(r,a,'mode','Conexión',['Serie','Paralelo','Graves / Agudos','Centro / Lados']);
+    if(a.mode===1)fields(r,a,[['mix','Balance B %',0,100]]);
+    if(a.mode===2)fields(r,a,[['split','Cruce Hz',40,12000]]);
+    for(const [i,s] of a.stages.entries()){
+     const section=el('section',null,'vl-stage');body.append(section);
+     const r=row(el('strong',[['A','B'],['A','B'],['Graves','Agudos'],['Centro','Lados']][a.mode][i]));
+     choose(r,s,'type','Curva '+(i?'B':'A'),['Suave','Asimétrica','Compresión','Recorte','Rectificar','Seno','Escalones']);
+     fields(r,s,[['amount','Drive '+(i?'B':'A')+' %',0,100,.5],['trim','Salida '+(i?'B':'A')+' dB',-36,6,.5]]);
+     const f=row();choose(f,s,'filter','Prefiltro '+(i?'B':'A'),['Libre','Pasaaltos','Pasabajos','Pasabanda','Rechazo']);
+     if(s.filter)fields(f,s,[['freq','Corte '+(i?'B':'A')+' Hz',30,18000],['q','Q '+(i?'B':'A'),.3,12,.01]]);
+     section.append(r,f);
+    }
+    row(button('Activar cadena · 4× + compensación',()=>{
+     a.on=true;save({fxDistOn:1,oscQuality:1,phaseAlign:1,dist:p.dist>.1?p.dist:12,distMix:p.distMix||100});
+    },!!(enabled&&a.on&&p.phaseAlign&&p.oscQuality)));
+    info((enabled&&a.on?'En uso. ':'Inactiva. ')+
+     'Dos etapas 4× después de Distortion. El Mix del efecto controla toda la rama. En Graves / Agudos el cruce es complementario. Baja la salida antes de subir Drive.');
+   }
+  }
   if(rhythmic(tab)){
    const a=state[tab]??=lane(),steps=a.steps[bank];
    step=Math.min(step,a.count-1);
@@ -487,6 +731,19 @@ function open(bridge,tab='STEP',o='A'){
      const t=row(button('Freeze',()=>save({[o+'spectralFreeze']:+!p[o+'spectralFreeze']}),!!p[o+'spectralFreeze']));
      field(t,'Inicio %',p[o+'smpPos']||0,0,100,v=>save({[o+'smpPos']:v}),.5);
      fields(t,a,[['sweep','Recorrer ms',0,8000],['end','Final %',0,100]]);
+     const m=a.motion??={on:false,morph:80,stretch:130,noise:-30,shift:0,points:arr(9,i=>i*12.5)};
+     row(toggle(m,'on','Evolución espectral'),button('Subida',()=>{m.points=arr(9,i=>i*12.5);save()}),
+      button('Ida y vuelta',()=>{m.points=arr(9,i=>100-25*Math.abs(4-i));save()}));
+     if(m.on){
+      info('Eje horizontal · posición en el audio. Abajo conserva los valores base. Arriba alcanza estos destinos. Dibuja la curva o edita los nueve puntos.');
+      fields(row(),m,[['morph','Morph final %',0,100],['noise','Textura final',-100,100],['stretch','Estirar final %',25,300],['shift','Desplazar final',-16,16]]);
+      graph(9,(c,w)=>{
+       c.strokeStyle='#5cd7ff';c.lineWidth=4;c.beginPath();
+       m.points.forEach((v,i)=>{const x=w*(i+.5),y=240-v*2.14;c.lineTo(x,y);c.fillStyle='#ffd16b';c.fillRect(x-5,y-5,10,10)});
+       c.stroke();
+      },(i,y)=>{m.points[i]=int((240-y*272)/2.14,0,100)});
+      const r=row();m.points.forEach((v,i)=>field(r,i*12.5+'%',v,0,100,x=>{m.points[i]=x;save()},.5));
+     }
      info('Recorrer 0 deja libre la posición. Desactiva Freeze para avanzar en el tiempo.');
     }
    }else info('Elige un modo para activar su editor en este oscilador.');
@@ -536,5 +793,5 @@ function open(bridge,tab='STEP',o='A'){
  }
  draw();play.focus({preventScroll:true});
 }
-window.VigilioSynthLab={open,close,estimateRoot,clean,refs,rhythmic,control,motion,mRate,zone,tone,secondary,partials,runOps,operators,lane,zones};
+window.VigilioSynthLab={design,formants,driveCount,drivePair,evolve,open,close,estimateRoot,clean,refs,rhythmic,control,motion,mRate,zone,tone,secondary,partials,runOps,operators,lane,zones};
 })();

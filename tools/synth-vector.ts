@@ -29,6 +29,18 @@ export function cycle(n:i32,ratio:f64,k1:f64,k2:f64):void{
   v128.store(4096+i*8,sine(add(t,offset)))
  }
 }
+// Additional harmonic or nested phase modulation. Ratios are integral to
+// keep a seamless single cycle. The 8192-point path ends below the basis.
+export function dual(n:i32,ratio:f64,second:f64,k1:f64,k2:f64,phase:f64,nest:f64):void{
+ const inc=1./f64(n)
+ for(let i=0;i<n;i+=2){
+  const t=f64x2.replace_lane(splat(inc*i),1,inc*(i+1))
+  const b=sine(add(mul(t,splat(second)),splat(phase)))
+  const a=sine(add(mul(t,splat(ratio)),mul(b,splat(nest))))
+  const offset=add(mul(a,splat(k1)),mul(b,splat(k2)))
+  v128.store(4096+i*8,sine(add(t,offset)))
+ }
+}
 // Rotate two unison carriers per vector. Interleaved harmonic-major voice pairs
 // are unpacked on the host into PeriodicWave real/imaginary coefficients.
 export function rotate(n:i32,voices:i32):void{

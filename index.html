@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v224">
+<meta name="vigilio-release" content="v225">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -6610,6 +6610,16 @@ PRISM_BREAK.vdawpack
 
 ### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
 
+**Timbre · v225**
+
+En Vigilio Synth entra por Forma → Timbre o por MATRIX → Timbre. Desde Bases, elige un diseño, pulsa Aplicar en A y prueba una nota. Deshacer recupera los ajustes, las rutas y el orden de efectos. Las bases modifican OSC A y Distortion. Growl vocal y Neuro también ajustan F1. Empieza con un preset inicial si quieres oír la base sin las demás capas.
+
+- En Formantes, activa Ruta A → F1. Elige U como inicio y A como final. Cut recorre las frecuencias en escala logarítmica, Res multiplica las Q y Teclado ajusta el seguimiento desde C4. Prueba LFO o ENV2 y afina la profundidad en MATRIX. Son resonancias de filtro. Una voz grabada requiere una pista aparte.
+- En FM, elige Relación o Frecuencia fija para Warp FM. Relación sigue la afinación central del banco. Elige FM HD o PM HD para combinar dos moduladores armónicos. En Doble HD, WT Pos recorre la mezcla y Amount regula la profundidad. En PM, Cascada lleva el segundo modulador a la fase del primero. Para agudos exigentes compara con HD, ya que la FM en vivo puede plegar frecuencias.
+- En Distorsión, Activar cadena habilita el efecto, la calidad HD y la compensación de fase. Las dos etapas con sobremuestreo 4× siguen al procesador principal. Serie encadena ambas, Paralelo las mezcla, Graves / Agudos usa un cruce complementario y Centro / Lados procesa las componentes M/S. Mix actúa sobre toda la rama. Compara a igual volumen y revisa en mono. Las etapas extra añaden latencia de procesamiento incluso con compensación.
+- En Parciales → Spectral, carga una toma propia, calibra la raíz y activa Evolución espectral. Los nueve puntos interpolan entre el ajuste base y los destinos de Morph, Textura, Estirar y Desplazar según la posición del audio. Desactiva Freeze y ajusta Recorrer en ms para oír el cambio. Freeze conserva la posición elegida.
+- Los controles estructurales se guardan en el preset. Vuelve a disparar la nota tras editarlos. Automatiza Cut, Res, WT Pos, Amount y Mix mediante los destinos existentes. Los campos propios de Timbre se editan en Synth Lab.
+
 **Synth Lab · v167**
 
 Abre Lab junto a Banco. Probar renderiza una nota aislada. Confirma el resultado con el mixer y con acordes en la tesitura real. Deshacer recupera el estado anterior del Synth.
@@ -8025,7 +8035,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-906 parámetros de 40 familias en v224. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+906 parámetros de 40 familias en v225. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -10592,7 +10602,7 @@ function waveSample(t,p,o){let pos=p[o+'pos']/100, family=p[o+'wave'], a=t*2*Mat
   let x=0;for(let j=0;j<32;j++)x+=(a?.gain?.[j]??Math.round(90/(j+1)))*.01*Math.sin(phi*(j+1)+(a?.phase?.[j]||0)*Math.PI/180);
   return x;
  }
- if(md===6||md===7)return VigilioDSP.sample(t,md,pObj[o+'ratioHD']||2,pos*100,amt*100);
+ if(md===6||md===7)return VigilioDSP.sample(t,md,pObj[o+'ratioHD']||2,pos*100,amt*100,pObj.lab?.design?.[o]);
  if(md===0)return waveSample(t,pObj,o);
  const a=t*2*Math.PI;
  if(md===1){ // SAMPLE: Multi-formant acoustic body synthesis (cello/reed/pluck formant envelope controlled by WT POS)
@@ -10863,6 +10873,8 @@ function hiFiTable(ctx,p,o,phase,pitch,audioSpec,channel=-1,unison=null){
  const engine=audioSpec?p.spectralEngine||0:0;
  const hd=p[o+'mode']===6||p[o+'mode']===7;
  const ratio=p[o+'ratioHD']||2;
+ const dual=hd&&p.lab?.design?.[o]?.dual?p.lab.design[o]:null;
+ const hdKey=dual?[ratio,dual.second,dual.phase,p[o+'mode']===7?dual.nest:0]:hd?ratio:0;
  const frameLimit=engine||hd?256:frames?Math.floor(cycle/2)-1:HQ_HARMONICS;
  const fundamental=hz(midi),maxHarm=clamp(Math.floor(sr*.45/fundamental),1,frameLimit);
  const mode=p[o+'mode']||0,positionStep=frames?2:1;
@@ -10879,7 +10891,7 @@ function hiFiTable(ctx,p,o,phase,pitch,audioSpec,channel=-1,unison=null){
   ?['sample',engine,channel,audioSpec.id,audioSpec._rev||1,samplePos,root,p[o+'formantShift']||0,p[o+'spectralFocus']||0]
   :[mode,p[o+'wave']||0,p[o+'basicExact']||0,pos,amt,warp,p[o+'wave']===5?[o,getSerumWtToken(p,o)]:null];
  const design=p.lab?.[o]?lab.tone(p.lab[o]):null;
- const curveKey=JSON.stringify([hd?ratio:0,design,mediaKey,maxHarm,morph,morphAmt,morphPos,morph===4?midi:0,precise]);
+ const curveKey=JSON.stringify([hdKey,design,mediaKey,maxHarm,morph,morphAmt,morphPos,morph===4?midi:0,precise]);
  const tableKey=JSON.stringify([curveKey,degrees]);
  const waves=ctx.__vdHqWaveCache??(ctx.__vdHqWaveCache=new Map());
  if(waves.has(tableKey))return waves.get(tableKey);
@@ -10902,7 +10914,7 @@ function hiFiTable(ctx,p,o,phase,pitch,audioSpec,channel=-1,unison=null){
    }
    if(design){
     const bins=Float32Array.from(levels,(x,k)=>k?Math.max(0,x-threshold)*(shift?shiftedEnvelope(levels,k,shift):1):0);
-    lab.partials(R,I,maxHarm,design,bins,design.sourcePhase&&engine===3&&channel>=0?spectrum.phase:null);
+    lab.partials(R,I,maxHarm,design,bins,design.sourcePhase&&engine===3&&channel>=0?spectrum.phase:null,samplePos);
    }
   }else if(mode===0&&p[o+'wave']===0&&p[o+'basicExact']&&!design?.warp&&(!warp||warp===2||!amt)){
    exactBasicSpectrum(I,pos);
@@ -10916,12 +10928,12 @@ function hiFiTable(ctx,p,o,phase,pitch,audioSpec,channel=-1,unison=null){
    }
   }else{
    const builtin=hd||mode===0&&!frames&&(p[o+'wave']||0)<5;
-   const sourceKey=builtin?JSON.stringify([hd?ratio:0,mediaKey,design?.warp,design?.amount]):null;
+   const sourceKey=builtin?JSON.stringify([hdKey,mediaKey,design?.warp,design?.amount]):null;
    const sourceCache=builtin?(ctx.__vdHqBaseSpectrumCache??=new Map()):null;
    let source=sourceCache?.get(sourceKey);
    if(!source){
     const wavePatch={...p,[o+'pos']:pos,[o+'amount']:amt};
-    const vector=hd&&!warp&&!design?.warp?VigilioDSP.cycle(mode,ratio,pos,amt):null;
+    const vector=hd&&!warp&&!design?.warp?VigilioDSP.cycle(mode,ratio,pos,amt,false,dual):null;
     const size=vector?.length||(hd?8192:frames?Math.max(cycle,HQ_WAVE_SIZE):HQ_WAVE_SIZE);
     const input=vector||Float64Array.from({length:size},(_,i)=>{
      let frac=i/size,amount=amt/100;
@@ -10973,6 +10985,10 @@ function hiFiTable(ctx,p,o,phase,pitch,audioSpec,channel=-1,unison=null){
   imag[k]=base.I[k]*cos-base.R[k]*sin;
  }
  return keepSpectrumCache(waves,tableKey,ctx.createPeriodicWave(real,imag,{disableNormalization:!!audioSpec||precise||mode===4}),240);
+}
+function hdModKey(p,o){
+ const d=p.lab?.design?.[o];
+ return d?.dual?((d.second*361+d.phase+180)*101+d.nest):0;
 }
 function oscSpectralAsset(p,o,ctx){
  if(p[o+'mode']!==3||!p[o+'spectralSource'])return null;
@@ -11309,6 +11325,7 @@ function graphFor(c,p,chainOverride=null,clipOptions=null){
  };
  let input=c.createGain(), direct=c.createGain(), out=c.createGain(), an=transport?null:c.createAnalyser();
  // Distortion module (Pre/Post filter + WaveShaper + Dry/Wet Mix)
+ const pairNodes=[],pair=p.lab?.design?.drive;
  let dIn,dDry,dWet,dOut,dPre,dPost,dist;
  if(inserted('DISTORTION')){
   dIn=c.createGain(), dDry=c.createGain(), dWet=c.createGain(), dOut=c.createGain();
@@ -11321,11 +11338,14 @@ function graphFor(c,p,chainOverride=null,clipOptions=null){
   let dm=effDistOn?(p.distMix??100)/100:0;
   dDry.gain.value=1-dm; dWet.gain.value=dm;
   let fm=p.distFilterMode||0;
-  window.vdPhase.align(c,dIn,p.phaseAlign?window.vdPhase.frames(c.sampleRate,dist.oversample):0).connect(dDry).connect(dOut);
+  const frames=p.phaseAlign?window.vdPhase.frames(c.sampleRate,dist.oversample)+lab.driveCount(pair)*window.vdPhase.frames(c.sampleRate,'4x'):0;
+  window.vdPhase.align(c,dIn,frames,pairNodes).connect(dDry).connect(dOut);
   if(wetPath('DISTORTION',dm,clipOptions?.automatesDistortion)){
-   if(fm===1)dIn.connect(dPre).connect(dist).connect(dWet).connect(dOut);
-   else if(fm===2)dIn.connect(dist).connect(dPost).connect(dWet).connect(dOut);
-   else dIn.connect(dist).connect(dWet).connect(dOut);
+   const target=pair?.on?lab.drivePair(c,pairNodes,pair,dWet,curve):dWet;
+   if(fm===1)dIn.connect(dPre).connect(dist).connect(target);
+   else if(fm===2)dIn.connect(dist).connect(dPost).connect(target);
+   else dIn.connect(dist).connect(target);
+   dWet.connect(dOut);
   }
  }
 
@@ -11490,7 +11510,7 @@ function graphFor(c,p,chainOverride=null,clipOptions=null){
  }
  prevNode.connect(out);
  const bypassFrames=p.phaseAlign
-  ?(order.includes('DISTORTION')&&p.oscQuality?window.vdPhase.frames(c.sampleRate,'4x'):0)
+  ?(order.includes('DISTORTION')?((p.oscQuality?1:0)+lab.driveCount(pair))*window.vdPhase.frames(c.sampleRate,'4x'):0)
    +(order.includes('COMPRESSOR')?window.vdPhase.frames(c.sampleRate,'compressor'):0)
    +((p.F1on||p.F2on)?2*window.vdPhase.frames(c.sampleRate,serumDriveOversampling(p,c.sampleRate)):0)
   :0;
@@ -11542,7 +11562,7 @@ function graphFor(c,p,chainOverride=null,clipOptions=null){
   result.dispose=()=>{
    if(bodeStarted)try{bOsc.stop();bodeQuadrature?.sin.stop();}catch{}
    if(chorusStarted)try{cl.stop();}catch{}
-   const nodes=[input,direct,out,dIn,dDry,dWet,dOut,dPre,dPost,dist,bIn,bSource,dlSplit,dlMerge,bDry,bDryDelay,bWet,bOut,bDel,bFb,bBlur,bOsc,bRing,eqL,eq,eqMid,comp,compG,fxFIn,fxFDry,fxFWet,fxFOut,fxFilt,dlIn,dlOut,delay,delayR,fb,fbR,wet,dlFilt,pL,pR,convIn,convOut,rv,rvDamp,conv,chIn,chOut,cd,cw,cl,cg,lim,sat,an,tapSink,...(comp3b?.nodes||[]),...(bodeQuadrature?.nodes||[]),...Object.values(mixTaps)];
+   const nodes=[...pairNodes,input,direct,out,dIn,dDry,dWet,dOut,dPre,dPost,dist,bIn,bSource,dlSplit,dlMerge,bDry,bDryDelay,bWet,bOut,bDel,bFb,bBlur,bOsc,bRing,eqL,eq,eqMid,comp,compG,fxFIn,fxFDry,fxFWet,fxFOut,fxFilt,dlIn,dlOut,delay,delayR,fb,fbR,wet,dlFilt,pL,pR,convIn,convOut,rv,rvDamp,conv,chIn,chOut,cd,cw,cl,cg,lim,sat,an,tapSink,...(comp3b?.nodes||[]),...(bodeQuadrature?.nodes||[]),...Object.values(mixTaps)];
    for(const node of nodes)node?.disconnect();
   };
  }
@@ -11792,6 +11812,7 @@ function nativeMatrix(c,v,p,rt){
    if(b.spread)link(b.pan.pan,term(o+'width',.0085*b.spread));
   }
   if(!b.isSample)pitch(b.src?.detune,o,b.spread);
+  if(bank.fmTracker&&b===bank[0])pitch(bank.fmTracker.src.detune,o,0);
   if(!tune(o))bind(b.fm?.gain,o+'amount',.02*hz(n+p[o+'oct']*12+p[o+'semi']+p[o+'fine']/100+(p[o+'pitch']||0)));
  }
  for(const [k,f] of Object.entries(v.filt)){
@@ -11799,11 +11820,12 @@ function nativeMatrix(c,v,p,rt){
   bind(f.wetG?.gain,k+'mix',.01);bind(f.dryG?.gain,k+'mix',-.01,1);
   const params=f.filter.parameters(200,.5);
   for(const [i,[param,,axis]] of params.entries()){
-   const id=f.model+':'+i;
-   if(axis==='cut')shaped(param,k+'cut',x=>f.filter.parameters(clamp(cutoff(x),20,20000),.5)[i][1],id);
+   const id=(f.filter.signature??f.model)+':'+i;
+   const map=f.filter.map||((i,cut,q)=>f.filter.parameters(cut,q)[i][1]);
+   if(axis==='cut')shaped(param,k+'cut',x=>map(i,clamp(cutoff(x),20,20000),.5),id);
    else if(!moving(k+'fat')&&moving(k+'res')){
     const fat=base(k+'fat')*.011;
-    shaped(param,k+'res',x=>f.filter.parameters(200,.5+x/10+fat)[i][1],id+':'+fat);
+    shaped(param,k+'res',x=>map(i,200,.5+x/10+fat),id+':'+fat);
    }
   }
  }
@@ -11925,6 +11947,7 @@ function scheduleVoiceAutomation(c,v,basePatch,routes,t0,dur,evalAtFn,flags={},p
     const delta=(tune?tuning(o)-baseTune:0)*100, det=value(o+'det');
     for(const b of bank)set(b.src?.detune,b.spread*det*.65+bend+delta);
     if(bModSrc&&(pitchBend||tune))set(bModSrc.detune,bend+delta);
+    if(bank.fmTracker&&(pitchBend||tune))set(bank.fmTracker.src.detune,bend+delta);
    }
    if(fm||tune){
     const depth=hz(v.n+(tune?tuning(o):baseTune))*value(o+'amount')/100*2;
@@ -12007,7 +12030,8 @@ function oscillatorVoiceGain(level,count,spread,blend,isSample=false){
 }
 const synthFilterWeights=type=>type===4?[.50,.32,.18]:[.58,.42];
 const synthFormantRatios=type=>type===4?[1,2.4,3.55]:[1,3.35];
-function makeSynthFilter(ctx,type,nodes){
+function makeSynthFilter(ctx,type,nodes,bank,n){
+ if(type===4&&bank?.on)return lab.formants(ctx,nodes,bank,n);
  if(type<4||type>8||!Number.isInteger(type)){
   const filter=ctx.createBiquadFilter();
   filter.type=types[type]||'lowpass';
@@ -12199,7 +12223,7 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
   const oversample=serumDriveOversampling(p,c.sampleRate);
   fatS.oversample=oversample;
   drive.oversample=oversample;
-  const filter=makeSynthFilter(c,p[f+'type'],nodes);
+  const filter=makeSynthFilter(c,p[f+'type'],nodes,p.lab?.design?.[f],n);
   for(const [param,value] of filter.parameters(cutoff(p[f+'cut']),.5+p[f+'res']/10+fv*1.1))param.value=value;
   fpan.pan.value=clamp((p[f+'pan']||0)/100,-1,1);
   if(useMix)fin.connect(fatS);
@@ -12412,7 +12436,17 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
     let fmGain=null;
     if(p[o+'warp']===2||(p._forceFm&&o==='A')){
      // Identical phase, frequency and lifetime within one unison bank.
-     if(!fmSource){fmSource=c.createOscillator();fmSource.frequency.value=f*2;fmSource.start(t);os.push(fmSource);}
+     if(!fmSource){
+      const fm=p.lab?.design?.[o];
+      fmSource=c.createOscillator();
+      if(fm?.mode===1){
+       fmSource.frequency.setValueAtTime(firstHz*fm.ratio,t);
+       if(slide)fmSource.frequency.exponentialRampToValueAtTime(f*fm.ratio,t+Math.max(.005,p.glide/1000));
+       fmSource.detune.value=pb0;
+       bank.fmTracker={src:fmSource,ratio:fm.ratio};
+      }else fmSource.frequency.value=fm?.mode===2?fm.hz:f*2;
+      fmSource.start(t);os.push(fmSource);
+     }
      const fg=c.createGain();fg.gain.value=f*p[o+'amount']/100*2;
      fmSource.connect(fg).connect(src.frequency);nodes.push(fg);fmGain=fg;
     }
@@ -12495,12 +12529,18 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
    const frame=asset&&pp[o+'spectralFreeze']?pp[o+'smpPos']:asset?spectralPosition(pp,o,elapsed,Math.round(modValue(o+'smpPos',pp,rroutes,elapsed,vel,n)*2)/2):0;
    const tuning=Math.round((oct*12+semi+fine/100+pCont)*4)/4;
    const tuningKey=pp[o+'mode']>=6||pp.oscQuality||asset||completeWavetable(pp,o)||mm===4?tuning:classicHarmonics(c.sampleRate,hz(n+tuning));
-   const stamp=[pp[o+'ratioHD'],pp[o+'basicExact'],pp[o+'spectralFocus'],pp[o+'formantShift'],morph,amt,pp[o+'wave'],pp[o+'warp'],pp[o+'mode']||0,mm,mAmtQ,mPosQ,pp[o+'wave']===5?getSerumWtToken(pp,o):'',pp.oscQuality||0,tuningKey,asset?.id,asset?asset._rev||1:0,asset?pp[o+'sampleRoot']:0,frame].join(':');
+   const stamp=[hdModKey(pp,o),pp[o+'ratioHD'],pp[o+'basicExact'],pp[o+'spectralFocus'],pp[o+'formantShift'],morph,amt,pp[o+'wave'],pp[o+'warp'],pp[o+'mode']||0,mm,mAmtQ,mPosQ,pp[o+'wave']===5?getSerumWtToken(pp,o):'',pp.oscQuality||0,tuningKey,asset?.id,asset?asset._rev||1:0,asset?pp[o+'sampleRoot']:0,frame].join(':');
    if(v.lastMorph[o]!==stamp){
     v.lastMorph[o]=stamp;
     const wavePatch={...pp,[o+'pos']:morph,[o+'amount']:amt,[o+'morphAmt']:mAmtQ,[o+'morphPos']:mPosQ,[o+'smpPos']:frame};
     wavePatch[o+'oct']=0;wavePatch[o+'semi']=0;wavePatch[o+'fine']=0;wavePatch[o+'pitch']=tuning;
     for(const b of bank)if(!b.isSample&&!b.isGrainBus&&b.src?.setPeriodicWave)b.src.setPeriodicWave(table(c,wavePatch,o,b.phase,n,b.src.stereoPair));
+   }
+   if(bank.fmTracker){
+    const {src,ratio}=bank.fmTracker;
+    src.detune.setTargetAtTime(pbC,at,.01);
+    if((!pp.mono&&!pp.legato)||elapsed>pp.glide/1000)
+     src.frequency.setTargetAtTime(hz(n+oct*12+semi+fine/100+pCont)*ratio,at,.01);
    }
    for(const [idx,b] of bank.entries()){
     if(!b.isGrainBus)b.spread=VigilioDSP.spread(idx,bank.length,pp[o+'spreadMode']);
@@ -12544,7 +12584,7 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
    const bFrame=bSpec&&pp[source+'spectralFreeze']?pp[source+'smpPos']:bSpec?spectralPosition(pp,source,elapsed,Math.round(modValue(source+'smpPos',pp,rroutes,elapsed,vel,n)*2)/2):0;
    const bPitch=Math.round((69+12*Math.log2(fB/440)-n)*4)/4;
    const bKey=pp[source+'mode']>=6||pp.oscQuality||bSpec||completeWavetable(pp,source)||pp[source+'morphMode']===4?bPitch:classicHarmonics(c.sampleRate,hz(n+bPitch));
-   const bSt=[pp[source+'basicExact'],pp[source+'formantShift'],pp[source+'spectralFocus'],bPosQ,bAmtQ,bKey,pp[source+'ratioHD'],pp[source+'wave'],pp[source+'warp'],pp[source+'mode']||0,pp[source+'wtId']||'',pp.oscQuality||0,bSpec?.id,bSpec?bSpec._rev||1:0,bSpec?pp[source+'sampleRoot']:0,bFrame].join(':');
+   const bSt=[hdModKey(pp,source),pp[source+'basicExact'],pp[source+'formantShift'],pp[source+'spectralFocus'],bPosQ,bAmtQ,bKey,pp[source+'ratioHD'],pp[source+'wave'],pp[source+'warp'],pp[source+'mode']||0,pp[source+'wtId']||'',pp.oscQuality||0,bSpec?.id,bSpec?bSpec._rev||1:0,bSpec?pp[source+'sampleRoot']:0,bFrame].join(':');
    if(v.lastMorph._bMod!==bSt){v.lastMorph._bMod=bSt;bMod.bModSrc.setPeriodicWave(table(c,{...pp,[source+'oct']:0,[source+'semi']:0,[source+'fine']:0,[source+'pitch']:bPitch,[source+'pos']:bPosQ,[source+'amount']:bAmtQ,[source+'smpPos']:bFrame},source,pp[source+'phase']||0,n));}
    if(bMod.bFmGain)bMod.bFmGain.gain.setTargetAtTime(d01*fA*3.5,at,.008);
    if(bMod.aRmCarrier&&bMod.bRmGain){bMod.aRmCarrier.gain.setTargetAtTime(1-d01*(bMod.mode===3?.5:.92),at,.008);bMod.bRmGain.gain.setTargetAtTime(d01*(bMod.mode===3?.5:.92),at,.008);}
@@ -13604,10 +13644,10 @@ function oscDetailPanels(o){
    <small>Basic Shapes · conserva Warp, efectos y modulación.</small>
   </div>
    <div data-hd="${o}" class="s2-hd" hidden>
-    <div><b></b> · MOD / OSC<br>WT POS mezcla el segundo armónico del modulador. AMOUNT controla la profundidad.</div>
+    <div><b></b> · MOD / OSC<br>WT POS mezcla los moduladores. AMOUNT controla la profundidad.</div>
     ${knob(o+'ratioHD')}
    </div>
-   <div class="s2-hd-recipes"><span>BASS</span><button type="button" data-hd-tone="${o}:6" title="FM HD · solo cambia OSC ${o}">Motor FM</button><button type="button" data-hd-tone="${o}:7" title="PM HD · solo cambia OSC ${o}">Filo PM</button></div>
+   <div class="s2-hd-recipes"><button type="button" data-openlab="design" data-designosc="${o}">Timbre</button><button type="button" data-hd-tone="${o}:6" title="FM HD · solo cambia OSC ${o}">Motor FM</button><button type="button" data-hd-tone="${o}:7" title="PM HD · solo cambia OSC ${o}">Filo PM</button></div>
    <div class="s2-detail-row is-pair">${knob(o+'amount')}${knob(o+'pitch')}</div>
   <div class="s2-detail-row">
    <label>Spectral Morph ${select(o+'morphMode',SPECTRAL_MORPH_NAMES)}</label>
@@ -13990,7 +14030,7 @@ function matrix(){
  }).join('');
  const tools=document.createElement('div');
  tools.className='s2-mx-card';
- tools.innerHTML='<button class="s2-actbtn" data-openlab="STEP" data-modsrc="STEP" title="Pulsa para editar o arrastra a una perilla">⠿ Stepper</button> <button class="s2-actbtn" data-openlab="PERF" data-modsrc="PERF" title="Pulsa para editar o arrastra a una perilla">⠿ Performer</button> <button class="s2-actbtn" data-openlab="ops">6 operadores</button>';
+ tools.innerHTML='<button class="s2-actbtn" data-openlab="STEP" data-modsrc="STEP" title="Pulsa para editar o arrastra a una perilla">⠿ Stepper</button> <button class="s2-actbtn" data-openlab="PERF" data-modsrc="PERF" title="Pulsa para editar o arrastra a una perilla">⠿ Performer</button> <button class="s2-actbtn" data-openlab="ops">6 operadores</button> <button class="s2-actbtn" data-openlab="design" title="Formantes, FM y distorsión por etapas">Timbre</button>';
  mp.append(tools);
  mountPatchBay(mp);
  $('addRoute').onclick=()=>{pushUndo();routes.push(['LFO1','F1cut',35]);matrix();refresh();notifyPatchChange();};
@@ -14700,7 +14740,7 @@ function loadSynthState(st){
  routes=cloneRoutes(st.routes);
  for(const o of osc)__s3CustomWts[o]=resolveSerumWtFrames(patch,o);
  s2State.fxChain=Array.isArray(st.fxChain)?[...st.fxChain]:[...legacySynthFx];
- if(hadChain!==s2State.fxChain.join()||LIVE_GRAPH_FIELDS.some(k=>hadPatch[k]!==patch[k]))rebuildLiveGraph();
+ if(hadChain!==s2State.fxChain.join()||JSON.stringify(hadPatch.lab?.design?.drive)!==JSON.stringify(patch.lab?.design?.drive)||LIVE_GRAPH_FIELDS.some(k=>hadPatch[k]!==patch[k]))rebuildLiveGraph();
  buildFxRack();buildModBottom();matrix();refresh();updateAudio();
 }
 function loadVariant(v,reset=false){
@@ -14777,6 +14817,7 @@ function stopLab(){
  if(labPlayer){try{labPlayer.stop()}catch{}labPlayer=null}
 }
 const synthLabBridge={
+ hasDist:()=>s2State.fxChain.includes('DISTORTION'),
  get:()=>patch,routes:()=>routes,modes:modeNames,dest:modDest,undo:popUndo,stop:stopLab,
  async upload(file){
   const br=window.__vdSerumWtBridge;
@@ -14795,20 +14836,27 @@ const synthLabBridge={
  },
  commit(cfg,fields,route){
   pushUndo();const cleaned=lab.clean(cfg);
+  const insert=fields.fxDistOn&&!s2State.fxChain.includes('DISTORTION');
+  if(insert)s2State.fxChain.unshift('DISTORTION');
+  const before=patch.lab?.design?.drive,after=cleaned?.design?.drive;
+  const rebuild=Object.keys(fields).some(k=>LIVE_GRAPH_FIELDS.includes(k)&&patch[k]!==fields[k])||insert||((before?.on||after?.on)&&JSON.stringify(before)!==JSON.stringify(after));
   if(cleaned)patch.lab=cleaned;else delete patch.lab;
   Object.assign(patch,fields);
   if(route){
-   const old=routes.find(r=>r[0]===route[0]&&r[1]===route[1]);
+   const old=routes.find(r=>(r[0]===route[0]||route[0]==='LFO1'&&r[0]==='LFO')&&r[1]===route[1]);
    if(old){old[2]=route[2];old[4]=false}else routes.push(route);
   }
+  if(rebuild)rebuildLiveGraph();
+  if(insert)buildFxRack();
   matrix();refresh();updateAudio();notifyPatchChange();
  }
 };
 document.querySelector('#s3s_lab').addEventListener('click',e=>{
  const b=e.target.closest('[data-openlab]');
  if(!b)return;
- const o=b.dataset.labosc||'A';
- lab.open(synthLabBridge,b.dataset.labosc?(patch[o+'mode']===5?'multi':'tone'):b.dataset.openlab,o);
+ const o=b.dataset.labosc||b.dataset.designosc||'A';
+ if(b.dataset.designosc)closeOscDetail();
+ lab.open(synthLabBridge,b.dataset.labosc?(patch[o+'mode']===5?'multi':'tone'):b.dataset.openlab,o,b.dataset.designosc?1:0);
 });
 build();keyboard();showLesson(0);
 window.s3SerumApi={
@@ -20205,7 +20253,8 @@ function synthLatencyFrames(state,sr){
  if(!sr||!p?.phaseAlign)return 0;
  const drive=window.vdPhase.frames(sr,VigilioDSP.drive(p,sr));
  const filters=(p.F1on||p.F2on)?drive*2:0;
- const dist=p.oscQuality&&(state.fxChain?.includes('DISTORTION')??true)?window.vdPhase.frames(sr,'4x'):0;
+ const count=(p.oscQuality?1:0)+window.VigilioSynthLab.driveCount(p.lab?.design?.drive);
+ const dist=count&&(state.fxChain?.includes('DISTORTION')??true)?count*window.vdPhase.frames(sr,'4x'):0;
  const lookahead=window.vdPhase.frames(sr,'compressor');
  const comp=(state.fxChain?.includes('COMPRESSOR')??true)?lookahead:0;
  return filters+dist+comp+(p.outputClean?0:drive+lookahead);
