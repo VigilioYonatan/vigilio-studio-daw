@@ -1,4 +1,4 @@
-/* Vigilio Modulation v221 */
+/* Vigilio Modulation v222 */
 window.VigilioMod=(()=>{
  'use strict';
  const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -261,7 +261,10 @@ window.VigilioMod=(()=>{
     this.gain=10**(p.gain/20);
     this.rms=p.rms;
     this.closed=false;
-    this.port.onmessage=()=>{this.closed=true;};
+    this.port.onmessage=e=>{
+     if(e.data==='read')this.port.postMessage(Math.min(1,this.gain*(this.rms?Math.sqrt(this.env):this.env)));
+     else this.closed=true;
+    };
    }
    process(inputs,outputs){
     if(this.closed)return false;
@@ -310,6 +313,7 @@ window.VigilioMod=(()=>{
    }
    const {attack,release,hold,gain,rms}=l;
    const detector=new AudioWorkletNode(ctx,'vigilio-follow',{outputChannelCount:[1],processorOptions:{attack,release,hold,gain,rms}});
+   if(ctx instanceof AudioContext)detector.port.onmessage=e=>{detector.vdMeter=e.data;};
    source.connect(detector);
    (mod.detectors??=[]).push(detector);
    for(const r of l.targets)if(r.on&&audioField(r.field)){

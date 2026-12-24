@@ -1,4 +1,4 @@
-/* Vigilio Orchestral Strings v221 */
+/* Vigilio Orchestral Strings v222 */
 window.VigilioOrchestralStrings=(()=>{
 'use strict';
 const pid='vorchestra',clamp=(x,a,b)=>Math.max(a,Math.min(b,x));

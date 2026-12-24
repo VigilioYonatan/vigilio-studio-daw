@@ -1,10 +1,117 @@
-/* Vigilio Inspector v221 */
+/* Vigilio Inspector v222 */
 window.VigilioInspector=(()=>{
  'use strict';
  const transforms=t=>t.devices?.some(d=>d.type==='midifx'&&d.on&&VigilioMidiRacks.changesNotes(d.params));
  const empty=()=>({clips:0,notes:0,tracks:0,issues:[],skipped:0});
  // Compare the written score before racks. Do not expand an unbounded loop
  // or infer an instrument's physical range from notes routed to another track.
+ // Score comparisons deliberately exclude routing, object ids and display colours.
+ function natural(t){
+  const p=t?.pluginParams||{},id=t?.pluginId;
+  if(id==='vguitarpro'){
+   const q={...VigilioGuitar.defaults,...p},open=VigilioGuitar.strings(q);
+   return {lo:Math.min(...open),hi:Math.max(...open)+VigilioGuitar.profile(q)[2]-q.capo};
+  }
+  const model=({vorchestra:window.VigilioOrchestralStrings,vbrass:window.VigilioBrass,vwoodwinds:window.VigilioWoodwinds})[id]?.get(p.model);
+  if(model)return {lo:model.lo,hi:model.hi};
+  if(id==='vsampler'&&p.zones?.length){
+   let lo=127,hi=0;
+   for(const zone of p.zones){lo=Math.min(lo,zone.loKey??0);hi=Math.max(hi,zone.hiKey??127);}
+   if(lo<=hi)return {lo,hi};
+  }
+  // Approximate playing ranges, not hard limits on synthesis.
+  const limits={vpiano:[21,108],vbass:[28,67],vguitar:[40,88],vkeys:[21,108],
+   vstrings:p.model==='arpa'?[36,96]:[64,93],
+   vwinds:({quena:[67,91],zampona:[55,84],quenacho:[62,86],antara:[60,84],toyo:[36,60]})[p.model]||[55,91]};
+  if(limits[id])return {lo:limits[id][0],hi:limits[id][1]};
+ }
+ function reviewVoices(events,flag){
+  const held=new Map();
+  let prev;
+  for(let i=0;i<events.length;){
+   const first=events[i],chord=new Set();
+   do{
+    const e=events[i++],key=e.note.p+':'+(e.note.channel||0),last=held.get(key);
+    if(last&&last.end>e.at+1)flag(last.at===e.at?'Ataque doble':'Notas solapadas',e.clip,
+     'MIDI '+e.note.p+' en el mismo canal. Comprueba unísono, ligadura y duración antes de recortar.');
+    if(!last||last.end<e.end)held.set(key,e);
+    chord.add(e.note.p);
+   }while(i<events.length&&events[i].at===first.at);
+   const pitches=[...chord];
+   if(prev&&pitches.length>=2&&prev.length===pitches.length&&first.at-prev.time<=1e6){
+    const moves=pitches.map((p,j)=>p-prev[j]),span=(pitches.at(-1)-pitches[0])%12;
+    const parallel=(span===0||span===7)&&moves[0]&&moves[0]===moves.at(-1);
+    const jump=Math.max(...moves.map(Math.abs));
+    if(parallel||jump>7)flag('Conducción',first.clip,
+     (parallel?(span?'Quintas':'Octavas')+' paralelas en voces exteriores.':'Salto de '+jump+' semitonos por orden de altura.')+' Puede ser estilístico. Prueba otra inversión y compara.');
+   }
+   pitches.time=first.at;prev=pitches;
+  }
+ }
+ function* compareClips(project,report){
+  const seen=new Map(),groups=new Map(),tones=new Map();
+  function tone(i){
+   if(!tones.has(i)){
+    const t=project.tracks[i];
+    tones.set(i,JSON.stringify([t.kind,t.pluginId,t.pluginParams,project.serumStates?.[t.id],project.drumRacks?.[t.id],t.busId,t.pan,t.vol,t.instrumentRack,t.midiRack,
+     t.devices?.map(d=>[d.type,d.on,d.params]),t.modulators,t.automation]));
+   }
+   return tones.get(i);
+  }
+  let size=0,scanned=0;
+  for(const c of project.clips){
+   if(++scanned%32===0)yield;
+   if(c.sessionOnly||c.muted||c.arrMuted||!project.tracks[c.track])continue;
+   if(c.kind==='audio'?!c.assetId:c.kind!=='midi'||!c.notes?.length)continue;
+   if((size+=c.notes?.length||1)>150000)throw Error('Demasiadas notas para comparar en una sola revisión.');
+   const {id,name,color,track,midiLink,notes,selected,...shape}=c;
+   const key=JSON.stringify([Object.keys(shape).sort().map(k=>[k,shape[k]]),notes?.map(n=>JSON.stringify(Object.keys(n).filter(k=>k!=='id').sort().map(k=>[k,n[k]]))).sort()]);
+   const a=seen.get(key);
+   if(!a){seen.set(key,c);continue;}
+   const same=a.track===track||tone(track)===tone(a.track);
+   const linked=midiLink&&midiLink===a.midiLink;
+   const type=linked?'Copia vinculada':same?'Posible duplicado':'Capa coincidente';
+   const pair=type+':'+a.track+':'+track;
+   if(!groups.has(pair))groups.set(pair,{type,i:track,peer:a.track,clip:c,count:0,edits:[],
+    detail:'Misma fuente o partitura y posición que '+project.tracks[a.track].name+'. '+(linked?'Comparten edición.':same?'Revisa ganancia y fase antes de conservar ambas.':'Difiere la configuración de pista. Comprueba si forman una capa intencional.')});
+   groups.get(pair).count++;
+  }
+  report.issues.push(...groups.values());
+ }
+ // An exact clip check misses passages pasted into a longer clip. Index the
+ // first matching track only, keeping work linear even on orchestral unisons.
+ function* sharedPassages(project,report,byTrack,steps){
+  const first=new Map(),whole=new Set(report.issues.filter(r=>r.peer!=null).map(r=>r.i+':'+r.peer));
+  let work=0;
+  for(const [i,clips] of byTrack){
+   const t=project.tracks[i];
+   if(!t||t.kind==='drum'||t.pluginId==='vperc')continue;
+   const counts=new Map(),seen=new Set();
+   for(const c of clips){
+    if(c.loopClip||c.offset||c.grooveSpec)continue;
+    const spb=steps(c);
+    for(const n of c.notes||[]){
+     if(++work%2048===0)yield;
+     if(n.muted||n.prob===0||n.s<0||n.s>=c.len*spb)continue;
+     const when=Math.round((c.start+n.s/spb)*1e6);
+     const key=when+':'+n.p+':'+Math.round(Math.min(c.len-n.s/spb,n.d/spb)*1e6);
+     if(seen.has(key))continue;
+     seen.add(key);
+     const peer=first.get(key);
+     if(peer===undefined){first.set(key,i);continue;}
+     if(whole.has(i+':'+peer)||whole.has(peer+':'+i))continue;
+     let row=counts.get(peer);
+     if(!row)counts.set(peer,row={clip:c,hits:0,first:when,spread:false});
+     row.hits++;
+     if(when!==row.first)row.spread=true;
+    }
+   }
+   for(const [peer,r] of counts)if(r.hits>=4&&r.spread){
+    report.issues.push({i,peer,clip:r.clip,count:r.hits,type:'Coincidencia parcial',edits:[],
+     detail:'Misma altura, inicio y duración que en '+project.tracks[peer].name+'. Comprueba al oído si es un refuerzo o una copia accidental.'});
+   }
+  }
+ }
  function* inspect(project,steps){
   const report=empty(),byTrack=new Map(),patterns=new Map();
   for(const clip of project.clips){
@@ -17,7 +124,7 @@ window.VigilioInspector=(()=>{
    if(!t||t.kind==='drum'||t.pluginId==='vperc')continue;
    const guitar=t.pluginId==='vguitarpro'?{...VigilioGuitar.defaults,...p}:null;
    const engine=({vorchestra:window.VigilioOrchestralStrings,vbrass:window.VigilioBrass,vwoodwinds:window.VigilioWoodwinds})[t.pluginId];
-   const range=engine?.get(p.model);
+   const range=natural(t);
    const events=[],groups=new Map();
    const direct=!t.frozen&&!t.midiRack?.on&&!t.instrumentRack?.on&&
     !transforms(t);
@@ -48,7 +155,7 @@ window.VigilioInspector=(()=>{
     const last=new Map(),indices=guitar?new Map(c.notes.map((n,j)=>[n,j])):null;
     let run=0,prev,interval;
     for(const n of notes){
-     events.push({at:Math.round((c.start+n.s/spb)*1e6),note:n,clip:c});
+     events.push({end:Math.round((c.start+Math.min(end,n.s+n.d)/spb)*1e6),at:Math.round((c.start+n.s/spb)*1e6),note:n,clip:c});
      if(range&&(n.p<range.lo||n.p>range.hi))flag('Registro',c,'MIDI '+n.p+' fuera del registro orientativo '+range.lo+'–'+range.hi+'. Comprueba el tono real.');
      if(n.art)expressive=true;
      if(prev&&prev.p===n.p&&n.v===prev.v&&prev.d===n.d&&interval===n.s-prev.s&&interval>0){
@@ -79,9 +186,10 @@ window.VigilioInspector=(()=>{
    if(engine&&!expressive&&events.length>=8&&!Object.keys(t.automation||{}).some(k=>k.startsWith('inst:')&&t.automation[k]?.length)){
     flag('Expresión',events[0].clip,'Sin gesto por nota ni curvas MIDI activas. Revisa el fraseo y el preset.'+(p.natural===false?' Natural está apagado.':''));
    }
+   events.sort((a,b)=>a.at-b.at||a.note.p-b.note.p);
+   reviewVoices(events,flag);
    report.issues.push(...groups.values());
    if(!comparable||events.length<4)continue;
-   events.sort((a,b)=>a.at-b.at||a.note.p-b.note.p);
    const key=events.map(e=>e.at+'@'+e.note.p).join(',');
    const other=patterns.get(key);
    if(!other){patterns.set(key,{i,events});continue;}
@@ -95,12 +203,14 @@ window.VigilioInspector=(()=>{
    report.issues.push({i,peer:other.i,type:'Capas',clip:events[0].clip,other:other.events[0].clip,count:events.length,edits:[],
     detail:'Coinciden altura y entrada con '+project.tracks[other.i].name+'. Diferencias en velocity '+vel+' · duración '+len+' · articulación '+art+'. Revisa el timbre y las curvas antes de vincular.'});
   }
+  yield* compareClips(project,report);
+  yield* sharedPassages(project,report,byTrack,steps);
   return report;
  }
  // Only consolidate plain, unlinked doubles. No clip automation, Session
  // slots, transposition, upstream MIDI processors or truncated notes.
  function pairing(project,row,steps){
-  if(row.peer==null)return;
+  if(row.type&&row.type!=='Capas'||row.peer==null)return;
   const a=project.tracks[row.peer],b=project.tracks[row.i];
   if(!['vinst','serum'].includes(a.kind)||!['serum','vinst'].includes(b.kind))return;
   for(const t of [a,b]){
@@ -185,7 +295,7 @@ window.VigilioInspector=(()=>{
      item.dataset.issue=row.type;
      item.innerHTML=`<div class="vi-info"><b>${esc(row.type)} · ${row.count}</b> <span>Compás ${1+Math.floor(c.start)}</span></div>
       <strong>${esc(tr.name)}</strong><p>${esc(row.detail)}</p>
-      <div class="vi-actions">${btn('open','Ver clip')}${btn('before',row.other?'▶ Esta capa':'▶ Original')}
+      <div class="vi-actions">${btn('open','Ver clip')}${c.kind==='midi'?btn('before',row.other?'▶ Esta capa':'▶ Original'):''}
       ${row.other?btn('other','▶ Otra capa')+btn('rack','Abrir rack'):''}
       ${link?btn('link','Unificar en rack'):''}
       ${count?btn('after','▶ Propuesta')+btn('apply',(row.type==='Solape'?'Recortar ':'Reasignar ')+count):''}</div>`;
@@ -270,5 +380,5 @@ window.VigilioInspector=(()=>{
   el('[data-refresh]').onclick=scan;
   d.showModal();scan();
  }
- return {inspect,apply,open,pairing,consolidate};
+ return {natural,inspect,apply,open,pairing,consolidate};
 })();

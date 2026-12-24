@@ -381,6 +381,17 @@ With Playwright and Chromium installed, run the audio and project round-trip che
     node tools/test-transport-load.cjs
     node tools/test-large-session.cjs
     node tools/bench-live-synth.cjs 4456a30
+    node tools/test-studio-222.cjs
+    node tools/test-studio-load.cjs
+
+The studio checks cover factory effects, routing, editing and the 1366 × 768 layout. Set `VD_REALTIME=1` to compare an internal live capture with export, or leave it unset for the two offline paths. Set `VD_RATE` to 44100, 48000 or 96000. The test uses short signals, so report THD and folded-harmonic estimates separately from listening results.
+
+Run the load test alone. It defaults to 128 prepared tracks at 48 kHz with distinct filter and detune settings, three unison oscillators and LFO modulation. It checks active tracks, unison and master signal mid-note. Set `VD_LIVE=1` to disable preparation or `VD_SHARED=1` to allow identical deterministic voices to share work. Do not compare those scenarios as equivalent workloads.
+
+- Set `VD_SECONDS=3600` for cumulative checkpoints at 15, 30 and 60 minutes. Use `VD_TRACKS` for the track count. Record the actual buffer, elapsed time, clock drift, underruns, late events and cache size. Cache usage excludes the rest of the browser heap.
+- Set `VD_STRICT=1` to fail on reported underruns, late events, unavailable underrun telemetry or final drift beyond the larger of 150 ms, two base buffers and 0.15% of elapsed time. The default mode collects measurements even on overloaded machines.
+- Set `VD_AHEAD=1`, `VD_TRACKS=16` and `VD_SECONDS=6` to check rolling preparation in a non-looping project. Only that test fixes the reported hardware concurrency to four.
+- Repeat with the target audio device before making claims about hardware stability. A Chromium test cannot verify the physical output.
 
 The large-session test uses 128 instrument tracks and 8,192 clips. It checks cache invalidation, reports median UI timings and renders a short stereo loop. Set VD_LARGE=1 to also test prepared playback in test-large-session.cjs or to run a separate live 128-chain stress test in bench-live-synth.cjs. Set VD_SECONDS=300 with VD_LARGE=1 for a five-minute loop test. VD_ACTIVE=16 exercises inactive channels. VD_LIVE_SYNTH=1 skips preparation. Use VD_PROFILE=studio or VD_PROFILE=heavy to compare buffer settings. Set VD_FLAT_EQ=1 to verify that neutral mixer EQ banks are deferred. The report separates the initial 400 ms of playback, late events, loop boundary shifts, and the difference between the audio clock and wall time. Clock differences are not interchangeable with reported output interruptions. On a dedicated machine set VD_MAX_CUT_MS for the sustained playback interval and VD_MAX_CLOCK_DELTA_MS for the absolute difference between the clocks. Set VD_BASELINE_HTML to the previous index.html for a seeded stereo export comparison in test-transport-load.cjs. Run tools/test-vigilio-engine.py with the processor environment for model and reconstruction checks. It downloads all tested models on first use.
 
