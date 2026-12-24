@@ -1,4 +1,4 @@
-/* Vigilio Guitar Pro v222 */
+/* Vigilio Guitar Pro v223 */
 window.VigilioGuitar=(()=>{
 'use strict';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),pid='vguitarpro';

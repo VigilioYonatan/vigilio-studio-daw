@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v222">
+<meta name="vigilio-release" content="v223">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -7993,7 +7993,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-906 parámetros de 40 familias en v222. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+906 parámetros de 40 familias en v223. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -42584,7 +42584,11 @@ function setArrView(view){
 function revealArrTrack(t){
  if(arrMask&&!arrMask.has(t)){arrView='all';arrMask=arrStats=null;$('vdArrView').value='all';}
 }
+function arrTrackHidden(t,parents){
+ return (!!arrMask&&!arrMask.has(t))||parents.some(b=>b.busFolded);
+}
 function renderTrackHeads(viewReady=false){
+ $('vdArrRole').value=arrRoles.get(P.tracks[UI.selTrack])||'';
  if(viewReady!==true)refreshArrView();
  const host=$('vdTrackHeads'); if(!host)return;
  if(mixOwner!==P){mixSelection.clear();mixAnchor=null;mixOwner=P;priorSolo=null;}
@@ -42611,7 +42615,7 @@ function renderTrackHeads(viewReady=false){
  for(const t of P.tracks)if(t.busId)childCounts.set(t.busId,(childCounts.get(t.busId)||0)+1);
  P.tracks.forEach((tr,i)=>{
   const parents=busAncestors(tr,busIndex);
-  const isChildHidden=arrMask?!arrMask.has(tr):parents.some(b=>b.busFolded);
+  const isChildHidden=arrTrackHidden(tr,parents);
   const childCount=childCounts.get(tr.id)||0;
   const hasChildren=childCount>0;
   const isChild=parents.length>0;
@@ -42760,7 +42764,7 @@ function trackYOffsets(){
  const baseH=getTrackBaseHeight();
  const ys=[],byId=new Map(P.tracks.map(t=>[t.id,t])); let y=30;
  P.tracks.forEach(t=>{
-  const hidden=arrMask?!arrMask.has(t):busAncestors(t,byId).some(bus=>bus.busFolded);
+  const hidden=arrTrackHidden(t,busAncestors(t,byId));
   const trBaseH=getTrackBaseHeight(t);
   const lanes=hidden?[]:getTrackVisibleAutoLanes(t);
   const layout=laneLayout(t,lanes),h=hidden?0:trBaseH+layout.reduce((sum,l)=>sum+l.h,0);
@@ -44264,7 +44268,7 @@ function wireArrEvents(){
   if(tr.kind==='bus'||tr.kind==='drum'){
    if(tr.kind==='drum')busItems.push({label:'Crear Grupo Bus con pista',run:()=>createGroupFromSelectionOrTracks([ti])});
    const cnt=P.tracks.filter(t=>t.busId===tr.id).length;
-   if(cnt>0)busItems.push({label:`${tr.busFolded?'Desplegar':'Plegar'} Grupo (${cnt} pistas)`,run:()=>{tr.busFolded=!tr.busFolded;drawAll();}});
+   if(cnt>0)busItems.push({label:`${tr.busFolded?'Desplegar':'Plegar'} Grupo (${cnt} pistas)`,run:()=>toggleRackChannels(tr)});
   }else{
    busItems.push({label:'Crear Grupo Bus con pista',run:()=>createGroupFromSelectionOrTracks([ti])});
   }
@@ -47013,7 +47017,10 @@ function editPadChannel(channel,bar=null){
 }
 function toggleRackChannels(tr){
  tr.busFolded=!tr.busFolded;
- if(tr.busFolded&&P.tracks[UI.selTrack]?.busId===tr.id)selectTrack(P.tracks.indexOf(tr));
+ const selected=P.tracks[UI.selTrack];
+ if(tr.busFolded&&selected?.busId&&busAncestors(selected,new Map(P.tracks.map(t=>[t.id,t]))).includes(tr)){
+  selectTrack(P.tracks.indexOf(tr));
+ }
  drawAll();scheduleAutosave();
 }
 function createPadChannels(tr,mode='used'){
@@ -49089,7 +49096,7 @@ function setDevTab(t,{workspaceOnly=false}={}){
 }
 
 function drawAll(){
- refreshArrView();$('vdArrRole').value=arrRoles.get(P.tracks[UI.selTrack])||'';
+ refreshArrView();
  if(playbackState.clipPreview&&!validClipPreview(playbackState.clipPreview))stopPlayback(true);
  vdBindLinkedMidi(P);
  if($('vdBpm'))$('vdBpm').value=P.bpm;

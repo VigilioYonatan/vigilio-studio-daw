@@ -1,7 +1,7 @@
 const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.VigilioDAW={',
- 'window.qa={estimateRehearsal,observeAudioClock,automationControl,get:()=>P,UI,openRoutes,routeCopyPlan,applyRouteList,openPrPhrase,trackYOffsets,setArrView,drawAll,describeTrackAutomation,makeDefaultDevice,openFxQuality,fxAuditList,auditInsert,renderDeviceChain,playbackState};window.VigilioDAW={');
+ 'window.qa={selectTrack,estimateRehearsal,observeAudioClock,automationControl,get:()=>P,UI,openRoutes,routeCopyPlan,applyRouteList,openPrPhrase,trackYOffsets,setArrView,drawAll,describeTrackAutomation,makeDefaultDevice,openFxQuality,fxAuditList,auditInsert,renderDeviceChain,playbackState};window.VigilioDAW={');
 (async()=>{
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
  try{
@@ -17,13 +17,14 @@ const html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.Vi
    for(const item of qa.fxAuditList()){
     try{
      const a=await qa.auditInsert(item.type,rate,false,live);
-     if(a.nullDb>-90)throw Error('path deviation '+a.nullDb);
+     if(!Number.isFinite(a.nullDb)||a.nullDb>-90)throw Error('path deviation '+a.nullDb);
      if(['eq8','phasealign'].includes(item.type)&&Math.abs(a.bands[2].gain)>.01)throw Error('unexpected gain');
      if(item.type==='limiter'&&a.peakDb>-.99)throw Error('ceiling');
      if(!(a.peakDb<80&&a.bands.every(r=>Number.isFinite(r.gain))))throw Error('invalid output');
      rows.push([item.type,...[a.bands[2].gain,a.firstMs,a.nullDb].map(x=>x?.toFixed(2))].join(' '));
     }catch(e){rows.push('FAIL '+item.type+' '+e.stack);}
    }
+   if(!rows.length)throw Error('empty effect audit');
    if(rows.some(s=>s.startsWith('FAIL')))throw Error(rows.join('\n'));
    return rows;
   },{live:process.env.VD_REALTIME==='1',rate:Number(process.env.VD_RATE||48000)}));
@@ -59,6 +60,10 @@ const html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.Vi
   await p.waitForTimeout(250);
   assert.equal(await p.isVisible('#vdMainInstrument'),true);
   assert.equal(await p.isVisible('#vdModMatrix'),false);
+  for(const tab of ['MIX','FX','MATRIX','GLOBAL','OSC']){
+   await p.locator('#vdSerumHost .synthtop').getByText(tab,{exact:true}).first().click({timeout:3000});
+   assert.ok(await p.isVisible('#s3s_'+tab.toLowerCase()+'Page'),tab+' workspace');
+  }
   const knobs=await p.evaluate(()=>[...document.querySelectorAll('#vdSerumHost .knob[data-knob]')].filter(k=>{
    const b=k.getBoundingClientRect();return b.width&&b.x>0&&b.right<innerWidth-380&&b.y>0&&b.bottom<innerHeight&&qa.automationControl(k);
   }).map(k=>k.dataset.knob));
@@ -130,6 +135,29 @@ const html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.Vi
     if(v==='vox')check(!y[s].hidden&&y.some(z=>z.hidden),'vocal filter');
    }
    check(JSON.stringify(P)===snapshot,'view changed project');
+   const role=document.querySelector('#vdArrRole');
+   role.value='vox';role.dispatchEvent(new Event('change'));
+   qa.selectTrack(P.tracks.indexOf(other));
+   check(role.value==='','role leaked to next track');
+   qa.selectTrack(s);
+   check(role.value==='vox','role missing on reselection');
+   const originalBus=tr.busId;
+   const group=(id,busId)=>({id,busId,name:id,kind:'bus',devices:[],automation:{},busFolded:false,vol:.8,pan:0});
+   const outer=P.tracks.push(group('outer',null))-1;
+   P.tracks.push(group('inner','outer'));tr.busId='inner';
+   const fold=()=>document.querySelector('[data-tbusfold="'+outer+'"]').click();
+   for(const view of ['vox','mix','design','perf','all']){
+    qa.setArrView(view);qa.selectTrack(s);
+    check(!qa.trackYOffsets().ys[s].hidden,'missing child '+view);
+    fold();
+    const y=qa.trackYOffsets().ys[s];
+    check(y.hidden&&y.h===0&&document.querySelector('[data-th="'+s+'"]').classList.contains('bus-child-hidden'),'fold '+view);
+    check(qa.UI.selTrack===outer,'hidden selection '+view);
+    qa.setArrView('compose');check(qa.trackYOffsets().ys[s].hidden,'fold lost on view switch');
+    qa.setArrView(view);fold();
+    check(!qa.trackYOffsets().ys[s].hidden,'expand '+view);
+   }
+   qa.selectTrack(s);tr.busId=originalBus;P.tracks.splice(outer,2);qa.drawAll();
    const notes=[{p:60,s:0,d:6,v:90},{p:67,s:0,d:3,v:90},{p:62,s:3,d:2,v:90},{p:69,s:3,d:2,v:90},{p:60,s:4,d:2,v:90}];
    const example={tracks:[{kind:'midi'},{kind:'midi'}],clips:[0,1].map(track=>({kind:'midi',start:0,len:1,track,notes}))};
    check(VigilioInspector.natural({pluginId:'vbass'}).lo===28,'bass range');

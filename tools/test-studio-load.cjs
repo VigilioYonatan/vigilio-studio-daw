@@ -19,7 +19,7 @@ const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||
   await p.waitForTimeout(450);
   await p.locator('dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
   p.on('console',m=>{if(m.text().startsWith('VD load'))console.log(m.text());});
-  const result=await p.evaluate(async({n,length,live,ahead,shared})=>{
+  const checkpoints=await p.evaluate(async({n,length,live,ahead,shared})=>{
    const d=VigilioDAW,P=d.getProject(),tr=P.tracks.find(t=>t.kind==='serum');
    qa.syncCurrentTrackSerum();
    P.tracks=Array.from({length:n},(_,i)=>({...structuredClone(tr),id:'load'+i,scDepth:0,scSourceId:null,devices:[],vol:.003,sendA:0,sendB:0,arm:false,mute:false,solo:false,automation:{}}));
@@ -44,7 +44,7 @@ const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||
     if(!shared)Object.assign(state.patch,{F1cut:38+i%40,Adet:10+Math.floor(i/40)});
     state.routes=[['LFO1','F1cut',20]];
    }
-   document.querySelector('#vdRehearsalSize').value='256';
+   document.querySelector('#vdRehearsalSize').value=n>160?'512':'256';
    document.querySelector('#vdCacheOnPlay').checked=false;
    document.querySelector('#vdDenseCache').checked=!live;
    const ctx=vdGetMasterCtx(),start=performance.now();
@@ -73,7 +73,7 @@ const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||
     console.log('VD load '+JSON.stringify(out));return out;
    };
    report();
-   let last;
+   const checkpoints=[];
    try{
     // Sample mid-note. Reject silent output, skipped strips or lost unison.
     await new Promise(r=>setTimeout(r,850));
@@ -81,18 +81,26 @@ const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||
     if(!(proof.peak>0&&proof.active+proof.printed===n)||live&&proof.active!==n||proof.voices3<(shared?1:n))throw Error('Invalid audio load '+JSON.stringify(proof));
     for(const mark of [...new Set([15,60,300,900,1800,3600,length].filter(v=>v<=length))]){
      await new Promise(resolve=>setTimeout(resolve,Math.max(0,wall+mark*1000-performance.now())));
-     last=report();if(!last.playing||!last.inBudget)throw Error('Playback stopped or cache overflow');
+     const last=report();checkpoints.push(last);if(!last.playing||!last.inBudget)throw Error('Playback stopped or cache overflow');
     }
    }finally{d.stopPlayback();}
-   return last;
+   return checkpoints;
   },{n,length,live,ahead,shared});
+  const result=checkpoints.at(-1);
   assert.equal(result.rate,48000);
   if(!live&&n>=16)assert.ok(result.hits>=n&&result.prepared===n+Number(ahead));
-  if(ahead)assert.equal(result.aheadReady,1);
+  if(ahead){
+   assert.equal(result.aheadReady,1);
+   // The extra clip starts ten seconds in. A render alone is not a playback hit.
+   if(length>=12)assert.equal(result.hits,n+1,'future clip fell back to live synthesis');
+  }
   if(process.env.VD_STRICT==='1'){
-   assert.equal(result.cutsMs,0);
-   assert.equal(result.late,0);
-   assert.ok(Math.abs(result.driftMs)<Math.max(150,2*result.baseMs,1.5*length),'audio clock drift');
+   for(const point of checkpoints){
+    const at=' at '+point.elapsed.toFixed(1)+' s';
+    assert.equal(point.cutsMs,0,'audio underrun or missing telemetry'+at);
+    assert.equal(point.late,0,'late event'+at);
+    assert.ok(Math.abs(point.driftMs)<Math.max(150,2*point.baseMs,1.5*point.elapsed),'audio clock drift'+at);
+   }
   }
   assert.deepEqual(errors,[]);
  }finally{await b.close();}
