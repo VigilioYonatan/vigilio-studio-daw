@@ -7,6 +7,8 @@ description: Graba, monta y revisa videos verticales de producción musical en V
 
 Entrega un video musical reproducible. El espectador debe poder señalar qué instrumento escucha, qué gesto lo cambia y dónde ocurre en el arreglo. Sigue las últimas decisiones del usuario. Usa este estilo como punto de partida si pide «como el anterior».
 
+Antes de grabar una sesión densa, comprueba [vistas, rutas y reloj de audio](references/captura.md#vistas-rutas-y-reloj-de-audio). Usa el WAV aprobado para sincronizar las tomas. Si una revisión solo cambia la portada o el texto, conserva la captura ya verificada.
+
 ## Flujo de trabajo
 
 1. **Escucha y prepara.** Identifica sesión, intervalo, mezcla aprobada, portada disponible, título exacto y formato. Distingue el tiempo del video del tiempo de la canción. Conserva originales y versiones aprobadas. Trabaja en una copia local, sin guardar cambios en la sesión del músico.

@@ -1,5 +1,13 @@
 # Captura y sincronía en Vigilio Studio
 
+## Vistas, rutas y reloj de audio
+
+- En Vigilio Studio v223 o posterior, usa **Vista → Producción** para el recorrido del arreglo y **Vista → Instrumento** para el detalle. Ajusta Texto y Densidad antes de grabar. **Cadena completa** permite enseñar efectos y **Más** muestra las herramientas del Piano Roll. Verifica en el encuadre final que sigan visibles Play, compás, cursor y control activo.
+- **Sound Design**, **Vocals** y **Mixing** filtran lo visible. Si falta una parte audible, vuelve a Todas y comprueba el plegado de cada grupo superior. Pliega los pads y conserva una sola fila de batería. Al cambiar de vista verifica la posición vertical y la pista seleccionada. El filtro no cambia el audio.
+- Antes de rotular un gesto, usa **Alt + clic** en la perilla compatible o **Rutas**. Comprueba valor base, modulación, automatización y respuesta audible. Si el movimiento viene del LFO, muestra la conexión y rotula la fuente y su destino. Reserva el cursor de arrastre para ajustes manuales que sí se grabaron.
+- Ensaya la sección más densa con el grabador activo. En el monitor de rendimiento usa **Estimar caché desde el cursor** y prepara los sintes si hace falta. Comprueba que la toma coincida con el WAV aprobado, especialmente si hay variaciones aleatorias. Mantén unison, efectos y calidad de exportación.
+- Compara ataques al inicio, a mitad y al final, dentro de cada tramo sin cortes. A 30 fps, 200 ms equivalen a seis cuadros. Si el desfase es constante, ajusta el origen de la toma. Si crece, revisa el reloj, los cuadros perdidos y el mapa de tempo. Repite la captura afectada o realinea por anclas verificadas sobre el WAV. Cero cortes registrados no garantiza sincronía.
+
 ## Prepara las fuentes
 
 1. Usa una copia del proyecto y un contexto temporal del navegador. Verifica versión, assets, instrumentos, enrutamiento, mute, solo, loop, tempo, compás y duración. Conserva fotos o renders anteriores solo como referencia visual. Si únicamente recibiste audio, puedes preparar un visualizador. Para presentar una sesión real necesitas esa sesión, sus capturas o una recreación identificada como tal.

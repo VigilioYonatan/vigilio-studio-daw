@@ -1,4 +1,4 @@
-## Taller de recreación y producción · edición 209
+## Taller de recreación y producción · edición 223
 
 Usa esta guía con un MP3, WAV, stems o un proyecto editable. Para producir una canción propia toma decisiones musicales originales. Para una réplica conserva la estructura y el sonido del tramo solicitado. Todos los valores siguientes son ejercicios y puntos de partida. Comprueba el resultado con el audio del encargo.
 
@@ -82,3 +82,35 @@ Crea los grupos que necesites con rutas reales. Un ejemplo de orden es 01 DRUMS,
 7. Reabre el .vdawpack en una sesión limpia. Comprueba medios, canales de pads, tomas, zonas, congelados y automatización. Exporta desde el DAW y compara con la referencia y la versión anterior al mismo nivel. Informa qué fue MIDI, qué se extrajo, dónde se escucha la diferencia y qué quedó sin verificar.
 
 **Ejemplo de pedido para el asistente.** «Revisa del segundo 11 al 15 de mi proyecto frente al 77–81 de la fuente. Conserva lo anterior. Comprueba si la respuesta es voz o lead y si cambia la octava. Prueba primero MIDI y síntesis. Aísla solo las voces autorizadas. Devuélveme una copia editable, un A/B alineado y los tiempos que debo escuchar. Si no pudiste escuchar, indícalo».
+
+### Revisar capas y editar una frase
+
+1. En **Vista** elige Producción, Grabación, Mezcla o Instrumento según la tarea. Ajusta Densidad y Texto si falta espacio. **Más** despliega herramientas del Piano Roll y **Cadena completa** recupera los efectos al editar un instrumento.
+2. Usa **Composición** para localizar el motivo, **Sound Design** para sus capas, **Mixing** para buses y envíos, **Vocals** para voces y **Performance** para preparación y medios. Son filtros visuales. Para oír una pista aislada usa Solo. Si falta una fila, vuelve a Todas y despliega los grupos superiores. Comprueba también los canales del Drum Rack. Auto, Principal, Capa y Voz orientan la vista durante la sesión.
+3. En el inspector contrasta coincidencias parciales, notas solapadas, registro y saltos entre voces. Escucha las pistas por separado y juntas a nivel comparable. Si dos pistas tocan lo mismo, revisa timbre, octava, automatización y destino antes de borrar. Una misma interpretación puede alimentar dos instrumentos del rack. Conserva líneas separadas cuando difieran en fraseo o articulación.
+4. En **Piano Roll → Frase** confirma el recuento de notas y clips. Selecciona solo el pasaje o los clips del mismo instrumento. Las notas vinculadas comparten edición. La rampa empieza de nuevo en cada clip. CC11 afecta al canal entero y sustituye los puntos del intervalo. Conserva una copia de la expresión anterior.
+5. **Ejemplo de cuerdas.** Si el segundo violín duplica exactamente al primero, siléncialo en una copia. Prueba variar articulación y expresión en la pista principal. Si faltan respuestas independientes, recupera la segunda parte. Compara el ataque, la caída de cada nota y la unión con el siguiente compás en mono y estéreo.
+
+| Parte | Qué comprobar antes de duplicar una pista |
+| --- | --- |
+| Sección de cuerdas | Con Divisi, comprueba el reparto entre notas simultáneas de un mismo clip. Escucha los cambios de arco y el legato al pasar de unísono a acorde. |
+| Guitarra eléctrica | Comprueba cuerda, traste y nota anterior. Compara la púa con el ligado antes de subir la ganancia del amplificador. Revisa los bends con la guitarra sola y luego en mezcla. |
+| Metales y maderas | Compara entrada y nota sostenida a igual altura. Contrasta presión, soplo y vibrato en el registro útil antes de añadir una segunda familia. |
+| Voz y sampler | Compara el ataque y las vocales antes y después del estiramiento. Revisa la opción de formantes con la misma afinación de destino. Si pierde consonantes, conserva la toma original. |
+| Batería | Revisa las capas de intensidad y la alternancia de tomas disponibles. Escucha el cierre del hat abierto con el cerrado y comprueba que una sola nota no dispare dos rutas equivalentes. |
+
+### Rutas de modulación y medición de efectos
+
+1. Usa **Alt + clic** sobre una perilla compatible o abre **Rutas** en la cadena. Comprueba pista y destino. Arrastra una fuente al control de esa pista. Compara Base y Modulado durante la frase, revisa Read y desactiva una conexión por vez. Si aparece «Esperando audio», comprueba primero la señal del seguidor. La lectura visual orienta el diagnóstico.
+2. **Ejemplo de filtro.** Si el filtro llega al máximo en cada golpe, desactiva el LFO y escucha la macro sola. Revisa la curva de automatización y reduce el rango que satura el destino. Reactiva la ruta y compara en contexto. Antes de **Copiar rutas** guarda el destino y revisa las correspondencias. La operación puede reemplazar fuentes, macros, mezcladores, variaciones y automatización de macros.
+3. Detén el transporte y abre **Medir FX**. Elige una instancia de pista o un efecto de fábrica y la frecuencia de la entrega. Usa primero los dos renders offline y repite con **Reloj en vivo** para comparar la captura interna con la exportación. Guarda la referencia y el informe JSON con versión, ajuste y frecuencia. Compara una variable por vez.
+4. Selecciona una fila. Escucha **A · Seco** y **B · Igualado RMS**. Comprueba ganancia y fase por frecuencia, inicio del impulso, compensación declarada y diferencia entre rutas. La fase incluye el retardo. El cambio frente a la referencia en la tabla corresponde a 1 kHz. Distingue el inicio medido de la latencia física de la interfaz.
+5. La señal de prueba dura 1,2 s. THD estima los armónicos 2 a 8 y Alias observa un solo armónico plegado. Repite con la frase musical y sus colas, especialmente para reverb, saturación y modulación. Un resultado ausente queda pendiente. El tiempo de la prueba incluye preparación y no representa el consumo sostenido de CPU.
+
+### Sesiones grandes y sincronía del audio
+
+1. En Arrangement elige el pasaje más denso. Anota versión, dispositivo, frecuencia, duración, pistas simultáneas, unison y efectos. Prueba en vivo sin caché de sintes, luego con preparación, y exporta el mismo tramo. Mantén idénticos patches, automatizaciones y mezcla. Comprueba que suenen todas las capas, incluidas las colas.
+2. Detén el transporte, sitúa el cursor y usa **Estimar caché desde el cursor**. Elige el presupuesto según el tramo y la memoria disponible. La cifra cubre audio PCM preparado. Para ajustar un presupuesto bloqueado vacía antes la caché. **Preparar sintes desde el cursor** permite preparar manualmente. Tras una edición usa **Actualizar clips modificados** y revisa el pasaje afectado.
+3. Elige entre **Preparar antes de Play** y **Alta carga · anticipo de sintes**. El umbral de 48 suma copias de osciladores activos por notas simultáneas. Con un oscilador de tres voces por nota, 16 notas simultáneas ya suman 48. En reproducción lineal compatible, el anticipo prepara el arranque de 8 s y trabaja por adelantado si hay margen. En bucle comprueba la vuelta completa. Los clips sin preparar siguen en vivo y una toma preparada fija sus variaciones aleatorias al repetir.
+4. **Prueba de sincronía.** Verifica primer Play, repetición, salto y entrada de una frase posterior al arranque. Registra cortes, eventos tardíos, diferencia entre reloj de audio y tiempo transcurrido, caché y tiempo de preparación. Si el audio avanza 59,76 s en 60 s reales, informa 240 ms de atraso aunque el contador de cortes marque cero. El panel de preparación por plugin indica coste de creación. El tiempo DSP del máster cubre ese bloque concreto.
+5. Si hay presión, prueba Freeze reversible solo en la cadena costosa y conserva MIDI, preset y medios. Evita recortar unison, efectos, sobremuestreo o frecuencia para mejorar una medición. Verifica el WAV por separado, porque la caché de ensayo no sustituye la síntesis de exportación. Si se pide estabilidad prolongada, comprueba 15, 30 y 60 minutos con el dispositivo de destino y documenta cada punto. Una prueba corta en navegador solo acredita ese intervalo y entorno.

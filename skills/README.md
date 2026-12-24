@@ -32,7 +32,10 @@ Usa **vigilio-recrear-audio** para reconstruir un fragmento de una referencia en
 
 | Pregunta | Guía |
 | --- | --- |
-| ¿Cómo pasar de una referencia al proyecto editable y elegir herramientas? | [Taller de recreación con seis fichas y ejemplos](vigilio-recrear-audio/references/taller.md) |
+| ¿Cómo pasar de una referencia al proyecto editable y elegir herramientas? | [Taller de recreación con nueve fichas y ejemplos](vigilio-recrear-audio/references/taller.md) |
+| ¿Son capas distintas o copias accidentales? | [Vistas, inspector y edición de frases](vigilio-recrear-audio/references/taller.md#revisar-capas-y-editar-una-frase) |
+| ¿Por qué cambia un filtro o el render? | [Rutas y medición de efectos](vigilio-recrear-audio/references/taller.md#rutas-de-modulación-y-medición-de-efectos) |
+| ¿La sesión se atrasa aunque marque cero cortes? | [Prueba en vivo, preparada y exportada](vigilio-recrear-audio/references/taller.md#sesiones-grandes-y-sincronía-del-audio) |
 | ¿Cómo comprobar el pulso, la tonalidad y las notas del Piano Roll? | [Teoría musical](vigilio-recrear-audio/references/teoria.md) |
 | ¿Es el mismo motivo con otra octava o un ritmo nuevo? | [Repeticiones y variaciones](vigilio-recrear-audio/references/repeticiones.md) |
 | ¿Es una voz procesada, un instrumento o varias capas? | [Vocal chops](vigilio-recrear-audio/references/vocal-chops.md) y [diseño sonoro](vigilio-recrear-audio/references/sonido.md) |

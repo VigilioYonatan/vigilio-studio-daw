@@ -129,9 +129,9 @@ async function run(){
   const catalog=await page.evaluate(getCatalog);
   verifyCatalog(catalog);
   const topic=page.locator('#vdProductionSkillTopic'),preview=page.locator('#vdProductionSkillPreview');
-  assert.equal(await topic.locator('option').count(),8);
+  assert.equal(await topic.locator('option').count(),11);
   const examples=workshop.split(/\n(?=### )/).slice(1).map(t=>t.trim());
-  assert.equal(examples.length,6);
+  assert.equal(examples.length,9);
   const patch=JSON.parse(workshop.match(/```json\n([^\n]+)\n```/)[1]);
   for(const [id,val] of Object.entries(patch)){
    const param=catalog.synth.find(p=>p.id===id);
@@ -168,7 +168,18 @@ async function run(){
   await add.click();
   assert.equal(await editor.inputValue(),old+'\n\n'+workshop);
   assert.ok(!await add.isVisible());
-  console.log('Workshop, six copyable topics, bass render and legacy draft update OK');
+  // A previous edition can include the user's own phrasing or a lesson
+  // already pasted by hand. Update exactly once without replacing either.
+  const previous=[workshop.split('\n')[0].replace('223','209'),...examples.slice(0,6),examples[7]].join('\n\n');
+  const personal=doc.replace(workshop,previous.replace(examples[0],examples[0].split('\n')[0]+'\n\nMi flujo personal'));
+  await editor.evaluate((e,text)=>{e.value=text;e.dispatchEvent(new Event('input',{bubbles:true}));},personal);
+  await add.click({timeout:5000});
+  const expectedDraft=[personal,workshop.split('\n')[0],examples[6],examples[8]].join('\n\n');
+  assert.equal((await editor.inputValue())===expectedDraft,true,'previous workshop lessons duplicated or overwritten');
+  await openSkill();
+  await copy('Copy',expectedDraft);
+  assert.ok(!await add.isVisible());
+  console.log('Workshop, nine copyable topics, bass render and legacy draft update OK');
   const heading='## Escucha crítica · controles y límites de sonido';
   const i=doc.indexOf(heading);assert.ok(i>0);
   const draft='Mi versión personal\n\n'+doc.slice(0,i).trim();

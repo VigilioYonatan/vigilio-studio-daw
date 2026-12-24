@@ -9,11 +9,13 @@ Entrega una sesión que el músico pueda abrir, entender, tocar y modificar. Man
 
 ## Herramientas de Vigilio y ejemplos
 
-Consulta el [taller de recreación y producción](references/taller.md) antes de decidir cómo reconstruir el tramo. La versión incluida en **Skill musical → Ver** del DAW ofrece las mismas seis fichas. Elige las que encajen con la duda y la versión instalada. Comprueba la disponibilidad real de los controles en la sesión. Una opción del editor puede requerir intervención en la interfaz aunque MCP esté conectado.
+Consulta el [taller de recreación y producción](references/taller.md) antes de decidir cómo reconstruir el tramo. La versión incluida en **Skill musical → Ver** del DAW ofrece las mismas nueve fichas. Elige las que encajen con la duda y la versión instalada. Comprueba la disponibilidad real de los controles en la sesión. Una opción del editor puede requerir intervención en la interfaz aunque MCP esté conectado.
 
 - Para un fragmento de un MP3 prepara una correspondencia entre segundos originales y compases locales. Distingue ataques de colas. Comprueba primero una frase A y su repetición, después identifica lo que realmente cambia en B.
 - Para una voz enfrentada a un instrumento compara el modelo estándar y FT si está instalado. Evalúa fugas, respiración y movimiento de las alturas. Si aparece una guitarra en el stem de voz, conserva la duda hasta revisar el original. Compara el bajo con el kick y la melodía por separado antes de aceptar MIDI automático.
-- Para revisar más de cien pistas prueba la sección más densa en vivo y con preparación temporal, y verifica el WAV exportado aparte. Una pasada sin cortes en caché no garantiza la ejecución en directo. Documenta versión, frecuencia, tramo y modo de prueba.
+- Si aparecen pistas iguales o registros dudosos, consulta [capas y edición de frase](references/taller.md#revisar-capas-y-editar-una-frase). Verifica el alcance antes de editar CC11 o notas vinculadas.
+- Si una perilla se mueve sola o una mezcla cambia al exportar, revisa [rutas y medición de efectos](references/taller.md#rutas-de-modulación-y-medición-de-efectos). Conserva la versión de control y compara a igual nivel.
+- Para carga alta o cortes usa [sesiones grandes y sincronía](references/taller.md#sesiones-grandes-y-sincronía-del-audio). Informa por separado de la prueba en vivo, la preparada y el WAV. Comprueba el reloj incluso con cero cortes.
 - Para comparar mezclas o reforzar una capa deja el audio de referencia fuera del máster, abre la matriz de modulación y controla rutas duplicadas, fase y volumen de comparación. Usa el catálogo de la guía completa para las unidades y rangos de cada parámetro.
 
 ## Empezar por el encargo
