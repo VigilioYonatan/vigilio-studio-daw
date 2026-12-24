@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v225">
+<meta name="vigilio-release" content="v226">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -6610,14 +6610,14 @@ PRISM_BREAK.vdawpack
 
 ### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
 
-**Timbre · v225**
+**Timbre · v226**
 
 En Vigilio Synth entra por Forma → Timbre o por MATRIX → Timbre. Desde Bases, elige un diseño, pulsa Aplicar en A y prueba una nota. Deshacer recupera los ajustes, las rutas y el orden de efectos. Las bases modifican OSC A y Distortion. Growl vocal y Neuro también ajustan F1. Empieza con un preset inicial si quieres oír la base sin las demás capas.
 
 - En Formantes, activa Ruta A → F1. Elige U como inicio y A como final. Cut recorre las frecuencias en escala logarítmica, Res multiplica las Q y Teclado ajusta el seguimiento desde C4. Prueba LFO o ENV2 y afina la profundidad en MATRIX. Son resonancias de filtro. Una voz grabada requiere una pista aparte.
 - En FM, elige Relación o Frecuencia fija para Warp FM. Relación sigue la afinación central del banco. Elige FM HD o PM HD para combinar dos moduladores armónicos. En Doble HD, WT Pos recorre la mezcla y Amount regula la profundidad. En PM, Cascada lleva el segundo modulador a la fase del primero. Para agudos exigentes compara con HD, ya que la FM en vivo puede plegar frecuencias.
 - En Distorsión, Activar cadena habilita el efecto, la calidad HD y la compensación de fase. Las dos etapas con sobremuestreo 4× siguen al procesador principal. Serie encadena ambas, Paralelo las mezcla, Graves / Agudos usa un cruce complementario y Centro / Lados procesa las componentes M/S. Mix actúa sobre toda la rama. Compara a igual volumen y revisa en mono. Las etapas extra añaden latencia de procesamiento incluso con compensación.
-- En Parciales → Spectral, carga una toma propia, calibra la raíz y activa Evolución espectral. Los nueve puntos interpolan entre el ajuste base y los destinos de Morph, Textura, Estirar y Desplazar según la posición del audio. Desactiva Freeze y ajusta Recorrer en ms para oír el cambio. Freeze conserva la posición elegida.
+- En Parciales → Spectral, carga una toma propia, calibra la raíz y activa Evolución espectral. Los nueve puntos interpolan entre el ajuste base y los destinos de Morph, Textura, Estirar y Desplazar según la posición del audio. Desactiva Freeze y ajusta Recorrer en ms para oír el cambio. Freeze conserva la posición elegida. Para comprobar el recorrido, sostén una tecla más tiempo que el valor de Recorrer. Funciona también sin rutas en MATRIX y al tocar desde otra pista.
 - Los controles estructurales se guardan en el preset. Vuelve a disparar la nota tras editarlos. Automatiza Cut, Res, WT Pos, Amount y Mix mediante los destinos existentes. Los campos propios de Timbre se editan en Synth Lab.
 
 **Synth Lab · v167**
@@ -8035,7 +8035,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-906 parámetros de 40 familias en v225. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+906 parámetros de 40 familias en v226. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -11980,12 +11980,22 @@ function scheduleVoiceAutomation(c,v,basePatch,routes,t0,dur,evalAtFn,flags={},p
    if(!keys.length)continue;
    const stamp=keys.map(k=>classic&&k===o+'pitch'&&ep[o+'morphMode']!==4
      ?classicHarmonics(c.sampleRate,hz(v.n+wave[k])):wave[k]).join(':');
-   if(waveStamps[o]===stamp)continue;
-   waveStamps[o]=stamp;
-   if(spectral&&ep.lab?.[o]?.sweep)wave[o+'smpPos']=spectralPosition(ep,o,ti-v.t,value(o+'smpPos'));
+   const sweeping=spectral&&ep.lab?.[o]?.sweep&&!ep[o+'spectralFreeze'];
+   if(sweeping)wave[o+'smpPos']=spectralPosition(ep,o,ti-v.t,value(o+'smpPos'));
+   const frameStamp=sweeping?stamp+':'+wave[o+'smpPos']:stamp;
+   if(waveStamps[o]===frameStamp)continue;
+   waveStamps[o]=frameStamp;
    const wavePatch={...ep,...wave};
    setNodeShape(ti,idx,()=>{
     if(v.off||ti>=(v.cancelAt??Infinity))return;
+    if(sweeping){
+     // The sweep and the automation grid may land in the same audio quantum.
+     const lane=v.sweeps?.[o];
+     if(lane){
+      if(ti<lane.at)return;
+      lane.at=ti;lane.patch=wavePatch;lane.frame=wavePatch[o+'smpPos'];
+     }
+    }
     if(bModSrc)bModSrc.setPeriodicWave(table(c,wavePatch,o,ep[o+'phase']||0,v.n));
     for(const b of bank){
      if(!b.isSample&&!b.isGrainBus&&b.src?.setPeriodicWave)b.src.setPeriodicWave(table(c,wavePatch,o,b.phase,v.n,b.src.stereoPair));
@@ -12515,7 +12525,7 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
   if(v.cvStamp&&v.cv){
    let same=!v._extBendCents&&v.cvStamp.routes===JSON.stringify(rroutes);
    if(same)for(const key in v.cvStamp.patch)if(pp[key]!==v.cvStamp.patch[key]){same=false;break;}
-   if(same)return;
+   if(same){v.advanceSweep?.(at,pp);return;}
    v.cv.disconnect();v.cv=null;
   }
   v._curPatch=pp;
@@ -12524,7 +12534,7 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
   for(const {o,bank} of banks){
    let pos=modValue(o+'pos',pp,rroutes,elapsed,vel,n),level=modValue(o+'level',pp,rroutes,elapsed,vel,n),pan=modValue(o+'pan',pp,rroutes,elapsed,vel,n);
    let oct=modValue(o+'oct',pp,rroutes,elapsed,vel,n), semi=modValue(o+'semi',pp,rroutes,elapsed,vel,n), fine=modValue(o+'fine',pp,rroutes,elapsed,vel,n), pCont=modValue(o+'pitch',pp,rroutes,elapsed,vel,n), det=modValue(o+'det',pp,rroutes,elapsed,vel,n);
-   /* S2PAR_MORPH_START */let morph=completeWavetable(pp,o)?(pp.wtInterpolation?pos:Math.round(pos*2)/2):Math.round(pos),/* S2PAR_MORPH_END */amt=pp[o+'mode']>=6?Math.round(modValue(o+'amount',pp,rroutes,elapsed,vel,n)):Math.round(modValue(o+'amount',pp,rroutes,elapsed,vel,n)/4)*4,mm=Math.round(pp[o+'morphMode']||0),mAmtQ=Math.round(modValue(o+'morphAmt',pp,rroutes,elapsed,vel,n)/2)*2,mPosQ=Math.round(modValue(o+'morphPos',pp,rroutes,elapsed,vel,n)/2)*2;
+   /* S2PAR_MORPH_START */let morph=completeWavetable(pp,o)?(pp.wtInterpolation?pos:Math.round(pos*2)/2):Math.round(pos),/* S2PAR_MORPH_END */amt=pp[o+'warp']===2?modValue(o+'amount',pp,rroutes,elapsed,vel,n):pp[o+'mode']>=6?Math.round(modValue(o+'amount',pp,rroutes,elapsed,vel,n)):Math.round(modValue(o+'amount',pp,rroutes,elapsed,vel,n)/4)*4,mm=Math.round(pp[o+'morphMode']||0),mAmtQ=Math.round(modValue(o+'morphAmt',pp,rroutes,elapsed,vel,n)/2)*2,mPosQ=Math.round(modValue(o+'morphPos',pp,rroutes,elapsed,vel,n)/2)*2;
    const asset=oscSpectralAsset(pp,o,c);
    const frame=asset&&pp[o+'spectralFreeze']?pp[o+'smpPos']:asset?spectralPosition(pp,o,elapsed,Math.round(modValue(o+'smpPos',pp,rroutes,elapsed,vel,n)*2)/2):0;
    const tuning=Math.round((oct*12+semi+fine/100+pCont)*4)/4;
@@ -12579,7 +12589,7 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
    bMod.bModSrc.detune.setTargetAtTime(pbC,at,.01);
    const bPosStep=completeWavetable(pp,source)?2:1;
    const bPosRaw=modValue(source+'pos',pp,rroutes,elapsed,vel,n);
-   const bPosQ=pp.wtInterpolation&&completeWavetable(pp,source)?bPosRaw:Math.round(bPosRaw*bPosStep)/bPosStep, bAmtQ=Math.round(modValue(source+'amount',pp,rroutes,elapsed,vel,n)/4)*4;
+   const bPosQ=pp.wtInterpolation&&completeWavetable(pp,source)?bPosRaw:Math.round(bPosRaw*bPosStep)/bPosStep, bAmtQ=pp[source+'mode']>=6?Math.round(modValue(source+'amount',pp,rroutes,elapsed,vel,n)):Math.round(modValue(source+'amount',pp,rroutes,elapsed,vel,n)/4)*4;
    const bSpec=oscSpectralAsset(pp,source,c);
    const bFrame=bSpec&&pp[source+'spectralFreeze']?pp[source+'smpPos']:bSpec?spectralPosition(pp,source,elapsed,Math.round(modValue(source+'smpPos',pp,rroutes,elapsed,vel,n)*2)/2):0;
    const bPitch=Math.round((69+12*Math.log2(fB/440)-n)*4)/4;
@@ -12650,26 +12660,46 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
    setTimeout(clean,Math.max(25,(v.endTime-c.currentTime)*1000+15));
   }
  };
- if(Number.isFinite(dur)){
-  v.release(t+dur,true);
-  for(const o of osc){
-   if(!p.lab?.[o]?.sweep||p[o+'spectralFreeze']||!oscSpectralAsset(p,o,c))continue;
-   const bank=banks.find(b=>b.o===o)?.bank||[],mod=bMod?.source===o?bMod.bModSrc:null;
-   if(!bank.length&&!mod)continue;
-   const span=Math.min(dur,p.lab[o].sweep/1000),steps=Math.min(128,Math.ceil(span*50));
-   for(let i=1;i<=steps;i++){
-    const elapsed=span*i/steps,at=t+elapsed;
-    if(at>=v.releaseAt||c.startRendering&&at>=c.length/c.sampleRate-128/c.sampleRate)break;
-    const fn=()=>{
-     if(v.off||at>=(v.cancelAt??Infinity))return;
-     const pos=modValue(o+'smpPos',p,rt,elapsed,vel,n),frame={...p,[o+'smpPos']:spectralPosition(p,o,elapsed,pos)};
-     if(mod?.setPeriodicWave)mod.setPeriodicWave(table(c,frame,o,p[o+'phase']||0,n));
-     for(const b of bank)if(b.src?.setPeriodicWave)b.src.setPeriodicWave(table(c,frame,o,b.phase,n,b.src.stereoPair));
-    };
-    if(c.startRendering)(c.__s2AutoQueue??=[]).push({t:at,fn});
-    else (c.__s2LiveAutoQueue??=[]).push({at,fn,voice:v});
-   }
+ const finite=Number.isFinite(dur);
+ if(finite)v.release(t+dur,true);
+ for(const o of osc){
+  const seconds=(p.lab?.[o]?.sweep||0)/1000;
+  if(!seconds||p[o+'spectralFreeze']||!oscSpectralAsset(p,o,c))continue;
+  const bank=banks.find(b=>b.o===o)?.bank||[],mod=bMod?.source===o?bMod.bModSrc:null;
+  if(!bank.length&&!mod)continue;
+  const lane={at:t,frame:p[o+'smpPos'],patch:p};
+  (v.sweeps??={})[o]=lane;
+  lane.apply=(at,pp=lane.patch)=>{
+   if(v.off||at<lane.at||at>=(v.cancelAt??Infinity)||pp[o+'spectralFreeze'])return;
+   const elapsed=at-t,initial=modValue(o+'smpPos',p,rt,elapsed,vel,n);
+   const next=spectralPosition(p,o,elapsed,initial);
+   lane.at=at;
+   if(next===lane.frame)return;
+   lane.frame=next;
+   // Keep the most recent tuning and morph values, not the note-on patch.
+   const frame={...pp,[o+'smpPos']:next};
+   if(mod?.setPeriodicWave)mod.setPeriodicWave(table(c,frame,o,pp[o+'phase']||0,n));
+   for(const b of bank)if(b.src?.setPeriodicWave)b.src.setPeriodicWave(table(c,frame,o,b.phase,n,b.src.stereoPair));
+  };
+  if(!finite){
+   v.sweepEnd=Math.max(v.sweepEnd||0,t+seconds);
+   continue;
   }
+  const span=Math.min(dur,seconds),steps=Math.min(128,Math.ceil(span*50));
+  for(let i=1;i<=steps;i++){
+   const at=t+span*i/steps;
+   if(at>=v.releaseAt||c.startRendering&&at>=c.length/c.sampleRate-128/c.sampleRate)break;
+   const fn=()=>lane.apply(at);
+   if(c.startRendering)(c.__s2AutoQueue??=[]).push({t:at,fn});
+   else (c.__s2LiveAutoQueue??=[]).push({at,fn,voice:v});
+  }
+ }
+ if(v.sweepEnd){
+  const lanes=Object.values(v.sweeps);
+  v.advanceSweep=(at,pp)=>{
+   for(const lane of lanes)lane.apply(at,pp);
+   if(at>=v.sweepEnd)v.advanceSweep=null;
+  };
  }
  return v;
 }
@@ -12729,7 +12759,8 @@ function noteOn(n,vel=100,key=n){
  }
  wakeAnalyser();let v=voice(ctx,graph,{...patch},routes.map(r=>[...r]),n,vel,ctx.currentTime,Infinity,lastPitch,!!(patch.mono&&patch.legato&&hadVoice));
  lastPitch=n;voices.set(key,v);activeVoices.add(v);
- if(routes.length){updateAudio();ensureManualModulation();}
+ if(routes.length)updateAudio();
+ if(routes.length||v.advanceSweep)ensureManualModulation();
  keyGlow();
 }
 function noteOff(key){let v=voices.get(key);if(v){v.release(ctx.currentTime);voices.delete(key);keyGlow()}}
@@ -12803,7 +12834,13 @@ function ensureManualModulation(){
  const tick=()=>{
   manualModTimer=0;
   const primary=voices.size>0&&routes.length>0;
+  let sweeping=false;
   if(primary&&ctx?.state==='running')updateAudio();
+  if(!primary&&voices.size)for(const v of voices.values()){
+   if(!v.advanceSweep||v.off)continue;
+   if(ctx.state==='running')v.advanceSweep(ctx.currentTime,patch);
+   if(v.advanceSweep)sweeping=true;
+  }
   for(const entry of heldMirrorVoices){
    const {voice,context,getState}=entry;
    if(voice.off||context.state==='closed'){heldMirrorVoices.delete(entry);continue;}
@@ -12811,7 +12848,11 @@ function ensureManualModulation(){
     const state=getState();
     if(state){
      if(state.externalMotion)voice._extBendCents=state.bendCents;
-     voice.update(context.currentTime,state.patch,state.routes||[]);
+     if(state.externalMotion||state.routes?.length)voice.update(context.currentTime,state.patch,state.routes||[]);
+     else{
+      voice.advanceSweep?.(context.currentTime,state.patch);
+      if(!voice.advanceSweep)heldMirrorVoices.delete(entry);
+     }
     }
    }
   }
@@ -12820,15 +12861,15 @@ function ensureManualModulation(){
    pumpLiveAutomation(context);
    if(!context.__s2LiveAutoQueue?.length)previewAudioContexts.delete(context);
   }
-  if(primary||heldMirrorVoices.size||previewAudioContexts.size)manualModTimer=setTimeout(tick,34);
+  if(primary||sweeping||heldMirrorVoices.size||previewAudioContexts.size)manualModTimer=setTimeout(tick,34);
  };
  manualModTimer=setTimeout(tick,34);
 }
 function trackHeldMirrorVoice(voice,context,getState){
  const state=getState();
- if(!state?.routes?.length&&!state?.externalMotion)return;
+ if(!state||(!state.routes?.length&&!state.externalMotion&&!voice.advanceSweep))return;
  if(state.externalMotion)voice._extBendCents=state.bendCents;
- voice.update(context.currentTime,state.patch,state.routes);
+ if(state.routes?.length||state.externalMotion)voice.update(context.currentTime,state.patch,state.routes||[]);
  heldMirrorVoices.add({voice,context,getState});
  ensureManualModulation();
 }
@@ -29804,7 +29845,7 @@ window.vdGetTrackLiveAnalyser=function(trackId){
   if(strip?.an)return strip.an;
  }
  const mg=typeof _vdMirrorAudioMap!=='undefined'?_vdMirrorAudioMap.get(trackId):null;
- if(mg?.an)return mg.an;
+ if(mg?.sg?.an&&trackId!==_loadedSerumTrackId)return mg.sg.an;
  const sg=window.s3SerumApi?.getGraph?.();
  if(sg?.an&&(!sg._vdLiveTrackId||sg._vdLiveTrackId===trackId))return sg.an;
  return null;
@@ -31457,6 +31498,7 @@ function undo(){
  if(diskListening?.compact)return;
  if(!UI.undoStack.length)return toast('Nada que deshacer');
  retainHistory(UI.redoStack,JSON.stringify(P));
+ clearSynthMirrors();
  P=JSON.parse(UI.undoStack.pop());
  syncAfterStateChange('Deshacer');
 }
@@ -31464,6 +31506,7 @@ function redo(){
  if(diskListening?.compact)return;
  if(!UI.redoStack.length)return toast('Nada que rehacer');
  retainHistory(UI.undoStack,JSON.stringify(P));
+ clearSynthMirrors();
  P=JSON.parse(UI.redoStack.pop());
  syncAfterStateChange('Rehacer');
 }
@@ -33526,6 +33569,7 @@ function applyNewProjectObject(proj, msgText='Nuevo proyecto cargado', tplId=nul
  _sessActiveClips.clear(); _sessStoppedTracks.clear(); _sessQueuedClips.clear();
  clearRehearsal();UI.serumAudioCache.clear(); _stretchCache.clear(); _liveDevNodes.clear();clearDynamicsMeters();
  if(typeof clearLibPreviewCaches==='function')clearLibPreviewCaches();
+ clearSynthMirrors();
  P=proj;
  if(typeof closeAllFloatingPlugins==='function')closeAllFloatingPlugins();
  if(tplId&&$('vdTemplateSel'))$('vdTemplateSel').value=tplId;
@@ -40637,6 +40681,7 @@ function deleteTrackAt(i){
  for(const tr of order)if(tr.busId===removed.id)tr.busId=removed.busId??null;
  if(P.master?.revOut===removed.id)P.master.revOut='master';
  if(P.master?.dlOut===removed.id)P.master.dlOut='master';
+ _vdMirrorAudioMap.get(removed.id)?.cleanup();_vdMirrorAudioMap.delete(removed.id);
  delete P.serumStates?.[removed.id];delete P.drumRacks?.[removed.id];
  remapTrackLayout(order);
  if(typeof cleanupOrphanPluginWindows==='function')cleanupOrphanPluginWindows();
@@ -45453,17 +45498,68 @@ function triggerLiveDrumPad(ctx,tr,pad,vel=105,durSec=null){
  return voice;
 }
 
+// Mirror inserts are immutable between attacks. Exclude wavetable data and
+// per-note controls from this cache key. They are resolved by voice().
+const mirrorFxKeys=Object.keys(window.s3SerumApi.D).filter(k=>
+ /^(?:fx|dist|bode|eq|comp|delay|conv|chorus|feedback|reverb|driveOversampling|oscQuality|phaseAlign|outputClean|engineSeed|F[12]on)/.test(k));
+function mirrorFxKey(st){
+ const p=st.patch;
+ return JSON.stringify([st.fxChain,p.lab?.design?.drive?.on?p.lab.design.drive:null,
+  p.delaySync?window.vdGetSerumBpm():0,...mirrorFxKeys.map(k=>p[k])]);
+}
+function clearSynthMirrors(){
+ for(const m of _vdMirrorAudioMap.values())m.cleanup();
+ _vdMirrorAudioMap.clear();
+}
 function liveMirrorFor(ctx,tr,st){
  let mirror=_vdMirrorAudioMap.get(tr.id);
- const layout=monitorLayout(tr);
- if(mirror?.ctx===ctx&&mirror.layout===layout)return mirror;
- mirror?.cleanup?.();
+ const layout=monitorLayout(tr),fxKey=mirrorFxKey(st);
+ const same=mirror?.ctx===ctx&&mirror.layout===layout;
+ if(same&&mirror.fxKey===fxKey){
+  const gain=window.s3SerumApi.serumOutputGain(st.patch);
+  if(mirror.sg.out.gain.value!==gain)mirror.sg.out.gain.setTargetAtTime(gain,ctx.currentTime,.015);
+  return mirror;
+ }
+ // Keep held notes and time effects on the previous insert chain, routed
+ // through the same monitor so mute, solo and sends still apply to tails.
+ if(!same)mirror?.cleanup();
+ const busIn=same?mirror.busIn:ctx.createGain();
+ const mix=same?mirror.mix:routeLiveNodeThroughTrack(ctx,tr,busIn,{lifeSec:0});
+ const chains=same?mirror.chains:new Set();
  const sg=window.s3SerumApi.graphFor(ctx,st.patch,st.fxChain);
- sg.an.disconnect();
- const busIn=ctx.createGain();
- sg.an.connect(busIn);
- const mix=routeLiveNodeThroughTrack(ctx,tr,busIn,{lifeSec:0});
- mirror={sg,ctx,mix,layout,cleanup:mix.cleanup};
+ sg.an.disconnect();sg.an.connect(busIn);
+ const held=new Set();
+ let lastEnd=-Infinity,cleanupTimer;
+ function dispose(){
+  clearTimeout(cleanupTimer);
+  if(!chains.delete(dispose))return;
+  sg.an.disconnect();sg.dispose?.();held.clear();
+ }
+ chains.add(dispose);
+ function retire(){
+  if(ctx.state!=='running')return dispose();
+  for(const v of held)if(v.endTime!==undefined){
+   lastEnd=Math.max(lastEnd,v.endTime);held.delete(v);
+  }
+  const wait=held.size?Infinity:lastEnd+sg.tailSeconds-ctx.currentTime;
+  if(wait<=0)return dispose();
+  cleanupTimer=setTimeout(retire,Number.isFinite(wait)?Math.max(30,wait*1000+10):250);
+ }
+ if(same)mirror.retire();
+ mirror={sg,ctx,mix,layout,fxKey,chains,busIn,retire,
+  track(v){
+   if(!v)return;
+   // Retain only the end time of scheduled notes, never their audio graphs.
+   if(v.endTime!==undefined){lastEnd=Math.max(lastEnd,v.endTime);return;}
+   held.add(v);
+   const release=v.release;
+   v.release=(...args)=>{
+    release(...args);
+    lastEnd=Math.max(lastEnd,v.endTime);held.delete(v);
+   };
+  },
+  cleanup(){for(const close of chains)close();mix.cleanup()}
+ };
  _vdMirrorAudioMap.set(tr.id,mirror);
  return mirror;
 }
@@ -45517,10 +45613,11 @@ function previewMidiNote(midi,ms=220,opts={},prepared=false){
    for(const ev of evs){
     const vid='pmnm_'+Date.now()+'_'+ev.p+'_'+Math.random().toString(36).slice(2,5);
     const v=api.voice(ctx,mg.sg,patch,routes,ev.p,ev.v||vel,t0,durS);
+    mg.track(v);
     if(plan.hasAny){
      api.scheduleVoiceAutomation(ctx,v,patch,routes,t0,durS,()=>null,{},plan);
-     api.pumpPreviewAutomation(ctx);
     }
+    if(ctx.__s2LiveAutoQueue?.length)api.pumpPreviewAutomation(ctx);
     window.vdLiveTelemetry?.setManual(tr.id,vid,ev.p,true,{vel:ev.v||vel});
     setTimeout(()=>{window.vdLiveTelemetry?.setManual(tr.id,vid,ev.p,false);},durMs);
    }
@@ -45627,7 +45724,7 @@ window.vdLiveNoteOn=function(keyId,midi,opts={},prepared=false){
    pitches.forEach((p,idx)=>{
     const v=window.s3SerumApi.voice(ctx,mg.sg,state().patch,st.routes||[],p,vel,ctx.currentTime,Infinity);
     if(v){
-     vs.push(v);
+     vs.push(v);mg.track(v);
      window.s3SerumApi.trackHeldMirrorVoice(v,ctx,state);
     }
     window.vdLiveTelemetry?.setManual(tr.id,kid+'_'+idx,p,true,{vel});

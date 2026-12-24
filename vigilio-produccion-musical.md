@@ -377,14 +377,14 @@ PRISM_BREAK.vdawpack
 
 ### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
 
-**Timbre · v225**
+**Timbre · v226**
 
 En Vigilio Synth entra por Forma → Timbre o por MATRIX → Timbre. Desde Bases, elige un diseño, pulsa Aplicar en A y prueba una nota. Deshacer recupera los ajustes, las rutas y el orden de efectos. Las bases modifican OSC A y Distortion. Growl vocal y Neuro también ajustan F1. Empieza con un preset inicial si quieres oír la base sin las demás capas.
 
 - En Formantes, activa Ruta A → F1. Elige U como inicio y A como final. Cut recorre las frecuencias en escala logarítmica, Res multiplica las Q y Teclado ajusta el seguimiento desde C4. Prueba LFO o ENV2 y afina la profundidad en MATRIX. Son resonancias de filtro. Una voz grabada requiere una pista aparte.
 - En FM, elige Relación o Frecuencia fija para Warp FM. Relación sigue la afinación central del banco. Elige FM HD o PM HD para combinar dos moduladores armónicos. En Doble HD, WT Pos recorre la mezcla y Amount regula la profundidad. En PM, Cascada lleva el segundo modulador a la fase del primero. Para agudos exigentes compara con HD, ya que la FM en vivo puede plegar frecuencias.
 - En Distorsión, Activar cadena habilita el efecto, la calidad HD y la compensación de fase. Las dos etapas con sobremuestreo 4× siguen al procesador principal. Serie encadena ambas, Paralelo las mezcla, Graves / Agudos usa un cruce complementario y Centro / Lados procesa las componentes M/S. Mix actúa sobre toda la rama. Compara a igual volumen y revisa en mono. Las etapas extra añaden latencia de procesamiento incluso con compensación.
-- En Parciales → Spectral, carga una toma propia, calibra la raíz y activa Evolución espectral. Los nueve puntos interpolan entre el ajuste base y los destinos de Morph, Textura, Estirar y Desplazar según la posición del audio. Desactiva Freeze y ajusta Recorrer en ms para oír el cambio. Freeze conserva la posición elegida.
+- En Parciales → Spectral, carga una toma propia, calibra la raíz y activa Evolución espectral. Los nueve puntos interpolan entre el ajuste base y los destinos de Morph, Textura, Estirar y Desplazar según la posición del audio. Desactiva Freeze y ajusta Recorrer en ms para oír el cambio. Freeze conserva la posición elegida. Para comprobar el recorrido, sostén una tecla más tiempo que el valor de Recorrer. Funciona también sin rutas en MATRIX y al tocar desde otra pista.
 - Los controles estructurales se guardan en el preset. Vuelve a disparar la nota tras editarlos. Automatiza Cut, Res, WT Pos, Amount y Mix mediante los destinos existentes. Los campos propios de Timbre se editan en Synth Lab.
 
 **Synth Lab · v167**
@@ -1802,7 +1802,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-906 parámetros de 40 familias en v225. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+906 parámetros de 40 familias en v226. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
