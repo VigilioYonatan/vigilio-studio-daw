@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v230">
+<meta name="vigilio-release" content="v231">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -6627,7 +6627,7 @@ PRISM_BREAK.vdawpack
 
 ### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
 
-**Timbre · v230**
+**Timbre · v231**
 
 En Vigilio Synth entra por Forma → Timbre o por MATRIX → Timbre. Desde Bases, elige un diseño, pulsa Aplicar en A y prueba una nota. Deshacer recupera los ajustes, las rutas y el orden de efectos. Las bases modifican OSC A y Distortion. Growl vocal y Neuro también ajustan F1. Empieza con un preset inicial si quieres oír la base sin las demás capas.
 
@@ -6840,7 +6840,9 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 
 ## Comprobación de audio, envíos y automatización
 
-### Remix Lab · v230
+### Remix Lab · v231
+
+**Ajuste y cortes.** Warp sigue los cambios de tempo de la rejilla del proyecto. Activa Anclar al acento para tomar el pulso local desde el primer tiempo estimado. Si ya hay anclas activas, edítalas directamente o consolida una copia antes de volver a alinear. Para montar hasta 16 cortes en el Drum Rack usa Pads + MIDI. Cada pad parte de la afinación y el estéreo del fragmento. Divide en el cambio de compás si necesitas generar MIDI sobre métricas distintas.
 
 Con el transporte detenido, abre **Remix Lab** desde el editor o el menú de un clip de audio de hasta 120 segundos. Selecciona una región en la onda o escribe sus límites. **Original** reproduce el audio del clip con sus ediciones previas, antes de la cadena de mezcla.
 
@@ -6850,7 +6852,7 @@ Con el transporte detenido, abre **Remix Lab** desde el editor o el menú de un 
 - **Edición**. Prueba una curva de afinación de 0 a −2 semitonos con preservación de formantes, o atenúa una franja espectral dentro de la región. El cruce de loop superpone los extremos y acorta el resultado. Preescucha antes de consolidar. Se conserva el original. Una región parcial genera una pista silenciada, mientras que procesar el clip completo silencia el original.
 - **Fuentes**. Inicia el motor local para Demucs. Dos, cuatro o seis fuentes dependen del modelo. El desglose opcional extrae señal vocal lateral, percusión aguda y ambiente lateral cuando existe la fuente correspondiente. Son estimaciones por estéreo y dinámica. Una segunda voz centrada puede quedar en la voz principal. Comprueba el residual de suma, el ataque y la pareja más correlacionada antes de insertar. Que la suma coincida no demuestra que los stems estén aislados.
 
-### Mastering Lab · v230
+### Mastering Lab · v231
 
 Con el transporte detenido, abre **Mastering Lab** y selecciona proyecto, loop o selección. Ajusta la frecuencia, la resolución y la cola. **Analizar sin guardar** procesa el máster sin crear un archivo. **Exportar prueba WAV** guarda esa misma toma. Las mediciones corresponden al audio previo al dither. Vuelve a medir el archivo final en **Códec** para verificar los picos después de cuantizar o de codificar en otra aplicación. Usa el mismo rango y la misma cola para comparar.
 
@@ -6859,7 +6861,7 @@ Con el transporte detenido, abre **Mastering Lab** y selecciona proyecto, loop o
 - **Verificación**. Aplica los ajustes al máster y repite la prueba. Comprueba los avisos de silencio interior, correlación negativa, picos y reducción. Revisa la mezcla en mono y compárala en Reference Lab. Los avisos localizan momentos que conviene escuchar. Un silencio puede ser intencional.
 
 
-### Consola de mezcla · v230
+### Consola de mezcla · v231
 
 En Mixer abre **Consola de mezcla ↗**. Arrastra el título para moverla y la esquina para cambiar el tamaño. Los proyectos conservan el cálculo clásico hasta activar **PDC de rutas** o aplicar una ruta en la consola.
 
@@ -6873,7 +6875,7 @@ En Mixer abre **Consola de mezcla ↗**. Arrastra el título para moverla y la e
 - **Control Room.** Prueba mono, laterales, inversión L/R, un canal, Dim o Mute sobre la escucha local. La exportación no pasa por esta matriz. Cerrar devuelve la escucha a estéreo y 0 dB.
 
 
-### Editor de automatización · v230
+### Editor de automatización · v231
 
 Abre el menú contextual de una perilla compatible o de su carril y elige **Editor de automatización**. Los compases visibles empiezan en 1 y el final queda excluido. Ajusta el rango antes de aplicar. Deshacer recupera los puntos anteriores.
 
@@ -8098,7 +8100,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-906 parámetros de 40 familias en v230. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+906 parámetros de 40 familias en v231. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -24807,35 +24809,16 @@ function setDockMode(mode){
 // 17. AUDIO SLICER TO 16 PADS, HAPPY ACCIDENTS, REFERENCE PLAYER A/B + LUFS
 async function sliceAudioClipToDrumRack(){
  const c=getPrimarySelectedClip();
- if(!c||c.kind!=='audio'){toast('Selecciona un Audio Clip para hacer Slice a 16 Pads');return;}
- const a=MediaPool.get(c.assetId); if(!a)return;
- pushHistory();
- addTrack('drum',{skipHistory:true}); const di=P.tracks.length-1;
- const dTr=P.tracks[di]; dTr.name='Sliced: '+c.name.slice(0,12);
- const rack=P.drumRacks[dTr.id]=makeDefaultDrumRack();
- const [L,R]=getAssetChannels(a,!!c.reverse);
- const {secPerBar,stepsPerBar}=getTimeSigMetrics(P,c.start);
- const segStart=clamp(Math.floor((c.offset||0)*secPerBar*a.sr),0,Math.max(0,L.length-2048));
- const segEnd=clamp(Math.floor(((c.offset||0)+(c.len||4))*secPerBar*a.sr),segStart+2048,L.length);
- const tot=Math.max(2048,segEnd-segStart);
- const customPts=Array.isArray(c.sliceMarkers)&&c.sliceMarkers.length
-  ? c.sliceMarkers.map(v=>clamp(+v,0.01,0.99)).sort((a,b)=>a-b).filter((v,i,arr)=>!i||v-arr[i-1]>0.008).slice(0,15)
-  : null;
- const pts=customPts?[0,...customPts,1]:Array.from({length:17},(_,k)=>k/16);
- const count=Math.min(16,pts.length-1);
- const notes=[];
- for(let s=0;s<count;s++){
-  const st=segStart+Math.floor(pts[s]*tot), en=Math.min(segEnd,Math.max(st+128,segStart+Math.floor(pts[s+1]*tot)));
-  const sL=L.slice(st,en), sR=R.slice(st,en);
-  const aid='aud_sl_'+uid();
-  MediaPool.set(aid,{id:aid,name:`${c.name}_S${s+1}.wav`,sr:a.sr,channels:[sL,sR],revChannels:null,duration:sL.length/a.sr,peaks:computePeaks([sL,sR],256)});
-  rack[s].wavAssetId=aid; rack[s].name=(customPts?'Mk ':'Slice ')+(s+1); rack[s].note=36+s; rack[s].choke='';
-  notes.push({p:36+s,s:pts[s]*c.len*stepsPerBar,d:(pts[s+1]-pts[s])*c.len*stepsPerBar,v:112});
- }
- const nc={id:uid(),track:di,start:c.start,len:c.len,kind:'midi',name:dTr.name+(customPts?` ${count}sl`:' 16th'),notes};
- P.clips.push(nc); UI.selClips=new Set([nc.id]);
- renderPoolList(); selectTrack(di); setDockMode('chain'); drawAll();
- toast(customPts?`Audio troceado por ${count} marcadores editables`:'Audio troceado en 16 Slices ejecutables');
+ try{
+  const api=remixSource(c);
+  if(!api)return;
+  const cuts=c.sliceMarkers?.length?[...c.sliceMarkers].sort((a,b)=>a-b):Array.from({length:15},(_,i)=>(i+1)/16);
+  if(cuts.length>15)throw Error('Hay más de 16 cortes. Reduce la selección en Remix Lab.');
+  if(cuts.some((u,i)=>!Number.isFinite(u)||u<=0||u>=1||i&&u===cuts[i-1]))throw Error('Revisa los marcadores de corte.');
+  const audio=await api.load(new AbortController().signal);
+  api.save('midi',audio,[0,audio[0].length],cuts.map(u=>u*audio[0].length/api.sr));
+  setDockMode('chain');
+ }catch(e){toast(e.message)}
 }
 
 function applyHappyAccident(seedOverride=null){
@@ -30849,11 +30832,13 @@ function compAudioCacheKey(proj,c,sec){
 }
 function buildWarpTimeMap(markers,inLen,outLen){
  if(!Array.isArray(markers)||!markers.length)return u=>clamp(u,0,1);
- const sorted=markers.filter(m=>m&&isFinite(m.srcPct)&&isFinite(m.dstPct)).map(m=>({s:clamp(m.srcPct,0.01,0.99),d:clamp(m.dstPct,0.01,0.99)})).sort((a,b)=>a.d-b.d);
+ // Preserve existing projects' normalized spacing. New transient anchors may be much closer.
+ const precise=markers.some(m=>m?.precise===true),edge=precise?1e-7:.01,gap=precise?1e-7:.005;
+ const sorted=markers.filter(m=>m&&isFinite(m.srcPct)&&isFinite(m.dstPct)).map(m=>({s:clamp(m.srcPct,edge,1-edge),d:clamp(m.dstPct,edge,1-edge)})).sort((a,b)=>a.d-b.d);
  const pts=[{s:0,d:0}];
  for(const pt of sorted){
   const prev=pts[pts.length-1];
-  if(pt.d>prev.d+0.005&&pt.s>prev.s+0.005)pts.push(pt);
+  if(pt.d>prev.d+gap&&pt.s>prev.s+gap)pts.push(pt);
  }
  pts.push({s:1,d:1});
  return dstU=>{
@@ -30861,10 +30846,10 @@ function buildWarpTimeMap(markers,inLen,outLen){
   let low=1,high=pts.length-1;
   while(low<high){
    const mid=(low+high)>>1;
-   if(u<=pts[mid].d+1e-6)high=mid;else low=mid+1;
+   if(u<=pts[mid].d+(precise?0:1e-6))high=mid;else low=mid+1;
   }
   const a=pts[low-1],b=pts[low];
-  return a.s+((u-a.d)/Math.max(1e-5,b.d-a.d))*(b.s-a.s);
+  return a.s+((u-a.d)/Math.max(1e-8,b.d-a.d))*(b.s-a.s);
  };
 }
 function warpRatio(ratio,wide=false){
@@ -30884,7 +30869,7 @@ function* iteratePhaseStretch(chans,length,markers,pitch=0,sr=48000,timeMap=null
  const norm=new Float32Array(length),correction=new Float64Array(half+1);
  const wrap=angle=>angle-tau*Math.round(angle/tau);
  let prevInput=0,prevEnergy=0;
- const last=pitch?new Float64Array(half+1):null;
+ const last=(pitch||markers?.some(m=>m?.precise))?new Float64Array(half+1):null;
  const logPower=pitch&&pitch!==1?new Float64Array(half+2):null;
  const radius=Math.max(3,Math.round(310*size/sr));
  function envelope(k){
@@ -48767,7 +48752,7 @@ function renderAudioEditor(){
   trans.forEach(u=>{const tx=u*w;g.beginPath();g.moveTo(tx,4);g.lineTo(tx,h-4);g.stroke();});
   if(Array.isArray(c.warpMarkers)&&c.warpMarkers.length){
    c.warpMarkers.forEach((wm,wi)=>{
-    const mx=clamp(wm.dstPct??wm.srcPct??0.5,0.01,0.99)*w;
+    const mx=clamp(wm.dstPct??wm.srcPct??0.5,0,1)*w;
     g.strokeStyle='#38BDF8'; g.lineWidth=1.6;
     g.beginPath(); g.moveTo(mx,10); g.lineTo(mx,h-2); g.stroke();
     g.fillStyle='#F5A623'; g.beginPath(); g.moveTo(mx,2); g.lineTo(mx+5,7); g.lineTo(mx,12); g.lineTo(mx-5,7); g.closePath(); g.fill();
@@ -51827,12 +51812,13 @@ function wireAllUI(){
  });
  $('vdAeWarpAddMkBtn')?.addEventListener('click',()=>{
   const c=getPrimarySelectedClip();if(!c||c.kind!=='audio')return;
-  pushHistory(); if(!Array.isArray(c.warpMarkers))c.warpMarkers=[];
-  c.warp=true;
-  const presets=[0.25,0.5,0.75,0.375,0.625];
-  const cand=presets.find(u=>!c.warpMarkers.some(m=>Math.abs((m.dstPct??m.srcPct)-u)<0.06))??0.5;
-  c.warpMarkers.push({srcPct:cand,dstPct:cand});
-  c.warpMarkers.sort((a,b)=>a.dstPct-b.dstPct);syncWarpGroup(c);
+  const anchors=[0,...(c.warpMarkers||[]).map(m=>m.dstPct),1].sort((a,b)=>a-b);
+  let gap=0,cand=0;
+  for(let i=1;i<anchors.length;i++){
+   const dist=anchors[i]-anchors[i-1];
+   if(dist>gap){gap=dist;cand=anchors[i-1]+dist/2}
+  }
+  if(insertWarpAnchor(c,cand)<0)return toast('No hay espacio entre las anclas.');
   if(playbackState.playing)restartActivePlaybackPreservingState();
   renderAudioEditor(); toast('Marcador Warp añadido ('+Math.round(cand*100)+'%)');
  });
@@ -51841,13 +51827,13 @@ function wireAllUI(){
   let dragWmIdx=-1, dragSlIdx=-1;
   aeWaveCv.onpointerdown=e=>{
    const c=getPrimarySelectedClip();if(!c||c.kind!=='audio')return;
-   const rc=aeWaveCv.getBoundingClientRect(), xn=clamp((e.clientX-rc.left)/Math.max(1,rc.width),0.02,0.98), yn=e.clientY-rc.top;
+   const rc=aeWaveCv.getBoundingClientRect(), xn=clamp((e.clientX-rc.left)/Math.max(1,rc.width),.000001,.999999), yn=e.clientY-rc.top;
    const smks=Array.isArray(c.sliceMarkers)?c.sliceMarkers:[];
-   const hitSl=smks.findIndex(s=>Math.abs(s-xn)*rc.width<=10);
+   const hitSl=VigilioRemix.nearest(smks,xn,rc.width,10);
    if(e.altKey&&hitSl<0){
     pushHistory(); if(!Array.isArray(c.sliceMarkers))c.sliceMarkers=[];
-    c.sliceMarkers.push(Number(xn.toFixed(4))); c.sliceMarkers.sort((a,b)=>a-b);
-    dragSlIdx=c.sliceMarkers.findIndex(s=>Math.abs(s-xn)<0.005);
+    c.sliceMarkers.push(Number(xn.toFixed(6))); c.sliceMarkers.sort((a,b)=>a-b);
+    dragSlIdx=c.sliceMarkers.indexOf(Number(xn.toFixed(6)));
     try{aeWaveCv.setPointerCapture(e.pointerId);}catch{}
     renderAudioEditor(); return;
    }
@@ -51856,11 +51842,10 @@ function wireAllUI(){
     return;
    }
    const mks=Array.isArray(c.warpMarkers)?c.warpMarkers:[];
-   const hit=mks.findIndex(m=>Math.abs((m.dstPct??m.srcPct)-xn)*rc.width<=12);
+   const hit=VigilioRemix.nearest(mks,xn,rc.width,12);
    if(e.shiftKey&&hit<0){
-    pushHistory(); c.warp=true; if(!Array.isArray(c.warpMarkers))c.warpMarkers=[];
-    c.warpMarkers.push({srcPct:xn,dstPct:xn}); c.warpMarkers.sort((a,b)=>a.dstPct-b.dstPct);
-    syncWarpGroup(c);dragWmIdx=c.warpMarkers.findIndex(m=>Math.abs(m.dstPct-xn)<0.005);
+    dragWmIdx=insertWarpAnchor(c,xn);
+    if(dragWmIdx<0)return;
     try{aeWaveCv.setPointerCapture(e.pointerId);}catch{}
     renderAudioEditor(); return;
    }
@@ -51870,29 +51855,30 @@ function wireAllUI(){
   };
   aeWaveCv.onpointermove=e=>{
    const c=getPrimarySelectedClip(); if(!c)return;
-   const rc=aeWaveCv.getBoundingClientRect(), nx=clamp((e.clientX-rc.left)/Math.max(1,rc.width),0.02,0.98);
+   const rc=aeWaveCv.getBoundingClientRect(), nx=clamp((e.clientX-rc.left)/Math.max(1,rc.width),.000001,.999999);
    if(dragSlIdx>=0&&Array.isArray(c.sliceMarkers)){
-    c.sliceMarkers[dragSlIdx]=Number(nx.toFixed(4));
+    c.sliceMarkers[dragSlIdx]=Number(nx.toFixed(6));
     renderAudioEditor(); scheduleAutosave(); return;
    }
    if(dragWmIdx<0)return;
    const wm=c.warpMarkers?.[dragWmIdx]; if(!wm)return;
-   wm.dstPct=clamp(nx,c.warpMarkers[dragWmIdx-1]?.dstPct+.0051||.01,c.warpMarkers[dragWmIdx+1]?.dstPct-.0051||.99);syncWarpGroup(c);
+   const gap=wm.precise?.000001:.0051;
+   wm.dstPct=clamp((e.clientX-rc.left)/Math.max(1,rc.width),c.warpMarkers[dragWmIdx-1]?.dstPct+gap||gap,c.warpMarkers[dragWmIdx+1]?.dstPct-gap||1-gap);
    renderAudioEditor(); scheduleAutosave();
   };
   aeWaveCv.onpointerup=aeWaveCv.onpointercancel=()=>{
    if(dragSlIdx>=0){dragSlIdx=-1;const c=getPrimarySelectedClip();if(c?.sliceMarkers)c.sliceMarkers.sort((a,b)=>a-b);renderAudioEditor();}
-   if(dragWmIdx>=0){dragWmIdx=-1;const c=getPrimarySelectedClip();if(c?.warpMarkers)c.warpMarkers.sort((a,b)=>a.dstPct-b.dstPct);if(playbackState.playing)restartActivePlaybackPreservingState();}
+   if(dragWmIdx>=0){dragWmIdx=-1;const c=getPrimarySelectedClip();if(c?.warpMarkers){c.warpMarkers.sort((a,b)=>a.dstPct-b.dstPct);syncWarpGroup(c);scheduleAutosave()}if(playbackState.playing)restartActivePlaybackPreservingState();}
   };
   aeWaveCv.ondblclick=e=>{
    const c=getPrimarySelectedClip();if(!c||c.kind!=='audio')return;
-   const rc=aeWaveCv.getBoundingClientRect(), xn=clamp((e.clientX-rc.left)/Math.max(1,rc.width),0.02,0.98), yn=e.clientY-rc.top;
+   const rc=aeWaveCv.getBoundingClientRect(), xn=clamp((e.clientX-rc.left)/Math.max(1,rc.width),.000001,.999999), yn=e.clientY-rc.top;
    if(Array.isArray(c.sliceMarkers)&&yn>=rc.height*0.42){
-    const hs=c.sliceMarkers.findIndex(s=>Math.abs(s-xn)*rc.width<=12);
+    const hs=VigilioRemix.nearest(c.sliceMarkers,xn,rc.width,12);
     if(hs>=0){pushHistory();c.sliceMarkers.splice(hs,1);renderAudioEditor();toast('Marcador Slice eliminado');return;}
    }
    if(!Array.isArray(c.warpMarkers))return;
-   const hit=c.warpMarkers.findIndex(m=>Math.abs((m.dstPct??m.srcPct)-xn)*rc.width<=14);
+   const hit=VigilioRemix.nearest(c.warpMarkers,xn,rc.width,14);
    if(hit>=0){pushHistory();c.warpMarkers.splice(hit,1);syncWarpGroup(c);if(playbackState.playing)restartActivePlaybackPreservingState();renderAudioEditor();toast('Marcador Warp eliminado');}
   };
  }
@@ -62605,7 +62591,7 @@ const vigilioProduction=(()=>{
   if(a.markers!==undefined){
    const m=array(a.markers,64).map(pt=>{keys(pt,['srcPct','dstPct']);return {srcPct:num(pt.srcPct,0,1),dstPct:num(pt.dstPct,0,1)};}).sort((a,b)=>a.dstPct-b.dstPct);
    if(m.some((x,i)=>i&&(x.dstPct<=m[i-1].dstPct||x.srcPct<=m[i-1].srcPct)))fail('Los marcadores deben avanzar en la fuente y el destino.');
-   c.warpMarkers=m;
+   c.warpMarkers=m.map(pt=>({...pt,precise:true}));syncWarpGroup(c,p);
   }
   return c.name;
  },['clipId']);
@@ -69002,12 +68988,27 @@ async function vdBassLayers(parts,signal,{fundamental,focus}){
  return [{sr,name:'Fundamental · '+fundamental+' Hz',channels:root},parts[0],
   {sr,name:'Resonancia · '+focus+' Hz',channels:colour},parts[1],parts[2]];
 }
-function syncWarpGroup(c){
+function insertWarpAnchor(c,dst){
+ const marks=c.warpMarkers||[],src=buildWarpTimeMap(marks)(dst);
+ const precise=marks.some(m=>m.precise),gap=precise?.000001:.0051;
+ if(Math.min(dst,1-dst,src,1-src)<gap||marks.some(m=>Math.abs(m.dstPct-dst)<gap||Math.abs(m.srcPct-src)<gap))return -1;
+ pushHistory();
+ const marker={srcPct:src,dstPct:dst,precise};
+ c.warp=true;c.sourceBpm||=P.bpm;
+ c.warpMarkers=[...marks,marker].sort((a,b)=>a.dstPct-b.dstPct);
+ syncWarpGroup(c);scheduleAutosave();
+ return c.warpMarkers.indexOf(marker);
+}
+function syncWarpGroup(c,project=P){
  if(!c?.warpGroup)return;
- for(const other of P.clips)if(other!==c&&other.kind==='audio'&&other.warpGroup===c.warpGroup)
+ for(const other of project.clips)if(other!==c&&other.kind==='audio'&&other.warpGroup===c.warpGroup)
   other.warpMarkers=c.warpMarkers.map(m=>({...m}));
 }
 function openRemixLab(c=getPrimarySelectedClip()){
+ const api=remixSource(c);
+ if(api)VigilioRemix.open(api);
+}
+function remixSource(c){
  if(!c||c.kind!=='audio'||!MediaPool.get(c.assetId)?.channels?.[0])return toast('Selecciona un clip con audio disponible.');
  const project=P,epoch=_vdEditEpoch,sr=Math.max(48000,Math.min(96000,MediaPool.get(c.assetId).sr||48000));
  const t0=barToSec(c.start,P),seconds=barToSec(c.start+c.len,P)-t0;
@@ -69023,14 +69024,14 @@ function openRemixLab(c=getPrimarySelectedClip()){
   if(items){renderPoolList();selectTrack(items[0].track);UI.selClips=new Set(items.map(x=>x.id));}
   drawAll();scheduleAutosave();toast(msg);
  };
- VigilioRemix.open({
+ return {
   panel:studioPanel,name:c.name,sr,seconds,bpm:timing.bpm,beats:timing.tsNum,guard,
   tools:[iteratePhaseStretch,warpRatio,buildWarpTimeMap,stretchChannelsOLA],
   separate:()=>vdProduction('stems',c),
   beatGrid:(offset,len,div)=>{
    const out=[],start=t0+offset;
    for(let bar=Math.floor(secToBar(start,P));barToSec(bar,P)<start+len;bar++){
-    const count=getTimeSigMetrics(P,bar).stepsPerBar*div/4;
+    const {tsNum,tsDen}=getTimeSigMetrics(P,bar),count=tsNum*4*div/tsDen;
     for(let i=0;i<count;i++){
      const t=barToSec(bar+i/count,P)-start;if(t>0&&t<len)out.push(t);
     }
@@ -69049,6 +69050,7 @@ function openRemixLab(c=getPrimarySelectedClip()){
   link(pins,mode){
    guard();
    if(!pins){pushHistory();delete c.warpGroup;finish('Clip desvinculado. Conserva sus anclas.');return}
+   if(c.warp&&c.warpMarkers?.length)throw Error('El clip ya tiene Warp. Edita sus anclas o consolida una copia antes de volver a alinear.');
    for(const x of others){
     const a=MediaPool.get(x.assetId);
     if(x.offset||x.transpose||x.loopClip||x.compRegions?.length||!a||Math.abs(a.channels[0].length/a.sr-seconds)>.002||
@@ -69064,33 +69066,45 @@ function openRemixLab(c=getPrimarySelectedClip()){
    const start=secToBar(t0+a/sr,P),end=secToBar(t0+b/sr,P);
    const full=a===0&&b===Math.round(seconds*sr),muted=!full||!!c.muted;
    const pts=[0,...cuts.map(t=>Math.round(t*sr)),ch[0].length];
+   if(pts.some((v,i)=>i&&v<=pts[i-1]))throw Error('Hay cortes de duración nula. Separa los marcadores.');
+   if((kind==='midi'||kind==='rack')&&pts.length>17)throw Error('El rack admite hasta 16 cortes.');
    const times=pts.map(i=>secToBar(t0+(a+i)/sr,P));
    const name=(c.name||'Audio')+' · Remix';
+   const meter=getTimeSigMetrics(P,start);
    if(kind==='midi'&&P.tempoMap?.some(x=>x.bar>start&&x.bar<end&&
-    (x.tsNum!==timing.tsNum||x.tsDen!==timing.tsDen)))throw Error('Divide la selección en el cambio de compás.');
+    (x.tsNum!==meter.tsNum||x.tsDen!==meter.tsDen)))throw Error('Divide la selección en el cambio de compás.');
    pushHistory();
    const items=[];
    if(kind==='print'||kind==='clips'){
-    const item=vdNewPrint(name,ch,sr,start);items.push(item);item.muted=muted;
+    // Each region uses local PCM under a tempo map so seeking cannot rescale its offset.
+    const separate=kind==='clips'&&P.tempoMap?.length>1;
+    const segment=i=>ch.map(x=>x.slice(pts[i],pts[i+1]));
+    const item=vdNewPrint(name,separate?segment(0):ch,sr,start);items.push(item);item.muted=muted;
+    P.bars=Math.max(P.bars,Math.ceil(times.at(-1)));
     if(kind==='clips'){
      item.len=times[1]-times[0];
      for(let i=1;i<pts.length-1;i++){
-      const x=vdAudioClip(item.track,item.assetId,name+' '+(i+1),times[i],times[i+1]-times[i]);
-      x.offset=pts[i]/sr/getTimeSigMetrics(P).secPerBar;x.muted=muted;items.push(x);
+      const label=name+' '+(i+1);
+      const id=separate?vdAsset(label,segment(i),sr):item.assetId;
+      const x=vdAudioClip(item.track,id,label,times[i],times[i+1]-times[i]);
+      x.offset=separate?0:pts[i]/sr/getTimeSigMetrics(P).secPerBar;
+      x.muted=muted;items.push(x);
      }
     }
    }else{
     addTrack('drum',{skipHistory:true,skipClip:true});
     const ti=P.tracks.length-1,tr=P.tracks[ti],rack=P.drumRacks[tr.id],notes=[];
     tr.name=name;tr.arm=false;
-    const spb=getTimeSigMetrics(P,start).stepsPerBar;
+    // Replace the kit tuning and note map, including unused pads, to prevent duplicate triggers.
+    rack.forEach((pad,i)=>Object.assign(pad,{note:36+i,pitch:0,pan:0,level:100,choke:'',fadeOutMs:2}));
+    const spb=meter.stepsPerBar;
     for(let i=0;i<pts.length-1;i++){
      const id=vdAsset(name+' '+(i+1),ch.map(x=>x.slice(pts[i],pts[i+1])),sr);
-     Object.assign(rack[i],{wavAssetId:id,name:'Corte '+(i+1),note:36+i,choke:''});
+     Object.assign(rack[i],{wavAssetId:id,name:'Corte '+(i+1)});
      notes.push({p:36+i,s:(times[i]-start)*spb,d:(times[i+1]-times[i])*spb,v:127});
     }
     if(kind==='midi'){
-     const {tsNum,tsDen}=getTimeSigMetrics(P,start);
+     const {tsNum,tsDen}=meter;
      const x={id:uid(),track:ti,start,len:end-start,name,kind:'midi',notes,muted,tsNum,tsDen};
      P.clips.push(x);items.push(x);
     }
@@ -69098,7 +69112,7 @@ function openRemixLab(c=getPrimarySelectedClip()){
    if(full&&kind!=='rack')c.muted=true;
    finish(kind==='rack'?'Pads preparados':muted?'Copia silenciada. Actívala para escucharla.':'Original silenciado y conservado.',items.length?items:null);
   }
- });
+ };
 }
 async function vdEngine(c,mode,signal,quality="standard",reference=null){
  const sr=48000,seconds=barToSec(c.start+c.len,P)-barToSec(c.start,P);

@@ -11,7 +11,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
  }
  const page=await openStudio(browser,1366,768,false);
  page.on('pageerror',e=>console.error(e.message));
- const code=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.VigilioDAW={','window.T={UI,get P(){return P},vdNewPrint,vdEngine,openRemixLab,vdProduction,syncWarpGroup,iteratePhaseStretch,stretchChannelsOLA,buildWarpTimeMap,warpRatio};window.VigilioDAW={');
+ const code=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.VigilioDAW={','window.T={UI,get P(){return P},vdNewPrint,connectAndTriggerDrumPad,sliceAudioClipToDrumRack,remixSource,MediaPool,vdEngine,openRemixLab,vdProduction,syncWarpGroup,iteratePhaseStretch,stretchChannelsOLA,buildWarpTimeMap,warpRatio};window.VigilioDAW={');
  await page.route('http://127.0.0.1/',r=>r.fulfill({contentType:'text/html;charset=utf-8',body:code}));
  await page.reload();await page.waitForFunction(()=>window.T&&window.__vdIdbRestored);
  await page.waitForTimeout(500);await page.locator('dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
@@ -37,6 +37,11 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    const energy=x.reduce((s,v)=>s+v*v,0)/x.length;
    check(energy>1e-5&&(mode!=='band'||energy<.002),mode+' energy '+energy);
   }
+  const pins=[{srcPct:.32,dstPct:.29,precise:true}];
+  const test=pulse.map((v,i)=>v+l[i]*.1);
+  const [hq]=await R.run('transform',[test,pulse],sr,{...base,mode:'phase',ratio:1,marks:pins},sig,tools);
+  const [live]=stretchChannelsOLA([test,pulse],1,'complex-phase',pins);
+  check(hq.every((x,i)=>Math.abs(x-live[i])<1e-6),'HQ preview differs from linked Warp');
   const options={...base,mode:'phase',ratio:1,marks:[],reverse:true,xf:10};
   const [rev]=await R.run('transform',[l,r],sr,options,sig,tools);
   check(rev.length===l.length-480&&rev[1000]===l[l.length-1001],'Loop');
@@ -119,6 +124,46 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
  await click('Pads + MIDI');await lab.waitFor({state:'hidden'});
  const noteStarts=await page.evaluate(()=>T.P.clips.at(-1).notes.map(note=>Math.round(note.s*6000)));
  assert.deepEqual(noteStarts,onsets);console.log('Irregular pads at frames',noteStarts);
+ const roundtrip=await page.evaluate(async()=>{
+  const {P,UI,vdNewPrint,connectAndTriggerDrumPad,sliceAudioClipToDrumRack,remixSource,MediaPool}=T;
+  const sr=48000,x=Float32Array.from({length:sr*2},(_,i)=>.2*Math.sin(2*Math.PI*987*i/sr)),y=x.map(v=>v*-.35);
+  const c=vdNewPrint('Pad check',[x,y],sr,0);
+  UI.selClips=new Set([c.id]);UI.selTrack=c.track;
+  await sliceAudioClipToDrumRack();
+  const clip=P.clips.at(-1),tr=P.tracks[clip.track],rack=P.drumRacks[tr.id];
+  if(!c.muted||clip.notes.length!==16||new Set(rack.map(p=>p.note)).size!==16)throw Error('Unexpected pad mapping');
+  const context=new OfflineAudioContext(2,x.length,sr);
+  for(const note of clip.notes){
+   const pad=rack.find(p=>p.note===note.p);
+   connectAndTriggerDrumPad(context,tr,rack,pad,note.v,note.d/8,note.s/8,context.destination,{offline:true,trackGated:true});
+  }
+  const buf=await context.startRendering();
+  const diff=([a,b],l,r)=>a.reduce((v,x,i)=>Math.max(v,Math.abs(x-l[i]),Math.abs(b[i]-r[i])),0);
+  const drums=diff([x,y],buf.getChannelData(0),buf.getChannelData(1));
+  const marks=VigilioRemix.markers([{t:.12},{t:.32},{t:1.04},{t:119.6}],120,.1,.75);
+  const map=T.buildWarpTimeMap(marks);
+  if(marks.length!==4||marks.some(p=>Math.abs(map(p.dstPct)-p.srcPct)>1e-9))throw Error('Lost dense warp marker');
+  if(VigilioRemix.nearest(marks,marks[1].dstPct,500,10)!==1)throw Error('Wrong dense marker');
+  const map0=P.tempoMap;
+  P.tempoMap=[{bar:0,bpm:120,tsNum:4,tsDen:4},{bar:1,bpm:90,tsNum:4,tsDen:4}];
+  const time=vdNewPrint('BPM',[x,y],sr,.75);
+  const editor=remixSource(time);
+  const grid=editor.beatGrid(0,2,1);
+  const aligned=VigilioRemix.markers([{t:.54},{t:1.13}],2,.5,1,0,grid);
+  if(aligned.length!==2||Math.abs(aligned[1].dstPct*2-7/6)>.00001)throw Error('Warp ignores tempo change '+grid);
+  editor.save('clips',[x,y],[0,x.length],[.4,.9,1.5]);
+  const pieces=P.clips.slice(-4);
+  const joined=[new Float32Array(x.length),new Float32Array(y.length)];
+  let k=0;
+  for(const part of pieces){
+   const [l,r]=await remixSource(part).load(new AbortController().signal);
+   joined[0].set(l,k);joined[1].set(r,k);k+=l.length;
+  }
+  P.tempoMap=map0;
+  return {drums,variableTempo:diff(joined,x,y),count:k};
+ });
+ console.log('Stereo null',roundtrip);
+ assert.ok(roundtrip.count===96000&&roundtrip.drums<2e-6&&roundtrip.variableTempo<2e-6);
  if(process.env.REMIX_AUDIO){
   await page.evaluate(()=>{const el=document.createElement('input');el.type='file';el.id='source';document.body.append(el)});
   await page.locator('#source').setInputFiles(process.env.REMIX_AUDIO);

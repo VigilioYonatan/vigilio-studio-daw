@@ -1,4 +1,4 @@
-/* Vigilio Remix v230 */
+/* Vigilio Remix v231 */
 window.VigilioRemix=(()=>{
  'use strict';
  // Pure worker tasks. Only disposable PCM copies are transferred.
@@ -184,7 +184,7 @@ window.VigilioRemix=(()=>{
    const norm=u=>u*(a+(b-a)*u/2)/total;
    const rev=u=>a===b?u:2*u*total/(a+Math.sqrt(a*a+2*(b-a)*u*total));
    // The source map stays in timeline coordinates while pitch varies.
-   const envelope=u=>(protect?a+(b-a)*rev(u):1)/2**(form/12);
+   const envelope=!p1&&!p2&&!form?1:u=>(protect?a+(b-a)*rev(u):1)/2**(form/12);
    const proc=iteratePhaseStretch(ch,frames,[],envelope,sr,u=>map(rev(u)));
    let item=proc.next();while(!item.done)item=proc.next();ch=item.value;
    if(a!==1||b!==1)ch=resample(ch,len,i=>norm(i/len)*frames);
@@ -249,13 +249,27 @@ window.VigilioRemix=(()=>{
   }
   return idx;
  }
- function markers(hits,seconds,step,strength,origin=0){
-  const out=[];
+ function nearest(points,u,width,radius){
+  let at=-1;
+  for(let i=0;i<points.length;i++){
+   const p=points[i],d=Math.abs((typeof p==='number'?p:p.dstPct??p.srcPct)-u)*width;
+   if(d<=radius){at=i;radius=d}
+  }
+  return at;
+ }
+ function markers(hits,seconds,step,strength,origin=0,grid=null){
+  let cursor=0;
+  const out=[],gap=Math.min(.005,.005/seconds);
   for(const h of hits){
-   const src=h.t/seconds,target=(origin+Math.round((h.t-origin)/step)*step)/seconds;
+   const src=h.t/seconds;
+   let target=(origin+Math.round((h.t-origin)/step)*step)/seconds;
+   if(grid?.length){
+    while(cursor+1<grid.length&&Math.abs(grid[cursor+1]-h.t)<=Math.abs(grid[cursor]-h.t))cursor++;
+    target=grid[cursor]/seconds;
+   }
    const dst=src+(target-src)*strength,prev=out.at(-1);
-   if(Math.min(src,dst)<.01||Math.max(src,dst)>.99||prev&&(prev.srcPct+.005>=src||prev.dstPct+.005>=dst))continue;
-   out.push({srcPct:src,dstPct:dst});
+   if(Math.min(src,dst)<gap||Math.max(src,dst)>1-gap||prev&&(prev.srcPct+gap>=src||prev.dstPct+gap>=dst))continue;
+   out.push({srcPct:src,dstPct:dst,precise:true});
   }
   return out;
  }
@@ -414,8 +428,8 @@ window.VigilioRemix=(()=>{
    const start=+f.a.value,end=+f.b.value;
    g.fillStyle='#030912aa';g.fillRect(0,0,x(start),248);g.fillRect(x(end),0,1500,248);
    g.fillStyle='#5af1ca';for(const t of [start,end])g.fillRect(x(t)-1,0,3,248);
-   g.fillStyle='#ffb05b';for(const t of cuts)g.fillRect(x(start+t),0,2,248);
-   for(const m of pins){
+   g.fillStyle='#ffb05b';if(view===2)for(const t of cuts)g.fillRect(x(start+t),0,2,248);
+   if(view===1)for(const m of pins){
     g.strokeStyle='#ffa44f';g.lineWidth=2;g.beginPath();g.moveTo(x(start+m.srcPct*(end-start)),0);g.lineTo(x(start+m.dstPct*(end-start)),248);g.stroke();
    }
   }
@@ -425,7 +439,7 @@ window.VigilioRemix=(()=>{
    cv.setPointerCapture(e.pointerId);anchor=time(e);
    if(view===1&&pins.length){
     const u=(anchor- +f.a.value)/(+f.b.value- +f.a.value);
-    const i=pins.findIndex(p=>Math.abs(p.dstPct-u)*(+f.b.value- +f.a.value)*cv.clientWidth/duration<9);
+    const i=nearest(pins,u,(+f.b.value- +f.a.value)*cv.clientWidth/duration,9);
     if(i>=0)anchor={i};
    }
   };
@@ -434,7 +448,7 @@ window.VigilioRemix=(()=>{
    const t=time(e);
    if(typeof anchor==='object'){
     const i=anchor.i,u=(t- +f.a.value)/(+f.b.value- +f.a.value);
-    pins[i].dstPct=Math.max(pins[i-1]?.dstPct+.0051||.01,Math.min(pins[i+1]?.dstPct-.0051||.99,u));draw();
+    pins[i].dstPct=Math.max(pins[i-1]?.dstPct+.000001||.000001,Math.min(pins[i+1]?.dstPct-.000001||.999999,u));draw();
    }else if(Math.abs(t-anchor)>.01){f.a.value=Math.min(t,anchor);f.b.value=Math.max(t,anchor);clear()}
   };
   cv.onlostpointercapture=cv.onpointerup=()=>anchor=null;
@@ -443,7 +457,7 @@ window.VigilioRemix=(()=>{
    rows.push(row);row.hidden=k!==0;
    const b=button(tabs,title,()=>{
     view=k;rows.forEach((x,j)=>x.hidden=j!==k);nav.forEach((x,j)=>x.setAttribute('aria-pressed',j===k));
-    cuts=[];pins=[];draw();report('Selecciona una región en la onda o ajusta Inicio y Fin.');
+    draw();report('Selecciona una región en la onda o ajusta Inicio y Fin.');
    });
    b.setAttribute('aria-pressed',k===0);nav.push(b);return row;
   }
@@ -488,7 +502,9 @@ window.VigilioRemix=(()=>{
   const ww=line(warp);
   button(ww,'Alinear transitorios',()=>job(async s=>{
    const a=await scan(s);
-   pins=markers(a.hits,selected()[0].length/sr,60/api.bpm/get('division')*100/get('ratio'),get('strength')/100,get('origin')?a.first:0);
+   const span=selected()[0].length/sr,ratio=get('ratio')/100,div=+get('division');
+   const grid=get('origin')?null:[0,...api.beatGrid(bounds()[0]/sr,span*ratio,div).map(t=>t/ratio),span];
+   pins=markers(a.hits,span,60/api.bpm/div/ratio,get('strength')/100,a.first,grid);
    draw();report(pins.length+' anclas. Arrastra los extremos inferiores para ajustar el destino.');
   }));
   button(ww,'Limpiar anclas',()=>{pins=[];draw()});
@@ -569,5 +585,5 @@ window.VigilioRemix=(()=>{
    trace=g.getImageData(0,0,1500,248);draw();report('Arrastra para seleccionar una región. La pista original se conserva.');
   });
  }
- return {open,run,markers,analyze,stems,zero};
+ return {open,run,markers,nearest,analyze,stems,zero};
 })();

@@ -1,4 +1,4 @@
-/* Vigilio Reference Lab v230 */
+/* Vigilio Reference Lab v231 */
 window.VigilioReferenceLab=(()=>{
  'use strict';
  const db=v=>20*Math.log10(Math.max(1e-6,v));
