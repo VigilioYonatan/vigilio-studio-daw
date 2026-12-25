@@ -377,7 +377,7 @@ PRISM_BREAK.vdawpack
 
 ### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
 
-**Timbre · v229**
+**Timbre · v230**
 
 En Vigilio Synth entra por Forma → Timbre o por MATRIX → Timbre. Desde Bases, elige un diseño, pulsa Aplicar en A y prueba una nota. Deshacer recupera los ajustes, las rutas y el orden de efectos. Las bases modifican OSC A y Distortion. Growl vocal y Neuro también ajustan F1. Empieza con un preset inicial si quieres oír la base sin las demás capas.
 
@@ -590,7 +590,17 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 
 ## Comprobación de audio, envíos y automatización
 
-### Mastering Lab · v229
+### Remix Lab · v230
+
+Con el transporte detenido, abre **Remix Lab** desde el editor o el menú de un clip de audio de hasta 120 segundos. Selecciona una región en la onda o escribe sus límites. **Original** reproduce el audio del clip con sus ediciones previas, antes de la cadena de mezcla.
+
+- **Análisis**. Recorre el tiempo con el deslizador. Busca continuidad de la fundamental, cambios del grave, acordes probables, nivel, balance y brillo. El tempo global se contrasta con ventanas de cuatro segundos. Las estimaciones de voz, instrumento y FX dependen de rasgos acústicos. Comprueba en solo cualquier identificación dudosa, especialmente los cortes vocales.
+- **Warp**. Para corregir una batería, usa Ataques, elige la rejilla, ajusta la fuerza y arrastra los destinos de los transitorios. Para una mezcla estéreo prueba Fase estéreo HQ. Re-Pitch cambia velocidad y tono a la vez. Si varios clips completos tienen igual duración, selecciónalos en el arreglo y vincula las anclas al 100 % de duración. Mover, añadir o borrar anclas en el editor de audio modifica el grupo. Desvincular conserva el mapa actual.
+- **Cortes**. Divide por transitorios, pulso o pausas. Ajusta el mínimo y los cruces por cero antes de enviar a clips, pads o pads con MIDI. El máximo por rack es 16. Con una frase irregular, verifica que las notas conserven las posiciones de los ataques.
+- **Edición**. Prueba una curva de afinación de 0 a −2 semitonos con preservación de formantes, o atenúa una franja espectral dentro de la región. El cruce de loop superpone los extremos y acorta el resultado. Preescucha antes de consolidar. Se conserva el original. Una región parcial genera una pista silenciada, mientras que procesar el clip completo silencia el original.
+- **Fuentes**. Inicia el motor local para Demucs. Dos, cuatro o seis fuentes dependen del modelo. El desglose opcional extrae señal vocal lateral, percusión aguda y ambiente lateral cuando existe la fuente correspondiente. Son estimaciones por estéreo y dinámica. Una segunda voz centrada puede quedar en la voz principal. Comprueba el residual de suma, el ataque y la pareja más correlacionada antes de insertar. Que la suma coincida no demuestra que los stems estén aislados.
+
+### Mastering Lab · v230
 
 Con el transporte detenido, abre **Mastering Lab** y selecciona proyecto, loop o selección. Ajusta la frecuencia, la resolución y la cola. **Analizar sin guardar** procesa el máster sin crear un archivo. **Exportar prueba WAV** guarda esa misma toma. Las mediciones corresponden al audio previo al dither. Vuelve a medir el archivo final en **Códec** para verificar los picos después de cuantizar o de codificar en otra aplicación. Usa el mismo rango y la misma cola para comparar.
 
@@ -599,7 +609,7 @@ Con el transporte detenido, abre **Mastering Lab** y selecciona proyecto, loop o
 - **Verificación**. Aplica los ajustes al máster y repite la prueba. Comprueba los avisos de silencio interior, correlación negativa, picos y reducción. Revisa la mezcla en mono y compárala en Reference Lab. Los avisos localizan momentos que conviene escuchar. Un silencio puede ser intencional.
 
 
-### Consola de mezcla · v229
+### Consola de mezcla · v230
 
 En Mixer abre **Consola de mezcla ↗**. Arrastra el título para moverla y la esquina para cambiar el tamaño. Los proyectos conservan el cálculo clásico hasta activar **PDC de rutas** o aplicar una ruta en la consola.
 
@@ -613,7 +623,7 @@ En Mixer abre **Consola de mezcla ↗**. Arrastra el título para moverla y la e
 - **Control Room.** Prueba mono, laterales, inversión L/R, un canal, Dim o Mute sobre la escucha local. La exportación no pasa por esta matriz. Cerrar devuelve la escucha a estéreo y 0 dB.
 
 
-### Editor de automatización · v229
+### Editor de automatización · v230
 
 Abre el menú contextual de una perilla compatible o de su carril y elige **Editor de automatización**. Los compases visibles empiezan en 1 y el final queda excluido. Ajusta el rango antes de aplicar. Deshacer recupera los puntos anteriores.
 
@@ -1838,7 +1848,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-906 parámetros de 40 familias en v229. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+906 parámetros de 40 familias en v230. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 

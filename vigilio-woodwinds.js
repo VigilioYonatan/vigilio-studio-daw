@@ -1,4 +1,4 @@
-/* Vigilio Woodwinds v229 */
+/* Vigilio Woodwinds v230 */
 window.VigilioWoodwinds=(()=>{
 'use strict';
 // Concert MIDI guides and synthesis targets. The range never clamps a note.

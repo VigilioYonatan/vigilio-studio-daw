@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v229">
+<meta name="vigilio-release" content="v230">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-lab.js">
@@ -5892,6 +5892,7 @@ body[data-theme="light"] .gp .gp-knobs .vd-knob:not([data-vd-param-edited]) .vd-
           <button id="vdAeWarpAddMkBtn" type="button" data-help="warpMode" title="Añadir marcador Warp editable sobre la onda (+ Shift+Clic)">+ Warp Mkr</button>
           <select id="vdAeFadeCurveSel" data-help="fadeCurve" title="Curva de Fade In/Out"><option value="lin">Fade: Lineal</option><option value="log">Fade: Log</option><option value="exp">Fade: Exp</option><option value="scurve">Fade: S-Curve</option></select>
           <button id="vdAeZeroBtn" type="button" data-help="zeroCross" title="Ajustar inicio y fin al cruce por cero real" data-i18n="ae.zero">Snap Cero (Z)</button>
+          <button id="vdAeRemix" class="vd-mini-btn">Remix Lab</button>
           <button id="vdAeProduction" class="vd-mini-btn">Producción</button>
           <select id="vdAeTakeSel" class="hidden" data-help="compTakes" title="Comping: elegir toma grabada activa"></select>
           <label class="row" style="font-size:10px;color:var(--vd-muted)" data-help="recCfg" title="Entrada Mic, Resample Pre-FX / Post-FX / Master y calibración de latencia">
@@ -6626,7 +6627,7 @@ PRISM_BREAK.vdawpack
 
 ### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
 
-**Timbre · v229**
+**Timbre · v230**
 
 En Vigilio Synth entra por Forma → Timbre o por MATRIX → Timbre. Desde Bases, elige un diseño, pulsa Aplicar en A y prueba una nota. Deshacer recupera los ajustes, las rutas y el orden de efectos. Las bases modifican OSC A y Distortion. Growl vocal y Neuro también ajustan F1. Empieza con un preset inicial si quieres oír la base sin las demás capas.
 
@@ -6839,7 +6840,17 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 
 ## Comprobación de audio, envíos y automatización
 
-### Mastering Lab · v229
+### Remix Lab · v230
+
+Con el transporte detenido, abre **Remix Lab** desde el editor o el menú de un clip de audio de hasta 120 segundos. Selecciona una región en la onda o escribe sus límites. **Original** reproduce el audio del clip con sus ediciones previas, antes de la cadena de mezcla.
+
+- **Análisis**. Recorre el tiempo con el deslizador. Busca continuidad de la fundamental, cambios del grave, acordes probables, nivel, balance y brillo. El tempo global se contrasta con ventanas de cuatro segundos. Las estimaciones de voz, instrumento y FX dependen de rasgos acústicos. Comprueba en solo cualquier identificación dudosa, especialmente los cortes vocales.
+- **Warp**. Para corregir una batería, usa Ataques, elige la rejilla, ajusta la fuerza y arrastra los destinos de los transitorios. Para una mezcla estéreo prueba Fase estéreo HQ. Re-Pitch cambia velocidad y tono a la vez. Si varios clips completos tienen igual duración, selecciónalos en el arreglo y vincula las anclas al 100 % de duración. Mover, añadir o borrar anclas en el editor de audio modifica el grupo. Desvincular conserva el mapa actual.
+- **Cortes**. Divide por transitorios, pulso o pausas. Ajusta el mínimo y los cruces por cero antes de enviar a clips, pads o pads con MIDI. El máximo por rack es 16. Con una frase irregular, verifica que las notas conserven las posiciones de los ataques.
+- **Edición**. Prueba una curva de afinación de 0 a −2 semitonos con preservación de formantes, o atenúa una franja espectral dentro de la región. El cruce de loop superpone los extremos y acorta el resultado. Preescucha antes de consolidar. Se conserva el original. Una región parcial genera una pista silenciada, mientras que procesar el clip completo silencia el original.
+- **Fuentes**. Inicia el motor local para Demucs. Dos, cuatro o seis fuentes dependen del modelo. El desglose opcional extrae señal vocal lateral, percusión aguda y ambiente lateral cuando existe la fuente correspondiente. Son estimaciones por estéreo y dinámica. Una segunda voz centrada puede quedar en la voz principal. Comprueba el residual de suma, el ataque y la pareja más correlacionada antes de insertar. Que la suma coincida no demuestra que los stems estén aislados.
+
+### Mastering Lab · v230
 
 Con el transporte detenido, abre **Mastering Lab** y selecciona proyecto, loop o selección. Ajusta la frecuencia, la resolución y la cola. **Analizar sin guardar** procesa el máster sin crear un archivo. **Exportar prueba WAV** guarda esa misma toma. Las mediciones corresponden al audio previo al dither. Vuelve a medir el archivo final en **Códec** para verificar los picos después de cuantizar o de codificar en otra aplicación. Usa el mismo rango y la misma cola para comparar.
 
@@ -6848,7 +6859,7 @@ Con el transporte detenido, abre **Mastering Lab** y selecciona proyecto, loop o
 - **Verificación**. Aplica los ajustes al máster y repite la prueba. Comprueba los avisos de silencio interior, correlación negativa, picos y reducción. Revisa la mezcla en mono y compárala en Reference Lab. Los avisos localizan momentos que conviene escuchar. Un silencio puede ser intencional.
 
 
-### Consola de mezcla · v229
+### Consola de mezcla · v230
 
 En Mixer abre **Consola de mezcla ↗**. Arrastra el título para moverla y la esquina para cambiar el tamaño. Los proyectos conservan el cálculo clásico hasta activar **PDC de rutas** o aplicar una ruta en la consola.
 
@@ -6862,7 +6873,7 @@ En Mixer abre **Consola de mezcla ↗**. Arrastra el título para moverla y la e
 - **Control Room.** Prueba mono, laterales, inversión L/R, un canal, Dim o Mute sobre la escucha local. La exportación no pasa por esta matriz. Cerrar devuelve la escucha a estéreo y 0 dB.
 
 
-### Editor de automatización · v229
+### Editor de automatización · v230
 
 Abre el menú contextual de una perilla compatible o de su carril y elige **Editor de automatización**. Los compases visibles empiezan en 1 y el final queda excluido. Ajusta el rango antes de aplicar. Deshacer recupera los puntos anteriores.
 
@@ -8087,7 +8098,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-906 parámetros de 40 familias en v229. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+906 parámetros de 40 familias en v230. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -16074,6 +16085,7 @@ drawIdle(); syncUi();
 <script src="./vigilio-modulation.js"></script>
 <script src="./vigilio-mix.js"></script>
 <script src="./vigilio-mastering.js"></script>
+<script src="./vigilio-remix.js"></script>
 <script src="./vigilio-midi-racks.js"></script>
 <script src="./vigilio-inspector.js"></script>
 <script src="./vigilio-performance.js"></script>
@@ -24798,11 +24810,11 @@ async function sliceAudioClipToDrumRack(){
  if(!c||c.kind!=='audio'){toast('Selecciona un Audio Clip para hacer Slice a 16 Pads');return;}
  const a=MediaPool.get(c.assetId); if(!a)return;
  pushHistory();
- addTrack('drum'); const di=P.tracks.length-1;
+ addTrack('drum',{skipHistory:true}); const di=P.tracks.length-1;
  const dTr=P.tracks[di]; dTr.name='Sliced: '+c.name.slice(0,12);
  const rack=P.drumRacks[dTr.id]=makeDefaultDrumRack();
  const [L,R]=getAssetChannels(a,!!c.reverse);
- const secPerBar=240/P.bpm;
+ const {secPerBar,stepsPerBar}=getTimeSigMetrics(P,c.start);
  const segStart=clamp(Math.floor((c.offset||0)*secPerBar*a.sr),0,Math.max(0,L.length-2048));
  const segEnd=clamp(Math.floor(((c.offset||0)+(c.len||4))*secPerBar*a.sr),segStart+2048,L.length);
  const tot=Math.max(2048,segEnd-segStart);
@@ -24818,9 +24830,9 @@ async function sliceAudioClipToDrumRack(){
   const aid='aud_sl_'+uid();
   MediaPool.set(aid,{id:aid,name:`${c.name}_S${s+1}.wav`,sr:a.sr,channels:[sL,sR],revChannels:null,duration:sL.length/a.sr,peaks:computePeaks([sL,sR],256)});
   rack[s].wavAssetId=aid; rack[s].name=(customPts?'Mk ':'Slice ')+(s+1); rack[s].note=36+s; rack[s].choke='';
-  notes.push({p:36+s,s,d:0.9,v:112});
+  notes.push({p:36+s,s:pts[s]*c.len*stepsPerBar,d:(pts[s+1]-pts[s])*c.len*stepsPerBar,v:112});
  }
- const nc={id:uid(),track:di,start:c.start,len:Math.max(1,Math.min(2,c.len)),kind:'midi',name:dTr.name+(customPts?` ${count}sl`:' 16th'),notes};
+ const nc={id:uid(),track:di,start:c.start,len:c.len,kind:'midi',name:dTr.name+(customPts?` ${count}sl`:' 16th'),notes};
  P.clips.push(nc); UI.selClips=new Set([nc.id]);
  renderPoolList(); selectTrack(di); setDockMode('chain'); drawAll();
  toast(customPts?`Audio troceado por ${count} marcadores editables`:'Audio troceado en 16 Slices ejecutables');
@@ -30846,21 +30858,23 @@ function buildWarpTimeMap(markers,inLen,outLen){
  pts.push({s:1,d:1});
  return dstU=>{
   const u=clamp(dstU,0,1);
-  for(let i=0;i<pts.length-1;i++){
-   const a=pts[i], b=pts[i+1];
-   if(u<=b.d+1e-6)return a.s+((u-a.d)/Math.max(1e-5,b.d-a.d))*(b.s-a.s);
+  let low=1,high=pts.length-1;
+  while(low<high){
+   const mid=(low+high)>>1;
+   if(u<=pts[mid].d+1e-6)high=mid;else low=mid+1;
   }
-  return 1;
+  const a=pts[low-1],b=pts[low];
+  return a.s+((u-a.d)/Math.max(1e-5,b.d-a.d))*(b.s-a.s);
  };
 }
 function warpRatio(ratio,wide=false){
  return clamp(Number(ratio)||1,wide?0.25:0.4,wide?4:2.5);
 }
-function* iteratePhaseStretch(chans,length,markers,pitch=0,sr=48000){
+function* iteratePhaseStretch(chans,length,markers,pitch=0,sr=48000,timeMap=null){
  const samples=chans[0].length;
  const size=samples<4096?512:2048,half=size/2,hop=size/4,tau=2*Math.PI;
  const weights=Float64Array.from({length:size},(_,i)=>Math.sin(Math.PI*(i+.5)/size));
- const map=buildWarpTimeMap(markers,samples,length);
+ const map=timeMap||buildWarpTimeMap(markers,samples,length);
  const stereo=!!chans[1]&&chans[1]!==chans[0];
  const channels=stereo?chans.slice(0,2):chans.slice(0,1);
  const states=channels.map(()=>({
@@ -30878,7 +30892,9 @@ function* iteratePhaseStretch(chans,length,markers,pitch=0,sr=48000){
   return (logPower[hi]-logPower[lo])/(hi-lo);
  }
  for(let center=0;center<length+hop;center+=hop){
-  const input=Math.round(map(center/length)*samples);
+  const position=Math.min(1,center/length);
+  const formantRatio=typeof pitch==='function'?pitch(position):pitch;
+  const input=Math.round(map(position)*samples);
   const advance=input-prevInput;
   let energy=0;
   for(let channel=0;channel<states.length;channel++){
@@ -30922,8 +30938,8 @@ function* iteratePhaseStretch(chans,length,markers,pitch=0,sr=48000){
    }
    if(k===0||k===half)continue;
    let gain=1;
-   if(logPower&&k*pitch<half&&last[k]>1e-5){
-    const pos=k*pitch,j=Math.floor(pos),u=pos-j;
+   if(logPower&&k*formantRatio<half&&last[k]>1e-5){
+    const pos=k*formantRatio,j=Math.floor(pos),u=pos-j;
     gain=Math.exp(clamp(.5*((1-u)*envelope(j)+u*envelope(j+1)-envelope(k)),-1.1,1.1));
    }
    const cos=gain*Math.cos(correction[k]),sin=gain*Math.sin(correction[k]);
@@ -45244,6 +45260,7 @@ function wireArrEvents(){
     items.push({label:'Analizar en Sound Lab',icon:'pulse',run:()=>vdSoundLab.fromClip(hit)});
     items.push({label:'Analizar y aprender · Academy 10',icon:'pulse',run:()=>vdSoundLab.readClip(P,hit).then(window.vdAcademyReference).catch(e=>toast(e.message,{kind:'warn'}))});
     items.push({label:'Convertir audio a MIDI…',run:()=>openAudioMidiDialog(hit)});
+    items.push({label:'Remix Lab…',run:()=>openRemixLab(hit)});
     items.push({label:'Slice a 16 Pads',run:()=>sliceAudioClipToDrumRack()});
    }
    items.push({sep:1});
@@ -51815,7 +51832,7 @@ function wireAllUI(){
   const presets=[0.25,0.5,0.75,0.375,0.625];
   const cand=presets.find(u=>!c.warpMarkers.some(m=>Math.abs((m.dstPct??m.srcPct)-u)<0.06))??0.5;
   c.warpMarkers.push({srcPct:cand,dstPct:cand});
-  c.warpMarkers.sort((a,b)=>a.dstPct-b.dstPct);
+  c.warpMarkers.sort((a,b)=>a.dstPct-b.dstPct);syncWarpGroup(c);
   if(playbackState.playing)restartActivePlaybackPreservingState();
   renderAudioEditor(); toast('Marcador Warp añadido ('+Math.round(cand*100)+'%)');
  });
@@ -51843,7 +51860,7 @@ function wireAllUI(){
    if(e.shiftKey&&hit<0){
     pushHistory(); c.warp=true; if(!Array.isArray(c.warpMarkers))c.warpMarkers=[];
     c.warpMarkers.push({srcPct:xn,dstPct:xn}); c.warpMarkers.sort((a,b)=>a.dstPct-b.dstPct);
-    dragWmIdx=c.warpMarkers.findIndex(m=>Math.abs(m.dstPct-xn)<0.005);
+    syncWarpGroup(c);dragWmIdx=c.warpMarkers.findIndex(m=>Math.abs(m.dstPct-xn)<0.005);
     try{aeWaveCv.setPointerCapture(e.pointerId);}catch{}
     renderAudioEditor(); return;
    }
@@ -51860,7 +51877,7 @@ function wireAllUI(){
    }
    if(dragWmIdx<0)return;
    const wm=c.warpMarkers?.[dragWmIdx]; if(!wm)return;
-   wm.dstPct=nx;
+   wm.dstPct=clamp(nx,c.warpMarkers[dragWmIdx-1]?.dstPct+.0051||.01,c.warpMarkers[dragWmIdx+1]?.dstPct-.0051||.99);syncWarpGroup(c);
    renderAudioEditor(); scheduleAutosave();
   };
   aeWaveCv.onpointerup=aeWaveCv.onpointercancel=()=>{
@@ -51876,7 +51893,7 @@ function wireAllUI(){
    }
    if(!Array.isArray(c.warpMarkers))return;
    const hit=c.warpMarkers.findIndex(m=>Math.abs((m.dstPct??m.srcPct)-xn)*rc.width<=14);
-   if(hit>=0){pushHistory();c.warpMarkers.splice(hit,1);if(playbackState.playing)restartActivePlaybackPreservingState();renderAudioEditor();toast('Marcador Warp eliminado');}
+   if(hit>=0){pushHistory();c.warpMarkers.splice(hit,1);syncWarpGroup(c);if(playbackState.playing)restartActivePlaybackPreservingState();renderAudioEditor();toast('Marcador Warp eliminado');}
   };
  }
  $('vdAeSliceDetectBtn')?.addEventListener('click',()=>{
@@ -52292,6 +52309,7 @@ function wireAllUI(){
  $('vdInspectMidi')?.addEventListener('click',()=>openMidiInspector());
  $('vdProductionBtn')?.addEventListener('click',()=>vdProduction());
  $('vdPrProduction')?.addEventListener('click',()=>vdProduction('edit'));
+ $('vdAeRemix')?.addEventListener('click',()=>openRemixLab());
  $('vdAeProduction')?.addEventListener('click',()=>vdProduction('pitch'));
  $('vdRefBtn')?.addEventListener('click',e=>e.shiftKey?openReferenceLab():toggleReferenceListen());
  $('vdSoundLabBtn').onclick=()=>vdSoundLab.open();
@@ -53949,6 +53967,7 @@ function getCommandPaletteItems(){
   {cat:'Arreglo',name:'Duplicar Tiempo (Rango)',key:'Ctrl+Shift+D',run:duplicateArrTimeRange},
   {cat:'Arreglo',name:'Insertar Silencio (Rango)',key:'Ctrl+I',run:insertArrSilence},
   {cat:'Arreglo',name:'Borrar Tiempo (Rango)',key:'Ctrl+Shift+Del',run:deleteArrTimeRange},
+  {cat:'Audio',name:'Remix Lab',key:'',run:()=>openRemixLab()},
   {cat:'Audio',name:'Slice Audio Clip a 16 Pads',key:'',run:sliceAudioClipToDrumRack},
   {cat:'Arreglo',name:'Duplicar Sección (Drop 1 / Intro)',key:'',run:()=>duplicateSectionByLocator(Math.min(1,Math.max(0,P.locators.length-1)))},
   {cat:'Arreglo',name:'Zoom a la Selección (Arrangement)',key:'Z',run:zoomToArrSelection},
@@ -68983,7 +69002,105 @@ async function vdBassLayers(parts,signal,{fundamental,focus}){
  return [{sr,name:'Fundamental · '+fundamental+' Hz',channels:root},parts[0],
   {sr,name:'Resonancia · '+focus+' Hz',channels:colour},parts[1],parts[2]];
 }
-async function vdEngine(c,mode,signal,quality="standard"){
+function syncWarpGroup(c){
+ if(!c?.warpGroup)return;
+ for(const other of P.clips)if(other!==c&&other.kind==='audio'&&other.warpGroup===c.warpGroup)
+  other.warpMarkers=c.warpMarkers.map(m=>({...m}));
+}
+function openRemixLab(c=getPrimarySelectedClip()){
+ if(!c||c.kind!=='audio'||!MediaPool.get(c.assetId)?.channels?.[0])return toast('Selecciona un clip con audio disponible.');
+ const project=P,epoch=_vdEditEpoch,sr=Math.max(48000,Math.min(96000,MediaPool.get(c.assetId).sr||48000));
+ const t0=barToSec(c.start,P),seconds=barToSec(c.start+c.len,P)-t0;
+ const timing=getTimeSigMetrics(P,c.start);
+ const others=P.clips.filter(x=>x===c||x.kind==='audio'&&UI.selClips.has(x.id));
+ if(seconds<.01||seconds>120.00001)return toast('Selecciona un clip de 10 ms a 120 s para Remix Lab.');
+ const guard=()=>{
+  if(project!==P||epoch!==_vdEditEpoch||!P.clips.includes(c))throw Error('Cambió el proyecto. Vuelve a abrir Remix Lab.');
+  if(playbackState.playing||playbackState.recording||playbackState.preparing||playbackState.mediaRec)throw Error('Detén el transporte antes de editar.');
+ };
+ try{guard()}catch(e){return toast(e.message)}
+ const finish=(msg,items)=>{
+  if(items){renderPoolList();selectTrack(items[0].track);UI.selClips=new Set(items.map(x=>x.id));}
+  drawAll();scheduleAutosave();toast(msg);
+ };
+ VigilioRemix.open({
+  panel:studioPanel,name:c.name,sr,seconds,bpm:timing.bpm,beats:timing.tsNum,guard,
+  tools:[iteratePhaseStretch,warpRatio,buildWarpTimeMap,stretchChannelsOLA],
+  separate:()=>vdProduction('stems',c),
+  beatGrid:(offset,len,div)=>{
+   const out=[],start=t0+offset;
+   for(let bar=Math.floor(secToBar(start,P));barToSec(bar,P)<start+len;bar++){
+    const count=getTimeSigMetrics(P,bar).stepsPerBar*div/4;
+    for(let i=0;i<count;i++){
+     const t=barToSec(bar+i/count,P)-start;if(t>0&&t<len)out.push(t);
+    }
+   }
+   return out;
+  },
+  async load(signal){
+   if(c.warp&&c.warpMode==='complex-phase')await preparePhaseWarp(P,c,()=>!signal.aborted);
+   guard();signal.throwIfAborted();
+   const ctx=new OfflineAudioContext(2,Math.round(seconds*sr),sr),src=[];
+   vdAudioMidiSchedule(ctx,P,c,P.tracks[c.track],ctx.destination,0,src);
+   if(!src.length)throw Error('La selección no contiene audio.');
+   const buf=await ctx.startRendering();
+   return [buf.getChannelData(0),buf.getChannelData(1)];
+  },
+  link(pins,mode){
+   guard();
+   if(!pins){pushHistory();delete c.warpGroup;finish('Clip desvinculado. Conserva sus anclas.');return}
+   for(const x of others){
+    const a=MediaPool.get(x.assetId);
+    if(x.offset||x.transpose||x.loopClip||x.compRegions?.length||!a||Math.abs(a.channels[0].length/a.sr-seconds)>.002||
+      Math.abs(barToSec(x.start+x.len,P)-barToSec(x.start,P)-seconds)>.002||x.warp&&x.sourceBpm&&x.sourceBpm!==P.bpm)
+      throw Error('Usa clips completos sin transposición ni cambio previo de tempo, de igual duración.');
+   }
+   pushHistory();const group=uid();
+   for(const x of others)Object.assign(x,{warp:true,warpGroup:group,warpMarkers:pins.map(m=>({...m})),sourceBpm:P.bpm,warpMode:mode==='phase'?'complex-phase':mode});
+   finish(others.length+' clips con anclas editables');
+  },
+  save(kind,ch,[a,b],cuts=[]){
+   guard();
+   const start=secToBar(t0+a/sr,P),end=secToBar(t0+b/sr,P);
+   const full=a===0&&b===Math.round(seconds*sr),muted=!full||!!c.muted;
+   const pts=[0,...cuts.map(t=>Math.round(t*sr)),ch[0].length];
+   const times=pts.map(i=>secToBar(t0+(a+i)/sr,P));
+   const name=(c.name||'Audio')+' · Remix';
+   if(kind==='midi'&&P.tempoMap?.some(x=>x.bar>start&&x.bar<end&&
+    (x.tsNum!==timing.tsNum||x.tsDen!==timing.tsDen)))throw Error('Divide la selección en el cambio de compás.');
+   pushHistory();
+   const items=[];
+   if(kind==='print'||kind==='clips'){
+    const item=vdNewPrint(name,ch,sr,start);items.push(item);item.muted=muted;
+    if(kind==='clips'){
+     item.len=times[1]-times[0];
+     for(let i=1;i<pts.length-1;i++){
+      const x=vdAudioClip(item.track,item.assetId,name+' '+(i+1),times[i],times[i+1]-times[i]);
+      x.offset=pts[i]/sr/getTimeSigMetrics(P).secPerBar;x.muted=muted;items.push(x);
+     }
+    }
+   }else{
+    addTrack('drum',{skipHistory:true,skipClip:true});
+    const ti=P.tracks.length-1,tr=P.tracks[ti],rack=P.drumRacks[tr.id],notes=[];
+    tr.name=name;tr.arm=false;
+    const spb=getTimeSigMetrics(P,start).stepsPerBar;
+    for(let i=0;i<pts.length-1;i++){
+     const id=vdAsset(name+' '+(i+1),ch.map(x=>x.slice(pts[i],pts[i+1])),sr);
+     Object.assign(rack[i],{wavAssetId:id,name:'Corte '+(i+1),note:36+i,choke:''});
+     notes.push({p:36+i,s:(times[i]-start)*spb,d:(times[i+1]-times[i])*spb,v:127});
+    }
+    if(kind==='midi'){
+     const {tsNum,tsDen}=getTimeSigMetrics(P,start);
+     const x={id:uid(),track:ti,start,len:end-start,name,kind:'midi',notes,muted,tsNum,tsDen};
+     P.clips.push(x);items.push(x);
+    }
+   }
+   if(full&&kind!=='rack')c.muted=true;
+   finish(kind==='rack'?'Pads preparados':muted?'Copia silenciada. Actívala para escucharla.':'Original silenciado y conservado.',items.length?items:null);
+  }
+ });
+}
+async function vdEngine(c,mode,signal,quality="standard",reference=null){
  const sr=48000,seconds=barToSec(c.start+c.len,P)-barToSec(c.start,P);
  if(!MediaPool.has(c.assetId)||MediaPool.get(c.assetId).missing)throw Error('Reconecta el audio original.');
  if(c.warpMode==='complex-phase'&&c.warp)await preparePhaseWarp(P,c,()=>!signal.aborted);
@@ -68995,6 +69112,7 @@ async function vdEngine(c,mode,signal,quality="standard"){
  vdAudioMidiSchedule(ctx,P,c,P.tracks[c.track],ctx.destination,0,sources);
  if(!sources.length)throw Error('Este rango no contiene audio disponible.');
  const audio=await ctx.startRendering(),l=audio.getChannelData(0),r=audio.getChannelData(1);
+ if(reference)reference.push(l,r);
  if(mode==='spectral')return vdSpectralParts([l,r],sr,signal);
  const pcm=new Float32Array(l.length*2);
  for(let i=0;i<l.length;i++){pcm[2*i]=l[i];pcm[2*i+1]=r[i];}
@@ -69244,6 +69362,7 @@ function vdProduction(tab='groove',focus=getPrimarySelectedClip()){
     text(engine+' Demucs estima las fuentes. Se conservan el original silenciado y las pistas nuevas alineadas.');
     const partsMenu=choice('parts','Fuentes',[['2','Voz + instrumental'],['4','Voz, drums, bajo, otros'],['6','Añadir guitarra y piano'],['spectral','Resíntesis · armónicos, ruido y ataques']],'4');
     const quality=choice('quality','Modelo',[['standard','Demucs · estándar'],['hq','Demucs FT · especializado']],'standard');
+    const extra=bool('residuals','Estimar voz lateral, percusión aguda y ambiente lateral según fuentes',false);
     const bass=bool('bassParts','Desglosar bajo de nota fija',false);
     const fundamental=num('fundamental','Fundamental (Hz)',55,25,500,.01);
     const focus=num('focus','Resonancia (Hz)',1100,120,16000);
@@ -69253,6 +69372,7 @@ function vdProduction(tab='groove',focus=getPrimarySelectedClip()){
      quality.disabled=['6','spectral'].includes(partsMenu.value);
      const local=partsMenu.value==='spectral';
      quality.parentElement.hidden=local;
+     extra.parentElement.hidden=local;
      bass.parentElement.hidden=!local;
      for(const field of [fundamental,focus])field.parentElement.hidden=field.disabled=!local||!bass.checked;
      if(partsMenu.value==='spectral'){
@@ -69267,13 +69387,26 @@ function vdProduction(tab='groove',focus=getPrimarySelectedClip()){
     };
     bass.onchange=partsMenu.onchange=quality.onchange=details;details();
     button('Separar',v=>job(async(check,signal)=>{
-     let parts=await vdEngine(c,v.parts,signal,v.quality);check();
+     const ref=[];
+     let parts=await vdEngine(c,v.parts,signal,v.quality,ref);check();
      if(v.parts==='spectral'&&v.bassParts){parts=await vdBassLayers(parts,signal,v);check()}
+     const audit=await VigilioRemix.stems(parts,ref,48000,v.parts!=='spectral'&&v.residuals,signal);
+     check();
+     if(audit.residual>-65||audit.lag)throw Error('Residual de suma elevado. Comprueba la separación antes de insertar.');
+     const pair=audit.strongest;
+     const summary=parts.length+' capas · '+audit.frames+' muestras · desfase de suma '+(audit.lag??'incierto')+' muestras · residual '+audit.residual.toFixed(1)+' dB · ataque de la suma '+(audit.attack*100).toFixed(1)+' % · mayor correlación '+pair.pair.join(' / ')+' '+pair.r.toFixed(2);
+     const review=studioPanel('Revisión de fuentes');
+     review.querySelector('section').textContent=summary+'. La correlación es un indicio de señal compartida. No mide la pureza. Las capas laterales pueden contener efectos e instrumentos.';
+     const yes=document.createElement('button');yes.textContent='Insertar pistas';review.querySelector('section').append(yes);
+     yes.onclick=()=>review.close('yes');
+     signal.addEventListener('abort',()=>review.close(),{once:true});
+     await new Promise(resolve=>{review.addEventListener('close',resolve,{once:true});review.showModal()});
+     check();if(review.returnValue!=='yes'){status.textContent='Sin cambios.';return}
      change(()=>{
       c.muted=true;
       const clips=parts.map(p=>vdNewPrint(c.name+' · '+p.name,p.channels,p.sr,c.start));
       UI.selClips=new Set(clips.map(x=>x.id));selectTrack(clips[0].track);renderPoolList();
-     },v.parts==='spectral'?parts.length+' capas espectrales · original silenciado':'Stems creados · revisa las fugas entre instrumentos');
+     },summary);
     }),true);return;
    }
    text('Polifonía con Basic Pitch. '+engine+' Melodía y drums funcionan también sin instalarlo.');
