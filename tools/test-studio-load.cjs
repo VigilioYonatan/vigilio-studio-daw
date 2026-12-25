@@ -4,6 +4,8 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const shared=process.env.VD_SHARED==='1';
+// VD_BUSES=1 adds shared and per-note inserts without changing the legacy load.
+const buses=process.env.VD_BUSES==='1';
 const ahead=process.env.VD_AHEAD==='1';
 const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||128),live=process.env.VD_LIVE==='1';
 (async()=>{
@@ -19,7 +21,7 @@ const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||
   await p.waitForTimeout(450);
   await p.locator('dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
   p.on('console',m=>{if(m.text().startsWith('VD load'))console.log(m.text());});
-  const checkpoints=await p.evaluate(async({n,length,live,ahead,shared})=>{
+  const checkpoints=await p.evaluate(async({n,length,live,ahead,shared,buses})=>{
    const d=VigilioDAW,P=d.getProject(),tr=P.tracks.find(t=>t.kind==='serum');
    qa.syncCurrentTrackSerum();
    P.tracks=Array.from({length:n},(_,i)=>({...structuredClone(tr),id:'load'+i,scDepth:0,scSourceId:null,devices:[],vol:.003,sendA:0,sendB:0,arm:false,mute:false,solo:false,automation:{}}));
@@ -30,11 +32,12 @@ const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||
     P.loopOn=false;P.bars=10;
     P.clips.push({...structuredClone(P.clips[0]),id:'future',start:5});
    }
-   let voices3=0;
+   let voices3=0,parallelNotes=0;
    const voice=s3SerumApi.voice;
    s3SerumApi.voice=function(...args){
     const v=voice.apply(this,args);
     if(v?.banks?.some(b=>b.o==='A'&&b.bank.length===3))voices3++;
+    if(args[1]?.parallel?.lanes?.length===2)parallelNotes++;
     return v;
    };
    for(const [i,t] of P.tracks.entries()){
@@ -42,6 +45,13 @@ const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||
     Object.assign(state.patch,{Aon:1,Alevel:55,Auni:3,Arand:0,engineSeed:123,F1on:1,Aroute:1,F1drive:12,F1cut:58,F1res:8});
     // Otherwise identical voices are legitimately pooled, masking the DSP load.
     if(!shared)Object.assign(state.patch,{F1cut:38+i%40,Adet:10+Math.floor(i/40)});
+    if(buses){
+     state.patch.phaseAlign=1;
+     state.patch.lab={bus:VigilioEngine.buses({main:{A:70},lanes:[
+      {chain:['EQ'],send:{A:15},params:{eqMidGain:2}},
+      {chain:['DISTORTION'],send:{A:15},poly:true,params:{dist:35}}
+     ]})};
+    }
     state.routes=[['LFO1','F1cut',20]];
    }
    document.querySelector('#vdRehearsalSize').value=n>160?'512':'256';
@@ -67,7 +77,7 @@ const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||
    }
    const report=()=>{
     const now=performance.now(),usage=qa.playbackCacheUsage(ctx);
-    const out={n,live,shared,proof,profile:qa.profile(),baseMs:Math.round(ctx.baseLatency*1000),rate:ctx.sampleRate,aheadReady:window.__vdPerfStats.aheadReady||0,mixerReuses:window.__vdPerfStats.mixerReuses||0,prepared:qa.rehearsalBuffers.size,hits:window.__vdPerfStats.rehearsalHits||0,prepareMs:Math.round(wall-start),elapsed:(now-wall)/1000,
+    const out={n,live,shared,buses,parallelNotes,proof,profile:qa.profile(),baseMs:Math.round(ctx.baseLatency*1000),rate:ctx.sampleRate,aheadReady:window.__vdPerfStats.aheadReady||0,mixerReuses:window.__vdPerfStats.mixerReuses||0,prepared:qa.rehearsalBuffers.size,hits:window.__vdPerfStats.rehearsalHits||0,prepareMs:Math.round(wall-start),elapsed:(now-wall)/1000,
      driftMs:Math.round(1000*(ctx.currentTime-clock)-(now-wall)),cutsMs:Number.isFinite(base)?Math.round(1000*(ctx.playbackStats.underrunDuration-base)):null,
      late:window.__vdPerfStats.lateAudioEvents||0,MiB:+(usage.bytes/1048576).toFixed(2),inBudget:usage.bytes<=usage.limit,playing:qa.playbackState.playing};
     console.log('VD load '+JSON.stringify(out));return out;
@@ -85,9 +95,10 @@ const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||
     }
    }finally{d.stopPlayback();}
    return checkpoints;
-  },{n,length,live,ahead,shared});
+  },{n,length,live,ahead,shared,buses});
   const result=checkpoints.at(-1);
   assert.equal(result.rate,48000);
+  if(buses)assert.ok(result.parallelNotes>=n,'missing parallel audio graph');
   if(!live&&n>=16)assert.ok(result.hits>=n&&result.prepared===n+Number(ahead));
   if(ahead){
    assert.equal(result.aheadReady,1);

@@ -1,4 +1,4 @@
-/* Vigilio Synth Lab v231 */
+/* Vigilio Synth Lab v232 */
 (() => {
 'use strict';
 const max=(x,min,top,def=0)=>Number.isFinite(x)?Math.min(top,Math.max(min,x)):def;
@@ -75,7 +75,7 @@ function estimateRoot(asset,pos=50){
 }
 function tone(x={}){
  const m=x.motion;
- return {...(m?{motion:{on:m.on===true,morph:int(m.morph,0,100,80),noise:int(m.noise,-100,100,-30),
+ return {...(x.free?{free:VigilioEngine.free(x.free)}:{}),...(m?{motion:{on:m.on===true,morph:int(m.morph,0,100,80),noise:int(m.noise,-100,100,-30),
   stretch:int(m.stretch,25,300,130),shift:int(m.shift,-16,16),points:series(9,m.points,0,100,i=>i*12.5)}}:{}),
   gain:series(32,x.gain,0,100,i=>Math.round(90/(i+1))),phase:series(32,x.phase,-180,180,()=>0),
   shift:int(x.shift,-16,16),blur:int(x.blur,0,10),stretch:int(x.stretch,25,300,100),
@@ -227,6 +227,7 @@ function clean(x){
  if(!x||typeof x!=='object')return null;
  const y={};
  for(const k of ['STEP','PERF'])if(x[k])y[k]=lane(x[k]);
+ if(x.bus)y.bus=VigilioEngine.buses(x.bus);
  if(x.design)y.design=design(x.design);
  if(x.ops)y.ops=operators(x.ops);
  for(const o of osc){
@@ -683,6 +684,67 @@ function open(bridge,tab='STEP',o='A',pane=0){
     info('Warp 2 procesa la forma resultante de Warp 1 antes de construir la tabla de armónicos.');
     const r=row();choose(r,a,'warp','Warp 2',['Off','Seno','Rectificar','Fold','Asimetría','Anillo ×2']);fields(r,a,[['amount','Cantidad %',0,100]]);
    }else if(mode===4||mode===3){
+    const u=a.free??=VigilioEngine.free();
+    const model=row(button(mode===3?'Seguimiento temporal':'Frecuencia libre',()=>{
+     u.on=!u.on;
+     if(u.on&&mode===3){a.filter=256;save({[o+'spectralSource']:1,[o+'spectralFreeze']:0})}else save();
+    },u.on));
+    if(u.on){
+     choose(model,u,'shape','Prism',['Progresivo','Par / impar','Disperso']);
+     field(model,'Prism ±',u.prism,-100,100,v=>{u.prism=v;save()},.1);
+     model.append(button('Restablecer afinación',()=>{u.cents.fill(0);u.prism=0;a.shift=0;a.stretch=100;save()}));
+     const r=row();
+     if(mode===3)field(r,'Parcial',h+1,1,32,v=>{h=Math.round(v)-1;draw()});
+     field(r,'Desvío ct',u.cents[h],-1200,1200,v=>{u.cents[h]=v;save()},.1);
+     r.append(el('strong','× '+VigilioEngine.position(h+1,a).toFixed(4)));
+     info('Prism desplaza las frecuencias. Los desvíos en cents se aplican sobre el resultado. Cambia la selección para afinar cada parcial.');
+    }
+    if(u.on&&mode===3){
+     const origin=p[o+'smpId'],asset=window.__vdSerumWtBridge?.getSpectralMedia?.(origin);
+     info((asset?p[o+'smpName']||'Audio cargado':'Carga un WAV en el oscilador')+' · Análisis por picos, hasta 256 trayectorias simultáneas. Ruido y ataques son estimaciones. El seguimiento sustituye al barrido clásico.');
+     const config=row();
+     field(config,'Raíz MIDI',p[o+'sampleRoot']??60,0,127,v=>save({[o+'sampleRoot']:Math.round(v)}));
+     field(config,'Inicio %',p[o+'smpPos']||0,0,99.5,v=>save({[o+'smpPos']:v}),.5);
+     fields(config,a,[['end','Final %',1,100],['tune','Ajuste ct',-50,50]]);
+     fields(row(),a,[['stretch','Estirar %',25,300],['shift','Desplazar',-16,16],['filter','Hasta H',1,256]]);
+     fields(row(),u,[['tonal','Armónicos %',0,150],['residual','Ruido %',0,150],['hit','Ataques %',0,150]]);
+     const graphBox=el('div',''),file=el('input','');
+     file.type='file';file.hidden=true;file.accept='audio/*';
+     file.onchange=async()=>{
+      if(!file.files.length)return;
+      try{await window.s3SerumApi.importOscSample(file.files[0],o);draw();status.textContent='Fuente lista · prepara el análisis.'}
+      catch(err){status.textContent=err.message}
+     };
+     const prep=button('Preparar análisis',async()=>{
+      prep.disabled=true;
+      status.textContent='Analizando en segundo plano…';
+      try{
+       const result=await VigilioEngine.prepare(asset,p,o,a);
+       if(!prep.isConnected)return;
+       status.textContent='Picos simultáneos · '+result.maxTracks+'    Enlaces temporales · '+result.matches;
+       const points=result.timeline,cv=el('canvas','');
+       cv.width=1120;cv.height=212;cv.setAttribute('aria-label','Picos por frecuencia y tiempo. Ataques en ámbar.');
+       const ctx=cv.getContext('2d'),w=cv.width/Math.max(1,points.length);
+       ctx.fillStyle='#0d1520';ctx.fillRect(0,0,cv.width,cv.height);
+       for(let i=0;i<points.length;i++){
+        const [hit,...peaks]=points[i];
+        ctx.fillStyle='#ffbf5e';ctx.globalAlpha=hit;ctx.fillRect(i*w,0,w+.1,212);
+        for(let j=0;j<peaks.length;j+=2){
+         ctx.fillStyle='#76efdc';ctx.globalAlpha=Math.sqrt(peaks[j+1]);
+         ctx.fillRect(i*w,206-19*Math.log2(Math.max(20,peaks[j])/20),w+1,3);
+        }
+       }
+       graphBox.replaceChildren(cv,el('small','Picos dominantes · frecuencia ↑   tiempo →   ataques en ámbar'));
+      }catch{if(prep.isConnected)status.textContent='No se pudo preparar. Se calculará al tocar.'}
+      finally{prep.disabled=false}
+     });
+     const emptyRegion=a.end<=(p[o+'smpPos']||0);
+     prep.disabled=!asset||emptyRegion;
+     if(emptyRegion)info('Región vacía. Aumenta Final o reduce Inicio para escucharla.');
+     row(file,button('Cargar audio',()=>file.click()),prep,button(p[o+'samplePlay']?'Una toma':'Loop',()=>save({[o+'samplePlay']:+!p[o+'samplePlay']}),!p[o+'samplePlay']));
+     body.append(graphBox);
+     info('Selecciona una región de hasta 8 s. Se conserva el estéreo. Preparar antes de tocar evita analizar en el primer ataque. Al transponer cambian tono y duración.');
+    }else{
     info('Dibuja 32 parciales. H1 es la fundamental. Desplazar suma posiciones y Estirar redistribuye la distancia entre armónicos.');
     const r=row(button('Nivel',()=>{phase=false;draw()},!phase),button('Fase',()=>{phase=true;draw()},phase));
     const values=phase?a.phase:a.gain;
@@ -745,6 +807,7 @@ function open(bridge,tab='STEP',o='A',pane=0){
       const r=row();m.points.forEach((v,i)=>field(r,i*12.5+'%',v,0,100,x=>{m.points[i]=x;save()},.5));
      }
      info('Recorrer 0 deja libre la posición. Desactiva Freeze para avanzar en el tiempo.');
+    }
     }
    }else info('Elige un modo para activar su editor en este oscilador.');
   }
