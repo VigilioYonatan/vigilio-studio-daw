@@ -1703,6 +1703,16 @@ En un compás de **4/4**, 1/16 tiene 16 celdas, 1/8 tiene 8 y 1/32 tiene 32. Los
 
 ## Diseño de instrumentos · de la fuente al arreglo
 
+### Teclados, bajo, percusión y muestras · v239
+
+En pistas nuevas se activa el modo expresivo de cada instrumento. Al abrir una pista antigua puedes activarlo y comparar al mismo nivel. Usa automatización continua solo cuando quieras mover un control durante la nota. El resto de los ajustes se toma en el ataque.
+
+- V-Cumbia Keys. Activa Teclas vivas. En acordeón prueba Movimiento 38 y una curva de Expresión 65 → 90 → 58. El corte, el movimiento, la expresión y el nivel admiten seguimiento continuo. En piano compara pulsaciones suaves y fuertes.
+- V-Latin Bass. Activa Pulsación viva. Prueba Caída 45, Mordida 38 y Vel → Sub 42. Escucha con el bombo. Para una base uniforme baja Vel → Sub. Tono, nivel del sub y nivel general admiten curvas continuas.
+- V-Percussion. Con Golpe natural prueba Borde 35 y Cuerpo 65 en congas. Sala añade una reflexión corta. Humanize en cero fija la toma. Los redobles y flams avanzan las tomas del instrumento que se golpea.
+- V-Sampler. En Sonido activa Filtro expresivo y cruce adaptativo. Prueba Vel → filtro 35 y Tecla → filtro 20. La frecuencia de corte, resonancia y nivel pueden variar durante la nota. Con Loop activo y fundido, una zona WAV ajusta el cruce según la similitud entre sus extremos. Revisa la unión en mono. Un cruce no repara dos extremos en oposición de fase.
+- Drum Rack. Abre la pestaña Golpe del pad. Prueba Golpe +2 dB, Transición 24 ms y Cola −3 dB. Vel → tono 30 suaviza los agudos en golpes débiles. Vuelve a 0 dB y 0 % para desactivar el procesamiento. Conserva margen para los acentos. Los campos de pad.fx son hitDb, hitMs, tailDb y velTone. Se pueden automatizar por golpe, por ejemplo pad:36:tailDb.
+
 ### Aire, arco y pulsación · v238
 
 - V-Andes Winds. Activa Soplo natural. Para una zampoña sostenida, prueba Presión 64 → 80 → 57 con seguimiento continuo. Chiff controla el ataque, Aire el soplo sostenido y Turbulencia sus fluctuaciones. Compara notas ligadas con una pausa de 120 ms. Usa CC2 para presión, CC11 para expresión, CC1 para vibrato y CC74 para brillo. En este motor la altura sigue la nota MIDI también en quenacho y toyo.
@@ -1949,7 +1959,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-927 parámetros de 40 familias en v238. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+941 parámetros de 40 familias en v239. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -2579,7 +2589,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | resonance | Resonancia | number · % | 0 a 100 | 1 | 44 | — | Sí | — |
 | spacing | Barrido | number · ms | 0 a 26 | 1 | 10 | — | Sí | — |
 
-#### V-Cumbia Keys · vkeys · 11
+#### V-Cumbia Keys · vkeys · 15
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2594,12 +2604,16 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | rotary | Rotary | string | — | — | "off" | off · slow · fast | No | — |
 | keysHarmonics | Tiradores independientes | boolean | — | — | true | — | No | — |
 | bendIn | Bend inicial | number · % | -12 a 12 | 1 | -3 | — | Sí | — |
+| keysMotion | Teclas vivas | boolean | — | — | true | — | No | — |
+| touch | Pulsación | number · % | 0 a 100 | 1 | 52 | — | Sí | — |
+| movement | Movimiento | number · % | 0 a 100 | 1 | 42 | — | Sí | — |
+| expression | Expresión | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 
 En Organ, los tiradores cambian las notas mantenidas en directo. Rotary modula panorama e intensidad desde la siguiente nota.
 
 En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladores principales durante 20 ms. Al reproducir la pista, su pantalla muestra la forma de onda del mezclador. La gráfica de Brass representa la serie ideal de una sierra. En Strings, el ataque mínimo es 90 ms y la cola mínima es 350 ms. En Acordeón el ataque mínimo es 18 ms. La cola se limita a 180 ms en Organ, 220 ms en Acordeón y Lead y 250 ms en Brass.
 
-#### V-Latin Bass · vbass · 15
+#### V-Latin Bass · vbass · 18
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2610,7 +2624,7 @@ En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladore
 | decay | Decay | number · ms | 150 a 1500 | 20 | 650 | — | Sí | — |
 | stringBody | Cuerpo de cuerda | boolean | — | — | true | — | No | — |
 | subTrim | Sub · Nivel | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
-| subVel | Vel → Sub | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| subVel | Vel → Sub | number · % | 0 a 100 | 1 | 42 | — | Sí | — |
 | slideMs | Slide | number · ms | 0 a 250 | 1 | 0 | — | Sí | — |
 | pluckPrecision | Afinación precisa · B0 | boolean | — | — | true | — | No | — |
 | subBoost | Sub Lock | number · % | 0 a 100 | 1 | 42 | — | Sí | — |
@@ -2618,20 +2632,27 @@ En Villera Lead, el bend modifica la frecuencia de entrada de los dos osciladore
 | fiveString | 5.ª cuerda B0 | boolean | — | — | false | — | No | — |
 | technique | Técnica | string | — | — | "normal" | normal · slap · pop · fretless · palmMute · slide | No | — |
 | chromatic | — | boolean | — | — | false | — | No | — |
+| bassMotion | Pulsación viva | boolean | — | — | true | — | No | — |
+| falloff | Caída | number · % | 0 a 100 | 1 | 48 | — | Sí | — |
+| attackBite | Mordida | number · % | 0 a 100 | 1 | 44 | — | Sí | — |
 
 En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La articulación de la nota tiene prioridad sobre la de la pista. El modo Fretless simula el arrastre de entrada.
 
-#### V-Percussion Engine · vperc · 5
+#### V-Percussion Engine · vperc · 9
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | humanize | Humanize RR | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
 | punch | Punch | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
-| gain | — | number | 0 a 120 | — | 92 | — | Sí | — |
+| gain | Nivel | number · % | 0 a 120 | 1 | 92 | — | Sí | — |
 | grooveStyle | — | string | — | — | "chicha" | chicha = Groove: Chicha Lima · selvatica = Groove: Selvática · huayno = Groove: Huayno · cumbia_arg = Groove: Cumbia Arg | No | — |
 | tune | Afinación | number · st | -7 a 7 | 1 | 0 | — | Sí | — |
+| handMotion | Golpe natural | boolean | — | — | true | — | No | — |
+| edge | Borde | number · % | 0 a 100 | 1 | 50 | — | Sí | — |
+| ring | Cuerpo | number · % | 0 a 100 | 1 | 58 | — | Sí | — |
+| room | Sala | number · % | 0 a 100 | 1 | 18 | — | Sí | — |
 
-#### V-Sampler Engine · vsampler · 19
+#### V-Sampler Engine · vsampler · 22
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2653,7 +2674,10 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | filterRes | Resonance | number · q | 0.5 a 10 | 0.1 | 1.2 | — | Sí | — |
 | layerFade | Cruce WAV | number · vel | 0 a 24 | 1 | 0 | — | Sí | — |
 | loopXfadeMs | loopXfadeMs | number | 0 a 40 | — | 8 | — | Sí | — |
-| gain | — | number | 0 a 120 | — | 88 | — | Sí | — |
+| gain | Nivel | number · % | 0 a 120 | 1 | 88 | — | Sí | — |
+| sampleMotion | Filtro expresivo y cruce adaptativo | boolean | — | — | true | — | No | — |
+| velFilter | Vel → filtro | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| keyFilter | Tecla → filtro | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 
 #### EQ Eight · eq8 · 3
 
