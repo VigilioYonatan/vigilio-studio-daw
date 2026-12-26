@@ -268,6 +268,9 @@ async function run(){
   });
   assert.equal(await p.inputValue('#nrPitch'),'67');
   assert.equal(await p.inputValue('#nrVel'),'86');
+  const cursor=await p.locator('#vdNoteRack [data-zip]').evaluateAll(bars=>bars.map(b=>parseFloat(b.style.getPropertyValue('--pos'))));
+  assert.equal(cursor.length,3);
+  assert.deepEqual(cursor.slice(0,2),[67.5,86.5].map(v=>100*v/128));
   assert.match(await p.innerText('#nrInput'),/Keys · Canal 3/);
   await p.fill('#nrPitch','60');await p.fill('#nrVel','100');
   await p.fill('#nrPitch','36');await click('test');

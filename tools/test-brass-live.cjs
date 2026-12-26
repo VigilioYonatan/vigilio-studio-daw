@@ -74,7 +74,9 @@ async function testWindLive(wood=false,strings=false){
   }
   await page.locator('.vd-viewinst-btn[data-devfloat^=inst_]').click();
   await settle(page);
+  if(strings)await panel.locator('.sx-pages button').last().click();
   assert.equal(await panel.locator('.vd-knob:visible').count(),21);
+  if(strings)await panel.locator('[data-br-tab="0"]').click();
   if(!strings){
    await page.setViewportSize({width:1366,height:840});await settle(page);
    await panel.locator('[data-br-tab="3"]').click();

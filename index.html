@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v252">
+<meta name="vigilio-release" content="v253">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -979,7 +979,10 @@ body[data-theme="light"] #vdAutoTouchBtn.r-on{background:#FEE2E2!important;borde
 .vd-popmenu button.cyan{background:var(--vd-cyan)!important;border-color:var(--vd-cyan)!important;color:#082F49!important;font-weight:700}
 .vd-popmenu button.pri{background:var(--vd-hl)!important;border-color:var(--vd-hl)!important;color:var(--vd-active-fg)!important;font-weight:700}
 .vd-devcard.focused.kbd-armed{border-color:var(--vd-hl)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--vd-hl) 52%,transparent),0 8px 22px color-mix(in srgb,var(--vd-hl2) 18%,transparent)!important}
-.vd-qwerty-tag{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:800;padding:1px 6px;border-radius:4px;background:color-mix(in srgb,var(--vd-hl) 16%,var(--vd-panel));color:var(--vd-hl);border:1px solid color-mix(in srgb,var(--vd-hl) 50%,transparent);white-space:nowrap;max-width:165px;overflow:hidden;text-overflow:ellipsis;flex:none}
+/* Keep the audition button under the pointer when keyboard focus moves. */
+.vd-qwerty-slot{visibility:hidden}
+.vd-qwerty-slot:has(+.vd-qwerty-tag){display:none}
+.vd-qwerty-slot,.vd-qwerty-tag{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:800;padding:1px 6px;border-radius:4px;background:color-mix(in srgb,var(--vd-hl) 16%,var(--vd-panel));color:var(--vd-hl);border:1px solid color-mix(in srgb,var(--vd-hl) 50%,transparent);white-space:nowrap;max-width:165px;overflow:hidden;text-overflow:ellipsis;flex:none}
 /* The instrument name changes at pointerdown. Never move the target before click. */
 #vdBottomDock #vdMidiInPill{width:clamp(92px,100vw - 1350px,180px);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
 #vdMidiInPill.focus-armed{border-color:var(--vd-hl);color:var(--vd-hl);background:color-mix(in srgb,var(--vd-hl) 14%,var(--vd-panel))}
@@ -4789,7 +4792,7 @@ body[data-ap-dense=spacious] :is(.vd-pr-toolbar,.vd-arr-toolbar,.vd-dock-head) :
  #vdMainCol .vd-dock-head .vd-dock-sub{order:-1}
  #vdChainHost .vd-devcard[data-insttype]:not(.folded,.floating-stub){min-width:0!important;width:100%!important;max-width:100%!important}
  #vdTrackHeads .vd-th-ruler{font-size:9px;white-space:nowrap;padding-inline:4px}
- #vdTrackHeads .vd-th-qwerty,.vd-dev-hdr .vd-qwerty-tag,.vd-pwin-hdr .vd-qwerty-tag{display:none}
+ #vdTrackHeads .vd-th-qwerty,.vd-dev-hdr :is(.vd-qwerty-slot,.vd-qwerty-tag),.vd-pwin-hdr .vd-qwerty-tag{display:none}
  #vdMascotLayer #vdMascotHost{max-width:40px;max-height:40px}
  .vd-pwin-hdr{gap:4px;padding:0 5px}
  .vd-pwin-hdr .vd-pwin-trk,.vd-pwin-hdr .vd-pwin-dot{display:none}
@@ -6050,6 +6053,238 @@ canvas.ds-threshold{cursor:ns-resize}
 }
 @media(pointer:coarse){
  [data-ds-view] [data-si] :is(button,select,summary){min-height:36px}
+}
+/* Signal and performance panels */
+[data-ds-view] .sx-scope{min-width:0;margin:0;overflow:hidden}
+[data-ds-view] .sx-scope canvas[data-sx]{display:block;width:100%;height:clamp(112px,24cqi,174px)!important;max-height:none;border:0;border-radius:0}
+[data-ds-view] .sx-curve{min-width:0;width:100%}
+[data-ds-view] [data-si=shaper] .sx-curve canvas{width:100%;height:clamp(130px,28cqi,210px)!important;max-height:none;display:block;box-sizing:border-box}
+[data-ds-view] [data-si=trackfx]>label{display:flex;align-items:center;gap:10px;color:var(--vd-text);border-block:1px solid var(--ds-line);padding:8px;background:var(--ds-glass)}
+[data-si=trackfx]>label select{flex:1}
+[data-ds-view] [data-si=util] .sx-width{display:grid!important;grid-template-columns:1fr 2fr!important;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--ds-line)}
+[data-ds-view] [data-si=util] .vd-util-sws button{min-height:30px;justify-content:center}
+[data-ds-view] [data-si=phasealign] small{font-size:var(--ds-type);color:var(--vd-muted)}
+[data-ds-view] [data-si=midifx] .vd-scale-leds button{display:grid;place-items:center;font:600 11px var(--vd-mono);height:32px;min-width:0;padding:0}
+[data-si=midifx] .vd-scale-leds button.in{background:var(--ds-glass);color:var(--vd-text)}
+[data-si=midifx] .vd-scale-leds button.root{color:var(--vd-hl);border-color:currentColor}
+[data-si=midifx] .vd-scale-leds button[aria-pressed=true]{box-shadow:inset 0 -3px var(--ds-warm)}
+[data-ds-view] [data-si=midifx] :is(label,button,select,.vd-arp-layout span){font-size:var(--ds-type)!important;min-width:0}
+[data-ds-view] [data-si=midifx] .vd-arp-layout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+[data-si=midifx] .vd-seg-row{flex-wrap:wrap}
+[data-si=midifx] .vd-seg-row button{min-height:26px;flex:1}
+[data-ds-view] [data-si=amp] :is(.vd-amp-flow,.vd-vi-top){flex-wrap:wrap;gap:5px}
+[data-ds-view] [data-si=amp] :is(select,button,.vd-pedal-hd strong,.vd-vi-top label){font-size:var(--ds-type)!important;min-height:23px;display:inline-flex;align-items:center}
+[data-ds-view] [data-si=amp] .vd-amp-pedals{grid-template-columns:repeat(auto-fit,minmax(min(100%,204px),1fr))!important;gap:7px}
+[data-ds-view] [data-si=amp] .vd-pedal{border:1px solid var(--ds-line);background:var(--ds-metal);padding:6px;min-width:0;box-shadow:none}
+[data-ds-view] [data-si=amp] .vd-pedal.on{border-top-color:var(--vd-hl);box-shadow:inset 0 2px var(--vd-hl)}
+[data-ds-view] [data-si=amp] .vd-pedal.sel{outline:1px solid var(--ds-warm);outline-offset:-2px}
+[data-ds-view] [data-si=amp] .vd-pedal-hd{min-height:30px;border-bottom:1px solid var(--ds-line);padding:1px 2px 5px}
+[data-ds-view] [data-si=amp] .vd-amp-knobs{align-items:center}
+.sx-level canvas{width:100%;display:block;height:42px;border-radius:6px}
+@container dsface (max-width:475px){
+ [data-ds-view] [data-si=midifx] .vd-arp-layout{grid-template-columns:minmax(0,1fr)}
+ [data-ds-view] [data-si=midifx] .vd-scale-leds{grid-template-columns:repeat(6,minmax(0,1fr))}
+ [data-ds-view] [data-si=midifx] .vd-arp-layout>div>div{flex-wrap:wrap}
+ [data-ds-view] [data-si=shaper] .sx-curve canvas{height:115px!important}
+}
+/* Playable instruments share the same accent and type scale as the insert strip. */
+[data-stage] .sx-pages{display:flex;align-items:stretch;gap:3px;flex-wrap:wrap;grid-column:1/-1;margin:0;padding:3px;border-radius:7px;background:var(--vd-app);border:1px solid var(--vd-border)}
+[data-stage] .sx-pages .ds-segment{flex:1 0 auto;display:grid;place-items:center;min-height:28px;background:transparent;border:1px solid transparent;font:600 var(--ds-type,12px) system-ui;color:var(--vd-muted);padding:3px 8px}
+[data-stage] .sx-pages .ds-segment:is(:hover,:focus-visible){border-color:var(--vd-hl);color:var(--vd-text)}
+[data-stage] .sx-pages .ds-segment[aria-pressed=true]{background:var(--vd-active-bg);color:var(--vd-active-fg);box-shadow:inset 0 -2px var(--vd-hl)}
+[data-stage] .sx-bank>.sx-rest{display:none!important}
+[data-ds-view=expert] [data-stage] .sx-pages{display:none}
+[data-ds-view=expert] [data-stage] .sx-bank>.sx-rest.vd-knob{display:grid!important}
+@container(max-width:345px){
+ [data-stage].vd-brass .br-head button{white-space:normal;justify-content:center;min-height:32px;padding-inline:2px!important}
+ .vd-pwin-body #vdDevDrum .vd-side-card{grid-template-columns:minmax(0,1fr);padding:4px}
+ .vd-pwin-body #vdDevDrum .vd-drum-knobs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+[data-stage].vd-brass .sx-bank>.br-group:not(.sx-rest),[data-ds-view=expert] [data-stage].vd-brass .sx-bank>.br-group{display:grid!important}
+@container(max-width:510px){
+ [data-stage].vd-brass .br-controls.sx-bank>.br-group{grid-template-columns:1fr}
+ [data-stage].vd-brass .br-controls.sx-bank .br-caption{display:none}
+}
+[data-stage] .sx-bank.vd-vi-knobs,[data-stage] .vp-controls,[data-stage] .br-group .vd-vi-knobs{
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,80px),1fr))!important;align-items:stretch!important;gap:4px!important}
+[data-stage] .sx-bank.vd-vi-knobs,[data-stage] .vp-controls,[data-stage] .br-group{padding:6px!important;border:1px solid var(--ds-line);background:var(--ds-metal);border-radius:8px}
+[data-stage] .br-group .br-caption,[data-stage] .br-group .br-caption strong{color:var(--vd-text)}
+[data-ds-view] [data-stage] :is(.sx-bank,.vp-controls,.vd-drum-knobs) .vd-knob[data-size]{width:100%;--ds-dial:clamp(40px,8cqi,59px);padding:3px 0;gap:4px;display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;grid-template-columns:minmax(0,1fr);box-sizing:border-box}
+[data-ds-view] [data-stage] :is(.sx-bank,.vp-controls,.vd-drum-knobs) .vd-knob[data-size] .vd-knob-dial{width:var(--ds-dial);height:auto;aspect-ratio:1;align-self:center}
+[data-ds-view] [data-stage] :is(.sx-bank,.vp-controls,.vd-drum-knobs) .vd-knob .vd-knob-lbl{color:var(--vd-text);align-self:end;font-size:var(--ds-type)!important}
+[data-ds-view] [data-stage] :is(.sx-bank,.vp-controls,.vd-drum-knobs) .vd-knob .vd-knob-val{align-self:start;font-size:var(--ds-type)!important}
+[data-ds-view] [data-stage] :is(.sx-bank,.vp-controls,.vd-drum-knobs) .vd-knob:not([data-vd-param-edited]) .vd-knob-val{color:var(--vd-hl)!important}
+[data-ds-view] [data-stage] :is(.sx-bank,.vp-controls) .vd-knob .vd-knob-arc{stroke:var(--vd-hl)}
+[data-ds-view] [data-stage] .vp-controls:not(.sx-main) .vd-knob[data-size],[data-ds-view=expert] [data-stage] .sx-bank .vd-knob[data-size],[data-ds-view] [data-stage] .sx-bank.sx-all .vd-knob[data-size]{--ds-dial:38px}
+[data-stage=vguitarpro] .gp>.sx-pages{margin-bottom:5px}
+body[data-theme=light] [data-stage=vguitarpro] .gp .gp-knobs.sx-bank .vd-knob:not([data-vd-param-edited]) .vd-knob-val{color:var(--vd-hl)!important}
+[data-stage=vpiano] .vp-shell details{color:var(--vd-text)}
+[data-stage=vorchestra] .vd-bow-mode label span{color:#f2e7ee}
+.vd-pwin-body #vdDevDrum .vd-pad{justify-content:center}
+[data-stage=vguitar] .vd-vg-tools{gap:6px}
+[data-stage=vguitar] :is(.vd-vg-stage,.vd-vg-tools) button{min-height:24px}
+[data-stage=vpiano] .vp-tabs button,[data-stage=vorchestra] .br-head select{min-height:29px}
+[data-stage=vsampler] .sx-bank-head{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:5px 8px;background:var(--ds-metal);color:var(--vd-text);font:600 var(--ds-type) system-ui;border-radius:6px}
+[data-stage=vsampler] .vd-vs-diag{font-size:var(--ds-type);padding:6px}
+[data-stage=vsampler] .vd-vs-wavecv{height:clamp(108px,21cqi,190px);box-sizing:border-box}
+[data-stage=vsampler] .vd-vs-wavecv.sx-native{cursor:default}
+[data-stage=vsampler] .vd-vi-top :is(select,button){min-height:28px;font-size:var(--ds-type)!important}
+[data-stage=vsampler] .vd-vi-top>.row{min-width:0;flex-wrap:wrap}
+[data-stage=vsampler] .vd-vi-top{flex-wrap:wrap}
+[data-ds-view=compact] [data-stage] :is(.sx-bank,.vp-controls) .vd-knob[data-size]{--ds-dial:34px}
+[data-ds-view] [data-stage=drum] .vd-drum-knobs .vd-knob[data-size]{--ds-dial:42px;background:var(--ds-glass)}
+#vdDevDrum .vd-pad{position:relative;border-top:2px solid color-mix(in srgb,var(--vd-drum-tone,var(--vd-hl)) 52%,var(--vd-border));background:var(--ds-metal,var(--vd-panel))}
+#vdDevDrum .vd-pad.active{border-color:var(--vd-drum-tone,var(--vd-hl));box-shadow:inset 0 0 0 1px var(--vd-drum-tone,var(--vd-hl));background:color-mix(in srgb,var(--vd-drum-tone,var(--vd-hl)) 14%,var(--vd-panel))}
+#vdDevDrum .vd-pad:hover{outline:1px solid var(--vd-hl);outline-offset:-1px}
+#vdDevDrum :is(.vd-side-card,.vd-pads){min-width:0}
+.vd-pwin-body #vdDevDrum #vdPadWaveCanvas{height:70px}
+.vd-pwin-body #vdDevDrum .vd-pads{align-self:stretch;align-content:stretch;grid-template-rows:repeat(4,minmax(50px,1fr));gap:6px}
+.vd-pwin-body #vdDevDrum .vd-pad b{font-size:var(--ds-type,12px)}
+.vd-pwin-body #vdDevDrum .vd-pad small{font-size:10px}
+.vd-pwin-body #vdDevDrum .vd-side-card{border:1px solid var(--vd-border);background:var(--ds-metal)}
+.vd-pwin-body #vdDevDrum .vd-pad-pane :is(button,select){font-size:11px;min-height:23px}
+[data-ds-view] [data-stage]:is(.vd-vi-wrap,#vdDevDrum){container-type:inline-size}
+@container(max-width:490px){
+ [data-stage] .sx-bank.vd-vi-knobs,[data-stage] .vp-controls,[data-stage] .br-group .vd-vi-knobs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ [data-stage=vguitar] .vd-vg-tools{grid-template-columns:minmax(0,1fr)}
+ [data-stage=vsampler] .vd-vs-diag{grid-template-columns:1fr 1fr}
+ [data-stage=vsampler] .vd-vs-diag span:last-child{grid-column:1/-1}
+}
+@container(max-width:745px){
+ .vd-pwin-body #vdDevDrum .vd-drum-layout{grid-template-columns:minmax(0,1fr);height:auto}
+ .vd-pwin-body #vdDevDrum .vd-pads{grid-template-rows:none;grid-auto-rows:minmax(44px,1fr)}
+ .vd-pwin-body #vdDevDrum .vd-step-head,.vd-pwin-body #vdDevDrum .vd-step-head>.row{flex-wrap:wrap;max-width:100%;min-width:0;gap:4px}
+}
+@media(pointer:coarse){
+ [data-stage] .sx-pages .ds-segment{min-height:38px}
+}
+/* Scale the pointer around the dial centre. Keep complete parameter names. */
+#vdSerumHost #s3s_oscGrid .knob :is(.klabel,.kval){display:block;text-align:center!important;white-space:nowrap!important;overflow-wrap:normal!important;letter-spacing:0!important}
+#vdSerumHost .synth:not([data-easy]) #s3s_oscGrid .knob{min-width:0;padding:3px 1px!important;align-items:center!important;gap:2px!important;border-color:transparent!important;background:transparent!important}
+#vdSerumHost .synth:not([data-easy]) #s3s_oscGrid .knob:is(:hover,:focus-within){border-color:var(--vd-border-hi)!important;background:var(--vd-elev)!important}
+#vdSerumHost .synth:not([data-easy]) #s3s_oscGrid .knob .dial{height:28px!important;width:28px!important;flex:none}
+#vdSerumHost .synth:not([data-easy]) #s3s_oscGrid .knob .dial:after{height:7px!important;top:3px!important;transform-origin:50% 11px!important}
+#vdSerumHost .synth:not([data-easy]) #s3s_oscGrid .s2-osc-generate{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px!important}
+#vdSerumHost .synth:not([data-easy]) #s3s_oscGrid .s2-fltknobs .knobs{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px!important}
+#vdSerumHost .synth:not([data-easy]) #s3s_oscGrid .s2-fltdisp{flex:0 0 108px!important;height:108px!important}
+#vdSerumHost .synth:not([data-easy]) #s3s_oscGrid .s2-fltknobs .knob:nth-child(7):last-child{grid-column:2}
+#vdSerumHost .synth:not([data-easy]) #s3s_oscGrid .s2-fltknobs .knob:first-child .kval{font-size:9px!important}
+#vdSerumHost .synth:not([data-easy]) #s3s_oscGrid .s2-osc-generate .knob:has(.s2-knobgear){align-self:center}
+#vdSerumHost .synth:not([data-easy]) #s3s_oscGrid .s2-fltroute button{display:grid!important;place-items:center!important;text-align:center!important}
+#vdSerumHost .synth:not([data-easy]) #s3s_oscGrid>.module{background:var(--vd-panel)!important;border-radius:7px}
+#vdSerumHost .synth:not([data-easy]) #s3s_oscGrid>.module.is-expanded{border-color:var(--vd-hl)!important}
+#vdSerumHost .synth:not([data-easy]) #s3s_oscGrid .modhead{min-height:29px!important}
+/* Native performance sections stay anchored to their instrument. */
+[data-stage] .sx-sections{display:flex;align-items:stretch;flex-wrap:wrap;gap:6px}
+[data-stage] .sx-part{flex:1 1 0;display:flex;flex-direction:column;min-width:0;background:var(--ds-metal);border:1px solid var(--vd-border);border-radius:8px;overflow:hidden}
+[data-stage] .sx-part strong{color:var(--vd-text);padding:6px 9px;font-size:var(--ds-type);font-weight:650;display:flex;gap:7px;align-items:center}
+[data-stage] .sx-part strong:before{content:"";background:var(--vd-hl);width:3px;height:1em;border-radius:3px}
+[data-stage] .sx-part:nth-child(2) strong:before{background:var(--ds-warm)}
+[data-stage] .sx-part>.sx-bank.vd-vi-knobs{border:0;background:none;flex:auto;grid-template-columns:repeat(var(--sx-count),minmax(0,1fr))!important;padding:3px!important;gap:1px!important}
+[data-ds-view] [data-stage] .sx-part .sx-bank .vd-knob[data-size]{--ds-dial:clamp(38px,6.6cqi,56px)}
+[data-stage] .sx-part .vd-knob .vd-knob-lbl{white-space:normal;overflow-wrap:anywhere;line-height:1.15;text-align:center;max-width:100%}
+[data-stage=vperc] .vd-vp-zone{min-height:35px}
+[data-stage=vperc] .vd-vp-zone:focus-visible{outline:2px solid var(--vd-hl)}
+[data-stage].vd-brass .vd-bow-mode label span{color:#f2e7ee}
+@media(min-height:580px){
+ .vd-pwin-body [data-stage].vd-brass>.vd-skb{position:sticky;bottom:0;z-index:4;background:var(--vd-panel);box-shadow:0 -4px 10px #0002}
+ .vd-pwin-body:has([data-stage].vd-brass>.vd-skb:not(.is-collapsed)){scroll-padding-bottom:138px}
+}
+@container(max-width:740px){
+ [data-stage] .sx-sections{display:grid;grid-template-columns:1fr}
+ [data-stage] .sx-part>.sx-bank.vd-vi-knobs{grid-template-columns:repeat(auto-fit,minmax(min(100%,78px),1fr))!important}
+}
+@container(max-width:515px){
+ .vd-pwin-body [data-stage].vd-brass .sx-pages{flex-wrap:nowrap;gap:1px}
+ .vd-pwin-body [data-stage].vd-brass .sx-pages .ds-segment{font-size:10px;padding-inline:1px;min-width:0;flex:1 1 auto;white-space:normal}
+ .vd-pwin-body [data-stage].vd-brass .sx-bank .br-group .vd-knob[data-size]{--ds-dial:32px;gap:1px;padding:1px}
+ [data-stage].vd-brass .br-group .vd-vi-knobs{gap:2px!important}
+ [data-stage].vd-brass .br-head{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ [data-stage].vd-brass .br-head label{min-width:0;grid-column:span 3}
+ [data-stage].vd-brass .br-head button{min-width:0;grid-column:span 2;white-space:normal}
+}
+@container(max-width:345px){
+ [data-stage].vd-brass .br-head button.br-natural:first-of-type{grid-column:span 6}
+ [data-stage].vd-brass .br-head button:not(:first-of-type){grid-column:span 3}
+}
+/* Routing desks share the active workspace palette. */
+.vd-rack-wrap[data-layout]{container-type:inline-size;min-width:0;width:100%;box-sizing:border-box;gap:9px}
+.vd-rack-wrap[data-layout]>.row{flex-wrap:wrap}
+.vd-rack-wrap[data-layout] button[hidden]{display:none!important}
+@media(max-height:820px) and (min-width:800px){
+ .vd-pwin-body [data-stage]:is([data-stage=vstrings],[data-stage=vbass]) .va-strings svg{max-height:74px!important}
+ .vd-pwin-body [data-stage=vperc] .vd-vp-zone{min-height:25px}
+ .vd-pwin-body [data-stage] .sx-part .sx-bank .vd-knob[data-size]{--ds-dial:38px;gap:2px;padding:1px 0}
+ .vd-pwin-body [data-stage] .sx-part strong{padding:4px 6px}
+}
+.vd-rack-wrap[data-layout] .vd-rack-chains{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));align-items:start;gap:8px}
+.vd-rack-wrap[data-layout] .vd-rack-ch{grid-template-columns:28px minmax(0,1fr);padding:7px;background:var(--ds-metal);align-items:start;border-top:2px solid var(--vd-hl)}
+.vd-rack-wrap[data-layout] .vd-rack-ch:nth-child(even){border-top-color:var(--ds-warm)}
+.vd-rack-wrap[data-layout] .vd-rack-ch>div{gap:6px!important}
+.vd-rack-wrap[data-layout] .vd-rack-ch .vd-fx-knobs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.vd-rack-wrap[data-layout=ms] .vd-rack-ch .vd-fx-knobs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.vd-rack-wrap[data-layout] :is(button,select,input:not([type=range],[type=checkbox])){min-height:25px;font-size:var(--ds-type)!important}
+.vd-rack-wrap[data-layout] .vd-rack-macros{background:var(--ds-metal);padding:6px;border:1px solid var(--ds-line);border-radius:8px}
+.vd-rack-wrap[data-layout] .vd-rack-macros .vd-knob{width:100%;background:none!important;border-color:transparent;gap:4px}
+.vd-rack-wrap[data-layout] .vd-rack-macros .vd-knob-dial{width:clamp(36px,10cqi,56px)!important;height:auto!important;aspect-ratio:1}
+.vd-rack-wrap[data-layout] .vd-rack-macros :is(.vd-knob-lbl,.vd-knob-val){font-size:var(--ds-type)!important}
+.sx-paths{display:grid;gap:3px}
+.sx-paths .sx-path{height:auto;padding:6px 9px;display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 9px;text-align:left;background:var(--ds-glass);--ch:var(--vd-hl);color:var(--vd-text)}
+.sx-paths .sx-path:nth-child(even){--ch:var(--ds-warm)}
+.sx-paths .sx-path.idle{--ch:var(--vd-muted)}
+.sx-path :is(b,output){color:var(--ch);font:600 11px var(--vd-mono)}
+.sx-path span{overflow:hidden;text-overflow:ellipsis}
+.sx-path i{position:relative;grid-column:1/-1;height:5px;border-radius:3px;background:linear-gradient(to right,var(--vd-border) calc(var(--a) - var(--fade)),var(--ch) var(--a) var(--b),var(--vd-border) calc(var(--b) + var(--fade)))}
+.sx-paths[style] i:after{content:"";position:absolute;inset:-3px auto -3px var(--cursor);width:2px;background:var(--vd-text);box-shadow:0 0 0 1px var(--vd-app)}
+@container(max-width:325px){
+ .vd-rack-wrap[data-layout] .vd-rack-ch .vd-fx-knobs,.vd-rack-wrap[data-layout] .vd-rack-macros{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+.vd-macro-bank .sx-macro{background:var(--vd-panel);border:1px solid var(--vd-border);border-inline-start:3px solid var(--vd-hl);padding:6px;border-radius:6px}
+.vd-macro-bank .sx-macro small{color:var(--vd-muted)}
+.vd-macro-bank .sx-macro input{accent-color:var(--vd-hl)}
+body dialog:is(#vdModPanel,#vdMatrix,#vdNoteRack){color:var(--vd-text);background:var(--vd-app);border:1px solid var(--vd-border-hi);font:calc(12px * var(--ap-scale,1)) system-ui;border-radius:12px;box-shadow:0 14px 55px #0006}
+body dialog:is(#vdModPanel,#vdMatrix,#vdNoteRack) :is(header,footer,.nr-devices,.card,.nr-scope,#vmGesture){background:var(--vd-panel);color:var(--vd-text);border-color:var(--vd-border-hi)}
+body dialog:is(#vdModPanel,#vdMatrix,#vdNoteRack) :is(header,footer){padding:10px 14px;gap:8px}
+body dialog:is(#vdModPanel,#vdMatrix,#vdNoteRack) :is(header strong,.mr strong,output,.vmIn output,.mtEdit,#mxTotal,#nrInput){color:var(--vd-hl)}
+body dialog:is(#vdModPanel,#vdMatrix,#vdNoteRack) :is(.hint,small,p,#vmGesture label){color:var(--vd-muted)}
+body dialog:is(#vdModPanel,#vdMatrix,#vdNoteRack) :is(button,select,input:not([type=range],[type=checkbox])){min-height:28px;max-width:100%;background:var(--vd-elev);border:1px solid var(--vd-border-hi);color:var(--vd-text);border-radius:6px}
+body dialog:is(#vdModPanel,#vdMatrix,#vdNoteRack) :is(button,select,input):focus-visible{outline:2px solid var(--vd-hl);outline-offset:1px}
+body dialog:is(#vdModPanel,#vdMatrix,#vdNoteRack) :is(input[type=range],input[type=checkbox]){accent-color:var(--vd-hl)}
+body dialog:is(#vdModPanel,#vdMatrix,#vdNoteRack) :is(button[aria-pressed=true],button.primary,button.mint,.card.current){color:var(--vd-active-fg);border-color:var(--vd-hl);background:var(--vd-active-bg)}
+body dialog#vdModPanel .card.current{background:color-mix(in srgb,var(--vd-hl) 9%,var(--vd-panel));color:var(--vd-text)}
+body dialog#vdModPanel :is(.mc,.vmFields){gap:6px}
+body dialog#vdModPanel :is(.mc,.vmFields)>label{border:1px solid var(--vd-border);border-radius:7px;padding:6px 8px;background:var(--vd-panel)}
+body dialog#vdModPanel .types button{line-height:1.3;padding:6px 4px}
+body dialog#vdModPanel .dest{padding:8px;background:var(--vd-panel);border:1px solid var(--vd-border);border-radius:8px;margin:4px 0}
+body dialog#vdModPanel #vmBank .card{background-image:linear-gradient(to right,var(--vd-hl) var(--amount),var(--vd-border) var(--amount));background-position:bottom;background-size:100% 4px;background-repeat:no-repeat}
+.vmScenesAB{display:flex;align-items:center;justify-content:space-between;font:600 11px var(--vd-mono);gap:5px;flex-wrap:wrap;padding:4px;color:var(--vd-text)}
+body dialog#vdMatrix .mtRow{margin:5px 0;border:1px solid var(--vd-border);border-radius:8px;background:var(--vd-panel)}
+body dialog#vdMatrix .mtRow:hover{border-color:var(--vd-hl)}
+body dialog#vdMatrix .mtRow .mtRoute{border-color:var(--vd-hl)}
+body dialog#vdMatrix .mtRow .mtMuted{border-color:var(--vd-border-hi);color:var(--vd-muted)}
+body dialog#vdMatrix .mtRow .mtMissing{border-color:var(--vd-amber);color:var(--vd-text);border-left-style:dashed}
+.mtSpan{grid-column:1/-1;height:5px;position:relative;--tone:var(--vd-hl);border-radius:4px;background:linear-gradient(to right,var(--vd-border) var(--start),var(--tone) var(--start) var(--end),var(--vd-border) var(--end))}
+.mtSpan.descending{--tone:var(--vd-amber)}
+.mtSpan:before{content:"";position:absolute;top:-1px;left:clamp(0px,var(--end),100% - 6px);width:6px;height:7px;background:var(--tone);border-radius:2px}
+.mtSpan.descending:before{left:clamp(0px,var(--start),100% - 6px)}
+body dialog#vdNoteRack .nr-list button{padding:9px 10px;gap:8px;border-color:var(--vd-border-hi);background:var(--vd-panel);color:var(--vd-text)}
+body dialog#vdNoteRack section,body dialog#vdNoteRack .nr-grid.check{background:var(--vd-app);color:var(--vd-text)}
+body dialog#vdNoteRack section+section{background:var(--vd-panel)}
+body dialog#vdNoteRack :is(label,.nr-devices .nr-line label){color:var(--vd-text)}
+body dialog#vdNoteRack .nr-devices strong,body dialog#vdNoteRack .nr-grid output{color:var(--vd-hl)}
+body dialog#vdNoteRack .nr-list button[aria-pressed=true]{background:color-mix(in srgb,var(--vd-hl) 9%,var(--vd-panel));color:var(--vd-text);border-color:var(--vd-hl);box-shadow:inset 3px 0 var(--vd-hl)}
+body dialog:is(#vdNoteRack,#vdModPanel) button[aria-pressed=true] small{color:inherit}
+body dialog#vdNoteRack .nr-list button.hit small{color:var(--vd-hl)}
+body dialog#vdNoteRack .nr-list button:not(.hit) i u{opacity:.58}
+body dialog#vdNoteRack .nr-list button.hit span::before{content:"● ";color:var(--vd-hl)}
+body dialog#vdNoteRack .nr-list i{height:6px;border-radius:2px;margin:2px 0 2px 34px;background:var(--vd-border-hi);overflow:visible}
+body dialog#vdNoteRack .nr-list i u{background:var(--vd-hl);border-radius:2px}
+body dialog#vdNoteRack i[data-zip=vel] u{background:var(--vd-amber)}
+body dialog#vdNoteRack .nr-list i:before{content:attr(data-tag);position:absolute;left:-34px;top:-4px;font:10px var(--vd-mono);color:var(--vd-muted)}
+body dialog#vdNoteRack .nr-list i:after{content:"";position:absolute;inset:-2px auto -2px var(--pos);width:2px;background:var(--vd-text);box-shadow:0 0 0 1px var(--vd-panel)}
+@media(max-width:540px){
+ body dialog:is(#vdModPanel,#vdMatrix,#vdNoteRack) :is(header,footer){padding:7px;gap:4px}
+ body dialog#vdModPanel .mc{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -8165,6 +8400,9 @@ Abre el menú contextual de una perilla compatible o de su carril y elige **Edit
 - **Vistas de dispositivo.** Compact prioriza el trabajo en cadena. Console da más espacio a los controles. Expert muestra la latencia declarada, la ruta de la pista y el acceso a modulación. Usa «Ir al control» para enfocar un mando. La vista es local a la instancia abierta y no modifica el preset ni el audio. El menú de tres puntos muestra las acciones de orden y eliminación.
 - **Consola de Glue Compressor Pro.** Umbral y Makeup permanecen junto a la aguja GR. En Principal ajusta Ratio, Attack, Release y Mix. En Dinámica están Knee, Límite, Auto release, Memoria y Retorno rápido. En Detector elige el sidechain y comprueba la señal. En Color ajusta Circuito, Drive, Calidez, Asimetría y Salida. En Expert, IN y OUT muestran picos de muestra estéreo en dBFS durante reproducción monitorizada. La aguja de reducción usa dB y no equivale al nivel de entrada ni a una medida de true peak.
 - **Perillas.** El anillo exterior muestra intervalos de modulación asignados. El indicador ∿ identifica una curva escrita. Abre Modulación para inspeccionar su efecto y sus fuentes.
+- **Tiempo, fase y señal.** En Track Delay & Space arrastra L para el tiempo y R para la proporción de los ecos. La vista calcula repeticiones sin filtrado ni ducking. Phase Alignment muestra la fase del filtro All-pass y el retardo en muestras por separado. Utility mide la salida estéreo y su correlación durante la reproducción. V-Amp muestra los picos de entrada y salida sumados a mono en ventanas de 1024 muestras. No son mediciones de True Peak.
+- **Interpretación.** Prueba una tecla en MIDI Scale / Chord / Arp para ver cuatro pulsos sin escribir notas. En ambas guitarras y en V-Orchestral Strings usa las secciones para editar grupos de perillas o Todo para abrirlas juntas. V-Sampler muestra la respuesta nominal del filtro cuando se usa el banco sintetizado y la onda del audio al cargar un WAV.
+- **Instrumentos y racks.** En V-Brass y V-Woodwinds abre Todo para comparar las cuatro secciones. En Instrument Rack y MIDI Effect Rack las tres franjas indican nota, velocidad y selector de cada ruta. En Parallel FX y Mid/Side haz clic en una ruta para ir a su cadena. El porcentaje del selector describe el peso de su zona y excluye el volumen de la rama. En la matriz revisa el sentido de los rangos y en Macros compara los valores guardados de A y B antes de interpolar.
 - **Ecualización y color.** En EQ Eight arrastra una banda y consulta la frecuencia y la ganancia. En Dynamic EQ Pro mueve un punto en horizontal para ajustar frecuencia y en vertical para cambiar el rango. La barra de cada banda indica el cambio medido. En V-Resonance arrastra los extremos del detector, en V-Bass Harmonics el corte y en Comb Feedback la afinación o la amortiguación. Los espectros en vivo son mono. Cuando se muestran dos curvas, la entrada es gris y la salida usa el acento del tema. En Comb Feedback, Respuesta calcula la curva estática. En V-Tape, Cabezal muestra únicamente la respuesta lineal del cabezal y excluye la saturación y la mezcla. En Expert puedes localizar un parámetro de otra banda o abrir su sección desde el selector.
 - **Producción vocal.** V-Tune distingue la entrada del objetivo. V-Harmony indica notas de salida, V-Doubler los desfases y V-Vocal Align el desplazamiento. En V-Denoise y V-DeReverb las 32 barras muestran muestras de la atenuación espectral aplicada. V-Vocal Clean muestra las correcciones y el vocoder la envolvente del modulador. En V-Rider puedes elegir una referencia y seguir el historial de ganancia. Las lecturas en vivo necesitan reproducción y señal en la ruta correspondiente.
 - **Paneles de dinámica.** En Console, arrastra el punto de umbral de Glue Comp, las líneas de apertura y cierre de Gate adaptativo, el centro del De-Esser adaptativo o la forma orientativa de Transient Classic. El teclado ajusta las mismas perillas. En Shaper Pro multibanda y Multiband Dynamics, pulsa una franja del espectro para elegir banda o arrastra los cruces. Expert añade cuatro segundos de historial de ganancia con la banda activa resaltada. En Multiband 3B arrastra los cruces y usa Solo para aislar. El espectro de entrada y los picos IN/OUT de transitorios son lecturas mono de monitorización, no mediciones de pico real. El historial comienza al mostrar el panel durante la reproducción y se reinicia al detenerla.
@@ -9386,7 +9624,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1173 parámetros de 48 familias en v252. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1173 parámetros de 48 familias en v253. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -26264,7 +26502,8 @@ function drawShaperCanvas(cv, dev){
    if(!playbackState.playing)return null;
    const nd=_liveDevNodes.get(dev.id), ctx=window.__vdCtx;
    if(p.trigMode==='follower'&&nd?.follAn){
-    const arr=new Float32Array(nd.follAn.fftSize); nd.follAn.getFloatTimeDomainData(arr);
+    if(cv.followerSamples?.length!==nd.follAn.fftSize)cv.followerSamples=new Float32Array(nd.follAn.fftSize);
+    const arr=cv.followerSamples;nd.follAn.getFloatTimeDomainData(arr);
     let pk=0; for(let i=0;i<arr.length;i++)pk=Math.max(pk,Math.abs(arr[i]));
     const led=document.querySelector(`[data-shaperled="${dev.id}"]`);
     if(led)led.classList.toggle('is-on',pk>0.03);
@@ -26436,6 +26675,7 @@ function drawTransCanvas(cv,dev){
 }
 
 function drawUtilCanvas(cv,dev){
+ if(cv?.dataset.sx)return;
  if(!cv||!dev)return;
  const hd=window.vdSyncCanvasHD?window.vdSyncCanvasHD(cv):{g:cv.getContext('2d'),w:cv.width,h:cv.height};
  if(!hd)return;
@@ -26876,6 +27116,8 @@ const vdParameterChanges=(()=>{
    const tab=VigilioPiano.controlPage(key);
    view.root.querySelector('[data-vp-tab="'+tab+'"]')?.click();
   }
+  const hiddenBank=view.root.querySelector('[data-vip="'+CSS.escape(key)+'"]')?.closest('.sx-rest');
+  if(hiddenBank&&!hiddenBank.getClientRects().length)hiddenBank.revealControl?.();
   if(expressiveInstrument(view.rec.owner.pluginId)){
    const page=Array.from(view.root.querySelectorAll('[data-vip]')).find(el=>el.dataset.vip===key)?.closest('[data-br-page]');
    if(page&&!page.getClientRects().length)view.root.querySelector('[data-br-tab="'+page.dataset.brPage+'"]')?.click();
@@ -27264,6 +27506,7 @@ const studioDynamics=(()=>{
  function release(s){
   if(!s)return;
   for(const tap of s.taps||[])try{tap.src.disconnect(tap.an);}catch{}
+  if(s.split){try{s.source.scopePair.after.disconnect(s.split);}catch{}s.split=null;}
   s.taps=null;s.source=null;s.points=0;s.start=0;s.last=0;
  }
  function attach(s,nd){
@@ -27271,10 +27514,13 @@ const studioDynamics=(()=>{
   release(s);s.source=nd;
   if(!nd||!nd.scopePair)return;
   const {before,after}=nd.scopePair;
-  const inputs=s.model?[]:s.wave||s.compare?[before,after]:s.spectrum?[before]:[];
-  s.taps=inputs.map(src=>{
+  if(s.stereo){
+   s.split=after.context.createChannelSplitter(2);after.connect(s.split);
+  }
+  const inputs=s.split?[s.split,s.split]:s.model?[]:s.wave||s.compare?[before,after]:s.spectrum?[before]:[];
+  s.taps=inputs.map((src,i)=>{
    const an=src.context.createAnalyser();
-   an.fftSize=s.fft||2048;an.smoothingTimeConstant=.58;src.connect(an);
+   an.fftSize=s.fft||2048;an.smoothingTimeConstant=.58;src.connect(an,s.split?i:0);
    return {src,an,samples:new Float32Array(s.wave?an.fftSize:an.frequencyBinCount)};
   });
  }
@@ -27296,7 +27542,7 @@ const studioDynamics=(()=>{
   const now=performance.now();
   if(now-lastFrame<40)return;
   lastFrame=now;
-  for(const cv of visible)update(cv);
+  for(const cv of visible)if(!state.get(cv)?.static)update(cv);
  }
  function reset(){
   for(const cv of visible){release(state.get(cv));if(cv.isConnected)paint(cv);}
@@ -27305,7 +27551,7 @@ const studioDynamics=(()=>{
  function update(cv){
   const s=state.get(cv);
   if(!cv.isConnected){release(s);visible.delete(cv);return;}
-  const nd=!document.hidden&&playbackState.playing&&s.d.on?_liveDevNodes.get(s.d.id):null;
+  const nd=!s.static&&!document.hidden&&playbackState.playing&&s.d.on?_liveDevNodes.get(s.d.id):null;
   attach(s,nd||null);
   paint(cv);
  }
@@ -27615,7 +27861,7 @@ const studioDynamics=(()=>{
 })();
 // Inserts share the same live tap lifecycle and editing path as the dynamics panels.
 const studioInserts=(()=>{
- const types=new Set(["eq8","dyneq","resonance","sat","tape","bassharm","combfb","colour","tune","harmony","doubler","vocalalign","denoise","dereverb","vocalclean","vocoder","rider"]);
+ const types=new Set(["trackfx","util","phasealign","shaper","midifx","amp","eq8","dyneq","resonance","sat","tape","bassharm","combfb","colour","tune","harmony","doubler","vocalalign","denoise","dereverb","vocalclean","vocoder","rider"]);
  const make=(tag,name,text)=>Object.assign(document.createElement(tag),{className:name,...(text==null?{}:{textContent:text})});
  const voice={
   tune:['speed','strength'],harmony:['voices','degree'],doubler:['delayMs','width'],vocalalign:['rangeMs','strength'],
@@ -27626,6 +27872,183 @@ const studioInserts=(()=>{
  const attr=k=>'input[data-devp$=":'+k+'"]';
  function fold(title,items){
   const group=make('details','si-fold');group.append(make('summary','',title),...items);return group;
+ }
+ // Measurement taps terminate at the analyser. Static editors use no Web Audio nodes.
+ const midiInputs=new WeakMap();
+ function deskPlot(cv,s){
+  const {g,w,h}=window.vdSyncCanvasHD(cv);
+  if(w<2||h<2)return;
+  const {d,taps,value}=s,p=d.params,pal=studioSurface.palette(cv);
+  const sr=window.__vdCtx?.sampleRate||48000;
+  const live=!!taps?.length;
+  if(cv.dataset.live!==String(live))cv.dataset.live=String(live);
+  const say=t=>{if(value.textContent!==t)value.textContent=t;};
+  const line=(x,y,a,b,c=pal.line,size=1)=>{
+   g.beginPath();g.strokeStyle=c;g.lineWidth=size;g.moveTo(x,y);g.lineTo(a,b);g.stroke();
+  };
+  const text=(t,x,y,c=pal.muted)=>{
+   g.fillStyle=c;g.fillText(t,clamp(x,4,Math.max(4,w-g.measureText(t).width-4)),y);
+  };
+  g.fillStyle=pal.bg;g.fillRect(0,0,w,h);g.font='bold 10px monospace';
+  if(d.type==='util'){
+   const mid=w/2,r=Math.min(w,h)*.41,cy=h/2;
+   for(const radius of [r*.5,r]){
+    g.strokeStyle=pal.line;g.beginPath();g.arc(mid,cy,radius,0,2*Math.PI);g.stroke();
+   }
+   line(mid,6,mid,h-6);line(mid-r,cy,mid+r,cy);
+   for(const dir of [-1,1]){
+    line(mid+dir*r*.74,cy-r*.74,mid-dir*r*.74,cy+r*.74);
+    text(dir<0?'L':'R',mid+dir*(r*.74+10)-3,cy-r*.74);
+   }
+   text('M',mid-3,11);text('S',mid+r+5,cy+4);
+   let lr=0,ll=0,rr=0;
+   if(live){
+    const [a,b]=taps;for(const t of taps)t.an.getFloatTimeDomainData(t.samples);
+    g.beginPath();g.lineWidth=1;g.strokeStyle=pal.accent;
+    for(let i=0;i<a.samples.length;i++){
+     const l=a.samples[i],rgt=b.samples[i];
+     lr+=l*rgt;ll+=l*l;rr+=rgt*rgt;
+     g.lineTo(mid+r*(rgt-l)*.5,cy-r*(l+rgt)*.5);
+    }
+    g.stroke();
+   }
+   const rho=ll*rr>1e-12?clamp(lr/Math.sqrt(ll*rr),-1,1):null;
+   say(rho===null?'ρ  —':'ρ  '+rho.toFixed(2));
+   line(9,h-6,w-9,h-6,pal.line,3);
+   if(rho!=null)line(mid,h-6,mid+(mid-9)*rho,h-6,rho<0?pal.hot:pal.accent,3);
+   return;
+  }
+  if(d.type==='trackfx'){
+   const l=p.dlTime,r=clamp(l*p.dlRatio/100,20,1200),cycle=l+r;
+   const span=s.span=s.dragSpan||Math.max(1000,Math.ceil(1.6*cycle/250)*250);
+   const x=t=>30+t/span*(w-45),center=(h-14)*.5;
+   say('L '+l+' · R '+(+r.toFixed(2))+' ms');
+   for(let i=0;i<=4;i++){
+    const a=x(i*span/4);line(a,4,a,h-18);text(Math.round(i*span/4)+'',a-9,h-4);
+   }
+   for(const side of [0,1]){
+    const y=side?1.5*center:.5*center,c=side?pal.hot:pal.accent;
+    line(30,y,w-8,y);text(side?'R':'L',6,y+3,c);
+    // Cross feedback, so the first repeat switches channels.
+    for(let j=0;j<32;j++){
+     const t=(j>>1)*cycle+(j%2?cycle:side?r:l);
+     if(t>span)break;
+     const level=p.dlMix/100*(p.dlFb/100)**j;
+     if(j&&level<.003)break;
+     const amp=Math.sqrt(level)*center*.46;
+     line(x(t),y-amp,x(t),y+amp,c,j?2:4);
+     if(!j){g.fillStyle=c;g.beginPath();g.arc(x(t),y,4,0,Math.PI*2);g.fill();}
+    }
+   }
+   return;
+  }
+  if(d.type==='phasealign'){
+   // Unwrapped phase of the all-pass section only. Delay is shown separately
+   // in fractional frames, avoiding a visually aliased wrapped phase trace.
+   const f=clamp(p.freq??300,25,18000),q=clamp(p.q??.7,.1,8),k=2*Math.PI/sr;
+   const c=Math.cos(k*f),alpha=Math.sin(k*f)/(2*q);
+   const y=angle=>12+angle/360*(h-34);
+   say(+(sr*p.delayMs/1000).toFixed(3)+' smp · '+(p.invert?'−':'+'));
+   for(const n of [0,180,360]){line(0,y(n),w,y(n));text((n?-n:0)+'°',2,y(n)-2);}
+   for(const n of [100,1000,10000]){const a=w*log(n);line(a,10,a,h-19);text(fmt(n),a-9,h-5);}
+   g.beginPath();g.strokeStyle=pal.accent;g.lineWidth=2;
+   for(let i=0;i<=w;i++){
+    const omega=k*20*1000**(i/w);
+    if(omega>Math.PI)break;
+    const angle=p.rotate?360/Math.PI*Math.atan2(alpha*Math.sin(omega),Math.cos(omega)-c):0;
+    g.lineTo(i,y(angle));
+   }
+   g.stroke();const a=w*log(f);line(a,10,a,h-18,pal.hot);
+   text(f+' Hz',a+6,y(180)+14,pal.hot);
+   if(!p.rotate)text('All-pass OFF',w*.28,y(180)-10);
+   return;
+  }
+  if(d.type==='midifx'){
+   const input=midiInputs.get(d)??(60+(+p.root||0));
+   const events=applySingleMidiFx({...d,on:true,limit:256},[{s:0,p:input,d:16,v:100}]);
+   const name=m=>NOTE_NAMES[m%12]+(Math.floor(m/12)-1);
+   const pitches=[...new Set(events.map(n=>n.p))].sort((a,b)=>b-a);
+   const hi=Math.max(input,...pitches),lo=Math.min(input,...pitches),step=(h-16)/Math.max(4,hi-lo+1);
+   const y=n=>h/2+((lo+hi)/2-n)*step;
+   const x=t=>38+t/16*(w-44);
+   for(let i=0;i<=16;i++)line(x(i),0,x(i),h,i%4?pal.line:pal.muted);
+   let last=-15;
+   for(const n of pitches)if(y(n)-last>11){text(name(n),5,y(n)+3);last=y(n);}
+   for(const n of events){
+    const size=clamp(step*.75,2,13);
+    g.fillStyle=n.p===input?pal.hot:pal.accent;
+    g.fillRect(x(n.s)+1,y(n.p)-size/2,Math.max(1,x(n.d)-40),size);
+   }
+   say(name(input)+' → '+events.length+' MIDI');
+  }
+ }
+ function deskScope(panel,d,cv){
+  const type=d.type;
+  const labels={util:['Salida · M/S','Output · M/S'],trackfx:['Ecos · ms','Echoes · ms'],phasealign:['Fase · All-pass','Phase · All-pass'],midifx:['Ejemplo · 4 pulsos','Preview · 4 beats']};
+  const unit=make('div','ds-scope sx-scope'),head=make('div','ds-legend'),value=make('span','ds-read');
+  head.append(make('span','',apLanguage(...labels[type])),value);
+  cv??=make('canvas','');cv.dataset.sx=type;
+  cv.setAttribute('role','img');cv.setAttribute('aria-label',head.firstChild.textContent);
+  unit.append(head,cv);
+  const s={d,value,draw:deskPlot,static:type!=='util',stereo:type==='util',wave:type==='util',fft:1024};
+  if(type==='trackfx'||type==='phasealign'){
+   cv.className='ds-cross';
+   cv.title=type==='trackfx'?apLanguage('Arrastra L para el tiempo o R para la proporción. Modelo sin filtrado ni ducking.','Drag L for time, R for ratio. Model excludes filtering and ducking.'):apLanguage('Arrastra la frecuencia. Retardo e inversión se indican por separado.','Drag frequency. Offset and polarity are shown separately.');
+   cv.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    const r=cv.getBoundingClientRect();
+    if(type==='phasealign'){
+     studioDynamics.drag(cv,e,panel,'freq',ev=>20*1000**clamp((ev.clientX-r.left)/r.width,0,1));return;
+    }
+    const ratio=e.clientY-r.top>(r.height-14)/2;
+    s.dragSpan=s.span;
+    studioDynamics.drag(cv,e,panel,ratio?'dlRatio':'dlTime',ev=>(ev.clientX-r.left-30)*s.dragSpan/(r.width-45)*(ratio?100/d.params.dlTime:1));
+    cv.addEventListener('lostpointercapture',()=>{s.dragSpan=0;studioSurface.frame(cv,studioDynamics.paint);},{once:true});
+   };
+  }
+  if(type==='midifx'){
+   const notes=panel.querySelector('.vd-scale-leds');
+   [...notes.children].forEach((led,i)=>{
+    const btn=psButton(led.textContent,()=>{
+     midiInputs.set(d,60+i);sync();studioSurface.frame(cv,studioDynamics.paint);
+    },led.className);
+    btn.title=apLanguage('Probar entrada ','Preview input ')+led.textContent+'4';led.replaceWith(btn);
+   });
+   function sync(){[...notes.children].forEach((b,i)=>b.setAttribute('aria-pressed',String((midiInputs.get(d)??(60+(+d.params.root||0)))===60+i)));}
+   sync();unit.append(notes);
+  }
+  studioDynamics.observe(cv,s);
+  const redraw=()=>studioSurface.frame(cv,studioDynamics.paint);
+  panel.addEventListener('input',redraw);
+  panel.addEventListener('change',redraw);
+  panel.addEventListener('click',redraw);
+  return unit;
+ }
+ function pedalMeter(panel,d){
+  const cv=make('canvas',''),meters=panel.querySelectorAll('.vd-amp-mtr');
+  for(const meter of meters)meter.remove();
+  const bar=make('div','sx-level');
+  cv.setAttribute('aria-label',apLanguage('Picos mono de entrada y salida en dBFS','Mono input and output peaks in dBFS'));
+  bar.append(cv);panel.querySelector('.vd-amp-flow').after(bar);
+  studioDynamics.observe(cv,{d,wave:true,fft:1024,draw(cv,s){
+   const {g,w,h}=window.vdSyncCanvasHD(cv),pal=studioSurface.palette(cv);
+   g.fillStyle=pal.bg;g.fillRect(0,0,w,h);g.font='bold 10px monospace';
+   const live=String(!!s.taps?.length);
+   if(cv.dataset.live!==live)cv.dataset.live=live;
+   for(let j=0;j<2;j++){
+    const tap=s.taps?.[j],y=h*(j+.5)/2;
+    let peak=0;
+    if(tap){
+     tap.an.getFloatTimeDomainData(tap.samples);
+     for(const sample of tap.samples)peak=Math.max(peak,Math.abs(sample));
+    }
+    const db=20*Math.log10(peak),width=w-132;
+    g.fillStyle=pal.muted;g.fillText(j?'OUT · M':'IN  · M',7,y+3);
+    g.fillStyle=pal.line;g.fillRect(59,y-3,width,6);
+    g.fillStyle=db>=0?pal.hot:pal.accent;g.fillRect(59,y-3,width*clamp(1+db/60,0,1),6);
+    g.fillText(db>-100?db.toFixed(1)+' dB':'— dB',w-65,y+3);
+   }
+  }});
  }
  function bandReadout(cv,d){
   const head=make('div','si-eq-head');
@@ -27866,7 +28289,7 @@ const studioInserts=(()=>{
  function mount(body,d){
   const type=d.type;
   if(!types.has(type))return;
-  const panel=body.querySelector(':scope > :is(.vd-fx-body,.vd-dyn,.vd-colour-device,.vd-eq-wrap)');
+  const panel=body.querySelector(':scope > :is(.vd-fx-body,.vd-dyn,.vd-colour-device,.vd-eq-wrap,.vd-amp-wrap)');
   if(!panel||panel.dataset.si)return;
   panel.dataset.si=type;
   const dial=key=>panel.querySelector(attr(key))?.closest('.vd-knob');
@@ -27883,6 +28306,48 @@ const studioInserts=(()=>{
    middle.classList.add('ds-center');
    row.append(a,middle,b);
   };
+  if(type==='trackfx'){
+   const row=panel.querySelector('.vd-fx-knobs');
+   const a=make('div','si-row'),b=make('div','si-row');
+   panel.querySelector('.row').remove();
+   hero(row,'dlTime',deskScope(panel,d),'dlRatio');
+   a.append(dial('dlFb'),dial('dlMix'),dial('hiCut'),dial('duck'));
+   b.append(dial('revPre'),dial('revMix'));arrange(a);arrange(b);
+   row.replaceWith(a);panel.append(b);
+   return;
+  }
+  if(type==='util'){
+   const cv=panel.querySelector('canvas'),row=panel.querySelector('.vd-fx-knobs');
+   hero(row,'gainDb',deskScope(panel,d,cv),'width');
+   row.append(panel.querySelector('.vd-util-sws'));row.classList.add('sx-width');
+   return;
+  }
+  if(type==='phasealign'){
+   const row=panel.querySelector('.dyn-grid');
+   row.before(deskScope(panel,d));arrange(row);
+   for(const k of row.querySelectorAll('.vd-knob'))k.dataset.size='main';
+   return;
+  }
+  if(type==='midifx'){
+   const row=panel.querySelector('.row');
+   row.after(deskScope(panel,d));dial('arpGate').dataset.size='main';
+   return;
+  }
+  if(type==='shaper'){
+   const cv=panel.querySelector('canvas'),row=panel.querySelector('.vd-fx-knobs');
+   const wrap=make('div','sx-curve');cv.before(wrap);wrap.append(cv);
+   hero(wrap,'depth',wrap,'mix');
+   arrange(row);return;
+  }
+  if(type==='amp'){
+   pedalMeter(panel,d);
+   for(const item of panel.querySelectorAll('.vd-pedal')){
+    for(const k of item.querySelectorAll('.vd-knob'))k.dataset.size='main';
+    const btn=item.querySelector('.vd-sw');
+    if(btn)btn.setAttribute('aria-label',item.querySelector('strong').textContent);
+   }
+   return;
+  }
   const grid=panel.querySelector(':scope > .dyn-grid:not([data-dyn-band])');
   if(type==='eq8'){
    const cv=panel.querySelector('[data-eqcv]');
@@ -28017,7 +28482,118 @@ const studioInserts=(()=>{
   const pair=type==='tape'?['drive','memory']:type==='bassharm'?['frequency','amount']:type==='combfb'?['frequency','feedback']:['mix',d.params.colourMode==='harmonic'?'transient':'resonance'];
   hero(null,pair[0],scope(panel,d),pair[1]);arrange(row);
  }
- return {types,mount};
+ // Device-specific performance pages are UI state. Keep native nodes and all
+ // their listeners in place so that switching views never re-triggers a note.
+ const performancePages=new WeakMap();
+ function performancePanel(body,track,floating){
+  const kind=track.kind==='vinst'?track.pluginId:track.kind;
+  if(!['vguitar','vguitarpro','vpiano','vorchestra','vsampler','drum','serum','vbrass','vwoodwinds','vwinds','vkeys','vstrings','vbass','vperc'].includes(kind))return;
+  const root=body.querySelector(':scope > .vd-vi-wrap,:scope > #vdDevSerum,:scope > #vdDevDrum');
+  if(!root||root.dataset.stage)return;
+  root.dataset.stage=kind;
+  if(kind==='serum')return;
+  if(kind==='drum'){
+   for(const k of root.querySelectorAll('.vd-drum-knobs .vd-knob'))k.dataset.size='main';
+   return;
+  }
+  if(kind==='vsampler'){
+   const cv=root.querySelector('.vd-vs-wavecv');
+   if(cv){
+    const p=track.pluginParams,zones=p.useStarter?[]:(p.zones||[]);
+    const z=zones[clamp(p.selZoneIdx??0,0,Math.max(0,zones.length-1))];
+    const asset=z&&MediaPool.get(z.assetId);
+    const head=make('div','sx-bank-head');
+    const source={quena_multi:'V-Andes Winds · Quena',charango_multi:'V-Andes Strings · Charango',strat_multi:'V-Chicha Guitar · Clean',cumbia_perc_multi:'V-Percussion'};
+    const bank=source[p.bank]||'V-Andes Winds · Quena';
+    const action=root.querySelector('[data-vstab=sound]');
+    const text=asset?apLanguage('Muestra','Sample'):z?apLanguage('Archivo pendiente','Missing file'):bank;
+    head.append(make('strong','',text));
+    if(asset)head.append(make('span','',Number(asset.duration||0).toFixed(2)+' s · '+asset.channels.length+' ch'));
+    else if(!z&&action){
+     head.append(psButton(apLanguage('Editar filtro','Edit filter'),()=>action.click(),'ds-segment'));
+     cv.classList.add('sx-native');cv.title=apLanguage('Respuesta del filtro base del banco','Base filter response of the bank');
+    }
+    cv.before(head);
+   }
+   return;
+  }
+  if(kind==='vpiano'){
+   for(const group of root.querySelectorAll('.vp-controls')){
+    if(group.querySelector('[data-vip=bright]'))group.classList.add('sx-main');
+   }
+   return;
+  }
+  const sections={
+   vwinds:[['Soplo y caña','Air and reed','breath chiff pressure turbulence bright'],['Fraseo y nivel','Phrasing and level','vibrato vibSpeed vibRise glide expression gain']],
+   vstrings:[['Cuerdas y caja','Strings and body','detune body bright gain'],['Pulsación','Touch','touchVar damping resonance spacing']],
+   vkeys:[['Timbre y envolvente','Tone and envelope','cutoff musette detune bendIn attack release'],['Interpretación','Performance','touch movement expression gain']],
+   vbass:[['Ataque y cuerpo','Attack and body','pickup pickAtk tone decay gain'],['Subgrave','Sub bass','subBoost subTrim subVel'],['Articulación','Articulation','slideMs falloff attackBite']],
+   vperc:[['Golpe y variación','Stroke and variation','tune humanize punch edge'],['Resonancia y sala','Resonance and room','ring room gain']]
+  }[kind];
+  if(sections){
+   const rows=[...root.querySelectorAll(':scope > .vd-vi-knobs')];
+   if(!rows.length)return;
+   const group=make('div','sx-sections');
+   const knobs=rows.flatMap(row=>[...row.children]);
+   if(!knobs.length||knobs.some(el=>!el.matches('.vd-knob')))return;
+   rows[0].before(group);
+   for(const [es,en,keys] of sections){
+    const selected=knobs.filter(el=>keys.split(' ').includes(el.querySelector('[data-vip]')?.dataset.vip));
+    if(!selected.length)continue;
+    const part=make('section','sx-part');
+    const strip=make('div','vd-vi-knobs sx-bank');
+    strip.style.setProperty('--sx-count',selected.length);
+    part.style.flexGrow=selected.length;
+    strip.append(...selected);
+    part.append(make('strong','',apLanguage(es,en)),strip);
+    group.append(part);
+   }
+   for(const row of rows)if(!row.childElementCount)row.remove();
+   return;
+  }
+  const orchestra=['vorchestra','vbrass','vwoodwinds'].includes(kind);
+  const bank=root.querySelector(orchestra?'.br-controls':kind==='vguitar'?':scope > .vd-vi-knobs':'.gp[data-view="0"]>.gp-knobs');
+  if(!bank)return;
+  const groups=orchestra?[...bank.querySelectorAll('.br-group')].map(el=>[el.querySelector('.br-caption')?.textContent.trim(),[el]]):
+   (kind==='vguitar'?[
+    [apLanguage('Púa y tono','Pick and tone'),'pickBright pickSnap tone bodyMix sustain'],
+    [apLanguage('Fraseo','Phrasing'),'strumMs pluckBend linkMs touchVar'],
+    ['Vibrato','tremolo vibrato vibSpeed vibRise']
+   ]:[
+    [apLanguage('Timbre','Tone'),'tone pick body gain capo'],
+    [apLanguage('Respuesta','Response'),'attack sustain release tension resonance'],
+    [apLanguage('Circuito','Circuit'),'height cable noise hum width']
+   ]).map(([title,keys])=>[title,keys.split(' ').map(k=>bank.querySelector('[data-vip="'+k+'"]')?.closest('.vd-knob')).filter(Boolean)]);
+  if(!groups.length||groups.some(([name,els])=>!name||!els.length))return;
+  const nav=make('div','sx-pages');
+  nav.setAttribute('role','group');nav.setAttribute('aria-label',apLanguage('Sección del instrumento','Instrument section'));
+  bank.classList.add('sx-bank');
+  const slot=(floating?'float':'dock')+kind;
+  const pages=performancePages.get(track)||{};performancePages.set(track,pages);
+  const buttons=groups.map(([title],i)=>{
+   const tab=orchestra&&root.querySelector('[data-br-tab="'+i+'"]');
+   if(!tab)return psButton(title,()=>show(i),'ds-segment');
+   tab.classList.add('ds-segment');
+   tab.addEventListener('click',()=>show(i));
+   return tab;
+  });
+  buttons.push(psButton(apLanguage('Todo','All'),()=>show(groups.length),'ds-segment'));
+  function show(i){
+   pages[slot]=i;
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+   bank.classList.toggle('sx-all',i===groups.length);
+   groups.forEach(([,nodes],j)=>nodes.forEach(el=>{
+    el.classList.toggle('sx-rest',i!==groups.length&&j!==i);
+    el.revealControl=()=>show(j);
+   }));
+  }
+  nav.append(...buttons);
+  if(orchestra)root.querySelector('.br-tools')?.remove();
+  bank.before(nav);
+  const allWinds=orchestra&&kind!=='vorchestra'&&floating&&window.innerWidth>=790&&window.innerHeight>840;
+  show(pages[slot]??(allWinds?groups.length:orchestra?Math.max(0,groups.findIndex(([,els])=>els[0].classList.contains('current'))):0));
+ }
+ return {types,mount,performancePanel};
 })();
 
 const studioSurface=(()=>{
@@ -28206,7 +28782,7 @@ const studioSurface=(()=>{
    for(const el of body.querySelectorAll('input[type=range],select[data-devps],select[data-devp],.dial[role=slider]')){
     if(el.disabled||el.closest('.ds-inspect'))continue;
     const zone=el.closest('.ds-zone'),band=el.closest('[data-dyn-band]'),fold=el.closest('details');
-    if(!el.getClientRects().length&&!zone&&!band&&!fold)continue;
+    if(!el.getClientRects().length&&!zone&&!band&&!fold&&!el.closest('.sx-rest'))continue;
     const label=el.getAttribute('aria-label')||el.closest('.vd-knob')?.querySelector('.vd-knob-lbl')?.textContent||el.closest('label')?.firstChild?.textContent.trim();
     if(!label)continue;
     const section=zone?.closest('[data-ds-processor],.vd-console');
@@ -28225,6 +28801,7 @@ const studioSurface=(()=>{
   parameter.onchange=()=>{
    const target=targets[parameter.value];
    if(!target)return;
+   target.el.closest('.sx-rest')?.revealControl?.();
    target.selectBand?.click();target.tab?.click();
    if(target.fold)target.fold.open=true;
    target.el.focus({preventScroll:true});
@@ -28270,7 +28847,9 @@ const studioSurface=(()=>{
     if(panel)consoleGlue(panel,device);
    }
   }
-  if(isFx)studioInserts.mount(body,device);
+  if(device?.type==='rack')rackOverview(body,device);
+  else if(isFx)studioInserts.mount(body,device);
+  else studioInserts.performancePanel(body,track,floating);
   controls(body,track,device);
   if(isFx)studioDynamics.mount(body,device);
   const viewKey=floating?'floating':'chain';
@@ -28392,6 +28971,7 @@ function renderDeviceChain(){
    <button type="button" class="vd-pwr ${on?'on':''}" data-devpwr="${id}" title="Activar / Desactivar (Bypass)" aria-label="Activar o desactivar ${esc(title)}">⏻</button>
    <span class="vd-dev-title">${esc(title)}</span>
    ${vdHelpButton(helpFamily,title)}
+   ${isPlayable?'<span aria-hidden="true" class="vd-qwerty-slot">QWERTY</span>':''}
    ${armed?`<span class="vd-qwerty-tag" title="QWERTY · ${esc(lbl)}">QWERTY</span>`:''}
    <button type="button" class="vd-mini-btn vd-wrench-btn ${showOpenTxt?'vd-viewinst-btn ':''}${isFl?'is-open':''}" data-devfloat="${id}" title="${isFl?'Cerrar / Enfocar ventana flotante (Ctrl+Alt+P)':'Abrir vista interactiva ampliada en ventana flotante (Ctrl+Alt+P)'}" aria-label="${esc(openTxt)} (${esc(title)})">${wrenchSvg}${showOpenTxt?`<span>${openTxt}</span>`:''}</button>
    ${isInst?'':`<button type="button" class="vd-mini-btn vd-ab-btn ${isB?'is-b':''}" data-devab="${id}" title="Comparar ajuste A / B instantáneo">${isB?'B':'A/B'}</button>`}
@@ -28994,6 +29574,54 @@ function buildNativeDeviceBody(d){
  return '';
 }
 
+// Static routing preview. The displayed percentage is the zone weight, not an audio meter.
+function rackOverview(body,device){
+ const root=body.querySelector('.vd-rack-wrap');
+ if(!root)return;
+ const p=device.params,chains=p.chains||[],solo=chains.some(c=>c.solo);
+ const selector=root.querySelector('input[type=range][data-rackparam]');
+ const cards=root.querySelectorAll('.vd-rack-ch');
+ const nav=document.createElement('nav');
+ nav.className='sx-paths';nav.setAttribute('aria-label',apLanguage('Rutas y zonas','Paths and zones'));
+ root.dataset.layout=p.ms?'ms':'parallel';
+ for(const dial of root.querySelectorAll('.vd-rack-macros .vd-knob'))dial.dataset.size='main';
+ const lanes=chains.map((ch,i)=>{
+  const card=cards[i],btn=document.createElement('button');
+  btn.type='button';btn.className='sx-path';
+  const muted=ch.mute||solo&&!ch.solo;
+  const bus=p.ms?(i?'Side':'Mid'):String(i+1).padStart(2,'0');
+  const path=rackBranchDevices(ch).filter(d=>d.on).map(d=>DEVICE_CATALOG.find(x=>x.type===d.type)?.name||d.type);
+  if(ch.compress)path.unshift('Glue');
+  const a=p.selectorOn?(ch.zoneLo??0):0,b=p.selectorOn?(ch.zoneHi??127):127;
+  const fade=p.selectorOn?(ch.zoneFade??0):0;
+  btn.innerHTML=`<b></b><span></span><output></output><i></i>`;
+  const [tag,name,out,bar]=btn.children;
+  tag.textContent=bus;
+  const label=card.querySelector('[data-rackname]');
+  const describe=()=>{
+   name.textContent=[label.value,...path].join(' → ');
+   btn.title=name.textContent+' · '+a+'–'+b+' · Fade '+fade;
+  };
+  describe();label.addEventListener('input',describe);
+  btn.onclick=()=>{card.scrollIntoView({block:'nearest',inline:'nearest'});label.focus({preventScroll:true});};
+  bar.style.setProperty('--a',100*a/128+'%');
+  bar.style.setProperty('--b',100*(b+1)/128+'%');
+  bar.style.setProperty('--fade',100*fade/128+'%');
+  nav.append(btn);
+  return pos=>{
+   const weight=p.selectorOn?rackZoneGain(ch,pos):1;
+   out.textContent=muted?(ch.mute?'Mute':'—'):p.selectorOn?Math.round(weight*100)+'%':ch.solo?'Solo':'On';
+   btn.classList.toggle('idle',!!muted||!weight);
+  };
+ });
+ function update(){
+  const pos=selector.valueAsNumber;
+  if(p.selectorOn)nav.style.setProperty('--cursor',(pos+.5)*100/128+'%');
+  for(const sync of lanes)sync(pos);
+ }
+ selector.addEventListener('input',update);
+ root.querySelector('.vd-rack-chains').before(nav);update();
+}
 function rackInsertControl(d,k){
  const band=k.match(/^band([1-8])([FQG])$/);
  return band?[d.params.bands?.[+band[1]-1],band[2].toLowerCase()]:
@@ -33229,7 +33857,7 @@ function drawSamplerWaveCanvas(cv, tr, liveDiag=null, snap=null, tNow=0){
  const asset = z ? MediaPool.get(z.assetId) : null;
  const rev = asset ? getAssetRev(asset) : 0;
  const {tS:tS0,tE:tE0,lpS:lpS0,lpE:lpE0}=samplerWindow(z);
- const bgSig = [asset?.id||'starter', rev, p.bank, p.loopOn?1:0, tS0,tE0,lpS0,lpE0, start,span,w,h,pal.eqBg, pal.accent].join('|');
+ const bgSig = [asset?.id||(z?'missing':'starter'), rev, p.bank,p.filterCut,p.filterRes,window.__vdCtx?.sampleRate, p.loopOn?1:0, tS0,tE0,lpS0,lpE0, start,span,w,h,pal.eqBg, pal.accent].join('|');
  let cEntry = _vsWaveBgCache.get(tr.id);
  if(!cEntry){ cEntry = {sig:'', cv:document.createElement('canvas')}; _vsWaveBgCache.set(tr.id, cEntry); }
  const drawLiveHead = ()=>{
@@ -33297,17 +33925,36 @@ function drawSamplerWaveCanvas(cv, tr, liveDiag=null, snap=null, tNow=0){
   g.fillStyle = p.loopOn ? '#F5A623' : (pal.textLo||'#94A3B8');
   if(sx>=0&&sx<=w)g.fillText('L-IN '+Math.round(lpS*100)+'%', Math.min(w-46, sx+3), 10);
   if(ex>=0&&ex<=w)g.fillText('L-OUT '+Math.round(lpE*100)+'%', Math.max(4, ex-44), h-4);
+ }else if(z){
+  g.fillStyle=pal.textHi;g.font='600 12px system-ui';
+  g.fillText(apLanguage('No hay audio disponible para esta zona','No audio available in this zone'),8,h/2-6,w-16);
  }else{
-  // Draw illustrative harmonic wave for active Starter Bank
-  g.strokeStyle = pal.accent2 || '#10B981'; g.lineWidth = 1.6; g.beginPath();
-  for(let x=0; x<w; x++){
-   const t = x/Math.max(1,w), env = Math.sin(Math.PI*Math.min(1,t*1.15))*Math.exp(-t*2.1);
-   const y = h/2 - (Math.sin(t*46)*0.75 + Math.sin(t*92)*0.25)*env*(h*0.42);
-   x===0 ? g.moveTo(x,y) : g.lineTo(x,y);
+  // The built-in source is synthesized. Plot only its nominal Web Audio
+  // low-pass response, using the same Q (in dB) and cutoff as the voice.
+  const fc=clamp(p.filterCut??12500,180,18000),q=clamp(p.filterRes??1.2,.5,12);
+  const sr=window.__vdCtx?.sampleRate||48000,omega=2*Math.PI/sr;
+  const c=Math.cos(fc*omega),alpha=Math.sin(fc*omega)/(2*10**(q/20));
+  const x=hz=>w*Math.log10(hz/20)/3,y=db=>14+(h-30)*clamp((12-db)/48,0,1);
+  g.fillStyle=pal.eqBg;g.fillRect(0,0,w,h);g.fillStyle=pal.textLo;g.font='bold 10px monospace';
+  for(const db of [0,-12,-24]){
+   g.fillStyle=pal.eqGrid;g.fillRect(0,y(db),w,1);
+   g.fillStyle=pal.textLo;g.fillText(db+'',4,y(db)-3);
   }
-  g.stroke();
-  g.fillStyle = pal.textLo || '#94A3B8'; g.font = 'bold 9px ui-monospace,monospace';
-  g.fillText('Banco Starter Activo ('+(p.bank||'quena_multi')+') · Carga WAVs para onda, Start/End y Loop real', 8, 12);
+  for(const freq of [100,1000,10000]){
+   g.fillStyle=pal.eqGrid;g.fillRect(x(freq),15,1,h-31);
+   g.fillStyle=pal.textLo;g.fillText(freq>=1000?freq/1000+'k':freq+'',x(freq)-7,h-4);
+  }
+  g.beginPath();
+  for(let i=0;i<=w;i++){
+   const angle=omega*20*1000**(i/w);
+   if(angle>=Math.PI)break;
+   const a=Math.cos(angle);
+   const gain=(1-c)*(1+a)/2/Math.hypot(a-c,alpha*Math.sin(angle));
+   g.lineTo(i,y(20*Math.log10(Math.max(gain,1e-6))));
+  }
+  g.strokeStyle=pal.accent;g.lineWidth=2;g.stroke();
+  g.fillStyle=pal.accent2;g.fillRect(x(fc),16,1,h-32);
+  g.fillStyle=pal.textHi;g.fillText('LPF · '+fc+' Hz   Q '+q+' dB   '+sr/1000+' kHz',9,12,w-18);
  }
  cEntry.cv.width = cv.width; cEntry.cv.height = cv.height;
  const bCtx = cEntry.cv.getContext('2d'); bCtx.setTransform(1,0,0,1,0,0); bCtx.clearRect(0,0,cv.width,cv.height); bCtx.drawImage(cv,0,0);
@@ -47621,6 +48268,7 @@ function renderMacroBank(host,t){
  for(const {id,label} of macros){
   const m=t.modulators.find(l=>l.kind==='macro'&&'macro:'+l.id===id);
   const row=document.createElement('div');
+  row.className='sx-macro';
   const reading=t.automation?.[id]?.length||VigilioMod.mapped(t,id);
   row.innerHTML=`<div><button type="button" title="Editar macro"></button><output></output></div>
    <input type="range" min="0" max="100" step="0.1" aria-label="${esc(label)}">`;
@@ -47630,6 +48278,9 @@ function renderMacroBank(host,t){
   input.disabled=!!reading||!m.on;
   input.title=reading?'Controlado por carril o modulación. Clic derecho para ver el carril.':'Arrastra para ajustar. Clic derecho para automatizar.';
   out.textContent=!m.on?'OFF':reading?'MOD':input.value+' %';
+  const count=document.createElement('small');
+  count.textContent=apLanguage('Destinos activos','Active targets')+' · '+m.targets.filter(r=>r.on&&m.on).length+'/'+m.targets.length;
+  row.append(count);
   row.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();revealAutomation(t,id);};
   let preview;
   input.oninput=()=>{
@@ -61116,25 +61767,26 @@ function getDefaultPluginWinSize(kind, devType, pluginId){
  const safeTop=pluginSafeTop(156,8);
  const availH=Math.max(240, vh - safeTop - 26);
  if(kind==='serum'&&devType==='serum_mirror') return {w:Math.min(720,vw-36), h:Math.min(410,availH), autoFit:true};
- if(kind==='serum') return {w:Math.min(1140,vw-32), h:Math.min(620,availH), autoFit:false};
- if(kind==='drum') return {w:Math.min(860,vw-44), h:Math.min(620,availH), autoFit:false};
+ if(kind==='serum') return {w:Math.min(1290,vw-32), h:Math.min(840,availH), autoFit:false};
+ if(kind==='drum') return {w:Math.min(1040,vw-44), h:Math.min(780,availH), autoFit:false};
  if(kind==='audio') return {w:Math.min(840,vw-48), h:Math.min(430,availH), autoFit:false};
  if(kind==='vinst'){
   if(pluginId==='vsampler') return {w:Math.min(860,vw-40), h:Math.min(560,availH), autoFit:true};
   if(pluginId==='vperc') return {w:Math.min(820,vw-40), h:Math.min(520,availH), autoFit:true};
   if(pluginId==='vkeys') return {w:Math.min(840,vw-40), h:Math.min(450,availH), autoFit:true};
   if(pluginId==='vguitar') return {w:Math.min(720,vw-36), h:Math.min(470,availH), autoFit:true};
-  if(pluginId==='vbass'||pluginId==='vstrings') return {w:Math.min(790,vw-36), h:Math.min(pluginId==='vstrings'?680:475,availH), autoFit:true};
+  if(pluginId==='vbass'||pluginId==='vstrings') return {w:Math.min(pluginId==='vbass'?930:805,vw-36), h:Math.min(pluginId==='vstrings'?680:475,availH), autoFit:true};
   if(pluginId==='vguitarpro')return {w:Math.min(815,vw-36),h:Math.min(812,availH),autoFit:true};
   if(pluginId==='vpiano')return {w:Math.min(725,vw-36),h:Math.min(635,availH),autoFit:true};
   if(expressiveInstrument(pluginId)) return {w:Math.min(690,vw-36), h:Math.min(pluginId==='vorchestra'?817:780,availH), autoFit:true};
-  if(pluginId==='vwinds') return {w:Math.min(760,vw-36), h:Math.min(455,availH), autoFit:true};
+  if(pluginId==='vwinds') return {w:Math.min(880,vw-36), h:Math.min(455,availH), autoFit:true};
   return {w:Math.min(790,vw-36), h:Math.min(480,availH), autoFit:true};
  }
+ if(devType==='rack')return {w:Math.min(820,vw-36),h:Math.min(690,availH),autoFit:true};
  if(devType==='amp') return {w:Math.min(860,vw-40), h:Math.min(470,availH), autoFit:true};
  if(studioInserts.types.has(devType))return {w:Math.min(['eq8','dyneq','tune','harmony'].includes(devType)?790:690,vw-36),h:Math.min(470,availH),autoFit:true};
  if(studioDynamics.types.has(devType))return {w:Math.min(devType==='multidyn'||devType==='mb'?760:680,vw-36),h:Math.min(475,availH),autoFit:true};
- if(devType==='midifx') return {w:Math.min(360,vw-60), h:Math.min(360,availH), autoFit:true};
+
 
  return {w:Math.min(320,vw-60), h:Math.min(265,availH), autoFit:true};
 }
@@ -61179,7 +61831,7 @@ function resolveFloatingMeta(tr, devId){
  const d=(tr.devices||[]).find(x=>x.id===devId);
  if(!d)return null;
  const meta=DEVICE_CATALOG.find(m=>m.type===d.type)||(d.type==='rack'?{name:'Parallel FX Rack'}:{name:d.type});
- return {isInst:false, kind:'fx', devType:d.type, dev:d, singletonId:null, title:meta.name, on:!!d.on};
+ return {isInst:false, kind:'fx', devType:d.type, dev:d, singletonId:null, title:d.type==='rack'&&d.params.ms?'Mid/Side Rack':meta.name, on:!!d.on};
 }
 
 function mountFloatingBody(w){

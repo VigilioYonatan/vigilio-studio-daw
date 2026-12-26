@@ -1,4 +1,4 @@
-/* Vigilio MIDI Racks v252 */
+/* Vigilio MIDI Racks v253 */
 'use strict';
 window.VigilioMidiRacks=(()=>{
  const playable=t=>['serum','drum','vinst','midi'].includes(t?.kind)&&t.padSlot==null;
@@ -295,7 +295,7 @@ window.VigilioMidiRacks=(()=>{
     <main class="${inst?'':'nr-midi'}"><section><div class="nr-line"><b>Selector</b><input type="range" min="0" max="127" id="nrSelect" aria-label="Selector" value="${r.selector}"><output>${r.selector}</output></div><small>El fundido escala la velocity. El selector se lee al entrar la nota.</small>
     <div class="nr-list">${r.chains.map((x,i)=>`<button data-route="${i}" aria-pressed="${idx===i}">
      <span>${i+1} &nbsp; ${esc(label(x,i))}</span><small>${!x.on?'OFF':x.solo?'SOLO':x.lo+' – '+x.hi}</small>
-     <i><u style="left:${100*x.lo/128}%;width:${100*(x.hi-x.lo+1)/128}%"></u></i></button>`).join('')}</div>
+     <i data-zip="key"><u style="left:${100*x.lo/128}%;width:${100*(x.hi-x.lo+1)/128}%"></u></i><i data-zip="vel"><u></u></i><i data-zip="sel"><u></u></i></button>`).join('')}</div>
     <div class="nr-line">${tools('add',inst?'+ Vincular pista':'+ Ruta',r.chains.length>=8||inst&&!free)}${!inst?tools('copy','Duplicar',r.chains.length>=8):''}</div>
     ${inst?`<div class="nr-line"><select id="nrNew" aria-label="Nuevo instrumento">${create.map(([id,l])=>opt(id,l,'')).join('')}</select>${tools('new','+ Crear',r.chains.length>=8)}</div>`:`<label><input type="checkbox" id="nrMerge" ${r.merge?'checked':''}> Unir ataques coincidentes</label>`}
     <p>${inst&&!target(tr)?'En MIDI vacío, Aplicar crea las pistas nuevas. ':''}${inst?'Cada capa usa su propia pista y mezclador. Vincula pistas sin copiar clips. Activa el seguimiento para continuar por las capas del destino.':'Cada ruta procesa en paralelo. Orden de señal<br>Velocity → Random → Escala → Acorde → Arpegio → Note Length → Note Echo.<br><br>La prueba muestra una negra de entrada. El brillo indica la intensidad. Escucha el cambio antes de aplicarlo a la pista.'}</p>
@@ -332,6 +332,14 @@ window.VigilioMidiRacks=(()=>{
     dialog.querySelectorAll('[data-route]').forEach((b,i)=>{
      const x=r.chains[i],valid=!inst||!x.target||draftTracks.some(t=>t.id===x.target&&(!t.frozen||isPrinted(t))&&target(t));
      const hits=r.on&&valid?zone(r,x,input):[];
+    const ranges=[[x.lo,x.hi,pitch,'Nota'],[x.min,x.max,velocity,'Vel'],[x.start,x.end,r.selector,'Sel']];
+    b.querySelectorAll('[data-zip]').forEach((bar,j)=>{
+     const [lo,hi,cursor,title]=ranges[j];
+     bar.dataset.tag=title;
+     bar.title=title+' '+lo+'–'+hi+' · '+cursor+(j===2?' · Fade '+x.fade:'');
+     bar.firstChild.style.cssText='left:'+100*lo/128+'%;width:'+100*(hi-lo+1)/128+'%';
+     bar.style.setProperty('--pos',(cursor+.5)*100/128+'%');
+    });
      if(x.nested&&hits.length){
       const before=list.length;
       for(const path of paths){
@@ -422,7 +430,6 @@ window.VigilioMidiRacks=(()=>{
     for(const field of dialog.querySelectorAll('[data-k]'))field.value=c[field.dataset.k];
     const row=el('[data-route="'+idx+'"]');
     row.querySelector('span').textContent=(idx+1)+'   '+label(c,idx);
-    row.querySelector('i u').style.cssText='left:'+100*c.lo/128+'%;width:'+100*(c.hi-c.lo+1)/128+'%';
     row.querySelector('small').textContent=!c.on?'OFF':c.solo?'SOLO':c.lo+' – '+c.hi;
     preview();
     if(k==='target')paint();

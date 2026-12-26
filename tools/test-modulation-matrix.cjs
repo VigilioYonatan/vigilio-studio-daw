@@ -92,6 +92,8 @@ async function run(){
   await p.locator('#vmMorph').evaluate(el=>{el.value=50;el.dispatchEvent(new Event('input'));});
   const vals=()=>p.locator('#vmBank input[type=range]').evaluateAll(els=>els.map(e=>+e.value));
   assert.deepEqual(await vals(),[50,90]);
+  assert.equal(await p.locator('.vmScenesAB span').count(),4);
+  assert.deepEqual(await p.locator('#vmBank .card').evaluateAll(cards=>cards.map(x=>x.style.getPropertyValue('--amount'))),['50%','90%']);
   await shot('macros');
   await p.click('#vmSave');await settle(p);
   await p.evaluate(async()=>{
@@ -105,6 +107,7 @@ async function run(){
   });
   const open=()=>p.evaluate(()=>test.openModulationMatrix(test.P().tracks[0]));
   await open();await shot('matrix');
+  assert.equal(await p.locator('.mtSpan').count(),5);
   assert.equal(await p.locator('.mtRow').count(),5);
   await p.selectOption('#mxState','missing');assert.equal(await p.locator('.mtRow').count(),1);
   await p.click('.mtRemove');await p.click('#mxCancel');await open();

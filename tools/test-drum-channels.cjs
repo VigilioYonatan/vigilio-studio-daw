@@ -85,6 +85,8 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
    a.selectTrack(i);a.getUIState().selClips=new Set(['kit-check']);
    project.tracks.at(-1).mute=true;
   },i);
+  // Isolated clip preview leaves the dock in clip mode.
+  await page.locator('#vdTabDockChain').click();
   await page.locator('#vdDrumModeSteps').click();
   await settle(page);
   const stepRow=page.locator('#vdDrumSteps .vd-step-row').first();

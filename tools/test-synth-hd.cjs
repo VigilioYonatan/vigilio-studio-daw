@@ -86,7 +86,7 @@ const assert=require('node:assert/strict');
   assert.ok(!await p.locator('[data-labosc="A"]').isVisible());
   if(process.env.VD_SHOT)await p.screenshot({path:process.env.VD_SHOT});
   await p.keyboard.press('Escape');
-  await p.click('[data-osc-detail="width-A"]');await settle(p);
+  await p.click('[data-osc-detail="width-A"]:visible');await settle(p);
   await p.locator('select[data-param="AspreadMode"]').selectOption('3');
   await p.keyboard.press('Escape');
   const saved=await p.evaluate(async()=>{

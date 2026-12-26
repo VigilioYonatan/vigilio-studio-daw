@@ -1,4 +1,4 @@
-/* Vigilio Modulation v252 */
+/* Vigilio Modulation v253 */
 window.VigilioMod=(()=>{
  'use strict';
  const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -1338,7 +1338,7 @@ window.VigilioMod=(()=>{
      });
     }
    }
-   $('Stats').textContent=rows.length+' conexiones · '+tracks.size+' pistas con modulación';
+   $('Stats').textContent=rows.length+(rows.length===1?' conexión':' conexiones')+' · '+tracks.size+(tracks.size===1?' pista':' pistas')+' con modulación';
   }
   function changes(){
    const diff=[];
@@ -1392,9 +1392,20 @@ window.VigilioMod=(()=>{
     if(state(a)!=='active')route.classList.add(a.missing?'mtMissing':'mtMuted');
     route.firstChild.checked=r.on;route.firstChild.onchange=e=>{touched.add(t);r.on=e.target.checked;if(channel)collect();draw();};
     const [lo,flip,hi]=range.children;
+    const interval=document.createElement('i');
+    interval.className='mtSpan';
+    range.append(interval);
+    function mark(){
+     const left=channel?0:r.lo,right=channel?r.gain:r.hi;
+     interval.style.setProperty('--start',100*Math.min(left,right)+'%');
+     interval.style.setProperty('--end',100*Math.max(left,right)+'%');
+     interval.classList.toggle('descending',channel?!!r.invert:left>right);
+     interval.title=channel?(r.invert?'Invertida':'Directa'):left>right?'Descendente':left<right?'Ascendente':'Fija';
+    }
+    mark();
     for(const [input,key] of channel?[[lo,'gain']]:[[lo,'lo'],[hi,'hi']]){
      input.value=+(r[key]*100).toFixed(4);
-     input.oninput=()=>{if(input.validity.valid){touched.add(t);r[key]=+input.value/100;status();}};
+     input.oninput=()=>{if(input.validity.valid){touched.add(t);r[key]=+input.value/100;mark();status();}};
      input.onchange=()=>{if(!input.validity.valid)input.value=+(r[key]*100).toFixed(4);};
     }
     if(channel)flip.setAttribute('aria-pressed',r.invert);
@@ -1515,7 +1526,7 @@ window.VigilioMod=(()=>{
    $('Close').onclick=$('Cancel').onclick=()=>dlg.close();
    $('On').checked=l.on;$('On').onchange=e=>{l.on=e.target.checked;render();};
    if($('Label')){
-    $('Label').value=l.name;
+    $('Label').value=l.name||'';
     $('Label').oninput=e=>{
      l.name=cleanName(e.target.value);
      $('Index').selectedOptions[0].textContent=caption(l,idx);
@@ -1588,9 +1599,9 @@ window.VigilioMod=(()=>{
     toggle.checked=r.on;toggle.onchange=()=>{r.on=toggle.checked;if(macro)render();};
     if(s){
      const meter=document.createElement('div');
-     meter.style.cssText='height:3px;border-radius:3px;margin:5px 0 0 4px;background:#313d4e;overflow:hidden';
+     meter.style.cssText='height:3px;border-radius:3px;margin:5px 0 0 4px;background:var(--vd-border-hi,#313d4e);overflow:hidden';
      const fill=document.createElement('div');
-     fill.style.cssText='height:100%;background:#58e1c1;transform-origin:left';
+     fill.style.cssText='height:100%;background:var(--vd-hl,#58e1c1);transform-origin:left';
      meter.appendChild(fill);toggle.parentElement.appendChild(meter);
      meters.push({fill,r,center:clip(s.id.startsWith('macro:')?list.find(m=>macroKey(m)===s.id).value:base(s.id))});
     }
@@ -1638,13 +1649,25 @@ window.VigilioMod=(()=>{
      card.className='card'+(i===idx?' current':'');
      card.innerHTML=`<button id="vmCard${i}" title="Editar destinos"></button>
        <output></output><input type="range" min="0" max="100" step="0.1" aria-labelledby="vmCard${i}">
-       <div class="mr"><span class="fill hint">${m.on?m.targets.length+' destinos':'OFF'}</span><button title="Aplicar y abrir automatización">${track.automation?.[key]?.length?'● ':''}Carril</button></div>`;
+       <div class="mr"><span class="fill hint">${m.on?m.targets.length+(m.targets.length===1?' destino':' destinos'):'OFF'}</span><button title="Aplicar y abrir automatización">${track.automation?.[key]?.length?'● ':''}Carril</button></div>`;
      const [name,automate]=card.querySelectorAll('button'),input=card.querySelector('input'),out=card.querySelector('output');
      n++;name.textContent=m.name||'Macro '+n;
      name.onclick=()=>select(i);
      automate.onclick=()=>apply(key);
      input.value=m.value*100;
+     const scene=document.createElement('div');
+     scene.className='vmScenesAB';
+     for(const [k,name] of [['A',sceneState.a],['B',sceneState.b]]){
+      if(!name)continue;
+      const point=m.scenes.find(s=>s.name===name);
+      const badge=document.createElement('span');
+      badge.title=name;
+      badge.textContent=k+' '+(point?(+(point.value*100).toFixed(1))+'%':'—');
+      scene.append(badge);
+     }
+     if(scene.childElementCount)input.after(scene);
      function update(){
+      card.style.setProperty('--amount',100*m.value+'%');
       out.textContent=(+(m.value*100).toFixed(1))+' %';
       if(i===idx)updateMeters(m.value);
      }

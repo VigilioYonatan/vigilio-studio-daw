@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
 
 const processors=['comp','gluebus','gate','deesser','trans','transient','mb','multidyn'];
-const inserts=['eq8','dyneq','resonance','sat','tape','bassharm','combfb','colour','tune','harmony','doubler','vocalalign','denoise','dereverb','vocalclean','vocoder','rider'];
+const inserts=['eq8','dyneq','resonance','sat','tape','bassharm','combfb','colour','tune','harmony','doubler','vocalalign','denoise','dereverb','vocalclean','vocoder','rider','util','trackfx','phasealign','shaper','amp'];
 async function renderBus({rate,type}){
  const ctx=new OfflineAudioContext(2,rate/4,rate);
  const d=surface.makeDefaultDevice(type);
@@ -49,7 +49,7 @@ async function renderBus({rate,type}){
   let html;
   await p.route('http://127.0.0.1/',r=>r.fulfill({contentType:'text/html;charset=utf-8',body:html}));
   async function load(file){
-   html=fs.readFileSync(file,'utf8').replace('window.VigilioDAW={','window.surface={UI,get P(){return P},DEVICE_CATALOG,makeDefaultDevice,setDockMode,renderDeviceChain,AP_LOOKS,AP_SKINS,showReduction,apLook,prepareProductionFx,connectDeviceChain,startPlayback,stopPlayback,openFloatingPlugin};window.VigilioDAW={');
+   html=fs.readFileSync(file,'utf8').replace('window.VigilioDAW={','window.surface={UI,get P(){return P},DEVICE_CATALOG,makeDefaultDevice,setDockMode,renderDeviceChain,AP_LOOKS,AP_SKINS,showReduction,apLook,prepareProductionFx,connectDeviceChain,startPlayback,stopPlayback,openFloatingPlugin,closeFloatingPlugin};window.VigilioDAW={');
    await p.reload();await p.waitForFunction(()=>window.surface&&window.__vdIdbRestored);
    await settle(p);await p.locator('dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
   }
@@ -290,6 +290,99 @@ async function renderBus({rate,type}){
    await p.evaluate(()=>surface.stopPlayback(true));
   }
   console.log('Spectrum controls, measured/model switching and vocal gain masks OK');
+  for(const type of ['amp','util']){
+   const card=await install(type);
+   const cv=card.locator(type==='amp'?'.sx-level canvas':'[data-sx=util]');
+   await cv.scrollIntoViewIfNeeded();
+   await p.evaluate(()=>surface.startPlayback(0));
+   await p.waitForFunction(()=>document.querySelector('#vdChainHost :is(.sx-level canvas,[data-sx=util])[data-live=true]'));
+   await p.evaluate(()=>surface.stopPlayback(true));
+   assert.equal(await cv.getAttribute('data-live'),'false',type+' stale monitor');
+  }
+  for(const [type,key,y] of [['trackfx','dlTime',.2],['trackfx','dlRatio',.7],['phasealign','freq',.5]]){
+   const card=await install(type),cv=card.locator('[data-sx]');
+   await cv.scrollIntoViewIfNeeded();await settle(p);
+   const val=()=>p.evaluate(k=>surface.P.tracks[0].devices[0].params[k],key);
+   const old=await val(),r=await cv.boundingBox();
+   await p.mouse.move(r.x+r.width*.2,r.y+r.height*y);await p.mouse.down();
+   await p.mouse.move(r.x+r.width*.36,r.y+r.height*y,{steps:3});await p.mouse.up();
+   assert.notEqual(await val(),old,type+' drag '+key);
+  }
+  {
+   const card=await install('midifx'),keys=card.locator('.vd-scale-leds button');
+   const orig=await project();
+   assert.equal(await keys.count(),12);
+   await keys.last().click();
+   assert.equal(await keys.last().getAttribute('aria-pressed'),'true');
+   assert.equal(await project(),orig,'MIDI preview changed project');
+  }
+  console.log('Utility and amp taps, delay and phase editing, MIDI preview OK');
+  // Exercise the native panels after re-mounting, including the narrow
+  // orchestral layout where the old selector used to hide the active bank.
+  await load(path.join(__dirname,'../index.html'));
+  await p.setViewportSize({width:390,height:844});
+  for(const type of ['rack','msrack']){
+   await p.evaluate(type=>{
+    const m=surface,t=m.P.tracks[0],d=m.makeDefaultDevice(type);
+    t.devices=[d];d.params.selectorOn=true;
+    Object.assign(d.params.chains[0],{zoneLo:0,zoneHi:63,zoneFade:10});
+    m.renderDeviceChain();m.openFloatingPlugin(0,d.id);
+   },type);
+   await settle(p);
+   const win=p.locator('.vd-pwin').last(),paths=win.locator('.sx-path');
+   assert.equal(await paths.count(),2);
+   assert.equal(await win.locator('[data-rackaddch]:visible').count(),type==='rack'?1:0);
+   await win.locator('[data-rackparam$=":selector"]').evaluate(e=>{
+    e.value=68;e.dispatchEvent(new Event('input',{bubbles:true}));
+   });
+   assert.deepEqual(await paths.locator('output').allTextContents(),['50%','100%']);
+   await paths.last().click();
+   assert(await win.locator('[data-rackname]').last().evaluate(e=>e===document.activeElement));
+   await win.evaluate(e=>surface.closeFloatingPlugin(e.dataset.pwinkey));
+  }
+  const banks={vbrass:[5,6,5,5,21],vwoodwinds:[5,6,5,5,21],vguitarpro:[5,5,5,15],vguitar:[5,4,4,13],vorchestra:[5,5,5,6,21]};
+  const strips={vwinds:11,vstrings:8,vkeys:6,vbass:11,vperc:7};
+  for(const type of ['serum','drum','vsampler','vpiano',...Object.keys(banks),...Object.keys(strips)]){
+   await p.evaluate(type=>{
+    const m=surface,a=VigilioDAW;
+    if(!['serum','drum'].includes(type)){
+     a.loadTemplate('empty_master');a.addVInstTrack(type,null,{starter:true});
+    }else m.UI.selTrack=m.P.tracks.findIndex(t=>t.kind===type);
+    const i=m.UI.selTrack;
+    m.openFloatingPlugin(i,'inst_'+m.P.tracks[i].id);
+   },type);
+   await settle(p);
+   const win=p.locator('.vd-pwin').last(),root=win.locator('[data-stage="'+type+'"]');
+   assert(await root.isVisible(),type+' missing panel');
+   assert(await win.locator('.vd-pwin-body').evaluate(e=>e.scrollWidth<=e.clientWidth+2),type+' overflow');
+   if(type==='vsampler'){
+    assert(await root.locator('.sx-native').isVisible());
+    await root.locator('.sx-bank-head button').click();
+    assert(!await root.locator('.sx-native').count());
+   }
+   if(type==='vpiano')assert(await root.locator('.vp-controls.sx-main').isVisible());
+   if(strips[type]){
+    assert.equal(await root.locator('.sx-part .vd-knob:visible').count(),strips[type],type+' bank');
+    assert.equal(await root.locator(':scope > .vd-vi-knobs').count(),0,type+' unassigned');
+   }
+   if(banks[type]){
+    const visible=root.locator('.sx-bank .vd-knob:visible'),nav=root.locator('.sx-pages button');
+    assert.equal(await root.locator('.br-tools:visible').count(),0);
+    for(const [i,count] of banks[type].entries()){
+     await nav.nth(i).click();assert.equal(await visible.count(),count,type+' page '+i);
+    }
+    await nav.first().click();
+    if(type==='vguitarpro'){
+     await root.locator('[data-gpt="1"]').click();
+     await root.locator('[data-gpt="0"]').click();
+     assert.equal(await visible.count(),5);
+    }
+    await win.locator('.ds-view').selectOption('expert');
+    assert.equal(await visible.count(),banks[type].at(-1),type+' expert');
+   }
+   await win.evaluate(e=>surface.closeFloatingPlugin(e.dataset.pwinkey));
+  }
+  console.log('Two FX racks, fourteen native panels, mobile layout, page switching and expert visibility OK');
   assert.deepEqual(errors,[]);console.log('Device views, themes, controls and live meters OK');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
