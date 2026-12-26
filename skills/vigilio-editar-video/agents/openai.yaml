@@ -1,4 +1,4 @@
 interface:
   display_name: "Vigilio Studio · Edición de video"
-  short_description: "Edita videos verticales con audio real del DAW"
-  default_prompt: "Usa $vigilio-editar-video para grabar y editar mi proyecto de Vigilio Studio en vertical, con portada, plugins, karaoke y audio del DAW."
+  short_description: "Edita videos verticales y cuadrados con audio del DAW"
+  default_prompt: "Usa $vigilio-editar-video para montar o revisar mi video con el audio aprobado, una demo que empiece por batería y continúe sin reiniciar la frase, instrumentos grandes y teoría sincronizada. Conserva la batería fija y una sola portada. Si incluyes videoclip, prioriza versos completos. Verifica el MP4."
