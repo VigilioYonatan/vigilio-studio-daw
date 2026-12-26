@@ -39,8 +39,32 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
     }
     return Math.hypot(re,im)/rate;
    }
+   // The release length must not change match gain for identical sustains.
+   for(const seconds of [1,2,4]){
+    const sample=new AudioBuffer({numberOfChannels:2,sampleRate:sr,length:sr*seconds});
+    sample.getChannelData(0).fill(.5,0,sr);
+    if(seconds>1)sample.getChannelData(1)[sr+32]=.9;
+    const result=D.analyze(sample);
+    ok(Math.abs(result.rms-Math.sqrt(.125))<1e-10,'unequal analysis interval');
+    ok(seconds===1||result.peak>.89,'tail peak ignored');
+   }
    const ref=(await render({})).x,studio=x=>({lab:{studio:x}});
    ok(power(ref,440)>.003,'reference pitch');
+   // A full 16k vector must never write into the persistent classic basis.
+   const basis=Array.from({length:33},(_,k)=>({
+    cos:Float64Array.from({length:128},(_,i)=>Math.cos(Math.PI*i*k/64)),
+    sin:Float64Array.from({length:128},(_,i)=>Math.sin(Math.PI*i*k/64))}));
+   const classic=()=>{
+    const R=new Float32Array(33),I=R.slice();
+    VigilioDSP.classic(basis[1].sin,basis,32,R,I);
+    return I;
+   };
+   const before=classic();
+   for(const mode of [6,7])for(const d of [null,{dual:true,second:31,nest:93,phase:81}]){
+    const fn=scalar=>VigilioDSP.cycle(mode,12,49,98,scalar,d,true),fast=fn(false);
+    ok(fast.length===16384&&diff(fast,fn(true))<1e-9,'precision vector');
+   }
+   ok(diff(before,classic())===0,'classic basis overwritten');
    const move={type:5,amount:100,pivot:1};
    const warped=await render(studio({A:{warp:{on:true,stages:[move]}}}));
    ok(power(warped.x,880)>power(warped.x,440)*100,'harmonic shift');
@@ -94,6 +118,22 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
    const gr={Amode:2,AsmpId:assetId,AsampleRoot:69,AgrnDens:22,AgrnLen:90};
    const cfg={...gr,...studio({A:{grains:{on:true,length:.4,reverse:60,jitter:20,win:2,
     density:[0,10,20,40,80],size:[-12,0,16,50],pan:[80,0,-80],tune:[10,20,25,-15]}}})};
+   const tailCtx=new OfflineAudioContext(2,sr,sr);
+   let prolonged=false;
+   const stopAt=new Map(),original=tailCtx.createBufferSource.bind(tailCtx);
+   tailCtx.createBufferSource=()=>{
+    const src=original(),stop=src.stop.bind(src);
+    src.stop=at=>{if(at>stopAt.get(src))prolonged=true;stopAt.set(src,at);return stop(at)};
+    return src;
+   };
+   const tailPatch={...base,...gr,AgrnDens:30,AgrnSpread:0,release:750,lab:L.clean({studio:{A:{grains:{on:true}}}})};
+   const tg=api.graphFor(tailCtx,tailPatch,[],{transport:true,destination:tailCtx.destination});
+   const tv=api.voice(tailCtx,tg,tailPatch,[],69,100,0,.15);
+   const tail=(await tailCtx.startRendering()).getChannelData(0);
+   ok(rms(tail.slice(sr*.6,sr*.8))>.0005&&rms(tail.slice(sr*.93))<1e-6,'granular release cut short');
+   ok(!prolonged,'grain stop prolonged');
+   ok(stopAt.size>=24,'too few grains');
+   tv.dispose();tg.dispose();
    const grains=await render(cfg),again=await render(cfg,sr,false);
    ok(diff(grains.x,(await render(gr)).x)>.002&&rms(grains.x)>.002,'grain movement');
    ok(diff(grains.x,again.x)<.00001,'granular repeat');

@@ -1,4 +1,4 @@
-/* Vigilio Synth Design v233 */
+/* Vigilio Synth Design v234 */
 window.VigilioDesign=(()=>{
 'use strict';
 const osc=['A','B','C'],clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -155,7 +155,11 @@ function reverse(c,b,offset,seconds){
  }
  return r;
 }
+// Only share read-only shapes. Phase clocks, delays and gains remain per voice.
+const lfoShapes=new WeakMap(),returnCurves=new Map();
 function motion(c,cfg,destination,t,bpm,os,nodes){
+ let cache=lfoShapes.get(c);
+ if(!cache)lfoShapes.set(c,cache=new Map());
  const input=c.createGain(),split=c.createChannelSplitter(2),merge=c.createChannelMerger(2);
  input.channelCountMode='explicit';input.channelCount=2;
  input.connect(split);merge.connect(destination);nodes.push(input,split,merge);
@@ -164,13 +168,18 @@ function motion(c,cfg,destination,t,bpm,os,nodes){
   const level=s.target===1,processor=level?c.createGain():c.createBiquadFilter();
   const cv=c.createGain(),lfo=c.createOscillator();
   lfo.frequency.value=s.rate*(cfg.sync?bpm/60:1);
-  const phase=s.phase*Math.PI/180;
-  const re=new Float32Array(17),im=new Float32Array(17);
-  for(let j=1;j<17;j+=2){
-   const v=s.wave===1?8*Math.sin(j*Math.PI/2)/(Math.PI*j)**2:s.wave===2?4/(Math.PI*j):+(j===1);
-   re[j]=v*Math.sin(phase*j);im[j]=v*Math.cos(phase*j);
+  const key=s.wave+'|'+s.phase;
+  if(!cache.has(key)){
+   const phase=s.phase*Math.PI/180;
+   const re=new Float32Array(17),im=new Float32Array(17);
+   for(let j=1;j<17;j+=2){
+    const v=s.wave===1?8*Math.sin(j*Math.PI/2)/(Math.PI*j)**2:s.wave===2?4/(Math.PI*j):+(j===1);
+    re[j]=v*Math.sin(phase*j);im[j]=v*Math.cos(phase*j);
+   }
+   if(cache.size>=64)cache.delete(cache.keys().next().value);
+   cache.set(key,c.createPeriodicWave(re,im));
   }
-  lfo.setPeriodicWave(c.createPeriodicWave(re,im));
+  lfo.setPeriodicWave(cache.get(key));
   if(level){cv.gain.value=s.depth*.005;processor.gain.value=1-cv.gain.value;cv.connect(processor.gain)}
   else{
    processor.type='lowpass';processor.frequency.value=Math.min(s.cut,c.sampleRate*.46);
@@ -235,6 +244,21 @@ function shiftPlan(rack,rate=48000,precision=false){
  }
  return {steps,frames:latency[rack.slots.length]};
 }
+// Fixed path latency must agree in clip playback, preview, freeze and export.
+// BODE can align its dry branch independently from the general phase switch.
+function bodeFrames(p,chain){
+ return p.fxBodeOn&&p.bodeSingleSide&&p.bodeAlignSsb&&chain?.includes('BODE')?255:0;
+}
+function mainFrames(p,chain,rate){
+ const rack=shiftPlan(p.modPatch,rate,p.lab?.studio?.precision);
+ const fixed=(rack?.frames||0)+bodeFrames(p,chain);
+ if(!p.phaseAlign)return fixed;
+ const count=(p.oscQuality?1:0)+VigilioSynthLab.driveCount(p.lab?.design?.drive);
+ const filters=p.F1on||p.F2on?2*vdPhase.frames(rate,VigilioDSP.drive(p,rate)):0;
+ return fixed+filters+
+  ((chain?.includes('DISTORTION')??true)?count*vdPhase.frames(rate,'4x'):0)+
+  ((chain?.includes('COMPRESSOR')??true)?vdPhase.frames(rate,'compressor'):0);
+}
 function feedback(x){
  return {time:num(x?.time,4,900,90),cut:num(x?.cut,80,18000,4400),high:num(x?.high,10,900,35),
   drive:num(x?.drive,0,100,28),wet:num(x?.wet,0,100,35)};
@@ -249,7 +273,11 @@ function loop(c,source,amount,s,nodes){
  // Inside the loop the transfer is bounded, odd and has slope <= 1.
  // Regeneration is capped independently of any external audio-rate CV.
  const a=.01+s.drive*.035;
- sat.curve=Float32Array.from({length:4097},(_,i)=>Math.tanh(a*(i/2048-1))/a);
+ if(!returnCurves.has(a)){
+  if(returnCurves.size>=32)returnCurves.delete(returnCurves.keys().next().value);
+  returnCurves.set(a,Float32Array.from({length:4097},(_,i)=>Math.tanh(a*(i/2048-1))/a));
+ }
+ sat.curve=returnCurves.get(a);
  gain.gain.value=clamp(amount,-94,94)*.01;
  dry.gain.value=1-s.wet*.01;wet.gain.value=s.wet*.01;
  source.connect(dry).connect(out);
@@ -264,20 +292,27 @@ const hann=Float64Array.from({length:1024},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/102
 function analyze(buffer){
  const n=1024,L=buffer.getChannelData(0),R=buffer.getChannelData(buffer.numberOfChannels-1);
  const a=new Float64Array(n),b=a.slice(),mean=new Float64Array(n/2),frames=[];
- let sum=0,peak=0;
+ // Only the held note is comparable. The maps and peak guard include the release.
+ const gate=Math.min(L.length,buffer.sampleRate);
+ let sum=0,peak=0,windows=0;
  for(let pos=0;pos<L.length;pos+=n){
   a.fill(0);b.fill(0);a.set(L.subarray(pos,pos+n));b.set(R.subarray(pos,pos+n));
   for(let j=0;j<n;j++)peak=Math.max(peak,Math.abs(a[j]),Math.abs(b[j]));
-  sum+=VigilioDSP.block(a,b,hann);
+  const energy=VigilioDSP.block(a,b,hann);
+  if(!Number.isFinite(energy))throw Error('Captura con muestras no válidas');
+  if(pos+n<=gate)sum+=energy;
+  else if(pos<gate)for(let j=pos;j<gate;j++)sum+=L[j]*L[j]+R[j]*R[j];
+  const held=pos+n<=gate||!pos;
+  if(held)windows++;
   const x=vdSpectrumFFT(a),y=vdSpectrumFFT(b),bins=new Float32Array(n/2);
   for(let j=0;j<n/2;j++){
    bins[j]=(x.real[j]**2+x.imag[j]**2+y.real[j]**2+y.imag[j]**2)*8/n**2;
-   mean[j]+=bins[j];
+   if(held)mean[j]+=bins[j];
   }
   frames.push(bins);
  }
- for(let j=0;j<mean.length;j++)mean[j]/=frames.length;
- return {buffer,mean,frames,peak,rms:Math.sqrt(sum/(2*L.length))};
+ for(let j=0;j<mean.length;j++)mean[j]/=windows;
+ return {buffer,mean,frames,peak,rms:Math.sqrt(sum/(2*gate))};
 }
 function imageBank(pixels){
  const data=new Float32Array(64*512);
@@ -299,6 +334,12 @@ function explore(ui){
  const {row,button,field,el,body,info,bridge,draw,save,p,state,o,local,status}=ui;
  const page=local.page;
  const error=e=>status.textContent=e.message;
+ function snapshot(){
+  const st=structuredClone(s3SerumApi.exportState());
+  // Keep random phases and grain placement repeatable between probes only.
+  for(const k of ['engineSeed','grainSeed','noiseSeed'])st.patch[k]||=733;
+  return st;
+ }
  if(page===6){
   const active=state.studio.precision;
   row(button('FM / PM · precisión extra',()=>{state.studio.precision=!active;save()},!!active));
@@ -306,7 +347,7 @@ function explore(ui){
   if(p.modPatch?.on&&p.modPatch.mix){
    const run=button('Medir módulos',async()=>{
     run.disabled=true;
-    const state=structuredClone(s3SerumApi.exportState()),net=state.patch.modPatch;
+    const state=snapshot(),net=state.patch.modPatch;
     const result=[];
     try{
      for(let i=0;i<=net.slots.length&&run.isConnected;i++){
@@ -327,7 +368,7 @@ function explore(ui){
   }
   const cap=async i=>{
    const id=local.pending=(local.pending||0)+1;
-   const probe=structuredClone(s3SerumApi.exportState()),times=[];
+   const probe=snapshot(),times=[];
    const start=performance.now();
    status.textContent='Analizando…';
    try{
@@ -337,8 +378,8 @@ function explore(ui){
     shots[i]={...analyze(buffer),times,elapsed};draw();status.textContent='Captura '+(i?'B':'A')+' lista';
    }catch(e){error(e)}
   };
-  row(button('Capturar A',()=>cap(0)),button('Capturar B',()=>cap(1)),button('Limpiar A/B',()=>{local.pending++;bridge.stop();shots.length=0;draw()}));
-  info('C4 · 1 s más cola · 44,1 kHz. Cambia de preset y captura B. Escucha al RMS más bajo con margen de pico compartido.');
+  row(button('Capturar A',()=>cap(0)),button('Capturar B',()=>cap(1)),button('Limpiar A/B',()=>{local.pending=(local.pending||0)+1;bridge.stop();shots.length=0;draw()}));
+  info('C4 · 44,1 kHz. Cambia de preset y captura B. RMS y espectro del primer segundo. El mapa y el margen de pico incluyen la cola.');
   const target=Math.min(...shots.filter(Boolean).map(x=>x.rms||Infinity));
   const pad=Math.max(1,...shots.filter(Boolean).map(x=>x.rms?x.peak*target/x.rms:0));
   const db=x=>10*Math.log10(Math.max(1e-10,x));
@@ -347,7 +388,11 @@ function explore(ui){
   shots.forEach((s,i)=>{
    const tag=i?'B':'A',gain=s.rms?target/s.rms/pad:0;
    const play=button('Oír '+tag,()=>bridge.listen(s.buffer,gain).catch(error));
-   play.disabled=!gain;
+   play.disabled=!s.peak;
+   if(!gain&&s.peak){
+    play.textContent+=' · solo cola';
+    play.onclick=()=>bridge.listen(s.buffer,1/Math.max(1,s.peak)).catch(error);
+   }
    row(play,button('Mapa '+tag,()=>{local.map=i;draw()}),el('strong','RMS '+db(s.rms**2).toFixed(1)+' dBFS · '+s.elapsed.toFixed(1)+' ms de render'));
    if(s.times.length)info('Construcción JS por módulo en ms · '+s.times.map(([k,v])=>k+' '+v.toFixed(2)).join(' / '));
    g.strokeStyle=i?'#ffb35c':'#60ebd3';g.beginPath();
@@ -373,7 +418,7 @@ function explore(ui){
    return x*1024/44100;
   };
   map.style.cursor='crosshair';map.onpointermove=locate;
-  map.onclick=e=>bridge.listen(s.buffer,s.rms?target/s.rms/pad:0,locate(e)).catch(error);
+  map.onclick=e=>bridge.listen(s.buffer,s.rms?target/s.rms/pad:1/Math.max(1,s.peak),locate(e)).catch(error);
   body.append(map,read);
  }else if(page===7){
   const file=el('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';
@@ -422,15 +467,18 @@ function explore(ui){
   const ep=effective(p),warnings=[],net=p.modPatch;
   for(const k of osc)if(p[k+'on']){
    const r=p[k+'route'];
-   info('OSC '+k+' · '+bridge.modes[p[k+'mode']]+' × '+(p[k+'mode']===2?1:ep[k+'uni'])+' → '+(r&&p['F'+r+'on']?'F'+r:'MAIN')+' · nivel '+p[k+'level']+' %');
+   const motion=state.studio[k]?.stereo?.on?' → L/R':'';
+   info('OSC '+k+' · '+bridge.modes[p[k+'mode']]+' × '+(p[k+'mode']===2?1:ep[k+'uni'])+motion+' → '+(r&&p['F'+r+'on']?'F'+r:'Directa')+' · nivel '+p[k+'level']+' %');
    if([1,2].includes(p[k+'mode'])&&!p[k+'smpId'])warnings.push(k+' sin muestra');
    if(!p[k+'level'])warnings.push(k+' a nivel cero');
    if(r&&!p['F'+r+'on'])warnings.push('F'+r+' apagado · paso directo');
   }
-  if(net?.on){
+  if(net?.on&&!net.mix)warnings.push('Red sin mezcla');
+  if(net?.on&&net.mix){
+   info('Red por voz · '+net.mix+' %');
    const used=new Set(),walk=id=>{
     const s=net.slots[id-1];if(!s||used.has(id))return;
-    used.add(id);for(const k of bridge.keys(s))walk(+s[k]);
+    used.add(id);for(const k of bridge.keys(s))if(k!=='cv'||s.depth)walk(+s[k]);
    };walk(net.slots.length);
    net.slots.forEach((s,i)=>{
     info('#'+(i+1)+' '+s.type+' ← '+bridge.keys(s).map(k=>k+' '+s[k]).join(' · '));
@@ -439,13 +487,20 @@ function explore(ui){
    });
   }
   if(state.studio.modal?.on&&state.studio.modal.input&&!p[osc[state.studio.modal.input-1]+'on'])warnings.push('Excitador modal apagado');
-  info('ENV 1 → MAIN → '+s3SerumApi.exportState().fxChain.join(' → ')+' → OUT');
+  const m=state.studio.modal;
+  if(m?.on)info((m.input?'OSC '+osc[m.input-1]:'Golpe')+' → Modal · '+m.count+' modos → '+(m.route&&p['F'+m.route+'on']?'F'+m.route:'Directa'));
+  const chain=s3SerumApi.exportState().fxChain;
+  info(['ENV 1','MAIN',...chain.map(name=>name+(p[bridge.fxFlag(name)]===0?' (off)':'')),'OUT'].join(' → '));
+  const rate=44100,main=mainFrames(p,chain,rate);
+  if(main)info('Retardo compensado en MAIN antes de retornos · '+main+' muestras a 44,1 kHz');
   if(p.subOn||p.noiseOn)info([p.subOn?'SUB → '+(p.subDirect?'OUT':'voz'):'',p.noiseOn?'NOISE → '+(p.noiseDirect?'OUT':'voz'):''].filter(Boolean).join(' · '));
   if(state.bus){
-   const bus=VigilioEngine.plan(state.bus,44100,0);
+   const bus=VigilioEngine.plan(state.bus,rate,main);
    info('MAIN · '+osc.map(k=>k+' '+bus.main[k]+' %').join(' / '));
-   for(const l of bus.lanes)info('BUS '+(l.i+1)+' · '+osc.filter(k=>l.send[k]).map(k=>k+' '+l.send[k]+' %').join(' / ')+' → '+l.chain.join(' → ')+' → '+l.returnDb+' dB → OUT');
+   for(const l of bus.lanes)info('BUS '+(l.i+1)+' · '+osc.filter(k=>l.send[k]).map(k=>k+' '+l.send[k]+' %').join(' / ')+' → '+l.chain.join(' → ')+' → '+l.returnDb+' dB → OUT · +'+(bus.total-l.frames)+' muestras de ajuste');
   }
+  if(!osc.some(k=>p[k+'on'])&&!p.subOn&&!p.noiseOn&&!m?.on&&!state.ops?.on&&!net?.on)warnings.push('Sin generadores activos');
+  if(!p.master)warnings.push('Nivel general a cero');
   info(warnings.length?'Revisar · '+warnings.join(' / '):'Sin avisos en las reglas comprobadas.');
   const v=local.variation??={amount:10,seed:42,base:{},tone:true,space:true};
   const r=row();for(const k of ['amount','seed'])field(r,k==='seed'?'Semilla':'Variación %',v[k],1,k==='seed'?65535:50,x=>v[k]=Math.round(x));
@@ -628,5 +683,5 @@ function panel(ui){
   info('L verde · R ámbar. Una ventana representa un segundo o un pulso. Los ciclos empiezan con cada nota antes de los envíos y filtros.');
  }
 }
-return {spectra,analyze,imageBank,clean,shiftPlan,warp,unison,effective,stereo,grains,modal,feedback,loop,spectral,editFrame,grainAt,windows,reverse,motion,modes,resonate,panel};
+return {spectra,analyze,imageBank,bodeFrames,mainFrames,clean,shiftPlan,warp,unison,effective,stereo,grains,modal,feedback,loop,spectral,editFrame,grainAt,windows,reverse,motion,modes,resonate,panel};
 })();

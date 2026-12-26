@@ -6,22 +6,58 @@ const fs=require('node:fs');
 const shared=process.env.VD_SHARED==='1';
 // VD_BUSES=1 adds shared and per-note inserts without changing the legacy load.
 const buses=process.env.VD_BUSES==='1';
+const design=process.env.VD_DESIGN==='1';
 const ahead=process.env.VD_AHEAD==='1';
+const profile=process.env.VD_PROFILE||'auto';
+assert.ok(['auto','live','balanced','studio','heavy'].includes(profile),'invalid VD_PROFILE');
 const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||128),live=process.env.VD_LIVE==='1';
+function clockInRange(point){
+ return Math.abs(point.driftMs)<Math.max(150,2*point.baseMs,1.5*point.elapsed);
+}
 (async()=>{
  assert.ok(Number.isInteger(length)&&length>=1&&length<=7200&&Number.isInteger(n)&&n>=1&&n<=256);
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
  try{
+  // Control run in a blank page with one looping PCM buffer. Keep the same
+  // clock criterion as Studio. Never subtract this drift from a studio run.
+  if(process.env.VD_CONTROL==='1'){
+   assert.notEqual(profile,'auto','select a profile for the control');
+   const page=await b.newPage();
+   const report=await page.evaluate(async({length,profile})=>{
+    const ctx=new AudioContext({sampleRate:48000,latencyHint:({live:'interactive',balanced:.02,studio:.04,heavy:.08})[profile]});
+    try{
+     const src=ctx.createBufferSource();
+     src.buffer=ctx.createBuffer(2,48000,48000);
+     src.buffer.getChannelData(0)[0]=1e-7;
+     src.loop=true;src.connect(ctx.destination);src.start();
+     await ctx.resume();
+     const t=performance.now(),clock=ctx.currentTime,base=ctx.playbackStats?.underrunDuration;
+     await new Promise(resolve=>setTimeout(resolve,length*1000));
+     const elapsed=(performance.now()-t)/1000;
+     return {elapsed,baseMs:Math.round(ctx.baseLatency*1000),rate:ctx.sampleRate,
+      driftMs:Math.round((ctx.currentTime-clock-elapsed)*1000),
+      cutsMs:Number.isFinite(base)?Math.round((ctx.playbackStats.underrunDuration-base)*1000):null};
+    }finally{await ctx.close()}
+   },{length,profile});
+   console.log('VD control',report);
+   assert.equal(report.rate,48000);
+   if(process.env.VD_STRICT==='1'){
+    assert.equal(report.cutsMs,0,'underrun or missing telemetry in blank page');
+    assert.ok(clockInRange(report),'audio clock drift in blank page');
+   }
+   return;
+  }
   const p=await openStudio(b,1366,768,false);
   const html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.VigilioDAW={',
-   'window.qa={liveSerumClips,profile:()=>activePlaybackProfile,syncCurrentTrackSerum,rehearsalBuffers,playbackState,playbackCacheUsage};window.VigilioDAW={');
+   'window.qa={PREFS,liveSerumClips,profile:()=>activePlaybackProfile,syncCurrentTrackSerum,rehearsalBuffers,playbackState,playbackCacheUsage};window.VigilioDAW={');
   await p.route('http://127.0.0.1/',r=>r.fulfill({body:html,contentType:'text/html;charset=utf-8'}));
   await p.addInitScript(ahead=>{if(ahead)Object.defineProperty(navigator,"hardwareConcurrency",{value:4});window.AudioContext=class extends AudioContext{constructor(opts){super({...opts,sampleRate:48000})}};},ahead);
   await p.reload();await p.waitForFunction(()=>window.__vdIdbRestored&&window.qa);
   await p.waitForTimeout(450);
   await p.locator('dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
   p.on('console',m=>{if(m.text().startsWith('VD load'))console.log(m.text());});
-  const checkpoints=await p.evaluate(async({n,length,live,ahead,shared,buses})=>{
+  const checkpoints=await p.evaluate(async({n,length,live,ahead,shared,buses,design,profile})=>{
+   qa.PREFS.playbackProfile=profile;
    const d=VigilioDAW,P=d.getProject(),tr=P.tracks.find(t=>t.kind==='serum');
    qa.syncCurrentTrackSerum();
    P.tracks=Array.from({length:n},(_,i)=>({...structuredClone(tr),id:'load'+i,scDepth:0,scSourceId:null,devices:[],vol:.003,sendA:0,sendB:0,arm:false,mute:false,solo:false,automation:{}}));
@@ -52,6 +88,13 @@ const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||
       {chain:['DISTORTION'],send:{A:15},poly:true,params:{dist:35}}
      ]})};
     }
+    if(design){
+     Object.assign(state.patch,{Amode:6,AratioHD:4,Aamount:70,outputClean:1});
+     state.patch.lab=VigilioSynthLab.clean({...state.patch.lab,studio:{precision:true,
+      A:{stereo:{on:true},warp:{on:true,stages:[{type:2,amount:45}]}},modal:{on:true,count:5},unison:{on:true,voices:3}}});
+     state.patch.modPatch=s3SerumApi.readModPatch({on:true,mix:55,slots:[
+      {type:'drive',a:'IN',b:'IN',value:40},{type:'loop',a:'1',b:'IN',value:60}]});
+    }
     state.routes=[['LFO1','F1cut',20]];
    }
    document.querySelector('#vdRehearsalSize').value=n>160?'512':'256';
@@ -75,10 +118,19 @@ const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||
     const peak=buf.reduce((p,x)=>Math.max(p,Math.abs(x)),0);
     return {active:active.size,voices3,printed,peak:+peak.toFixed(6)};
    }
+   // Observe the context clock at regular intervals without polling the mixer.
+   // Delay in calling the callback does not change the wall-clock reference.
+   let minDriftMs=0,maxDriftMs=0;
+   function drift(){
+    const d=Math.round(1000*(ctx.currentTime-clock)-(performance.now()-wall));
+    minDriftMs=Math.min(d,minDriftMs);maxDriftMs=Math.max(d,maxDriftMs);
+    return d;
+   }
+   const timer=setInterval(drift,500);
    const report=()=>{
     const now=performance.now(),usage=qa.playbackCacheUsage(ctx);
-    const out={n,live,shared,buses,parallelNotes,proof,profile:qa.profile(),baseMs:Math.round(ctx.baseLatency*1000),rate:ctx.sampleRate,aheadReady:window.__vdPerfStats.aheadReady||0,mixerReuses:window.__vdPerfStats.mixerReuses||0,prepared:qa.rehearsalBuffers.size,hits:window.__vdPerfStats.rehearsalHits||0,prepareMs:Math.round(wall-start),elapsed:(now-wall)/1000,
-     driftMs:Math.round(1000*(ctx.currentTime-clock)-(now-wall)),cutsMs:Number.isFinite(base)?Math.round(1000*(ctx.playbackStats.underrunDuration-base)):null,
+    const out={n,live,shared,buses,design,parallelNotes,proof,profile:qa.profile(),baseMs:Math.round(ctx.baseLatency*1000),rate:ctx.sampleRate,aheadReady:window.__vdPerfStats.aheadReady||0,mixerReuses:window.__vdPerfStats.mixerReuses||0,prepared:qa.rehearsalBuffers.size,hits:window.__vdPerfStats.rehearsalHits||0,prepareMs:Math.round(wall-start),elapsed:(now-wall)/1000,
+     driftMs:drift(),minDriftMs,maxDriftMs,cutsMs:Number.isFinite(base)?Math.round(1000*(ctx.playbackStats.underrunDuration-base)):null,
      late:window.__vdPerfStats.lateAudioEvents||0,MiB:+(usage.bytes/1048576).toFixed(2),inBudget:usage.bytes<=usage.limit,playing:qa.playbackState.playing};
     console.log('VD load '+JSON.stringify(out));return out;
    };
@@ -93,11 +145,12 @@ const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||
      await new Promise(resolve=>setTimeout(resolve,Math.max(0,wall+mark*1000-performance.now())));
      const last=report();checkpoints.push(last);if(!last.playing||!last.inBudget)throw Error('Playback stopped or cache overflow');
     }
-   }finally{d.stopPlayback();}
+   }finally{clearInterval(timer);d.stopPlayback();}
    return checkpoints;
-  },{n,length,live,ahead,shared,buses});
+  },{n,length,live,ahead,shared,buses,design,profile});
   const result=checkpoints.at(-1);
   assert.equal(result.rate,48000);
+  if(profile!=='auto')assert.equal(result.profile,profile);
   if(buses)assert.ok(result.parallelNotes>=n,'missing parallel audio graph');
   if(!live&&n>=16)assert.ok(result.hits>=n&&result.prepared===n+Number(ahead));
   if(ahead){
@@ -110,7 +163,7 @@ const length=Number(process.env.VD_SECONDS||12),n=Number(process.env.VD_TRACKS||
     const at=' at '+point.elapsed.toFixed(1)+' s';
     assert.equal(point.cutsMs,0,'audio underrun or missing telemetry'+at);
     assert.equal(point.late,0,'late event'+at);
-    assert.ok(Math.abs(point.driftMs)<Math.max(150,2*point.baseMs,1.5*point.elapsed),'audio clock drift'+at);
+    assert.ok(clockInRange(point),'audio clock drift'+at);
    }
   }
   assert.deepEqual(errors,[]);

@@ -19,6 +19,9 @@
  const y=mul(t,add(splat(1.),mul(t2,p)))
  return v128.bitselect(f64x2.neg(y),y,f64x2.lt(x,splat(0)))
 }
+// Synchronous scratch [0,131072) holds up to 16384 Float64 samples.
+// The persistent classic basis occupies the final 65536 bytes.
+@inline function output(i:i32,x:v128):void{v128.store(i*8,x)}
 // FM integrates a two-component cosine analytically, PM varies phase directly.
 export function cycle(n:i32,ratio:f64,k1:f64,k2:f64):void{
  const inc=1./f64(n)
@@ -26,11 +29,11 @@ export function cycle(n:i32,ratio:f64,k1:f64,k2:f64):void{
   const t=f64x2.replace_lane(splat(inc*i),1,inc*(i+1))
   const m=mul(t,splat(ratio))
   const offset=add(mul(sine(m),splat(k1)),mul(sine(add(m,m)),splat(k2)))
-  v128.store(4096+i*8,sine(add(t,offset)))
+  output(i,sine(add(t,offset)))
  }
 }
 // Additional harmonic or nested phase modulation. Ratios are integral to
-// keep a seamless single cycle. The 8192-point path ends below the basis.
+// keep a seamless single cycle.
 export function dual(n:i32,ratio:f64,second:f64,k1:f64,k2:f64,phase:f64,nest:f64):void{
  const inc=1./f64(n)
  for(let i=0;i<n;i+=2){
@@ -38,7 +41,7 @@ export function dual(n:i32,ratio:f64,second:f64,k1:f64,k2:f64,phase:f64,nest:f64
   const b=sine(add(mul(t,splat(second)),splat(phase)))
   const a=sine(add(mul(t,splat(ratio)),mul(b,splat(nest))))
   const offset=add(mul(a,splat(k1)),mul(b,splat(k2)))
-  v128.store(4096+i*8,sine(add(t,offset)))
+  output(i,sine(add(t,offset)))
  }
 }
 // Rotate two unison carriers per vector. Interleaved harmonic-major voice pairs
@@ -57,7 +60,7 @@ export function rotate(n:i32,voices:i32):void{
 }
 
 // Compute a 128-sample classic block. The frequency basis is laid out as
-// (cos,sin) pairs starting at byte 98304. Mirror the legacy per-sample
+// (cos,sin) pairs starting at byte 131072. Mirror the legacy per-sample
 // Float32Array rounding so old patches keep their phase and level.
 @inline function mac(pair:v128,x:v128,off:i32):v128{
  return f64x2.promote_low_f32x4(f32x4.demote_f64x2_zero(add(pair,mul(x,v128.load(off)))))
@@ -67,7 +70,7 @@ export function classic(count:i32):void{
   let a=splat(0),b=splat(0),c=splat(0),d=splat(0)
   for(let j=0;j<128;j++){
    const x=splat(load<f64>(4096+8*j))
-   const off=98304+16*(k*128+j)
+   const off=131072+16*(k*128+j)
    a=mac(a,x,off)
    b=mac(b,x,off+2048)
    c=mac(c,x,off+4096)

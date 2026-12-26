@@ -1,4 +1,4 @@
-/* Vigilio Synth Engine v233 */
+/* Vigilio Synth Engine v234 */
 /* Vigilio Synth • parallel lanes and partial tracking. No audio nodes on load. */
 window.VigilioEngine=(()=>{
 'use strict';
@@ -57,7 +57,7 @@ function parallel(c,p,layout,output,makeGraph,defaults){
   vdPhase.align(c,ret,layout.total-l.frames,nodes).connect(pan).connect(output);
   nodes.push(ret,pan);
   const patch={...defaults,...l.params,oscQuality:1,phaseAlign:1,outputClean:1,engineSeed:p.engineSeed,
-   _tempoBpm:p._tempoBpm,bodeSingleSide:0,delaySync:0};
+   _tempoBpm:p._tempoBpm,_clipStart:p._clipStart,bodeSingleSide:0,delaySync:0};
   const make=()=>{
    const g=makeGraph(c,patch,l.chain,{transport:true,aux:true,destination:ret});
    children.add(g);return g;
