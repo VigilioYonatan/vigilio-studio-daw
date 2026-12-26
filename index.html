@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v242">
+<meta name="vigilio-release" content="v243">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -5157,7 +5157,7 @@ body[data-studio] #vdFindTrack{display:inline-flex;align-items:center;gap:7px;ba
  body[data-studio] #vdApp:not([data-ws-custom-size]) #vdMainCol:is([data-desk=mix],[data-desk=sess]):not([data-show-editor]) :is(#vdBottomDock .vd-dock-body,#vdDockResizer,#vdToggleDockBtn,#vdDockExpandBtn){display:none!important}
 }
 @media(min-width:1000px) and (min-height:691px){
- body[data-studio] #vdApp:not([data-ws-custom-size]) #vdMainCol[data-desk=arr] #vdBottomDock:not(.collapsed,.dock-high,.tall,[style*="height"]):has(#vdDevRoll:not(.hidden)):not(:has(#vdChainHost:not(.hidden))){height:clamp(324px,40vh,356px)}
+ body[data-studio] #vdApp:not([data-ws-custom-size]) #vdMainCol[data-desk=arr] #vdBottomDock:not(.collapsed,.dock-high,.tall,[style*="height"]):has(#vdDevRoll:not(.hidden)):not(:has(#vdChainHost:not(.hidden))){height:clamp(256px,100vh - 444px,356px)}
 }
 body[data-studio] #vdViewArr .vd-th.selected{background:var(--studio-wash)}
 body[data-studio] #vdViewArr .vd-th:hover{box-shadow:inset 0 0 0 1px var(--vd-border-hi)}
@@ -5311,6 +5311,74 @@ body[data-studio] #vdSessionWrap [data-scolsel]:hover{color:var(--vd-hl);box-sha
  body[data-studio] #vdSideLib .vd-lib-head button{font-size:var(--studio-caption)}
  body[data-studio] #vdSideLib .vd-lib-scope{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(76px * var(--ap-scale,1))),1fr));gap:3px}
  body[data-studio] #vdSideLib .vd-lib-scope button{width:100%;justify-content:center;min-width:0;overflow:hidden;padding-inline:2px}
+}
+/* Keep transport, track and editor controls reachable at large text sizes. */
+body[data-studio] #vdMenuBar{padding-block:0}
+body[data-studio] #vdMenuBar :is(.vd-mb-item,#vdMenuPinBtn){min-height:24px!important}
+body[data-studio] #vdTopBar :is(#vdSplitMixBtn,#vdViewUtilBtn,#vdMetroBtn){min-width:24px!important}
+body[data-studio] :is(#vdSessionName,#vdInfoGuideBtn,#vdInfoCloseBtn,#vdMixOverview,#vdTabDevRoll,#vdTabDevSerum,#vdMidiInPill,.vd-loc-pill){min-height:24px;min-width:24px}
+body[data-studio] #vdMixerWrap :is(.vd-sc-edit-btn,[data-send-tap],#vdMixMonoBtn,#vdMixMeterModeBtn){min-height:24px}
+@media(min-width:1221px) and (min-height:611px) and (pointer:fine){
+ body[data-studio] #vdTopBar .vd-top-row-1 #vdCompactMonitorTools{
+  container:monitor-tools / inline-size;justify-self:stretch;min-width:0;width:100%
+ }
+ @container monitor-tools (max-width:625px){
+  #vdTopBar #vdCompactMonitorTools #vdResourceRam{display:none}
+ }
+ @container monitor-tools (max-width:525px){
+  #vdTopBar #vdCompactMonitorTools #vdTopMasterWave{display:none}
+ }
+}
+body[data-studio] #vdTrackHeads .vd-th-body{
+ grid-template-rows:minmax(0,33px) max-content;align-content:start;
+ padding:2px 5px 3px;gap:2px
+}
+body[data-studio] #vdTrackHeads .vd-th-body .vd-th-top{min-height:0}
+body[data-studio] #vdTrackHeads .vd-th-info{line-height:1.1}
+body[data-studio] #vdTrackHeads [data-tbusfold]{min-width:24px;min-height:24px}
+body[data-studio] #vdTrackHeads .vd-th-auto-row{padding-top:8px}
+body[data-studio] #vdTrackHeads .vd-th-auto-row :is(button,select){height:24px;padding-inline:2px}
+body[data-studio] #vdTrackHeads .vd-th-auto-row select{font-size:var(--studio-caption)}
+body[data-studio] #vdTrackHeads:not([data-controls=wrap]) .vd-th-auto-row button{min-width:24px}
+body[data-studio] #vdTrackHeads:not([data-controls=wrap]) .vd-th-auto-row [data-lane-mod]{min-width:32px;font-size:10px!important}
+body[data-studio] #vdTrackHeads[data-controls=wrap] .vd-th-auto-row{
+ container:lane / size;flex-wrap:wrap;align-content:center;justify-content:space-between
+}
+body[data-studio] #vdTrackHeads[data-controls=wrap] .vd-th-auto-row [data-lane-mod]{min-width:23px}
+@container lane (min-height:49px){
+ body[data-studio] #vdTrackHeads[data-controls=wrap] .vd-th-auto-row select{order:-1;flex:0 0 100%}
+ body[data-studio] #vdTrackHeads[data-controls=wrap] .vd-th-auto-row button{min-width:24px;flex:1}
+ body[data-studio] #vdTrackHeads[data-controls=wrap] .vd-th-auto-row [data-lane-mod]{min-width:29px;font-size:10px!important}
+}
+body[data-studio] #vdTrackHeads .vd-th-ctrls{grid-template-columns:repeat(8,minmax(0,29px));gap:2px}
+body[data-studio] #vdTrackHeads[data-controls=wrap] .vd-th-ctrls{grid-template-columns:repeat(4,minmax(0,34px))}
+body[data-studio] #vdTrackHeads[data-controls=wrap] .vd-th-body{padding:1px 3px;gap:1px}
+body[data-studio] #vdTrackHeads[data-controls=wrap] .vd-th-info{gap:0}
+body[data-studio] #vdTrackHeads[data-controls=wrap] .vd-th-sub{line-height:1}
+body[data-studio] #vdTrackHeads .vd-th-ctrls>.vd-mini-btn{height:24px;min-height:24px;font-size:var(--studio-caption)}
+body[data-studio] #vdDetailStrip :is(.vd-ds-tog,.vd-ds-clip,.vd-ds-meter,.vd-ds-dev){min-height:24px}
+body[data-studio] #vdDetailStrip .vd-ds-tog{min-width:26px;flex:none}
+body[data-studio] #vdDetailStrip .vd-ds-devs{padding-block:0}
+body[data-studio] #vdDetailStrip .vd-ds-dev{font-size:var(--studio-caption)}
+body[data-studio] #vdSideInst :is(.vd-side-grid-2,.vd-side-grid-3)>button{min-height:25px}
+body[data-studio] .vd-dev-hdr .vd-mini-btn{min-height:24px;min-width:24px}
+body[data-studio] #vdSessionWrap :is([data-sm],[data-ss],[data-sa],[data-follow],[data-scarr]){min-width:24px;min-height:24px}
+body[data-studio] #vdSessionWrap .vd-sess-slot.empty{opacity:1}
+body[data-studio] #vdMixerWrap .vd-strip[data-mxrow] .vd-mx-header{
+ grid-template-rows:24px minmax(14px,auto);height:auto;flex:none
+}
+body[data-studio] #vdMixerWrap :is(.vd-mx-inserts button,[data-mxpk],[data-mxfold]){min-height:24px}
+@media(max-width:900px){
+ body[data-studio] #vdCenterBar .vd-cb-right,
+ body[data-studio] #vdCenterBar .vd-cb-right>.vd-ws-toolbar{display:contents}
+ body[data-studio] #vdCenterBar .vd-ws-toolbar>button{white-space:nowrap}
+ body[data-studio] #vdCenterBar :is(#vdFindTrack,#vdQuickView,#vdDeskEditor){order:-1}
+ body[data-studio] #vdCenterBar .vd-cb-center:has([data-ctxview=arr]:not(.hidden)){display:none}
+ body[data-studio] #vdCenterBar .vd-cb-left{margin-inline-start:4px}
+}
+@media(pointer:coarse) and (min-height:611px){
+ body[data-studio] #vdSideInst :is(.vd-side-grid-2,.vd-side-grid-3)>button,
+ body[data-studio] #vdSessionWrap :is([data-sm],[data-ss],[data-sa],[data-follow],[data-scarr]){min-width:32px;min-height:32px}
 }
 </style>
 </head>
@@ -49122,13 +49190,23 @@ function renderSession(){
   const [ti,si]=el.dataset.sslot.split(':').map(Number);
   el.onclick=e=>{
    if(e.target.closest('button'))return;
-   selectTrack(ti);
+   // Preserve the slot DOM between clicks so a native double click can reach the editor.
    const cid=el.dataset.sclip;
-   if(cid){UI.selClips=new Set([cid]);drawAll();}
+   if(cid){
+    if(!UI.selClips.has(cid))UI.selNotes.clear();
+    UI.selClips=new Set([cid]);
+   }
+   selectTrack(ti,{preserveClips:!!cid});
+   host.querySelector('.vd-sess-col.selected')?.classList.remove('selected');
+   el.closest('.vd-sess-col')?.classList.add('selected');
   };
-  el.ondblclick=()=>{
-   if(el.dataset.sclip){setDockMode('clip');return;}
-   if(P.tracks[ti].kind!=='audio'&&P.tracks[ti].kind!=='bus'){const nc=createMidiClipAt(ti,si*4,4);if(nc)setSessionSlotClip(ti,si,nc.id);renderSession();}
+  el.ondblclick=e=>{
+   if(e.target.closest('button'))return;
+   if(el.dataset.sclip){openClipInDetailView(clipById.get(el.dataset.sclip));return;}
+   if(canCreateMidiClip(P.tracks[ti])){
+    const nc=createMidiClipAt(ti,si*4,4);
+    if(nc){setSessionSlotClip(ti,si,nc.id);openClipInDetailView(nc);}
+   }
   };
   el.ondragover=e=>{
    e.preventDefault();
@@ -51321,7 +51399,7 @@ function wsVisible(view){
 }
 function wsRollVisible(){
  const node=$('vdDevRoll');
- return !!(node&&!node.classList.contains('hidden')&&!$('vdBottomDock').classList.contains('collapsed')&&
+ return !!(node&&!node.classList.contains('hidden')&&!deskFolded()&&
   wsValues().dock!=='hidden'&&!wsFocus&&((UI.dockMode==='clip'&&UI.activeDev==='roll')||wsValues().detail==='both'));
 }
 function wsSetRatio(ratio){
@@ -51388,6 +51466,7 @@ function wsApplyLayout(layout,{focusMain=true,openPanels=false}={}){
  for(const key of ['library','tracks','overview','transport','dock','detail'])app.dataset['ws'+key[0].toUpperCase()+key.slice(1)]=view[key];
  app.toggleAttribute('data-ws-custom-size',!!layout);
  app.toggleAttribute('data-ws-focus',wsFocus);
+ deskEditorState();
  app.style.setProperty('--ws-library',view.libraryWidth+'px');
  app.style.setProperty('--ws-tracks',view.tracksWidth+'px');
  app.toggleAttribute('data-ws-dock-size',!!view.dockHeight);
@@ -54126,7 +54205,7 @@ function wireAllUI(){
   if(e.code==='Space'&&elType==='checkbox')return;
   if(e.code==='Space'&&!e.shiftKey){e.preventDefault();if(!e.repeat)$('vdPlayBtn').click();return;}
   if(e.code==='Enter'||(e.code==='Space'&&e.shiftKey)){e.preventDefault();stopPlayback(true);return;}
-  if(matchesKeybind(e,'toggleDockMode')){e.preventDefault();setDockMode(UI.dockMode==='clip'?'chain':'clip');return;}
+  if(matchesKeybind(e,'toggleDockMode')){e.preventDefault();deskReveal();setDockMode(UI.dockMode==='clip'?'chain':'clip');return;}
   if(mod&&e.altKey&&k==='m'){e.preventDefault();$('vdSplitMixBtn')?.click();return;}
   if(mod&&e.altKey&&k==='b'){e.preventDefault();$('vdToggleSidebar')?.click();return;}
   if(mod&&e.altKey&&k==='l'){e.preventDefault();$('vdDockExpandBtn')?.click();return;}
@@ -55696,7 +55775,7 @@ function getCommandPaletteItems(){
   {cat:'Arreglo',name:'Zoom a la Selección (Arrangement)',key:'Z',run:zoomToArrSelection},
   {cat:'Vista',name:'Modo Zen / Pantalla Completa',key:'F',run:()=>document.body.classList.toggle('zen-mode')},
   {cat:'Vista',name:'Alternar Arrangement ↔ Session View',key:'Tab',run:()=>setCenterView(UI.activeView==='arr'?'sess':'arr')},
-  {cat:'Vista',name:'Alternar Clip View ↔ Device Chain',key:'Shift+Tab',run:()=>setDockMode(UI.dockMode==='clip'?'chain':'clip')},
+  {cat:'Vista',name:'Alternar Clip View ↔ Device Chain',key:'Shift+Tab',run:()=>{deskReveal();setDockMode(UI.dockMode==='clip'?'chain':'clip');}},
   {cat:'Vista',name:'Abrir / Minimizar Ventana Flotante de Plugin (VST)',key:'Ctrl+Alt+P',run:toggleAllFloatingPlugins},
   {cat:'Vista',name:'Mostrar / Ocultar Split Mixer',key:'Ctrl+Alt+M',run:()=>$('vdSplitMixBtn')?.click()},
   {cat:'Vista',name:'Abrir Master · Utility & SPAN',key:'',run:()=>setCenterView('util')},
@@ -56410,6 +56489,7 @@ function scrollPianoRollToClipNotes(c,{revealTime=false}={}){
 
 function openClipInDetailView(clip){
  if(!clip)return;
+ deskReveal();
  const dk=$('vdBottomDock');
  if(dk?.classList.contains('collapsed')){dk.classList.remove('collapsed');if($('vdToggleDockBtn'))$('vdToggleDockBtn').textContent='▾ Plegar';}
  UI.selTrack=clip.track; UI.selClips=new Set([clip.id]); UI.selNotes.clear();
@@ -56425,7 +56505,7 @@ function openClipInDetailView(clip){
 function renderDetailStrip(){
  const strip=$('vdDetailStrip'); if(!strip)return;
  const tr=P.tracks[UI.selTrack]; if(!tr){strip.innerHTML='';return;}
- const dk=$('vdBottomDock'), isCol=dk?.classList.contains('collapsed');
+ const isCol=deskFolded();
  const c=getPrimarySelectedClip();
  const clipLbl=c?`${UI.selTrack+1}-${tr.name} · ${c.name}`:`${UI.selTrack+1}-${tr.name}`;
  const devs=tr.devices||[];
@@ -56451,7 +56531,7 @@ function renderDetailStrip(){
  }).join(''):'';
 
  strip.innerHTML=`
-  <button type="button" class="vd-ds-tog" id="vdDsToggleDock" title="Mostrar / Ocultar Panel Inferior">${isCol?'▲':'▼'}</button>
+  <button type="button" class="vd-ds-tog" id="vdDsToggleDock" aria-controls="vdBottomDock" aria-expanded="${!isCol}" title="Mostrar / Ocultar Panel Inferior">${isCol?'▲':'▼'}</button>
   <button type="button" class="vd-ds-clip ${UI.dockMode==='clip'?'active':''}" id="vdDsClipPill" title="Abrir Piano Roll / Clip View (Clic)">
    <i class="vd-ds-dot" style="background:${tr.color}"></i>${esc(clipLbl)}
   </button>
@@ -56464,7 +56544,9 @@ function renderDetailStrip(){
    <span>${UI.dockMode==='clip'?'Devices':'Clip'}</span>
   </button>`;
 
- $('vdDsToggleDock')?.addEventListener('click',()=>$('vdToggleDockBtn')?.click());
+ $('vdDsToggleDock')?.addEventListener('click',()=>{
+  $(deskAutoDock()?'vdDeskEditor':'vdToggleDockBtn').click();
+ });
  $('vdDsSwitchMode')?.addEventListener('click',()=>setDockMode(UI.dockMode==='clip'?'chain':'clip'));
  const flBtn=$('vdFloatPluginBtn');
  if(flBtn){
@@ -56495,6 +56577,7 @@ function renderDetailStrip(){
     const k=tr.id+'::'+did, w=FLOATING_WINS.get(k);
     if(w){if(w.minimized)minimizeFloatingPlugin(k,false); else focusFloatingPlugin(k);}
    }
+   deskReveal();
    const dkEl=$('vdBottomDock');
    if(dkEl?.classList.contains('collapsed')){dkEl.classList.remove('collapsed');if($('vdToggleDockBtn'))$('vdToggleDockBtn').textContent='▾ Plegar';}
    if(did.startsWith('inst_'))tr.instFolded=false;
@@ -58452,7 +58535,7 @@ function getTopMenuItems(id){
  ];
  if(id==='navegar') return [
   {label:T('m.nv.tab','Alternar Arrangement ↔ Session'),key:'Tab',run:()=>setCenterView(UI.activeView==='arr'?'sess':'arr')},
-  {label:T('m.nv.stab','Alternar Clip View ↔ Device Chain'),key:'Shift+Tab',run:()=>setDockMode(UI.dockMode==='clip'?'chain':'clip')},
+  {label:T('m.nv.stab','Alternar Clip View ↔ Device Chain'),key:'Shift+Tab',run:()=>{deskReveal();setDockMode(UI.dockMode==='clip'?'chain':'clip');}},
   {label:T('m.nv.fit','Encajar Todo el Arreglo (Zoom Fit)'),key:'W',run:()=>$('vdZoomFitBtn')?.click()},
   {label:T('m.nv.cmd','Paleta de Comandos Universal'),key:'Ctrl+K',run:openCmdPalette}
  ];
@@ -66824,6 +66907,26 @@ function deskMixDevices(t,i){
  if(!t.devices?.length)return '';
  return '<div class="vd-mx-inserts">'+t.devices.map((d,j)=>'<button type="button" data-mxdevice="'+j+'" data-owner="'+i+'" class="'+(d.on===false?'bypassed':'')+'" title="'+esc(t.name+' · '+deskFxName(d))+'">'+(d.on===false?'○ ':'')+esc(deskFxName(d))+'</button>').join('')+'</div>';
 }
+// The provisional fold in Session/Mixer must never overwrite the user's saved dock height or fold.
+function deskAutoDock(){
+ const view=$('vdMainCol')?.dataset.desk;
+ return (view==='mix'||view==='sess')&&document.body.hasAttribute('data-studio')&&
+  matchMedia('(min-height:611px)').matches&&!$('vdApp').hasAttribute('data-ws-custom-size');
+}
+function deskFolded(){
+ return $('vdBottomDock').classList.contains('collapsed')||
+  (deskAutoDock()&&!$('vdMainCol').hasAttribute('data-show-editor'));
+}
+function deskSetOpen(open){
+ const col=$('vdMainCol');
+ col.toggleAttribute('data-show-editor',open);
+ if(open&&$('vdBottomDock').classList.contains('collapsed'))$('vdToggleDockBtn').click();
+ deskEditorState();
+ wsQueueDraw();
+}
+function deskReveal(){
+ if(deskAutoDock()&&deskFolded())deskSetOpen(true);
+}
 function deskStage(view){
  const col=$('vdMainCol');
  if(col.dataset.desk===view)return;
@@ -66832,9 +66935,13 @@ function deskStage(view){
 }
 function deskEditorState(){
  const b=$('vdDeskEditor');if(!b)return;
- const open=$('vdMainCol').hasAttribute('data-show-editor')&&!$('vdBottomDock').classList.contains('collapsed');
- b.setAttribute('aria-pressed',String(open));
+ const open=!deskFolded(),toggle=$('vdDsToggleDock');
+ b.setAttribute('aria-expanded',String(open));
  b.textContent=open?apLanguage('Ocultar editor','Hide editor'):apLanguage('Abrir editor','Open editor');
+ if(toggle){
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.textContent=open?'▼':'▲';
+ }
 }
 function deskLibraryKeys(){
  const root=$('vdLibList'),search=$('vdLibSearch');
@@ -66849,10 +66956,17 @@ function deskLibraryKeys(){
   }else if(e.key==='Enter'&&row){
    row.click();
   }else if(['ArrowDown','ArrowUp'].includes(e.key)){
-   const items=[search,...Array.from(root.querySelectorAll('.vd-lib-item')).filter(x=>x.getClientRects().length)];
-   const next=items[clamp(items.indexOf(e.target)+(e.key==='ArrowDown'?1:-1),0,items.length-1)];
-   if(next!==search)next.tabIndex=-1;
-   next.focus();
+   // Traverse adjacent rows only, including nested local folders.
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT,el=>{
+    if(el.hidden||el.matches('details:not([open])'))return NodeFilter.FILTER_REJECT;
+    return el.classList.contains('vd-lib-item')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP;
+   });
+   if(row)walker.currentNode=row;
+   const forward=e.key==='ArrowDown',next=forward?walker.nextNode():walker.previousNode();
+   if(next){
+    next.tabIndex=-1;
+    next.focus();
+   }else if(!forward)search.focus();
   }else return;
   e.preventDefault();e.stopPropagation();
  }
@@ -66871,24 +66985,15 @@ function deskChoices(){
 }
 function initDesk(){
  const find=psButton(apLanguage('Ir a pista','Go to track'),deskNavigate);find.id='vdFindTrack';find.setAttribute('aria-haspopup','dialog');
- const editor=psButton('',()=>{
-  const col=$('vdMainCol'),dock=$('vdBottomDock');
-  if(dock.classList.contains('collapsed')){
-   col.setAttribute('data-show-editor','');$('vdToggleDockBtn').click();
-  }else col.toggleAttribute('data-show-editor');
-  deskEditorState();wsQueueDraw();
- });
+ const editor=psButton('',()=>deskSetOpen(deskFolded()));
  editor.id='vdDeskEditor';editor.setAttribute('aria-controls','vdBottomDock');
  $('vdQuickView').before(find,editor);
  $('vdToggleDockBtn').addEventListener('click',()=>queueMicrotask(deskEditorState));
- function reveal(){
-  const col=$('vdMainCol');
-  if(!['mix','sess'].includes(col.dataset.desk)||col.hasAttribute('data-show-editor'))return;
-  col.setAttribute('data-show-editor','');deskEditorState();wsQueueDraw();
- }
- $('vdActiveInstWrap')?.addEventListener('click',reveal,true);
- $('vdMainCol').addEventListener('click',e=>{if(e.target.closest('#vdDetailStrip button,#vdTabDockClip,#vdTabDockChain,.vd-dock-sub,#vdMainInstrument'))reveal();},true);
- $('vdSessionWrap').addEventListener('dblclick',e=>{if(e.target.closest('[data-sslot]'))reveal();},true);
+ matchMedia('(min-height:611px)').addEventListener('change',deskEditorState);
+ $('vdActiveInstWrap')?.addEventListener('click',deskReveal,true);
+ $('vdMainCol').addEventListener('click',e=>{
+  if(e.target.closest('#vdDsClipPill,#vdDsSwitchMode,#vdTabDockClip,#vdTabDockChain,.vd-dock-sub,#vdMainInstrument'))deskReveal();
+ },true);
  $('vdSessionWrap').addEventListener('keydown',e=>{
   if(e.target.matches('[data-scolsel]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();e.target.click();}
  });

@@ -15,6 +15,12 @@ const {chromium,errors,openStudio,settle}=require('./studio-test-page.cjs');
   assert.ok(await height('#vdTimelineScroll')>155);
   await p.click('#vdViewMixBtn');
   assert.ok(await height('#vdMixerWrap')>500);
+  assert.ok(await height('#vdMeterPk_0')>=22);
+  assert.ok(await p.locator('[data-mxrow] .vd-mx-header').evaluateAll(headers=>headers.every(header=>{
+   const peak=header.querySelector('[data-mxpk]').getBoundingClientRect();
+   const label=header.querySelector('small,[data-mxfold]').getBoundingClientRect();
+   return peak.height>=24&&peak.bottom<=label.top+1&&label.bottom<=header.getBoundingClientRect().bottom+1;
+  })));
   await p.selectOption('#vdMixFilter','solo');
   assert.equal(await p.locator('[data-mxrow]:visible').count(),0);
   assert.ok(await p.isVisible('.vd-strip.master'));
@@ -24,19 +30,52 @@ const {chromium,errors,openStudio,settle}=require('./studio-test-page.cjs');
   await p.click('#vdMixLevels');
   assert.ok(await p.isVisible('.vd-mix-eq'));
   assert.deepEqual(await snapshot(),initial);
+  const checkEditor=async open=>{
+   for(const selector of ['#vdDsToggleDock','#vdDeskEditor']){
+    assert.equal(await p.getAttribute(selector,'aria-expanded'),String(open),selector);
+   }
+   assert.equal(await p.isVisible('#vdRollKeys'),open);
+  };
+  await checkEditor(false);
+  await p.click('#vdDsToggleDock');
+  await checkEditor(true);
+  await p.click('#vdDsToggleDock');
+  await checkEditor(false);
   await p.click('#vdTabDevRoll');
   assert.ok(await p.isVisible('#vdRollKeys'));
   await p.click('#vdViewSessBtn');
   assert.ok(await height('#vdSessionWrap')>500);
+  const slot=p.locator('[data-scol="1"] [data-sclip] .vd-slot-name').first();
+  await slot.dblclick();
+  await checkEditor(true);
+  await p.click('#vdDsToggleDock');
+  await checkEditor(false);
   await p.click('#vdDeskEditor');
   assert.ok(await p.isVisible('#vdRollKeys'));
   await p.click('#vdViewArrBtn');
   assert.equal(await height('#vdBottomDock'),dock);
+  const scale=async value=>{
+   await p.evaluate(scale=>VigilioDAW.appearance.apply({...VigilioDAW.appearance.getSnapshot(),scale}),value);
+   await settle(p);
+  };
+  await p.setViewportSize({width:1280,height:720});
+  await scale(1.2);
+  assert.ok(await height('#vdTimelineScroll')>=150);
+  assert.ok(await height('#vdPrScroll')>=155);
+  assert.ok(await p.locator('#vdTrackHeads .vd-th:visible').evaluateAll(rows=>rows.length>0&&rows.every(row=>{
+   const controls=row.querySelector('.vd-th-ctrls');
+   return controls.getBoundingClientRect().bottom<=row.getBoundingClientRect().bottom+1;
+  })));
+  await p.setViewportSize({width:1366,height:768});
+  await scale(1);
   await p.click('#vdSideTabLib');
   await p.click('[data-libscope=dev]');
   await p.fill('#vdLibSearch','eight eq');
   await p.locator('#vdLibSearch').press('ArrowDown');
   assert.equal(await p.evaluate(()=>document.activeElement.dataset.devbrow),'eq8');
+  await p.keyboard.press('ArrowUp');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'vdLibSearch');
+  await p.keyboard.press('ArrowDown');
   await p.keyboard.press('Escape');
   assert.equal(await p.evaluate(()=>document.activeElement.id),'vdLibSearch');
   await p.click('#vdTabDockChain');
@@ -63,6 +102,21 @@ const {chromium,errors,openStudio,settle}=require('./studio-test-page.cjs');
   await p.selectOption('.vd-find-line select','pan');
   await settle(p);
   assert.ok(await p.isVisible('[data-tautofield="1"]'));
+  const lane=p.locator('.vd-th-auto-row:has([data-tautofield="1"])').first();
+  const fits=()=>lane.evaluate(row=>{
+   const bounds=row.getBoundingClientRect();
+   return [...row.querySelectorAll('button,select')].every(el=>{
+    const r=el.getBoundingClientRect();
+    return r.width>=24&&r.height>=24&&r.left>=bounds.left-1&&r.right<=bounds.right+1&&
+      r.top>=bounds.top+7&&r.bottom<=bounds.bottom+1;
+   });
+  });
+  assert.ok(await fits());
+  await p.setViewportSize({width:390,height:844});
+  await settle(p);
+  assert.ok(await fits());
+  await p.setViewportSize({width:1366,height:768});
+  await settle(p);
   assert.deepEqual(await snapshot(),edited);
   await p.click('#vdQuickView');
   await p.click('[data-mode=session]');
