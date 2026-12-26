@@ -1703,6 +1703,14 @@ En un compás de **4/4**, 1/16 tiene 16 celdas, 1/8 tiene 8 y 1/32 tiene 32. Los
 
 ## Diseño de instrumentos · de la fuente al arreglo
 
+### Aire, arco y pulsación · v238
+
+- V-Andes Winds. Activa Soplo natural. Para una zampoña sostenida, prueba Presión 64 → 80 → 57 con seguimiento continuo. Chiff controla el ataque, Aire el soplo sostenido y Turbulencia sus fluctuaciones. Compara notas ligadas con una pausa de 120 ms. Usa CC2 para presión, CC11 para expresión, CC1 para vibrato y CC74 para brillo. En este motor la altura sigue la nota MIDI también en quenacho y toyo.
+- V-Andes Strings. Activa Pulsación natural. Para charango, compara Punteo con Repique y usa un acorde con Barrido de 10 ms. La octava exige indicar el tercer orden. Para arpa, compara un bordón con una nota aguda y activa Glissando. Apagado y Variación afectan la pulsación siguiente. Caja, resonancia, brillo y nivel pueden seguir curvas continuas.
+- V-Orchestral Strings. Con detalle acústico y Arco vivo activos, mantén una nota acústica durante cuatro segundos. Compara Reataque a 0 y a 50. La inversión del arco depende de la velocidad y de cada intérprete.
+- V-Brass y V-Woodwinds. Con Columna de aire activa, compara Proyección a 0 y a 42 mientras subes la presión. Escucha una nota larga a nivel igualado antes de añadir otra capa.
+- Los proyectos anteriores sin los nuevos controles conservan su ajuste anterior. Para oír una curva dentro de la nota activa el seguimiento continuo en esa automatización.
+
 ### Interpretación y curvas durante la nota · v237
 
 - En el editor de automatización, activa la lectura continua por carril. Deja la lectura al inicio para parámetros de ataque. Comprueba el movimiento con una sola nota larga antes de añadir más capas.
@@ -1941,7 +1949,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-913 parámetros de 40 familias en v237. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+927 parámetros de 40 familias en v238. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -2434,7 +2442,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | sampleMix | Muestras | number | 0 a 100 | 1 | 70 | — | Sí | — |
 | touch | Curva | number | -90 a 90 | 1 | 0 | — | Sí | — |
 
-#### V-Orchestral Strings · vorchestra · 29
+#### V-Orchestral Strings · vorchestra · 30
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2457,6 +2465,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | bright | Brillo | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
 | expression | Expresión | number · % | 0 a 100 | 1 | 95 | — | Sí | — |
 | gain | Ganancia | number · % | 0 a 120 | 1 | 75 | — | Sí | — |
+| rebow | Reataque | number · % | 0 a 100 | 1 | 36 | — | Sí | — |
 | bowMotion | Arco vivo | boolean | — | — | true | — | No | — |
 | divisi | Divisi | boolean | — | — | true | — | No | — |
 | takeMix | Grabación | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
@@ -2468,12 +2477,13 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | warmth | Calidez | number · % | 0 a 100 | 1 | 54 | — | Sí | — |
 | joinMs | Enlace | number · ms | 5 a 85 | 1 | 38 | — | Sí | — |
 
-#### V-Woodwinds · vwoodwinds · 26
+#### V-Woodwinds · vwoodwinds · 27
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
+| projection | Proyección | number · % | 0 a 100 | 1 | 42 | — | Sí | — |
 | windMotion | Columna de aire | boolean | — | — | true | — | No | — |
 | attackMode | Ataque de lengua | string | — | — | "auto" | auto · soft · normal · hard | No | — |
 | model | Instrumento | string | — | — | "altoSax" | altoSax · tenorSax · baritoneSax · sopranoSax · flute · clarinet · bassClarinet · piccoloFlute · oboe · bassoon · englishHorn | No | — |
@@ -2499,12 +2509,13 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | vibRise | Entrada vib. | number · ms | 15 a 900 | 1 | 180 | — | Sí | — |
 | fallDepth | Caída | number · % | 0 a 150 | 1 | 100 | — | Sí | — |
 
-#### V-Brass · vbrass · 26
+#### V-Brass · vbrass · 27
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
 | natural | Variación de ataque y fraseo desde la siguiente nota | boolean | — | — | true | — | No | — |
+| projection | Proyección | number · % | 0 a 100 | 1 | 42 | — | Sí | — |
 | windMotion | Columna de aire | boolean | — | — | true | — | No | — |
 | attackMode | Ataque de lengua | string | — | — | "auto" | auto · soft · normal · hard | No | — |
 | model | Instrumento | string | — | — | "trumpetBb" | trumpetBb · trumpetC · mutedTrumpet · tenorTrombone · bassTrombone · tuba · horn · flugelhorn · cornet · piccolo · euphonium | No | — |
@@ -2530,7 +2541,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | vibRise | Entrada vib. | number · ms | 15 a 900 | 1 | 180 | — | Sí | — |
 | fallDepth | Caída | number · % | 0 a 150 | 1 | 100 | — | Sí | — |
 
-#### V-Andes Winds · vwinds · 10
+#### V-Andes Winds · vwinds · 15
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2543,9 +2554,14 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | glide | Glide Andino | number · % | 0 a 100 | 1 | 42 | — | Sí | — |
 | trill | Trino Huayno | boolean | — | — | false | — | No | — |
 | hocket | Trenzado Ira/Arca | boolean | — | — | false | — | No | — |
-| gain | — | number | 0 a 120 | — | 88 | — | Sí | — |
+| pipeMotion | Soplo natural | boolean | — | — | true | — | No | — |
+| pressure | Presión | number · % | 0 a 100 | 1 | 74 | — | Sí | — |
+| turbulence | Turbulencia | number · % | 0 a 100 | 1 | 45 | — | Sí | — |
+| bright | Brillo | number · % | 0 a 100 | 1 | 54 | — | Sí | — |
+| expression | Expresión | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| gain | Nivel | number · % | 0 a 120 | 1 | 88 | — | Sí | — |
 
-#### V-Andes Strings · vstrings · 7
+#### V-Andes Strings · vstrings · 13
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2556,6 +2572,12 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | bright | Brillo Uña | number · % | 15 a 100 | 1 | 76 | — | Sí | — |
 | gain | Nivel | number · % | 20 a 120 | 1 | 86 | — | Sí | — |
 | gliss | Glissando Arpa | boolean | — | — | false | — | No | — |
+| courseMotion | Pulsación natural | boolean | — | — | true | — | No | — |
+| octaveCourse | Octava en 3.er orden | boolean | — | — | false | — | No | — |
+| touchVar | Variación | number · % | 0 a 100 | 1 | 34 | — | Sí | — |
+| damping | Apagado | number · % | 0 a 100 | 1 | 34 | — | Sí | — |
+| resonance | Resonancia | number · % | 0 a 100 | 1 | 44 | — | Sí | — |
+| spacing | Barrido | number · ms | 0 a 26 | 1 | 10 | — | Sí | — |
 
 #### V-Cumbia Keys · vkeys · 11
 

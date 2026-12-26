@@ -21,9 +21,10 @@ async function testWindLive(wood=false,strings=false){
   await settle(page);
   const panel=page.locator('.vd-brass');
   for(let i=0;i<4;i++){
+   const count=i===(strings?3:1)?6:5;
    await panel.locator('[data-br-tab="'+i+'"]').click();
-   assert.equal(await panel.locator('.vd-knob:visible').count(),5);
-   assert.equal(await panel.locator('[data-br-page="'+i+'"] [data-vip]').count(),5);
+   assert.equal(await panel.locator('.vd-knob:visible').count(),count);
+   assert.equal(await panel.locator('[data-br-page="'+i+'"] [data-vip]').count(),count);
   }
   await panel.locator('[data-br-tab="0"]').click();
   const midi=(...data)=>page.evaluate(data=>__vdInjectMidiTest({data}),data);
@@ -73,7 +74,7 @@ async function testWindLive(wood=false,strings=false){
   }
   await page.locator('.vd-viewinst-btn[data-devfloat^=inst_]').click();
   await settle(page);
-  assert.equal(await panel.locator('.vd-knob:visible').count(),20);
+  assert.equal(await panel.locator('.vd-knob:visible').count(),21);
   if(!strings){
    await page.setViewportSize({width:1366,height:840});await settle(page);
    await panel.locator('[data-br-tab="3"]').click();

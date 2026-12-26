@@ -1,4 +1,4 @@
-/* Vigilio Synth · Factory Collection 1 · v237
+/* Vigilio Synth · Factory Collection 1 · v238
  * No dependencies or audio files. Only decode the catalogue on first access.
  * Each line: slug / name / voice / WT / position / cutoff / sweep / clock
  * / character / drive / articulation / search tags. Stable IDs, independent of order.

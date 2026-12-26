@@ -102,10 +102,11 @@ async function checkStrings(){
     const art=param==='joinMs'?'legato':param==='glide'?'portamento':param==='tremRate'?'tremolo':'sustain';
     const outs=[];
     for (const value of [min,max]){
-     const tr={id:param,pluginId:'vorchestra',pluginParams:{...api.defaults,advanced:true,model,[param]:value}};
-     const ctx=new OfflineAudioContext(2,48000,48000);
+     const tr={id:param,pluginId:'vorchestra',pluginParams:{...api.defaults,advanced:true,bowMotion:param==='rebow',acousticDetail:param==='rebow',model,[param]:value}};
+     const seconds=param==='rebow'?4:1;
+     const ctx=new OfflineAudioContext(2,48000*seconds,48000);
      if(art==='portamento'||art==='legato')d.triggerVInstNote(ctx,tr,62,89,0,.2,ctx.destination,{offline:true});
-     d.triggerVInstNote(ctx,tr,69,102,.2,.6,ctx.destination,{offline:true,position:0,art});
+     d.triggerVInstNote(ctx,tr,69,102,.2,seconds-.4,ctx.destination,{offline:true,position:0,art});
      outs.push((await ctx.startRendering()).getChannelData(0));
     }
     const delta=outs[1].reduce((v,x,i)=>v+(x-outs[0][i])**2,0)/outs[1].length;

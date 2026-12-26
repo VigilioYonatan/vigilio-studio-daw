@@ -1,7 +1,8 @@
-/* Vigilio Wind Engine v237 */
+/* Vigilio Wind Engine v238 */
 window.VigilioWindEngine=(()=>{
 'use strict';
 const sharedControls={
+ projection:['Proyección',0,100,0,'%','Resonancia del registro según presión y tipo de embocadura'],
  joinMs:['Enlace',0,95,0,'ms','Legato · 0 usa el tiempo natural de la familia'],
  swell:['Crecimiento',-100,100,0,'%','Crescendo o diminuendo durante la nota'],
  chiff:['Soplo inicial',0,200,100,'%','Ruido de aire en el ataque de lengua'],
@@ -114,7 +115,7 @@ function crossing(id,from,to){
  }
  return Math.min(1,.29+.11*interval);
 }
-function column(ctx,kind,m,tone,body,band,hiss,onset,vib,filter,hz,v,natural){
+function column(ctx,kind,m,tone,body,band,hiss,onset,vib,filter,hz,v,natural,project){
  const [lo,hi,q,mix,bend,colour,waver]=profiles[kind];
  const jet=kind==='jet',single=kind==='cone'||kind==='cylinder';
  const drive=ctx.createGain(),shaper=ctx.createWaveShaper(),core=ctx.createGain();
@@ -151,7 +152,28 @@ function column(ctx,kind,m,tone,body,band,hiss,onset,vib,filter,hz,v,natural){
   send(air,core.gain,jet?.119:.078);
   send(air,drive.gain,jet?.13:.19);
  }
- return {core,air,adjust(set,force,lip){
+ // Track a playable partial near the active formant. The resonant
+ // branch takes the actual source (including the jet), before all gates.
+ let ring,weight,travel;
+ if(project){
+  const odd=kind==='cylinder',brass=kind==='lips'||kind==='slide';
+  const target=jet?2*hz:odd?m.bell*1.4:brass?m.edge*.93:kind==='cone'?m.edge*.66:m.bell*1.17;
+  const multiple=odd?1+2*Math.max(0,Math.round((target/hz-1)*.5)):Math.max(1,Math.round(target/hz));
+  const centre=Math.min(hz*multiple,ctx.sampleRate*.41);
+  travel=brass?335:jet?78:kind==='cone'?193:odd?82:148;
+  ring=mode(centre,jet?6:brass?2.4:odd?7.6:4.3);
+  weight=send(ring,body,0);
+  if(air)send(air,ring.detune,travel*.48);
+  // Couple breath turbulence to the moving band rather than duplicating the LFO.
+  send(band,ring.detune,(jet?320:74)*Math.sqrt(ctx.sampleRate/48000));
+ }
+ return {core,air,adjust(set,force,lip,projection){
+  if(ring){
+   const amount=projection*.01;
+   const excitation=jet?.34+.65*force:single?.23+force*.79:force*force;
+   set(weight,amount*excitation*(jet?.61:single?.56:.77));
+   set(ring.detune,travel*(force-.65+.28*(lip-.5)));
+  }
   const stress=force*(.51+.49*v)*(.86+.33*lip);
   set(drive.gain,.19+stress*(jet?.82:single?1.24:1.69));
   set(core.gain,jet?.93:kind==='cone'?.78:.84);
@@ -384,7 +406,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  const vib=ctx.createOscillator(),depth=ctx.createGain(),onset=ctx.createGain();
  sources.push(vib);
  vib.connect(depth).connect(onset).connect(tone.detune);
- const boreModel=kind?column(ctx,kind,m,tone,body,band,hiss,onset,vib,filter,hz,v,natural):null;
+ const boreModel=kind?column(ctx,kind,m,tone,body,band,hiss,onset,vib,filter,hz,v,natural,p.projection||opts.held||opts.liveSources||opts.continuousKeys?.has('projection')):null;
  if(boreModel?.air){
   const breathSource=boreModel.air;
   breathSource.playbackRate.value=breathSource.buffer.duration*(.151+.021*breath);
@@ -477,7 +499,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
    }
   }
   if(changed('pressure'))set(flow.gain,force**.82);
-  if(boreModel&&(changed('lip')||changed('pressure')))boreModel.adjust(set,force,p.lip*.01);
+  if(boreModel&&(changed('lip')||changed('pressure')||changed('projection')))boreModel.adjust(set,force,p.lip*.01,p.projection);
   if(changed('expression'))set(exp.gain,p.expression*.01);
   if(changed('gain'))set(master.gain,p.gain*.01);
   if(changed('bright')||changed('pressure'))setCutoff(set,force,p.bright);

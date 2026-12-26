@@ -1,4 +1,4 @@
-/* Vigilio Orchestral Strings v237 */
+/* Vigilio Orchestral Strings v238 */
 window.VigilioOrchestralStrings=(()=>{
 'use strict';
 const pid='vorchestra',clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -21,6 +21,7 @@ const arts={sustain:'Sustain',legato:'Legato',staccato:'Staccato',spiccato:'Spic
 const controls={
  players:['Intérpretes',0,8,0,'','0 conserva el tamaño del modelo. Solo para secciones.'],
  freedom:['Independencia',0,100,55,'%','Desfase de vibrato y afinación entre intérpretes'],
+ rebow:['Reataque',0,100,0,'%','Al invertir el arco, aligera la presión y vuelve a agarrar la cuerda'],
  grip:['Mordida',0,100,36,'%','Ataque y fricción inicial del arco'],
  warmth:['Calidez',0,100,54,'%','Equilibrio entre cuerpo y armónicos superiores'],
  joinMs:['Enlace',5,85,38,'ms','Fundido del legato ligado'],
@@ -198,6 +199,12 @@ function balance(keys,at){
 // A four-stroke control loop, independent of wall-clock timers. Each pass
 // changes pressure and speed smoothly, with a short dip at a bow reversal.
 const gestures=new WeakMap();
+// Read the return gesture from the existing bow clock. No free-running
+// second oscillator, so pressure changes and direction remain aligned.
+const turnCurve=Float32Array.from({length:257},(_,i)=>{
+ const t=clamp((91-i)/84,0,1);
+ return t*t*(3-2*t);
+});
 function gestureBuffer(ctx){
  if(gestures.has(ctx))return gestures.get(ctx);
  const b=ctx.createBuffer(1,4096,ctx.sampleRate),x=b.getChannelData(0);
@@ -496,6 +503,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise,media,buff
  }
  const kind=pluck||harmonic||art==='tasto'||art==='ponticello'?art:'bow';
  const pan=[],players=[],strokes=[],entries=[];
+ const turns=motion&&(p.rebow||interactive||opts.continuousKeys?.has('rebow'))?[]:null;
  const liveSplit=divisi&&opts.held&&held;
  const sectionGain=total===1?1:1.08/Math.sqrt(total);
  const point=advanced?clamp((kind==='ponticello'?.055:kind==='tasto'?.19:.18-.0014*p.contact)+(now.up?.007:-.007),.035,.22):0;
@@ -569,6 +577,18 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise,media,buff
    const intensity=ctx.createGain();
    intensity.gain.value=.975+.036*personal;
    send(ctx,stroke,intensity.gain,.094+.018*personal);
+   if(turns){
+    const reversal=ctx.createWaveShaper(),amount=ctx.createGain();
+    reversal.curve=turnCurve;
+    stroke.connect(reversal).connect(amount);
+    send(ctx,amount,intensity.gain,-.31);
+    send(ctx,amount,osc.detune,now.up?5:-5);
+    if(!i){
+     send(ctx,amount,shelf.gain,-3.2);
+     send(ctx,amount,transient.gain,.86);
+    }
+    turns.push(amount.gain);
+   }
    if(p.natural)send(ctx,stroke,osc.detune,3.4+personal);
    signal=osc.connect(intensity);
   }
@@ -613,6 +633,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise,media,buff
    }
    switch(k){
     case 'pressure':if(pressure)set(pressure.gain,(x*.01)**.76);set(bridge.gain,(x-48)*.068+(art==='ponticello'?6:resonant?3.6:2.6));break;
+    case 'rebow':if(turns)for(const g of turns)set(g,x*.01);break;
     case 'speed':set(mix.gain,(.31+.01095*x)*sectionGain);break;
     case 'body':set(body.gain,(x-37)*.091);if(contact)set(contact.body,x*.0026);break;
     case 'contact':set(cut.frequency,limit(freq*1.4+a.bridge*(.26+.027*x)*(art==='tasto'?.45:art==='ponticello'?1.57:1)*(pluck?.68:1)*(.67+.43*v)));break;

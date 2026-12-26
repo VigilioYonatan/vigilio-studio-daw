@@ -119,7 +119,8 @@ async function testWind(wood=false){
   assert.match(await page.locator('.vd-th-sub').first().innerText(),wood?/Fagot/:/Tuba/);
   await page.locator('.vd-viewinst-btn[data-devfloat^=inst_]').click();await settle(page);
   await page.selectOption(sel,wood?'englishHorn':'horn');await settle(page);
-  assert.equal(await page.locator('.vd-brass [data-vip]').count(),20);
+  assert.equal(await page.locator('.vd-brass [data-vip]').count(),21);
+  assert.equal(await page.locator('.vd-brass [data-vip=projection]').count(),1);
   assert.equal(await page.locator('.vd-brass [data-visel=style] option').count(),11);
   await page.evaluate(async()=>{
    const d=VigilioDAW,t=d.getProject().tracks.at(-1);
