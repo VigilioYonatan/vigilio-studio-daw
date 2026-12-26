@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v243">
+<meta name="vigilio-release" content="v244">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -5379,6 +5379,264 @@ body[data-studio] #vdMixerWrap :is(.vd-mx-inserts button,[data-mxpk],[data-mxfol
 @media(pointer:coarse) and (min-height:611px){
  body[data-studio] #vdSideInst :is(.vd-side-grid-2,.vd-side-grid-3)>button,
  body[data-studio] #vdSessionWrap :is([data-sm],[data-ss],[data-sa],[data-follow],[data-scarr]){min-width:32px;min-height:32px}
+}
+</style>
+<style id="vdInstrumentFocus">
+/* Center command labels, including nested icons, without centering menu rows or file names. */
+#vdSerumHost :is(.s2-fltsrc,.s2-waveview,.s2-osc-tools button,.s2-mtab,.s2-unigear,.s2-pnav button,.s2-fltknobs button,#s3s_synthTabs button,.s2-uniq button,.s2-lfo-tools button),
+#vdApp :is(#vdRefBtn,#vdEditModesWrap>button,.vd-ws-toolbar>button,.vd-mini-btn,.vd-mix-tools>button,.vd-sess-footer button,.vd-pr-toolbar>button,.vd-dock-head>button,.vd-arr-toolbar>button),
+.vd-quick-action{
+ align-items:center;justify-content:center;text-align:center
+}
+#vdSerumHost .s2-fltroute{margin-inline:0;gap:1px}
+#vdSerumHost .s2-fltroute .s2-fltsrc{
+ display:inline-flex;min-width:0;width:100%;padding-inline:0;min-height:24px;line-height:1;
+ font-size:var(--studio-caption,11px);font-variant-numeric:tabular-nums
+}
+#vdApp :is(.vd-knob-dial:focus-within,.dial:focus-visible,.vd-quick-action:focus-visible),
+#vdSerumHost .s2-fltsrc:focus-visible{outline:2px solid var(--vd-hl);outline-offset:1px}
+#vdSerumHost .dial[data-turning],.vd-knob.dragging .vd-knob-dial{cursor:ns-resize;outline:2px solid var(--vd-hl);outline-offset:1px}
+#vdSerumHost .dial,.vd-knob-dial{-webkit-touch-callout:none;user-select:none}
+#vdSerumHost .knob .kval{cursor:text}
+.vd-quick-action{gap:5px;white-space:nowrap}
+.vd-quick-action>.vd-ui-icon{width:15px;height:15px;color:currentColor}
+#vdFindTrack:before{display:none}
+#vdCenterBar #vdEssentialToggle[aria-pressed=true]{color:var(--vd-hl);border-color:var(--vd-hl);background:var(--studio-wash)}
+body[data-vd-basic] #vdCenterBar :is(#vdWsDesignerBtn,#vdNewGroupBtn,#vdClipInspToggle,#vdMemBadge),
+body[data-vd-basic] #vdEditModesWrap>.vd-edit-mode-inline,
+body[data-vd-basic] #vdTopBar :is(#vdRefBtn,#vdTopMasterWave),
+body[data-vd-basic] #vdCenterBar [data-ctxview=sess]{display:none!important}
+body[data-vd-basic] #vdEditModesWrap #vdEditModesDdWrap{display:inline-flex!important}
+body[data-vd-basic] #vdCenterBar #vdEditModesWrap{display:flex}
+#vdQuickView,#vdEssentialToggle,#vdDeskEditor{flex:none}
+@media(max-width:900px){
+ #vdCenterBar #vdEssentialToggle{order:-1}
+ #vdCenterBar .vd-quick-action{gap:4px}
+ #vdCenterBar #vdEssentialToggle .vd-action-label{display:none}
+}
+#vdSynthSteps{display:none}
+#vdSerumHost #vdOscLens{width:104px;font-size:var(--studio-caption,11px);font-weight:650}
+#vdSerumHost .synth[data-easy]{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;align-content:start;
+ --easy-dial:40px;--easy-label:var(--studio-caption,11px);--easy-graph:clamp(52px,calc(100vh - 684px),112px)
+}
+#vdSerumHost .synth[data-easy]>.synthtop{
+ grid-column:1/-1;flex-wrap:nowrap!important;min-width:0;gap:6px!important
+}
+#vdSerumHost .synth[data-easy] .synthtop :is(.s2-top-actions,.s2-main-cluster,.s2-busmeta,.s2-state-pill,.vd-param-trigger,#s3s_soundLab,#s3s_synthTabs),
+#vdSerumHost .synth[data-easy]>.performance-dock{display:none!important}
+#vdSerumHost .synth[data-easy] .s2-pmeta{flex:1 1 auto!important;min-width:0!important;justify-content:flex-end}
+#vdSerumHost .synth[data-easy] .s2-pmeta select{flex:1 1 auto!important;max-width:350px;min-width:0!important;font-size:var(--studio-value,12px)!important}
+#vdSerumHost .synth[data-easy] #vdSynthSteps{
+ display:grid;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px
+}
+#vdSynthSteps>div{display:flex;align-items:center;gap:5px;min-width:0}
+#vdSynthSteps .vd-step-choice{flex:1;min-width:0;justify-content:flex-start;cursor:pointer;border:0;background:transparent;color:var(--vd-text);font-size:var(--studio-value,12px)}
+#vdSynthSteps .vd-ui-icon{color:var(--vd-hl);width:18px;height:18px}
+#vdSynthSteps select{font-weight:650;color:var(--vd-hl)}
+#vdSerumHost .synth[data-easy] :is(#s3s_oscPage,#s3s_oscGrid,#s3s_modArea){display:contents!important}
+#vdSerumHost .synth[data-easy] #s3s_wtImportError{grid-column:1/-1}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid>:is(.s2-source-stack,.s2-detail-panel),
+#vdSerumHost .synth[data-easy] #s3s_modArea>.darkmodule:not(:has(.s2-knobs5)),
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .module>:is(.s2-osc-tools,.pitchstrip,.s2-actbtn,.s2-wtbar,.s2-smpbar,.s2-grain-controls),
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .module :is(.s2-knobgear,.s2-osc-expbtn,.waveSelect button,.waveSelect select:not([data-param])),
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .s2-osc-generate>.knob:not([data-knob$=pos],[data-knob$=uni],[data-knob$=det],[data-knob$=level]),
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .s2-fltknobs .knobs>:is([data-knob$=fat],[data-knob$=pan],[data-knob$=level]),
+#vdSerumHost .synth[data-easy][data-osc=A] #s3s_oscGrid>[data-osc-slot]:not([data-osc-slot=A]),
+#vdSerumHost .synth[data-easy][data-osc=B] #s3s_oscGrid>[data-osc-slot]:not([data-osc-slot=B]),
+#vdSerumHost .synth[data-easy][data-osc=C] #s3s_oscGrid>[data-osc-slot]:not([data-osc-slot=C]),
+#vdSerumHost .synth[data-easy][data-filter="1"] #s3s_oscGrid>[data-module=F2on],
+#vdSerumHost .synth[data-easy][data-filter="2"] #s3s_oscGrid>[data-module=F1on]{display:none!important}
+#vdSerumHost .synth[data-easy] :is(#s3s_oscGrid>.module,#s3s_modArea>.darkmodule){
+ display:flex!important;flex-direction:column;min-width:0!important;width:100%!important;
+ border:1px solid var(--vd-border);background:var(--vd-panel);padding:4px!important;border-radius:7px;gap:3px!important;grid-column:auto!important
+}
+#vdSerumHost .synth[data-easy] :is(#s3s_oscGrid,#s3s_modArea) :is(.display,.display.s2-wavescope,.display.s2-fltdisp){
+ height:var(--easy-graph)!important;min-height:var(--easy-graph)!important;max-height:none!important;flex:auto!important
+}
+#vdSerumHost .synth[data-easy] :is(#s3s_oscGrid,#s3s_modArea) :is(.s2-osc-generate,.s2-fltknobs,.s2-knobs5){
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important;margin-top:auto;flex:none
+}
+#vdSerumHost .synth[data-easy] #s3s_modArea .s2-knobs5{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#vdSerumHost .synth[data-easy] :is(#s3s_oscGrid,#s3s_modArea) :is(.s2-osc-generate,.s2-fltknobs,.s2-knobs5) .knob{
+ display:flex!important;flex-direction:column;align-items:center;justify-content:start;min-width:0;gap:3px!important;padding:3px 0!important;border-radius:5px
+}
+#vdSerumHost .synth[data-easy] :is(#s3s_oscGrid,#s3s_modArea) .knob .dial{
+ width:var(--easy-dial)!important;height:var(--easy-dial)!important;flex:none!important
+}
+#vdSerumHost .synth[data-easy] :is(#s3s_oscGrid,#s3s_modArea) .knob :is(.klabel,.kval){
+ font-size:var(--easy-label)!important;line-height:1.25!important;min-width:0;max-width:100%;height:auto!important;text-align:center;white-space:normal
+}
+#vdSerumHost .synth[data-easy] :is(#s3s_oscGrid,#s3s_modArea) :is(.modhead,button,select){font-size:var(--easy-label)!important;min-height:25px}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid :is(.modhead,.waveSelect){height:auto!important;flex-wrap:wrap}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .waveSelect select{max-width:100%!important;width:100%!important}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .s2-fltroute{order:1;margin:0}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .s2-fltknobs{order:2}
+@container (max-width:960px){
+ #vdSerumHost .synth[data-easy]{grid-template-columns:minmax(0,1fr);--easy-graph:58px}
+ #vdSerumHost .synth[data-easy] #vdSynthSteps>div{flex-wrap:wrap;gap:2px}
+ #vdSerumHost .synth[data-easy] #vdSynthSteps .vd-step-choice{cursor:pointer;justify-content:center;border:1px solid var(--vd-border);width:100%}
+ #vdSerumHost .synth[data-easy] #vdSynthSteps .vd-step-choice[aria-pressed=true]{border-color:var(--vd-hl);background:var(--studio-wash);color:var(--vd-hl)}
+ #vdSerumHost .synth[data-easy]:not([data-easy=osc]) #s3s_oscGrid>[data-osc-slot],
+ #vdSerumHost .synth[data-easy]:not([data-easy=filter]) #s3s_oscGrid>:is([data-module=F1on],[data-module=F2on]),
+ #vdSerumHost .synth[data-easy]:not([data-easy=env]) #s3s_modArea>.darkmodule{display:none!important}
+}
+@container (max-width:640px){
+ #vdSerumHost .synth[data-easy] .synthtop .s2-pmeta>:not(#s3s_presets){display:none!important}
+ #vdSerumHost .synth[data-easy] .synthtop .s2-pmeta{flex:1 1 0!important;padding:0!important}
+ #vdSerumHost .synth[data-easy] #vdSynthSteps{gap:3px}
+ #vdSynthSteps .vd-step-choice{gap:2px;padding:3px;font-size:11px}
+ #vdSynthSteps select{width:100%}
+}
+@media(pointer:coarse){
+ #vdSerumHost .synth[data-easy]{--easy-dial:44px}
+ #vdSerumHost .synth[data-easy] :is(#s3s_oscGrid,#s3s_modArea,#vdSynthSteps,.synthtop) :is(select,button){min-height:36px!important}
+ #vdSerumHost .synth[data-easy] :is(#s3s_modArea,#s3s_oscGrid) .knob .kval{min-height:26px;display:grid;place-items:center}
+ #vdSerumHost .s2-fltroute button.s2-fltsrc{min-height:32px}
+ #vdApp :is(#vdMixerWrap,#vdSessionWrap) .vd-knob-dial{min-height:40px;min-width:40px}
+ #vdApp :is(#vdMixerWrap,#vdSessionWrap) .vd-knob-val{min-height:24px;display:grid;place-items:center}
+ #vdApp :is(#vdMixerWrap,#vdSessionWrap) :is([data-mxpk],[data-mxm],[data-mxs],[data-mxa],[data-ss],[data-sm],[data-sa]){min-height:32px;min-width:32px}
+ #vdApp :is(.vd-layout-panel,.vd-first-steps) :is(button,select),dialog.vd-first-steps button,dialog.vd-layout-panel button{min-height:40px}
+}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .s2-fltknobs .knobs{display:contents!important}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .knob .kval{overflow-wrap:anywhere}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .modhead{min-height:29px!important;padding-block:0!important}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .s2-fltknobs{margin-top:0}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .s2-osc-generate{margin-top:auto}
+#vdSerumHost .synth[data-easy] #s3s_modArea .s2-knobs5{padding:0!important}
+#vdSerumHost .synth[data-easy] #s3s_modArea .s2-envread{font-size:var(--easy-label)!important}
+#vdSerumHost .synth[data-easy] #s3s_modArea .s2-mtab{flex:1}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .s2-waveview{min-width:32px}
+#vdSerumHost .s2-pnav button,#vdApp .vd-dev-hdr :is(.vd-pwr,.vd-mini-btn){min-width:24px!important;min-height:24px!important;justify-content:center;align-items:center}
+#vdSerumHost #s3s_oscGrid :is(.s2-waveview,.s2-wtload,.s2-osc-tools button,[data-osc-detail=texture]){min-height:24px!important}
+@container (max-width:640px){
+ #vdSerumHost .synth[data-easy] #vdSynthSteps .vd-step-choice{min-width:100%;white-space:nowrap;gap:4px}
+ #vdSerumHost .synth[data-easy] #vdSynthSteps .vd-action-label{font-size:11px}
+ #vdSerumHost .synth[data-easy] #vdSynthSteps .vd-ui-icon{width:13px;height:13px}
+ #vdSerumHost .synth[data-easy] #s3s_oscGrid .s2-fltknobs .knob .kval{font-size:10px!important}
+}
+@container (max-width:345px){
+ #vdSerumHost .synth[data-easy] #vdSynthSteps .vd-ui-icon{display:none}
+ #vdSerumHost .synth[data-easy]{--easy-label:10px}
+}
+/* Keep the full modulation editor in Complete. The ring and live marker remain visible here. */
+#vdSerumHost .synth[data-easy] .s2-modpills{display:none!important}
+#vdSerumHost .synth[data-easy] #vdSynthSteps .vd-step-choice{
+ display:inline-flex!important;align-items:center;justify-content:center;line-height:1;min-height:28px;padding:2px 6px
+}
+#vdSerumHost .synth[data-easy] #vdSynthSteps .vd-action-label{white-space:nowrap;overflow-wrap:normal}
+#vdSerumHost .synth[data-easy] #vdSynthSteps select{height:28px;min-height:28px}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .s2-fltknobs .knob .kval{white-space:nowrap;font-variant-numeric:tabular-nums}
+#vdSerumHost .synth[data-easy] :is(#s3s_oscGrid,#s3s_modArea) .knob .dial:after{height:30%!important}
+#vdSerumHost .synth[data-easy] .knob .kval{min-height:1.35em}
+#vdSerumHost .synth[data-easy] .knob .kval:hover{text-decoration:underline}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .s2-fltknobs .knob{padding:3px 0!important}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .modhead{justify-content:space-between}
+#vdSerumHost .synth[data-easy] .s2-fltroute .s2-fltsrc{min-height:26px}
+@container (min-width:961px){
+ #vdSerumHost .synth[data-easy] #vdSynthSteps .vd-step-choice{justify-content:flex-start}
+ #vdSerumHost .synth[data-easy] #vdSynthSteps .vd-step-choice:is(:hover,:focus-visible){background:var(--studio-wash);color:var(--vd-hl)}
+ #vdSerumHost .synth[data-easy] #s3s_oscGrid>.module.narrow :is(.s2-fltknobs,.s2-fltroute){width:100%!important;align-self:stretch!important}
+}
+@media(max-height:800px) and (pointer:fine){
+ #vdSerumHost .synth[data-easy]{gap:3px!important;--easy-dial:36px}
+ #vdSerumHost .synth[data-easy] #s3s_oscGrid>.module{padding:3px!important;gap:2px!important}
+}
+@media(pointer:coarse) and (min-height:700px){
+ body[data-studio] #vdApp:not([data-ws-custom-size]) #vdMainCol[data-desk=arr] #vdBottomDock:not(.collapsed,.dock-high,.tall,[style*="height"]):has(#vdDevSerum:not(.hidden) .synth[data-easy]):has(#vdChainHost:not(.hidden)){height:clamp(356px,calc(100dvh - 350px),490px)!important}
+}
+@container (max-width:640px){
+ #vdSerumHost .synth[data-easy] #s3s_oscGrid .modhead{flex-wrap:nowrap}
+}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid>.module .display,
+#vdSerumHost .synth[data-easy] #s3s_modArea .darkmodule .display{max-height:145px!important;min-height:52px!important}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid>.module .display canvas,
+#vdSerumHost .synth[data-easy] #s3s_modArea .darkmodule .display canvas{min-height:0!important;max-height:100%!important}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid .s2-fltroute{width:100%!important}
+#vdSerumHost .synth[data-easy] #vdSynthSteps select{padding-block:2px!important}
+@media(max-height:800px) and (pointer:fine){
+ #vdSerumHost .synth[data-easy] #s3s_oscGrid .display.s2-wavescope{height:54px!important;min-height:54px!important}
+ #vdSerumHost .synth[data-easy] #s3s_modArea .darkmodule .display{height:54px!important}
+}
+@media(max-height:800px) and (pointer:fine){
+ #vdSerumHost .synth[data-easy] #s3s_oscGrid>.module .display{max-height:72px!important}
+ #vdSerumHost .synth[data-easy] #s3s_modArea .darkmodule .display{max-height:100px!important}
+}
+#vdSerumHost .s2-modpills{width:100%;max-width:100%!important;min-width:0}
+#vdSerumHost .s2-modpills .vd-route-open{
+ min-height:24px;max-width:100%;min-width:0;display:block;padding:0 2px;
+ font-size:10px!important;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;
+ color:var(--vd-amber);border-color:var(--vd-border);text-align:center
+}
+#vdSerumHost .vd-route-list{
+ position:fixed;inset:auto;box-sizing:border-box;margin:0;width:min(264px,96vw);max-height:60dvh;
+ padding:7px;border:1px solid var(--vd-border);border-radius:8px;
+ background:var(--vd-panel);color:var(--vd-text);box-shadow:0 10px 28px #0006
+}
+#vdSerumHost .vd-route-list:popover-open{display:grid;gap:5px}
+#vdSerumHost .vd-route-list .s2-modpill{
+ display:grid;grid-template-columns:1fr repeat(3,36px);padding:4px!important;
+ font-size:12px!important;text-align:left;gap:4px;cursor:auto
+}
+#vdSerumHost .vd-route-list .s2-modpill button{
+ width:36px;height:36px;padding:0!important;justify-content:center;align-items:center;font-size:16px!important
+}
+#vdSerumHost .synth[data-easy] #s3s_oscGrid>.module.narrow .modhead{justify-content:flex-start}
+@media(min-width:1490px){body:not([data-vd-basic]) #vdCenterBar #vdWsDesignerBtn{display:inline-flex}}
+/* One width editor per oscillator. Do not cover the unison dial with its duplicate shortcut. */
+#vdSerumHost #s3s_oscGrid .s2-osc-generate:has(.s2-unigear) .s2-knobgear{display:none}
+#vdSerumHost #s3s_oscGrid .s2-unigear{min-height:24px;max-width:100%;padding-inline:1px!important}
+@media(pointer:coarse){
+ #vdSerumHost #s3s_oscGrid .s2-unigear{min-height:32px}
+ #vdSerumHost #s3s_oscGrid .s2-fltroute button.s2-fltsrc{min-height:36px}
+}
+#vdCenterBar .vd-ws-toolbar .vd-quick-action{min-width:28px;justify-content:center;align-items:center;gap:5px}
+#vdCenterBar #vdFirstSteps .vd-action-label{display:none}
+#vdCenterBar #vdFirstSteps{width:30px}
+#vdCenterBar .vd-quick-action[aria-pressed=true] .vd-ui-icon{color:currentColor}
+#vdCenterBar .vd-quick-action .vd-action-label{white-space:nowrap;overflow-wrap:normal}
+#vdCenterBar #vdQuickView{width:auto;min-width:max-content}
+#vdCenterBar #vdWsDesignerBtn{display:none}
+#vdApp .vd-show-control{outline:2px solid var(--vd-amber)!important;outline-offset:-2px;box-shadow:0 0 0 2px var(--vd-panel)}
+.vd-first-steps.vd-lab-panel{width:min(510px,95vw);max-height:92dvh}
+.vd-first-steps section{overflow:auto}
+.vd-first-steps p{font-size:14px;line-height:1.55;margin:0 0 10px;color:var(--vd-text)}
+.vd-first-steps article{background:var(--vd-panel);border:1px solid var(--vd-border);border-radius:8px;padding:14px}
+.vd-first-steps article small{float:right;font:12px var(--vd-mono);color:var(--vd-hl)}
+.vd-first-steps article b{display:block;margin-bottom:8px;font-size:16px}
+.vd-first-steps .vd-start-list{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:9px}
+.vd-first-steps .vd-start-list button,dialog.vd-layout-panel .vd-quick-action{
+ display:flex;min-width:0;justify-content:flex-start;align-items:center;gap:8px;min-height:38px;white-space:normal;text-align:left
+}
+.vd-first-steps .vd-start-list button[aria-pressed=true],.vd-first-steps article button{
+ background:var(--studio-wash);border-color:var(--vd-hl);color:var(--vd-hl)
+}
+.vd-layout-panel .vd-view-extra{display:flex;flex-wrap:wrap;gap:6px}
+.vd-first-steps .vd-quick-action .vd-ui-icon,.vd-layout-panel .vd-view-extra .vd-ui-icon{height:17px;width:17px}
+@media(max-width:900px){
+ #vdCenterBar #vdFirstSteps{order:-1}
+ #vdCenterBar .vd-quick-action .vd-ui-icon{width:14px;height:14px}
+}
+@media(max-width:480px){
+ #vdCenterBar #vdQuickView .vd-ui-icon{display:none}
+ #vdCenterBar #vdFindTrack .vd-action-label{display:none}
+ #vdCenterBar #vdFindTrack{width:34px}
+ .vd-first-steps .vd-start-list button{font-size:12px;padding-inline:5px}
+}
+
+#vdFirstSteps .vd-ui-icon{width:17px;height:17px}
+#vdCenterBar .vd-quick-action:not(#vdDeskEditor){display:inline-flex}
+@media(pointer:coarse){
+ #vdCenterBar .vd-ws-toolbar .vd-quick-action{min-width:36px;min-height:36px}
+}
+
+.vd-dlg-inp-wrap input.vd-dlg-input{padding-right:34px}
+button.vd-dlg-clear,#vdSerumHost .s2-detail-head button[data-osc-detail-close]{
+ width:25px;height:25px;display:inline-flex;flex:none;align-items:center;justify-content:center;line-height:1;padding:0;font-size:16px
+}
+@media(pointer:coarse){
+ .vd-dlg-inp-wrap input.vd-dlg-input{min-height:42px;padding-right:44px}
+ button.vd-dlg-clear,#vdSerumHost .s2-detail-head button[data-osc-detail-close]{width:36px;height:36px}
 }
 </style>
 </head>
@@ -13925,14 +14183,63 @@ function updateModPills(){const norm=s=>s==='LFO'?'LFO1':s;const _actSrc=(typeof
     ring.style.setProperty('--mod-span','0deg');
    }
   }
-  el.classList.toggle('s2-dest-focus',list.some(({r})=>norm(r[0])===_actSrc));if(!list.length){host.innerHTML='';return;}
-  host.innerHTML=list.map(({r,idx})=>{
-   const lb=(r[0]==='LFO'?'LFO1':r[0]);
-   return `<span class="s2-modpill" data-mp="${idx}" title="Ajusta cantidad de modulación (-100..+100%)">${lb} ${r[2]>0?'+':''}${r[2]}%<button type="button" data-mdn="${idx}" title="Bajar 10%">−</button><button type="button" data-mup="${idx}" title="Subir 10%">+</button><button type="button" data-mrm="${idx}" title="Quitar">×</button></span>`;
-  }).join('');
-  host.querySelectorAll('[data-mdn]').forEach(b=>b.onclick=e=>{e.stopPropagation();pushUndo();const i=+b.dataset.mdn;routes[i][2]=clamp(routes[i][2]-10,-100,100);matrix();refresh();updateAudio();notifyPatchChange();});
-  host.querySelectorAll('[data-mup]').forEach(b=>b.onclick=e=>{e.stopPropagation();pushUndo();const i=+b.dataset.mup;routes[i][2]=clamp(routes[i][2]+10,-100,100);matrix();refresh();updateAudio();notifyPatchChange();});
-  host.querySelectorAll('[data-mrm]').forEach(b=>b.onclick=e=>{e.stopPropagation();pushUndo();routes.splice(+b.dataset.mrm,1);matrix();refresh();updateAudio();notifyPatchChange();});
+  el.classList.toggle('s2-dest-focus',list.some(({r})=>norm(r[0])===_actSrc));if(!list.length){
+   if(host.firstChild){host.replaceChildren();delete host.dataset.sig;}
+   return;
+  }
+  // Preserve focus and avoid rebuilding unchanged mappings on every dial event.
+  const sig=JSON.stringify(list.map(({r,idx})=>[idx,r[0],r[2]]));
+  if(host.dataset.sig===sig)return;
+  host.dataset.sig=sig;
+  let box=host;
+  if('showPopover' in HTMLElement.prototype){
+   if(!host.firstChild){
+    const open=document.createElement('button'),panel=document.createElement('div');
+    open.className='vd-route-open';open.type='button';open.setAttribute('aria-expanded','false');
+    panel.className='vd-route-list';panel.popover='auto';
+    panel.setAttribute('role','group');panel.setAttribute('aria-label',d.label);
+    open.onclick=e=>{
+     e.stopPropagation();
+     if(panel.matches(':popover-open'))return panel.hidePopover();
+     const rect=open.getBoundingClientRect();
+     panel.showPopover();
+     panel.style.left=clamp(rect.left+rect.width/2-panel.offsetWidth/2,4,innerWidth-panel.offsetWidth-4)+'px';
+     panel.style.top=clamp(rect.top-panel.offsetHeight-5,4,innerHeight-panel.offsetHeight-4)+'px';
+    };
+    panel.ontoggle=()=>open.setAttribute('aria-expanded',String(panel.matches(':popover-open')));
+    host.append(open,panel);
+   }
+   const open=host.firstChild;
+   open.textContent=list.length===1?norm(list[0].r[0]):list.length+' MOD';
+   open.title=k+' · '+list.map(({r})=>norm(r[0])+' '+r[2]+'%').join(' / ');
+   open.setAttribute('aria-label',open.title);
+   box=host.lastChild;
+  }
+  const focus=box.contains(document.activeElement)?Array.from(box.querySelectorAll('button')).indexOf(document.activeElement):-1;
+  box.replaceChildren();
+  for(const {r,idx} of list){
+   const row=document.createElement('span');row.className='s2-modpill';row.dataset.mp=idx;
+   row.textContent=norm(r[0])+' '+(r[2]>0?'+':'')+r[2]+'%';
+   for(const [op,name,step] of [['mdn','−',-10],['mup','+',10],['mrm','×',0]]){
+    const b=document.createElement('button');
+    b.type='button';b.dataset[op]=idx;b.textContent=name;
+    b.title=(step?name+'10%':'Quitar')+' · '+norm(r[0])+' → '+k;
+    b.setAttribute('aria-label',b.title);
+    b.onclick=e=>{
+     e.stopPropagation();
+     const route=routes[idx];
+     if(!route||route[1]!==k)return;
+     pushUndo();
+     if(step)route[2]=clamp(route[2]+step,-100,100);
+     else routes.splice(idx,1);
+     matrix();refresh();updateAudio();notifyPatchChange();
+     if(!host.firstChild)dial.focus({preventScroll:true});
+    };
+    row.append(b);
+   }
+   box.append(row);
+  }
+  if(focus>=0)box.querySelectorAll('button')[focus]?.focus({preventScroll:true});
  });
 }
 /* S2RT_ULMV_START */let _s2LastSnap=null;
@@ -14587,7 +14894,7 @@ function build(){
  closeOscDetail();
  $('oscGrid').innerHTML=`<div class="s2-source-stack"><div class="module narrow" data-module="subOn"><div class="modhead">${toggle('subOn')} SUB<button type="button" data-osc-detail="texture" aria-controls="s3s_detail_texture" aria-expanded="false" title="Textura y ruta de Noise">Noise ▾</button></div><label class="small" style="font-size:9.5px;padding:0 4px">${toggle('subDirect')} DIRECT OUT</label>${select('subWave',['SIN','TRI','SQR'])}${disp('subDisplay')}${knobs(['subOct','subLevel'])}</div><div class="module narrow" data-module="noiseOn"><div class="modhead">${toggle('noiseOn')} NOISE</div>${disp('noiseDisplay')}${knobs(['noiseColor','noiseLevel'])}</div></div>`
   +osc.map(o=>`<div class="module ${s2State.expandedOsc===o?'is-expanded':''}" data-module="${o}on" data-osc-slot="${o}"><div class="modhead">${toggle(o+'on')} OSC ${o}<button type="button" class="s2-osc-expbtn" data-oscexp="${o}" title="Expandir/plegar módulo OSC ${o}">${s2State.expandedOsc===o?'▾':'▸'}</button> ${select(o+'mode',modeNames)} ${select(o+'route',choices.route)}</div>${oscShapeTools(o)}<button class="s2-actbtn" type="button" data-openlab="tone" data-labosc="${o}" hidden>Editar</button><div class="waveSelect" style="display:flex;gap:3px;align-items:center">${select(o+'wave',waveNames)}<button type="button" class="s2-actbtn s2-wtload" data-wtload="${o}" title="Importar WAV como Wavetable persistente (MediaPool/.vdawpack) en OSC ${o}">+ WAV</button><select data-wtcycle="${o}" aria-label="Muestras por ciclo WAV de OSC ${o}" title="Muestras por ciclo completo para la próxima importación"><option value="256">256</option><option value="512">512</option><option value="1024">1024</option><option value="2048" selected>2048</option></select><input type="file" accept="audio/*" data-wtfile="${o}" hidden></div><div class="s2-wtbar hidden" data-wtbar="${o}"><span class="s2-wtname" data-wtname="${o}">—</span><div class="s2-wtacts"><button type="button" class="warn hidden" data-wtrelink="${o}" title="Volver a enlazar el archivo WAV faltante">Revincular WAV…</button><button type="button" data-wtedit="${o}:invert" title="Invertir polaridad de la tabla de este patch">Inv</button><button type="button" data-wtedit="${o}:fold" title="Plegar armónicos de la tabla de este patch">Fold</button></div></div><div class="s2-smpbar hidden" data-smpbar="${o}"><span data-smpname="${o}">Audio: síntesis</span><button type="button" class="s2-actbtn" data-smpload="${o}" title="Cargar audio para Sample, Granular o Spectral">+ Sample</button><input type="file" accept="audio/*" data-smpfile="${o}" hidden></div><div class="s2-smpbar hidden" data-sampleloop="${o}">${select(o+'samplePlay',['Loop','Una vez'])}<label>Raíz <input type="number" min="0" max="127" data-param="${o+'sampleRoot'}"></label><label>Inicio % <input type="number" min="0" max="99" step="0.25" data-param="${o+'sampleLoopStart'}"></label><label>Fin % <input type="number" min="1" max="100" step="0.25" data-param="${o+'sampleLoopEnd'}"></label><label>Pos. % <input type="number" min="0" max="100" step="1" data-param="${o+'smpPos'}"></label></div><div class="s2-smpbar hidden" data-spectrumsource="${o}">${select(o+'spectralSource',['Síntesis armónica','Resíntesis de muestra'])}<label>Raíz <input type="number" min="0" max="127" data-param="${o+'sampleRoot'}"></label>${knob(o+'smpPos')}</div><div class="pitchstrip">${['oct','semi','fine'].map(x=>`<label>${D[o+x].label}<input type="number" data-param="${o+x}" min="${D[o+x].min}" max="${D[o+x].max}"></label>`).join('')}</div><div class="display s2-wavescope"><canvas id="s3s_wave${o}" width="240" height="100" role="img" aria-label="Visualización OSC ${o}"></canvas><button type="button" class="s2-waveview" data-waveview="${o}" aria-label="Vista 3D del oscilador ${o}" aria-pressed="true" title="Alternar vista 2D y 3D">3D</button></div>${knobs([o+'pos',o+'uni',o+'det',o+'blend',o+'width',o+'pan',o+'level',o+'phase',o+'rand'],'s2-osc-generate')}<div class="s2-grain-controls hidden" data-grnbar="${o}">${knobs([o+'smpPos',o+'grnDens',o+'grnLen',o+'grnSpread'])}</div></div>`).join('')
-  +['F1','F2'].map(f=>`<div class="module narrow" data-module="${f}on"><div class="modhead">${toggle(f+'on')} FILTER ${f[1]}</div>${select(f+'type',choices.type)}<div class="display s2-fltdisp" data-fltdisp="${f[1]}"><canvas id="s3s_${f}Display" width="240" height="100"></canvas></div><div class="s2-fltroute" data-flt="${f[1]}">${['S','A','B','C','N'].map(src=>`<button type="button" class="s2-fltsrc" data-fltsrc="${src}" data-fltid="${f[1]}" title="Enviar ${src} a FILTER ${f[1]}">${src}</button>`).join('')}</div><div class="s2-fltknobs">${knobs([f+'cut',f+'res',f+'drive',f+'fat',f+'pan',f+'mix',f+'level'])}</div></div>`).join('')
+  +['F1','F2'].map(f=>`<div class="module narrow" data-module="${f}on"><div class="modhead">${toggle(f+'on')} FILTER ${f[1]}</div>${select(f+'type',choices.type)}<div class="display s2-fltdisp" data-fltdisp="${f[1]}"><canvas id="s3s_${f}Display" width="240" height="100"></canvas></div><div class="s2-fltroute" data-flt="${f[1]}">${['S','A','B','C','N'].map(src=>`<button type="button" class="s2-fltsrc" data-fltsrc="${src}" data-fltid="${f[1]}" aria-label="${src==='S'?'Sub':src==='N'?'Noise':'OSC '+src} → Filter ${f[1]}" title="Enviar ${src} a FILTER ${f[1]}">${src}</button>`).join('')}</div><div class="s2-fltknobs">${knobs([f+'cut',f+'res',f+'drive',f+'fat',f+'pan',f+'mix',f+'level'])}</div></div>`).join('')
   +osc.map(oscDetailPanels).join('')+oscDetailPanel('texture','Noise · Textura',`
    <div class="s2-detail-row">${toggle('noiseOn','Noise')}${select('noiseType',NOISE_TYPES)}${select('noiseRoute',choices.route)}</div>
    <div class="s2-detail-row">${knobs(['noiseLevel','noiseColor','noisePitch','noisePan'])}</div>
@@ -14767,6 +15074,9 @@ async function editCustomWavetableForOsc(oSlot='A', transform='invert', customFr
 
 function tab(i){
  if(i!==0)closeOscDetail();
+ const synth=$('oscPage').closest('.synth');
+ if(i!==0)delete synth.dataset.easy;
+ else if(document.getElementById('vdOscLens')?.value==='simple'&&!synth.dataset.easy)synth.dataset.easy=synth.querySelector('[data-step][aria-pressed=true]')?.dataset.step||'osc';
  ['oscPage','mixPage','fxPage','matrixPage','globalPage'].forEach((id,j)=>$(id).classList.toggle('hidden',i!==j));
  window.vdOnSerumTabChange?.(i);
  if(i===4)voiceCost();
@@ -15063,6 +15373,7 @@ function refresh(){
   dial.setAttribute('aria-valuenow',v);
   /* S2PAR_RFUNIT_START */let _isLfoRate=/^lfo[2-6]?Rate$/.test(k);let unit=k.endsWith('cut')?' / '+Math.round(cutoff(v))+'Hz':k.endsWith('Freq')||k==='convDamp'?' Hz':_isLfoRate?'':k.endsWith('Rate')?' Hz':k==='noisePhase'||k==='noiseWidth'||k==='noiseRandom'?'%':k==='noisePitch'?' st':k.endsWith('Phase')?'°'/* S2UW_UNIT_START */:k.endsWith('width')?'%'/* S2UW_UNIT_END */:'';/* S2PAR_RFUNIT_END */
   /* S2PAR_KVAL_START */el.querySelector('.kval').textContent=patch.delaySync&&(k==='delayTime'||k==='delayR')?delayDivision(k==='delayR'&&patch.delayLink?patch.delayTime:v)[1]:_isLfoRate&&typeof formatLfoRate==='function'?formatLfoRate(k,v):(Number(v.toFixed(2))+unit);/* S2PAR_KVAL_END */
+  dial.setAttribute('aria-valuetext',el.querySelector('.kval').textContent);
   el.classList.remove('highlight');
   /* S2PAR_RFMOD_START */el.classList.toggle('modulated',routes.some(rt=>rt&&rt[1]===k&&!rt[4]));
  });
@@ -15121,7 +15432,7 @@ function refresh(){
  });
  if(typeof syncWheelUi==='function')syncWheelUi();
  if(s2State.oscMapOpen&&typeof renderOscMapPanel==='function')renderOscMapPanel();
- document.querySelectorAll('[data-module]').forEach(el=>el.classList.toggle('off',!(patch[el.dataset.module]??1)));/* S2RT_RF_START */document.querySelectorAll('.s2-fltsrc').forEach(btn=>{const src=btn.dataset.fltsrc, fid=+btn.dataset.fltid;let on=false;if(src==='S')on=(patch.subRoute===fid&&!patch.subDirect);else if(src==='N')on=(patch.noiseRoute===fid);else on=(patch[src+'route']===fid);btn.classList.toggle('active',!!on);});/* S2RT_RF_END */
+ document.querySelectorAll('[data-module]').forEach(el=>el.classList.toggle('off',!(patch[el.dataset.module]??1)));/* S2RT_RF_START */document.querySelectorAll('.s2-fltsrc').forEach(btn=>{const src=btn.dataset.fltsrc, fid=+btn.dataset.fltid;let on=false;if(src==='S')on=(patch.subRoute===fid&&!patch.subDirect);else if(src==='N')on=(patch.noiseRoute===fid);else on=(patch[src+'route']===fid);btn.classList.toggle('active',!!on);btn.setAttribute('aria-pressed',String(!!on));});/* S2RT_RF_END */
  document.querySelectorAll('.s2-fxprepost button[data-dfilt]').forEach(b=>b.classList.toggle('active',Number(b.dataset.dfilt)===(patch.distFilterMode||0)));
  const ei=s2State.envTab, er=$('s2EnvRead');
  if(er){
@@ -15542,7 +15853,49 @@ function drawDisplays(){
 document.addEventListener('change',e=>{const dr=document.getElementById('vdSerumHost');if(!dr||!dr.contains(e.target))return;let k=e.target.dataset.param;if(k)set(k,e.target.type==='checkbox'?+e.target.checked:+e.target.value)});document.getElementById('vdSerumHost')?.addEventListener('click',event=>{
  const button=event.target.closest('button[data-param][aria-pressed]');
  if(button)set(button.dataset.param,+vdPressDeviceButton(button));
-});document.addEventListener('pointerdown',e=>{let dial=e.target.closest('.dial');if(!dial||e.button!==0)return;e.preventDefault();let k=dial.parentElement.dataset.knob,d=D[k],start=e.clientY,v=patch[k];dial.focus();dial.setPointerCapture(e.pointerId);let move=ev=>set(k,v+(start-ev.clientY)*(d.max-d.min)/150);let up=()=>{dial.removeEventListener('pointermove',move);dial.removeEventListener('pointerup',up);dial.removeEventListener('pointercancel',up)};dial.addEventListener('pointermove',move);dial.addEventListener('pointerup',up);dial.addEventListener('pointercancel',up)});document.addEventListener('dblclick',e=>{let el=e.target.closest('.dial');if(el){let k=el.parentElement.dataset.knob;set(k,initSaw[k]??D[k].val)}});document.addEventListener('wheel',e=>{let el=e.target.closest('.dial');if(el&&e.altKey){e.preventDefault();let k=el.parentElement.dataset.knob;set(k,patch[k]-Math.sign(e.deltaY)*D[k].step)}},{passive:false});document.addEventListener('keydown',e=>{let el=e.target.closest('.dial');if(el&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();let k=el.parentElement.dataset.knob;set(k,e.key==='Home'?D[k].min:e.key==='End'?D[k].max:patch[k]+(['ArrowUp','ArrowRight'].includes(e.key)?1:-1)*D[k].step)}});/* S2PAR_CTX_START */document.addEventListener('contextmenu',e=>{let el=e.target.closest('.dial');if(el){e.preventDefault();let k=el.parentElement.dataset.knob;const actSrc=(typeof s2State!=='undefined'&&typeof s2State.lfoTab==='number'&&s2State.lfoTab>=1&&s2State.lfoTab<=6)?('LFO'+s2State.lfoTab):'LFO1';if(modDest.includes(k)){if(typeof assignModRoute==='function')assignModRoute(actSrc,k,40);else{routes.push([actSrc,k,40]);matrix();refresh();updateAudio();}}else if($('knobHint'))$('knobHint').textContent='Este destino no está disponible en la matriz didáctica.'}});/* S2PAR_CTX_END */
+});
+// Keep the pointer owner until release, cancellation, capture loss or window blur.
+let turning=null;
+function finishTurn(e){
+ if(!turning||(e.type!=='blur'&&e.pointerId!==turning.id))return;
+ turning.dial.removeAttribute('data-turning');turning=null;
+}
+document.addEventListener('pointerdown',e=>{
+ const dial=e.target.closest('#vdSerumHost .dial');
+ if(!dial||e.button!==0||turning)return;
+ const k=dial.parentElement.dataset.knob,d=D[k];
+ if(!d||!Number.isFinite(patch[k]))return;
+ e.preventDefault();dial.focus({preventScroll:true});
+ dial.setPointerCapture(e.pointerId);
+ dial.setAttribute('data-turning','');
+ turning={dial,k,id:e.pointerId,y:e.clientY,v:patch[k],span:d.max-d.min};
+});
+window.addEventListener('pointermove',e=>{
+ if(!turning||e.pointerId!==turning.id)return;
+ const {dial,k,v,y,span}=turning;
+ if(!dial.isConnected)return finishTurn(e);
+ set(k,v+(y-e.clientY)*span/(e.shiftKey?600:150));
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])window.addEventListener(event,finishTurn);
+async function typeDialValue(knob){
+ const key=knob.dataset.knob,d=D[key],owner=patch;
+ if(!d||!window.vdDialog)return;
+ const value=await window.vdDialog.prompt({title:key+' · '+d.label,label:d.min+' – '+d.max+'  (±'+d.step+')',value:String(patch[key]),maxLength:14});
+ if(!value?.trim()||!knob.isConnected||owner!==patch)return;
+ const v=Number(value.replace(',','.'));
+ if(!Number.isFinite(v)||v<d.min||v>d.max){$('knobHint').textContent=d.min+' – '+d.max;return;}
+ set(key,v);
+}
+document.addEventListener('click',e=>{
+ const knob=e.target.closest('#vdSerumHost .knob .kval')?.closest('[data-knob]');
+ if(knob)typeDialValue(knob);
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||!e.target.matches?.('#vdSerumHost .dial'))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(!e.repeat)typeDialValue(e.target.parentElement);
+},true);
+document.addEventListener('dblclick',e=>{let el=e.target.closest('.dial');if(el){let k=el.parentElement.dataset.knob;set(k,initSaw[k]??D[k].val)}});document.addEventListener('wheel',e=>{let el=e.target.closest('.dial');if(el&&e.altKey){e.preventDefault();let k=el.parentElement.dataset.knob;set(k,patch[k]-Math.sign(e.deltaY)*D[k].step)}},{passive:false});document.addEventListener('keydown',e=>{let el=e.target.closest('.dial');if(el&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();let k=el.parentElement.dataset.knob;set(k,e.key==='Home'?D[k].min:e.key==='End'?D[k].max:patch[k]+(['ArrowUp','ArrowRight'].includes(e.key)?1:-1)*D[k].step)}});/* S2PAR_CTX_START */document.addEventListener('contextmenu',e=>{let el=e.target.closest('.dial');if(el){e.preventDefault();let k=el.parentElement.dataset.knob;const actSrc=(typeof s2State!=='undefined'&&typeof s2State.lfoTab==='number'&&s2State.lfoTab>=1&&s2State.lfoTab<=6)?('LFO'+s2State.lfoTab):'LFO1';if(modDest.includes(k)){if(typeof assignModRoute==='function')assignModRoute(actSrc,k,40);else{routes.push([actSrc,k,40]);matrix();refresh();updateAudio();}}else if($('knobHint'))$('knobHint').textContent='Este destino no está disponible en la matriz didáctica.'}});/* S2PAR_CTX_END */
 let clip=[],selected=-1,edit=false,history=[],future=[],keyBase=60,rollGeom;function defaultClip(i){if(i===85)return [[0,3,65,40],[4,3,65,80],[8,3,65,120],[16,3,65,40],[20,3,65,80],[24,3,65,120]];if([89,90].includes(i))return [[0,32,53,100]];if(i===83)return [[0,12,29,100],[16,12,25,100]];let low=/sub|bass|reese|growl|wobble|portamento/i.test(rows[i].title),n=low?41:65;if([15,16,17,18,32,33,34].includes(i))return [[0,12,n,100],[16,12,n,100]];if([6,7,8,9,10,11,12,13,14,24,25,26,27,28,31,39,40,43,45,46,47].includes(i))return [[0,12,n,100],[16,12,n+3,100]];if(i===37)return [[0,3,n,40],[4,3,n,70],[8,3,n,100],[12,3,n,127],[16,3,n,40],[20,3,n,70],[24,3,n,100],[28,3,n,127]];if(i===38)return [[0,8,n,100],[8,8,n+7,100],[16,8,n+3,100],[24,8,n,100]];if(i===49||i===48)return [[0,16,65,90],[0,16,68,90],[0,16,72,90],[16,16,61,90],[16,16,65,90],[16,16,68,90]];return [[0,6,n,105],[8,3,n+3,85],[12,3,n+7,110],[16,6,n,100],[24,3,n+5,75],[28,3,n,110]]}function remember(){history.push(clone(clip));if(history.length>80)history.shift();future=[]}function restore(){clip=defaultClip(lesson);selected=-1;drawRoll()}
 function drawRoll(){if(!$('snap')||!$('roll'))return;let canvas=$('roll'),g=canvas.getContext('2d'),bar=+$('bars').value,step=+$('snap').value,w=+$('zoom').value,x=58,h=17,hi=84,lo=48,range=$('range').value;if(range==='low'){hi=60;lo=24}else if(range==='high'){hi=108;lo=72}else if(range==='all'){hi=127;lo=0}else if(range==='auto'&&clip.length){hi=Math.min(127,Math.max(...clip.map(n=>n[2]))+7);lo=Math.max(0,Math.min(...clip.map(n=>n[2]))-7)}let scale=$('scale').value,sc=scale==='minor'?[0,1,3,5,7,8,10]:scale==='major'?[0,2,4,5,7,9,10]:Array.from({length:12},(_,i)=>i),pitches=[];for(let n=hi;n>=lo;n--)if(!$('fold').checked||sc.includes(n%12))pitches.push(n);canvas.width=x+bar*16*w;canvas.height=26+pitches.length*h;rollGeom={x,w,h,pitches,bar};g.fillStyle=__sv('input-bg');g.fillRect(0,0,canvas.width,canvas.height);g.font='11px system-ui';for(let [i,n] of pitches.entries()){let y=26+i*h;g.fillStyle=names[n%12].includes('#')?__sv('border'):__sv('border');if(!sc.includes(n%12))g.fillStyle=__sv('input-bg');g.fillRect(x,y,canvas.width-x,h-1);g.fillStyle=names[n%12].includes('#')?__sv('input-bg'):__sv('text');g.fillRect(0,y,x-1,h-1);g.fillStyle=names[n%12].includes('#')?__sv('hl'):__sv('border');g.fillText(nn(n),8,y+12)}for(let j=0;j<=bar*16;j+=Math.min(1,step)){let xx=x+j*w;g.strokeStyle=j%16===0?__sv('muted'):j%4===0?__sv('border-hi'):__sv('border');g.beginPath();g.moveTo(xx,26);g.lineTo(xx,canvas.height);g.stroke();if(j%4===0&&j<bar*16){g.fillStyle=__sv('text');g.fillText(`${Math.floor(j/16)+1}.${j%16/4+1}`,xx+3,17)}}for(let [i,[p,d,n,v]] of clip.entries()){let row=pitches.indexOf(n);if(row<0||p>=bar*16)continue;let yy=26+row*h;g.fillStyle=i===selected?__sv('amber'):__sv('hl');g.fillRect(x+p*w+1,yy+2,Math.min(d,bar*16-p)*w-2,h-4);if(d*w>32){g.fillStyle=__sv('border');g.fillText(nn(n),x+p*w+4,yy+12)}}if(playStep>=0){g.strokeStyle=__sv('text');g.beginPath();g.moveTo(x+playStep*w,26);g.lineTo(x+playStep*w,canvas.height);g.stroke()}let vc=$('vel');vc.width=canvas.width;vc.height=74;let vg=vc.getContext('2d');vg.fillStyle=__sv('input-bg');vg.fillRect(0,0,vc.width,74);vg.fillStyle=__sv('text');vg.fillText('VEL',10,20);for(let [i,[p,d,n,v]] of clip.entries()){if(p>=bar*16)continue;let yy=70-v/127*62;vg.fillStyle=i===selected?__sv('amber'):__sv('hl');vg.fillRect(x+p*w+2,yy,5,70-yy);vg.fillRect(x+p*w,yy,9,4)}$('transport').textContent=playStep<0?'Detenido':`${Math.floor(playStep/16)+1}.${Math.floor(playStep%16/4)+1}`;;refreshDock()}
 function drawRollSafe(){if(typeof refreshDock==='function')try{refreshDock();}catch{}}
@@ -52517,7 +52870,7 @@ window.vdDialog={
 
     if(!opts.multiline){
      clrBtn=document.createElement('button'); clrBtn.type='button'; clrBtn.className='vd-dlg-clear';
-     clrBtn.title='Limpiar texto'; clrBtn.textContent='×';
+     clrBtn.title='Limpiar texto';clrBtn.setAttribute('aria-label',clrBtn.title);clrBtn.textContent='×';
      clrBtn.onclick=()=>{inputEl.value='';syncFieldValidity();inputEl.focus();};
      wrap.appendChild(clrBtn);
     }
@@ -58072,7 +58425,7 @@ function renderKnobHtml({label, value, def=0, min=0, max=100, step=1, unit='%', 
   +`<circle class="vd-knob-cap" cx="20" cy="20" r="11.5"/>`
   +`<line class="vd-knob-pin" x1="20" y1="20" x2="${g.nx}" y2="${g.ny}"/>`
   +`</svg>`
-  +`<input ${idAttr} aria-label="${esc(label)}" class="vd-knob-rng" type="range" min="${min}" max="${max}" step="${step}" value="${v}" ${attrs}>`
+  +`<input ${idAttr} aria-label="${esc(label)}" aria-valuetext="${esc(outTxt)}" class="vd-knob-rng" type="range" min="${min}" max="${max}" step="${step}" value="${v}" ${attrs}>`
   +`</div>`
   +`<output ${outIdAttr} class="vd-knob-val" title="Clic para escribir el valor · Enter desde la perilla">${esc(outTxt)}</output>`
   +`</div>`;
@@ -58094,6 +58447,7 @@ function syncKnobWrap(wrap, rawVal){
  if(pin){pin.setAttribute('x2', String(g.nx)); pin.setAttribute('y2', String(g.ny));}
  const out=w.querySelector('.vd-knob-val');
  if(out)out.textContent=v===0&&rng?.dataset.vip==='slideMs'?'Auto':formatKnobUnit(v, unit, prec, bip);
+ if(rng&&out)rng.setAttribute('aria-valuetext',out.textContent);
 }
 
 (()=>{
@@ -58129,7 +58483,7 @@ function syncKnobWrap(wrap, rawVal){
   if(fd&&!fd.dataset._undoPend){fd.dataset._undoPend='1';if(typeof pushHistory==='function')pushHistory();setTimeout(()=>{delete fd.dataset._undoPend;},250);}
   const dial=e.target.closest('.vd-knob-dial'); if(!dial||e.button!==0)return;
   const w=dial.closest('.vd-knob'); if(!w)return;
-  const rng=w.querySelector('.vd-knob-rng'); if(!rng)return;
+  const rng=w.querySelector('.vd-knob-rng'); if(!rng||rng.disabled)return;
   e.preventDefault();
   if(_kd)return;
   w.classList.add('dragging');
@@ -58144,6 +58498,7 @@ function syncKnobWrap(wrap, rawVal){
  const end=ev=>{if(_kd&&(_kd.id===ev.pointerId||ev.type==='blur')){_kd.w.classList.remove('dragging');_kd=null;if(typeof scheduleAutosave==='function')scheduleAutosave();}};
  window.addEventListener('pointerup', end);
  window.addEventListener('pointercancel', end);
+ window.addEventListener('lostpointercapture',end);
  window.addEventListener('blur',end);
  window.addEventListener('keydown',e=>{
   const rng=e.target.closest?.('input.vd-knob-rng');
@@ -66562,7 +66917,8 @@ function psWelcome({protectedSession=false}={}){
   if(await psConfirm(psT('clear'),psT('clearAsk'),psT('clear'))){psStash({personalRecent:{}});render();}
  });
  const extras=psEl('div','vd-ps-line');
- extras.append(psButton(psT('library'),()=>after(psFocusLibrary)),psButton(psT('profile'),()=>after(()=>psOpenModule('profile'))),
+ extras.append(psIconButton('guide',apLanguage('Primeros pasos','First steps'),()=>after(deskGuide)),
+  psButton(psT('library'),()=>after(psFocusLibrary)),psButton(psT('profile'),()=>after(()=>psOpenModule('profile'))),
   psButton(psT('settings'),()=>after(()=>$('vdSettingsBtn')?.click())),psButton('Portable Studio',()=>after(()=>vsBackupCenter())),clear);
  panel.body.append(extras);
  if(!playbackState.playing&&!psBusy())panel.body.append(psTips());
@@ -66937,7 +67293,9 @@ function deskEditorState(){
  const b=$('vdDeskEditor');if(!b)return;
  const open=!deskFolded(),toggle=$('vdDsToggleDock');
  b.setAttribute('aria-expanded',String(open));
- b.textContent=open?apLanguage('Ocultar editor','Hide editor'):apLanguage('Abrir editor','Open editor');
+ const caption=open?apLanguage('Ocultar editor','Hide editor'):apLanguage('Abrir editor','Open editor');
+ b.querySelector('.vd-action-label').textContent=caption;
+ b.setAttribute('aria-label',caption);b.title=caption;
  if(toggle){
   toggle.setAttribute('aria-expanded',String(open));
   toggle.textContent=open?'▼':'▲';
@@ -66984,8 +67342,8 @@ function deskChoices(){
  return items.map(([id,es,en,tip,help,path])=>'<button type="button" data-mode="'+id+'"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><b>'+apLanguage(es,en)+'</b><small>'+apLanguage(tip,help)+'</small></button>').join('');
 }
 function initDesk(){
- const find=psButton(apLanguage('Ir a pista','Go to track'),deskNavigate);find.id='vdFindTrack';find.setAttribute('aria-haspopup','dialog');
- const editor=psButton('',()=>deskSetOpen(deskFolded()));
+ const find=studioCommand('search',apLanguage('Ir a pista','Go to track'),deskNavigate);find.id='vdFindTrack';find.setAttribute('aria-haspopup','dialog');
+ const editor=studioCommand('tiles','',()=>deskSetOpen(deskFolded()));
  editor.id='vdDeskEditor';editor.setAttribute('aria-controls','vdBottomDock');
  $('vdQuickView').before(find,editor);
  $('vdToggleDockBtn').addEventListener('click',()=>queueMicrotask(deskEditorState));
@@ -67024,14 +67382,127 @@ function initDesk(){
   const host=$('vdChainHost'),card=host.querySelector('.vd-devcard[data-insttype]');
   if(card?.offsetWidth&&host.clientWidth)host.scrollLeft+=card.getBoundingClientRect().left-host.getBoundingClientRect().left-7;
  });
- const zoom=$('vdOscLens');
- zoom.onchange=()=>{
-  const grid=$('s3s_oscGrid');
-  grid.dataset.lens=zoom.value;
-  if(['A','B','C'].includes(zoom.value))grid.querySelector('[data-oscexp="'+zoom.value+'"]')?.click();
+ deskControls();
+}
+// A presentation of the mounted oscillator, filter and envelope. No duplicate DSP or parameters.
+function studioCommand(icon,label,run,tip){
+ const button=psIconButton(icon,label,run,'vd-quick-action');
+ button.title=tip||label;button.setAttribute('aria-label',label);
+ return button;
+}
+function synthViews(){
+ const lens=$('vdOscLens'),page=$('s3s_oscPage'),synth=page.closest('.synth'),grid=$('s3s_oscGrid');
+ const steps=psEl('div');steps.id='vdSynthSteps';
+ const modeKey='vd.ui.oscFocus';
+ lens.title=apLanguage('Elige Esencial para ver la fuente, el filtro y la envolvente. Completo incluye los efectos y la matriz.','Essential shows source, filter and envelope. Full includes effects and the matrix.');
+ const setPage=id=>{
+  synth.dataset.easy=id;
+  for(const b of steps.querySelectorAll('[data-step]'))b.setAttribute('aria-pressed',String(id===b.dataset.step));
+  synth.closest('.synthwrap').scrollTop=0;
   $('vdDevSerum').scrollTop=0;
   wsQueueDraw();
  };
+ for(const [key,icon,title,opts] of [
+  ['osc','sound',apLanguage('Fuente','Source'),['A','B','C']],
+  ['filter','pulse',apLanguage('Filtro','Filter'),['1','2']],
+  ['env','clock',apLanguage('Envolvente','Envelope')]
+ ]){
+  const group=psEl('div'),btn=studioCommand(icon,title,()=>setPage(key));
+  btn.addEventListener('click',()=>{
+   // In wide layouts the same shortcut focuses the first visible dial.
+   const selector={osc:'[data-osc-slot="'+synth.dataset.osc+'"] .s2-osc-generate',filter:'[data-module="F'+synth.dataset.filter+'on"] .s2-fltknobs',env:'.s2-knobs5'}[key];
+   if(synth.clientWidth>960)synth.querySelector(selector+' .dial')?.focus({preventScroll:true});
+  });
+  btn.dataset.step=key;btn.classList.add('vd-step-choice');group.append(btn);
+  if(opts){
+   const picker=psEl('select');
+   picker.setAttribute('aria-label',title);picker.dataset.pick=key;
+   for(const opt of opts)picker.add(new Option((key==='osc'?'OSC ':'F')+opt,opt));
+   synth.dataset[key]=picker.value;
+   picker.onchange=()=>{synth.dataset[key]=picker.value;setPage(key);};
+   group.append(picker);
+  }
+  steps.append(group);
+ }
+ page.before(steps);
+ function view(save){
+  const easy=lens.value==='simple';
+  grid.dataset.lens=easy?'':lens.value;
+  if(easy){
+   const active=grid.querySelector('[data-osc-slot]:not(.off)')?.dataset.oscSlot||'A';
+   synth.dataset.osc=steps.querySelector('[data-pick=osc]').value=active;
+   const route=grid.querySelector('[data-osc-slot="'+active+'"] select[data-param$=route]')?.value;
+   synth.dataset.filter=steps.querySelector('[data-pick=filter]').value=route==='2'?'2':'1';
+   setPage('osc');
+  }else{
+   delete synth.dataset.easy;
+   if(['A','B','C'].includes(lens.value))grid.querySelector('[data-oscexp="'+lens.value+'"]')?.click();
+  }
+  if(save)try{localStorage.setItem(modeKey,easy?'1':'0');}catch{}
+  synth.closest('.synthwrap').scrollTop=0;
+  $('vdDevSerum').scrollTop=0;wsQueueDraw();
+ }
+ lens.options[0].text=apLanguage('Completo','Full');
+ lens.add(new Option(apLanguage('Esencial','Essential'),'simple'),1);
+ lens.onchange=()=>view(true);
+ let pref=null;
+ try{pref=localStorage.getItem(modeKey);}catch{}
+ if(pref==='1'||pref===null&&matchMedia('(pointer:coarse)').matches){lens.value='simple';view(false);}
+}
+function deskGuide(){
+ const t=apLanguage,d=studioPanel(t('Primeros pasos','First steps')),body=d.querySelector('section');
+ d.classList.add('vd-first-steps');
+ const intro=psEl('p','',t('Elige una tarea para localizar su control. Tú decides cuándo tocar, editar o guardar.','Pick a task to locate its control. You decide when to play, edit or save.'));
+ const list=psEl('div','vd-start-list'),card=psEl('article'),title=psEl('b'),text=psEl('p'),status=psEl('small');
+ const go=studioCommand('cursor',t('Mostrar en el estudio','Show in Studio'),locate);
+ const tasks=[
+  ['play',t('Escuchar','Listen'),t('Pulsa Play o Espacio para reproducir y pausar. Enter detiene el transporte. Si el proyecto está vacío, abre uno desde Archivo.','Press Play or Space to play and pause. Enter stops playback. Open a project from File if yours is empty.'),'vdPlayBtn'],
+  ['search',t('Buscar pistas','Find tracks'),t('Busca por nombre, número o automatización. Elige una pista para ver sus clips.','Search by name, number or automation. Pick a track to see its clips.'),'vdFindTrack'],
+  ['keys',t('Editar notas','Edit notes'),t('Abre un clip MIDI con doble clic. Activa el lápiz para dibujar y desactívalo para desplazarte. Deshaz con Ctrl + Z.','Double-click a MIDI clip. Switch Draw on to add notes or off to scroll. Undo with Ctrl + Z.'),'vdTabDevRoll'],
+  ['sound',t('Diseñar sonido','Design sound'),t('Selecciona una pista de Vigilio Synth. En Esencial, cambia de fuente, filtro o envolvente. Arrastra una perilla hacia arriba o toca su valor para escribirlo.','Choose a Vigilio Synth track. In Essential, switch between source, filter and envelope. Drag a dial up or tap its value to enter a number.'),'vdTabDevSerum'],
+  ['gauge',t('Mezclar','Mix'),t('En Mixer, baja el volumen de una pista si se encienden los indicadores de pico. Usa Solo para escucharla aislada.','In Mixer, lower the track volume if peaks overload. Use Solo to hear a track in isolation.'),'vdViewMixBtn'],
+  ['save',t('Guardar','Save'),t('Guarda una copia editable del proyecto. Para escuchar fuera del estudio usa la exportación de audio del menú Archivo.','Save an editable project copy. Use audio export in File to listen outside Studio.'),'vdSaveBtn']
+ ];
+ const buttons=[];let index=0;
+ function select(i){
+  index=i;
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  title.textContent=tasks[i][1];text.textContent=tasks[i][2];
+  status.textContent=(i+1)+' / '+tasks.length;
+  try{localStorage.setItem('vd.ui.guide',String(i));}catch{}
+ }
+ function locate(){
+  d.close();
+  const id=tasks[index][3];
+  let target=$(id);
+  if(id==='vdTabDevSerum'&&P.tracks[UI.selTrack]?.kind!=='serum'){
+   target=$('vdFindTrack');toast(t('Busca una pista de Vigilio Synth.','Find a Vigilio Synth track.'));
+  }
+  if(!target?.getClientRects().length){
+   target=$('vdQuickView');
+   toast(t('Este control está oculto. Elige Producción en Vista.','This control is hidden. Choose Production in View.'));
+  }
+  if(!target?.getClientRects().length)return;
+  target.scrollIntoView({block:'nearest',inline:'nearest'});
+  target.focus({preventScroll:true});target.classList.add('vd-show-control');
+  setTimeout(()=>target.classList.remove('vd-show-control'),4500);
+ }
+ tasks.forEach(([icon,label],i)=>{
+  const btn=studioCommand(icon,label,()=>select(i));buttons.push(btn);list.append(btn);
+ });
+ card.setAttribute('aria-live','polite');card.append(status,title,text,go);
+ body.append(intro,list,card);
+ let last=0;
+ try{last=Number(localStorage.getItem('vd.ui.guide'));}catch{}
+ select(tasks[last]?last:0);d.showModal();
+}
+function deskControls(){
+ const basic=studioCommand('toolbar',apLanguage('Esencial','Essential'),()=>setBasicView(!document.body.hasAttribute('data-vd-basic')),apLanguage('Alternar herramientas esenciales y completas','Toggle essential or full tools'));
+ basic.id='vdEssentialToggle';basic.setAttribute('aria-pressed',String(document.body.hasAttribute('data-vd-basic')));
+ const guide=studioCommand('guide',apLanguage('Primeros pasos','First steps'),deskGuide);
+ guide.id='vdFirstSteps';guide.setAttribute('aria-haspopup','dialog');
+ $('vdQuickView').after(basic,guide);
+ synthViews();
 }
 function layoutQuick(){
  const d=studioPanel('Espacio de trabajo'),q=s=>d.querySelector(s),visual=apEffective()||{};
@@ -67046,6 +67517,10 @@ function layoutQuick(){
  <div class="row"><button data-edit>Redimensionar paneles</button><button data-cancel>Recuperar vista anterior</button></div>
  <button data-use class="cyan">Aplicar apariencia</button>`;
  d.classList.add('vd-layout-panel');
+ const extras=psEl('div','vd-view-extra');
+ extras.append(studioCommand('welcome',apLanguage('Primeros pasos','First steps'),()=>{d.close();deskGuide();}),
+  studioCommand('workspace',apLanguage('Espacios guardados','Saved workspaces'),()=>{d.close();wsOpenDesigner();}));
+ q('section').prepend(extras);
  q('[data-pet]').checked=!!PREFS.mascot?.enabled;
  const slider=q('input[type=range]');slider.value=Math.round(100*(visual.scale??1));
  slider.oninput=()=>q('output').textContent=slider.value+'%';slider.oninput();
@@ -67074,6 +67549,7 @@ function layoutQuick(){
 }
 function setBasicView(on){
  document.body.toggleAttribute('data-vd-basic',on);
+ $('vdEssentialToggle')?.setAttribute('aria-pressed',String(on));
  $('vdDevRoll').classList.remove('vd-full-tools');prToolMode();
  if(!on)showInstrumentOnly(false);
  try{localStorage.setItem('vd.ui.essential',on?'1':'0');}catch{}
@@ -67087,7 +67563,7 @@ function showInstrumentOnly(on){
  wsQueueDraw();
 }
 function initQuickViews(){
- const button=psButton('Vista',layoutQuick);button.id='vdQuickView';button.title='Producción, grabación, mezcla y tamaño del texto';
+ const button=studioCommand('workspace',apLanguage('Vista','View'),layoutQuick);button.id='vdQuickView';button.title='Producción, grabación, mezcla y tamaño del texto';
  $('vdWsDesignerBtn').before(button);initDesk();
  $('vdPrViewBtn').onclick=prEditorSettings;
  $('vdPrCheck').onclick=prNextWarning;
@@ -68843,7 +69319,7 @@ function pdContext(active=document.activeElement){
  if(UI.focusPane==='roll'&&UI.dockMode!=='chain')return 'roll';
  return ['arr','sess','mix'].includes(UI.activeView)?UI.activeView:'arr';
 }
-const PD_ICONS={typography:'M4 7V4h16v3M12 4v16m-4 0h8',dropper:'m14 7 3-3a2 2 0 0 1 3 3l-3 3M11 7l6 6m-4-4L4 18v2h2l9-9',device:'M3 5h18v14H3z M6 9h5m-5 6h5m5-5h2m-2 4h2',image:'M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5M15 8h.01',accessibility:'M12 4h.01M5 8l7 2 7-2m-7 2v4m0 0-4 6m4-6 4 6',warning:'M12 3l9 17H3z M12 9v5m0 3h.01',flask:'M9 3h6m-5 0v6L4 19h16L14 9V3M7 15h10',download:"M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4",copy:"M9 8h11v12H9z M15 8V4H4v12h5",edit:"M5 19l1-5L17 3l4 4-11 11z M14 6l4 4",trash:"M4 6h16M9 6V3h6v3M6 6l1 14h10l1-14M10 10v6m4-6v6",check:"m5 12 4 4L19 6",cross:"m6 6 12 12M18 6 6 18",spark:"M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z M19 3v4m-2-2h4",sound:"M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12",pulse:"M3 12h5l2-6 4 12 2-6h5",lock:'M6 10h12v10H6z M8 10V7a4 4 0 0 1 8 0v3 M12 14v2',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M12 7v6l3 2',fileUpload:'M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z M13 3v6h6 M12 18v-6m-3 3 3-3 3 3',fileNew:'M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z M13 3v6h6 M12 12v6m-3-3h6',folderOpen:'M3 19V6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v2m-16 9 3-9h15l-3 9z',resume:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M10 8l6 4-6 4z',tiles:'M3 4h18v16H3z M3 9h18M10 9v11M14 13h4m-4 3h4',command:'M4 5h16v14H4z M8 9l3 3-3 3m5 0h3',profile:'M4 20v-2c0-3 3-5 8-5s8 2 8 5v2 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',personal:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 1-2.6h3a3 3 0 0 0 3-3C21 7 17 3 12 3zm-4 7h.01M12 7h.01m4 3h.01',cursor:'m5 3 14 10-7 1-3 6z',interaction:'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',workspace:'M3 4h18v16H3z M3 9h18M9 9v11',library:'M4 4h4v16H4z M11 4h3v16h-3z M17 5l3-1 4 15-3 1z',welcome:'m3 11 9-8 9 8v9h-6v-6H9v6H3z',ai:'M12 3v4 M6 7h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z M8 12h.01 M16 12h.01 M10 16h4',
+const PD_ICONS={guide:'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M9 9a3 3 0 1 1 4.4 2.65Q12 12.4 12 14m0 3h.01',typography:'M4 7V4h16v3M12 4v16m-4 0h8',dropper:'m14 7 3-3a2 2 0 0 1 3 3l-3 3M11 7l6 6m-4-4L4 18v2h2l9-9',device:'M3 5h18v14H3z M6 9h5m-5 6h5m5-5h2m-2 4h2',image:'M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5M15 8h.01',accessibility:'M12 4h.01M5 8l7 2 7-2m-7 2v4m0 0-4 6m4-6 4 6',warning:'M12 3l9 17H3z M12 9v5m0 3h.01',flask:'M9 3h6m-5 0v6L4 19h16L14 9V3M7 15h10',download:"M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4",copy:"M9 8h11v12H9z M15 8V4H4v12h5",edit:"M5 19l1-5L17 3l4 4-11 11z M14 6l4 4",trash:"M4 6h16M9 6V3h6v3M6 6l1 14h10l1-14M10 10v6m4-6v6",check:"m5 12 4 4L19 6",cross:"m6 6 12 12M18 6 6 18",spark:"M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z M19 3v4m-2-2h4",sound:"M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12",pulse:"M3 12h5l2-6 4 12 2-6h5",lock:'M6 10h12v10H6z M8 10V7a4 4 0 0 1 8 0v3 M12 14v2',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M12 7v6l3 2',fileUpload:'M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z M13 3v6h6 M12 18v-6m-3 3 3-3 3 3',fileNew:'M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z M13 3v6h6 M12 12v6m-3-3h6',folderOpen:'M3 19V6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v2m-16 9 3-9h15l-3 9z',resume:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M10 8l6 4-6 4z',tiles:'M3 4h18v16H3z M3 9h18M10 9v11M14 13h4m-4 3h4',command:'M4 5h16v14H4z M8 9l3 3-3 3m5 0h3',profile:'M4 20v-2c0-3 3-5 8-5s8 2 8 5v2 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',personal:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 1-2.6h3a3 3 0 0 0 3-3C21 7 17 3 12 3zm-4 7h.01M12 7h.01m4 3h.01',cursor:'m5 3 14 10-7 1-3 6z',interaction:'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',workspace:'M3 4h18v16H3z M3 9h18M9 9v11',library:'M4 4h4v16H4z M11 4h3v16h-3z M17 5l3-1 4 15-3 1z',welcome:'m3 11 9-8 9 8v9h-6v-6H9v6H3z',ai:'M12 3v4 M6 7h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z M8 12h.01 M16 12h.01 M10 16h4',
  plug:'M9 3v5m6-5v5M7 8h10v4a5 5 0 0 1-5 5v4m0-4a5 5 0 0 1-5-5z',
  gauge:'M4 18a9 9 0 1 1 16 0H4z M12 14l4-5 M7 12h.01 M12 7h.01 M17 12h.01',
  archive:'M4 4h16v4H4z M6 8v12h12V8 M10 12h4',

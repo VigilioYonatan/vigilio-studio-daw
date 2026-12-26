@@ -145,9 +145,19 @@ function clockInRange(point){
    try{
     // Sample mid-note. Reject silent output, skipped strips or lost unison.
     await new Promise(r=>setTimeout(r,850));
-    proof=verifyLoad();
-    if(!(proof.peak>0&&proof.active+proof.printed===n)||live&&proof.active!==n||proof.voices3<(shared?1:n))throw Error('Invalid audio load '+JSON.stringify(proof));
+    function samplePlayback(){
+     proof={...verifyLoad(),sampleAt:+(ctx.currentTime-clock).toFixed(3)};
+     if(!(proof.peak>0&&proof.active+proof.printed===n)||live&&proof.active!==n||proof.voices3<(shared?1:n))throw Error('Invalid audio load '+JSON.stringify(proof));
+    }
+    samplePlayback();
     for(const mark of [...new Set([15,60,300,900,1800,3600,length].filter(v=>v<=length))]){
+     // Recheck actual audio in the last complete four-second loop, away
+     // from the note release. Ahead mode deliberately runs out of clips.
+     if(!ahead&&mark>=8){
+      const mid=Math.floor(mark/4)*4-2;
+      await new Promise(resolve=>setTimeout(resolve,Math.max(0,wall+mid*1000-performance.now())));
+      samplePlayback();
+     }
      await new Promise(resolve=>setTimeout(resolve,Math.max(0,wall+mark*1000-performance.now())));
      const last=report();checkpoints.push(last);if(!last.playing||!last.inBudget)throw Error('Playback stopped or cache overflow');
     }
