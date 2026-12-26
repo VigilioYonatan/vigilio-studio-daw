@@ -32,7 +32,11 @@ Usa **vigilio-recrear-audio** para reconstruir un fragmento de una referencia en
 
 | Pregunta | Guía |
 | --- | --- |
-| ¿Cómo pasar de una referencia al proyecto editable y elegir herramientas? | [Taller de recreación con nueve fichas y ejemplos](vigilio-recrear-audio/references/taller.md) |
+| ¿Cómo pasar de una referencia al proyecto editable y elegir herramientas? | [Taller de recreación con trece fichas y ejemplos](vigilio-recrear-audio/references/taller.md) |
+| ¿Cómo dar movimiento al bajo sin duplicar MIDI? | [Bajo con movimiento y buses paralelos](vigilio-recrear-audio/references/taller.md#bajo-con-movimiento-y-buses-paralelos) |
+| ¿Cómo separar ataque y resonancia? | [Campana modal y texturas editables](vigilio-recrear-audio/references/taller.md#campana-modal-y-texturas-editables) |
+| ¿Cómo recuperar efectos sin reemplazar osciladores? | [Red modular, variantes y biblioteca FX](vigilio-recrear-audio/references/taller.md#red-modular-variantes-y-biblioteca-fx) |
+| ¿Cómo comprobar fase, A/B y carga por módulo? | [Comparar sonido, sincronía y carga](vigilio-recrear-audio/references/taller.md#comparar-sonido-sincronía-y-carga) |
 | ¿Son capas distintas o copias accidentales? | [Vistas, inspector y edición de frases](vigilio-recrear-audio/references/taller.md#revisar-capas-y-editar-una-frase) |
 | ¿Por qué cambia un filtro o el render? | [Rutas y medición de efectos](vigilio-recrear-audio/references/taller.md#rutas-de-modulación-y-medición-de-efectos) |
 | ¿La sesión se atrasa aunque marque cero cortes? | [Prueba en vivo, preparada y exportada](vigilio-recrear-audio/references/taller.md#sesiones-grandes-y-sincronía-del-audio) |

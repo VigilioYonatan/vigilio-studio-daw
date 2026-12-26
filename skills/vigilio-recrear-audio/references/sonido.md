@@ -19,6 +19,8 @@ Si dudas entre una vocal procesada y un instrumento, contrasta primero [vocal ch
 
 ### Resolver un timbre difícil
 
+En Vigilio Synth elige una prueba por síntoma. Si el bajo pierde definición al abrir el filtro, aísla los [envíos anteriores a F1](taller.md#bajo-con-movimiento-y-buses-paralelos). Si falta la cola de un golpe, contrasta [decaimiento modal y Release](taller.md#campana-modal-y-texturas-editables). Si cambia el timbre al mezclar ramas, revisa [la red y su biblioteca](taller.md#red-modular-variantes-y-biblioteca-fx) y después [fase, nivel y sincronía](taller.md#comparar-sonido-sincronía-y-carga). Registra qué hipótesis descartaste antes de crear otra capa.
+
 Trabaja con una pregunta por prueba. Si cambia la posición de los armónicos, ensaya pitch bend o cambio de nota. Si cambia el brillo conservando las alturas, prueba filtro o wavetable. Si aparecen bandas laterales, prueba FM o RM y compara. Si la textura se abre, prueba detune o chorus y vuelve a mono. Si se reinicia el ataque, prueba notas separadas. Si el movimiento continúa, ensaya una nota larga con modulación. No atribuyas al productor un instrumento específico solo por su sonido.
 
 Ejemplo de bajo con llamada y respuesta. Toca una frase seca sobre una nota estable. Ajusta la curva de pitch de la entrada sin mover el sub por defecto. Alterna el gesto con otro patch de respuesta metálica. Recorta la envolvente para oír el espacio antes de la snare. Escucha ambos sin la percusión. Si falta un chasquido y se permite sampling, separa o diseña solo ese ataque, minimiza el bajo duplicado, verifica polaridad y colócalo en un pad con nombre. Prueba mute del pad. Identifica el resultado como híbrido si el carácter depende de la muestra.

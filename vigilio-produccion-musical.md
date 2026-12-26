@@ -5,7 +5,7 @@ description: Produce música original y proyectos editables en Vigilio DAW. Úsa
 
 # Producción musical en Vigilio DAW
 
-Para recrear un tramo, empieza por **Taller de recreación y producción · edición 223**. Sus nueve fichas incluyen revisión de capas, expresión, rutas de modulación, medición de efectos y sincronía en proyectos grandes. Para diseñar un patch consulta también **Escucha crítica · controles y límites de sonido** y el catálogo de parámetros. El selector de la Skill musical permite copiar una ficha sin copiar todo el catálogo.
+Para recrear un tramo, empieza por **Taller de recreación y producción · edición 236**. Sus trece fichas incluyen diseño de sonido, redes modulares, biblioteca FX, comparación A/B, revisión de capas, expresión, rutas de modulación, medición de efectos y sincronía en proyectos grandes. Para diseñar un patch consulta también **Escucha crítica · controles y límites de sonido** y el catálogo de parámetros. El selector de la Skill musical permite copiar una ficha sin copiar todo el catálogo.
 
 **MCP con poco contexto.** Consulta una ficha con query_production y name help.lookup: args {"id":"vguitar"}. Para un parámetro usa args {"family":"synth","id":"F1cut"}. Devuelve una ficha o un solo parámetro, con descripción cuando está disponible. Para descubrir IDs usa args {"query":"piano"} o search_parameters con familia y limit 3. Lee knowledge.search con limit 2 para recetas y consulta solo la pista o dispositivo que vas a editar. Reutiliza IDs durante la sesión y refresca la revisión antes de aplicar un lote si cambió el proyecto.
 
@@ -40,7 +40,7 @@ Abre Sound Lab con el menú ⋮ o Ctrl+K. En la biblioteca o en un clip de audio
 
 Omite `compareWith` para medir una sola toma. La consulta devuelve mediciones y sugerencias sin PCM ni escrituras. Con dos fuentes, mira `a`, `b` y `comparison.bands`. Si falta señal o no hay tono estable, indica la limitación. Solo si se pide recrear, prepara un lote reversible con `track.create` de instrumento `serum` y `synth.patch` sobre el ID nuevo usando `suggestion.values` y `fx: []`. Evita cambiar la fuente. Compara de nuevo a la misma altura y duración.
 
-## Taller de recreación y producción · edición 223
+## Taller de recreación y producción · edición 236
 
 Usa esta guía con un MP3, WAV, stems o un proyecto editable. Para producir una canción propia toma decisiones musicales originales. Para una réplica conserva la estructura y el sonido del tramo solicitado. Todos los valores siguientes son ejercicios y puntos de partida. Comprueba el resultado con el audio del encargo.
 
@@ -156,6 +156,57 @@ Crea los grupos que necesites con rutas reales. Un ejemplo de orden es 01 DRUMS,
 3. Elige entre **Preparar antes de Play** y **Alta carga · anticipo de sintes**. El umbral de 48 suma copias de osciladores activos por notas simultáneas. Con un oscilador de tres voces por nota, 16 notas simultáneas ya suman 48. En reproducción lineal compatible, el anticipo prepara el arranque de 8 s y trabaja por adelantado si hay margen. En bucle comprueba la vuelta completa. Los clips sin preparar siguen en vivo y una toma preparada fija sus variaciones aleatorias al repetir.
 4. **Prueba de sincronía.** Verifica primer Play, repetición, salto y entrada de una frase posterior al arranque. Registra cortes, eventos tardíos, diferencia entre reloj de audio y tiempo transcurrido, caché y tiempo de preparación. Si el audio avanza 59,76 s en 60 s reales, informa 240 ms de atraso aunque el contador de cortes marque cero. El panel de preparación por plugin indica coste de creación. El tiempo DSP del máster cubre ese bloque concreto.
 5. Si hay presión, prueba Freeze reversible solo en la cadena costosa y conserva MIDI, preset y medios. Evita recortar unison, efectos, sobremuestreo o frecuencia para mejorar una medición. Verifica el WAV por separado, porque la caché de ensayo no sustituye la síntesis de exportación. Si se pide estabilidad prolongada, comprueba 15, 30 y 60 minutos con el dispositivo de destino y documenta cada punto. Una prueba corta en navegador solo acredita ese intervalo y entorno.
+
+### Bajo con movimiento y buses paralelos
+
+**Objetivo.** Dar movimiento a los medios con una interpretación MIDI. Parte de INIT, guarda una copia y baja el monitor. Este fragmento contiene ajustes de una prueba de FM HD. Los campos se fusionan con el patch de prueba en una copia. Conserva las demás ramas de lab si trabajas sobre un preset existente.
+
+```json
+{"Aon":1,"Bon":0,"Con":0,"noiseOn":0,"subOn":0,"Amode":6,"Alevel":55,"Auni":3,"Adet":10,"AratioHD":4,"Aamount":38,"Aroute":1,"F1on":1,"F1cut":52,"F1res":8,"phaseAlign":1,"engineSeed":73,"lab":{"studio":{"precision":true,"A":{"warp":{"on":true,"stages":[{"type":2,"amount":24,"pivot":8}]}}},"bus":{"main":{"A":70},"lanes":[{"send":{"A":20},"chain":["DISTORTION"],"params":{"dist":24,"distMix":100}},{"send":{"A":10},"chain":["EQ"],"params":{"eqMidGain":2,"eqMidFreq":850}}]}}}
+```
+
+1. Sostén una nota MIDI 45 dos segundos. Escucha primero con una copia de A y los envíos a cero. Prueba la relación 4 y sube Amount desde 15 hasta 38. En MATRIX → Diseño compara Peine al 24 % con la operación desactivada. El dibujo de ejemplo usa una sierra. Comprueba tu señal con Análisis A/B.
+2. En FX reparte A entre MAIN, BUS 1 y BUS 2 al 70, 20 y 10 %. Los envíos toman A antes del filtro de voz. Si el barrido de F1 apenas se nota, silencia los retornos y escucha MAIN. Las tres ramas pueden sumar más nivel del esperado.
+3. Prueba LFO 1 sobre F1cut con profundidad 15 y ciclo de un pulso. A 120 BPM, un pulso de negra dura 500 ms. Para un movimiento de frase dibuja una curva lenta de corte y reduce el LFO si llega al límite. Usa el inspector de modulación para identificar qué controla la perilla.
+4. Toca dos notas a la vez. Compara DISTORTION en Compartido y Por nota con el mismo nivel de escucha. El modo compartido procesa la suma. Si una nota enturbia la otra, prueba Por nota. En MIX revisa A y las tres copias de unison en vivo. Si el grave pierde fuerza en mono, reduce ancho y desafinación antes de añadir otra pista.
+
+### Campana modal y texturas editables
+
+**Objetivo.** Distinguir un ataque metálico, una resonancia afinada y un ruido de fondo. Escucha el ataque y la cola por separado. Un timbre brillante por sí solo no identifica el instrumento.
+
+```json
+{"Aon":0,"Bon":0,"Con":0,"noiseOn":0,"subOn":0,"F1on":0,"F2on":0,"attack":2,"sustain":100,"release":900,"engineSeed":73,"lab":{"studio":{"modal":{"on":true,"input":0,"count":7,"material":0,"decay":1450,"level":48,"width":30}}}}
+```
+
+1. En MATRIX → Diseño → Modal activa Resonador modal y elige Golpe. Prueba una nota MIDI 60 de medio segundo. Con siete modos y un decaimiento de 1450 ms, escucha el brillo inicial y cómo se apaga. ENV 1 también limita la cola. Si falta final, alarga Release antes de aumentar el nivel.
+2. Si necesitas un sonido sostenido, activa A y elígelo como excitador. Ajusta el envío principal de A para distinguir el tono directo de la resonancia. Si el resultado queda mudo, revisa la fuente y su rango de notas. Para tonos inarmónicos estables prueba ADDITIVE → Frecuencia libre y ajusta un parcial antes de aplicar Prism a todo el grupo.
+3. Para una textura de audio aportado, en SPECTRAL selecciona una región estable, fija la raíz y prepara el seguimiento temporal. Compara armónicos, ruido y ataques por separado, luego juntos. La separación es aproximada. Si cambias la región, repite el análisis. Conserva el archivo de origen.
+4. Para una cola cambiante, prueba Granos con una muestra autorizada, evolución de dos pulsos, ventana Hann, reversa al 15 % y Grain Seed 73. Escucha el final después de soltar la tecla. Para una alternativa sin audio importado, Imagen convierte brillo en amplitud de parciales. Prueba una línea horizontal cerca de la base y recorre WT Pos. En Tabla FFT edita una copia y conserva el banco inicial.
+
+### Red modular, variantes y biblioteca FX
+
+**Objetivo.** Probar una rama procesada y recuperar sus ajustes sin sustituir la interpretación. Comienza con una red vacía en una copia. Este ejemplo usa una señal de prueba sencilla.
+
+```json
+{"Aon":1,"Bon":0,"Con":0,"noiseOn":0,"subOn":0,"Amode":0,"Awave":0,"AbasicExact":1,"Apos":0,"Auni":1,"Alevel":55,"F1on":0,"F2on":0,"phaseAlign":1,"engineSeed":73,"modPatch":{"on":true,"mix":100,"slots":[{"type":"shift","a":"IN","b":"IN","value":100},{"type":"drive","a":"1","b":"IN","value":20},{"type":"mix","a":"IN","b":"2","value":35}]}}
+```
+
+1. En MATRIX → Modular conecta IN a Shift SSB, su salida a Saturación y la señal procesada a B de Suma. Deja A de Suma en IN y B al 35 %. Pulsa la salida de origen y la entrada del destino posterior. Para controlar a frecuencia de audio, habilita CV y prueba una profundidad pequeña. Evita ciclos directos. Usa Retorno seguro para un eco filtrado, empezando con 90 ms y 25 % de retorno.
+2. Con una senoide de 440 Hz, escucha el desplazamiento de +100 Hz hacia 540 Hz. La rama directa debe conservar 440 Hz. Al invertir el signo, comprueba 340 Hz. El desplazamiento es aditivo en Hz. Para transponer musicalmente usa semitonos.
+3. En Inspector revisa módulos sin salida y niveles a cero. Fija la base, deja activa solo la variación de Timbre, prueba 8 % con semilla 42 y vuelve a la base. La variación modifica parámetros del oscilador seleccionado. Comprueba que esos parámetros afecten a su modo de síntesis.
+4. En Biblioteca, Guardar cadena conserva la red por voz. Guardar FX conserva MAIN, distorsión multibanda y los dos buses. Hay hasta 32 entradas locales de cada tipo. Recuperar FX mantiene las fuentes, las rutas de modulación y el nivel general. Prueba Deshacer. Para trasladar el sonido a otro equipo, guarda también el proyecto con sus medios.
+
+### Comparar sonido, sincronía y carga
+
+**Objetivo.** Saber si una modificación mejora el sonido o solo lo hace más fuerte. Conserva una versión de control. Repite con el mismo MIDI, tempo, automatización, frecuencia y semillas.
+
+1. En Diseño → Análisis A/B captura A, cambia un solo ajuste y captura B. Se compara C4 durante un segundo a 44,1 kHz. El nivel RMS y el espectro medio usan la nota sostenida. El mapa y el margen de pico incluyen la cola. Pulsa el mapa para escuchar desde un instante. Repite en contexto y en mono. Igual RMS puede dar distinta sonoridad percibida.
+2. Para detectar un hueco de fase, compara señal directa, procesada y mezcla al 50 %. Activa la compensación de fase. En BODE con banda lateral única y Alinear SSB, la señal directa conserva 255 muestras incluso al 0 % de mezcla. A 48 kHz son 5,31 ms. Evita añadir ese retardo a mano. Prueba automatizar serum:bodeMix desde cero y serum:bodeShift en ambos sentidos.
+3. Para comparar reproducción, congelado y exportación, usa el mismo inicio de clip y deja terminar la cola. Prueba Chorus con una nota sostenida y después Drive, Fold o Rectificar al 50 % de mezcla de red. Si hay discrepancias, comprueba primero tiempos, fase y latencia. Para una prueba de cancelación conserva la ganancia original de las dos señales.
+4. Con una red activa, Medir módulos usa entradas de prueba fijas y cuatro voces durante un segundo a 48 kHz. Medir cadena incluye las ramas anteriores y los FX del preset. Ambas muestran la mediana de tres renders. Evita sumar tiempos acumulados o convertirlos en porcentaje de CPU en vivo.
+5. En una sesión densa registra cortes, desfase del reloj, notas tardías, memoria y duración primero en vivo y después con preparación. Verifica que todas las pistas suenen. Un golpe modal idéntico puede compartir resonadores y mantener controles de pista separados. Comprueba con mute y con afinación independiente. Conserva unison y sobremuestreo. Si quedan cortes, prepara o congela las pistas más costosas y conserva el MIDI.
+
+**Ejemplo de informe.** Indica tramo, preset y versión, único cambio, diferencia audible, medición, límite de la prueba y decisión de conservar o revertir. Si solo verificaste el archivo exportado, deja la reproducción en vivo como pendiente.
 
 ## Audio a MIDI · melodías y golpes
 
@@ -377,7 +428,7 @@ PRISM_BREAK.vdawpack
 
 ### Diseño sonoro avanzado con Vigilio Synth y efectos de Vigilio
 
-**Diseño de sonido · v235**
+**Diseño de sonido · v236**
 
 En Vigilio Synth abre MATRIX → Diseño. Elige A, B o C cuando el panel muestre los tres osciladores. Activa la función que quieras escuchar y vuelve a tocar la nota después de cambiar la estructura de la voz. Compara a un volumen similar y comprueba la mezcla en mono.
 
@@ -396,11 +447,11 @@ En Vigilio Synth abre MATRIX → Diseño. Elige A, B o C cuando el panel muestre
 - **Imagen** interpreta el brillo como nivel de armónicos y genera una tabla local de 64 ciclos. **Parciales** permite interpolar, invertir el orden o borrar un rango de niveles o fases. En **Biblioteca** guarda hasta 32 redes modulares locales con nombre o busca un módulo. Guardar FX conserva por separado el orden y los controles de MAIN, la distorsión multibanda y ambos buses. Recuperar FX mantiene los osciladores, el nivel general y las rutas de modulación. Usa Deshacer para revertir la carga. Desde MATRIX → Modular pulsa un módulo de origen y después A, B o CV de un destino posterior. Activa la entrada CV desde el selector para verla en el diagrama.
 - **Inspector** muestra fuentes, red por voz, cadena principal y envíos activos. Comprueba avisos como una fuente sin muestra o un módulo sin salida. Prueba Variación al 10 % con semilla fija. Conserva la afinación y el nivel. Fijar base conserva los valores de partida mientras esté abierto el panel.
 
-**Comparar y automatizar · v235**
+**Comparar y automatizar · v236**
 
 Con BODE activo en banda lateral única (SSB) y Alinear SSB habilitado, la rama directa conserva 255 muestras de retardo incluso con la mezcla a cero. Así puedes automatizar serum:bodeMix y serum:bodeShift desde el inicio sin desalinear las ramas. Para comparar presets, A/B iguala el nivel RMS durante el mismo segundo de nota sostenida. Comprueba también los picos y las colas. Si el proyecto exige muchas voces, prepara las pistas antes de reproducir y revisa el medidor de cortes.
 
-**Señal y parciales · v235**
+**Señal y parciales · v236**
 
 - En FX → BUS 1 y BUS 2, ajusta MAIN y los dos envíos de cada oscilador A, B y C. Los envíos toman la suma estéreo antes de los filtros de voz y siguen ENV 1. Cada retorno tiene panorama, nivel y hasta ocho efectos reordenables propios. Los retornos se suman después de la cadena MAIN y antes de la salida general. Conserva la alineación de fase activada. SUB y NOISE mantienen su ruteo habitual.
 - Para una prueba paralela, deja A al 70 % en MAIN y envía 30 % a BUS 1. Añade DISTORTION. En BUS 2, prueba B al 25 % con DELAY. Vigila la suma y ajusta los retornos. Compartido procesa juntas las notas del bus. Pulsa ese botón para cambiar a Por nota y comparar un acorde con saturación independiente en cada voz. Cada instancia adicional aumenta el uso de CPU.
@@ -408,7 +459,7 @@ Con BODE activo en banda lateral única (SSB) y Alinear SSB habilitado, la rama 
 - En MATRIX → Timbre → Parciales → ADDITIVE, activa Frecuencia libre. Dibuja niveles y fases de hasta 32 parciales. Selecciona el parcial, ajusta Desvío ct y prueba Prism progresivo, par / impar o disperso. Con Estirar al 150 % y Desplazar a cero, H2 pasa de 2 a 2,5 veces la fundamental. Cada parcial activo suma trabajo por voz y por copia de unison.
 - En SPECTRAL, activa Seguimiento temporal, carga audio, ajusta la raíz y elige una región de hasta 8 s desde Inicio. Pulsa Preparar análisis antes de tocar y repite tras editar. El mapa muestra los picos dominantes en el tiempo y los ataques en ámbar. Se siguen hasta 256 picos por ventana. Armónicos, Ruido y Ataques ajustan tres estimaciones complementarias. Para comparar, déjalas al 100 % con afinación neutra y Hasta H en 256. Transponer cambia también la duración.
 
-**Timbre · v235**
+**Timbre · v236**
 
 En Vigilio Synth entra por Forma → Timbre o por MATRIX → Timbre. Desde Bases, elige un diseño, pulsa Aplicar en A y prueba una nota. Deshacer recupera los ajustes, las rutas y el orden de efectos. Las bases modifican OSC A y Distortion. Growl vocal y Neuro también ajustan F1. Empieza con un preset inicial si quieres oír la base sin las demás capas.
 
@@ -621,7 +672,7 @@ Abre **Banco** en una pista de Vigilio Synth. Hay 174 sonidos de fábrica con fr
 
 ## Comprobación de audio, envíos y automatización
 
-### Remix Lab · v235
+### Remix Lab · v236
 
 **Ajuste y cortes.** Warp sigue los cambios de tempo de la rejilla del proyecto. Activa Anclar al acento para tomar el pulso local desde el primer tiempo estimado. Si ya hay anclas activas, edítalas directamente o consolida una copia antes de volver a alinear. Para montar hasta 16 cortes en el Drum Rack usa Pads + MIDI. Cada pad parte de la afinación y el estéreo del fragmento. Divide en el cambio de compás si necesitas generar MIDI sobre métricas distintas.
 
@@ -633,7 +684,7 @@ Con el transporte detenido, abre **Remix Lab** desde el editor o el menú de un 
 - **Edición**. Prueba una curva de afinación de 0 a −2 semitonos con preservación de formantes, o atenúa una franja espectral dentro de la región. El cruce de loop superpone los extremos y acorta el resultado. Preescucha antes de consolidar. Se conserva el original. Una región parcial genera una pista silenciada, mientras que procesar el clip completo silencia el original.
 - **Fuentes**. Inicia el motor local para Demucs. Dos, cuatro o seis fuentes dependen del modelo. El desglose opcional extrae señal vocal lateral, percusión aguda y ambiente lateral cuando existe la fuente correspondiente. Son estimaciones por estéreo y dinámica. Una segunda voz centrada puede quedar en la voz principal. Comprueba el residual de suma, el ataque y la pareja más correlacionada antes de insertar. Que la suma coincida no demuestra que los stems estén aislados.
 
-### Mastering Lab · v235
+### Mastering Lab · v236
 
 Con el transporte detenido, abre **Mastering Lab** y selecciona proyecto, loop o selección. Ajusta la frecuencia, la resolución y la cola. **Analizar sin guardar** procesa el máster sin crear un archivo. **Exportar prueba WAV** guarda esa misma toma. Las mediciones corresponden al audio previo al dither. Vuelve a medir el archivo final en **Códec** para verificar los picos después de cuantizar o de codificar en otra aplicación. Usa el mismo rango y la misma cola para comparar.
 
@@ -642,7 +693,7 @@ Con el transporte detenido, abre **Mastering Lab** y selecciona proyecto, loop o
 - **Verificación**. Aplica los ajustes al máster y repite la prueba. Comprueba los avisos de silencio interior, correlación negativa, picos y reducción. Revisa la mezcla en mono y compárala en Reference Lab. Los avisos localizan momentos que conviene escuchar. Un silencio puede ser intencional.
 
 
-### Consola de mezcla · v235
+### Consola de mezcla · v236
 
 En Mixer abre **Consola de mezcla ↗**. Arrastra el título para moverla y la esquina para cambiar el tamaño. Los proyectos conservan el cálculo clásico hasta activar **PDC de rutas** o aplicar una ruta en la consola.
 
@@ -656,7 +707,7 @@ En Mixer abre **Consola de mezcla ↗**. Arrastra el título para moverla y la e
 - **Control Room.** Prueba mono, laterales, inversión L/R, un canal, Dim o Mute sobre la escucha local. La exportación no pasa por esta matriz. Cerrar devuelve la escucha a estéreo y 0 dB.
 
 
-### Editor de automatización · v235
+### Editor de automatización · v236
 
 Abre el menú contextual de una perilla compatible o de su carril y elige **Editor de automatización**. Los compases visibles empiezan en 1 y el final queda excluido. Ajusta el rango antes de aplicar. Deshacer recupera los puntos anteriores.
 
@@ -1881,7 +1932,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-906 parámetros de 40 familias en v235. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+906 parámetros de 40 familias en v236. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -2165,12 +2216,12 @@ En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra 
 | distMix | MIX | number | 0 a 100 | 1 | 100 | — | Sí | Sí |
 | fxBodeOn | ON | number | 0 a 1 | 1 | 0 | — | No | No |
 | bodeMono | MONO IN | number | 0 a 1 | 1 | 0 | — | No | No |
-| bodeShift | SHIFT | number | -500 a 500 | 1 | 28 | — | No | Sí |
+| bodeShift | SHIFT | number | -500 a 500 | 1 | 28 | — | Sí | Sí |
 | bodeRange | RANGE | number | 1 a 4 | 1 | 1 | — | No | No |
 | bodeDelay | DELAY | number | 0 a 200 | 1 | 12 | — | No | No |
 | bodeFeed | FEED | number | 0 a 85 | 1 | 18 | — | No | No |
 | bodeBlur | BLUR | number | 0 a 100 | 1 | 15 | — | No | No |
-| bodeMix | MIX | number | 0 a 100 | 1 | 0 | — | No | Sí |
+| bodeMix | MIX | number | 0 a 100 | 1 | 0 | — | Sí | Sí |
 | fxDelayOn | ON | number | 0 a 1 | 1 | 1 | — | No | No |
 | delayMode | MODE | number | 0 a 1 | 1 | 1 | — | No | No |
 | delay | MIX | number | 0 a 100 | 1 | 0 | — | Sí | Sí |

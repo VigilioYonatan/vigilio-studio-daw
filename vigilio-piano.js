@@ -1,4 +1,4 @@
-/* Vigilio Piano v235 */
+/* Vigilio Piano v236 */
 // Shared by V-Piano and V-Sampler. Never bridge a velocity gap, key split or articulation.
 // Restrict each transition to half of the narrower layer so a note needs at most two sources.
 window.VigilioLayerBlend=function(zone,value,radius,zones,media){

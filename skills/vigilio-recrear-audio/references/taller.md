@@ -1,4 +1,4 @@
-## Taller de recreación y producción · edición 223
+## Taller de recreación y producción · edición 236
 
 Usa esta guía con un MP3, WAV, stems o un proyecto editable. Para producir una canción propia toma decisiones musicales originales. Para una réplica conserva la estructura y el sonido del tramo solicitado. Todos los valores siguientes son ejercicios y puntos de partida. Comprueba el resultado con el audio del encargo.
 
@@ -114,3 +114,54 @@ Crea los grupos que necesites con rutas reales. Un ejemplo de orden es 01 DRUMS,
 3. Elige entre **Preparar antes de Play** y **Alta carga · anticipo de sintes**. El umbral de 48 suma copias de osciladores activos por notas simultáneas. Con un oscilador de tres voces por nota, 16 notas simultáneas ya suman 48. En reproducción lineal compatible, el anticipo prepara el arranque de 8 s y trabaja por adelantado si hay margen. En bucle comprueba la vuelta completa. Los clips sin preparar siguen en vivo y una toma preparada fija sus variaciones aleatorias al repetir.
 4. **Prueba de sincronía.** Verifica primer Play, repetición, salto y entrada de una frase posterior al arranque. Registra cortes, eventos tardíos, diferencia entre reloj de audio y tiempo transcurrido, caché y tiempo de preparación. Si el audio avanza 59,76 s en 60 s reales, informa 240 ms de atraso aunque el contador de cortes marque cero. El panel de preparación por plugin indica coste de creación. El tiempo DSP del máster cubre ese bloque concreto.
 5. Si hay presión, prueba Freeze reversible solo en la cadena costosa y conserva MIDI, preset y medios. Evita recortar unison, efectos, sobremuestreo o frecuencia para mejorar una medición. Verifica el WAV por separado, porque la caché de ensayo no sustituye la síntesis de exportación. Si se pide estabilidad prolongada, comprueba 15, 30 y 60 minutos con el dispositivo de destino y documenta cada punto. Una prueba corta en navegador solo acredita ese intervalo y entorno.
+
+### Bajo con movimiento y buses paralelos
+
+**Objetivo.** Dar movimiento a los medios con una interpretación MIDI. Parte de INIT, guarda una copia y baja el monitor. Este fragmento contiene ajustes de una prueba de FM HD. Los campos se fusionan con el patch de prueba en una copia. Conserva las demás ramas de lab si trabajas sobre un preset existente.
+
+```json
+{"Aon":1,"Bon":0,"Con":0,"noiseOn":0,"subOn":0,"Amode":6,"Alevel":55,"Auni":3,"Adet":10,"AratioHD":4,"Aamount":38,"Aroute":1,"F1on":1,"F1cut":52,"F1res":8,"phaseAlign":1,"engineSeed":73,"lab":{"studio":{"precision":true,"A":{"warp":{"on":true,"stages":[{"type":2,"amount":24,"pivot":8}]}}},"bus":{"main":{"A":70},"lanes":[{"send":{"A":20},"chain":["DISTORTION"],"params":{"dist":24,"distMix":100}},{"send":{"A":10},"chain":["EQ"],"params":{"eqMidGain":2,"eqMidFreq":850}}]}}}
+```
+
+1. Sostén una nota MIDI 45 dos segundos. Escucha primero con una copia de A y los envíos a cero. Prueba la relación 4 y sube Amount desde 15 hasta 38. En MATRIX → Diseño compara Peine al 24 % con la operación desactivada. El dibujo de ejemplo usa una sierra. Comprueba tu señal con Análisis A/B.
+2. En FX reparte A entre MAIN, BUS 1 y BUS 2 al 70, 20 y 10 %. Los envíos toman A antes del filtro de voz. Si el barrido de F1 apenas se nota, silencia los retornos y escucha MAIN. Las tres ramas pueden sumar más nivel del esperado.
+3. Prueba LFO 1 sobre F1cut con profundidad 15 y ciclo de un pulso. A 120 BPM, un pulso de negra dura 500 ms. Para un movimiento de frase dibuja una curva lenta de corte y reduce el LFO si llega al límite. Usa el inspector de modulación para identificar qué controla la perilla.
+4. Toca dos notas a la vez. Compara DISTORTION en Compartido y Por nota con el mismo nivel de escucha. El modo compartido procesa la suma. Si una nota enturbia la otra, prueba Por nota. En MIX revisa A y las tres copias de unison en vivo. Si el grave pierde fuerza en mono, reduce ancho y desafinación antes de añadir otra pista.
+
+### Campana modal y texturas editables
+
+**Objetivo.** Distinguir un ataque metálico, una resonancia afinada y un ruido de fondo. Escucha el ataque y la cola por separado. Un timbre brillante por sí solo no identifica el instrumento.
+
+```json
+{"Aon":0,"Bon":0,"Con":0,"noiseOn":0,"subOn":0,"F1on":0,"F2on":0,"attack":2,"sustain":100,"release":900,"engineSeed":73,"lab":{"studio":{"modal":{"on":true,"input":0,"count":7,"material":0,"decay":1450,"level":48,"width":30}}}}
+```
+
+1. En MATRIX → Diseño → Modal activa Resonador modal y elige Golpe. Prueba una nota MIDI 60 de medio segundo. Con siete modos y un decaimiento de 1450 ms, escucha el brillo inicial y cómo se apaga. ENV 1 también limita la cola. Si falta final, alarga Release antes de aumentar el nivel.
+2. Si necesitas un sonido sostenido, activa A y elígelo como excitador. Ajusta el envío principal de A para distinguir el tono directo de la resonancia. Si el resultado queda mudo, revisa la fuente y su rango de notas. Para tonos inarmónicos estables prueba ADDITIVE → Frecuencia libre y ajusta un parcial antes de aplicar Prism a todo el grupo.
+3. Para una textura de audio aportado, en SPECTRAL selecciona una región estable, fija la raíz y prepara el seguimiento temporal. Compara armónicos, ruido y ataques por separado, luego juntos. La separación es aproximada. Si cambias la región, repite el análisis. Conserva el archivo de origen.
+4. Para una cola cambiante, prueba Granos con una muestra autorizada, evolución de dos pulsos, ventana Hann, reversa al 15 % y Grain Seed 73. Escucha el final después de soltar la tecla. Para una alternativa sin audio importado, Imagen convierte brillo en amplitud de parciales. Prueba una línea horizontal cerca de la base y recorre WT Pos. En Tabla FFT edita una copia y conserva el banco inicial.
+
+### Red modular, variantes y biblioteca FX
+
+**Objetivo.** Probar una rama procesada y recuperar sus ajustes sin sustituir la interpretación. Comienza con una red vacía en una copia. Este ejemplo usa una señal de prueba sencilla.
+
+```json
+{"Aon":1,"Bon":0,"Con":0,"noiseOn":0,"subOn":0,"Amode":0,"Awave":0,"AbasicExact":1,"Apos":0,"Auni":1,"Alevel":55,"F1on":0,"F2on":0,"phaseAlign":1,"engineSeed":73,"modPatch":{"on":true,"mix":100,"slots":[{"type":"shift","a":"IN","b":"IN","value":100},{"type":"drive","a":"1","b":"IN","value":20},{"type":"mix","a":"IN","b":"2","value":35}]}}
+```
+
+1. En MATRIX → Modular conecta IN a Shift SSB, su salida a Saturación y la señal procesada a B de Suma. Deja A de Suma en IN y B al 35 %. Pulsa la salida de origen y la entrada del destino posterior. Para controlar a frecuencia de audio, habilita CV y prueba una profundidad pequeña. Evita ciclos directos. Usa Retorno seguro para un eco filtrado, empezando con 90 ms y 25 % de retorno.
+2. Con una senoide de 440 Hz, escucha el desplazamiento de +100 Hz hacia 540 Hz. La rama directa debe conservar 440 Hz. Al invertir el signo, comprueba 340 Hz. El desplazamiento es aditivo en Hz. Para transponer musicalmente usa semitonos.
+3. En Inspector revisa módulos sin salida y niveles a cero. Fija la base, deja activa solo la variación de Timbre, prueba 8 % con semilla 42 y vuelve a la base. La variación modifica parámetros del oscilador seleccionado. Comprueba que esos parámetros afecten a su modo de síntesis.
+4. En Biblioteca, Guardar cadena conserva la red por voz. Guardar FX conserva MAIN, distorsión multibanda y los dos buses. Hay hasta 32 entradas locales de cada tipo. Recuperar FX mantiene las fuentes, las rutas de modulación y el nivel general. Prueba Deshacer. Para trasladar el sonido a otro equipo, guarda también el proyecto con sus medios.
+
+### Comparar sonido, sincronía y carga
+
+**Objetivo.** Saber si una modificación mejora el sonido o solo lo hace más fuerte. Conserva una versión de control. Repite con el mismo MIDI, tempo, automatización, frecuencia y semillas.
+
+1. En Diseño → Análisis A/B captura A, cambia un solo ajuste y captura B. Se compara C4 durante un segundo a 44,1 kHz. El nivel RMS y el espectro medio usan la nota sostenida. El mapa y el margen de pico incluyen la cola. Pulsa el mapa para escuchar desde un instante. Repite en contexto y en mono. Igual RMS puede dar distinta sonoridad percibida.
+2. Para detectar un hueco de fase, compara señal directa, procesada y mezcla al 50 %. Activa la compensación de fase. En BODE con banda lateral única y Alinear SSB, la señal directa conserva 255 muestras incluso al 0 % de mezcla. A 48 kHz son 5,31 ms. Evita añadir ese retardo a mano. Prueba automatizar serum:bodeMix desde cero y serum:bodeShift en ambos sentidos.
+3. Para comparar reproducción, congelado y exportación, usa el mismo inicio de clip y deja terminar la cola. Prueba Chorus con una nota sostenida y después Drive, Fold o Rectificar al 50 % de mezcla de red. Si hay discrepancias, comprueba primero tiempos, fase y latencia. Para una prueba de cancelación conserva la ganancia original de las dos señales.
+4. Con una red activa, Medir módulos usa entradas de prueba fijas y cuatro voces durante un segundo a 48 kHz. Medir cadena incluye las ramas anteriores y los FX del preset. Ambas muestran la mediana de tres renders. Evita sumar tiempos acumulados o convertirlos en porcentaje de CPU en vivo.
+5. En una sesión densa registra cortes, desfase del reloj, notas tardías, memoria y duración primero en vivo y después con preparación. Verifica que todas las pistas suenen. Un golpe modal idéntico puede compartir resonadores y mantener controles de pista separados. Comprueba con mute y con afinación independiente. Conserva unison y sobremuestreo. Si quedan cortes, prepara o congela las pistas más costosas y conserva el MIDI.
+
+**Ejemplo de informe.** Indica tramo, preset y versión, único cambio, diferencia audible, medición, límite de la prueba y decisión de conservar o revertir. Si solo verificaste el archivo exportado, deja la reproducción en vivo como pendiente.

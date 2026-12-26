@@ -129,9 +129,37 @@ async function run(){
   const catalog=await page.evaluate(getCatalog);
   verifyCatalog(catalog);
   const topic=page.locator('#vdProductionSkillTopic'),preview=page.locator('#vdProductionSkillPreview');
-  assert.equal(await topic.locator('option').count(),11);
+  assert.equal(await topic.locator('option').count(),15);
   const examples=workshop.split(/\n(?=### )/).slice(1).map(t=>t.trim());
-  assert.equal(examples.length,9);
+  assert.equal(examples.length,13);
+  const designs=examples.slice(9,12).map(s=>JSON.parse(s.split('```json\n')[1].split('\n')[0]));
+  const checks=await page.evaluate(async designs=>{
+   const a=s3SerumApi,results=[];
+   for(const [i,fields] of designs.entries()){
+    const p={...a.initialSynthState().patch,...fields};
+    if(p.lab)p.lab=VigilioSynthLab.clean(p.lab);
+    if(p.modPatch)p.modPatch=a.readModPatch(p.modPatch);
+    if(i===0&&!(p.lab.studio.A.warp.on&&p.lab.bus.lanes[1].params.eqMidGain===2))throw Error('FM setup');
+    if(i===1&&p.lab.studio.modal.count!==7)throw Error('Modal setup');
+    if(i===2&&p.modPatch.slots[2].b!=='2')throw Error('Routing');
+    const n=[45,60,69][i];
+    const audio=await a.render(p,[],[[0,[16,4,8][i],n,90]],120,1,[]);
+    const samples=audio.getChannelData(0);
+    const peak=samples.reduce((v,x)=>Math.max(v,Math.abs(x)),0);
+    if(!(peak>.001&&Number.isFinite(peak)))throw Error('Invalid example '+i);
+    if(i===2)for(const hz of [440,540]){
+     let r=0,q=0;
+     for(let j=4410;j<35280;j++){
+      const t=j*hz*2*Math.PI/audio.sampleRate;
+      r+=samples[j]*Math.cos(t);q+=samples[j]*Math.sin(t);
+     }
+     if(!(Math.hypot(r,q)>10))throw Error('Missing '+hz+' Hz');
+    }
+    results.push(peak);
+   }
+   return results;
+  },designs);
+  console.log('Workshop synth peaks',checks);
   const patch=JSON.parse(workshop.match(/```json\n([^\n]+)\n```/)[1]);
   for(const [id,val] of Object.entries(patch)){
    const param=catalog.synth.find(p=>p.id===id);
@@ -170,16 +198,16 @@ async function run(){
   assert.ok(!await add.isVisible());
   // A previous edition can include the user's own phrasing or a lesson
   // already pasted by hand. Update exactly once without replacing either.
-  const previous=[workshop.split('\n')[0].replace('223','209'),...examples.slice(0,6),examples[7]].join('\n\n');
+  const previous=[workshop.split('\n')[0].replace('236','223'),...examples.slice(0,6),examples[7]].join('\n\n');
   const personal=doc.replace(workshop,previous.replace(examples[0],examples[0].split('\n')[0]+'\n\nMi flujo personal'));
   await editor.evaluate((e,text)=>{e.value=text;e.dispatchEvent(new Event('input',{bubbles:true}));},personal);
   await add.click({timeout:5000});
-  const expectedDraft=[personal,workshop.split('\n')[0],examples[6],examples[8]].join('\n\n');
+  const expectedDraft=[personal,workshop.split('\n')[0],examples[6],...examples.slice(8)].join('\n\n');
   assert.equal((await editor.inputValue())===expectedDraft,true,'previous workshop lessons duplicated or overwritten');
   await openSkill();
   await copy('Copy',expectedDraft);
   assert.ok(!await add.isVisible());
-  console.log('Workshop, nine copyable topics, bass render and legacy draft update OK');
+  console.log('Workshop, thirteen copyable topics, bass render and legacy draft update OK');
   const heading='## Escucha crítica · controles y límites de sonido';
   const i=doc.indexOf(heading);assert.ok(i>0);
   const draft='Mi versión personal\n\n'+doc.slice(0,i).trim();
