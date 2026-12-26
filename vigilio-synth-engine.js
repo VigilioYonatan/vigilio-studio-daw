@@ -1,4 +1,4 @@
-/* Vigilio Synth Engine v232 */
+/* Vigilio Synth Engine v233 */
 /* Vigilio Synth • parallel lanes and partial tracking. No audio nodes on load. */
 window.VigilioEngine=(()=>{
 'use strict';
@@ -176,6 +176,7 @@ function readMeters(c,track,detail=''){
 function free(x={}){
  return {on:x?.on===true,prism:number(x?.prism,-100,100,0),shape:Math.round(number(x?.shape,0,2,0)),
   cents:Array.from({length:32},(_,i)=>number(x?.cents?.[i],-1200,1200,0)),
+  hz:number(x?.hz,-2400,2400,0),endHz:number(x?.endHz,-2400,2400,0),tilt:number(x?.tilt,-12,12,0),
   tonal:number(x?.tonal,0,150,100),residual:number(x?.residual,0,150,100),hit:number(x?.hit,0,150,100)};
 }
 function position(h,a,measured=h){
@@ -249,6 +250,8 @@ function track(input,sr,root,a,fft){
   found.sort((a,b)=>b.amp-a.amp);
   if(found.length>256)found.length=256;
   maxTracks=Math.max(maxTracks,found.length);
+  const progress=clamp((off+N/2)/len,0,1);
+  const shiftHz=(u.hz||0)*(1-progress)+(u.endHz||0)*progress;
   idx.fill(-1);
   for(let i=0;i<found.length;i++){
    const p=found[i];let best=null,distance=Math.max(1.6,p.bin*.025);
@@ -258,7 +261,7 @@ function track(input,sr,root,a,fft){
    if(best){best.taken=true;matches++}
    const measured=p.bin*hzBin/root;
    p.h=best?.h||Math.max(1,Math.round(measured));
-   const ratio=position(p.h,a,measured);
+   const ratio=position(p.h,a,measured)+shiftHz/root;
    const delta=(ratio-measured)*root/hzBin;
    p.shift=Math.round(delta);
    // Rotate at frame centre. Integer-bin translation uses the local FFT origin.
@@ -266,7 +269,8 @@ function track(input,sr,root,a,fft){
    p.delta=delta;
    const rot=p.phi-p.shift*Math.PI;
    p.cos=Math.cos(rot);p.sin=Math.sin(rot);
-   p.scale=(limit===256||p.h<=limit)&&ratio>0?u.tonal*.01:0;
+   const tilt=u.tilt?10**(clamp(Math.log2(p.bin*hzBin/1000)*u.tilt,-48,12)/20):1;
+   p.scale=(limit===256||p.h<=limit)&&ratio>0?u.tonal*.01*tilt:0;
    for(let k=Math.max(1,p.k-2);k<=Math.min(K-1,p.k+2);k++)
     if(idx[k]<0||Math.abs(found[idx[k]].bin-k)>Math.abs(p.bin-k))idx[k]=i;
   }

@@ -79,3 +79,15 @@ export function classic(count:i32):void{
   v128.store(8240+k*16,d)
  }
 }
+
+// 1024 stereo frames, separate Hann window. Scratch is reused synchronously.
+export function analyze():f64{
+ let sum=splat(0)
+ for(let i=0;i<8192;i+=16){
+  const l=v128.load(4096+i), r=v128.load(12288+i), w=v128.load(20480+i)
+  sum=add(sum,add(mul(l,l),mul(r,r)))
+  v128.store(4096+i,mul(l,w))
+  v128.store(12288+i,mul(r,w))
+ }
+ return f64x2.extract_lane(sum,0)+f64x2.extract_lane(sum,1)
+}
