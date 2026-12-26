@@ -39,9 +39,12 @@ const {openStudio,chromium,errors,settle}=require('./studio-test-page.cjs');
     if(await el.locator('[data-vocal-display]').count()){
      const value=await el.locator('[data-vocal-display]').evaluate(c=>{
       if(c.dataset.vocalDisplay==='harmony'||c.dataset.vocalDisplay==='vocoder'){
-       const pixels=c.getContext('2d').getImageData(16,50,588,74).data;
-       for(let i=0;i<pixels.length;i+=4)if(pixels[i]===86||pixels[i]===39||pixels[i]===255)return 1;
-       return 0;
+       // A theme can change every pixel. Check actual worklet data and painted contrast.
+       const frame=c.vocalFrame;
+       if(!frame||frame.length<(c.dataset.vocalDisplay==='vocoder'?49:7))return 0;
+       const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+       const pixels=new Uint32Array(data.buffer);
+       return pixels.some(pixel=>pixel!==pixels[0])?1:0;
       }
       return c.vocalState?.n;
      });

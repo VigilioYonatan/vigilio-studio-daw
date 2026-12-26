@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v248">
+<meta name="vigilio-release" content="v249">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -5700,6 +5700,195 @@ button.vd-dlg-clear,#vdSerumHost .s2-detail-head button[data-osc-detail-close]{
  button.vd-dlg-clear,#vdSerumHost .s2-detail-head button[data-osc-detail-close]{width:36px;height:36px}
 }
 </style>
+<style id="vd-device-surfaces">
+/* Device surfaces inherit the studio palette, skin and per-instance accent. */
+body{--vd-meter-warm:#ffb461}
+body[data-theme=light]{--vd-meter-warm:#a54807}
+[data-ds-view]{
+ --ds-warm:var(--vd-meter-warm);--ds-line:color-mix(in srgb,var(--vd-text) 16%,var(--vd-panel));
+ --ds-glass:color-mix(in srgb,var(--vd-hl) 5%,var(--vd-app));
+ --ds-type:calc(11px * var(--ap-scale,1));--ds-size:36px;--ds-large:41px;
+ --ds-metal:linear-gradient(165deg,color-mix(in srgb,var(--vd-text) 5%,var(--vd-panel)),var(--vd-panel) 56%);
+}
+[data-ds-view]:not([data-ds-view=compact]){--ds-type:calc(12px * var(--ap-scale,1));--ds-size:43px;--ds-large:52px}
+#vdChainHost>.vd-devcard[data-ds-view]:not(.vd-fx-large):is([data-devtype],[data-insttype=vinst]):not([data-ds-view=compact]){
+ inline-size:min(100%,var(--ds-width,700px))!important;min-inline-size:0!important
+}
+#vdChainHost>.vd-devcard[data-ds-view]>.vd-dev-hdr{gap:4px;align-items:center;padding:4px 6px;flex-wrap:wrap;height:auto}
+#vdChainHost>.vd-devcard[data-ds-view]:not(.folded)>.vd-dev-hdr .vd-dev-title{
+ flex:1 1 116px;line-height:1.23;white-space:normal;overflow-wrap:anywhere;font-size:calc(12px * var(--ap-scale,1));letter-spacing:.01em
+}
+#vdChainHost>.vd-devcard[data-ds-view]>.vd-dev-hdr :is(button,.ds-view),.vd-pwin-hdr .ds-view{
+ box-sizing:border-box;min-width:23px;min-height:23px;height:auto;font-size:var(--ds-type);line-height:1.25;
+ align-items:center;justify-content:center;text-align:center;padding:3px 5px;flex-shrink:0
+}
+#vdChainHost .vd-devcard[data-ds-view]>.vd-dev-hdr .vd-pwr{width:23px;height:23px}
+#vdChainHost .vd-devcard[data-ds-view]>.vd-dev-hdr :is([data-devl],[data-devr],[data-devdel]){order:5}
+#vdChainHost .vd-devcard[data-ds-view]>.vd-dev-hdr:not(.ds-open) :is([data-devl],[data-devr],[data-devdel]){display:none}
+#vdChainHost .vd-devcard[data-ds-view] .ds-more[aria-expanded=true]{border-color:var(--vd-hl);color:var(--vd-hl)}
+#vdChainHost .vd-devcard[data-ds-view]>.vd-dev-hdr .vd-library-launch{margin:0;display:inline-flex;gap:4px}
+[data-ds-view] .ds-view{background:var(--vd-app);color:var(--vd-text);border:1px solid var(--vd-border-hi);border-radius:5px;max-inline-size:115px}
+[data-ds-view] .ds-inspect select{min-width:80px;max-width:min(100%,190px);font-size:inherit}
+[data-ds-view] .vd-knob[data-ds-lane] .vd-knob-lbl::before{content:'∿ ';font-weight:800;color:var(--ds-warm)}
+[data-ds-view] .ds-inspect:not([hidden]){display:flex;flex:none;flex-wrap:wrap;align-items:center;padding:6px 8px;gap:5px 10px;color:var(--vd-muted);font-size:var(--ds-type);border-bottom:1px solid var(--ds-line)}
+.ds-inspect strong{color:var(--vd-text);max-width:100%;overflow-wrap:anywhere;margin-right:auto}
+.ds-inspect span{font-variant-numeric:tabular-nums}
+.ds-inspect .ds-route{font-size:inherit}
+.vd-pwin[data-ds-view]{container-type:inline-size}
+@container (max-width:545px){
+ .vd-pwin-hdr:has(.ds-view) .vd-pwin-trk,.vd-pwin-hdr:has(.ds-view) .vd-qwerty-tag{display:none}
+ .vd-pwin-hdr:has(.ds-view){height:auto;min-height:34px;flex-wrap:wrap;gap:4px;padding:4px 6px}
+ .vd-pwin-hdr:has(.ds-view) .vd-pwin-title{min-width:76px;white-space:normal;line-height:1.2}
+}
+[data-ds-view] :is(.vd-dev-body,.vd-pwin-body) :is(button,select,input):focus-visible,
+[data-ds-view] .ds-view:focus-visible,[data-ds-view] .vd-knob-dial:focus-within{outline:2px solid var(--ap-focus,var(--vd-hl));outline-offset:1px}
+[data-ds-view] .vd-knob-dial:focus-within{border-radius:50%}
+:is(.vd-devcard[data-devtype],.vd-pwin[data-ds-type]) .vd-knob[data-size]{
+ background:transparent;border:1px solid transparent;gap:2px;max-width:100%;padding:3px 1px;min-width:0;
+}
+[data-ds-view] .vd-knob[data-size] .vd-knob-lbl,[data-ds-view] .vd-knob[data-size] .vd-knob-val{
+ font-size:var(--ds-type);line-height:1.23;text-align:center;font-variant-numeric:tabular-nums
+}
+[data-ds-view] .vd-knob[data-size] .vd-knob-lbl{font-weight:580;white-space:normal;overflow-wrap:anywhere}
+[data-ds-view] .vd-knob[data-size] .vd-knob-val{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+[data-ds-view] .vd-knob[data-size] .vd-knob-dial{
+ width:var(--ds-dial,var(--ds-size));height:var(--ds-dial,var(--ds-size));max-width:100%;border-radius:50%
+}
+[data-ds-view] .vd-knob[data-size=main]{--ds-dial:var(--ds-large)}
+[data-ds-view] .vd-knob[data-size=mini]{--ds-dial:calc(var(--ds-size) - 3px)}
+[data-ds-view] .vd-knob[data-size=macro]{--ds-dial:76px}
+body:not([data-ap-knob]) [data-ds-view] .vd-knob[data-size] .vd-knob-dial{
+ background:radial-gradient(circle at 48% 43%,color-mix(in srgb,var(--vd-text) 26%,var(--vd-panel)),var(--vd-panel) 35%,var(--vd-border-hi) 36%,transparent 39%)
+}
+body:not([data-ap-knob]) [data-ds-view] .vd-knob[data-size] .vd-knob-cap{fill:transparent;stroke:var(--ds-line);stroke-width:.7}
+[data-ds-view] .vd-knob[data-size=macro] .vd-knob-arc{stroke-width:var(--ap-knob-arc,2.1)}
+[data-ds-view] .vd-knob[data-size=macro] .vd-knob-trk{stroke-width:var(--ap-knob-track,2.1)}
+[data-ds-view] .vd-knob[data-size=macro] .vd-knob-pin{stroke-width:1.6}
+[data-ds-view] .vd-knob[data-size=macro] .vd-knob-dial:after{
+ content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+ background:repeating-conic-gradient(from -135deg,var(--vd-muted) 0deg 1.5deg,transparent 1.5deg 22.5deg);
+ mask:radial-gradient(transparent 62%,black 63% 68%,transparent 69%),conic-gradient(from -135deg,black 271.5deg,transparent 272deg);mask-composite:intersect
+}
+body[data-ap-knob] [data-ds-view] .vd-knob[data-size=macro] .vd-knob-dial:after{display:none}
+
+[data-ds-view] .vd-knob[data-size] .vd-knob-pin{stroke:var(--vd-text)}
+[data-ds-view] .vd-knob[data-size] .vd-knob-trk{stroke:color-mix(in srgb,var(--vd-text) 25%,var(--vd-panel))}
+[data-ds-view] .vd-knob[data-size]:is(:hover,:focus-within,.dragging){background:var(--ds-glass);border-color:var(--ds-line)}
+[data-ds-view] .vd-knob[data-size]:has(input:disabled){opacity:.58}
+[data-ds-view] .vd-knob[data-size]:has(input:disabled) .vd-knob-dial{cursor:not-allowed}
+/* Sliders use the native range semantics. Do not change rotary inputs, organ bars or vertical controls. */
+[data-ds-view] :is(.vd-dev-body,.vd-pwin-body) :is(input[type=range],input[type=checkbox],meter){accent-color:var(--ap-meter,var(--vd-hl))}
+[data-ds-view] .ds-fader{min-height:22px;min-width:0;margin-inline:0;appearance:none;background:transparent}
+[data-ds-view] .ds-fader::-webkit-slider-runnable-track{height:5px;border-radius:6px;background:linear-gradient(90deg,var(--vd-hl) var(--fill),var(--ds-line) var(--fill))}
+[data-ds-view] .ds-fader::-webkit-slider-thumb{appearance:none;margin-top:-6px;width:12px;height:17px;background:var(--ap-fader-fill,var(--vd-text));border:1px solid var(--vd-border-hi);border-radius:var(--ap-fader-radius,3px)}
+[data-ds-view] .ds-fader::-moz-range-track{height:5px;background:var(--ds-line)}
+[data-ds-view] .ds-fader::-moz-range-progress{height:5px;background:var(--vd-hl)}
+[data-ds-view] .ds-fader::-moz-range-thumb{width:12px;height:17px;background:var(--ap-fader-fill,var(--vd-text));border-radius:var(--ap-fader-radius,3px)}
+[data-ds-view] button.ds-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:23px;line-height:1.2}
+[data-ds-view] .ds-toggle:before{content:"";flex:none;width:18px;height:12px;border-radius:10px;background:radial-gradient(circle at 5px 50%,var(--vd-muted) 3px,transparent 4px),var(--vd-app);box-shadow:inset 0 0 0 1px var(--vd-border-hi)}
+[data-ds-view] .ds-toggle[aria-pressed=true]:before{background:radial-gradient(circle at 13px 50%,var(--vd-active-fg) 3px,transparent 4px),var(--vd-active-bg)}
+[data-ds-view] .vd-dyn{color:var(--vd-muted);font-size:var(--ds-type)}
+[data-ds-view] .vd-dyn :is(.dyn-tabs>*,.v-read){background:var(--ds-glass);border-color:var(--ds-line);color:var(--vd-text)}
+[data-ds-view] .vd-dyn .dyn-tabs [aria-pressed=true]{background:var(--vd-active-bg);color:var(--vd-active-fg);border-color:var(--vd-hl)}
+[data-ds-view] .vd-dyn .dyn-tabs output{color:inherit}
+[data-ds-view] .vd-vocal .v-read output{color:var(--vd-hl)}
+[data-ds-view] .vd-dyn :is(button,select,summary){font-size:var(--ds-type)}
+[data-ds-view] .ds-meter{position:relative;min-width:0;align-self:center;width:100%}
+[data-ds-view] .ds-meter .ds-meter-mode{position:absolute;right:3px;top:3px;display:grid;place-items:center;padding:3px;min-height:24px;min-width:24px;background:transparent;color:var(--vd-muted);border:1px solid transparent}
+[data-ds-view] .ds-meter .ds-meter-mode:hover{color:var(--vd-hl);border-color:var(--ds-line)}
+.ds-digital{display:none}
+.ds-meter.is-digital .vd-gr-dial svg{visibility:hidden}
+.ds-meter.is-digital .ds-digital{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);padding:4px 12%;align-content:center;gap:4px;align-items:center;color:var(--vd-muted);font:600 11px var(--vd-mono)}
+.ds-digital span{font-size:15px;grid-column:2/-1;color:var(--vd-text);white-space:nowrap}
+.ds-digital i{height:8px;grid-column:1/-1;background:var(--ds-line);border-radius:2px;overflow:hidden}
+.ds-digital i:before{content:"";display:block;height:100%;background:var(--ds-warm);transform:scaleX(var(--ds-gr,0));transform-origin:right}
+.ds-digital small{text-align:center;font:inherit}
+.ds-digital small:first-of-type{text-align:left}
+.ds-digital small:last-child{text-align:right}
+[data-ds-view] .vd-gr-dial{background:radial-gradient(ellipse at bottom,var(--ds-glass),var(--vd-app));color:var(--vd-text);border-color:var(--ds-line)}
+[data-ds-view] .vd-gr-dial svg>path:first-child{stroke:var(--ds-warm)}
+[data-ds-view] .vd-gr-dial svg>path:nth-child(2){stroke:var(--vd-hl)}
+[data-ds-view] .vd-gr-dial .gr-hand{stroke:var(--ds-warm);fill:var(--ds-warm)}
+[data-ds-view] .vd-gr-dial rect{fill:var(--vd-panel)}
+[data-ds-view] .vd-gr-dial text:nth-last-child(2){fill:var(--vd-muted)}
+[data-ds-view] .vd-gr-dial text:last-child{fill:var(--vd-text)}
+[data-ds-view] .vd-console{container:dsface / inline-size;gap:0;flex:none;min-width:0;background:var(--ds-metal);color:var(--vd-text)}
+.ds-face{display:grid;grid-template-columns:minmax(0,1fr) 46% minmax(0,1fr);gap:3px;align-items:center;padding:10px 4px}
+[data-ds-view] .ds-face .vd-knob{--ds-dial:clamp(46px,16cqi,94px);min-width:0!important}
+[data-ds-view] .ds-face .vd-knob :is(.vd-knob-lbl,.vd-knob-val){font-size:clamp(11px,2.35cqi,15px)!important;font-weight:650}
+[data-ds-view] .ds-face .vd-gr-dial svg{height:auto;width:100%;max-height:148px}
+[data-ds-view] .ds-selector{display:flex;align-items:center;justify-content:space-evenly;border-block:1px solid var(--ds-line);background:var(--vd-app);flex-wrap:wrap}
+[data-ds-view] .vd-console .ds-segment{font-size:var(--ds-type);font-weight:550;color:var(--vd-muted);background:transparent;border:0;border-radius:0;border-bottom:2px solid transparent;padding:5px 3px;min-height:26px}
+[data-ds-view] .vd-console .ds-segment[aria-pressed=true]{font-weight:700;color:var(--vd-text);border-color:var(--vd-hl)}
+[data-ds-view] .vd-console .ds-zone:not([hidden]){display:grid;grid-template-columns:repeat(var(--ds-cols),minmax(0,1fr));align-items:start;gap:4px 0;padding:8px 4px}
+.ds-zone .dyn-row{grid-column:1/-1}
+[data-ds-view] .ds-zone .vd-knob{--ds-dial:clamp(32px,10cqi,53px);min-width:0!important}
+[data-ds-view] .vd-console>:is(.dyn-tabs,small,.ds-levels){display:none}
+[data-ds-view=expert] .vd-console>.dyn-tabs,[data-ds-view=expert] .vd-console>.ds-levels{display:flex;padding:4px 8px;flex-wrap:wrap;gap:5px}
+[data-ds-view=expert] .vd-console>small{display:block;padding:8px;color:var(--vd-muted);font-size:var(--ds-type)}
+.ds-levels>div{display:flex;align-items:center;gap:6px;flex:1 1 180px;font:600 var(--ds-type) var(--vd-mono)}
+.ds-levels meter{flex:1;min-width:40px;height:14px}
+.ds-levels output{font-variant-numeric:tabular-nums}
+.ds-levels .ds-clip output{color:var(--vd-red,#e54a56)}
+@container dsface (max-width:475px){
+ .ds-face{grid-template-columns:1fr 1fr;padding:4px;gap:2px}
+ .ds-face .ds-meter{grid-column:1/-1;grid-row:1}
+ .ds-face .vd-gr-dial{display:grid;place-items:center}
+ [data-ds-view] .ds-face .vd-gr-dial svg{height:76px}
+ [data-ds-view] .ds-face .vd-knob{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;--ds-dial:45px;gap:1px;padding:1px 4px}
+ [data-ds-view] .ds-face .vd-knob-dial{grid-column:1;grid-row:1/3}
+ .ds-face .vd-knob-lbl{align-self:end}
+ .ds-face .vd-knob-val{align-self:start}
+ [data-ds-view] .vd-console .ds-zone:not([hidden]){grid-template-columns:repeat(var(--ds-cols),minmax(0,1fr));padding:4px 0}
+ [data-ds-view] .ds-zone .vd-knob{padding:1px;gap:1px}
+}
+@container dsface (max-width:324px){
+ [data-ds-view] .ds-zone .vd-knob :is(.vd-knob-lbl,.vd-knob-val){font-size:calc(10px * var(--ap-scale,1))!important}
+}
+@container dsface (max-width:267px){
+ [data-ds-view] .vd-console .ds-zone:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(pointer:coarse){
+ #vdChainHost [data-ds-view] .vd-console .ds-zone .vd-knob,[data-ds-view] .ds-zone .vd-knob{--ds-dial:44px}
+ [data-ds-view] .vd-console .ds-segment,[data-ds-view] .ds-fader{min-height:44px}
+ #vdChainHost>.vd-devcard[data-ds-view]>.vd-dev-hdr :is(button,.ds-view){min-width:38px;min-height:38px}
+}
+[data-ds-view] .vd-sw{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:var(--ds-type);min-height:25px}
+[data-ds-view] .vd-sw .vd-sw-led{flex:none;display:flex;align-items:center;width:21px;height:12px;box-sizing:border-box;background:var(--vd-app);border:1px solid var(--vd-border-hi);border-radius:20px;box-shadow:none}
+[data-ds-view] .vd-sw .vd-sw-led:before{content:"";width:7px;height:7px;margin-inline:2px;border-radius:50%;background:var(--vd-muted)}
+[data-ds-view] .vd-sw.on .vd-sw-led{justify-content:flex-end;background:var(--vd-active-bg)}
+[data-ds-view] .vd-sw.on .vd-sw-led:before{background:var(--vd-active-fg)}
+body[data-ap-led=square] [data-ds-view] .vd-sw .vd-sw-led:before{border-radius:1px}
+body[data-ap-switch=accent] [data-ds-view] .vd-sw .vd-sw-led{width:13px}
+body[data-ap-led=bright] [data-ds-view] .vd-sw.on .vd-sw-led{box-shadow:0 0 5px var(--vd-hl)}
+[data-ds-view] .vd-console>.dyn-tabs{order:3}
+.vd-pwin[data-ds-type=gluebus]>.vd-pwin-body{padding:9px;background:var(--vd-panel)}
+.vd-pwin[data-ds-type=gluebus] .vd-console{border:1px solid var(--ds-line);border-radius:8px}
+.vd-pwin[data-ds-type=gluebus] .ds-face{padding-block:16px}
+.vd-pwin[data-ds-type=gluebus] .ds-zone .vd-knob .vd-knob-lbl{font-size:var(--ds-type)}
+.vd-pwin[data-ds-type=gluebus] .vd-console .ds-segment{padding:9px 5px}
+.vd-pwin[data-ds-type=gluebus] .ds-zone .vd-knob .vd-knob-val{font-size:var(--ds-type)}
+.vd-pwin[data-ds-type=gluebus][data-ds-view=compact] .vd-console{max-width:390px;width:100%;align-self:center}
+.vd-pwin[data-ds-type=gluebus][data-ds-view=compact] .ds-face{padding-block:4px}
+[data-ds-view] .vd-console>.ds-levels{order:4}
+[data-ds-view] .vd-console>small{order:5}
+#vdChainHost [data-ds-view] .vd-console .ds-face{padding-block:3px}
+#vdChainHost [data-ds-view] .vd-console .ds-face .vd-knob{--ds-dial:clamp(42px,14cqi,72px)}
+#vdChainHost [data-ds-view] .vd-console .ds-zone{padding-block:4px}
+#vdChainHost [data-ds-view] .vd-console .ds-zone .vd-knob{--ds-dial:clamp(32px,9cqi,46px)}
+@container (max-width:475px){
+ #vdChainHost>.vd-devcard[data-devtype][data-ds-view]:not(.folded)>.vd-dev-hdr .vd-dev-title{flex-basis:calc(100% - 135px)}
+ #vdChainHost [data-ds-view] .vd-console .ds-face .vd-gr-dial svg{height:71px}
+ #vdChainHost [data-ds-view] .vd-console .ds-face .vd-gr-dial svg text{font-size:13px}
+ #vdChainHost [data-ds-view] .vd-console .ds-face .vd-gr-dial svg text:last-child{font-size:15px}
+ #vdChainHost [data-ds-view] .vd-console .ds-zone .vd-knob{padding:0 1px}
+ #vdChainHost [data-ds-view] .vd-console .ds-face .vd-knob{--ds-dial:42px}
+}
+@media(forced-colors:active){
+ [data-ds-view] .vd-gr-dial svg>path,[data-ds-view] .vd-knob-svg path{stroke:CanvasText}
+ [data-ds-view] .ds-toggle,[data-ds-view] .ds-fader{appearance:auto}
+}
+</style>
 </head>
 <body>
 <script>
@@ -7810,6 +7999,9 @@ Abre el menú contextual de una perilla compatible o de su carril y elige **Edit
 - **EQ Eight.** Selecciona una banda, congela el analizador y pulsa un pico para situar la frecuencia. Ajusta la ganancia de oído. La resolución FFT cambia el análisis visual. Mantén `phaseMode: "minimum"` para grabar, usar dinámica o escuchar una banda sola. Para mezclar en paralelo prueba `"linear"` con bandas estáticas y compara los ataques. El filtro de fase lineal tiene longitud finita, puede producir un eco previo y aproxima peor las curvas muy estrechas en graves.
 - **V-Resonance.** Prueba una voz con `lowHz: 1500`, `highHz: 6000` y `depth: 3`. Escucha Delta durante la reproducción. Si retira consonantes, sube la protección de ataques. La reducción se aplica por igual a izquierda y derecha. Tanto V-Resonance como EQ Eight lineal requieren AudioWorklet y añaden cada uno 2048 muestras a 48 kHz (42,67 ms) o 4096 a 96 kHz, compensadas en la exportación.
 - **Dynamic EQ Pro.** Para dar presencia a frases suaves, activa B2, prueba `b1under: -36`, `b1liftDb: 3`, `b1lowRatio: 2` y `b1noiseFloor: -70`. Deja el umbral inferior por debajo del superior. Usa rango inferior negativo para expandir. Con `b1keyHz` y `b1keyQ` en cero el detector sigue la banda. Puedes fijarlos por separado para disparar el cambio con otra zona de la señal.
+- **Vistas de dispositivo.** Compact prioriza el trabajo en cadena. Console da más espacio a los controles. Expert muestra la latencia declarada, la ruta de la pista y el acceso a modulación. Usa «Ir al control» para enfocar un mando. La vista es local a la instancia abierta y no modifica el preset ni el audio. El menú de tres puntos muestra las acciones de orden y eliminación.
+- **Consola de Glue Compressor Pro.** Umbral y Makeup permanecen junto a la aguja GR. En Principal ajusta Ratio, Attack, Release y Mix. En Dinámica están Knee, Límite, Auto release, Memoria y Retorno rápido. En Detector elige el sidechain y comprueba la señal. En Color ajusta Circuito, Drive, Calidez, Asimetría y Salida. En Expert, IN y OUT muestran picos de muestra estéreo en dBFS durante reproducción monitorizada. La aguja de reducción usa dB y no equivale al nivel de entrada ni a una medida de true peak.
+- **Perillas.** El anillo exterior muestra intervalos de modulación asignados. El indicador ∿ identifica una curva escrita. Abre Modulación para inspeccionar su efecto y sus fuentes.
 - **Dinámica avanzada.** En Device Chain añade Dynamic EQ Pro (dyneq), Transient Shaper Pro (transient), Multiband Dynamics (multidyn) o Glue Compressor Pro (gluebus). Se pueden insertar también en ramas o en Master FX. Requieren AudioWorklet. Conserva los efectos anteriores para reproducir mezclas antiguas. En pista, mantén los botones de escucha durante la reproducción. Se sueltan al dejar de pulsar y quedan fuera del render. Los indicadores muestran el cambio dinámico de la banda antes de Mix y ganancia de salida.
 - **Detector.** En pista elige una fuente interna o usa una pista externa en EQ, Transient y Glue. En el EQ activa B1–B4 por separado. Usa Filtro solo para localizar el problema. El rango con signo limita la corrección sobre el umbral. RMS al 0 % detecta pico y al 100 % usa potencia media. Compara Attack y Sustain con Diferencia para separar el golpe de la cola. En Glue empieza con una reducción de 1 a 2 dB y compara a igual nivel.
 - **Multibanda.** Solo banda aísla una de 2 a 6 bandas. Los cruces interiores se acotan entre los extremos para impedir inversiones. Las pestañas indican los cortes efectivos en Hz. Ratio controla la compresión superior y Bajos niveles actúa bajo el umbral inferior, que queda acotado al superior. Usa valores positivos para recuperar detalle y negativos para expandir. Cantidad interpola sobre las ramas con fase compensada. La suma plana conserva la magnitud pero gira la fase. Para comparar con la ruta original usa bypass.
@@ -9028,7 +9220,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1173 parámetros de 48 familias en v248. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1173 parámetros de 48 familias en v249. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -19116,6 +19308,7 @@ function applyThemePrefs(redraw = true,{syncLanguage=true,paletteOnly=false}={})
   $('vdMenuPinBtn').classList.toggle('active',PREFS.menuMode!=='compact');
   $('vdMenuPinBtn').setAttribute('aria-pressed',String(PREFS.menuMode!=='compact'));
  }
+ window.vdRefreshDeviceColors?.();
  if(syncLanguage&&typeof window.vdApplyLanguage==='function')window.vdApplyLanguage(false);
  if(redraw){
   drawAll();
@@ -21510,7 +21703,9 @@ function registerVdDynamics(fields,curveAnchors){
     if(type==='gluebus'){this.toneL=new Circuit();this.toneR=new Circuit();}
     this.fast=this.slow=this.prevL=this.prevR=this.hpL=this.hpR=this.count=0;
     this.monitor=0;
-    this.meters=o.processorOptions?.meter;this.data=new Float32Array(this.channels.length);
+    this.meters=o.processorOptions?.meter;
+    this.levels=this.meters&&type==='gluebus';
+    this.data=new Float32Array(this.channels.length+(this.levels?2:0));
     this.port.onmessage=e=>{if(e.data==='dispose')this.done=true;else this.monitor=e.data|0;};
    }
    process(inputs,outputs,p){
@@ -21582,10 +21777,20 @@ function registerVdDynamics(fields,curveAnchors){
      }
      left[i]=u*trim;right[i]=v*trim;
     }
+    // Tap actual stereo sample peaks only in the monitored live bus. Never modify PCM.
+    if(this.levels){
+     let ip=this.data[1],op=this.data[2];
+     for(let i=0;i<left.length;i++){
+      if(L)ip=Math.max(ip,Math.abs(L[i]),Math.abs(R[i]));
+      op=Math.max(op,Math.abs(left[i]),Math.abs(right[i]));
+     }
+     this.data[1]=ip;this.data[2]=op;
+    }
     if(this.meters&&(this.count+=left.length)>=sr/20){
      this.count=0;
      for(let j=0;j<b.length;j++){this.data[j]=b[j].on?b[j].change:0;b[j].change=0;}
      this.port.postMessage(this.data);
+     if(this.levels)this.data[1]=this.data[2]=0;
     }
     return true;
    }
@@ -22917,7 +23122,7 @@ function enabledGlueKeys(project,track){
     node.mixReduction=-data[0];
     if(document.hidden||_liveDevNodes.get(device.id)?.spectralCore!==node)return;
     for(const panel of document.querySelectorAll(selector)){
-     if(!panel.getClientRects().length)continue;
+     if(!studioSurface.inView(panel))continue;
      panel.lastElementChild.textContent=data[0]>.01?'−'+data[0].toFixed(1)+' dB · '+Math.round(data[1])+' Hz':'0.0 dB';
      for(let i=0;i<32;i++)panel.firstElementChild.children[i].style.height=Math.min(100,data[i+2]*100/24)+'%';
     }
@@ -22930,7 +23135,7 @@ function enabledGlueKeys(project,track){
     node.mixReduction=-db;
     if(document.hidden||_liveDevNodes.get(device.id)?.spectralCore!==node)return;
     for(const meter of document.querySelectorAll(selector)){
-     if(!meter.getClientRects().length)continue;
+     if(!studioSurface.inView(meter))continue;
      meter.value=db;meter.nextElementSibling.textContent=db.toFixed(1)+' dB'+(hz?' · '+Math.round(hz)+' Hz':'');
     }
    };
@@ -22945,12 +23150,12 @@ function enabledGlueKeys(project,track){
     if(document.hidden)return;
     history.copyWithin(0,1);history[79]=data;
     for(const cv of document.querySelectorAll('[data-rider-meter="'+CSS.escape(String(device.id))+'"]')){
-     if(!cv.getClientRects().length)continue;
-     const g=cv.getContext('2d'),mid=cv.height/2;
-     g.clearRect(0,0,cv.width,cv.height);g.fillStyle='#8797a3';g.fillRect(0,mid,cv.width,1);
+     if(!studioSurface.inView(cv))continue;
+     const g=cv.getContext('2d'),mid=cv.height/2,pal=studioSurface.palette(cv);
+     g.clearRect(0,0,cv.width,cv.height);g.fillStyle=pal.muted;g.fillRect(0,mid,cv.width,1);
      for(let i=0;i<history.length;i++){
       const h=history[i]*mid/18;
-      g.fillStyle=h>0?'#32b990':'#dd9336';g.fillRect(i*3,mid,2,-h);
+      g.fillStyle=h>0?pal.accent:pal.hot;g.fillRect(i*3,mid,2,-h);
      }
      cv.nextElementSibling.textContent=(data>0?'+':'')+data.toFixed(1)+' dB';
     }
@@ -23157,6 +23362,8 @@ function wireDynamics(host,devs){
  }
 }
 function clearDynamicsMeters(){
+ studioSurface.cancel();
+ for(const el of document.querySelectorAll('.ds-levels'))studioSurface.levels(el,null);
  for(const cv of document.querySelectorAll('[data-vocal-display]')){
   vocalDisplay(cv,cv.dataset.vocalDisplay,null);
   if(cv.dataset.vocalDisplay!=='vocoder')cv.parentElement.querySelector('.v-read output').textContent='—';
@@ -23170,11 +23377,17 @@ function clearDynamicsMeters(){
 function bindDynamicsMeter(node,device){
  const selector='[data-dyn="'+CSS.escape(String(device.id))+'"] .dyn-tabs';
  node.port.onmessage=({data})=>{
-  node.mixReduction=data;
+  node.mixReduction=device.type==='gluebus'?data.subarray(0,1):data;
   if(document.hidden||_liveDevNodes.get(device.id)?.spectralCore!==node)return;
   for(const tabs of document.querySelectorAll(selector)){
-   if(!tabs.getClientRects().length)continue;
-   if(device.type==='gluebus')showReduction(tabs.previousElementSibling,data[0]);
+    if(device.type==='gluebus'){
+     const panel=tabs.parentElement;
+     studioSurface.frame(panel,()=>{
+      if(_liveDevNodes.get(device.id)?.spectralCore!==node)return;
+      showReduction(panel.querySelector('.vd-gr-dial'),data[0]);
+      studioSurface.levels(panel.querySelector('.ds-levels'),data);
+     });
+    }
    for(let i=0;i<data.length;i++){
      if(!tabs.children[i])break;
     const db=data[i],bar=tabs.children[i].querySelector('b'),val=tabs.children[i].lastElementChild;
@@ -23182,7 +23395,7 @@ function bindDynamicsMeter(node,device){
     if(val.textContent===text)continue;
     val.textContent=text;
     bar.style.transform='scaleX('+clamp(db/18,-1,1)+')';
-    bar.style.background=db<0?'#ffb461':'#49e4bc';
+    bar.style.background=db<0?'var(--ds-warm)':'var(--vd-hl)';
    }
   }
  };
@@ -23288,25 +23501,26 @@ function voiceTake(d){
 }
 // Vocal display data is generated by its processor. No animation clock or
 // simulated input. Keep drawing buffers local to the visible panel.
-function vocalDisplay(canvas,type,values){
- const g=canvas.getContext('2d'),mint='#56e0ce',amber='#ffb779',blue='#72baff';
+function vocalDisplay(canvas,type,values,repaint=false){
+ canvas.vocalFrame=values;
+ const pal=studioSurface.palette(canvas),g=canvas.getContext('2d'),mint=pal.accent,amber=pal.hot,blue=pal.accent;
  const state=canvas.vocalState??={l:new Float32Array(108),r:new Float32Array(108),n:0};
  const {l,r}=state;
- g.fillStyle='#0b121e';g.fillRect(0,0,620,136);
- g.font='500 20px monospace';g.textAlign='left';g.fillStyle='#9fb3ca';
+ g.fillStyle=pal.bg;g.fillRect(0,0,620,136);
+ g.font='500 20px monospace';g.textAlign='left';g.fillStyle=pal.text;
  const title={harmony:'Notas de salida',doubler:'Desfase L / R',denoise:'Reducción',dereverb:'Cola atenuada',vocalclean:'Corrección',vocalalign:'Desplazamiento',vocoder:'Envolvente del modulador'}[type];
  g.fillText(title,16,25);
  const unit=type==='vocalalign'?'±120 ms':type==='doubler'?'0–80 ms':type==='vocalclean'?'%':type==='denoise'||type==='dereverb'?'0–36 dB':'';
  if(unit)g.fillText(unit,480,25);
- if(!values){state.n=0;g.fillStyle='#8195ab';g.fillText('En espera de señal',16,90);return;}
+ if(!values){state.n=0;g.fillStyle=pal.muted;g.fillText('En espera de señal',16,90);return;}
  const [,a,b,c]=values;
  if(type==='harmony'){
   const notes=values.slice(4);
   for(let k=0;k<12;k++){
    const m=notes.find(v=>v&&Math.round(v)%12===k),x=16+49*k;
-   g.fillStyle=m?mint:[1,3,6,8,10].includes(k)?'#172230':'#27374a';
+   g.fillStyle=m?pal.active:[1,3,6,8,10].includes(k)?pal.panel:pal.line;
    g.fillRect(x,50,45,67);
-   g.fillStyle=m?'#042329':'#acbfce';g.textAlign='center';
+   g.fillStyle=m?pal.ink:pal.text;g.textAlign='center';
    g.font='bold 18px system-ui';g.fillText(m?vocalNote(m):vocalNames[k],x+22,92,43);
   }
   return;
@@ -23319,10 +23533,10 @@ function vocalDisplay(canvas,type,values){
   return;
  }
  const align=type==='vocalalign',double=type==='doubler',clean=type==='vocalclean';
- const n=state.n%l.length;
+ const n=(state.n+(repaint?l.length-1:0))%l.length;
  l[n]=align?.5+a/240:double?a/80:clean?a:a/36;r[n]=double?b/80:0;
- state.n++;
- g.fillStyle='#29384b';
+ if(!repaint)state.n++;
+ g.fillStyle=pal.line;
  for(let i=0;i<3;i++)g.fillRect(16,38+i*43,588,2);
  for(const series of double?[l,r]:[l]){
   g.beginPath();g.strokeStyle=series===r?amber:align?blue:mint;g.lineWidth=3;
@@ -23352,11 +23566,11 @@ function vocalMeter(d,ctx,node,values){
   d.type==='vocalalign'?a.toFixed(1)+' ms · '+Math.round(b*100)+' %':
   d.type==='vocalclean'?Math.round(100*a)+' %':'−'+Math.max(0,a).toFixed(1)+' dB';
  for(const panel of document.querySelectorAll('.vd-vocal[data-voicepanel="'+CSS.escape(String(d.id))+'"]')){
-  if(!panel.getClientRects().length)continue;
+  if(!studioSurface.inView(panel))continue;
   if(d.type!=='vocoder')panel.querySelector('.v-read output').textContent=d.type==='doubler'?a.toFixed(1)+' / '+b.toFixed(1)+' ms':label;
   const graph=panel.querySelector('[data-vocal-display]');
-  if(graph)vocalDisplay(graph,d.type,values);
-  if(d.type==='tune'&&!voiceTake(d).held)panel.querySelector('canvas').paint?.();
+  if(graph)studioSurface.frame(graph,el=>vocalDisplay(el,d.type,values));
+  if(d.type==='tune'&&!voiceTake(d).held)studioSurface.frame(panel.querySelector('canvas'),el=>el.paint?.());
  }
 }
 function bindTune(panel,d){
@@ -23371,26 +23585,26 @@ function bindTune(panel,d){
  const value=bar=>Math.round(valueAtSortedAuto(old(),bar,((d.params.trimCt||0)+200)/400)*400-200);
  let active,drag,units=1;
  function paint(){
-  const pts=take.samples,n=pts.length,w=cv.width,h=cv.height;
-  g.fillStyle='#0b111c';g.fillRect(0,0,w,h);
+  const pal=studioSurface.palette(cv),pts=take.samples,n=pts.length,w=cv.width,h=cv.height;
+  g.fillStyle=pal.bg;g.fillRect(0,0,w,h);
   let lo=128,hi=0;
   for(const {a,b} of pts)if(a){lo=Math.min(lo,a,b);hi=Math.max(hi,a,b);}
   if(!hi){
-   g.fillStyle='#afc5d8';g.font='22px sans-serif';g.fillText('Reproduce una voz solista en el arreglo',34,110);return;
+   g.fillStyle=pal.text;g.font='22px sans-serif';g.fillText('Reproduce una voz solista en el arreglo',34,110);return;
   }
   const mid=Math.round((hi+lo)/2);units=h/Math.max(7,hi-lo+5);
   const y=v=>h/2-(v-mid)*units,x=i=>66+(w-66)*i/n;
   g.font='18px monospace';
   for(let i=Math.floor(mid-h/2/units);i<mid+h/2/units;i++){
-   g.fillStyle='#243344';g.fillRect(58,y(i),w-58,1);
-   if(units>20||!(i%3)){g.fillStyle='#91a9c5';g.fillText(vocalNote(i),4,y(i)+5);}
+   g.fillStyle=pal.line;g.fillRect(58,y(i),w-58,1);
+   if(units>20||!(i%3)){g.fillStyle=pal.muted;g.fillText(vocalNote(i),4,y(i)+5);}
   }
   for(let i=0;i<n;i++){
    const p=pts[i];if(!p.a)continue;
    const picked=active&&i>=active.start&&i<=active.end;
    const v=picked?active.value:value(p.bar);
-   g.fillStyle='#ffaa65';g.fillRect(x(i),y(p.a),x(i+1)-x(i)+1,3);
-   g.fillStyle=picked?'#f2fbff':'#3cdbc7';g.fillRect(x(i),y(p.b+v/100)-3,x(i+1)-x(i)+1,5);
+   g.fillStyle=pal.hot;g.fillRect(x(i),y(p.a),x(i+1)-x(i)+1,3);
+   g.fillStyle=picked?pal.text:pal.accent;g.fillRect(x(i),y(p.b+v/100)-3,x(i+1)-x(i)+1,5);
   }
  }
  cv.paint=paint;
@@ -25908,6 +26122,12 @@ function showReduction(dial,value){
  const text=amount===null?'— dB':amount.toFixed(1)+' dB';
  if(dial.dataset.gr===text)return;
  dial.dataset.gr=text;
+ dial.setAttribute('aria-valuetext',text);
+ const digital=dial.querySelector('.ds-digital');
+ if(digital){
+  digital.querySelector('span').textContent=text;
+  digital.querySelector('i').style.setProperty('--ds-gr',Math.min(1,(amount||0)/30));
+ }
  dial.setAttribute('aria-valuenow',Math.min(30,amount||0));
  dial.querySelector('.gr-hand').style.transform='rotate('+grAngle(amount||0)+'deg)';
  dial.querySelector('text:last-child').textContent=text;
@@ -26782,6 +27002,284 @@ const vdParameterChanges=(()=>{
   beginSynthEdit:tr=>synthRecord(tr),patchChanged:tr=>queue(synthRecord(tr))};
 })();
 
+// Presentation state belongs to the device instance, never to the audio project.
+const studioSurface=(()=>{
+ const views=new WeakMap(),pages=new WeakMap(),digital=new WeakSet(),visible=new WeakMap(),paints=new Map(),colors=new WeakMap();
+ let raf=0;
+ const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+   if(!target.isConnected){observer.unobserve(target);visible.delete(target);paints.delete(target);continue;}
+   visible.set(target,isIntersecting);
+  }
+ }):null;
+ function inView(el){
+  if(!el||!el.isConnected||document.hidden)return false;
+  if(observer&&!visible.has(el)){visible.set(el,true);observer.observe(el);}
+  return visible.get(el)!==false;
+ }
+ // Only the newest frame matters for a given display. Analysis and recording stay on their own clock.
+ function flush(){
+  raf=0;
+  for(const [el,paint] of paints)if(inView(el))paint(el);
+  paints.clear();
+ }
+ function frame(el,paint){
+  if(!inView(el))return;
+  paints.set(el,paint);
+  if(!raf)raf=requestAnimationFrame(flush);
+ }
+ function cancel(){
+  if(raf)cancelAnimationFrame(raf);
+  raf=0;paints.clear();
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();});
+ function palette(el){
+  const version=window.__vdThemeVer||0,old=colors.get(el);
+  if(old?.version===version)return old;
+  const style=getComputedStyle(el),get=(name,fallback)=>style.getPropertyValue('--vd-'+name).trim()||fallback;
+  const p={version,bg:get('app','#0b121e'),text:get('text','#e5eef7'),muted:get('muted','#a1b4c8'),line:get('border','#34465a'),
+   accent:get('hl','#56e0ce'),hot:get('meter-warm','#ffb779'),panel:get('panel','#172230'),ink:get('active-fg','#fff'),active:get('active-bg','#0672c0')};
+  colors.set(el,p);return p;
+ }
+ function refresh(){
+  for(const canvas of document.querySelectorAll('[data-vocal-display],[data-tune]')){
+   colors.delete(canvas);
+   if(canvas.dataset.vocalDisplay)vocalDisplay(canvas,canvas.dataset.vocalDisplay,canvas.vocalFrame||null,true);
+   else canvas.paint?.();
+  }
+ }
+ const optionNames=['Compact','Console','Expert'];
+ const sizeKeys=new Set(['threshold','drive','amount','makeup','wet','target','level','freq','depth','gain','mix','outDb','cutoff']);
+ function syncFader(el){
+  const lo=Number(el.min||0),hi=Number(el.max||100);
+  el.style.setProperty('--fill',(hi>lo?clamp((el.valueAsNumber-lo)*100/(hi-lo),0,100):0)+'%');
+ }
+ function controls(root,track,device){
+  // These arcs describe the programmed destination intervals, not sampled audio.
+  const routes=new Map();
+  for(const source of track.modulators||[]){
+   if(source.on===false||source.depth===0)continue;
+   for(const r of source.targets||[]){
+    if(r.on===false||!Number.isFinite(r.lo)||!Number.isFinite(r.hi))continue;
+    if(!routes.has(r.field))routes.set(r.field,[]);
+    routes.get(r.field).push(r);
+   }
+  }
+  for(const el of root.querySelectorAll('input[type=range][data-devp]:not(.vd-knob-rng)')){
+   el.classList.add('ds-fader');syncFader(el);
+  }
+  for(const button of root.querySelectorAll('button[data-devpc]'))button.classList.add('ds-toggle');
+  for(const button of root.querySelectorAll('button.vd-sw'))button.setAttribute('aria-pressed',String(button.classList.contains('on')));
+  for(const input of root.querySelectorAll('.vd-knob-rng[data-devp],.vd-knob-rng[data-vip]')){
+   const k=input.closest('.vd-knob'),key=input.dataset.vip||input.dataset.devp.split(':').pop();
+   if(!k||k.dataset.size)continue;
+   const field=input.dataset.vip?'inst:'+track.pluginId+':'+key:
+    'dev:'+input.dataset.devp.split(':')[0]+':'+(key==='mix'&&device?.type==='comp'?'wet':key);
+   const regions=routes.get(field);
+   if(regions){
+    const svg=k.querySelector('svg');
+    for(const r of regions){
+     const arc=document.createElementNS('http://www.w3.org/2000/svg','circle');
+     const lo=clamp(Math.min(r.lo,r.hi),0,1),hi=clamp(Math.max(r.lo,r.hi),0,1);
+     for(const [name,value] of Object.entries({cx:20,cy:20,r:19.5,pathLength:360,transform:'rotate('+(135+270*lo)+' 20 20)',fill:'none',stroke:'var(--ds-warm)','stroke-width':1.65,'stroke-dasharray':Math.max(1,(hi-lo)*270)+' 360'}))arc.setAttribute(name,value);
+     svg?.append(arc);
+    }
+    k.title+=' · '+apLanguage('Rango asignado','Mapped range')+' '+regions.map(r=>Math.round(100*r.lo)+' → '+Math.round(100*r.hi)+'%').join(', ');
+   }
+   if(track.automation?.[field]?.length)k.dataset.dsLane='';
+   k.dataset.size=sizeKeys.has(key)?'main':k.classList.contains('vd-knob-sm')?'mini':'standard';
+  }
+ }
+ const glueSections=[
+  ['Principal','Main',['ratio','attack','release','mix']],
+  ['Dinámica','Dynamics',['knee','range','adaptive','recovery','fastReturn']],
+  ['Detector','Detector',['detHP','rms','senseMs']],
+  ['Color','Color',['analog','drive','warmth','bias','outDb']]
+ ];
+ function mountMeter(dial,device){
+  const box=document.createElement('div');
+  box.className='ds-meter';
+  dial.before(box);box.append(dial);
+  const readout=document.createElement('div');
+  readout.className='ds-digital';readout.setAttribute('aria-hidden','true');
+  readout.innerHTML='<strong>GR</strong><span>— dB</span><i></i><small>30</small><small>15</small><small>0</small>';
+  dial.append(readout);
+  const mode=psButton('',()=>{if(digital.has(device))digital.delete(device);else digital.add(device);update();},'ds-meter-mode');
+  function update(){
+   const on=digital.has(device);
+   box.classList.toggle('is-digital',on);
+   mode.title=on?apLanguage('Ver aguja','Needle display'):apLanguage('Ver barra digital','Digital display');
+   mode.setAttribute('aria-label',mode.title);
+   mode.innerHTML='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="'+(on?'M2 14a8 8 0 0 1 16 0M10 14l4-6':'M4 16v-5M8 16V4M12 16V7M16 16V9')+'"/></svg>';
+  }
+  update();box.append(mode);
+ }
+ function consoleGlue(panel,device){
+  const grid=panel.querySelector(':scope > .dyn-grid'),meter=panel.querySelector('.ds-meter'),row=panel.querySelector('.dyn-row');
+  if(!grid||!meter||!row||panel.classList.contains('vd-console'))return;
+  const knobs=new Map([...grid.querySelectorAll('input[data-devp]')].map(e=>[e.dataset.devp.split(':').pop(),e.closest('.vd-knob')]));
+  const keys=['threshold','makeup',...glueSections.flatMap(s=>s[2])];
+  if(keys.length!==knobs.size||keys.some(k=>!knobs.get(k)))return;
+  const face=document.createElement('div');
+  face.className='ds-face';
+  panel.classList.add('vd-console');
+  panel.prepend(face);
+  for(const key of ['threshold','makeup'])knobs.get(key).dataset.size='macro';
+  face.append(knobs.get('threshold'),meter,knobs.get('makeup'));
+  const nav=document.createElement('div');
+  nav.className='ds-selector';nav.role='group';nav.setAttribute('aria-label',apLanguage('Sección del compresor','Compressor section'));
+  grid.before(nav);
+  const panes=[];
+  function choose(selected){
+   pages.set(device,selected);
+   panes.forEach(({btn,zone},i)=>{btn.setAttribute('aria-pressed',String(i===selected));zone.hidden=i!==selected;});
+  }
+  glueSections.forEach(([es,en,fields],i)=>{
+   const btn=psButton(apLanguage(es,en),()=>choose(i),'ds-segment');
+   const zone=document.createElement('div');zone.className='ds-zone';zone.style.setProperty('--ds-cols',fields.length);
+   if(i===2)zone.append(row);
+   for(const key of fields){
+    const knob=knobs.get(key);
+    if(key==='adaptive'||key==='fastReturn'){
+     const label=knob.querySelector('.vd-knob-lbl');
+     label.title=label.textContent;label.textContent=key==='adaptive'?'Auto':apLanguage('Rápido','Fast');
+    }
+    zone.append(knob);
+   }
+   panes.push({btn,zone});nav.append(btn);grid.before(zone);
+  });
+  grid.remove();choose(pages.get(device)??0);
+  const meters=document.createElement('div');
+  meters.className='ds-levels';
+  for(const label of ['IN','OUT']){
+   const node=document.createElement('div');
+   node.innerHTML='<span>'+label+'</span><meter min="-60" max="6" low="-18" high="0" optimum="-12" value="-60" aria-label="'+label+' · Peak dBFS"></meter><output>— dBFS</output>';
+   meters.append(node);
+  }
+  panel.querySelector('.dyn-tabs').after(meters);
+ }
+ function levels(panel,data){
+  if(!panel)return;
+  for(let i=0;i<2;i++){
+   const el=panel.children[i],peak=data?.[i+1],db=peak>0?20*Math.log10(peak):-Infinity;
+   const label=!data?'— dBFS':Number.isFinite(db)?db.toFixed(1)+' dBFS':'−∞ dBFS';
+   if(el.lastElementChild.textContent===label)continue;
+   el.lastElementChild.textContent=label;
+   el.children[1].value=Math.max(-60,db);el.classList.toggle('ds-clip',db>=0);
+  }
+ }
+ function extra(header){
+  const items=[...header.querySelectorAll('[data-devl],[data-devr],[data-devdel]')];
+  if(!items.length)return;
+  const button=psButton('•••',e=>{e.stopPropagation();toggle(button.getAttribute('aria-expanded')!=='true');},'vd-mini-btn ds-more');
+  button.title=apLanguage('Ordenar y eliminar','Reorder and remove');button.setAttribute('aria-label',button.title);
+  function toggle(open){button.setAttribute('aria-expanded',String(open));header.classList.toggle('ds-open',open);}
+  header.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('ds-open')){toggle(false);button.focus();e.stopPropagation();}});
+  header.append(button);toggle(false);
+ }
+ function addInspector(info,body,track){
+  const parameter=document.createElement('select');
+  const prompt=apLanguage('Ir al control…','Find control…');
+  parameter.setAttribute('aria-label',prompt);
+  const targets=[];
+  function fill(){
+   parameter.replaceChildren(new Option(prompt,''));
+   targets.length=0;
+   for(const el of body.querySelectorAll('input[type=range],select[data-devps],select[data-devp],.dial[role=slider]')){
+    if(el.disabled||el.closest('.ds-inspect'))continue;
+    const zone=el.closest('.ds-zone');
+    if(!el.getClientRects().length&&!zone)continue;
+    const label=el.getAttribute('aria-label')||el.closest('.vd-knob')?.querySelector('.vd-knob-lbl')?.textContent;
+    if(!label)continue;
+    const section=zone?.closest('.vd-console');
+    const index=section?[...section.querySelectorAll('.ds-zone')].indexOf(zone):-1;
+    const tab=section?.querySelectorAll('.ds-segment')[index];
+    const key=String(targets.length);
+    targets.push({el,tab});
+    parameter.add(new Option((tab?tab.textContent+' · ':'')+label,key));
+   }
+  }
+  parameter.onfocus=fill;
+  parameter.onpointerdown=()=>{if(document.activeElement===parameter)fill();};
+  parameter.onchange=()=>{
+   const target=targets[parameter.value];
+   if(!target)return;
+   target.tab?.click();target.el.focus({preventScroll:true});
+   target.el.scrollIntoView({block:'nearest',inline:'nearest'});
+   parameter.value='';
+  };
+  parameter.add(new Option(prompt,''));
+  info.append(parameter);
+  const mod=psButton(apLanguage('Modulación','Modulation'),()=>openRoutes(track,current),'ds-route');
+  let current;
+  body.addEventListener('focusin',e=>{
+   if(e.target.closest('.ds-inspect'))return;
+   const hit=automationControl(e.target);
+   current=hit?.t===track?hit.k:undefined;
+   mod.title=hit?.spec?.label||apLanguage('Ver conexiones','View routes');
+  });
+  info.append(mod);
+ }
+ function mount(shell,body,track,device,floating){
+  const owner=device||track,header=shell.querySelector(floating?'.vd-pwin-hdr':'.vd-dev-hdr');
+  if(!header||!body||!owner)return;
+  const isFx=!!device;
+  let picker=header.querySelector('.ds-view');
+  if(!picker){
+   picker=document.createElement('select');picker.className='ds-view';
+   picker.setAttribute('aria-label',apLanguage('Vista del dispositivo','Device view'));
+   for(const name of optionNames)picker.add(new Option(name,name.toLowerCase()));
+   picker.onpointerdown=picker.onclick=e=>e.stopPropagation();
+   if(floating)header.querySelector('.vd-pwin-ctrls').before(picker);
+   else{
+    header.querySelector('.vd-dev-title').after(picker);extra(header);
+    const power=header.querySelector('.vd-pwr');
+    power?.setAttribute('aria-pressed',String(power.classList.contains('on')));
+   }
+  }
+  if(isFx){
+   const bank=body.querySelector(':scope > .vd-library-launch');
+   if(bank&&!floating)header.insertBefore(bank,header.querySelector('.ds-more'));
+   const dial=body.querySelector('.vd-gr-dial');
+   if(dial&&!dial.closest('.ds-meter'))mountMeter(dial,device);
+   if(device.type==='gluebus'){
+    const panel=body.querySelector('[data-dyn]');
+    if(panel)consoleGlue(panel,device);
+   }
+  }
+  controls(body,track,device);
+  const viewKey=floating?'floating':'chain';
+  if(!floating&&device)header.querySelector('.vd-ab-btn')?.setAttribute('aria-label',apLanguage('Comparar A y B','Compare A and B'));
+  function change(mode){
+   picker.value=mode;shell.dataset.dsView=mode;
+   if(floating)shell.dataset.dsType=device?.type||track.pluginId||track.kind;
+   else if(isFx)shell.style.setProperty('--ds-width',mode==='compact'?'':mode==='console'?'620px':'790px');
+   let info=body.querySelector(':scope > .ds-inspect');
+   if(mode==='expert'&&!info){
+    info=document.createElement('div');info.className='ds-inspect';
+    const ms=isFx?getDeviceLatencyMs(device,P,track,window.__vdCtx?.sampleRate||48000):getTrackLatencyMs(track);
+    const name=document.createElement('strong');name.textContent=track.name;
+    const delay=document.createElement('span');
+    delay.textContent=(isFx?apLanguage('Dispositivo','Device'):apLanguage('Pista','Track'))+' · '+ms.toFixed(2)+' ms';
+    const detail=psButton(apLanguage('Ruta','Path'),()=>openSignalReport(track.id),'ds-route');
+    info.append(name,delay,detail);addInspector(info,body,track);body.prepend(info);
+   }
+   if(info)info.hidden=mode!=='expert';
+  }
+  picker.onchange=()=>{
+   const state=views.get(owner)||{};state[viewKey]=picker.value;views.set(owner,state);
+   change(picker.value);body.scrollTop=0;
+   if(floating)requestAnimationFrame(()=>{
+    const entry=FLOATING_WINS.get(shell.dataset.pwinkey);
+    if(entry){fitFloatingWinToContent(entry);tickFloatingFxCanvases(true);}
+   });
+   else shell.scrollIntoView({block:'nearest',inline:'nearest'});
+  };
+  change(views.get(owner)?.[viewKey]||(floating?'console':'compact'));
+ }
+ return {mount,frame,inView,cancel,palette,refresh,levels,syncFader,graphs:{comp:'Comp',eq8:'Eq',mb:'Mb',shaper:'Shaper'}};
+})();
+window.vdRefreshDeviceColors=studioSurface.refresh;
 const deskFocusFx=new WeakMap();
 const deskFxObserver=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{
  const host=$('vdChainHost'),tr=P.tracks[UI.selTrack];
@@ -27010,6 +27508,10 @@ function renderDeviceChain(){
   if(canvas)deskFxObserver?.observe(canvas);
  }
  deskSizeFx(host,tr);
+ for(const card of host.querySelectorAll(':scope > .vd-devcard:not(.folded,.floating-stub)')){
+  const device=card.dataset.devtype?devs.find(d=>d.id===card.dataset.devid):null;
+  if(device||card.dataset.insttype&&card.dataset.insttype!=='midi')studioSurface.mount(card,card.querySelector('.vd-dev-body'),tr,device,false);
+ }
  wireChainCardEvents(host,tr);
  vdParameterChanges.mountChain(host,tr);
  if(!window.__vdInFloatSync&&typeof refreshFloatingPluginBodies==='function'){
@@ -27994,6 +28496,7 @@ function wireChainCardEvents(host,tr){
 
  // Generic device rotary knobs / selects / segmented toggles
  host.querySelectorAll('[data-devp]').forEach(el=>el.oninput=()=>{
+  if(el.classList.contains('ds-fader'))studioSurface.syncFader(el);
   const [did,prop]=el.dataset.devp.split(':'), d=devs.find(x=>x.id===did); if(!d)return;
   d.params[prop]=+el.value;
   updateLiveDeviceParam(d);
@@ -43644,10 +44147,14 @@ function tickPlayhead(){
    const tr=P.tracks[UI.selTrack];
    tr?.devices?.forEach(d=>{
     if(d.folded)return;
-    if(d.type==='comp')drawCompCanvas($('vdCompCv_'+d.id),d);
-    if(d.type==='eq8')drawEqEightCanvas($('vdEqCv_'+d.id),d);
-    if(d.type==='mb')drawMbCanvas($('vdMbCv_'+d.id),d);
-    if(d.type==='shaper')drawShaperCanvas($('vdShaperCv_'+d.id),d);
+    const key=studioSurface.graphs[d.type];
+    if(!key)return;
+    const graph=$('vd'+key+'Cv_'+d.id);
+    if(!studioSurface.inView(graph)||graph.closest('.vd-pwin'))return;
+    if(d.type==='comp')drawCompCanvas(graph,d);
+    if(d.type==='eq8')drawEqEightCanvas(graph,d);
+    if(d.type==='mb')drawMbCanvas(graph,d);
+    if(d.type==='shaper')drawShaperCanvas(graph,d);
    });
   }
   if(typeof tickFloatingFxCanvases==='function')tickFloatingFxCanvases();
@@ -59597,6 +60104,7 @@ function getDefaultPluginWinSize(kind, devType, pluginId){
   return {w:Math.min(790,vw-36), h:Math.min(480,availH), autoFit:true};
  }
  if(devType==='amp') return {w:Math.min(860,vw-40), h:Math.min(470,availH), autoFit:true};
+ if(devType==='gluebus')return {w:Math.min(680,vw-36),h:Math.min(475,availH),autoFit:true};
  if(devType==='eq8') return {w:Math.min(420,vw-60), h:Math.min(340,availH), autoFit:true};
  if(devType==='midifx') return {w:Math.min(360,vw-60), h:Math.min(360,availH), autoFit:true};
  if(devType==='mb') return {w:Math.min(410,vw-60), h:Math.min(340,availH), autoFit:true};
@@ -59686,6 +60194,7 @@ function mountFloatingBody(w){
     renderAudioEditor();
    }
   }
+  studioSurface.mount(w.el,body,tr,null,true);
   return;
  }
  const tiIdx=P.tracks.findIndex(t=>t.id===tr.id);
@@ -59693,6 +60202,7 @@ function mountFloatingBody(w){
   body.innerHTML=buildSerumMirrorHtml(tr,{mode:'float'});
   body.dataset.vdFloatTr=tr.id;
   wireSerumMirrorEvents(body,tr);
+  studioSurface.mount(w.el,body,tr,null,true);
   vdParameterChanges.mountFloating(w,tr,meta);
   const ctxNow=window.__vdCtx?.currentTime||0;
   const r0=body.querySelector('.vd-s2m-root'); if(r0)renderSingleSerumMirror(r0,ctxNow,_playGen);
@@ -59703,6 +60213,7 @@ function mountFloatingBody(w){
   ?(typeof buildVInstBodyHtml==='function'?buildVInstBodyHtml(tr,{floating:true,trackIdx:tiIdx}):'')
   :buildDeviceBodyHtml(meta.dev);
  body.dataset.vdFloatTr=tr.id;
+ studioSurface.mount(w.el,body,tr,meta.isInst?null:meta.dev,true);
  wireChainCardEvents(body, tr);
  vdParameterChanges.mountFloating(w,tr,meta);
  fitFloatingWinToContent(w);
@@ -60077,7 +60588,7 @@ window.addEventListener('resize', ()=>{clampFloatingPluginWindows();tickFloating
 function tickFloatingFxCanvases(all=false){
  if(!FLOATING_WINS.size)return;
  for(const w of FLOATING_WINS.values()){
-  if(w.minimized||w.shaded)continue;
+  if(w.minimized||w.shaded||(!all&&!studioSurface.inView(w.bodyEl)))continue;
   if(!all&&w.devType!=='eq8'&&w.devType!=='comp'&&w.devType!=='mb'&&w.devType!=='shaper')continue;
   const tr=P.tracks.find(t=>t.id===w.trackId);
   const d=tr?.devices?.find(x=>x.id===w.devId);

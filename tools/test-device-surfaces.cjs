@@ -1,0 +1,120 @@
+'use strict';
+// Optional VD_COMPARE_INDEX points to a prior release for an exact stereo render comparison.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
+
+async function renderBus(rate){
+ const ctx=new OfflineAudioContext(2,rate/4,rate);
+ const d=surface.makeDefaultDevice('gluebus');
+ Object.assign(d.params,{threshold:-34,attack:2,release:250,analog:50,drive:10,mix:82});
+ const track={id:'trk',devices:[d],kind:'audio',automation:{}},project={tracks:[track]};
+ await surface.prepareProductionFx(ctx,project,true);
+ const src=ctx.createBufferSource(),map=new Map();
+ src.buffer=ctx.createBuffer(2,rate/4,rate);
+ for(let c=0;c<2;c++){
+  const x=src.buffer.getChannelData(c);
+  for(let i=0;i<x.length;i++)x[i]=(i%173===0?.8:.31)*Math.sin((c+1)*i*2*Math.PI*431/rate);
+ }
+ src.start();
+ surface.connectDeviceChain(ctx,track,src,ctx.destination,{project,devMap:map,offline:true,registerLive:false});
+ if(!map.has(d.id))throw Error('Missing Glue insert');
+ const out=await ctx.startRendering();
+ return [0,1].map(c=>Array.from(out.getChannelData(c)));
+}
+
+(async()=>{
+ const browser=await chromium.launch({args:['--mute-audio','--autoplay-policy=no-user-gesture-required']});
+ try{
+  const p=await openStudio(browser,1366,768,false);
+  p.setDefaultTimeout(10000);
+  let html;
+  await p.route('http://127.0.0.1/',r=>r.fulfill({contentType:'text/html;charset=utf-8',body:html}));
+  async function load(file){
+   html=fs.readFileSync(file,'utf8').replace('window.VigilioDAW={','window.surface={UI,get P(){return P},DEVICE_CATALOG,makeDefaultDevice,setDockMode,renderDeviceChain,AP_LOOKS,apLook,prepareProductionFx,connectDeviceChain,startPlayback,stopPlayback,openFloatingPlugin};window.VigilioDAW={');
+   await p.reload();await p.waitForFunction(()=>window.surface&&window.__vdIdbRestored);
+   await settle(p);await p.locator('dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
+  }
+  const rates=[44100,48000,96000],prev=[];
+  if(process.env.VD_COMPARE_INDEX){
+   await load(process.env.VD_COMPARE_INDEX);
+   for(const sr of rates)prev.push(await p.evaluate(renderBus,sr));
+  }
+  await load(path.join(__dirname,'../index.html'));
+  for(const [i,sr] of rates.entries()){
+   const pcm=await p.evaluate(renderBus,sr);
+   for(const c of pcm)assert(c.every(Number.isFinite)&&c.some(v=>Math.abs(v)>.001));
+   if(prev[i])assert.deepEqual(pcm,prev[i]);
+  }
+  console.log('Glue stereo PCM',rates,prev.length?'identical to previous release':'finite, non-silent');
+  await p.evaluate(()=>{
+   const m=surface,t=m.P.tracks[0];m.UI.selTrack=0;t.instFolded=true;
+   t.devices=[...m.DEVICE_CATALOG.map(x=>m.makeDefaultDevice(x.type)),m.makeDefaultDevice('rack')];
+   m.setDockMode('chain');m.renderDeviceChain();
+  });
+  const project=()=>p.evaluate(()=>JSON.stringify(surface.P.tracks[0].devices));
+  const baseline=await project();
+  const cards=p.locator('#vdChainHost .vd-devcard[data-devtype]'),glue=p.locator('#vdChainHost [data-devtype=gluebus]');
+  assert.equal(await cards.count(),32);
+  for(const width of [1366,390,320]){
+   await p.setViewportSize({width,height:width===1366?768:844});
+   if(width===390)await p.evaluate(()=>VigilioDAW.appearance.apply({...surface.apLook(surface.AP_LOOKS.daylight),scale:1.2}));
+   if(width===320)await p.evaluate(()=>VigilioDAW.appearance.reset());
+   await settle(p);
+   for(const view of ['compact','console','expert']){
+    const bad=await cards.evaluateAll((cards,view)=>{
+     for(const c of cards){
+      const select=c.querySelector('.ds-view');
+      select.value=view;select.dispatchEvent(new Event('change',{bubbles:true}));
+     }
+     return cards.filter(c=>c.dataset.dsView!==view||[c,c.querySelector('.vd-dev-body'),c.querySelector('.vd-dev-hdr')].some(e=>e.scrollWidth>e.clientWidth+2)).map(c=>c.dataset.devtype);
+    },view);
+    assert.deepEqual(bad,[],width+' '+view+' overflow '+bad.join(','));
+    if(view==='compact')assert(await glue.locator('.vd-dev-body').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'compact scroll '+width);
+   }
+  }
+  assert.equal(await project(),baseline);
+  await p.setViewportSize({width:1366,height:768});
+  await p.evaluate(()=>{
+   const m=surface,t=m.P.tracks[0];t.devices=t.devices.filter(d=>['gluebus','tape','util'].includes(d.type));
+   t.devices.find(d=>d.type==='gluebus').params.threshold=-40;m.renderDeviceChain();
+  });
+  const shapes=await p.evaluate(()=>{
+   const gradients=new Set();
+   for(const row of Object.values(surface.AP_LOOKS)){
+    VigilioDAW.appearance.apply(surface.apLook(row));
+    gradients.add(getComputedStyle(document.querySelector('[data-devtype=gluebus] .vd-gr-dial')).backgroundImage);
+   }
+   return gradients.size;
+  });
+  assert.equal(shapes,10);
+  await p.evaluate(()=>VigilioDAW.appearance.reset());
+  await glue.locator('.ds-view').selectOption('expert');
+  const locator=glue.locator('.ds-inspect select');
+  await locator.focus();assert.equal(await locator.locator('option').count(),20);
+  await locator.selectOption({label:'Color · Drive'});
+  assert(await glue.locator('[data-devp$=":drive"]').evaluate(el=>el===document.activeElement));
+  await glue.locator('.ds-segment').first().click();
+  await glue.locator('.ds-meter-mode').click();
+  assert(await glue.locator('.ds-digital').isVisible());
+  await glue.locator('.ds-meter-mode').click();
+  assert(!await glue.locator('.ds-digital').isVisible());
+  await glue.locator('.ds-more').click();
+  assert(await glue.locator('[data-devdel]').isVisible());
+  await glue.locator('.ds-more').press('Escape');
+  assert(!await glue.locator('[data-devdel]').isVisible());
+  const slider=p.locator('#vdChainHost [data-devtype=tape] .ds-fader').first();
+  const before=await slider.inputValue();await slider.press('ArrowRight');
+  assert.notEqual(await slider.inputValue(),before);
+  await p.evaluate(()=>{const t=surface.P.tracks[0];surface.openFloatingPlugin(0,t.devices.find(d=>d.type==='gluebus').id)});
+  await settle(p);
+  const f=p.locator('.vd-pwin').first();
+  await f.locator('.ds-view').selectOption('expert');
+  await p.evaluate(()=>surface.startPlayback(0));
+  await p.waitForFunction(()=>[...document.querySelectorAll('.vd-pwin .ds-levels meter')].filter(e=>e.value>-60).length===2);
+  assert(await f.locator('.ds-levels').isVisible());
+  if(process.env.VD_CAPTURE)await f.screenshot({path:path.join(process.env.VD_CAPTURE,'Glue-Expert-v249.png')});
+  await p.evaluate(()=>surface.stopPlayback(true));
+  assert(await f.locator('.ds-levels meter').evaluateAll(es=>es.length===2&&es.every(e=>e.value===-60)));
+  assert.deepEqual(errors,[]);console.log('Device views, themes, controls and live meters OK');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});
