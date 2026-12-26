@@ -1,4 +1,4 @@
-/* Vigilio Mastering v245 */
+/* Vigilio Mastering v246 */
 // This class is also serialized into the live processor and the export worker.
 // All buffers and filter coefficients are built on configuration, never per frame.
 window.VigilioMasterBands=class VigilioMasterBands{
@@ -135,8 +135,8 @@ window.VigilioMasterBands=class VigilioMasterBands{
 window.VigilioMastering=(()=>{
  'use strict';
  const T=window.VigilioMasterBands;
- const modes={truePeak:'True Peak',transparent:'Transparent',punch:'Punch',aggressive:'Aggressive',lowLatency:'Low Latency',softClip:'Soft Clip'};
- const hints={truePeak:'Perfil original con detección 4× y anticipación ajustable.',transparent:'Anticipación mínima de 6 ms y recuperación progresiva de 105 ms o más.',punch:'Hasta 2 ms de anticipación, ataque menos anticipado y recuperación al 75 %.',aggressive:'Rodilla desde el 56 % del techo y recuperación al 55 %.',lowLatency:'Anticipación de 0,25 ms más el filtro de detección. Ajuste de monitorización.',softClip:'Rodilla suave desde el 74 % del techo antes de la protección de picos.'};
+ const modes={truePeak:'True Peak',adaptive:'Adaptativo 8×',transparent:'Transparent',punch:'Punch',aggressive:'Aggressive',lowLatency:'Low Latency',softClip:'Soft Clip'};
+ const hints={adaptive:'Interpolación 8×, anticipación mínima de 4 ms y recuperación según la reducción sostenida. Sin recorte previo.',truePeak:'Perfil original con detección 4× y anticipación ajustable.',transparent:'Anticipación mínima de 6 ms y recuperación progresiva de 105 ms o más.',punch:'Hasta 2 ms de anticipación, ataque menos anticipado y recuperación al 75 %.',aggressive:'Rodilla desde el 56 % del techo y recuperación al 55 %.',lowLatency:'Anticipación de 0,25 ms más el filtro de detección. Ajuste de monitorización.',softClip:'Rodilla suave desde el 74 % del techo antes de la protección de picos.'};
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const db=x=>20*Math.log10(Math.max(1e-6,x));
  const fmt=n=>Number.isFinite(n)?n.toFixed(2):'—';
@@ -367,7 +367,7 @@ window.VigilioMastering=(()=>{
    const params=bar(lim);
    for(const [name,k,min,max,step] of [['Techo dBTP','ceilDb',-12,-.1,.1],['Margen dB','limGuard',0,2,.01],['Anticipación ms','limLook',1,10,.5],['Release ms','limRelease',20,500,5],['Auto %','limAuto',0,100,1]])
     input(params,name,master,k,min,max,step,mark).disabled=k==='limLook'&&master.limMode==='lowLatency';
-   note(lim,'Los seis perfiles usan detección de picos 4×. La reducción indica la acción del limitador y la protección final. El redondeo de Soft Clip y Aggressive se aplica antes del detector.');
+   note(lim,'El perfil adaptativo detecta a 8×. Los otros perfiles detectan a 4×. La reducción indica la acción del limitador y la protección final. El redondeo de Soft Clip y Aggressive se aplica antes del detector.');
    actions(lim);
   }
 

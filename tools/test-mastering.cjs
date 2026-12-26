@@ -32,11 +32,27 @@ function ffmpeg(args,pcm){
    const ir=T.process([impulse,impulse],sr,bands);
    check(Math.abs(ir[0].reduce((sum,v)=>sum+v*v,0)-1)<.00001,'Crossover energy');
    bands.lanes[0].curve[5]=-18;bands.lanes[1].drive=8;bands.lanes[7].drive=4;bands.os=4;
-   for(const limMode of ['truePeak','punch','transparent','aggressive','softClip','lowLatency']){
+   for(const limMode of ['truePeak','punch','transparent','aggressive','softClip','lowLatency','adaptive']){
     const settings={enabled:true,limit:-1,ceilDb:-1,limMode,inspect:true,measureInput:true,masterBands:limMode==='punch'?bands:null};
     const limiter=new __vdMasterLimiterCore(sr,settings);
     const render=testMaster.processExportPcm(source,sr,settings,analyze);
     check(render.finalRep.truePeakDb<=-1.119&&render.finalRep.clippedSamples===0,'Ceiling '+limMode);
+    if(limMode==='adaptive'){
+     const signal=Float32Array.from({length:4096},(_,i)=>Math.min(1,i/256,(4095-i)/256)*Math.cos((i-.125)*Math.PI/2));
+     const four=__vdMeasureTruePeak(signal),eight=__vdMeasureTruePeak(signal,signal,null,null,true);
+     check(eight>four+.01&&Math.abs(eight-1)<.001,'8x intersample peak');
+     check(__vdMeasureTruePeak(...render.chans,null,null,true)<=10**(-1.119/20),'8x delivery ceiling');
+     const below=signal.map(x=>x*.2);
+     const pass=testMaster.processExportPcm([below,below],sr,settings,analyze);
+     check(diff(pass.chans[0],below)===0,'below threshold null');
+     const recovery=length=>{
+      const core=new __vdMasterLimiterCore(sr,settings);
+      for(let i=0;i<length;i++)core.push(2,-2);
+      for(let i=0;i<core.latency+sr*.03;i++)core.push(0,0);
+      return core.gain;
+     };
+     check(recovery(1)>recovery(sr/3),'program dependent recovery');
+    }
     const lag=limiter.latency+(settings.masterBands?new T(sr,bands).latency:0);
     const ctx=new OfflineAudioContext(2,n+lag+128,sr);await __vdRegisterMasterProbe(ctx);
     const w=new AudioWorkletNode(ctx,'vigilio-master',{outputChannelCount:[2],processorOptions:settings});

@@ -688,7 +688,7 @@ Con el transporte detenido, abre **Remix Lab** desde el editor o el menú de un 
 
 Con el transporte detenido, abre **Mastering Lab** y selecciona proyecto, loop o selección. Ajusta la frecuencia, la resolución y la cola. **Analizar sin guardar** procesa el máster sin crear un archivo. **Exportar prueba WAV** guarda esa misma toma. Las mediciones corresponden al audio previo al dither. Vuelve a medir el archivo final en **Códec** para verificar los picos después de cuantizar o de codificar en otra aplicación. Usa el mismo rango y la misma cola para comparar.
 
-- **Limitador**. True Peak conserva la configuración anterior. Compara Transparent, Punch, Aggressive, Low Latency y Soft Clip sobre la misma selección. La reducción máxima aislada merece una escucha en contexto. Contrástala con la media y el historial.
+- **Limitador**. True Peak conserva la configuración anterior. Compara Adaptativo 8×, Transparent, Punch, Aggressive, Low Latency y Soft Clip sobre la misma selección. La reducción máxima aislada merece una escucha en contexto. Contrástala con la media y el historial.
 - **Multibanda**. Está apagada inicialmente. Selecciona estéreo o centro y laterales, ajusta los cruces y edita graves, medios, agudos o la suma. Arrastra los puntos o usa las flechas. Por ejemplo, baja la salida de −6 a −9 dB para comprimir esa región. Auto compensa la curva en −18 dB, sin igualar LUFS. El cruce complementario reconstruye la entrada con las curvas planas. LR4 cambia la fase. El sobremuestreo 2× o 4× se aplica a la saturación. Desactiva Solo antes de entregar.
 - **Verificación**. Aplica los ajustes al máster y repite la prueba. Comprueba los avisos de silencio interior, correlación negativa, picos y reducción. Revisa la mezcla en mono y compárala en Reference Lab. Los avisos localizan momentos que conviene escuchar. Un silencio puede ser intencional.
 
@@ -727,6 +727,10 @@ Abre el menú contextual de una perilla compatible o de su carril y elige **Edit
 - **Banco de efectos.** En Comparar efecto elige Original, Procesada o Δ Diferencia. Δ incluye cambios de fase, tiempo y nivel. La preescucha usa una frase aislada, sin sidechain externo. Para conservar la mezcla al aplicar un preset nativo usa effect.preset con keepMix en true. Verifica el resultado en contexto.
 - **Decide por oído.** Compara el mismo pasaje a volumen percibido similar con el efecto activado y desactivado. Conserva el procesamiento solo si resuelve un problema concreto.
 - **Subgrave poco audible en altavoces pequeños.** Prueba bassharm con frequency 95, amount 15 y even 65. Escucha listen 1 para identificar los armónicos y vuelve a 0 antes de mezclar. Compara en mono y comprueba el pico del máster.
+- **Gate / Expander.** En modo Adaptativo, parte de −36 dB, histéresis de 6 dB, Hold de 45 ms y anticipación de 3 ms. El detector abre a −36 dB y empieza la espera de cierre bajo −42 dB. Mantén SC para comprobar el detector filtrado. Para suavizar la caída prueba Expansión al 100 % y ratio 2 a 1. La anticipación cambia la latencia y se compensa al reconstruir la ruta.
+- **De-Esser.** Empieza por banda selectiva con centro en 6200 Hz, Seguimiento al 75 % y Límite de 5 dB. Mantén Banda para encontrar la sibilancia y Delta para oír lo retirado. Si se pierden vocales reduce Cantidad. En modo adaptativo la escucha temporal termina al soltar y queda fuera de la exportación. El parámetro listen corresponde al modo clásico. Las sesiones anteriores mantienen el motor clásico en Gate y De-Esser hasta elegir Adaptativo.
+- **Referencia de voz.** En V-Rider prueba Frase al 60 %, Pausa de 300 ms y Proteger aire al 70 %. La protección usa nivel y energía aguda para estimar soplos. Comprueba las eses por separado. Elige una pista instrumental y ajusta Base instr. a su nivel RMS habitual. Referencia al 50 % sigue la mitad de la desviación, con un máximo de ±4 dB antes de los topes de subida y recorte. Con Lectura al 100 % se usa la curva escrita.
+- **Limitación adaptativa.** En Mastering Lab elige Adaptativo 8× para medir también las fases intermedias de octavo de muestra. Usa al menos 4 ms de anticipación y prolonga la recuperación con reducción sostenida. El detector y la comprobación de salida de ese perfil usan 8×. La medición general del informe sigue a 4×.
 - **Frases de voz desiguales.** Prueba rider con targetDb −20, rise 3, cut 5 y response 220 ms. Ajusta floorDb por encima del ruido de fondo. Si suben las respiraciones, reduce rise.
 - **Medir FX.** Detén el transporte. En la cadena, abre Medir FX y elige una instancia de la pista o los ajustes de fábrica. Mide a la frecuencia de la sesión. La prueba rápida compara dos rutas offline. Reloj en vivo captura internamente la salida del procesador en un contexto independiente y la compara con la exportación. Elige la fila para ver las cinco frecuencias y escucha A y B a nivel RMS igualado. Guarda una referencia de fábrica y repite con el mismo modo y frecuencia. Informe JSON conserva las mediciones de la última ejecución sin el audio.
 - **Cómo interpretar la medición.** Inicio señala la primera muestra sobre −100 dBFS tras el impulso. Puede diferir del retardo declarado por un filtro o un compresor. La fase incluye ese retardo. THD observa los armónicos 2 a 8 del tono de 1 kHz. El indicador de alias examina un solo producto plegado. Colas, ruido y modulación cambian estas cifras. No extrapoles una prueba de 1,2 s a cualquier configuración. La duración de render incluye trabajo del navegador. El medidor de bloque del máster solo aparece con reloj compatible.
@@ -1305,11 +1309,11 @@ En el JSON, guarda cada control en `devices[].params` del dispositivo correspond
 |---|---|
 | EQ Eight (eq8) | `mode, audition, autoGain, bands[].on/t/f/g/q/tg` |
 | V-Bass Harmonics (bassharm) | `frequency, amount, even, listen` |
-| V-Rider (rider) | `targetDb, rise, cut, response, floorDb, mix, writtenDb, read` |
+| V-Rider (rider) | `targetDb, rise, cut, response, floorDb, mix, writtenDb, read, phrase, pauseMs, breath, follow, refDb` |
 | V-Tape (tape) | `drive, memory, ips, gap, spacing, outDb, mix` |
 | Glue Comp (comp) | `model, scMode, threshold, ratio, attack, release, makeup, mix, knee, scHpf, rmsMs, lookahead, holdMs, stereoMode, stereoLink, autoGain, sc0Hz…sc5Q` |
-| Gate (gate) | `threshold, floorDb, attack, release, hpf` |
-| De-Esser (deesser) | `freq, threshold, amount, listen` |
+| Gate (gate) | `threshold, floorDb, attack, release, hpf, hysteresis, holdMs, expRatio, expand, adaptive, lookahead` |
+| De-Esser (deesser) | `freq, threshold, amount, listen, tracking, q, range, attack, release, mode, adaptive` |
 | Saturator (sat) | `mode, drive, wet, outDb, autoGain, matchLive, previewHq` |
 | Transient Shaper (trans) | `attack, sustain, freq, mix` |
 | Track Delay & Space (trackfx) | `dlTime, dlFb, dlMix, revMix, revPre, hiCut, room, duck` |
@@ -1965,7 +1969,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1063 parámetros de 40 familias en v245. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1080 parámetros de 40 familias en v246. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -2732,25 +2736,37 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | lookahead | Lookahead | number · ms | 0 a 20 | 1 | 6 | — | No | — |
 | stereoMode | Canal | number | — | — | 0 | 0 = Estéreo L/R · 1 = Mid / Side · 2 = Solo Mid · 3 = Solo Side | No | — |
 
-#### Gate / Expander · gate · 5
+#### Gate / Expander · gate · 11
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| threshold | Thresh | number · dB | -60 a -6 | 1 | -36 | — | No | — |
-| floorDb | Floor | number · dB | -80 a -6 | 1 | -48 | — | No | — |
-| attack | Attack | number · ms | 0.5 a 100 | 0.5 | 2 | — | Sí | — |
-| release | Release | number · ms | 15 a 600 | 5 | 90 | — | Sí | — |
-| hpf | SC HPF | number · Hz | 20 a 600 | 5 | 80 | — | Sí | — |
+| threshold | Umbral | number · dB | -60 a -6 | 0.5 | -36 | — | Sí | — |
+| floorDb | Piso | number · dB | -80 a -6 | 1 | -48 | — | Sí | — |
+| attack | Ataque | number · ms | 0.5 a 100 | 0.5 | 2 | — | Sí | — |
+| release | Release | number · ms | 15 a 600 | 1 | 90 | — | Sí | — |
+| hpf | SC HPF | number · Hz | 20 a 1000 | 5 | 80 | — | Sí | — |
+| hysteresis | Histéresis | number · dB | 0 a 24 | 0.5 | 6 | — | Sí | — |
+| holdMs | Hold | number · ms | 0 a 600 | 1 | 45 | — | Sí | — |
+| expRatio | Ratio | number · :1 | 1 a 20 | 0.1 | 4 | — | Sí | — |
+| expand | Expansión | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| adaptive | Motor adaptativo | boolean | — | — | true | — | No | — |
+| lookahead | Anticipación | number · ms | 0 a 20 | 1 | 0 | — | No | — |
 
-#### De-Esser / Dyn EQ · deesser · 5
+#### De-Esser / Dyn EQ · deesser · 11
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| freq | Freq | number · Hz | 2500 a 12000 | 100 | 6200 | — | Sí | — |
-| threshold | Thresh | number · dB | -48 a -4 | 1 | -24 | — | No | — |
-| amount | Amount | number · % | 0 a 100 | 1 | 55 | — | No | — |
-| listen | Escuchar banda de sibilancia aislada | boolean | — | — | false | — | No | — |
-| mode | — | string | — | — | — | split = Split Band · wide = Wideband | No | — |
+| freq | Centro | number · Hz | 2000 a 12500 | 50 | 6200 | — | Sí | — |
+| threshold | Umbral | number · dB | -50 a 0 | 0.5 | -24 | — | Sí | — |
+| amount | Cantidad | number · % | 0 a 100 | 1 | 55 | — | Sí | — |
+| listen | — | boolean | — | — | false | — | No | — |
+| tracking | Seguimiento | number · % | 0 a 100 | 1 | 75 | — | Sí | — |
+| q | Q | number | 0.5 a 6 | 0.1 | 1.6 | — | Sí | — |
+| range | Límite | number · dB | 0 a 24 | 0.5 | 9 | — | Sí | — |
+| attack | Ataque | number · ms | 0.1 a 30 | 0.1 | 1 | — | Sí | — |
+| release | Release | number · ms | 10 a 400 | 1 | 65 | — | Sí | — |
+| mode | — | string | — | — | "split" | split = Banda selectiva · wide = Banda completa | No | — |
+| adaptive | Motor adaptativo | boolean | — | — | true | — | No | — |
 
 #### Saturator · sat · 24
 
@@ -2896,18 +2912,23 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | outDb | Salida | number · dB | -24 a 6 | — | 0 | — | Sí | — |
 | mix | Mezcla | number · % | 0 a 100 | — | 75 | — | Sí | — |
 
-#### V-Rider · rider · 8
+#### V-Rider · rider · 13
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| targetDb | Objetivo | number · dB | -36 a -8 | — | -18 | — | Sí | — |
-| rise | Subida máx. | number · dB | 0 a 12 | — | 3 | — | Sí | — |
-| cut | Recorte máx. | number · dB | 0 a 18 | — | 6 | — | Sí | — |
-| response | Respuesta | number · ms | 30 a 900 | — | 180 | — | Sí | — |
-| floorDb | Piso | number · dB | -80 a -38 | — | -54 | — | Sí | — |
-| mix | Mezcla | number · % | 0 a 100 | — | 100 | — | Sí | — |
-| writtenDb | Curva | number · dB | -18 a 12 | — | 0 | — | Sí | — |
-| read | Lectura | number · % | 0 a 100 | — | 0 | — | Sí | — |
+| targetDb | Objetivo | number | -36 a -8 | 1 | -18 | — | Sí | — |
+| rise | Subida máx. | number | 0 a 12 | 1 | 3 | — | Sí | — |
+| cut | Recorte máx. | number | 0 a 18 | 1 | 6 | — | Sí | — |
+| response | Respuesta | number | 30 a 900 | 1 | 180 | — | Sí | — |
+| floorDb | Piso | number | -80 a -38 | 1 | -54 | — | Sí | — |
+| mix | Mezcla | number | 0 a 100 | 1 | 100 | — | Sí | — |
+| writtenDb | Curva | number | -18 a 12 | 1 | 0 | — | Sí | — |
+| read | Lectura | number | 0 a 100 | 1 | 0 | — | Sí | — |
+| phrase | Frase | number | 0 a 100 | 1 | 0 | — | Sí | — |
+| pauseMs | Pausa | number | 50 a 1200 | 5 | 300 | — | Sí | — |
+| breath | Proteger aire | number | 0 a 100 | 1 | 0 | — | Sí | — |
+| follow | Referencia | number | 0 a 100 | 1 | 0 | — | Sí | — |
+| refDb | Base instr. | number | -48 a -6 | 0.5 | -18 | — | Sí | — |
 
 #### Phase Alignment · phasealign · 5
 
