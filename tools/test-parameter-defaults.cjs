@@ -58,6 +58,8 @@ async function checkFactoryReset(page,control,initial){
   await page.evaluate(()=>{VigilioDAW.loadTemplate('empty_master');document.querySelector('#vdAddAudioBtn').click();});
   await settle(page);
   await page.evaluate(()=>{VigilioDAW.setDockMode('chain');VigilioDAW.renderDeviceChain();});await settle(page);
+  const chain=()=>page.evaluate(()=>VigilioDAW.getProject().tracks[0].devices.map(d=>d.type==='rack'&&d.params.ms?'msrack':d.type));
+  const initial=await chain();
   const types=await page.locator('#vdChainHost [data-adddev]').evaluateAll(nn=>nn.map(x=>x.dataset.adddev));
   for(const type of types)await page.evaluate(type=>document.querySelector('[data-adddev="'+type+'"]').click(),type);
   await settle(page);
@@ -76,7 +78,12 @@ async function checkFactoryReset(page,control,initial){
   },selector);
   const changed=await probe('#vdChainHost');await settle(page);
   const report=async()=>page.evaluate(()=>Array.from(document.querySelectorAll('#vdChainHost .vd-devcard[data-devtype]'),card=>[card.dataset.devtype,card.querySelector('.vd-param-trigger')?.textContent,card.querySelectorAll('[data-vd-param-edited]').length]));
-  assert.equal(new Set(types).size,25);
+  // The add menu includes the full insert catalogue and both rack types.
+  const expected='eq8 comp gate deesser sat trans trackfx mb shaper tune harmony doubler vocalalign denoise dereverb vocalclean vocoder bassharm tape resonance rider combfb colour util amp phasealign dyneq transient multidyn gluebus midifx msrack rack'.split(' ');
+  assert.deepEqual([...types].sort(),expected.sort());
+  const mounted=await chain();
+  assert.deepEqual(mounted.sort(),initial.concat(expected).sort());
+  assert.equal(changed.length,mounted.length);
   for(const [type,badge,count] of await report()){
    assert.equal(badge,'1',type);assert.ok(count>0,type);
   }
@@ -98,7 +105,8 @@ async function checkFactoryReset(page,control,initial){
   await checkFactoryReset(page,card.locator('[data-eqg]'),0);
   await card.locator('[data-eqsel$=":0"]').evaluate(el=>el.click());await settle(page);
   assert.equal(await card.locator('[data-vd-param-edited]').count(),0);
-  const pan=page.locator('#vdChainHost [data-rackch$=":pan"]');
+  const stereo=await page.evaluate(()=>VigilioDAW.getProject().tracks[0].devices.find(d=>d.type==='rack'&&!d.params.ms).id);
+  const pan=page.locator('#vdChainHost [data-devid="'+stereo+'"] [data-rackch$=":pan"]');
   await checkFactoryReset(page,pan.nth(0),-.15);
   await checkFactoryReset(page,pan.nth(1),.15);
   await page.close();
@@ -136,7 +144,7 @@ async function checkFactoryReset(page,control,initial){
   assert.equal(await marked(),false);
   await page.close();
  }
- console.log('Factory marks: saved reference, Synth, 25 devices, EQ reset, native instruments, Drum Rack');
+ console.log('Factory marks: saved reference, Synth, 33 devices, EQ reset, native instruments, Drum Rack');
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e,errors);process.exitCode=1});

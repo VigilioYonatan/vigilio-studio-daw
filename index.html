@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v251">
+<meta name="vigilio-release" content="v252">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -1319,10 +1319,10 @@ input.vd-fader::-moz-range-thumb{width:11px;height:15px;border-radius:3px;backgr
 .vd-knob-sm .vd-knob{padding:4px 3px}
 .vd-knob-sm .vd-knob-dial{width:34px;height:34px}
 .vd-knob-svg{width:100%;height:100%;overflow:visible;display:block;pointer-events:none}
-.vd-knob-trk{fill:none;stroke:var(--vd-border-hi);stroke-width:3.2;stroke-linecap:round}
+.vd-knob-trk{fill:none;stroke:var(--vd-border-hi);stroke-width:3.2;stroke-linecap:var(--ap-knob-end,round)}
 .vd-knob-arc{fill:none;stroke:var(--vd-hl);stroke-width:3.4;stroke-linecap:round}
 .vd-knob-cap{fill:var(--vd-panel);stroke:var(--vd-border-hi);stroke-width:1.1}
-.vd-knob-pin{stroke:var(--vd-text);stroke-width:2.1;stroke-linecap:round}
+.vd-knob-pin{stroke:var(--ap-knob-pin,var(--vd-text));stroke-width:2.1;stroke-linecap:round}
 .vd-knob-val{cursor:text;font-family:var(--vd-mono);font-variant-numeric:tabular-nums;font-size:10px;font-weight:700;color:var(--vd-hl);line-height:1.15;white-space:nowrap}
 .vd-knob-rng{position:absolute;inset:0;width:100%;height:100%;opacity:0.001;pointer-events:none;margin:0;padding:0;border:0}
 .vd-drum-knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -2241,6 +2241,9 @@ body[data-theme="light"] .vd-vst-badge{background:#FEF3C7;color:#92400E;border-c
 
 /* Native Instruments, Shared Keybed, Visual Surfaces, V-Sampler Pro & V-Amp Signal Chain */
 .vd-devcard[data-insttype="vinst"]{min-width:390px;max-width:520px}
+/* Arming inserts the QWERTY indicator during pointerdown. Keep the instrument
+   body stationary until pointerup, including the gallery and float controls. */
+#vdChainHost .vd-devcard[data-insttype]:not(.folded,.floating-stub)>.vd-dev-hdr{contain:inline-size}
 .vd-devcard[data-insttype="vperc"]{min-width:540px;max-width:680px}
 .vd-devcard[data-insttype="vsampler"]{min-width:540px;max-width:680px}
 .vd-devcard[data-devtype="amp"]{min-width:468px}
@@ -2412,7 +2415,7 @@ body[data-theme="light"] .vd-woodwinds .br-caption::before{border-color:#13776d}
 :is(.vd-brass .br-group,.vp-controls) .vd-knob:hover{background:#ffffff09;border-color:#ffffff29}
 :is(.vd-brass .br-group,.vp-controls) .vd-knob .vd-knob-lbl{color:#e1e9f3;font:600 10.5px system-ui}
 :is(.vd-brass .br-group,.vp-controls) .vd-knob:not([data-vd-param-edited]) .vd-knob-val{color:var(--br)!important;font:600 10px monospace}
-:is(.vd-brass .br-group,.vp-controls) .vd-knob-dial{background:radial-gradient(circle at 42% 29%,#818da2,#384351 40%,#111822 54%,transparent 58%);border-radius:50%}
+:is(.vd-brass .br-group,.vp-controls) .vd-knob-dial{background:radial-gradient(circle closest-side at center,#818da2,#384351 36%,#111822 54%,transparent 57.5%);border-radius:50%}
 :is(.vd-brass .br-group,.vp-controls) .vd-knob-cap{fill:none;stroke:#7b8695}
 :is(.vd-brass .br-group,.vp-controls) .vd-knob-pin{stroke:#fff}
 :is(.vd-brass .br-group,.vp-controls) .vd-knob-arc{stroke:var(--br);stroke-width:2.7}
@@ -2623,7 +2626,7 @@ body[data-theme="light"] .vd-vg-stage[data-vg-model="spanish"] .vd-vg-silhouette
 .va-native .vd-vi-knobs .vd-knob:not([data-vd-param-edited]) .vd-knob-val{color:var(--br)!important}
 .va-native .vd-knob-arc{stroke:var(--br)}
 .va-native .vd-knob-pin{stroke:#fff}
-.va-native .vd-knob-dial{border-radius:50%;background:radial-gradient(circle at 42% 29%,#818da2,#384351 40%,#111822 54%,transparent 58%)}
+.va-native .vd-knob-dial{border-radius:50%;background:radial-gradient(circle closest-side at center,#818da2,#384351 36%,#111822 54%,transparent 57.5%)}
 .va-native .vd-knob-cap{fill:none;stroke:#7b8695}
 .va-native .vd-vi-knobs .vd-knob:hover{border-color:#ffffff36;background:#ffffff08}
 .va-native .vd-vw-stage,.va-strings{display:grid;gap:9px;padding:10px 14px;border:1px solid #514033;border-radius:9px;background:radial-gradient(ellipse at 36% 55%,#56341961,transparent 70%),linear-gradient(110deg,#0d131b,#181d26);color:#eee6db;font:11px system-ui}
@@ -3313,7 +3316,8 @@ body[data-ap-bg] :is(#vdEmptyProj,.vd-ps-welcome,.vd-ap-preview){
 .vd-ap-fields output{font-family:var(--vd-mono);font-variant-numeric:tabular-nums}
 .vd-ap-preview .vd-ap-demo-track span{overflow-wrap:anywhere}
 .vd-ap-preview .vd-knob-trk,.vd-ap-preview .vd-knob-arc{fill:none}
-.vd-ap-preview .vd-knob-arc,.vd-ap-preview .vd-knob-pin{stroke:var(--preview-accent)}
+.vd-ap-preview .vd-knob-arc{stroke:var(--preview-accent)}
+.vd-ap-preview .vd-knob-pin{stroke:var(--ap-knob-pin,var(--preview-accent))}
 [data-ap-tint]{--vd-hl:var(--ap-device-color,var(--ap-plugin));--vd-cyan:var(--vd-hl)}
 [data-ap-tint].vd-pwin>.vd-pwin-head,[data-ap-tint].vd-devcard>.vd-dev-hdr,[data-ap-tint]>.vd-devcard:not([data-ap-tint])>.vd-dev-hdr{
  border-bottom-color:color-mix(in srgb,var(--vd-hl) 56%,var(--vd-border));
@@ -4855,7 +4859,7 @@ body[data-ap-dense=spacious] :is(.vd-pr-toolbar,.vd-arr-toolbar,.vd-dock-head) :
 .gp .gp-knobs{display:flex;flex-wrap:wrap;gap:5px 0;background:linear-gradient(#232b37,#171e28);border:1px solid #343f4e;border-radius:8px;padding:6px 3px}
 .gp .gp-knobs .vd-knob{flex:1 1 83px;gap:2px;min-width:0;box-sizing:border-box;background:transparent;border:1px solid transparent;padding:2px;border-radius:6px}
 .gp .gp-knobs .vd-knob:hover{background:#ffffff08;border-color:#ffffff1a}
-.gp .gp-knobs .vd-knob-dial{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 42% 28%,#758297,#333c48 40%,#11161c 54%,transparent 58%)}
+.gp .gp-knobs .vd-knob-dial{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle closest-side at center,#758297,#333c48 36%,#11161c 54%,transparent 57.5%)}
 .gp .gp-knobs .vd-knob-cap{fill:none;stroke:#778195}
 .gp .gp-knobs .vd-knob-trk{stroke:#0d1118;stroke-width:3.5}
 .gp .gp-knobs .vd-knob-arc{stroke:var(--gp);stroke-width:2.7}
@@ -5752,13 +5756,17 @@ body[data-theme=light]{--vd-meter-warm:#a54807}
 [data-ds-view] .vd-knob[data-size] .vd-knob-lbl{font-weight:580;white-space:normal;overflow-wrap:anywhere}
 [data-ds-view] .vd-knob[data-size] .vd-knob-val{max-width:100%;overflow-wrap:anywhere;white-space:normal}
 [data-ds-view] .vd-knob[data-size] .vd-knob-dial{
- width:var(--ds-dial,var(--ds-size));height:var(--ds-dial,var(--ds-size));max-width:100%;border-radius:50%
+ width:var(--ds-dial,var(--ds-size));height:auto;aspect-ratio:1;max-width:100%;min-width:0;border-radius:50%;flex:none
 }
 [data-ds-view] .vd-knob[data-size=main]{--ds-dial:var(--ds-large)}
 [data-ds-view] .vd-knob[data-size=mini]{--ds-dial:calc(var(--ds-size) - 3px)}
 [data-ds-view] .vd-knob[data-size=macro]{--ds-dial:76px}
+[data-ds-view] .vd-knob[data-size=macro][data-vd-param-edited] .vd-knob-val::before{content:'';display:inline-block;width:8px}
 body:not([data-ap-knob]) [data-ds-view] .vd-knob[data-size] .vd-knob-dial{
- background:radial-gradient(circle at 48% 43%,color-mix(in srgb,var(--vd-text) 26%,var(--vd-panel)),var(--vd-panel) 35%,var(--vd-border-hi) 36%,transparent 39%)
+ /* SVG cap r=11.5 in a 40 square. Keep the rim at 57.5% of the half-width. */
+ background:radial-gradient(circle closest-side at center,
+  color-mix(in srgb,var(--vd-text) 23%,var(--vd-panel)),var(--vd-panel) 48%,
+  color-mix(in srgb,var(--vd-text) 14%,var(--vd-panel)) 55%,transparent 57.5%)
 }
 body:not([data-ap-knob]) [data-ds-view] .vd-knob[data-size] .vd-knob-cap{fill:transparent;stroke:var(--ds-line);stroke-width:.7}
 [data-ds-view] .vd-knob[data-size=macro] .vd-knob-arc{stroke-width:var(--ap-knob-arc,2.1)}
@@ -5766,12 +5774,12 @@ body:not([data-ap-knob]) [data-ds-view] .vd-knob[data-size] .vd-knob-cap{fill:tr
 [data-ds-view] .vd-knob[data-size=macro] .vd-knob-pin{stroke-width:1.6}
 [data-ds-view] .vd-knob[data-size=macro] .vd-knob-dial:after{
  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
- background:repeating-conic-gradient(from -135deg,var(--vd-muted) 0deg 1.5deg,transparent 1.5deg 22.5deg);
- mask:radial-gradient(transparent 62%,black 63% 68%,transparent 69%),conic-gradient(from -135deg,black 271.5deg,transparent 272deg);mask-composite:intersect
+ background:repeating-conic-gradient(from -135.75deg,var(--vd-muted) 0deg 1.5deg,transparent 1.5deg 22.5deg);
+ mask:radial-gradient(transparent 62%,black 63% 68%,transparent 69%),conic-gradient(from -136deg,black 272deg,transparent 272deg);mask-composite:intersect
 }
 body[data-ap-knob] [data-ds-view] .vd-knob[data-size=macro] .vd-knob-dial:after{display:none}
 
-[data-ds-view] .vd-knob[data-size] .vd-knob-pin{stroke:var(--vd-text)}
+[data-ds-view] .vd-knob[data-size] .vd-knob-pin{stroke:var(--ap-knob-pin,var(--vd-text))}
 [data-ds-view] .vd-knob[data-size] .vd-knob-trk{stroke:color-mix(in srgb,var(--vd-text) 25%,var(--vd-panel))}
 [data-ds-view] .vd-knob[data-size]:is(:hover,:focus-within,.dragging){background:var(--ds-glass);border-color:var(--ds-line)}
 [data-ds-view] .vd-knob[data-size]:has(input:disabled){opacity:.58}
@@ -9378,7 +9386,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1173 parámetros de 48 familias en v251. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1173 parámetros de 48 familias en v252. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -26344,13 +26352,13 @@ function grDial(){
    <text x="${x}" y="${y+4}" fill="currentColor">${db}</text>`;
  }).join('');
  return `<div class="vd-gr-dial" role="meter" aria-label="Reducción de ganancia en dB" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
-  <svg viewBox="0 0 300 104" aria-hidden="true" text-anchor="middle" font-family="system-ui" font-size="11" font-weight="650">
+  <svg viewBox="0 0 300 114" aria-hidden="true" text-anchor="middle" font-family="system-ui" font-size="11" font-weight="650">
    <path d="${arc(-52,-20.8,104)}" stroke="#ef915a" stroke-width="3" fill="none"/>
    <path d="${arc(-20.8,52,104)}" stroke="#5cd4cc" stroke-width="3" fill="none"/>
    ${marks}
-   <path class="gr-hand" d="M148 130 L150 31 L152 130Z" fill="#ffbd69" stroke="#ffbd69" stroke-width=".8"/>
-   <rect x="97" y="76" width="106" height="28" rx="5" fill="#101b27"/>
-   <text x="117" y="94" fill="#88a7bf">GR</text><text x="164" y="94" font-family="monospace" font-size="14" fill="#fafbff">— dB</text>
+   <path class="gr-hand" d="M148.5 68 L149.5 31 L150.5 31 L151.5 68 Q150 70 148.5 68Z" fill="#ffbd69" stroke="#ffbd69" stroke-width=".8"/>
+   <rect x="97" y="78" width="106" height="28" rx="5" fill="#101b27"/>
+   <text x="117" y="96" fill="#88a7bf">GR</text><text x="164" y="96" font-family="monospace" font-size="14" fill="#fafbff">— dB</text>
   </svg></div>`;
 }
 function showReduction(dial,value){
@@ -28384,7 +28392,7 @@ function renderDeviceChain(){
    <button type="button" class="vd-pwr ${on?'on':''}" data-devpwr="${id}" title="Activar / Desactivar (Bypass)" aria-label="Activar o desactivar ${esc(title)}">⏻</button>
    <span class="vd-dev-title">${esc(title)}</span>
    ${vdHelpButton(helpFamily,title)}
-   ${armed?`<span class="vd-qwerty-tag">QWERTY · ${esc(lbl)}</span>`:''}
+   ${armed?`<span class="vd-qwerty-tag" title="QWERTY · ${esc(lbl)}">QWERTY</span>`:''}
    <button type="button" class="vd-mini-btn vd-wrench-btn ${showOpenTxt?'vd-viewinst-btn ':''}${isFl?'is-open':''}" data-devfloat="${id}" title="${isFl?'Cerrar / Enfocar ventana flotante (Ctrl+Alt+P)':'Abrir vista interactiva ampliada en ventana flotante (Ctrl+Alt+P)'}" aria-label="${esc(openTxt)} (${esc(title)})">${wrenchSvg}${showOpenTxt?`<span>${openTxt}</span>`:''}</button>
    ${isInst?'':`<button type="button" class="vd-mini-btn vd-ab-btn ${isB?'is-b':''}" data-devab="${id}" title="Comparar ajuste A / B instantáneo">${isB?'B':'A/B'}</button>`}
    <button type="button" class="vd-mini-btn" data-devfold="${id}" title="${folded?'Expandir':'Minimizar a barra vertical'}" aria-label="${folded?'Expandir dispositivo':'Plegar dispositivo'}">${folded?'▶':'▼'}</button>
@@ -57897,8 +57905,9 @@ function wireAllUI(){
    const oldTag=hdr?.querySelector('.vd-qwerty-tag');
    if(on&&hdr&&wr){
     const lbl='QWERTY · '+getInstrumentDisplayName(curTr);
-    if(oldTag)oldTag.textContent=lbl;
-    else{const tg=document.createElement('span');tg.className='vd-qwerty-tag';tg.textContent=lbl;hdr.insertBefore(tg,wr);}
+    const tag=oldTag||document.createElement('span');
+    tag.title=lbl;
+    if(!oldTag){tag.className='vd-qwerty-tag';tag.textContent='QWERTY';hdr.insertBefore(tag,wr);}
    }else if(oldTag){oldTag.remove();}
   });
   syncQwertyPill();
@@ -71384,7 +71393,10 @@ function apSkin(node,a){
   if(a[key]==='classic')delete node.dataset['ap'+key[0].toUpperCase()+key.slice(1)];
   else node.dataset['ap'+key[0].toUpperCase()+key.slice(1)]=a[key];
  }
- apSetProps(node,{'--ap-knob-fill':knob?.[1],'--ap-knob-dash':knob?.[0],'--ap-knob-track':knob?.[2],
+ // Fixed-cap skins use dark enamel even on light workspaces. Rounded dashes
+ // wider than their gaps would turn segmented scales into a solid arc.
+ apSetProps(node,{'--ap-knob-pin':knob?.[1]?'#f6f8fc':null,'--ap-knob-end':knob?.[0]?'butt':null,
+  '--ap-knob-fill':knob?.[1],'--ap-knob-dash':knob?.[0],'--ap-knob-track':knob?.[2],
   '--ap-knob-arc':knob?.[3],'--ap-knob-color':a.accent,'--ap-fader-radius':fader?fader[0]+'px':null,'--ap-fader-fill':fader?fills:null});
 }
 function apType(node,a,local){

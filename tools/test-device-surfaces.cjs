@@ -49,7 +49,7 @@ async function renderBus({rate,type}){
   let html;
   await p.route('http://127.0.0.1/',r=>r.fulfill({contentType:'text/html;charset=utf-8',body:html}));
   async function load(file){
-   html=fs.readFileSync(file,'utf8').replace('window.VigilioDAW={','window.surface={UI,get P(){return P},DEVICE_CATALOG,makeDefaultDevice,setDockMode,renderDeviceChain,AP_LOOKS,apLook,prepareProductionFx,connectDeviceChain,startPlayback,stopPlayback,openFloatingPlugin};window.VigilioDAW={');
+   html=fs.readFileSync(file,'utf8').replace('window.VigilioDAW={','window.surface={UI,get P(){return P},DEVICE_CATALOG,makeDefaultDevice,setDockMode,renderDeviceChain,AP_LOOKS,AP_SKINS,showReduction,apLook,prepareProductionFx,connectDeviceChain,startPlayback,stopPlayback,openFloatingPlugin};window.VigilioDAW={');
    await p.reload();await p.waitForFunction(()=>window.surface&&window.__vdIdbRestored);
    await settle(p);await p.locator('dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
   }
@@ -98,6 +98,21 @@ async function renderBus({rate,type}){
      return cards.filter(c=>c.dataset.dsView!==view||[c,c.querySelector('.vd-dev-body'),c.querySelector('.vd-dev-hdr')].some(e=>e.scrollWidth>e.clientWidth+2)).map(c=>c.dataset.devtype);
     },view);
     assert.deepEqual(bad,[],width+' '+view+' overflow '+bad.join(','));
+    const misaligned=await cards.evaluateAll(cards=>{
+     const errors=[];
+     for(const card of cards)for(const dial of card.querySelectorAll('.vd-knob-dial')){
+      const r=dial.getBoundingClientRect();
+      if(!r.width)continue;
+      const cap=dial.querySelector('.vd-knob-cap').getBoundingClientRect();
+      const point=dial.querySelector('.vd-knob-pin');
+      const center=new DOMPoint(point.x1.baseVal.value,point.y1.baseVal.value).matrixTransform(point.getScreenCTM());
+      if(Math.abs(r.width-r.height)>.51||Math.hypot(r.x+r.width/2-center.x,r.y+r.height/2-center.y)>.51||
+         Math.hypot(cap.x+cap.width/2-center.x,cap.y+cap.height/2-center.y)>.51)
+       errors.push(card.dataset.devtype+' '+dial.parentElement.querySelector('.vd-knob-lbl').textContent);
+     }
+     return errors;
+    });
+    assert.deepEqual(misaligned,[],width+' '+view+' dial geometry');
     if(view==='compact')assert(await glue.locator('.vd-dev-body').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'compact scroll '+width);
    }
   }
@@ -116,6 +131,39 @@ async function renderBus({rate,type}){
    return gradients.size;
   });
   assert.equal(shapes,10);
+  // A centred SVG can still look crooked when the CSS rim has a different origin.
+  const defects=await p.evaluate(()=>{
+   const api=VigilioDAW.appearance,issues=[];
+   const luminance=rgb=>{
+    const c=rgb.match(/[0-9.]+/g).slice(0,3).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+    return c[0]*.2126+c[1]*.7152+c[2]*.0722;
+   };
+   for(const light of [false,true])for(const knob of surface.AP_SKINS){
+    api.reset();
+    api.apply({...(light?surface.apLook(surface.AP_LOOKS.daylight):api.getSnapshot()),knob});
+    const dial=document.querySelector('#vdChainHost [data-devtype=gluebus] .ds-face .vd-knob-dial');
+    if(knob==='classic'){
+     const origin=getComputedStyle(dial).backgroundImage.match(/circle[^,]* at ([^,]+)/);
+     if(origin&&!['center','50% 50%'].includes(origin[1]))issues.push('rim '+origin[1]);
+     continue;
+    }
+    const a=luminance(getComputedStyle(dial.querySelector('.vd-knob-pin')).stroke);
+    const b=luminance(getComputedStyle(dial.querySelector('.vd-knob-cap')).fill);
+    if((Math.max(a,b)+.05)/(Math.min(a,b)+.05)<3)issues.push('contrast '+knob+' '+light);
+   }
+   api.reset();
+   const meter=document.querySelector('#vdChainHost [data-devtype=gluebus] .vd-gr-dial');
+   const needle=meter.querySelector('.gr-hand'),bounds=meter.querySelector('svg').getBoundingClientRect();
+   needle.style.transition='none';
+   for(const db of [0,1,2,3,4,6,8,10,15,20,30]){
+    surface.showReduction(meter,-db);
+    const r=needle.getBoundingClientRect();
+    if(!r.width||r.bottom>=bounds.bottom||r.top<=bounds.top)issues.push('needle clipped at '+db);
+   }
+   surface.showReduction(meter,null);needle.style.removeProperty('transition');
+   return issues;
+  });
+  assert.deepEqual(defects,[]);
   await p.evaluate(()=>VigilioDAW.appearance.reset());
   await glue.locator('.ds-view').selectOption('expert');
   const locator=glue.locator('.ds-inspect select');

@@ -1,4 +1,4 @@
-/* Vigilio Help Catalog v251 */
+/* Vigilio Help Catalog v252 */
 (() => {
  'use strict';
 
