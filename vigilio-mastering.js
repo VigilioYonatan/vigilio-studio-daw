@@ -1,4 +1,4 @@
-/* Vigilio Mastering v255 */
+/* Vigilio Mastering v256 */
 // This class is also serialized into the live processor and the export worker.
 // All buffers and filter coefficients are built on configuration, never per frame.
 window.VigilioMasterBands=class VigilioMasterBands{
@@ -380,7 +380,7 @@ window.VigilioMastering=(()=>{
    btn(buttons,'Descartar cambios',()=>{load();limitUI();bandsUI();output.disabled=busy||!data;message('Ajustes recuperados del proyecto.')});
   }
   function limitUI(){
-   lim.replaceChildren();const controls=bar(lim);
+   lim.replaceChildren();lim.classList.add('hw-limiter');const controls=bar(lim);
    input(controls,'Limitador',master,'limiterOn',null,null,null,mark);
    pick(controls,'Perfil',modes,master.limMode,k=>{master.limMode=k;mark();limitUI()});
    note(lim,hints[master.limMode]);
@@ -397,10 +397,23 @@ window.VigilioMastering=(()=>{
     readout.textContent=master.limiterOn?'Techo '+master.ceilDb.toFixed(2)+' dBTP · margen configurado '+master.limGuard.toFixed(2)+' dB · escala de ajuste':'Limitador desactivado';
    }
    ceiling();
-   const params=bar(lim);
+   const params=bar(lim);params.classList.add('hw-trims');
    lim.onchange=ceiling;
    for(const [name,k,min,max,step] of [['Techo dBTP','ceilDb',-12,-.1,.1],['Margen dB','limGuard',0,2,.01],['Anticipación ms','limLook',1,10,.5],['Release ms','limRelease',20,500,5],['Auto %','limAuto',0,100,1]])
-    input(params,name,master,k,min,max,step,mark).disabled=k==='limLook'&&master.limMode==='lowLatency';
+   {
+    const cell=add(params,'div'),slider=Object.assign(document.createElement('input'),{type:'range',min,max,step,value:master[k]});
+    function sync(){
+     slider.value=master[k];
+     slider.style.setProperty('--fill',100*(slider.valueAsNumber-min)/(max-min)+'%');
+     slider.setAttribute('aria-valuetext',slider.value+' '+(name.split(' ').pop()));
+    }
+    const number=input(cell,name,master,k,min,max,step,()=>{sync();mark()});
+    sync();
+    slider.setAttribute('aria-label',k==='ceilDb'?'Deslizador de techo':'Deslizador '+name);
+    slider.disabled=number.disabled=k==='limLook'&&master.limMode==='lowLatency';
+    slider.oninput=()=>{master[k]=slider.valueAsNumber;number.value=slider.value;sync();mark();ceiling()};
+    cell.append(slider);
+   }
    note(lim,'El perfil adaptativo detecta a 8×. Los otros perfiles detectan a 4×. La reducción indica la acción del limitador y la protección final. El redondeo de Soft Clip y Aggressive se aplica antes del detector.');
    actions(lim);
   }

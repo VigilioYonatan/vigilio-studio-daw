@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v255">
+<meta name="vigilio-release" content="v256">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -6368,6 +6368,196 @@ body dialog#vdNoteRack .nr-list i:after{content:"";position:absolute;inset:-2px 
  body dialog#vdModPanel .mc{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
+<style id="vd-hardware">
+[data-ds-view] [data-chassis] :is(button.hw-key,button.ds-segment,.si-switch button){
+ display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.25
+}
+#vdChainHost [data-ds-view=compact] .vd-console .ds-meter[data-source]{display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:4px;align-items:center}
+#vdChainHost [data-ds-view=compact] .hw-sources{display:grid;grid-template-columns:1fr 1fr;margin:0}
+#vdChainHost [data-ds-view=compact] .vd-console .ds-meter-mode{right:78px}
+#vdChainHost [data-ds-view=compact] .vd-console .ds-selector{padding:1px;gap:1px}
+#vdChainHost [data-ds-view=compact] .vd-console button.ds-segment{padding:3px 1px;min-height:23px}
+#vdChainHost [data-ds-view=compact] .vd-console .vd-gr-dial svg{height:66px}
+#vdChainHost [data-ds-view=compact] .vd-console .ds-face{gap:1px;padding-block:1px}
+#vdChainHost [data-ds-view=compact] .vd-console .ds-zone{padding-block:2px}
+.hw-limiter{padding:7px;min-width:0;display:grid;gap:6px}
+.hw-output{background:var(--vd-app);border:1px solid var(--vd-border);border-radius:5px;padding:6px}
+#s3uPanel .hw-output label{display:grid;grid-template-columns:3ch minmax(0,1fr) 12ch;align-items:center;gap:7px;font:600 11px var(--vd-mono);color:var(--vd-text)}
+.hw-output output{text-align:right}
+.hw-output meter{width:100%;height:16px}
+body dialog#vMasterLab[open] .hw-limiter .hw-trims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:7px}
+body dialog#vMasterLab[open] .hw-trims>div{display:grid;align-content:center;padding:7px;border-radius:5px;min-width:0;background:var(--vd-panel);border:1px solid var(--vd-border)}
+body dialog#vMasterLab[open] .hw-trims label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+body dialog#vMasterLab[open] .hw-trims input[type=range]{min-width:0;width:100%;margin:3px 0 0;padding:0;border:0;accent-color:var(--vd-hl);min-height:26px}
+body dialog#vMasterLab[open] .hw-trims input[type=range]:disabled{opacity:.45}
+body:is([data-finish=hybrid],[data-finish=hardware]) dialog#vMasterLab[open] .plate.hw-limiter{background:var(--hw-metal)!important}
+body:is([data-finish=hybrid],[data-finish=hardware]) .hw-limiter .ceilingMap{box-shadow:var(--hw-recess)}
+body:is([data-finish=hybrid],[data-finish=hardware]) .hw-master .vd-master-bank{background:var(--hw-metal);box-shadow:var(--hw-raised);border-radius:6px}
+body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) .hw-master .vd-knob-dial{background:radial-gradient(circle at center,#424952 0%,#15191f 37%,#989fa5 42%,#252a2e 46%,transparent 49%)}
+body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) .hw-master .vd-knob-cap{fill:transparent}
+body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) .hw-master .vd-knob-pin{stroke:var(--hw-pointer)}
+/* Physical surfaces. Pigments inherit the workspace; the light and scale stay fixed. */
+.hw-sources{display:flex;gap:3px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+[data-ds-view] .hw-sources .hw-key{
+ font:700 11px var(--vd-mono);padding:3px;flex:1;max-width:58px;min-width:30px;
+ min-height:24px;color:var(--vd-muted);background:var(--vd-app);border:1px solid var(--ds-line);border-radius:4px
+}
+[data-ds-view] .hw-sources .hw-key[aria-pressed=true]{color:var(--vd-text);border-color:var(--vd-hl);background:var(--vd-elev)}
+.ds-meter[data-source] .vd-gr-dial{position:relative}
+.ds-meter[data-source] .ds-digital{inset:0}
+.ds-meter[data-source]:not([data-source=GR]) .ds-digital i:before{transform-origin:left;background:var(--vd-hl)}
+.ds-meter[data-source] .ds-digital span{font-size:clamp(11px,2.5cqi,15px)}
+.ds-meter[data-source] .ds-digital{padding-inline:7%}
+[data-ds-view] .ds-meter[data-source] .vd-gr-dial svg text:last-child{font-size:12px}
+.hw-reels,.hw-motor{display:none}
+[data-chassis],.hw-limiter{
+ --hw-ink:var(--vd-hl);--hw-tint:color-mix(in srgb,var(--hw-ink) 7%,var(--vd-panel));
+ --hw-grain:repeating-linear-gradient(0deg,#ffffff04 0 1px,#00000004 1px 2px,transparent 2px 4px);
+ --hw-metal:var(--hw-grain),linear-gradient(110deg,#fff1,transparent 45%,#0001),linear-gradient(var(--hw-tint),var(--vd-panel));
+ --hw-raised:inset 0 1px #ffffff36,inset 0 -1px #0004,0 1px 2px #0004;
+ --hw-recess:inset 0 2px 4px #0006,0 1px #ffffff20;
+ --hw-cap:radial-gradient(circle at 35% 24%,#626873,#292e36 54%,#15171f 80%);
+ --hw-pointer:#fff3ce;
+ --hw-trim:conic-gradient(from 22deg,#60646b,#17191d 18%,#aaaeb1 36%,#414852 57%,#151619 66%,#c5c9ca 86%,#60646b);
+ --hw-thumb:linear-gradient(90deg,#33383f,#969da1 12%,#535963 31%,#222631 45%,#fff5cd 46% 54%,#33363d 55%,#595e65 88%,#14161a);
+}
+[data-chassis]:is([data-chassis=tape],[data-chassis=sat],[data-chassis=amp]){--hw-ink:var(--ds-warm);--hw-cap:radial-gradient(circle at 36% 22%,#57504a,#312922 43%,#120f0f 83%)}
+[data-chassis]:is([data-chassis=comp],[data-chassis=rider],[data-chassis=deesser]){
+ --hw-cap:radial-gradient(ellipse at 40% 16%,#fff6,transparent 72%),conic-gradient(from 27deg,#b8bbbe,#818a94,#f3f6fa,#98a1ab,#e3e7ee,#b8bbbe);
+ --hw-pointer:#101522
+}
+[data-chassis=gluebus]{--hw-cap:linear-gradient(145deg,#474954,#17191c 46%,#0f1011 68%,#37383f)}
+[data-chassis=trans],[data-chassis=transient]{--hw-ink:var(--ds-warm)}
+[data-chassis=gate]{--hw-ink:var(--vd-hl)}
+@media(forced-colors:none){
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-ds-view] :is(.ds-face,.si-ride,.vd-amp-pedals .vd-pedal),
+ body:is([data-finish=hybrid],[data-finish=hardware]) .hw-limiter{
+  background:var(--hw-metal);box-shadow:var(--hw-raised);border-radius:6px;
+ }
+ body[data-finish=hardware] [data-ds-view] [data-chassis]{background:var(--hw-metal)}
+ body[data-finish=hardware] [data-ds-view] [data-chassis] .ds-face{
+  background:radial-gradient(circle at 8px 8px,#777 1px,#111 2px,#888 2.8px,transparent 3px),
+   radial-gradient(circle at calc(100% - 8px) 8px,#777 1px,#111 2px,#888 2.8px,transparent 3px),var(--hw-metal)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) [data-ds-view] [data-chassis] .vd-knob[data-size] .vd-knob-dial{
+  background:radial-gradient(circle closest-side at center,#0009 56%,#0007 65%,#ffffff14 72%,transparent 74%);
+  isolation:isolate;border-radius:50%
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) [data-ds-view] [data-chassis] .vd-knob[data-size] .vd-knob-dial:before{
+  content:"";position:absolute;inset:19%;pointer-events:none;z-index:-1;border-radius:50%;
+  border:clamp(1px,.43cqi,3px) solid transparent;
+  background:var(--hw-cap) padding-box,var(--hw-trim) border-box;
+  box-shadow:inset 0 1px 2px #ffffff45,inset 0 -2px 3px #0005,1px 2px 3px #0009
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) [data-ds-view] [data-chassis] .vd-knob[data-size] .vd-knob-cap{stroke:none}
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) [data-ds-view] [data-chassis] .vd-knob[data-size] .vd-knob-pin{
+  stroke:var(--hw-pointer);stroke-width:1.7;stroke-dasharray:0 2.6 12;stroke-linecap:butt
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) [data-ds-view] [data-chassis] .vd-knob[data-size=macro] .vd-knob-dial:before{
+  box-shadow:inset 0 1px 2px #ffffff62,inset 0 -3px 5px #0008,1px 3px 3px #000b,2px 5px 7px #0005
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-ds-view] [data-chassis] .vd-knob[data-size] .vd-knob-val{
+  font-variant-numeric:tabular-nums;color:var(--vd-text);letter-spacing:.01em
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] :is(.ds-scope,.si-ride,.ds-comp,.vd-fx-cv,.vd-gr-dial,.si-spectrum,.si-eq-head){
+  border-radius:5px;box-shadow:var(--hw-recess)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] .ds-selector{gap:3px;padding:4px;background:var(--vd-app)}
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-button]) [data-ds-view] [data-chassis] :is(.ds-segment,.hw-key,.si-switch button,.vd-sw,button.dyn-switch){
+  border:1px solid var(--vd-border-hi);border-radius:4px;background:linear-gradient(#ffffff0c,#0001),var(--vd-elev);
+  box-shadow:var(--hw-raised);color:var(--vd-text)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-ds-view] [data-chassis] .ds-segment{flex:auto}
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-button]) [data-ds-view] [data-chassis] :is(.ds-segment,.hw-key,.si-switch button,.vd-sw,button.dyn-switch):is(.on,[aria-pressed=true],:active){
+  color:var(--vd-text);border-color:var(--vd-hl);background:color-mix(in srgb,var(--vd-hl) 16%,var(--vd-panel));
+  box-shadow:inset 0 1px 3px #0006,inset 0 -2px var(--vd-hl)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-switch]) [data-ds-view] [data-chassis] .vd-sw .vd-sw-led{
+  box-shadow:var(--hw-recess);width:24px;height:14px
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-switch]) [data-chassis] .vd-sw .vd-sw-led:before{
+  width:9px;height:9px;box-shadow:var(--hw-raised);background:linear-gradient(140deg,#fff,#7d8892)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-fader]) .hw-trims input[type=range]{appearance:none;background:transparent!important}
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-fader]) .hw-trims input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--vd-hl) var(--fill,0%),var(--vd-border-hi) var(--fill,0%));height:5px;border-radius:4px}
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-fader]) .hw-trims input[type=range]::-moz-range-track{background:var(--vd-border-hi);height:5px}
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-fader]) .hw-trims input[type=range]::-moz-range-progress{background:var(--vd-hl)}
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-fader]) :is([data-chassis] .ds-fader,.hw-trims input[type=range])::-webkit-slider-thumb{
+  width:17px;height:21px;background:var(--hw-thumb);margin-top:-8px;border:1px solid #101218;border-radius:3px;box-shadow:var(--hw-raised)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-fader]) :is([data-chassis] .ds-fader,.hw-trims input[type=range])::-moz-range-thumb{
+  width:17px;height:21px;background:var(--hw-thumb);border:1px solid #101218;border-radius:3px;box-shadow:var(--hw-raised)
+ }
+ /* A fixed bezel and glass. Only the needle and numerals move. */
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] .ds-meter:not(.is-digital) .vd-gr-dial{
+  position:relative;border:4px ridge #484b4d;color:#33261a;
+  background:linear-gradient(165deg,#fff5,transparent 40%),radial-gradient(ellipse at bottom,#ffefc5,#edd098 85%,color-mix(in srgb,var(--vd-hl) 20%,#ac9168));
+  box-shadow:inset 0 3px 7px #36160696,0 1px 1px #fff4,0 -1px 2px #0009
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] .ds-meter:not(.is-digital) .vd-gr-dial svg>path:first-child{stroke:#ad3b1f}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] .ds-meter:not(.is-digital) .vd-gr-dial svg>path:nth-child(2){stroke:#4d3822}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] .ds-meter:not(.is-digital) .vd-gr-dial .gr-hand{fill:#971e15;stroke:#721d10}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] .ds-meter[data-source]:not([data-source=GR]) .vd-gr-dial svg>path:first-child{stroke:#4d3822}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] .ds-meter[data-source]:not([data-source=GR]) .vd-gr-dial svg>path:nth-child(2){stroke:#4d3822}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] .ds-meter:not(.is-digital) .vd-gr-dial rect{fill:#30281f}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] .ds-meter:not(.is-digital) .vd-gr-dial :is(text:last-child,text:nth-last-child(2)){fill:#fff3ca}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] .ds-meter:not(.is-digital) .ds-meter-mode{color:#382c1c;top:4px;right:4px}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] .ds-meter:not(.is-digital) .ds-meter-mode:hover{background:#fff4da}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis=amp] .vd-pedal{
+  background:linear-gradient(165deg,color-mix(in srgb,var(--pedal,#879198) 17%,var(--vd-panel)),var(--vd-panel) 72%);
+  border-top:3px solid var(--pedal,#879198)
+ }
+ [data-ampsel$=":fuzz"]{--pedal:#dc7a3e}
+ [data-ampsel$=":wah"]{--pedal:#90b67a}
+ [data-ampsel$=":phaser"]{--pedal:#8c8ad4}
+ [data-ampsel$=":spring"]{--pedal:#56a4b5}
+ [data-ampsel$=":delay"]{--pedal:#ce9768}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis=amp] .vd-pedal.sel{outline:2px solid var(--vd-hl);outline-offset:1px}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis=amp] .vd-pedal.on .vd-pedal-hd strong:before{
+  content:"";display:inline-block;background:var(--vd-hl);height:7px;width:7px;border-radius:50%;margin-right:6px;box-shadow:0 0 4px var(--vd-hl)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] .hw-motor{
+  display:flex;align-items:center;gap:10px;margin:5px 8px 8px;color:var(--vd-text);font:11px var(--vd-mono)
+ }
+ .hw-motor i{flex:1;position:relative;height:18px;background:linear-gradient(transparent 40%,#101317 40% 60%,transparent 60%),repeating-linear-gradient(90deg,var(--ds-line) 0 1px,transparent 1px 5%)}
+ .hw-motor i:after{content:"";position:absolute;inset-block:-2px;left:var(--ride,50%);width:17px;transform:translateX(-50%);box-shadow:var(--hw-raised);background:var(--hw-thumb);border-radius:3px}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis=tape] .hw-reels{
+  display:flex;justify-content:space-evenly;align-items:center;padding:5px 0;background:var(--hw-metal);color:var(--vd-text);font:11px var(--vd-mono)
+ }
+ .hw-reels i{
+  width:clamp(32px,9cqi,58px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,#121417 7%,#b4b6b9 8% 13%,#22272d 14% 17%,transparent 18% 45%,#1a1816 46% 58%,#9da4ac 60% 62%,#36383a 63% 68%,transparent 69%),
+   repeating-conic-gradient(#101216 0deg 42deg,transparent 43deg 120deg),var(--hw-trim)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis=gate] [data-voice-meter],
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis=deesser] [data-voice-meter]{height:20px;min-width:35%;flex:1}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] [data-voice-meter]::-webkit-meter-bar{background:var(--vd-app);box-shadow:var(--hw-recess);border:none;border-radius:3px}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] [data-voice-meter]::-webkit-meter-optimum-value{background:repeating-linear-gradient(90deg,transparent 0 5px,#0007 5px 6px),var(--hw-ink)}
+ body[data-finish=minimal] [data-ds-view] [data-chassis] :is(.vd-knob[data-size] .vd-knob-dial,.ds-face,.ds-scope,.vd-gr-dial,.vd-pedal){background-image:none;box-shadow:none}
+ body[data-finish=minimal]:not([data-ap-knob]) [data-ds-view] [data-chassis] .vd-knob[data-size] .vd-knob-cap{fill:var(--vd-panel)}
+ body[data-finish=minimal] [data-ds-view] [data-chassis]{background:var(--vd-panel)}
+}
+@keyframes hw-wind{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-ap-motion]):is([data-finish=hardware],[data-finish=hybrid]) .hw-reels.running i{animation:hw-wind var(--spin,3s) linear infinite}
+ body:not([data-ap-motion]) .hw-motor i:after{transition:left 90ms linear}
+}
+body[data-ap-motion] .gr-hand{transition:none}
+@media(pointer:coarse){
+ body dialog#vMasterLab[open] .hw-trims input[type=range]{min-height:44px}
+ #vdChainHost [data-ds-view=compact] .vd-console .ds-meter[data-source]{grid-template-columns:minmax(0,1fr) 92px}
+ #vdChainHost [data-ds-view=compact] .vd-console .ds-meter-mode{right:96px}
+ #vdChainHost [data-ds-view=compact] .vd-console button.ds-segment{min-height:44px}
+}
+@media(pointer:coarse){
+ [data-ds-view] [data-chassis] :is(.hw-sources button.hw-key,button.ds-segment,.vd-sw,.si-switch button,.ds-fader){min-height:44px}
+ [data-ds-view] [data-chassis] .vd-knob[data-size] .vd-knob-dial{min-width:44px;min-height:44px}
+}
+@container dsface (max-width:480px){
+ [data-ds-view] [data-chassis] .ds-face:has(.hw-sources){grid-template-columns:1fr 1fr}
+ [data-ds-view] [data-chassis] .ds-face>.ds-meter[data-source]{grid-column:1/-1;grid-row:1}
+}
+</style>
 </head>
 <body>
 <script>
@@ -7063,6 +7253,10 @@ body dialog#vdNoteRack .nr-list i:after{content:"";position:absolute;inset:-2px 
     <label>Drive <input id="s3uSatDrive" type="range" min="0" max="100" step="1" value="0" style="width:76px"></label>
     <label>Techo <input type="number" id="s3uCeilDb" min="-12" max="-0.1" step=".1" value="-1" style="width:64px"> dBTP</label>
    </div>
+   <div class="hw-output" aria-label="Medición de salida y reducción del máster" role="group">
+     <label>OUT <meter aria-label="Pico de salida" min="-60" max="6" low="-18" high="0" optimum="-12" value="-60" id="hwLimitPeak"></meter><output>—</output></label>
+     <label>GR <meter aria-label="Reducción del limitador en dB" min="0" max="24" low="3" high="9" optimum="0" value="0" id="hwLimitGR"></meter><output>—</output></label>
+    </div>
    <div class="s3u-row">
     <button type="button" id="s3uLimiterOn" class="vd-device-button" aria-pressed="true">Limitador</button>
     <label>Release <input type="number" id="s3uLimiterRelease" min="20" max="500" step="5" value="55" style="width:50px"> ms</label>
@@ -7071,7 +7265,7 @@ body dialog#vdNoteRack .nr-list i:after{content:"";position:absolute;inset:-2px 
     <button id="s3uMasterLab" type="button" class="cyan">Mastering Lab ↗</button>
    </div>
    <div class="s3u-row" style="flex-wrap:wrap;gap:7px">
-    <b>True Peak 4×</b>
+    <b>True Peak</b>
     <label title="Anticipación del limitador. Cambia la latencia. Ajusta con el transporte detenido.">Lookahead <input type="number" id="s3uLimiterLook" min="1" max="10" step=".5" style="width:50px"> ms</label>
     <label title="Prolonga el release con reducción sostenida">Auto release <input type="number" id="s3uLimiterAuto" min="0" max="100" step="1" style="width:50px"> %</label>
     <label title="Margen adicional bajo el techo para los picos reconstruidos">Margen <input type="number" id="s3uLimiterGuard" min="0" max="2" step=".01" style="width:55px"> dB</label>
@@ -8716,6 +8910,10 @@ Ajusta estos valores desde los controles del DAW o en una copia del JSON. Conser
 
 ## Personalización de perillas y mezcla limpia en Vigilio
 
+En **Apariencia → Controles → Acabado de dispositivos**, Hybrid combina materiales y gráficas. Hardware extiende el acabado al chasis. Modern mantiene el estilo anterior y Minimal reduce los relieves. El acabado se guarda en las preferencias.
+
+En Glue Compressor Pro, GR indica reducción en dB. IN y OUT indican picos de muestra en dBFS. VU muestra la salida rectificada media de unos 300 ms y toma como cero un seno de −18 dBFS de pico. Para comprobar picos entre muestras usa el limitador del máster. El indicador móvil de V-Rider muestra la corrección aplicada y se controla desde los faders de nivel.
+
 ### Empieza por el encargo y fija sus parámetros
 
 - Si el usuario da BPM, compás, tonalidad, duración o estructura, usa esos valores en el proyecto. Los 174 BPM del ejemplo DnB y los 100 BPM del ejemplo de chicha son puntos de partida cuando corresponden al encargo. Al cambiar tempo, actualiza `bpm`, el evento inicial de `tempoMap`, locators, loops y clips afectados. Si quieres conservar un archivo de audio a su tempo original, conserva el BPM de origen del clip y configura Warp según el material. Comprueba la transición de cada cambio de tempo y la duración exportada.
@@ -9707,7 +9905,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1173 parámetros de 48 familias en v255. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1173 parámetros de 48 familias en v256. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -18216,6 +18414,13 @@ function startMeters(){
   if($u('s3uClipLed')){$u('s3uClipLed').classList.toggle('hot',clipHold);$u('s3uClipLed').querySelector('b').textContent=clipHold?'CLIP!':'OK';}
   const inputPeak=meter?.prePeak??preLimLin;
   const preLimDb=inputPeak>1e-6?20*Math.log10(inputPeak):-90, grDb=meter?Math.max(0,-20*Math.log10(Math.max(1e-8,meter.gain))):0;
+  if(_uVis){
+   const peakBar=$u('hwLimitPeak'),reductionBar=$u('hwLimitGR');
+   peakBar.value=Number.isFinite(peakDb)?peakDb:-60;
+   peakBar.nextElementSibling.textContent=$u('s3uPeakDb').textContent;
+   reductionBar.value=meter&&M.limiterOn!==false?grDb:0;
+   reductionBar.nextElementSibling.textContent=meter&&M.limiterOn!==false?grDb.toFixed(1)+' dB':'—';
+  }
   updateMasterProcessorLabel(activeChain);
   if($u('s3uPreLimDb'))$u('s3uPreLimDb').textContent=preLimDb<=-80?'-∞ dB':preLimDb.toFixed(1)+' dB';
   if($u('s3uLimGrDb'))$u('s3uLimGrDb').textContent=(grDb>0.05?'-'+grDb.toFixed(1):'0.0')+' dB';
@@ -18767,6 +18972,7 @@ const AppearanceRegistry=Object.freeze({
  grid:{default:null,validate:nullablePrefs(apStrictRange(.6,2))}, pianoGrid:{default:null,validate:nullablePrefs(apStrictRange(.65,1.7))},
  palette:{default:'original',validate:prefChoice(...Object.keys(AP_TRACKS))},
  clipCorners:{default:null,validate:nullablePrefs(apStrictRange(0,10))}, labels:{default:true,validate:prefBool},
+ finish:{default:'hybrid',validate:prefChoice('hybrid','hardware','modern','minimal')},
  studioSurface:{default:true,validate:prefBool},prWarnings:{default:true,validate:prefBool},
  prLaneHeight:{default:62,validate:apStrictRange(50,134)},
  noteNames:{default:true,validate:prefBool}, velocityColor:{default:false,validate:prefBool}, ghostOpacity:{default:null,validate:nullablePrefs(apStrictRange(.1,.75))},
@@ -22192,7 +22398,8 @@ function registerVdDynamics(fields,curveAnchors){
     this.monitor=0;
     this.meters=o.processorOptions?.meter;
     this.levels=this.meters&&type==='gluebus';
-    this.data=new Float32Array(this.channels.length+(this.levels?2:0));
+    this.data=new Float32Array(this.channels.length+(this.levels?3:0));
+    if(this.levels){this.rectOut=0;this.vuRing=new Float32Array(6);this.vuIndex=0;}
     this.port.onmessage=e=>{if(e.data==='dispose')this.done=true;else this.monitor=e.data|0;};
    }
    process(inputs,outputs,p){
@@ -22266,14 +22473,25 @@ function registerVdDynamics(fields,curveAnchors){
     }
     // Tap actual stereo sample peaks only in the monitored live bus. Never modify PCM.
     if(this.levels){
-     let ip=this.data[1],op=this.data[2];
+     let ip=this.data[1],op=this.data[2],ro=this.rectOut;
      for(let i=0;i<left.length;i++){
-      if(L)ip=Math.max(ip,Math.abs(L[i]),Math.abs(R[i]));
-      op=Math.max(op,Math.abs(left[i]),Math.abs(right[i]));
+       const a=L?Math.abs(L[i]):0,b=L?Math.abs(R[i]):0,c=Math.abs(left[i]),e=Math.abs(right[i]);
+       ip=Math.max(ip,a,b);op=Math.max(op,c,e);
+       ro+=c+e;
      }
-     this.data[1]=ip;this.data[2]=op;
+     this.data[1]=ip;this.data[2]=op;this.rectOut=ro;
     }
     if(this.meters&&(this.count+=left.length)>=sr/20){
+     if(this.levels){
+      // Average six ~50 ms windows on the audio clock, independent of UI refresh.
+      // Mean absolute stereo output, calibrated to sine peak (pi / 2).
+      this.vuRing[this.vuIndex]=this.rectOut/(2*this.count);
+      this.vuIndex=(this.vuIndex+1)%6;
+      let sum=0;
+      for(let j=0;j<6;j++)sum+=this.vuRing[j];
+      this.data[3]=sum*Math.PI/12;
+      this.rectOut=0;
+     }
      this.count=0;
      for(let j=0;j<b.length;j++){this.data[j]=b[j].on?b[j].change:0;b[j].change=0;}
      this.port.postMessage(this.data);
@@ -23659,6 +23877,7 @@ function enabledGlueKeys(project,track){
       const h=history[i]*mid/18;
       g.fillStyle=h>0?pal.accent:pal.hot;g.fillRect(i*col,mid,col*.85,-h);
      }
+     cv.parentElement.style.setProperty('--ride',clamp(data,-18,18)/36*100+50+'%');
      cv.parentElement.querySelector('output').textContent=(data>0?'+':'')+data.toFixed(1)+' dB';
     }
    };
@@ -23871,6 +24090,7 @@ function clearDynamicsMeters(){
  }
  for(const cv of document.querySelectorAll('[data-rider-meter]')){
   cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+  cv.parentElement.style.removeProperty('--ride');
   cv.parentElement.querySelector('output').textContent='— dB';
  }
  for(const meter of document.querySelectorAll('[data-voice-meter]')){
@@ -26683,8 +26903,62 @@ function grDial(){
    <text x="117" y="96" fill="#88a7bf">GR</text><text x="164" y="96" font-family="monospace" font-size="14" fill="#fafbff">— dB</text>
   </svg></div>`;
 }
+// Display modes are local to the mounted panel. No project or audio writes.
+const busMeters=new WeakMap();
+function mountBusMeter(dial,box){
+ const bar=document.createElement('div'),svg=dial.querySelector('svg'),read=dial.querySelector('.ds-digital');
+ const labels=[...svg.querySelectorAll('text')],unit=labels.at(-2),out=labels.at(-1);
+ const gr=grScale.slice().reverse(),peak=[-60,-48,-36,-24,-18,-12,-9,-6,-3,0,6],vu=[-30,-20,-12,-8,-6,-4,-2,-1,0,1,3];
+ const modes=[
+  ['GR',apLanguage('Reducción de ganancia','Gain reduction'),gr],
+  ['IN',apLanguage('Pico de entrada','Input peak'),peak],
+  ['OUT',apLanguage('Pico de salida','Output peak'),peak],
+  ['VU',apLanguage('Salida · media rectificada de 300 ms aprox. · 0 VU = seno a −18 dBFS pico','Output · ~300 ms rectified average · 0 VU = −18 dBFS peak sine'),vu]
+ ];
+ bar.className='hw-sources';bar.role='group';bar.setAttribute('aria-label',apLanguage('Señal del medidor','Meter source'));
+ const hand=dial.querySelector('.gr-hand');
+ let selected=0,last=null,lastText='';
+ function paint(){
+  if(!selected)return;
+  const ticks=modes[selected][2],isVu=selected===3;
+  const sample=last?.[selected];
+  const db=sample>0?20*Math.log10(sample)+(isVu?18:0):-Infinity;
+  const suffix=isVu?' VU':' dBFS',text=(!last?'—':Number.isFinite(db)?db.toFixed(1):'−∞')+suffix;
+  if(lastText===text)return;
+  lastText=text;
+  const level=clamp(db,ticks[0],ticks[10]),j=Math.max(1,ticks.findIndex(n=>n>=level));
+  const pos=(j-1+(level-ticks[j-1])/(ticks[j]-ticks[j-1]))/10;
+  hand.style.transform='rotate('+(-52+104*pos)+'deg)';
+  out.textContent=text;read.querySelector('span').textContent=text;
+  read.querySelector('i').style.setProperty('--ds-gr',pos);
+  dial.setAttribute('aria-valuenow',level);dial.setAttribute('aria-valuetext',text);
+ }
+ function select(i){
+  const [name,desc,ticks]=modes[i];
+  selected=i;lastText='';delete dial.dataset.gr;
+  box.dataset.source=name;
+  [...bar.children].forEach((btn,j)=>btn.setAttribute('aria-pressed',String(j===i)));
+  dial.setAttribute('aria-label',desc);dial.setAttribute('aria-valuemin',ticks[i?0:10]);dial.setAttribute('aria-valuemax',ticks[i?10:0]);
+  // The SVG marks are stored right to left. Keep every scale on the same pivot.
+  for(let k=0;k<11;k++)labels[k].textContent=ticks[10-k];
+  unit.textContent=read.firstElementChild.textContent=name;
+  out.setAttribute('x',i?165:164);unit.setAttribute('x',i?113:117);
+  out.style.fontSize=i?'10px':'';
+  read.querySelectorAll('small').forEach((el,k)=>el.textContent=i?ticks[k*5]:[30,15,0][k]);
+  if(i)paint();else showReduction(dial,last?.[0]);
+ }
+ modes.forEach(([key,name],i)=>{
+  const btn=psButton(key,()=>select(i),'hw-key');btn.title=name;btn.setAttribute('aria-label',name);bar.append(btn);
+ });
+ box.append(bar);
+ busMeters.set(dial,{get mode(){return selected;},push(data){
+  last=data;
+  paint();
+ }});
+ select(0);
+}
 function showReduction(dial,value){
- if(!dial)return;
+ if(!dial||busMeters.get(dial)?.mode)return;
  const amount=Number.isFinite(value)?Math.max(0,-value):null;
  const text=amount===null?'— dB':amount.toFixed(1)+' dB';
  if(dial.dataset.gr===text)return;
@@ -27590,6 +27864,7 @@ const studioDynamics=(()=>{
   if(!s)return;
   for(const tap of s.taps||[])try{tap.src.disconnect(tap.an);}catch{}
   if(s.split){try{s.source.scopePair.after.disconnect(s.split);}catch{}s.split=null;}
+  s.reels?.classList.remove('running');
   s.taps=null;s.source=null;s.points=0;s.start=0;s.last=0;
  }
  function attach(s,nd){
@@ -28201,6 +28476,14 @@ const studioInserts=(()=>{
  }
 
  function plot(cv,s){
+  if(s.reels){
+   const running=!!s.source&&playbackState.playing&&s.d.on!==false;
+   if(s.reels.classList.contains('running')!==running)s.reels.classList.toggle('running',running);
+   if(s.ips!==s.d.params.ips){
+    s.ips=s.d.params.ips;s.reels.style.setProperty('--spin',45/Math.max(1,s.d.params.ips)+'s');
+    s.reels.children[1].textContent=s.d.params.ips+' IPS';
+   }
+  }
   if(s.model)return response(cv,s);
   s.lastCurve=null;
   const {d,source:nd,taps,value}=s,p=d.params,type=d.type;
@@ -28303,6 +28586,12 @@ const studioInserts=(()=>{
    res?apLanguage('Arrastra los límites del detector.','Drag detector limits.'):
    apLanguage('Espectro mono · entrada en gris y salida en color · −96 a 0 dBFS','Mono spectrum · grey input and coloured output · −96 to 0 dBFS');
   cv.setAttribute('aria-label',cv.title);cv.role='img';
+  if(type==='tape'){
+   const reels=make('div','hw-reels');
+   reels.setAttribute('aria-hidden','true');
+   reels.innerHTML='<i></i><b>IPS</b><i></i>';
+   s.reels=reels;unit.prepend(reels);
+  }
   if(type==='tape'||comb){
    const help=cv.title;
    const hint=comb?apLanguage('Respuesta estática con el retardo fraccional y la mezcla actuales','Static response with current fractional delay and mix'):
@@ -28450,7 +28739,10 @@ const studioInserts=(()=>{
    meter.width=720;meter.height=114;
    const caption=make('div','si-eq-head');
    caption.append(make('span','',apLanguage('Δ Ganancia · 8 s','Δ Gain · 8 s')),row.querySelector('output'));
-   row.prepend(caption);
+   const motor=make('div','hw-motor');
+   motor.setAttribute('aria-hidden','true');
+   motor.innerHTML='<span>−18</span><i></i><span>+18</span>';
+   row.prepend(caption);row.append(motor);
    panel.prepend(row);
    const reference=panel.querySelector('[data-gluekey]');
    if(reference){
@@ -28790,6 +29082,7 @@ const studioSurface=(()=>{
    mode.innerHTML='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="'+(on?'M2 14a8 8 0 0 1 16 0M10 14l4-6':'M4 16v-5M8 16V4M12 16V7M16 16V9')+'"/></svg>';
   }
   update();box.append(mode);
+  if(device.type==='gluebus')mountBusMeter(dial,box);
  }
  function consoleGlue(panel,device){
   const grid=panel.querySelector(':scope > .dyn-grid'),meter=panel.querySelector('.ds-meter'),row=panel.querySelector('.dyn-row');
@@ -28837,6 +29130,7 @@ const studioSurface=(()=>{
  }
  function levels(panel,data){
   if(!panel)return;
+  busMeters.get(panel.parentElement.querySelector('.vd-gr-dial'))?.push(data);
   for(let i=0;i<2;i++){
    const el=panel.children[i],peak=data?.[i+1],db=peak>0?20*Math.log10(peak):-Infinity;
    const label=!data?'— dBFS':Number.isFinite(db)?db.toFixed(1)+' dBFS':'−∞ dBFS';
@@ -28934,7 +29228,11 @@ const studioSurface=(()=>{
   else if(isFx)studioInserts.mount(body,device);
   else studioInserts.performancePanel(body,track,floating);
   controls(body,track,device);
-  if(isFx)studioDynamics.mount(body,device);
+  if(isFx){
+   studioDynamics.mount(body,device);
+   const face=body.querySelector(':scope > :is(.vd-dyn,.vd-fx-body,[data-si])');
+   if(face)face.dataset.chassis=device.type;
+  }
   const viewKey=floating?'floating':'chain';
   if(!floating&&device)header.querySelector('.vd-ab-btn')?.setAttribute('aria-label',apLanguage('Comparar A y B','Compare A and B'));
   function change(mode){
@@ -62770,6 +63068,8 @@ function defaultSend(tr,side){
 function installMasterDials(){
  const card=$('s3uPanel').querySelector('.s3u-card');
  const rows=Array.from(card.querySelectorAll(':scope > .s3u-row'));
+ card.classList.add('hw-master');
+ card.dataset.chassis='limiter';
  const bank=document.createElement('div');bank.className='vd-master-bank';
  const specs=[
   ['GainDb','Gain',0,'dB','Nivel de entrada del máster.','GainVal'],
@@ -62786,7 +63086,7 @@ function installMasterDials(){
   const input=$('s3u'+key);
   bank.insertAdjacentHTML('beforeend',renderKnobHtml({label,value:input.value,def,min:+input.min,max:+input.max,step:+input.step,unit,prec:key==='LimiterGuard'?2:key==='LimiterLook'?1:0,bip:def===0&&+input.min<0}));
   const wrap=bank.lastElementChild,output=wrap.querySelector('output');
-  wrap.setAttribute('data-vd-standalone','');
+  wrap.dataset.size='standard';wrap.setAttribute('data-vd-standalone','');
   wrap.title=hint+' Arrastra en vertical · Mayús para ajuste fino · doble clic para restablecer.';
   input.type='range';input.classList.add('vd-knob-rng');input.style.width='100%';input.setAttribute('aria-label','Master · '+label);
   wrap.querySelector('input').replaceWith(input);
@@ -72134,6 +72434,7 @@ function apSkin(node,a){
  const knob=AP_KNOBS[a.knob];
  const fader=AP_FADER_SHAPES[a.fader];
  const fills=fader?.[1]||a.accent||'var(--vd-hl)';
+ node.dataset.finish=a.finish||'hybrid';
  for(const key of ['knob','fader','button','switch','led','pad']){
   if(a[key]==='classic')delete node.dataset['ap'+key[0].toUpperCase()+key.slice(1)];
   else node.dataset['ap'+key[0].toUpperCase()+key.slice(1)]=a[key];
@@ -72390,6 +72691,7 @@ const AP_FIELDS={
   ['density','Densidad','Density',['original','compact','spacious']]],
  controls:[
   ['studioSurface','Interfaz Studio · desactiva para usar la clásica','Studio interface · turn off for classic',true],
+  ['finish','Acabado de dispositivos','Device finish',['hybrid','hardware','modern','minimal']],
   ['knob','Perillas','Knobs',AP_SKINS],['fader','Faders','Faders',AP_FADERS],['button','Botones','Buttons',['classic','outline','soft','solid']],
   ['switch','Interruptores','Switches',['classic','accent','pill']],['led','Indicadores LED','LED indicators',['classic','square','bright']],
   ['pad','Pads','Pads',['classic','outline','round']]],
