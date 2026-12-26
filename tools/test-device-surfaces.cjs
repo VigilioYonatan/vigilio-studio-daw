@@ -1,15 +1,22 @@
 'use strict';
-// Optional VD_COMPARE_INDEX points to a prior release for an exact stereo render comparison.
+// Optional VD_COMPARE_INDEX points to a prior release for a sample-by-sample stereo comparison.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
 
 const processors=['comp','gluebus','gate','deesser','trans','transient','mb','multidyn'];
+const inserts=['eq8','dyneq','resonance','sat','tape','bassharm','combfb','colour','tune','harmony','doubler','vocalalign','denoise','dereverb','vocalclean','vocoder','rider'];
 async function renderBus({rate,type}){
  const ctx=new OfflineAudioContext(2,rate/4,rate);
  const d=surface.makeDefaultDevice(type);
  if(type==='gluebus')
  Object.assign(d.params,{threshold:-34,attack:2,release:250,analog:50,drive:10,mix:82});
  const track={id:'trk',devices:[d],kind:'audio',automation:{}},project={tracks:[track]};
+ const routed=type==='vocoder'||type==='vocalalign';
+ if(routed){
+  project.tracks.push({id:'guide',devices:[],kind:'audio',automation:{}});
+  Object.assign(d.params,{audioKey:1,audioKeyId:'guide'});
+ }
+ if(type==='eq8')Object.assign(d.params.bands[2],{on:true,g:4,f:431});
  await surface.prepareProductionFx(ctx,project,true);
  const src=ctx.createBufferSource(),map=new Map();
  src.buffer=ctx.createBuffer(2,rate/4,rate);
@@ -18,7 +25,10 @@ async function renderBus({rate,type}){
   for(let i=0;i<x.length;i++)x[i]=(i%173===0?.8:.31)*Math.sin((c+1)*i*2*Math.PI*431/rate);
  }
  src.start();
- surface.connectDeviceChain(ctx,track,src,ctx.destination,{project,devMap:map,offline:true,registerLive:false});
+ surface.connectDeviceChain(ctx,track,src,ctx.destination,{project,devMap:map,offline:true,registerLive:false,sidechainInput:routed?()=>src:null});
+ if(type==='colour'){
+  const {filter,level}=map.get(d.id).bands[0];filter.frequency.value=431;level.gain.value=.7;
+ }
  if(!map.has(d.id))throw Error('Missing insert '+type);
  const out=await ctx.startRendering();
  return [0,1].map(c=>{
@@ -43,7 +53,7 @@ async function renderBus({rate,type}){
    await p.reload();await p.waitForFunction(()=>window.surface&&window.__vdIdbRestored);
    await settle(p);await p.locator('dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
   }
-  const rates=[44100,48000,96000],prev=[],cases=processors.flatMap(type=>rates.map(rate=>({type,rate})));
+  const rates=[44100,48000,96000],prev=[],cases=processors.concat(inserts).flatMap(type=>rates.map(rate=>({type,rate})));
   if(process.env.VD_COMPARE_INDEX){
    await load(process.env.VD_COMPARE_INDEX);
    for(const cfg of cases)prev.push(await p.evaluate(renderBus,cfg));
@@ -94,7 +104,7 @@ async function renderBus({rate,type}){
   assert.equal(await project(),baseline);
   await p.setViewportSize({width:1366,height:768});
   await p.evaluate(()=>{
-   const m=surface,t=m.P.tracks[0];t.devices=t.devices.filter(d=>['gluebus','tape','util'].includes(d.type));
+   const m=surface,t=m.P.tracks[0];t.devices=t.devices.filter(d=>['gluebus','tape','rider','util'].includes(d.type));
    t.devices.find(d=>d.type==='gluebus').params.threshold=-40;m.renderDeviceChain();
   });
   const shapes=await p.evaluate(()=>{
@@ -121,7 +131,10 @@ async function renderBus({rate,type}){
   assert(await glue.locator('[data-devdel]').isVisible());
   await glue.locator('.ds-more').press('Escape');
   assert(!await glue.locator('[data-devdel]').isVisible());
-  const slider=p.locator('#vdChainHost [data-devtype=tape] .ds-fader').first();
+  const tape=p.locator('#vdChainHost [data-devtype=tape] [data-devp$=":drive"]');
+  const oldDrive=await tape.inputValue();await tape.press('ArrowRight');
+  assert.notEqual(await tape.inputValue(),oldDrive);
+  const slider=p.locator('#vdChainHost [data-devtype=rider] .ds-fader').first();
   const before=await slider.inputValue();await slider.press('ArrowRight');
   assert.notEqual(await slider.inputValue(),before);
   await p.evaluate(()=>{const t=surface.P.tracks[0];surface.openFloatingPlugin(0,t.devices.find(d=>d.type==='gluebus').id)});
@@ -182,6 +195,53 @@ async function renderBus({rate,type}){
    assert.equal(await card.locator('[data-ds-scope]').count(),0);
   }
   console.log('Eight monitors, draggable thresholds, frequency controls, six-band selection and classic modes OK');
+  for(const type of ['dyneq','resonance','sat','tape','bassharm','combfb','colour']){
+   const card=await install(type);
+   const cv=card.locator('[data-si-plot]');
+   await cv.scrollIntoViewIfNeeded();await settle(p);
+   const params=()=>p.evaluate(()=>surface.P.tracks[0].devices[0].params);
+   const key={dyneq:'b1freq',resonance:'lowHz',bassharm:'frequency',combfb:'frequency'}[type];
+   if(key){
+    const old=await params(),r=await cv.boundingBox();
+    const x=r.x+r.width*Math.log10(old[key]/20)/3;
+    const y=r.y+(type==='dyneq'?15+(r.height-33)*(12-old.b1range)/30:18);
+    await p.mouse.move(x,y);await p.mouse.down();
+    await p.mouse.move(x+20,y-10,{steps:4});await p.mouse.up();
+    assert.notEqual((await params())[key],old[key],type+' frequency drag');
+    if(type==='dyneq')assert.notEqual((await params()).b1range,old.b1range);
+   }
+   await p.evaluate(()=>surface.startPlayback(0));
+   const live=()=>p.waitForFunction(()=>document.querySelector('#vdChainHost [data-si-plot]')?.dataset.live==='true');
+   await live();
+   if(type==='combfb'||type==='tape'){
+    const tabs=card.locator('.si-switch button');
+    await tabs.last().click();
+    assert.equal(await tabs.last().getAttribute('aria-pressed'),'true');
+    assert.equal(await cv.getAttribute('data-live'),'false');
+    assert.match(await card.locator('.si-spectrum .ds-read').textContent(),/kHz/);
+    await tabs.first().click();await live();
+   }
+   await p.evaluate(()=>surface.stopPlayback(true));
+   assert.equal(await cv.getAttribute('data-live'),'false',type+' stale signal');
+  }
+  {
+   const card=await install('dyneq');
+   await card.locator('.ds-view').selectOption('expert');
+   const search=card.locator('.ds-inspect select');
+   await search.focus();await search.selectOption({label:'B3 · SC Hz'});
+   assert(await card.locator('[data-devp$=":b2keyHz"]').evaluate(e=>e===document.activeElement&&e.closest('details').open&&!!e.getClientRects().length));
+  }
+  for(const type of ['denoise','dereverb']){
+   const card=await install(type);
+   await card.locator('[data-vocal-display]').scrollIntoViewIfNeeded();
+   await p.evaluate(()=>surface.startPlayback(0));
+   await p.waitForFunction(()=>{
+    const cv=document.querySelector('#vdChainHost [data-vocal-display]');
+    return cv?.maskDisplay&&cv.vocalFrame?.length>=36&&cv.vocalFrame.slice(4,36).every(Number.isFinite);
+   });
+   await p.evaluate(()=>surface.stopPlayback(true));
+  }
+  console.log('Spectrum controls, measured/model switching and vocal gain masks OK');
   assert.deepEqual(errors,[]);console.log('Device views, themes, controls and live meters OK');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

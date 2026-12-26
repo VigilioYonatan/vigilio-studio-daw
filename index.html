@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v250">
+<meta name="vigilio-release" content="v251">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -4420,7 +4420,7 @@ function vdBindDeviceButton(button,onPress) {
 .eq-insight select,.eq-insight button{flex:1 1 auto;min-width:0;font-size:10px;padding:4px 3px}
 .eq-insight small{font-size:10px;color:var(--muted,#adbcca)}
 .eq-insight [hidden]{display:none}
-.eq-insight button[aria-pressed="true"],.eq-insight button[data-hz]{color:var(--accent,#66d4ff);border-color:currentColor}
+.eq-insight button[aria-pressed="true"],.eq-insight button[data-hz]{color:var(--vd-hl,var(--accent,#66d4ff));border-color:currentColor}
 .vd-dyn .dyn-tabs{display:flex;gap:3px}
 .vd-dyn .dyn-options,.vd-dyn .dyn-option{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
 .vd-dyn .dyn-options{padding:4px 0;border-block:1px solid var(--line,#263546)}
@@ -5946,6 +5946,102 @@ canvas.ds-threshold{cursor:ns-resize}
 @container dsface (max-width:320px){
  [data-ds-view] [data-ds-processor] .ds-zone:not([hidden]),[data-ds-view] [data-ds-processor=transient] .ds-band-pair{grid-template-columns:repeat(min(3,var(--ds-cols,2)),minmax(0,1fr))}
  [data-ds-view] [data-ds-processor] .ds-zone.ds-grid-narrow:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* EQ, tone and voice. Density follows the insert, independent of the main viewport. */
+[data-ds-view] [data-si]{
+ container:dsface / inline-size;min-width:0;max-width:100%;display:grid;grid-template-columns:minmax(0,1fr);
+ align-items:center;align-content:start;gap:6px;padding:6px;flex:none;box-sizing:border-box;
+ color:var(--vd-text);background:var(--ds-metal);font-size:var(--ds-type);
+}
+[data-ds-view] [data-si]>*{min-width:0}
+[data-ds-view] [data-si] .row,[data-ds-view] [data-si] :is(.vd-eq-top,.vd-eq-meta,.eq-insight,.v-read,.vd-sat-tag){flex-wrap:wrap}
+[data-ds-view] [data-si] :is(button,select,summary){font-size:var(--ds-type)!important;min-height:25px;max-width:100%}
+[data-ds-view] [data-si] select{min-width:0}
+[data-ds-view] [data-si] button{white-space:normal}
+[data-ds-view] [data-si] .vd-knob:not(:hover,:focus-within,.dragging){background:transparent;box-shadow:none;border-color:transparent}
+[data-ds-view] [data-si] .vd-knob{min-width:0!important;width:100%;box-sizing:border-box}
+[data-ds-view] [data-si] button:not(.vd-eq-b){text-align:center;justify-content:center}
+[data-ds-view] [data-si] .si-reference{grid-template-columns:auto 1fr;align-items:center}
+[data-ds-view] [data-si] .si-ride{padding-block:3px}
+[data-ds-view] [data-si] .vd-knob-val{font-variant-numeric:tabular-nums}
+[data-ds-view] [data-si] .dyn-tabs .dyn-tab{min-width:0}
+@container dsface (min-width:480px){
+ [data-ds-view] [data-si=dyneq] .dyn-tabs[data-bands="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+ [data-ds-view] [data-si=vocoder] .v-select .v-wide{grid-column:auto}
+}
+
+[data-ds-view] [data-si] .si-face{grid-template-columns:1fr 54% 1fr;padding:8px 0}
+[data-ds-view] [data-si] .si-face .vd-knob{--ds-dial:clamp(44px,14cqi,92px)}
+[data-ds-view] [data-si] .si-face .vd-knob :is(.vd-knob-lbl,.vd-knob-val){font-size:clamp(11px,2.2cqi,14px)!important}
+[data-ds-view] [data-si] .si-row:not([hidden]){
+ display:grid!important;grid-template-columns:repeat(var(--count),minmax(0,1fr))!important;gap:4px;align-items:center;padding:6px 2px
+}
+[data-ds-view] [data-si] .si-row>.si-focus,[data-ds-view] [data-si] .si-row>details{grid-column:1/-1}
+[data-ds-view] [data-si] :is(.si-master,.si-focus,.si-pitch,.si-colour){border-block:1px solid var(--ds-line);background:var(--ds-glass)}
+[data-ds-view] [data-si] :is(.si-pitch,.si-focus,.si-colour) .vd-knob{--ds-dial:var(--ds-large)}
+[data-ds-view] [data-si=tune] .si-pitch .vd-knob{--ds-dial:clamp(40px,11cqi,70px)}
+[data-ds-view] [data-si] .si-fold{background:var(--ds-glass);border:1px solid var(--ds-line);border-radius:5px;min-width:0;padding:0 6px}
+[data-ds-view] [data-si] .si-fold summary{cursor:pointer;color:var(--vd-text);padding:6px;font-weight:600}
+[data-ds-view] [data-si] .si-fold[open] summary{color:var(--vd-hl);border-bottom:1px solid var(--ds-line)}
+[data-ds-view] [data-si] .si-fold section{padding:6px}
+[data-ds-view] [data-si] .si-ride{display:grid!important;grid-template-columns:minmax(0,1fr);border:1px solid var(--ds-line);background:var(--vd-app);min-width:0}
+[data-ds-view] [data-si] [data-rider-meter]{display:block;width:100%!important;height:clamp(64px,16cqi,135px)!important}
+[data-ds-view] .si-eq-head,.si-note-key,.si-indicators{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;font:600 var(--ds-type) var(--vd-mono);padding:5px 8px;color:var(--vd-muted)}
+[data-ds-view] .si-eq-head{background:var(--vd-app);border-bottom:1px solid var(--ds-line)}
+.si-eq-head>:first-child,.si-note-key span:last-child{color:var(--vd-hl)}
+.si-indicators{display:grid;grid-auto-flow:column;grid-auto-columns:auto;grid-template-columns:auto minmax(0,1fr);font-size:var(--ds-type)}
+.si-indicators:has(meter+span){grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}
+.si-indicators meter{width:100%;min-width:0;accent-color:var(--vd-hl)}
+.si-note-key span:first-child{color:var(--ds-warm)}
+.si-note-key span:before{content:'';display:inline-block;width:12px;height:3px;vertical-align:middle;background:currentColor;margin-right:6px}
+[data-ds-view] .si-display{min-width:0;border-radius:6px;background:var(--vd-app);border:1px solid var(--ds-line);overflow:hidden}
+[data-ds-view] [data-si] .v-read output{color:var(--vd-hl);font-size:var(--ds-type);min-width:75px}
+[data-ds-view] [data-si] .v-read b{font-size:var(--ds-type);color:var(--vd-text)}
+[data-ds-view] [data-si] .v-select{gap:6px;padding:5px 4px;border-block:1px solid var(--ds-line);color:var(--vd-muted)}
+[data-ds-view] [data-si] .v-select select{width:100%}
+[data-ds-view] [data-si] .si-mask{cursor:default;touch-action:auto;border-top:1px solid var(--ds-line)}
+[data-ds-view] [data-si] [data-tune]{outline-offset:-3px}
+[data-ds-view] [data-si] small{color:var(--vd-muted);font-size:var(--ds-type);white-space:normal}
+[data-ds-view=compact] [data-si]>small{display:none}
+[data-ds-view] [data-si] .dyn-row{gap:5px}
+[data-ds-view] [data-si] .si-spectrum canvas{display:block;width:100%;height:clamp(88px,24cqi,175px)}
+[data-ds-view] [data-si] canvas.si-plane{cursor:move;touch-action:none}
+[data-ds-view] [data-si] .si-spectrum .ds-legend{font-size:var(--ds-type)}
+.si-switch{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ds-line)}
+[data-ds-view] [data-si] .si-switch button{background:transparent;border:0;border-radius:0;border-bottom:2px solid transparent;color:var(--vd-muted)}
+[data-ds-view] [data-si] .si-switch button[aria-pressed=true]{color:var(--vd-text);border-color:var(--vd-hl);background:var(--ds-glass)}
+.ds-cross:has(+.si-switch button:last-child[aria-pressed=true]){cursor:default;touch-action:auto}
+
+[data-ds-view] [data-si] [data-res-meter]{background:var(--vd-app);border:1px solid var(--ds-line)}
+[data-ds-view] [data-si] [data-res-meter]>div{height:88px;align-items:flex-end;gap:2px;background:repeating-linear-gradient(var(--ds-line) 0 1px,transparent 1px 25%)}
+[data-ds-view] [data-si] [data-res-meter] i{background:linear-gradient(var(--ds-warm),var(--vd-hl))}
+[data-ds-view] [data-si] [data-res-meter] output{font:600 var(--ds-type) var(--vd-mono);color:var(--vd-text);background:var(--vd-panel)}
+[data-ds-view] [data-si=eq8] .vd-eq-top>:first-child{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));flex:1 0 min(100%,250px)}
+[data-ds-view] [data-si=eq8] .vd-eq-b{width:100%;min-width:0;font-weight:700}
+[data-ds-view] [data-si=eq8] .vd-eq-canvas{width:100%;height:clamp(123px,32cqi,262px)!important;box-sizing:border-box;touch-action:none}
+[data-ds-view] [data-si=eq8] .vd-eq-meta select{flex:1}
+[data-ds-view] [data-si=eq8] .vd-eq-meta{background:var(--ds-glass);border-block:1px solid var(--ds-line);padding:4px}
+[data-ds-view] [data-si=eq8] .vd-knob{--ds-dial:clamp(38px,11cqi,78px)}
+[data-ds-view] [data-si=sat] .vd-fx-cv{width:100%!important;height:clamp(90px,21cqi,154px)!important;min-width:0}
+[data-ds-view] [data-si=sat] .vd-sat-subbox{background:var(--ds-glass);border-color:var(--ds-line)}
+[data-ds-view] [data-si=sat] .vd-sat-tag{color:var(--vd-muted)}
+[data-ds-view=compact] [data-si=sat] .si-spectrum{display:none}
+[data-ds-view] [data-si=rider] .vd-colour-control{display:grid;grid-template-columns:minmax(75px,1fr) minmax(50px,2fr) minmax(64px,auto);font-size:var(--ds-type)}
+[data-ds-view] [data-si=rider] .vd-colour-control input{grid-area:auto}
+[data-ds-view] [data-si=rider] .vd-colour-control output{font:600 var(--ds-type) var(--vd-mono);color:var(--vd-hl)}
+@container dsface (max-width:475px){
+ [data-ds-view] [data-si] .si-face{grid-template-columns:repeat(2,minmax(0,1fr));padding:1px}
+ [data-ds-view] [data-si] .si-face .vd-knob{--ds-dial:44px}
+ [data-ds-view] [data-si] .si-row:not([hidden]){grid-template-columns:repeat(min(3,var(--count)),minmax(0,1fr))!important}
+ [data-ds-view] [data-si] .si-row.si-even:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ [data-ds-view] [data-si] .si-spectrum canvas{height:103px}
+ [data-ds-view] [data-si=rider] .vd-colour-control{grid-template-columns:1fr auto;gap:2px}
+ [data-ds-view] [data-si=rider] .vd-colour-control input{grid-row:2;grid-column:1/-1}
+ [data-ds-view] [data-si] .si-ride .si-eq-head{font-size:11px}
+}
+@media(pointer:coarse){
+ [data-ds-view] [data-si] :is(button,select,summary){min-height:36px}
 }
 </style>
 </head>
@@ -8061,6 +8157,8 @@ Abre el menú contextual de una perilla compatible o de su carril y elige **Edit
 - **Vistas de dispositivo.** Compact prioriza el trabajo en cadena. Console da más espacio a los controles. Expert muestra la latencia declarada, la ruta de la pista y el acceso a modulación. Usa «Ir al control» para enfocar un mando. La vista es local a la instancia abierta y no modifica el preset ni el audio. El menú de tres puntos muestra las acciones de orden y eliminación.
 - **Consola de Glue Compressor Pro.** Umbral y Makeup permanecen junto a la aguja GR. En Principal ajusta Ratio, Attack, Release y Mix. En Dinámica están Knee, Límite, Auto release, Memoria y Retorno rápido. En Detector elige el sidechain y comprueba la señal. En Color ajusta Circuito, Drive, Calidez, Asimetría y Salida. En Expert, IN y OUT muestran picos de muestra estéreo en dBFS durante reproducción monitorizada. La aguja de reducción usa dB y no equivale al nivel de entrada ni a una medida de true peak.
 - **Perillas.** El anillo exterior muestra intervalos de modulación asignados. El indicador ∿ identifica una curva escrita. Abre Modulación para inspeccionar su efecto y sus fuentes.
+- **Ecualización y color.** En EQ Eight arrastra una banda y consulta la frecuencia y la ganancia. En Dynamic EQ Pro mueve un punto en horizontal para ajustar frecuencia y en vertical para cambiar el rango. La barra de cada banda indica el cambio medido. En V-Resonance arrastra los extremos del detector, en V-Bass Harmonics el corte y en Comb Feedback la afinación o la amortiguación. Los espectros en vivo son mono. Cuando se muestran dos curvas, la entrada es gris y la salida usa el acento del tema. En Comb Feedback, Respuesta calcula la curva estática. En V-Tape, Cabezal muestra únicamente la respuesta lineal del cabezal y excluye la saturación y la mezcla. En Expert puedes localizar un parámetro de otra banda o abrir su sección desde el selector.
+- **Producción vocal.** V-Tune distingue la entrada del objetivo. V-Harmony indica notas de salida, V-Doubler los desfases y V-Vocal Align el desplazamiento. En V-Denoise y V-DeReverb las 32 barras muestran muestras de la atenuación espectral aplicada. V-Vocal Clean muestra las correcciones y el vocoder la envolvente del modulador. En V-Rider puedes elegir una referencia y seguir el historial de ganancia. Las lecturas en vivo necesitan reproducción y señal en la ruta correspondiente.
 - **Paneles de dinámica.** En Console, arrastra el punto de umbral de Glue Comp, las líneas de apertura y cierre de Gate adaptativo, el centro del De-Esser adaptativo o la forma orientativa de Transient Classic. El teclado ajusta las mismas perillas. En Shaper Pro multibanda y Multiband Dynamics, pulsa una franja del espectro para elegir banda o arrastra los cruces. Expert añade cuatro segundos de historial de ganancia con la banda activa resaltada. En Multiband 3B arrastra los cruces y usa Solo para aislar. El espectro de entrada y los picos IN/OUT de transitorios son lecturas mono de monitorización, no mediciones de pico real. El historial comienza al mostrar el panel durante la reproducción y se reinicia al detenerla.
 - **Dinámica avanzada.** En Device Chain añade Dynamic EQ Pro (dyneq), Transient Shaper Pro (transient), Multiband Dynamics (multidyn) o Glue Compressor Pro (gluebus). Se pueden insertar también en ramas o en Master FX. Requieren AudioWorklet. Conserva los efectos anteriores para reproducir mezclas antiguas. En pista, mantén los botones de escucha durante la reproducción. Se sueltan al dejar de pulsar y quedan fuera del render. Los indicadores muestran el cambio dinámico de la banda antes de Mix y ganancia de salida.
 - **Detector.** En pista elige una fuente interna o usa una pista externa en EQ, Transient y Glue. En el EQ activa B1–B4 por separado. Usa Filtro solo para localizar el problema. El rango con signo limita la corrección sobre el umbral. RMS al 0 % detecta pico y al 100 % usa potencia media. Compara Attack y Sustain con Diferencia para separar el golpe de la cola. En Glue empieza con una reducción de 1 a 2 dB y compara a igual nivel.
@@ -9280,7 +9378,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1173 parámetros de 48 familias en v250. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1173 parámetros de 48 familias en v251. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -22557,6 +22655,11 @@ function enabledGlueKeys(project,track){
       this.memory=new Float32Array(bins);this.power=new Float32Array(bins);this.raw=new Float32Array(bins);
       const curve=new Float32Array(bins);curve.fill(1);this.curves=[curve,curve];
       this.ticks=0;this.sleeping=true;
+      if(this.meter){
+       this.display=new Float32Array(36);
+       this.index=new Uint16Array(32);
+       for(let i=0;i<32;i++)this.index[i]=Math.min(bins-1,Math.round(30*(Math.min(20000,sampleRate/2)/30)**(i/31)*n/sampleRate));
+      }
      }
      idle(){
       if(this.sleeping)return;
@@ -22599,7 +22702,11 @@ function enabledGlueKeys(project,track){
        removed+=power[j]*g*g;total+=power[j];
       }
       if(this.meter&&(this.ticks+=step)>sampleRate/16){
-       this.ticks=0;this.port.postMessage([currentTime,10*Math.log10((total+1e-16)/(removed+1e-16)),0,0]);
+       // Read only the applied gain mask, after smoothing, at the meter rate.
+       this.ticks=0;this.display[0]=currentTime;this.display[1]=10*Math.log10((total+1e-16)/(removed+1e-16));
+       this.display[2]=Math.min(20000,sampleRate/2);
+       for(let k=0;k<32;k++)this.display[k+4]=curve[this.index[k]];
+       this.port.postMessage(this.display);
       }
      }
     };
@@ -23214,12 +23321,16 @@ function enabledGlueKeys(project,track){
     for(const cv of document.querySelectorAll('[data-rider-meter="'+CSS.escape(String(device.id))+'"]')){
      if(!studioSurface.inView(cv))continue;
      const g=cv.getContext('2d'),mid=cv.height/2,pal=studioSurface.palette(cv);
-     g.clearRect(0,0,cv.width,cv.height);g.fillStyle=pal.muted;g.fillRect(0,mid,cv.width,1);
+     const col=cv.width/history.length;
+     g.fillStyle=pal.bg;g.fillRect(0,0,cv.width,cv.height);
+     g.fillStyle=pal.line;
+     for(const y of [mid/3,mid*5/3])g.fillRect(0,y,cv.width,1);
+     g.fillStyle=pal.muted;g.fillRect(0,mid,cv.width,1);
      for(let i=0;i<history.length;i++){
       const h=history[i]*mid/18;
-      g.fillStyle=h>0?pal.accent:pal.hot;g.fillRect(i*3,mid,2,-h);
+      g.fillStyle=h>0?pal.accent:pal.hot;g.fillRect(i*col,mid,col*.85,-h);
      }
-     cv.nextElementSibling.textContent=(data>0?'+':'')+data.toFixed(1)+' dB';
+     cv.parentElement.querySelector('output').textContent=(data>0?'+':'')+data.toFixed(1)+' dB';
     }
    };
   }
@@ -23260,7 +23371,7 @@ function dynOptions(d){
 }
 function dynParameter(id,p,[key,title,min,max,def,unit,step],name){
  const label=name||title.split(' · ').pop();
- return renderKnobHtml({label,value:p[key]??def,def,min,max,step,unit:unit.trim(),prec:step===.05?2:step<1?1:0,bip:min===-max,small:true,attrs:`data-devp="${id}:${key}"`});
+ return renderKnobHtml({label,value:p[key]??def,def,min,max,step,unit:unit.trim(),prec:step<.1?2:step<1?1:0,bip:min===-max,small:true,attrs:`data-devp="${id}:${key}"`});
 }
 function glueAdvanced(d){
  if(!customGlue(d.params))return '<small>Classic conserva el comportamiento anterior. Elige otro modelo para el control avanzado.</small>';
@@ -23425,6 +23536,14 @@ function wireDynamics(host,devs){
 }
 function clearDynamicsMeters(){
  studioDynamics.reset();
+ for(const m of document.querySelectorAll('[data-res-meter]')){
+  for(const bar of m.querySelectorAll('i'))bar.style.height='0%';
+  m.lastElementChild.textContent='— dB';
+ }
+ for(const cv of document.querySelectorAll('[data-rider-meter]')){
+  cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+  cv.parentElement.querySelector('output').textContent='— dB';
+ }
  for(const meter of document.querySelectorAll('[data-voice-meter]')){
   meter.value=0;meter.nextElementSibling.textContent='— dB';
  }
@@ -23432,7 +23551,7 @@ function clearDynamicsMeters(){
  for(const el of document.querySelectorAll('.ds-levels'))studioSurface.levels(el,null);
  for(const cv of document.querySelectorAll('[data-vocal-display]')){
   vocalDisplay(cv,cv.dataset.vocalDisplay,null);
-  if(cv.dataset.vocalDisplay!=='vocoder')cv.parentElement.querySelector('.v-read output').textContent='—';
+  if(cv.dataset.vocalDisplay!=='vocoder')cv.closest('.vd-vocal').querySelector('.v-read output').textContent='—';
  }
  for(const dial of document.querySelectorAll('.vd-gr-dial'))showReduction(dial,null);
  for(const row of document.querySelectorAll('[data-dyn] .dyn-tabs>*')){
@@ -23572,13 +23691,35 @@ function vocalDisplay(canvas,type,values,repaint=false){
  const pal=studioSurface.palette(canvas),g=canvas.getContext('2d'),mint=pal.accent,amber=pal.hot,blue=pal.accent;
  const state=canvas.vocalState??={l:new Float32Array(108),r:new Float32Array(108),n:0};
  const {l,r}=state;
+ if(canvas.indicators){
+  const keys=type==='doubler'?[1,2]:[2,3];
+  canvas.indicators.forEach((el,i)=>{el.value=values?.[keys[i]]||0;});
+ }
+ if(canvas.maskDisplay){
+  const mask=canvas.maskDisplay.getContext('2d');
+  mask.fillStyle=pal.bg;mask.fillRect(0,0,620,108);
+  mask.fillStyle=pal.muted;mask.font='500 18px monospace';
+  mask.fillText('30 Hz',16,100);mask.fillText('0 → −36 dB',245,100);
+  mask.fillText(((values?.[2]||20000)/1000).toFixed(1)+' kHz',510,100);
+  for(let j=0;j<32;j++){
+   const gain=values?.[j+4]??1,x=16+j*18.4;
+   mask.fillStyle=pal.line;mask.fillRect(x,8,15,66);
+   mask.fillStyle=pal.hot;mask.fillRect(x,8,15,66*clamp(-20*Math.log10(Math.max(1e-6,gain))/36,0,1));
+  }
+ }
  g.fillStyle=pal.bg;g.fillRect(0,0,620,136);
  g.font='500 20px monospace';g.textAlign='left';g.fillStyle=pal.text;
  const title={harmony:'Notas de salida',doubler:'Desfase L / R',denoise:'Reducción',dereverb:'Cola atenuada',vocalclean:'Corrección',vocalalign:'Desplazamiento',vocoder:'Envolvente del modulador'}[type];
  g.fillText(title,16,25);
  const unit=type==='vocalalign'?'±120 ms':type==='doubler'?'0–80 ms':type==='vocalclean'?'%':type==='denoise'||type==='dereverb'?'0–36 dB':'';
  if(unit)g.fillText(unit,480,25);
- if(!values){state.n=0;g.fillStyle=pal.muted;g.fillText('En espera de señal',16,90);return;}
+ if(!values){
+  state.n=0;
+  if(type!=='harmony'){
+   g.fillStyle=pal.muted;g.fillText(apLanguage('En espera de señal','Waiting for signal'),16,90);return;
+  }
+  values=[0,0,0,0];
+ }
  const [,a,b,c]=values;
  if(type==='harmony'){
   const notes=values.slice(4);
@@ -23593,17 +23734,23 @@ function vocalDisplay(canvas,type,values,repaint=false){
  }
  if(type==='vocoder'){
   for(let j=0;j<48;j++){
-   const h=Math.max(2,values[j+1]*85);
+   const h=clamp(values[j+1],0,1)*85;
    g.fillStyle=j<32?mint:amber;g.fillRect(16+j*12.3,122-h,9,h);
   }
   return;
  }
  const align=type==='vocalalign',double=type==='doubler',clean=type==='vocalclean';
+ if(!repaint&&state.lastTime!=null&&(values[0]<state.lastTime||values[0]-state.lastTime>.3))state.n=0;
+ state.lastTime=values[0];
  const n=(state.n+(repaint?l.length-1:0))%l.length;
  l[n]=align?.5+a/240:double?a/80:clean?a:a/36;r[n]=double?b/80:0;
  if(!repaint)state.n++;
  g.fillStyle=pal.line;
  for(let i=0;i<3;i++)g.fillRect(16,38+i*43,588,2);
+ if(align){
+  g.fillStyle=pal.hot;g.fillRect(16,80,588,1.5);
+  g.font='16px monospace';g.fillText('0',18,76);
+ }
  for(const series of double?[l,r]:[l]){
   g.beginPath();g.strokeStyle=series===r?amber:align?blue:mint;g.lineWidth=3;
   const count=Math.min(l.length,state.n);
@@ -23656,14 +23803,27 @@ function bindTune(panel,d){
   let lo=128,hi=0;
   for(const {a,b} of pts)if(a){lo=Math.min(lo,a,b);hi=Math.max(hi,a,b);}
   if(!hi){
-   g.fillStyle=pal.text;g.font='22px sans-serif';g.fillText('Reproduce una voz solista en el arreglo',34,110);return;
+   // A pitch ruler is useful before recording. Never draw invented notes.
+   const center=60+(+d.params.root||0);
+   for(let j=-5;j<=5;j++){
+    const note=center+j,y=h/2-j*18;
+    g.fillStyle=[1,3,6,8,10].includes(note%12)?pal.panel:pal.line;
+    g.fillRect(0,y-8,55,17);
+    g.fillStyle=pal.line;g.fillRect(55,y,w-55,1);
+    g.fillStyle=pal.text;g.font='14px monospace';g.fillText(vocalNote(note),6,y+5);
+   }
+   g.fillStyle=pal.panel;g.fillRect(116,84,445,44);
+   g.fillStyle=pal.text;g.font='18px sans-serif';g.textAlign='center';
+   g.fillText(apLanguage('Reproduce una voz solista en el arreglo','Play a solo voice in the arrangement'),338,112);g.textAlign='left';return;
   }
   const mid=Math.round((hi+lo)/2);units=h/Math.max(7,hi-lo+5);
   const y=v=>h/2-(v-mid)*units,x=i=>66+(w-66)*i/n;
-  g.font='18px monospace';
+  g.font='16px monospace';
+  const stride=[1,2,3,6,12].find(k=>k*units>=18)||12;
   for(let i=Math.floor(mid-h/2/units);i<mid+h/2/units;i++){
-   g.fillStyle=pal.line;g.fillRect(58,y(i),w-58,1);
-   if(units>20||!(i%3)){g.fillStyle=pal.muted;g.fillText(vocalNote(i),4,y(i)+5);}
+   if([1,3,6,8,10].includes((i+120)%12)){g.fillStyle=pal.panel;g.fillRect(57,y(i)-units*.5,w-57,units);}
+  g.fillStyle=pal.line;g.fillRect(58,y(i),w-58,1);
+   if(i%stride===0&&y(i)>10&&y(i)<h-8){g.fillStyle=pal.muted;g.fillText(vocalNote(i),4,y(i)+5);}
   }
   for(let i=0;i<n;i++){
    const p=pts[i];if(!p.a)continue;
@@ -25937,6 +26097,7 @@ function refreshEqPeaks(cv,bins,sr,state){
 }
 function drawEqEightCanvas(cv,dev){
  if(!cv||!dev)return;
+ cv.readBand?.();
  const hd=window.vdSyncCanvasHD?window.vdSyncCanvasHD(cv):{g:cv.getContext('2d'),w:cv.width,h:cv.height};
  if(!hd)return;
  const {g,w,h}=hd, p=dev.params;
@@ -25960,14 +26121,14 @@ function drawEqEightCanvas(cv,dev){
   const pan=nd?.preAn, pBins=scan.hold?scan.pre?.length:pan.frequencyBinCount, psr=scan.hold?scan.rate:pan.context.sampleRate;
   const pBuf=scan.pre?.length===pBins?scan.pre:(scan.pre=new Float32Array(pBins));
   if(!scan.hold)pan.getFloatFrequencyData(pBuf);
-  g.strokeStyle=PREFS?.theme==='light'?'rgba(71,85,105,0.38)':'rgba(148,163,184,0.35)';
+  g.save();g.strokeStyle=studioSurface.palette(cv).muted;g.globalAlpha=.64;
   g.lineWidth=1; g.beginPath();
   for(let x=0;x<=w;x+=3){
    const f=20*Math.pow(1000,x/w), bi=clamp(Math.round(f/(psr/2)*pBins),1,pBins-1);
    const norm=clamp((pBuf[bi]+96)/86,0,1), y=h-norm*h*0.92;
    x===0?g.moveTo(x,y):g.lineTo(x,y);
   }
-  g.stroke();
+  g.stroke();g.restore();
  }
  if(running||scan.hold&&scan.post){
   const an=nd?.an,bins=scan.hold?scan.post.length:an.frequencyBinCount;
@@ -25977,14 +26138,14 @@ function drawEqEightCanvas(cv,dev){
   if(!scan.hold)an.getFloatFrequencyData(data);
   refreshEqPeaks(cv,scan.view==='pre'&&scan.pre?scan.pre:data,sr,scan);
   if(scan.view!=='pre'){
-  g.fillStyle=PREFS?.theme==='light'?'rgba(0,102,224,0.14)':'rgba(56,189,248,0.18)';
+  g.save();g.fillStyle=studioSurface.palette(cv).accent;g.globalAlpha=.2;
   g.beginPath(); g.moveTo(0,h);
   for(let x=0;x<=w;x+=2){
    const f=20*Math.pow(1000,x/w), bi=clamp(Math.round(f/(sr/2)*bins),1,bins-1);
    const norm=clamp((data[bi]+96)/86,0,1);
    g.lineTo(x,h-norm*h*0.92);
   }
-  g.lineTo(w,h); g.closePath(); g.fill();
+  g.lineTo(w,h); g.closePath(); g.fill();g.restore();
   }
  }
 
@@ -26001,19 +26162,25 @@ function drawEqEightCanvas(cv,dev){
   g.stroke();g.setLineDash([]);
  };
  trace(response.mid,pal.accent,false);
- if(response.side)trace(response.side,'#e79d36',true);
+ const skin=studioSurface.palette(cv);
+ if(response.side)trace(response.side,skin.hot,true);
+ g.font='10px monospace';g.fillStyle=skin.muted;
+ for(const f of w>400?[50,100,200,500,1000,2000,5000,10000]:[50,200,1000,5000]){
+  g.fillText(f>=1000?f/1000+'k':f,fx(f)-7,h-5);
+ }
+ if(w>330)for(const db of [-12,-6,6,12])g.fillText((db>0?'+':'')+db,w-22,gy(db)-3);
  g.fillStyle=pal.accent;g.font='10px sans-serif';
- g.fillText((response.side?'M ━   S ┄   ':'')+(linearEq(dev)?'Lineal · ':'EQ base · ')+sr/1000+' kHz'+(nd?.an?'':' ref.'),6,12);
+ g.fillText((response.side?'M ━   S ┄   ':'')+(linearEq(dev)?'Lineal':'EQ base')+(w>=390?' · '+sr/1000+' kHz'+(nd?.an?'':' ref.') :''),6,12);
  // Selected band fill
  const sb=bands[p.sel];
  if(sb&&sb.on){
-  g.fillStyle='rgba(0,112,243,0.18)'; g.beginPath(); g.moveTo(0,gy(0));
+  g.save();g.globalAlpha=.16;g.fillStyle=skin.accent; g.beginPath(); g.moveTo(0,gy(0));
   for(let i=0;i<response.selected.length;i++){const ratio=i/(response.selected.length-1);if(ratio>end)break;g.lineTo(w*ratio,gy(response.selected[i]));}
-  g.lineTo(w*end,gy(0)); g.closePath(); g.fill();
+  g.lineTo(w*end,gy(0)); g.closePath(); g.fill();g.restore();
  }
  // Static phase at the selected node plus measured dynamic gain.
  const selectedBand=bands[p.sel??0];
- if(selectedBand?.on&&w>220){
+ if(selectedBand?.on&&w>245){
   const arr=response.phaseSide&&selectedBand.tg==='S'?response.phaseSide:response.phaseMid;
   const a=arr[Math.round(fx(selectedBand.f)/w*(arr.length-1))];
   const shift=linearEq(dev)?0:Math.atan2(Math.sin(a),Math.cos(a))*180/Math.PI;
@@ -26028,15 +26195,15 @@ function drawEqEightCanvas(cv,dev){
   if(b.dynOn&&playbackState.playing){
    const delta=nd?.nodes?.find(n=>n.bi===idx)?.dyn?.delta;
    if(Math.abs(delta)>.05){
-    g.strokeStyle=delta<0?'#ffab52':'#48edc8';g.lineWidth=3;
+    g.strokeStyle=delta<0?skin.hot:skin.accent;g.lineWidth=3;
     const y=gy(b.g+delta);
     g.beginPath();g.moveTo(nx,ny);g.lineTo(nx,y);g.moveTo(nx-5,y);g.lineTo(nx+5,y);g.stroke();
    }
   }
   g.beginPath(); g.arc(nx,ny,isSel?7:5,0,Math.PI*2);
-  g.fillStyle=!b.on?'#52525B':(isSel?'#FFFFFF':pal.accent2); g.fill();
-  g.lineWidth=1.5; g.strokeStyle=b.on?pal.accent:'#71717A'; g.stroke();
-  g.fillStyle=isSel?'#000000':(b.on?'#FFFFFF':'#E4E4E7');
+  g.fillStyle=!b.on?skin.panel:(isSel?skin.text:skin.active); g.fill();
+  g.lineWidth=1.5; g.strokeStyle=b.on?pal.accent:skin.muted; g.stroke();
+  g.fillStyle=!b.on?skin.muted:isSel?skin.bg:skin.ink;
   g.font='bold 8.5px system-ui,sans-serif'; g.textAlign='center'; g.textBaseline='middle';
   g.fillText(String(idx+1),nx,ny+0.5);
  });
@@ -27096,10 +27263,10 @@ const studioDynamics=(()=>{
   release(s);s.source=nd;
   if(!nd||!nd.scopePair)return;
   const {before,after}=nd.scopePair;
-  const inputs=s.wave?[before,after]:s.spectrum?[before]:[];
+  const inputs=s.model?[]:s.wave||s.compare?[before,after]:s.spectrum?[before]:[];
   s.taps=inputs.map(src=>{
    const an=src.context.createAnalyser();
-   an.fftSize=2048;an.smoothingTimeConstant=.58;src.connect(an);
+   an.fftSize=s.fft||2048;an.smoothingTimeConstant=.58;src.connect(an);
    return {src,an,samples:new Float32Array(s.wave?an.fftSize:an.frequencyBinCount)};
   });
  }
@@ -27148,7 +27315,9 @@ const studioDynamics=(()=>{
   return cuts;
  }
  function paint(cv){
-  const s=state.get(cv),{d,n,gate,ess,wave,spectrum,source:nd}=s;
+  const s=state.get(cv);
+  if(s.draw)return s.draw(cv,s);
+  const {d,n,gate,ess,wave,spectrum,source:nd}=s;
   const p=d.params,pal=studioSurface.palette(cv),core=nd?.spectralCore;
   const {g,w,h}=window.vdSyncCanvasHD(cv);
   const top=8,bottom=h-17,dh=bottom-top,x=f=>scale(f)*w;
@@ -27427,8 +27596,422 @@ const studioDynamics=(()=>{
   }
   watch.observe(cv);resize.observe(cv);
  }
- return {mount,tick,reset,types,refresh(){for(const cv of visible)paint(cv);}};
+ function observe(cv,config){
+  state.set(cv,config);release(config);watch.observe(cv);resize.observe(cv);
+ }
+ function reconnect(cv){
+  release(state.get(cv));
+  if(visible.has(cv))update(cv);
+ }
+ return {mount,tick,reset,types,observe,paint,drag,reconnect,refresh(){for(const cv of visible)paint(cv);}};
 })();
+// Inserts share the same live tap lifecycle and editing path as the dynamics panels.
+const studioInserts=(()=>{
+ const types=new Set(["eq8","dyneq","resonance","sat","tape","bassharm","combfb","colour","tune","harmony","doubler","vocalalign","denoise","dereverb","vocalclean","vocoder","rider"]);
+ const make=(tag,name,text)=>Object.assign(document.createElement(tag),{className:name,...(text==null?{}:{textContent:text})});
+ const voice={
+  tune:['speed','strength'],harmony:['voices','degree'],doubler:['delayMs','width'],vocalalign:['rangeMs','strength'],
+  denoise:['threshold','depth'],dereverb:['rt60','depth'],vocalclean:['breath','plosive'],vocoder:['formant','mix']
+ };
+ const log=f=>Math.log10(clamp(f,20,20000)/20)/3;
+ const fmt=f=>f>=1000?+(f/1000).toFixed(2)+'k':Math.round(f)+'';
+ const attr=k=>'input[data-devp$=":'+k+'"]';
+ function fold(title,items){
+  const group=make('details','si-fold');group.append(make('summary','',title),...items);return group;
+ }
+ function bandReadout(cv,d){
+  const head=make('div','si-eq-head');
+  const read=make('span',''),cursor=make('span','');
+  head.append(read,cursor);cv.before(head);
+  cv.setAttribute('aria-label',apLanguage('Bandas de ecualización','Equalizer bands'));
+  cv.addEventListener('pointermove',e=>{
+   const r=cv.getBoundingClientRect();
+   cursor.textContent=Math.round(20*1000**clamp((e.clientX-r.left)/r.width,0,1))+' Hz · '+clamp(38*(.5-(e.clientY-r.top)/r.height),-18,18).toFixed(1)+' dB';
+  });
+  cv.addEventListener('pointerleave',()=>cursor.textContent='');
+  cv.readBand=()=>{
+   const i=d.params.sel||0,b=d.params.bands[i];
+   if(!b)return;
+   const text='B'+(i+1)+' · '+Math.round(b.f)+' Hz'+(eqHasGain(b)?' · '+Number(b.g).toFixed(1)+' dB':'')+(b.dynOn?' · DYN':'');
+   if(read.textContent!==text)read.textContent=text;
+  };
+  cv.readBand();
+ }
+ // Static responses at the parameter settings. Tape: only the linear head
+ // aperture and spacing pole. Comb: fractional read and one-pole feedback.
+ function response(cv,s){
+  const p=s.d.params,tape=s.d.type==='tape';
+  const rate=s.source?.scopePair?.before.context.sampleRate||window.__vdCtx?.sampleRate||48000;
+  const {g,w,h}=window.vdSyncCanvasHD(cv),pal=studioSurface.palette(cv);
+  const key=[rate,w,h,pal.version,cv.width,cv.height,p.frequency,p.feedback,p.damping,p.mix,p.ips,p.gap,p.spacing].join('/');
+  if(key===s.lastCurve)return;
+  s.lastCurve=key;
+  const speed=(p.ips??15)*25400,aperture=(p.gap??4)*rate/speed;
+  const pole=tape?(p.spacing?Math.exp(-speed/(p.spacing*rate)):0):Math.exp(-2*Math.PI*Math.min(.45,p.damping/rate));
+  const delay=tape?aperture:rate/p.frequency,whole=Math.floor(delay),frac=delay-whole;
+  const fb=(p.feedback||0)/100,mix=p.mix/100;
+  function magnitude(f){
+   const omega=2*Math.PI*f/rate;
+   const a=1-pole*Math.cos(omega),b=pole*Math.sin(omega);
+   if(tape){
+    let re=frac*Math.cos(omega*whole),im=-frac*Math.sin(omega*whole);
+    for(let k=0;k<whole;k++){re+=Math.cos(omega*k);im-=Math.sin(omega*k);}
+    return Math.hypot(re,im)*(1-pole)/(aperture*Math.hypot(a,b));
+   }
+   const re=(1-frac)*Math.cos(omega*whole)+frac*Math.cos(omega*(whole+1));
+   const im=-(1-frac)*Math.sin(omega*whole)-frac*Math.sin(omega*(whole+1));
+   const u=a-fb*(1-pole)*re,v=b-fb*(1-pole)*im;
+   const wet=mix*(1-Math.abs(fb));
+   return Math.hypot((1-mix)*u+wet*(re*a-im*b),(1-mix)*v+wet*(im*a+re*b))/Math.hypot(u,v);
+  }
+  g.fillStyle=pal.bg;g.fillRect(0,0,w,h);
+  g.font='600 10px monospace';
+  const y=db=>12+clamp(-db/24,0,1)*(h-31);
+  for(const db of [0,-6,-12,-18,-24]){
+   g.fillStyle=pal.line;g.fillRect(0,y(db),w,1);g.fillStyle=pal.muted;g.fillText(db+'',3,y(db)-2);
+  }
+  for(const f of [50,100,500,1000,5000,10000]){
+   const x=w*log(f);g.fillStyle=pal.line;g.fillRect(x,12,1,h-31);g.fillStyle=pal.muted;g.fillText(fmt(f),x-8,h-5);
+  }
+  g.beginPath();g.strokeStyle=pal.accent;g.lineWidth=1.7;
+  const count=tape?w:4*w;
+  for(let j=0;j<=count;j++){
+   const f=20*1000**(j/count);
+   if(f>rate/2)break;
+   g.lineTo(w*j/count,y(20*Math.log10(Math.max(1e-6,magnitude(f)))));
+  }
+  g.stroke();
+  s.value.textContent=rate/1000+' kHz';
+  s.legend.textContent=tape?apLanguage('Cabezal · dB','Head · dB'):apLanguage('Respuesta · dB','Response · dB');
+  cv.dataset.live='false';
+ }
+
+ function plot(cv,s){
+  if(s.model)return response(cv,s);
+  s.lastCurve=null;
+  const {d,source:nd,taps,value}=s,p=d.params,type=d.type;
+  const {g,w,h}=window.vdSyncCanvasHD(cv),pal=studioSurface.palette(cv);
+  const dyn=type==='dyneq',res=type==='resonance',bass=type==='bassharm',comb=type==='combfb';
+  const top=15,bottom=h-18,height=bottom-top;
+  const x=f=>w*log(f),y=db=>top+height*(12-clamp(db,-18,12))/30;
+  const line=(a,b,c,e,color,width=1)=>{
+   g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(a,b);g.lineTo(c,e);g.stroke();
+  };
+  const label=(text,a,b,color=pal.muted)=>{
+   g.fillStyle=color;g.fillText(text,clamp(a-g.measureText(text).width*.5,3,w-g.measureText(text).width-3),b);
+  };
+  g.fillStyle=pal.bg;g.fillRect(0,0,w,h);g.font='600 10px monospace';g.lineJoin='round';
+  for(const f of [50,100,200,500,1000,2000,5000,10000])line(x(f),top,x(f),bottom,pal.line);
+  for(let i=0;i<4;i++)line(0,top+height*i/3,w,top+height*i/3,pal.line);
+  for(const f of w>370?[20,50,100,200,500,1000,2000,5000,10000,20000]:[20,100,1000,10000])label(fmt(f),x(f),h-5);
+  const shade=(lo,hi,color)=>{
+   g.globalAlpha=.13;g.fillStyle=color;g.fillRect(x(lo),top,x(hi)-x(lo),height);g.globalAlpha=1;
+  };
+  if(res)shade(p.lowHz,p.highHz,p.lowHz>p.highHz?pal.hot:pal.accent);
+  if(bass)shade(20,p.frequency,pal.accent);
+  if(dyn){
+   const prefix='b'+s.band,center=p[prefix+'freq'],a=Math.asinh(.5/p[prefix+'q']);
+   shade(center*Math.exp(-a),center*Math.exp(a),pal.accent);
+  }
+  // Max per log pixel avoids undersampling narrow peaks. Reuse both FFT arrays.
+  for(let j=0;j<(taps?.length||0);j++){
+   const {an,samples}=taps[j],step=an.context.sampleRate/an.fftSize;
+   an.getFloatFrequencyData(samples);
+   const fill=j===taps.length-1;
+   g.strokeStyle=fill?pal.accent:pal.muted;g.lineWidth=fill?1.6:1.1;
+   g.beginPath();g.moveTo(0,bottom);
+   let last=0,peak=-Infinity;
+   if(s.scaleW!==w||s.step!==step||s.length!==samples.length){
+    s.scaleW=w;s.step=step;s.length=samples.length;
+    s.coords=new Uint32Array(Math.min(samples.length,Math.floor(20000/step)+1));
+    for(let k=1;k<s.coords.length;k++)s.coords[k]=Math.round(x(k*step));
+   }
+   for(let k=1;k<s.coords.length;k++){
+    const px=s.coords[k];
+    if(px>last){g.lineTo(last,bottom-height*clamp((peak+96)/96,0,1));peak=-Infinity;last=px;}
+    peak=Math.max(peak,samples[k]);
+   }
+   g.lineTo(last,bottom-height*clamp((peak+96)/96,0,1));g.stroke();
+   if(fill){g.lineTo(last,bottom);g.closePath();g.fillStyle=pal.accent;g.globalAlpha=.16;g.fill();g.globalAlpha=1;}
+  }
+  const marker=(f,color=pal.text)=>{
+   const a=x(f);line(a,top,a,bottom,color,1.3);label(fmt(f),a,11,color);
+   g.fillStyle=color;g.beginPath();g.arc(a,top+3,3.5,0,Math.PI*2);g.fill();
+  };
+  let caption='';
+  if(dyn){
+   line(0,y(0),w,y(0),pal.muted);
+   label('+12',15,11);label('−18',15,bottom-2);
+   for(let z=1;z<=4;z++){
+    const i=(z+s.band)%4,key='b'+i,px=clamp(x(p[key+'freq']),11,w-11),py=y(p[key+'range']);
+    const active=p[key+'on']>=.5,chosen=i===s.band;
+    const delta=nd?.spectralCore?.mixReduction?.[i];
+    line(px,y(0),px,py,active?pal.text:pal.muted);
+    if(active&&Number.isFinite(delta))line(px-5,y(0),px-5,y(delta),pal.hot,4);
+    g.beginPath();g.arc(px,py,chosen?10:8,0,Math.PI*2);
+    g.fillStyle=chosen?pal.active:pal.panel;g.fill();g.strokeStyle=active?pal.accent:pal.muted;g.lineWidth=1.5;g.stroke();
+    label(String(i+1),px,py+3,chosen?pal.ink:pal.text);
+    if(chosen)caption='B'+(i+1)+' · '+Math.round(p[key+'freq'])+' Hz · '+p[key+'range']+' dB'+(active?'':' · OFF');
+   }
+  }else if(res){
+   marker(p.lowHz);marker(p.highHz,pal.hot);
+   caption=p.lowHz>=p.highHz?apLanguage('Intervalo vacío','Empty range'):Math.round(p.lowHz)+' – '+Math.round(p.highHz)+' Hz';
+  }else if(bass){
+   marker(p.frequency);caption='H2 / H3 · '+p.even+' / '+(100-p.even)+' %';
+  }else if(comb){
+   marker(p.frequency);marker(p.damping,pal.hot);caption=(1000/p.frequency).toFixed(2)+' ms · '+p.feedback+' %';
+  }else if(type==='tape'){
+   caption=p.ips+' ips · '+p.gap+' µm';
+  }else if(type==='sat'){
+   caption=apLanguage('Espectro','Spectrum');
+  }else{
+   const tones=nd?.colourPitches;
+   if(tones)for(const tone of tones)if(tone.value>0)line(x(tone.value),top,x(tone.value),bottom,pal.hot,1.4);
+   if(nd?.bands)for(const b of nd.bands)if(b.level.gain.value>.00001)line(x(b.filter.frequency.value),top,x(b.filter.frequency.value),bottom,pal.hot,1.4);
+   caption=p.colourMode==='harmonic'?apLanguage('Armónico','Harmonic'):'MIDI';
+  }
+  const live=!!taps?.length;
+  if(value.textContent!==caption)value.textContent=caption;
+  if(cv.dataset.live!==String(live)){
+   cv.dataset.live=String(live);
+   s.legend.textContent=live?(s.compare?'IN / OUT · Mono':'IN · Mono'):apLanguage('En espera','Idle');
+  }
+ }
+ function scope(panel,d){
+  const type=d.type,dyn=type==='dyneq',res=type==='resonance',comb=type==='combfb';
+  const cv=make('canvas',''),unit=make('div','ds-scope si-spectrum'),head=make('div','ds-legend');
+  const legend=make('span',''),value=make('span','ds-read');
+  cv.dataset.siPlot=type;
+  const s={d,draw:plot,spectrum:true,compare:!res&&!dyn,value,legend,fft:type==='bassharm'?8192:2048,
+   band:+(panel.querySelector('[data-dyn-tab][aria-pressed=true]')?.dataset.dynTab||0)};
+  head.append(legend,value);unit.append(head,cv);
+  cv.title=dyn?apLanguage('Arrastra frecuencia y rango. Barra ámbar = cambio medido.','Drag frequency and range. Amber = measured gain change.'):
+   res?apLanguage('Arrastra los límites del detector.','Drag detector limits.'):
+   apLanguage('Espectro mono · entrada en gris y salida en color · −96 a 0 dBFS','Mono spectrum · grey input and coloured output · −96 to 0 dBFS');
+  cv.setAttribute('aria-label',cv.title);cv.role='img';
+  if(type==='tape'||comb){
+   const help=cv.title;
+   const hint=comb?apLanguage('Respuesta estática con el retardo fraccional y la mezcla actuales','Static response with current fractional delay and mix'):
+    apLanguage('Respuesta lineal del cabezal. Excluye saturación y mezcla.','Linear head response. Excludes saturation and mix.');
+   const bar=make('div','si-switch');
+   const buttons=[apLanguage('Espectro','Spectrum'),comb?apLanguage('Respuesta','Response'):apLanguage('Cabezal','Head')].map((name,index)=>{
+    const btn=psButton(name,()=>{
+     const model=!!index;if(!!s.model===model)return;
+     s.model=model;
+     buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+     cv.title=model?hint:help;
+     cv.setAttribute('aria-label',cv.title);
+     studioDynamics.reconnect(cv);
+    },'ds-segment');
+    btn.title=index?hint:help;btn.setAttribute('aria-pressed',String(index===0));return btn;
+   });
+   bar.append(...buttons);unit.append(bar);
+  }
+  if(dyn||res||comb||type==='bassharm'){
+   cv.className=dyn?'si-plane':'ds-cross';
+   cv.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||s.model)return;
+    const r=cv.getBoundingClientRect(),p=d.params;
+    const fx=ev=>20*1000**clamp((ev.clientX-r.left)/r.width,0,1);
+    if(!dyn){
+     const a=res?'lowHz':'frequency',b=res?'highHz':'damping';
+     const pos=log(fx(e));
+     const k=type==='bassharm'||Math.abs(log(p[a])-pos)<Math.abs(log(p[b])-pos)?a:b;
+     studioDynamics.drag(cv,e,panel,k,fx);return;
+    }
+    const dist=i=>{
+     const px=clamp(log(p['b'+i+'freq'])*r.width,11,r.width-11);
+     const py=15+(r.height-33)*(12-p['b'+i+'range'])/30;
+     return Math.hypot(px-e.clientX+r.left,py-e.clientY+r.top);
+    };
+    const i=[0,1,2,3].reduce((a,b)=>dist(a)<=dist(b)?a:b,s.band);
+    if(dist(i)>25)return;
+    e.preventDefault();e.stopPropagation();
+    panel.querySelector('[data-dyn-tab="'+i+'"]').click();
+    const fields=['freq','range'].map(k=>panel.querySelector(attr('b'+i+k)));
+    const [initialHz,initialDb]=fields.map(el=>+el.value);
+    cv.setPointerCapture(e.pointerId);
+    let dirty=false;
+    cv.onpointermove=ev=>{
+     if(ev.pointerId!==e.pointerId)return;
+     const vals=[initialHz*1000**((ev.clientX-e.clientX)/r.width),initialDb+(e.clientY-ev.clientY)*30/(r.height-33)];
+     fields.forEach((input,j)=>{
+      const old=input.value;input.value=vals[j];
+      if(old===input.value)return;
+      if(!dirty)pushHistory();dirty=true;
+      syncKnobWrap(input.closest('.vd-knob'),input.value);
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+     });
+    };
+    cv.onlostpointercapture=()=>{cv.onpointermove=null;cv.onlostpointercapture=null;if(dirty)scheduleAutosave();};
+   };
+  }
+  studioDynamics.observe(cv,s);
+  panel.addEventListener('input',()=>studioSurface.frame(cv,studioDynamics.paint));
+  panel.addEventListener('click',e=>{
+   const tab=e.target.closest('[data-dyn-tab]');if(tab)s.band=+tab.dataset.dynTab;
+   studioSurface.frame(cv,studioDynamics.paint);
+  });
+  return unit;
+ }
+
+ function mount(body,d){
+  const type=d.type;
+  if(!types.has(type))return;
+  const panel=body.querySelector(':scope > :is(.vd-fx-body,.vd-dyn,.vd-colour-device,.vd-eq-wrap)');
+  if(!panel||panel.dataset.si)return;
+  panel.dataset.si=type;
+  const dial=key=>panel.querySelector(attr(key))?.closest('.vd-knob');
+  const arrange=(row,count)=>{
+   row.classList.add('si-row');
+   row.style.setProperty('--count',count||row.children.length);
+   if((count||row.children.length)===4)row.classList.add('si-even');
+  };
+  const hero=(where,first,middle,last)=>{
+   const a=dial(first),b=dial(last),row=make('div','ds-face si-face');
+   if(!a||!b)return;
+   if(where)where.before(row);else panel.prepend(row);
+   a.dataset.size=b.dataset.size='macro';
+   middle.classList.add('ds-center');
+   row.append(a,middle,b);
+  };
+  const grid=panel.querySelector(':scope > .dyn-grid:not([data-dyn-band])');
+  if(type==='eq8'){
+   const cv=panel.querySelector('[data-eqcv]');
+   bandReadout(cv,d);
+   const main=panel.querySelector('.vd-fx-knobs');
+   for(const k of panel.querySelectorAll('.vd-knob'))k.dataset.size='main';
+   arrange(main);
+   for(const b of panel.querySelectorAll('[data-eqsel]')){
+    b.setAttribute('aria-pressed',String(b.classList.contains('sel')));
+    b.setAttribute('aria-label',apLanguage('Banda ','Band ')+b.textContent.trim());
+   }
+   return;
+  }
+  if(type==='rider'){
+   const meter=panel.querySelector('[data-rider-meter]'),row=meter.parentElement;
+   row.classList.add('si-ride');
+   meter.width=720;meter.height=114;
+   const caption=make('div','si-eq-head');
+   caption.append(make('span','',apLanguage('Δ Ganancia · 8 s','Δ Gain · 8 s')),row.querySelector('output'));
+   row.prepend(caption);
+   panel.prepend(row);
+   const reference=panel.querySelector('[data-gluekey]');
+   if(reference){
+    const label=reference.closest('label');
+    label.classList.add('si-reference');row.after(label);
+    reference.setAttribute('aria-label',apLanguage('Referencia de nivel','Level reference'));
+   }
+   for(const section of [...panel.querySelectorAll('section')].slice(1)){
+    const name=section.querySelector('strong');const group=fold(name.textContent,[]);section.before(group);group.append(section);name.remove();
+   }
+   return;
+  }
+  if(type==='dyneq'){
+   panel.prepend(scope(panel,d));
+   for(const band of panel.querySelectorAll('[data-dyn-band]')){
+    const prefix='b'+band.dataset.dynBand;
+    const lead=make('div','si-focus'),secondary=make('div','si-extra'),thresholds=make('div','si-extra');
+    lead.append(band.querySelector('.dyn-switch'),...['freq','range','q'].map(k=>dial(prefix+k)));
+    for(const key of ['under','liftDb','lowRatio','noiseFloor'])thresholds.append(dial(prefix+key));
+    for(const key of ['keyHz','keyQ'])secondary.append(dial(prefix+key));
+    arrange(lead);arrange(secondary);arrange(thresholds);
+    band.prepend(lead);
+    band.append(fold(apLanguage('Niveles bajos','Low levels'),[thresholds]),fold(apLanguage('Filtro del detector','Detector filter'),[secondary]));
+    arrange(band,4);
+   }
+   arrange(grid);grid.classList.add('si-master');
+   return;
+  }
+  if(type==='resonance'){
+   const meter=panel.querySelector('[data-res-meter]');
+   hero(meter,'threshold',meter,'depth');
+   panel.prepend(scope(panel,d));
+   const extra=make('div','si-extra');
+   for(const k of ['width','floor','guard','focus'])extra.append(dial(k));
+   const response=make('div','si-extra');
+   response.append(dial('attack'),dial('release'),dial('mix'));
+   grid.prepend(dial('lowHz'),dial('highHz'));
+   arrange(grid,3);arrange(extra);arrange(response);
+   grid.after(fold(apLanguage('Selectividad y protección','Selectivity and protection'),[extra]),response);
+   return;
+  }
+  if(type==='sat'){
+   const curve=panel.querySelector('.vd-fx-cv'),main=panel.querySelector(':scope > .vd-fx-knobs');
+   const key=d.params.bipolar?'posDrive':'drive';
+   hero(curve,key,curve,d.params.bipolar?'negDrive':'wet');
+   curve.title=apLanguage('Curva de transferencia · arrastra para ajustar Drive','Transfer curve · drag to adjust drive');
+   curve.classList.add('ds-threshold');
+   curve.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    const r=curve.getBoundingClientRect();
+    studioDynamics.drag(curve,e,panel,d.params.bipolar&&e.clientX<r.left+r.width/2?'negDrive':key,(ev,v)=>v+(e.clientY-ev.clientY)*24/r.height);
+   };
+   if(d.params.bipolar){
+    const group=dial('bias').parentElement;arrange(group);
+   }
+   arrange(main);
+   panel.querySelector('.si-face').after(main,scope(panel,d));
+   return;
+  }
+  if(voice[type]){
+   const cv=panel.querySelector('canvas'),[first,last]=voice[type];
+   const cell=make('div','si-display');
+   cv.before(cell);cell.append(cv);
+   if(type==='tune'){
+    const key=make('div','si-note-key');
+    key.append(make('span','',apLanguage('Entrada','Input')),make('span','',apLanguage('Objetivo + curva','Target + curve')));
+    cell.append(key);
+    const controls=make('div','si-pitch');
+    controls.append(dial(first),dial(last),dial('trimCt'));
+    arrange(controls);grid.before(controls);
+   }else{
+    hero(cell,first,cell,last);
+    if(type==='denoise'||type==='dereverb'){
+     const profile=make('canvas','si-mask');
+     profile.width=620;profile.height=108;profile.role='img';
+     profile.setAttribute('aria-label',apLanguage('Atenuación aplicada por frecuencia','Applied attenuation by frequency'));
+     cv.maskDisplay=profile;cell.append(profile);
+    }
+    if(type==='vocalclean'||type==='vocalalign'||type==='doubler'){
+     const read=make('div','si-indicators');
+     const labels=type==='vocalclean'?[apLanguage('Soplo','Breath'),apLanguage('Explosivas','Plosives')]:type==='doubler'?['L','R']:[apLanguage('Correlación','Correlation')];
+     for(const name of labels){
+      const meter=document.createElement('meter');meter.min=0;meter.max=type==='doubler'?80:1;
+      meter.setAttribute('aria-label',name);read.append(make('span','',name),meter);
+     }
+     cv.indicators=read.querySelectorAll('meter');cell.append(read);
+    }
+   }
+   arrange(grid);
+   return;
+  }
+  // Keep the existing parameter IDs, bounds, default values and automation delegates.
+  const props=type==='colour'?[['mix','Mezcla',0,100,65,'%'],['lowCut','Corte grave',35,400,120,' Hz'],['resonance','Resonancia',1,24,8,''],['transient','Ataque',0,100,65,'%']]:SPECTRAL_FIELDS[type];
+  const row=make('div','si-colour');
+  for(const [k,name,min,max,def,unit,step=1] of props){
+   const old=panel.querySelector(attr(k))?.closest('label');
+   if(!old)continue;
+   if(k==='listen'){
+    const input=old.querySelector('input');
+    const button=psButton(name,()=>{
+     pushHistory();input.value=+input.value?'0':'1';
+     input.dispatchEvent(new Event('input',{bubbles:true}));
+    },'ds-toggle');
+    const sync=()=>button.setAttribute('aria-pressed',String(+input.value>0));
+    sync();input.addEventListener('input',sync);old.hidden=true;old.style.display='none';row.append(button);
+   }else{
+    row.insertAdjacentHTML('beforeend',dynParameter(esc(d.id),d.params,[k,name,min,max,def,unit,step]));
+    old.remove();
+   }
+  }
+  panel.querySelector('small')?.before(row);
+  const pair=type==='tape'?['drive','memory']:type==='bassharm'?['frequency','amount']:type==='combfb'?['frequency','feedback']:['mix',d.params.colourMode==='harmonic'?'transient':'resonance'];
+  hero(null,pair[0],scope(panel,d),pair[1]);arrange(row);
+ }
+ return {types,mount};
+})();
+
 const studioSurface=(()=>{
  const views=new WeakMap(),pages=new WeakMap(),digital=new WeakSet(),visible=new WeakMap(),paints=new Map(),colors=new WeakMap();
  let raf=0;
@@ -27499,7 +28082,7 @@ const studioSurface=(()=>{
   for(const button of root.querySelectorAll('button.vd-sw'))button.setAttribute('aria-pressed',String(button.classList.contains('on')));
   for(const input of root.querySelectorAll('.vd-knob-rng[data-devp],.vd-knob-rng[data-vip]')){
    const k=input.closest('.vd-knob'),key=input.dataset.vip||input.dataset.devp.split(':').pop();
-   if(!k||k.dataset.size)continue;
+   if(!k)continue;
    const field=input.dataset.vip?'inst:'+track.pluginId+':'+key:
     'dev:'+input.dataset.devp.split(':')[0]+':'+(key==='mix'&&device?.type==='comp'?'wet':key);
    const regions=routes.get(field);
@@ -27514,7 +28097,7 @@ const studioSurface=(()=>{
     k.title+=' · '+apLanguage('Rango asignado','Mapped range')+' '+regions.map(r=>Math.round(100*r.lo)+' → '+Math.round(100*r.hi)+'%').join(', ');
    }
    if(track.automation?.[field]?.length)k.dataset.dsLane='';
-   k.dataset.size=sizeKeys.has(key)?'main':k.classList.contains('vd-knob-sm')?'mini':'standard';
+   k.dataset.size??=sizeKeys.has(key)?'main':k.classList.contains('vd-knob-sm')?'mini':'standard';
   }
  }
  const glueSections=[
@@ -27614,16 +28197,19 @@ const studioSurface=(()=>{
    targets.length=0;
    for(const el of body.querySelectorAll('input[type=range],select[data-devps],select[data-devp],.dial[role=slider]')){
     if(el.disabled||el.closest('.ds-inspect'))continue;
-    const zone=el.closest('.ds-zone');
-    if(!el.getClientRects().length&&!zone)continue;
-    const label=el.getAttribute('aria-label')||el.closest('.vd-knob')?.querySelector('.vd-knob-lbl')?.textContent;
+    const zone=el.closest('.ds-zone'),band=el.closest('[data-dyn-band]'),fold=el.closest('details');
+    if(!el.getClientRects().length&&!zone&&!band&&!fold)continue;
+    const label=el.getAttribute('aria-label')||el.closest('.vd-knob')?.querySelector('.vd-knob-lbl')?.textContent||el.closest('label')?.firstChild?.textContent.trim();
     if(!label)continue;
     const section=zone?.closest('[data-ds-processor],.vd-console');
     const index=section?[...section.querySelectorAll('.ds-zone')].indexOf(zone):-1;
     const tab=section?.querySelectorAll('.ds-segment')[index];
     const key=String(targets.length);
-    targets.push({el,tab});
-    parameter.add(new Option((tab?tab.textContent+' · ':'')+label,key));
+    const selectBand=band?.closest('[data-dyn]')?.querySelector('[data-dyn-tab="'+band.dataset.dynBand+'"]');
+    targets.push({el,tab,selectBand,fold});
+    const prefix=band?'B'+(+band.dataset.dynBand+1)+' · ':fold?fold.querySelector('summary')?.textContent+' · ':'';
+    const title=band?label.replace(/^\d+ · /,''):label;
+    parameter.add(new Option(prefix+(tab?tab.textContent+' · ':'')+title,key));
    }
   }
   parameter.onfocus=fill;
@@ -27631,7 +28217,9 @@ const studioSurface=(()=>{
   parameter.onchange=()=>{
    const target=targets[parameter.value];
    if(!target)return;
-   target.tab?.click();target.el.focus({preventScroll:true});
+   target.selectBand?.click();target.tab?.click();
+   if(target.fold)target.fold.open=true;
+   target.el.focus({preventScroll:true});
    target.el.scrollIntoView({block:'nearest',inline:'nearest'});
    parameter.value='';
   };
@@ -27674,6 +28262,7 @@ const studioSurface=(()=>{
     if(panel)consoleGlue(panel,device);
    }
   }
+  if(isFx)studioInserts.mount(body,device);
   controls(body,track,device);
   if(isFx)studioDynamics.mount(body,device);
   const viewKey=floating?'floating':'chain';
@@ -28878,6 +29467,7 @@ function wireChainCardEvents(host,tr){
   const xToFreq=(px,w)=>clamp(20*Math.pow(1000,px/Math.max(1,w)),20,19500);
   const yToGain=(py,h)=>clamp((0.5-py/Math.max(1,h))*38,-18,18);
   cv.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return;
    const rc=cv.getBoundingClientRect(), cw=Math.max(1,rc.width), ch=Math.max(1,rc.height), px=e.clientX-rc.left, py=e.clientY-rc.top;
    let best=-1, bd=18;
    d.params.bands.forEach((b,bi)=>{
@@ -28892,8 +29482,8 @@ function wireChainCardEvents(host,tr){
     const fe=crd.querySelector('[data-eqf]'), ge=crd.querySelector('[data-eqg]'), qe=crd.querySelector('[data-eqq]');
     if(fe)syncKnobWrap(fe,b.f); if(ge)syncKnobWrap(ge,b.g); if(qe)syncKnobWrap(qe,b.q);
    };
-   d.params.sel=best; d.params.bands[best].on=true;
-   dragIdx=best; pushHistory(); cv.setPointerCapture(e.pointerId);
+   pushHistory();d.params.sel=best; d.params.bands[best].on=true;
+   dragIdx=best; cv.setPointerCapture(e.pointerId);
    d.params.bands[best].f=Math.round(xToFreq(px,cw));
    if(eqHasGain(d.params.bands[best]))d.params.bands[best].g=Number(yToGain(py,ch).toFixed(1));
    updateLiveDeviceParam(d); drawEqEightCanvas(cv,d); _syncEqKnobs(d.params.bands[best]);
@@ -28910,7 +29500,7 @@ function wireChainCardEvents(host,tr){
     if(crd){const fe=crd.querySelector('[data-eqf]'),ge=crd.querySelector('[data-eqg]');if(fe)syncKnobWrap(fe,b.f);if(ge)syncKnobWrap(ge,b.g);}
    }
   };
-  cv.onpointerup=cv.onpointercancel=()=>{if(dragIdx>=0){dragIdx=-1;renderDeviceChain();}};
+  cv.onpointerup=cv.onpointercancel=()=>{if(dragIdx>=0){dragIdx=-1;scheduleAutosave();renderDeviceChain();}};
   cv.onwheel=e=>{
    e.preventDefault();
    const b=d.params.bands[d.params.sel||0]; if(!b)return;
@@ -60533,8 +61123,8 @@ function getDefaultPluginWinSize(kind, devType, pluginId){
   return {w:Math.min(790,vw-36), h:Math.min(480,availH), autoFit:true};
  }
  if(devType==='amp') return {w:Math.min(860,vw-40), h:Math.min(470,availH), autoFit:true};
+ if(studioInserts.types.has(devType))return {w:Math.min(['eq8','dyneq','tune','harmony'].includes(devType)?790:690,vw-36),h:Math.min(470,availH),autoFit:true};
  if(studioDynamics.types.has(devType))return {w:Math.min(devType==='multidyn'||devType==='mb'?760:680,vw-36),h:Math.min(475,availH),autoFit:true};
- if(devType==='eq8') return {w:Math.min(420,vw-60), h:Math.min(340,availH), autoFit:true};
  if(devType==='midifx') return {w:Math.min(360,vw-60), h:Math.min(360,availH), autoFit:true};
 
  return {w:Math.min(320,vw-60), h:Math.min(265,availH), autoFit:true};
@@ -61394,6 +61984,7 @@ function formatKnobUnit(val, unit='', prec=0, bip=false){
  if(unit==='bar') return v.toFixed(prec||2)+' bar';
  if(unit==='%') return (bip&&v>0?'+':'')+Math.round(v)+' %';
  if(unit==='q') return v.toFixed(prec||2);
+ if(['ct','bins','ips','µm'].includes(unit))return (bip&&v>0?'+':'')+Number(v.toFixed(prec))+' '+unit;
  return Number.isFinite(prec)&&prec>0 ? v.toFixed(prec) : String(Math.round(v));
 }
 
