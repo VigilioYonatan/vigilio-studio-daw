@@ -1,4 +1,4 @@
-/* Vigilio Mastering v257 */
+/* Vigilio Mastering v258 */
 // This class is also serialized into the live processor and the export worker.
 // All buffers and filter coefficients are built on configuration, never per frame.
 window.VigilioMasterBands=class VigilioMasterBands{
@@ -175,7 +175,7 @@ window.VigilioMastering=(()=>{
   const {g,w,h,line,label}=scope(canvas);
   const y=lu=>clamp(10-lu*(h-40)/48,9,h-24);
   for(const n of [0,-12,-24,-36,-48]){line(40,y(n),w,y(n));label(n,3,y(n)+5)}
-  if(!data)return;
+  if(!data){label('Ejecuta el análisis para ver el historial',74,132);return}
   const {stats,report}=data;
   for(const [curve,color,scale] of [[stats.m,'#52dcd2',1],[stats.s,'#f0bc66',1],[stats.gr,'#fe7e9f',-2]]){
    if(!curve)continue;
@@ -186,10 +186,12 @@ window.VigilioMastering=(()=>{
   const x=40+cursor*(w-40);line(x,0,x,h-23,'#fff');
  }
  // FFT of a Hann-windowed stereo slice. Sum power, never phase-cancel the sides.
- function detail(canvas,data,cursor){
-  const {g,w,h,line,label}=scope(canvas),n=4096,cut=w*.68;
+ const spectrumRatio=.68;
+ function detail(canvas,data,cursor,fft){
+  const {g,w,h,line,label}=scope(canvas),n=4096,cut=w*spectrumRatio;
   const {chans,report}=data,offset=Math.max(0,Math.min(chans[0].length-n,Math.floor(cursor*chans[0].length)-n/2));
-  const levels=new Float64Array(n/2),a=new Float64Array(n),b=new Float64Array(n);
+  const {a,b,levels,bands,frequencies}=fft;
+  levels.fill(0);
   for(const ch of chans){
    b.fill(0);
    for(let i=0,j=0;i<n;i++){
@@ -205,12 +207,16 @@ window.VigilioMastering=(()=>{
    }
    for(let i=1;i<n/2;i++)levels[i]+=a[i]**2+b[i]**2;
   }
-  for(let i=0;i<60;i++){
-   const bin=k=>Math.max(1,Math.round(20*1000**(k/60)*n/report.sr));
-   let max=0;
-   for(let j=bin(i);j<Math.min(levels.length,Math.max(bin(i)+1,bin(i+1)));j++)max=Math.max(max,levels[j]);
-   const height=clamp(1+db(4*Math.sqrt(max/chans.length)/n)/90,0,1)*(h-26);
-   g.fillStyle='#68b8ff';g.fillRect(i*cut/60,h-25-height,cut/60-2,height);
+  const bin=k=>Math.max(1,Math.round(20*1000**(k/bands.length)*n/report.sr));
+  for(let i=0;i<bands.length;i++){
+   const start=bin(i),end=Math.min(levels.length,Math.max(start+1,bin(i+1)));
+   let peak=start;
+   for(let j=start+1;j<end;j++)if(levels[j]>levels[peak])peak=j;
+   frequencies[i]=peak*report.sr/n;
+   bands[i]=peak<end?db(4*Math.sqrt(levels[peak]/chans.length)/n):NaN;
+   if(!Number.isFinite(bands[i]))continue;
+   const height=clamp(1+bands[i]/90,0,1)*(h-26);
+   g.fillStyle='#68b8ff';g.fillRect(i*cut/bands.length,h-25-height,cut/bands.length-2,height);
   }
   ['20','200','2k','20k'].forEach((v,i)=>label(v,i*(cut-35)/3+4,h-4));
   const cx=(cut+w)/2,cy=(h-22)/2;
@@ -323,7 +329,39 @@ window.VigilioMastering=(()=>{
    if(Number.isFinite(x)){e.preventDefault();e.stopPropagation();inspect(x)}
   };
   note(spectrum,'Espectro y estéreo · ventana de 4096 muestras');
-  const scopeView=canvas(spectrum,600,250);
+  const pane=add(spectrum,'div',null,'hw-spectrum'),scopeView=canvas(pane,600,250),hair=add(pane,'i');
+  const probe=add(spectrum,'input'),reading=add(spectrum,'output',null,'hw-bin');
+  Object.assign(probe,{type:'range',min:0,max:59,step:1,value:26});
+  probe.setAttribute('aria-label','Banda del espectro del máster');
+  scopeView.setAttribute('aria-label','Espectro a la izquierda y campo estéreo a la derecha');
+  const fft={levels:new Float64Array(2048),a:new Float64Array(4096),b:new Float64Array(4096),
+   bands:new Float64Array(60),frequencies:new Float64Array(60)};
+  function readBand(){
+   const i=+probe.value,level=fft.bands[i],hz=fft.frequencies[i];
+   const info=!Number.isFinite(level)?'Fuera de la banda disponible':level<=-120?'Por debajo de −120 dBFS':
+    hz.toFixed(1)+' Hz · '+level.toFixed(1)+' dBFS';
+   hair.style.left=(100*spectrumRatio*(i+.5)/fft.bands.length)+'%';
+   reading.textContent='B'+(i+1)+' / 60 · '+info;
+   probe.setAttribute('aria-valuetext',reading.textContent);
+  }
+  function emptyScopes(){
+   hair.hidden=probe.hidden=true;reading.textContent='';
+   probe.removeAttribute('aria-valuetext');
+   scopeView.removeAttribute('data-ready');
+   historyView(hist,null,0);
+   const {label,line}=scope(scopeView);
+   line(408,0,408,225);line(419,112,590,112);line(504,10,504,215);
+   label('Espectro pendiente',86,122);label('L/R',488,243);
+  }
+  probe.title='Pico FFT por banda · ventana Hann de 4096 muestras · potencia media entre canales. Bandas graves contiguas pueden compartir una frecuencia.';
+  probe.oninput=()=>{if(data)readBand()};
+  scopeView.onpointermove=scopeView.onpointerdown=e=>{
+   if(!data||!e.isPrimary||!scopeView.clientWidth)return;
+   const pos=e.offsetX/(scopeView.clientWidth*spectrumRatio);
+   if(pos<0||pos>=1)return;
+   const next=Math.floor(pos*fft.bands.length);
+   if(next!==+probe.value){probe.value=next;readBand()}
+  };
   const location=add(report,'output'),more=note(report,''),events=bar(report);
   function inspect(x){
    if(!data)return;
@@ -331,7 +369,8 @@ window.VigilioMastering=(()=>{
    const {stats,report:r}=data,i=Math.min(stats.m.length-1,Math.floor(cursor*r.frames*10/r.sr));
    hist.setAttribute('aria-valuenow',String(+(cursor*100).toFixed(3)));
    hist.setAttribute('aria-valuetext',clock(r.durationSec*cursor));
-   historyView(hist,data,cursor);detail(scopeView,data,cursor);
+   historyView(hist,data,cursor);detail(scopeView,data,cursor,fft);
+   hair.hidden=probe.hidden=false;scopeView.dataset.ready='';readBand();
    location.textContent=clock(r.durationSec*cursor)+'  /  M '+fmt(stats.m[i])+' · S '+fmt(stats.s[i])+' LUFS · GR '+fmt(stats.gr?.[i]||0)+' dB · L/R '+fmt(data.history.corr[i]);
   }
   hist.onpointerdown=e=>{
@@ -366,7 +405,7 @@ window.VigilioMastering=(()=>{
    cells.forEach(c=>{c.textContent='—';c.classList.remove('warn')});
    hist.setAttribute('aria-valuenow','50');hist.setAttribute('aria-valuetext','Sin análisis');events.replaceChildren();
    map.textContent=location.textContent=more.textContent='';
-   scope(hist);scope(scopeView);comparison.textContent='';
+   emptyScopes();comparison.textContent='';
   }
   function save(){
    if(busy||api.playing())throw Error('Detén el transporte y espera a que termine el análisis para cambiar el DSP.');
@@ -544,7 +583,7 @@ window.VigilioMastering=(()=>{
    finally{setBusy(false)}
   };
   d.addEventListener('close',()=>{abort?.abort();data=null});
-  load();limitUI();bandsUI();show(0);scope(hist);scope(scopeView);
+  load();limitUI();bandsUI();show(0);emptyScopes();
   map.textContent='Master FX → estéreo → saturación → multibanda opcional → limitador';
   message('Selecciona un rango y analiza la mezcla sin crear archivos.');
   d.showModal();

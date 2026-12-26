@@ -171,6 +171,25 @@ const {chromium,openStudio}=require('./studio-test-page.cjs');
    return {pk,main,unit,moved};
   });
   assert.deepEqual(readings,{pk:'-6.0dB',main:'scaleY(0.25)',unit:'dBTP',moved:['-∞dB','-6.0dB']});
+  const levels=await p.evaluate(()=>{
+   const state=q.playbackState;
+   const sample=(v)=>({an:{fftSize:256,getFloatTimeDomainData:x=>{x.fill(0);x[0]=v}}});
+   state.activeTrackNodes=[sample(1.25),sample(.25)];
+   q.updateMixerMeters();
+   const read=()=>document.querySelector('#vdMeterPk_0');
+   const lamp=document.querySelector('#vdMeter_0'),line=lamp.nextElementSibling.nextElementSibling;
+   const rms=parseFloat(lamp.nextElementSibling.style.transform.slice(7));
+   const over=read().hasAttribute('data-over')&&!line.hidden&&line.style.bottom==='100%';
+   state.activeTrackNodes=[];
+   read().dispatchEvent(new MouseEvent('click',{shiftKey:true}));
+   const cleared=line.hidden&&[...document.querySelectorAll('[data-mxpk]')].every(el=>el.textContent==='-∞dB');
+   state.activeTrackNodes=[sample(.5)];q.updateMixerMeters();state.activeTrackNodes=[];
+   document.querySelector('#vdMixMeterModeBtn').click();
+   const fresh=read().textContent==='-∞dB'&&document.querySelector('#vdMeter_0').nextElementSibling.nextElementSibling.hidden;
+   return {rms,over,cleared,fresh};
+  });
+  assert.ok(Math.abs(levels.rms-(48+20*Math.log10(1.25/16))/48)<1e-5,JSON.stringify(levels));
+  assert.ok(levels.over&&levels.cleared&&levels.fresh,JSON.stringify(levels));
   assert.deepEqual(issues,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

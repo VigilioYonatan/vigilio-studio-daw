@@ -131,6 +131,14 @@ function ffmpeg(args,pcm){
  const history=lab.locator('canvas[role=slider]');
  await history.press('Home');assert.equal(await history.getAttribute('aria-valuenow'),'0');
  await history.press('ArrowRight');assert.ok(+(await history.getAttribute('aria-valuenow'))>0);
+ const frequency=lab.getByLabel('Banda del espectro del máster');
+ await frequency.press('Home');assert.match(await lab.locator('.hw-bin').innerText(),/^B1 \//);
+ await frequency.press('End');assert.match(await lab.locator('.hw-bin').innerText(),/^B60 \//);
+ await lab.locator('.hw-spectrum canvas').click({position:{x:8,y:16}});
+ assert(+await frequency.inputValue()<5);
+ const current=await frequency.inputValue();
+ await history.press('ArrowRight');assert.equal(await frequency.inputValue(),current);
+ assert.equal(await frequency.getAttribute('aria-valuetext'),await lab.locator('.hw-bin').innerText());
  if(process.env.MASTER_SHOT)await page.screenshot({path:process.env.MASTER_SHOT});
  await button('Limitador').click();
  await lab.getByLabel('Techo dBTP').fill('-1.7');
@@ -149,6 +157,9 @@ function ffmpeg(args,pcm){
  await lab.getByText(/master.wav ·/).waitFor();
  console.log('Mastering Lab',await lab.getByText(/master.wav ·/).innerText());
  await lab.getByLabel('Rango').selectOption('all');
+ await button('Informe').click();
+ assert(await frequency.isHidden());
+ assert.equal(await lab.locator('.hw-bin').textContent(),'');
  assert.ok(await button('Exportar prueba WAV').isDisabled());
  await page.keyboard.press('Escape');
  assert.deepEqual(errors,[]);

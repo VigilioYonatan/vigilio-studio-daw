@@ -1,4 +1,4 @@
-/* Vigilio Reference Lab v257 */
+/* Vigilio Reference Lab v258 */
 window.VigilioReferenceLab=(()=>{
  'use strict';
  const db=v=>20*Math.log10(Math.max(1e-6,v));
@@ -305,7 +305,7 @@ window.VigilioReferenceLab=(()=>{
   <div class="ctrl"><button data-render>Preparar A/B</button><label><input type="checkbox" data-align> Alinear ±50 ms</label></div>
   <output data-info>Elige el inicio en cada audio. B usa la selección del arreglo o el inicio del loop.</output>
   <div class="refScale"><b>A · Referencia</b><output data-probe>Sin análisis</output><b>B · Proyecto</b></div>
-  <div class="graph"><canvas width="640" height="156" aria-label="Picos de A arriba y B abajo"></canvas><i hidden></i></div>
+  <div class="graph" data-empty="Prepara A/B para comparar los picos de ambos audios"><canvas width="640" height="156" aria-label="Picos de A arriba y B abajo"></canvas><i hidden></i></div>
   <div class="ctrl"><button data-take="0" disabled>A · Original</button><button data-take="1" disabled>B · Mezcla</button>
    <button data-take="2" disabled>Δ · A − B</button><select aria-label="Escucha"><option value="stereo">Estéreo</option><option value="mid">Mono · Mid</option><option value="side">Side</option></select><button data-stop>■ Parar</button></div>
   <div class="ctrl"><label>Escuchar banda <select data-band disabled><option value="-1">Completa</option></select></label>

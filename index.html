@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v257">
+<meta name="vigilio-release" content="v258">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -6410,7 +6410,9 @@ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) .hw-mas
 .ds-meter[data-source] .ds-digital{padding-inline:7%}
 [data-ds-view] .ds-meter[data-source] .vd-gr-dial svg text:last-child{font-size:12px}
 .hw-reels,.hw-motor{display:none}
-[data-chassis],.hw-limiter{
+[data-chassis],.hw-limiter,#vdMixerWrap .vd-strip,#vdSessionWrap,#vdSplitMixerBar,#s3uPanel,.vd-macro-bank,
+:is(#vMixDesk,#vdNoteRack,#vdModPanel,#vdMatrix,#vMasterLab,#vdMatchLab){
+ --hw-cross:linear-gradient(#424955,#afb5bd 15%,#505966 32%,#212733 43%,#fff4cf 44% 56%,#242a34 57%,#737b85 87%,#191c24);
  --hw-ink:var(--vd-hl);--hw-tint:color-mix(in srgb,var(--hw-ink) 7%,var(--vd-panel));
  --hw-grain:repeating-linear-gradient(0deg,#ffffff04 0 1px,#00000004 1px 2px,transparent 2px 4px);
  --hw-metal:var(--hw-grain),linear-gradient(110deg,#fff1,transparent 45%,#0001),linear-gradient(var(--hw-tint),var(--vd-panel));
@@ -6678,6 +6680,125 @@ body[data-ap-motion] .gr-hand{transition:none}
  }
  [data-chassis=rack] .vd-rack-ch[data-bus]{border-inline-start:3px solid var(--vd-hl)}
  [data-chassis=rack] .vd-rack-ch[data-bus]:nth-child(even){border-inline-start-color:var(--ds-warm)}
+}
+/* Mixing, routing, modulation and measurement panels share the device materials. */
+body dialog#vdModPanel[open] .types button{display:flex;gap:4px;align-items:center;justify-content:center;min-width:0}
+body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-width:2ch;margin:0;font-variant-numeric:tabular-nums}
+#vdApp :is(#vdMixerWrap,#vdSessionWrap) .vd-knob[data-vd-param-edited] .vd-knob-val::after{display:none}
+#vdApp :is(#vdMixerWrap,#vdSessionWrap) .vd-knob[data-vd-param-edited] .vd-knob-dial::after{
+ content:"";position:absolute;width:4px;height:4px;right:1px;top:0;border-radius:50%;background:var(--vd-param-mark);pointer-events:none
+}
+@media(pointer:coarse){
+ body dialog#vdModPanel[open] .types button{min-height:42px}
+ body dialog:is(#vdModPanel,#vdMatrix,#vdNoteRack)[open] input[type=range]{min-height:44px}
+}
+#vdMixerWrap .vd-strip-meter{width:16px;isolation:isolate}
+#vdMixerWrap .vd-strip-meter i[data-zone=hot]{background:var(--vd-amber)}
+#vdMixerWrap .vd-strip-meter i[data-zone=over]{background:var(--vd-red)}
+#vdMixerWrap .vd-strip-meter .mx-rms{
+ position:absolute;inset:0 54% 0 0;transform-origin:bottom;transform:scaleY(0);
+ background:var(--vd-hl);border-inline-end:1px solid var(--vd-app)
+}
+#vdMixerWrap .vd-strip-meter .mx-hold{
+ position:absolute;left:0;right:0;height:2px;background:var(--vd-text);z-index:1;
+ bottom:0;transform:translateY(1px);box-shadow:0 0 0 1px #0009
+}
+#vdMixerWrap [data-mxpk][data-over]{color:var(--vd-text)!important;background:color-mix(in srgb,var(--vd-red) 38%,var(--vd-panel))!important;border-color:var(--vd-red)!important}
+#vdMixLivePeak{color:var(--vd-hl);text-align:right;font-variant-numeric:tabular-nums}
+#vdMixerWrap .vd-mx-fader input:focus-visible{outline:2px solid var(--vd-hl);outline-offset:1px;border-radius:5px}
+#vdMixerWrap .vd-mx-fader b{color:var(--vd-text);letter-spacing:-.025em}
+#vdMixerWrap .vd-mx-level{grid-template-columns:minmax(45px,.84fr) minmax(0,1.16fr)}
+#vdMixerWrap .vd-mx-meter-bank{gap:4px}
+#vdMixerWrap .vd-mx-fader{grid-template-columns:minmax(0,1fr)}
+#vdMixerWrap .vd-mx-fader b{white-space:normal;line-height:1.15}
+#vMasterLab .hw-spectrum{position:relative}
+#vMasterLab .hw-spectrum>i{
+ position:absolute;inset-block:0 10%;pointer-events:none;width:1px;
+ background:#fff;box-shadow:0 0 0 1px #0006
+}
+#vMasterLab .hw-spectrum+input[type=range]{width:68%;display:block;box-sizing:border-box;min-height:26px;margin:0;padding:0}
+#vMasterLab .hw-spectrum+input[hidden]{display:none}
+#vMasterLab .hw-spectrum canvas[data-ready]{cursor:crosshair;touch-action:pan-y}
+#vMasterLab .hw-bin{display:block;font:600 11px/1.55 var(--vd-mono);padding-block:4px;overflow-wrap:anywhere}
+#vdMatchLab .graph:not(:has(canvas[role])):before{
+ content:attr(data-empty);position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+ font:12px var(--vd-mono);color:#bed5e8;pointer-events:none
+}
+@media(forced-colors:none){
+ body:is([data-finish=hybrid],[data-finish=hardware]){
+  #vdMixerWrap>.vd-strip{background-image:var(--hw-metal)!important;--hw-ink:var(--tr-col,var(--vd-hl))}
+  #vdMixerWrap .vd-mx-level{background:var(--vd-app);box-shadow:var(--hw-recess)}
+  #vdMixerWrap .vd-strip-meter:after{
+   content:"";position:absolute;inset:0;background:repeating-linear-gradient(to top,#0006 0 1px,transparent 1px 4.16667%);pointer-events:none
+  }
+  #vdMixerWrap .vd-strip-meter{background:linear-gradient(to top,color-mix(in srgb,var(--vd-mint) 15%,var(--vd-app)) 75%,color-mix(in srgb,var(--vd-amber) 23%,var(--vd-app)) 75% 87.5%,color-mix(in srgb,var(--vd-red) 26%,var(--vd-app)) 87.5%)}
+  #vdMixerWrap .vd-mx-switches button{box-shadow:var(--hw-raised);font-weight:750}
+  #vdSessionWrap .vd-slot-play:not(.on){box-shadow:var(--hw-raised)}
+  #vdSessionWrap .vd-slot-play.on{box-shadow:var(--hw-recess)}
+  #vdSessionWrap .vd-sess-mix .vd-knob{background:var(--hw-metal);box-shadow:var(--hw-raised)}
+  #vdMixerWrap .vd-mx-switches :is(.m-on,.r-on,.s-on){box-shadow:var(--hw-recess)}
+  #vdMixerWrap :is(.vd-mix-knobs,.vd-mix-eq) .vd-knob{background:var(--hw-tint);box-shadow:var(--hw-raised);border-radius:5px}
+  :is(#s3uPanel .s3u-card,.vd-macro-bank .sx-macro){background-image:var(--hw-metal);box-shadow:var(--hw-raised)}
+  :is(#s3uPanel .s3u-canvas,#s3uPanel .s3u-stat){border-radius:6px;box-shadow:var(--hw-recess)}
+  dialog:is(#vMixDesk,#vMasterLab,#vdMatchLab,#vdNoteRack,#vdModPanel,#vdMatrix)[open]{
+   header{background-image:var(--hw-metal);box-shadow:inset 3px 0 var(--vd-hl),var(--hw-raised)}
+   :is(.stats div,.plate,.well,.mtRow,.dest,.nr-list button,.vmFields>label,.mc>label){
+    background-image:var(--hw-metal);box-shadow:var(--hw-raised)
+   }
+   :is(canvas,.graph,.mtSpan,.mixCorr){box-shadow:var(--hw-recess)}
+   :is(.mixNav,.types,.nr-list) button:not(:disabled){box-shadow:var(--hw-raised)}
+   :is(.mixNav,.types,.nr-list) button:is(.active,[aria-pressed=true]){box-shadow:var(--hw-recess)}
+  }
+  #vMixDesk .mixFader output{background:var(--vd-app);box-shadow:var(--hw-recess);border-radius:4px;line-height:22px;font-weight:700}
+  #vMixDesk .mixGauge{position:relative}
+  #vMixDesk .mixGauge:after{content:"";position:absolute;top:50%;transform:translateY(-50%);left:0;width:85px;height:7px;background:repeating-linear-gradient(90deg,transparent 0 4px,#0006 4px 5px)}
+  #vMixDesk .route[data-kind]{box-shadow:var(--hw-raised)}
+  #vMixDesk .route[aria-current]{box-shadow:var(--hw-recess)}
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) :is(#vdMixerWrap,#vdSessionWrap) .vd-knob-dial{
+  isolation:isolate;background:radial-gradient(circle,#0007 45%,#0003 52%,transparent 54%)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) :is(#vdMixerWrap,#vdSessionWrap) .vd-knob-dial:before{
+  content:"";position:absolute;inset:18%;border:1px solid transparent;border-radius:50%;z-index:-1;pointer-events:none;
+  background:var(--hw-cap) padding-box,var(--hw-trim) border-box;box-shadow:inset 0 1px 2px #fff4,0 2px 2px #0006
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) :is(#vdMixerWrap,#vdSessionWrap) .vd-knob-cap{fill:transparent;stroke:none}
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) :is(#vdMixerWrap,#vdSessionWrap) .vd-knob-pin{stroke:var(--hw-pointer)}
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-fader]){
+  :is(#vdSessionWrap,#vdSplitMixerBar) input.vd-fader::-webkit-slider-thumb{
+   background:var(--hw-thumb);box-shadow:var(--hw-raised);border-color:var(--vd-border-hi);width:14px;height:17px;margin-top:-7px
+  }
+  :is(#vdSessionWrap,#vdSplitMixerBar) input.vd-fader::-moz-range-thumb{
+   background:var(--hw-thumb);box-shadow:var(--hw-raised);border-color:var(--vd-border-hi);width:13px;height:16px
+  }
+  #vdMixerWrap .vd-mx-fader input[type=range]{
+   appearance:none;block-size:42px;width:42px;max-width:100%;border:0;
+   background:linear-gradient(var(--vd-border-hi) 0 0) center/4px 100% no-repeat,
+    repeating-linear-gradient(to top,var(--vd-border-hi) 0 1px,transparent 1px 10%) center/36px calc(100% - 16px) no-repeat
+  }
+  #vdMixerWrap .vd-mx-fader input[type=range]::-webkit-slider-thumb{
+   appearance:none;width:28px;height:16px;border-radius:3px;border:1px solid #10171f;box-shadow:var(--hw-raised);
+   background:var(--hw-cross)
+  }
+  #vdMixerWrap .vd-mx-fader input[type=range]::-moz-range-thumb{
+   width:27px;height:15px;border-radius:3px;border:1px solid #10171f;box-shadow:var(--hw-raised);background:var(--hw-cross)
+  }
+  :is(#vMixDesk,#vdNoteRack,#vdModPanel,#vdMatrix,#s3uPanel,.vd-macro-bank,#vMasterLab .graphs) input[type=range]{
+   appearance:none;min-height:24px;padding:0;border:none;cursor:ew-resize;
+   background:linear-gradient(var(--vd-border-hi) 0 0) center/100% 4px no-repeat,
+    repeating-linear-gradient(to right,var(--vd-border-hi) 0 1px,transparent 1px 10%) center/calc(100% - 14px) 10px no-repeat
+  }
+  :is(#vMixDesk,#vdNoteRack,#vdModPanel,#vdMatrix,#s3uPanel,.vd-macro-bank,#vMasterLab .graphs) input[type=range]::-webkit-slider-thumb{
+   appearance:none;width:14px;height:21px;border-radius:3px;border:1px solid #10171f;box-shadow:var(--hw-raised);background:var(--hw-thumb)
+  }
+  :is(#vMixDesk,#vdNoteRack,#vdModPanel,#vdMatrix,#s3uPanel,.vd-macro-bank,#vMasterLab .graphs) input[type=range]::-moz-range-thumb{
+   width:13px;height:20px;border-radius:3px;border:1px solid #10171f;box-shadow:var(--hw-raised);background:var(--hw-thumb)
+  }
+  :is(#vMixDesk,#vdNoteRack,#vdModPanel,#vdMatrix,#s3uPanel,.vd-macro-bank,#vMasterLab .graphs) input[type=range]:disabled{opacity:.48;cursor:default}
+ }
+}
+@media(pointer:coarse){
+ body[data-finish] :is(#vMixDesk,#vdNoteRack,#vdModPanel,#vdMatrix,#s3uPanel,.vd-macro-bank,#vMasterLab .graphs) input[type=range]{min-height:44px}
 }
 </style>
 </head>
@@ -9038,6 +9159,10 @@ En los gráficos de frecuencia de EQ Eight, Dynamic EQ Pro, V-Resonance, multiba
 
 En la vista Console o Expert de los instrumentos nativos, la tira MIDI muestra las clases de altura activas. Una nota muestra su frecuencia teórica, varias muestran el conteo. Vigilio Synth y Drum Rack conservan sus propios indicadores.
 
+En el mezclador, la columna izquierda de cada medidor de pista indica el RMS de la ventana y la derecha el pico. La marca horizontal señala el máximo retenido. Pulsa el número de pico para borrarlo o Mayús + clic para borrar todos. PRE y POST reinician la retención al cambiar de punto. El máster muestra la unidad del medidor de salida.
+
+En Mastering Lab → Informe, analiza un tramo y mueve el cursor sobre el espectro o usa el deslizador de banda con las flechas. El lector muestra el pico de la banda FFT para ese instante. Las bandas graves cercanas pueden compartir frecuencia por la resolución de la ventana.
+
 En Glue Compressor Pro, GR indica reducción en dB. IN y OUT indican picos de muestra en dBFS. VU muestra la salida rectificada media de unos 300 ms y toma como cero un seno de −18 dBFS de pico. Para comprobar picos entre muestras usa el limitador del máster. El indicador móvil de V-Rider muestra la corrección aplicada y se controla desde los faders de nivel.
 
 ### Empieza por el encargo y fija sus parámetros
@@ -10031,7 +10156,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1173 parámetros de 48 familias en v257. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1173 parámetros de 48 familias en v258. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -46262,7 +46387,10 @@ function stopPlayback(resetPos=true, opts={}){
  if(typeof window.vdClearAllSyncVisuals==='function')window.vdClearAllSyncVisuals();
  else if(typeof window.vdClearInstPlayVisuals==='function')window.vdClearInstPlayVisuals();
  if(typeof window.vdMascotApi?.reset==='function')window.vdMascotApi.reset();
- for(const meter of document.querySelectorAll('.vd-mx-meter-bank .vd-strip-meter i'))meter.style.transform='scaleY(0)';
+ for(const meter of document.querySelectorAll('.vd-mx-meter-bank .vd-strip-meter :is(i,.mx-rms)')){
+  meter.style.transform='scaleY(0)';meter._meterDb=meter._rmsLevel=undefined;meter.removeAttribute('data-zone');
+ }
+ if($('vdMixLivePeak'))$('vdMixLivePeak').textContent='—';
  if($('vdLufsBadge')){$('vdLufsBadge').textContent='LUFS -∞';$('vdLufsBadge').className='vd-badge vd-mc-cell vd-mc-lufs';}
  if($('vdCorrBadge')){$('vdCorrBadge').textContent='CORR +1.00';$('vdCorrBadge').className='vd-badge vd-mc-cell vd-mc-corr ok';}
  if($('vdMemBadge'))$('vdMemBadge').textContent=playbackState.paused?(window.vdT?window.vdT('status.paused','PAUSA · Motor listo'):'PAUSA · Motor listo'):(window.vdT?window.vdT('status.idle','IDLE · Motor en reposo'):'IDLE · Motor en reposo');
@@ -54382,7 +54510,7 @@ function renderSession(){
      <button type="button" class="vd-mini-btn ${t.arm?'r-on':''}" data-sa="${ti}">●</button>
      <span class="mono" id="vdSessVol_${ti}" style="font-size:9.5px;color:var(--vd-hl)">${Math.round(t.vol*100)}%</span>
     </div>
-    <label>VOL<input class="vd-fader" type="range" min="0" max="1.5" step="0.01" value="${t.vol}" data-svol="${ti}"></label>
+    <label>VOL<input class="vd-fader" type="range" min="0" max="1.5" step="0.001" aria-label="Volumen de ${esc(t.name)}" value="${t.vol}" data-svol="${ti}"></label>
     <div class="vd-sess-knobs">
      ${renderKnobHtml({label:'Pan',value:t.pan||0,def:0,min:-1,max:1,step:0.01,unit:'pan1',bip:true,small:true,attrs:`data-span="${ti}"`})}
      ${renderKnobHtml({label:'Send A',value:t.sendA||0,def:defaultSend(t,'A'),min:0,max:1,step:0.01,unit:'pct',small:true,attrs:`data-ssnda="${ti}"`})}
@@ -54736,9 +54864,15 @@ function setTrackSidechainConfig(ti, patchCfg={}){
  return {scSource:sidechainSource(P,tr),scDepth:tr.scDepth,scCfg:{...cfg}};
 }
 const _mixPeakHold=new Map();
-const _fmtFaderDb=v=>v<=0.002?'-∞ dB':((20*Math.log10(v)>=0?'+':'')+(20*Math.log10(v)).toFixed(1)+' dB');
-function mixerMeterBank(id){
- return '<div class="vd-mx-meter-bank" aria-hidden="true"><div class="vd-mx-scale"><span>0</span><span>−12</span><span>−24</span><span>−36</span><span>−48</span></div><div class="vd-strip-meter"><i id="'+id+'"></i></div></div>';
+const _fmtFaderDb=v=>v<=0?'-∞ dB':((20*Math.log10(v)>=0?'+':'')+(20*Math.log10(v)).toFixed(1)+' dB');
+let mixHoldProject;
+// Retention is local to this project and the current tap. Do not serialize it.
+function mixerMeterBank(id,held){
+ const track=id!=='vdMeterMaster';
+ const extra=track?'<span class="mx-rms"></span><span class="mx-hold" '+(held==null||held< -48?'hidden':'style="bottom:'+mixerMeterLevel(held)*100+'%"')+'></span>':'';
+ const title=track?'Pico · RMS de la ventana en la columna izquierda · marca de pico retenido. Escala −48 a 0 dBFS.':'Pico del máster. Escala −48 a 0 dB.';
+
+ return '<div class="vd-mx-meter-bank" aria-hidden="true" title="'+title+'"><div class="vd-mx-scale"><span>0</span><span>−12</span><span>−24</span><span>−36</span><span>−48</span></div><div class="vd-strip-meter"><i id="'+id+'"></i>'+extra+'</div></div>';
 }
 const mixerMeterLevel=db=>clamp((db+48)/48,0,1);
 async function benchmarkMixInserts(track,sr){
@@ -54784,6 +54918,7 @@ function openMixDesk(){
 function renderMixer(){
  const host=$('vdMixerWrap'); if(!host)return;
  const currentIds=new Set(P.tracks.map(t=>t.id));
+ if(mixHoldProject?.deref()!==P){_mixPeakHold.clear();mixHoldProject=new WeakRef(P);}
  for(const id of _mixPeakHold.keys())if(!currentIds.has(id))_mixPeakHold.delete(id);
  const T=window.vdT||((_,f)=>f);
  const buses=P.tracks.filter(x=>x.kind==='bus'&&x.padSlot==null),byId=new Map(P.tracks.map(t=>[t.id,t]));
@@ -54803,13 +54938,13 @@ function renderMixer(){
   <div class="vd-strip ${UI.selTrack===i?'selected':''}" data-mxrow="${i}" data-mxkind="${t.kind==='bus'?'bus':'track'}" style="--tr-col:${t.color}">
    <div class="vd-mx-header">
     <strong role="button" tabindex="0" data-select-channel="${i}" title="${esc(t.name)}">${esc(t.name)}</strong>
-    <button type="button" class="vd-mini-btn" id="vdMeterPk_${i}" data-mxpk="${i}" title="Pico retenido dBFS (clic para resetear)">${pkVal==null?'-∞':pkVal.toFixed(1)}dB</button>
+    <button type="button" class="vd-mini-btn" id="vdMeterPk_${i}" data-mxpk="${i}" title="Pico retenido dBFS · clic para borrar · Mayús + clic para borrar todos" ${pkVal>=0?'data-over':''}>${pkVal==null?'-∞':pkVal.toFixed(1)}dB</button>
     ${count?`<button class="vd-mini-btn" type="button" data-mxfold="${i}" aria-expanded="${!t.busFolded}" title="Mostrar u ocultar canales de pad">${t.busFolded?'▸':'▾'} ${count} pads</button>`:`<small>${t.padSlot!=null?'PAD '+(t.padSlot+1):(t.kind==='bus'?'BUS':T('mix.track','PISTA'))+' '+String(i+1).padStart(2,'0')}</small>`}
     <span class="vd-mx-state ${t.frozen?'is-frozen':((t.mute&&((t.sendA||0)>0||(t.sendB||0)>0))?'':'hidden')}" id="vdMxState_${i}" data-mxstate="${i}" title="Estado de salida de pista">${t.frozen?'FRZ':(t.mute?'MUTE·RET':'')}</span>
    </div>
    <div class="vd-mx-level">
-    ${mixerMeterBank('vdMeter_'+i)}
-    <label class="vd-mx-fader">VOL <b>${_fmtFaderDb(t.vol)} (${Math.round(t.vol*100)}%)</b><input type="range" min="0" max="1.5" step="0.01" value="${t.vol}" data-mxv="${i}" aria-label="Volumen de ${esc(t.name)}" aria-orientation="vertical"></label>
+    ${mixerMeterBank('vdMeter_'+i,pkVal)}
+    <label class="vd-mx-fader">VOL <b>${_fmtFaderDb(t.vol)} (${Math.round(t.vol*100)}%)</b><input type="range" min="0" max="1.5" step="0.001" aria-valuetext="${_fmtFaderDb(t.vol)}" value="${t.vol}" data-mxv="${i}" aria-label="Volumen de ${esc(t.name)}" aria-orientation="vertical"></label>
    </div>
    <div class="row vd-mx-switches">
     <button type="button" class="vd-mini-btn ${t.mute?'m-on':''}" data-mxm="${i}" title="Silenciar">M</button>
@@ -54848,7 +54983,7 @@ function renderMixer(){
  const mCfg=window.__vdUtilApi?{...P.master,...window.__vdUtilApi.getConfig()}:(P.master||{});
  html+=`<div class="vd-strip master">
   <div class="vd-mix-master-stack">
-   <div class="vd-mx-header"><strong>Master</strong><small id="vdMixPeakUnit">dBFS</small><small>RETURN A/B</small></div>
+   <div class="vd-mx-header"><strong>Master</strong><small id="vdMixPeakUnit">dBFS</small><small>RETURN A/B</small><small id="vdMixLivePeak">—</small></div>
    <div class="vd-mx-level">
     ${mixerMeterBank('vdMeterMaster')}
     <label class="vd-mx-fader">GAIN <b>${Number(mCfg.gainDb||0).toFixed(1)} dB</b><input id="vdMGain" type="range" min="-24" max="12" step="0.5" value="${mCfg.gainDb||0}" aria-label="Ganancia Master" aria-orientation="vertical"></label>
@@ -54903,12 +55038,22 @@ function renderMixer(){
   renderMixer(); scheduleAutosave();
  });
  host.querySelectorAll('[data-mxscedit]').forEach(b=>b.onclick=()=>openSidechainPopover(+b.dataset.mxscedit,b));
- host.querySelectorAll('[data-mxpk]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mxpk;_mixPeakHold.delete(P.tracks[i].id);b.textContent='-∞dB';});
+ const peakButtons=host.querySelectorAll('[data-mxpk]');
+ function clearPeak(b){
+  const i=+b.dataset.mxpk;
+  _mixPeakHold.delete(P.tracks[i].id);b.textContent='-∞dB';b.removeAttribute('data-over');
+  const line=$('vdMeter_'+i)?.parentElement.querySelector('.mx-hold');
+  if(line)line.hidden=true;
+ }
+ for(const b of peakButtons)b.onclick=e=>{
+  if(e.shiftKey){_mixPeakHold.clear();peakButtons.forEach(clearPeak)}
+  else clearPeak(b);
+ };
  const bindR=(sel,prop,fmt)=>host.querySelectorAll(`[${sel}]`).forEach(el=>el.oninput=()=>{
   const idx=+el.getAttribute(sel), t=P.tracks[idx], v=+el.value;
   t[prop]=v;
   if(fmt&&el.previousElementSibling?.tagName==='B')el.previousElementSibling.textContent=fmt(v);
-  if(prop==='vol')recordTouchAuto(t,'vol',clamp(v,0,1));
+  if(prop==='vol'){el.setAttribute('aria-valuetext',_fmtFaderDb(v));recordTouchAuto(t,'vol',clamp(v,0,1))}
   else if(prop==='pan')recordTouchAuto(t,'pan',(v+1)/2);
   else if(prop==='sendA')recordTouchAuto(t,'sendA',v);
   else if(prop==='sendB')recordTouchAuto(t,'sendB',v);
@@ -54940,6 +55085,7 @@ function renderMixer(){
  $('vdMixMonoBtn')?.addEventListener('click',()=>$('vdMonoMasterBtn')?.click());
  $('vdMixMeterModeBtn')?.addEventListener('click',()=>{
   UI.mixPreMeter=!UI.mixPreMeter;
+  _mixPeakHold.clear();
   renderMixer();
   if(playbackState.playing)restartActivePlaybackPreservingState();
   toast('Medidor de canales: '+(UI.mixPreMeter?'Pre-Fader':'Post-Fader'));
@@ -54956,7 +55102,7 @@ function renderMixer(){
    ${padCounts.has(t.id)?`<button type="button" class="vd-mini-btn" aria-expanded="${!t.busFolded}" data-smxfold="${i}">${t.busFolded?'▸':'▾'} Pads</button>`:''}
    <strong style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" data-smxsel="${i}">${esc(t.name)}</strong>
    <div class="row"><button type="button" class="vd-mini-btn ${t.mute?'m-on':''}" data-smxm="${i}">M</button><button type="button" class="vd-mini-btn ${t.solo?'s-on':''}" data-smxs="${i}">S</button>${t.padSlot==null?`<button type="button" class="vd-mini-btn ${t.arm?'r-on':''}" data-smxa="${i}">●</button>`:''}</div>
-   <label>VOL <b>${Math.round(t.vol*100)}%</b><input class="vd-fader" type="range" min="0" max="1.5" step="0.01" value="${t.vol}" data-smxv="${i}"></label>
+   <label>VOL <b>${Math.round(t.vol*100)}%</b><input class="vd-fader" type="range" min="0" max="1.5" step="0.001" aria-label="Volumen de ${esc(t.name)}" value="${t.vol}" data-smxv="${i}"></label>
    ${renderKnobHtml({label:'Pan',value:t.pan||0,def:0,min:-1,max:1,step:0.01,unit:'pan1',bip:true,small:true,attrs:`data-smxp="${i}"`})}
   </div>`).join('');
   splitHost.querySelectorAll('[data-smxfold]').forEach(b=>b.onclick=()=>toggleRackChannels(P.tracks[+b.dataset.smxfold]));
@@ -54970,6 +55116,13 @@ function renderMixer(){
 }
 
 let _mixMeterArr=null;
+const mixerZone=v=>v>=0?'over':v>=-6?'hot':'normal';
+function mixerLamp(el,db){
+ if(el._meterDb===db)return;
+ el.style.transform='scaleY('+mixerMeterLevel(db)+')';
+ if(mixerZone(db)!==mixerZone(el._meterDb))el.dataset.zone=mixerZone(db);
+ el._meterDb=db;
+}
 function updateMixerMeters(){
  const auds=computeAllTrackAudibility(P,{offline:false,isSession:playbackState.sessionMode});
  playbackState.activeTrackNodes.forEach((n,i)=>{
@@ -54977,17 +55130,25 @@ function updateMixerMeters(){
   if(!n||!tr||!el)return;
   // A parked strip has a lazy analyser. Reading it would instantiate a silent graph.
   const an=n.parked?null:n.an;
-  let pk=0;
+  let pk=0,energy=0;
   if(an){
    if(_mixMeterArr?.length!==an.fftSize)_mixMeterArr=new Float32Array(an.fftSize);
    an.getFloatTimeDomainData(_mixMeterArr);
-   for(let j=0;j<_mixMeterArr.length;j++)pk=Math.max(pk,Math.abs(_mixMeterArr[j]));
+   for(let j=0;j<_mixMeterArr.length;j++){
+    const x=_mixMeterArr[j];pk=Math.max(pk,Math.abs(x));energy+=x*x;
+   }
   }
   const db=pk>0?20*Math.log10(pk):-Infinity;
-  if(el._meterDb!==db){el.style.transform='scaleY('+mixerMeterLevel(db)+')';el._meterDb=db}
+  mixerLamp(el,db);
+  const rms=el.nextElementSibling;
+  const rmsLevel=energy>0?mixerMeterLevel(10*Math.log10(energy/an.fftSize)):0;
+  if(rms&&rms._rmsLevel!==rmsLevel){rms.style.transform='scaleY('+rmsLevel+')';rms._rmsLevel=rmsLevel}
   if(db>(_mixPeakHold.get(tr.id)??-Infinity)){
    _mixPeakHold.set(tr.id,db);
-   const pkEl=$('vdMeterPk_'+i);if(pkEl)pkEl.textContent=db.toFixed(1)+'dB';
+   const pkEl=$('vdMeterPk_'+i);
+   if(pkEl){pkEl.textContent=db.toFixed(1)+'dB';pkEl.toggleAttribute('data-over',db>=0)}
+   const line=rms?.nextElementSibling;
+   if(line&&db>=-48){line.hidden=false;line.style.bottom=mixerMeterLevel(db)*100+'%'}
   }
   const stEl=$('vdMxState_'+i);
   if(stEl){
@@ -55003,7 +55164,11 @@ function updateMixerMeters(){
  const masterDb=window.__s3uMeters?.peakDb,mel=$('vdMeterMaster');
  const label=$('vdMixPeakUnit'),unit=window.__s3uMeters?.truePeakActive?'dBTP':'dBFS';
  if(label&&label.textContent!==unit)label.textContent=unit;
- if(mel)mel.style.transform='scaleY('+mixerMeterLevel(Number.isFinite(masterDb)?masterDb:-60)+')';
+ if(mel){
+  mixerLamp(mel,Number.isFinite(masterDb)?masterDb:-Infinity);
+  const read=$('vdMixLivePeak'),text=Number.isFinite(masterDb)&&masterDb>-120?masterDb.toFixed(1):'—';
+  if(read&&read.textContent!==text)read.textContent=text;
+ }
  playbackState.activeTrackNodes.forEach((n,i)=>{
   const grBar=$('vdScGr_'+i);
   if(grBar&&n?.scG){
