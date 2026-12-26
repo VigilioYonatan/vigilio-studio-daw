@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v240">
+<meta name="vigilio-release" content="v241">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -4432,7 +4432,7 @@ function vdBindDeviceButton(button,onPress) {
 body:has(#vdChainHost:not(.hidden) .vd-devcard[data-insttype]) #vdMainInstrument{display:inline-flex}
 body[data-vd-basic] #vdMorePiano{display:inline-flex}
 #vdQuickView,#vdMainInstrument[aria-pressed=true]{color:var(--vd-hl);border-color:var(--vd-hl)}
-body[data-vd-basic] #vdDevRoll:not(.vd-full-tools) .vd-pr-toolbar>:not(:is(#vdMorePiano,#vdPrCreateBtn,#vdPrPlayBtn,#vdPrPreviewBtn,#vdPrDrawBtn,#vdPrGrid,#vdPrRoot,#vdPrScale,#vdPrQuantBtn,#vdPrFoldBtn,#vdPrChordPill,#vdPrHighlightBtn)){display:none!important}
+body[data-vd-basic] #vdDevRoll:not(.vd-full-tools) .vd-pr-toolbar>:not(:is(#vdMorePiano,#vdPrViewBtn,#vdPrCheck,#vdPrCreateBtn,#vdPrPlayBtn,#vdPrPreviewBtn,#vdPrDrawBtn,#vdPrGrid,#vdPrRoot,#vdPrScale,#vdPrQuantBtn,#vdPrFoldBtn,#vdPrChordPill,#vdPrHighlightBtn)){display:none!important}
 body[data-vd-basic] #vdDevRoll .vd-pr-toolbar{min-height:30px}
 body[data-vd-basic] #vdDevRoll>.vd-pr-main+.row{overflow:auto;flex-wrap:nowrap}
 body[data-vd-basic] #vdDevRoll>.vd-pr-main+.row>*{flex:none}
@@ -4957,6 +4957,184 @@ body[data-theme="light"] .gp .gp-knobs .vd-knob:not([data-vd-param-edited]) .vd-
 .vd-production button.vp-go{background:#5ae5cb;color:#042729;font-weight:700}
 .vd-production :focus-visible{outline:2px solid #79cfff}
 @media(max-width:650px){.vd-production .vp-body{display:block}.vd-production nav{flex-direction:row;overflow:auto;white-space:nowrap}.vd-production section{padding:14px}}
+</style>
+<style id="vd-studio-surfaces">
+/* Studio surfaces inherit user colours, fonts and controls, including imported themes. */
+body[data-studio]{
+ --studio-caption:calc(11px * var(--ap-scale,1));
+ --studio-value:calc(12px * var(--ap-scale,1));
+ --studio-divider:color-mix(in srgb,var(--vd-border) 70%,transparent);
+ --studio-wash:color-mix(in srgb,var(--vd-hl) 10%,var(--vd-panel));
+ --studio-ink:var(--vd-text);
+}
+body[data-studio][data-theme=vercel]:not([data-ap-app]):not([data-ap-panel]){
+ --vd-app:#0b0e13;--vd-panel:#151921;--vd-head-bg:#10141b;--vd-elev:#202733;
+ --vd-group-bg:#10141b;--vd-btn-bg:#1b212c;--vd-btn-hover:#283143;
+}
+body[data-studio][data-theme=light]{color-scheme:light}
+body[data-studio] :where(#vdApp,.vd-pwin) :is(button,select,input,[tabindex]):focus-visible{
+ outline:2px solid var(--ap-focus,var(--vd-hl));outline-offset:-2px
+}
+body[data-studio] :is(#vdMenuBar,#vdTopBar,.vd-pr-toolbar,.vd-dock-head,.vd-arr-toolbar,#vdCenterBar){
+ border-color:var(--studio-divider);font-variant-numeric:tabular-nums
+}
+body[data-studio] #vdTopBar .vd-brand{letter-spacing:-.02em;font-weight:750}
+body[data-studio] #vdTopBar .vd-brand-mark{color:var(--vd-hl)}
+body[data-studio] #vdTopBar .vd-group{border-color:var(--studio-divider);box-shadow:none}
+body[data-studio]:not([data-ap-button]) :is(#vdTopBar,.vd-dock-head,.vd-pr-toolbar,.vd-arr-toolbar,#vdCenterBar,.vd-side-tabs) button:not(.active,.pri,.cyan,.mint,.red,.is-playing,.rec-on,:hover,[aria-pressed=true]){
+ background:transparent;border-color:transparent;box-shadow:none;color:var(--vd-text)
+}
+body[data-studio] :is(#vdTopBar [data-topgroup=views],.vd-side-tabs,.vd-dock-head) button.active{
+ color:var(--studio-ink)!important;background:var(--studio-wash)!important;border-color:var(--studio-divider)!important;
+ box-shadow:inset 0 -2px var(--vd-hl)!important
+}
+body[data-studio] #vdHeroClock{color:var(--vd-hl);font-size:var(--studio-value)}
+body[data-studio] :is(.vd-th-name,.vd-dev-title,.vd-vi-tag,.vd-side-tabs button,#vdTopBar [data-topgroup=views] button,.vd-dock-head button){
+ font-size:var(--studio-caption)
+}
+body[data-studio] .vd-devcard[data-insttype]>.vd-dev-hdr{
+ background:linear-gradient(100deg,var(--studio-wash),var(--vd-head-bg) 55%);box-shadow:inset 3px 0 var(--vd-hl)
+}
+body[data-studio] .vd-devcard[data-insttype] .vd-dev-title{font-size:var(--studio-value)}
+@media(min-width:1181px) and (max-width:1550px){
+ body[data-studio] #vdTopBar{gap:3px;padding-block:4px}
+ body[data-studio] #vdTopBar .vd-top-row{padding-block:0;min-height:0}
+ body[data-studio] #vdTopBar .vd-top-row-1{grid-template-columns:max-content max-content minmax(0,1fr)}
+ body[data-studio] #vdTopBar #vdCompactMonitorTools{gap:3px}
+ body[data-studio] #vdTopBar #vdTopMasterWave{width:clamp(28px,100vw - 1340px,84px)!important}
+ body[data-studio] #vdTopBar .vd-master-scope{padding-inline:3px!important;gap:3px}
+ body[data-studio] #vdTopBar #vdPersonalTrigger{height:30px}
+ body[data-studio] #vdTopBar #vdPersonalBadge{height:24px;width:24px}
+ body[data-studio] #vdTopBar .vd-zone-left{flex-wrap:wrap}
+}
+/* Keep instrument-specific materials, give readouts consistent metrics. */
+body[data-studio] .vd-vi-wrap .vd-vi-knobs .vd-knob :is(.vd-knob-lbl,.vd-knob-val){
+ font-size:var(--studio-caption);font-variant-numeric:tabular-nums;line-height:1.2;white-space:normal;
+ overflow-wrap:anywhere;text-align:center;max-width:100%;letter-spacing:0
+}
+body[data-studio] .vd-vi-wrap .vd-vi-knobs .vd-knob .vd-knob-val{font-size:var(--studio-value)}
+body[data-studio] .vd-vi-wrap .vd-vi-knobs .vd-knob{min-width:0}
+body[data-studio] .vd-vi-wrap :is(.vd-vinst-rec,.vd-vinst-rec button,.vd-vi-sub,.vd-vi-tag,.gp nav button,.gp .gp-row button){font-size:var(--studio-caption)}
+body[data-studio] .vd-vi-wrap :is(.vd-vinst-rec button,.vd-vi-modebar button,.gp nav button){min-height:24px}
+body[data-studio] .vd-vi-wrap[data-help=vinst_vguitarpro]{container:instrument / inline-size}
+@container instrument (min-width:1000px){
+ .vd-vi-wrap .gp[data-view="0"]{display:grid;grid-template-columns:minmax(300px,36fr) minmax(660px,64fr);column-gap:9px}
+ .gp[data-view="0"]>*{grid-column:1/-1;min-width:0}
+ .gp[data-view="0"]>.gp-overview{grid-column:1;padding:5px 10px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:2px}
+ .gp[data-view="0"]>.gp-overview .gp-art{width:100%;height:100%;max-height:122px}
+ .gp[data-view="0"]>.gp-overview .gp-facts{display:flex;align-items:center;gap:9px;justify-content:center;border:0;padding:0;flex-wrap:wrap}
+ .gp[data-view="0"]>.gp-overview .gp-facts b{margin:0}
+ .gp[data-view="0"]>.gp-neck{grid-column:2;align-self:center}
+ .gp[data-view="0"]>.gp-head{margin-bottom:4px;padding-bottom:4px}
+ .gp[data-view="0"]>.gp-row,.gp[data-view="0"]>nav{margin-bottom:5px}
+}
+body[data-studio] #vdSerumHost .synthgrid .knob :is(.klabel,.kval){
+ font-size:calc(10.5px * var(--ap-scale,1))!important;line-height:1.1!important;
+ letter-spacing:0!important;font-variant-numeric:tabular-nums;max-width:100%;min-height:1.1em!important
+}
+body[data-studio] #vdSerumHost .synthgrid .knob .klabel{white-space:normal!important;overflow-wrap:anywhere}
+body[data-studio] #vdSerumHost .synthgrid .knob .kval{font-size:var(--studio-caption)!important}
+body[data-studio] #vdSerumHost .synthgrid :is(.pitchstrip label,.pitchstrip input,.waveSelect select){font-size:calc(10px * var(--ap-scale,1))!important}
+body[data-studio] #vdSerumHost .synthgrid>.module.off{opacity:.85}
+body[data-studio] #vdSerumHost .synthgrid>.module.off .knobs{opacity:.9}
+body[data-studio] #vdSerumHost .synthgrid>.module.off .display{opacity:.58}
+body[data-studio] #vdSerumHost .synthgrid .s2-fltknobs .knob .klabel{font-stretch:condensed;letter-spacing:-.03em!important}
+@container (min-width:1200px){
+ body[data-studio] #vdSerumHost .synthgrid{grid-template-columns:.68fr repeat(3,minmax(0,1.51fr)) repeat(2,minmax(0,1.18fr))!important}
+}
+body[data-studio] #vdChainHost.vd-instrument-solo{padding:2px 5px}
+body[data-studio] #vdChainHost.vd-instrument-solo .vd-devcard[data-insttype]:not(.folded)>.vd-dev-hdr{min-height:25px;padding-block:1px}
+body[data-studio] :is(.vd-vi-wrap,.vd-pwin-body) .vd-vinst-rec :is(button,span){font-size:var(--studio-caption)}
+body[data-studio] .vd-vi-wrap :is(.va-guides,.va-breath,.va-reed .vd-vw-hole span,.br-scale,.vd-vi-models button,.vd-vi-switches .vd-sw){font-size:var(--studio-caption)}
+body[data-studio] .vd-vi-wrap .va-breath>i{height:8px;width:70px}
+body[data-studio] .vd-vi-wrap .va-winfo output{font-size:var(--studio-value)}
+body[data-studio] .vd-vi-wrap .va-wind:has(.va-cane.active,.vd-vw-hole.closed){border-color:var(--br)}
+body[data-studio] .vd-vi-wrap :is(.va-strings,.br-panel,.vp-stage,.va-wind){box-shadow:inset 0 1px #ffffff12}
+body[data-studio] .vd-vi-wrap .va-strings svg{max-height:112px}
+body[data-studio] .vd-dev-body:has(>.va-native){container:live-panel / inline-size}
+@container live-panel (min-width:1060px){
+ .vd-dev-body>.va-native:is([data-help=vinst_vwinds],[data-help=vinst_vguitar],[data-help=vinst_vbass],[data-help=vinst_vstrings]){
+  grid-template-columns:minmax(0,44fr) minmax(0,56fr);column-gap:9px;align-items:start
+ }
+ .vd-dev-body>.va-native>*{grid-column:1/-1;min-width:0}
+ .vd-dev-body>.va-native>.va-wind,.vd-dev-body>.va-native>.va-strings{
+  grid-column:1;grid-row:span 4;align-self:stretch;align-content:center
+ }
+ .vd-dev-body>.va-native>.va-wind~:is(.vd-vi-sub,.vd-vi-knobs,small),
+ .vd-dev-body>.va-native>.va-strings~:is(.vd-vi-top,.vd-vi-compact-bar,.vd-vi-knobs){grid-column:2}
+ .vd-dev-body>.va-native>.va-strings{grid-template-columns:1fr;text-align:center;justify-items:center}
+ .vd-dev-body>.va-native>.va-strings svg{max-height:132px}
+ .vd-dev-body>.va-native>.va-strings~.vd-vi-knobs{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))!important}
+ .vd-dev-body>.va-native>.va-wind .va-reed{padding-left:14%;padding-right:7%}
+}
+body[data-studio] .vd-vi-wrap :is(.br-head,.vd-vi-compact-bar,.vd-vi-top) :is(button,select){min-height:24px;font-size:var(--studio-caption)}
+body[data-studio] .vd-vi-wrap :is(.vp-controls,.br-group,.gp-knobs) .vd-knob-lbl{color:#e9eef7}
+body[data-studio][data-ap-motion] :is(.va-reed .vd-vw-hole,.va-breath i i,.va-art [data-fl-key],.va-cane,#vdSerumHost .module){transition:none}
+@media(prefers-reduced-motion:reduce){
+ body[data-studio] :is(.va-reed .vd-vw-hole,.va-breath i i,.va-art [data-fl-key],.va-cane,#vdSerumHost .module){transition:none}
+}
+/* Keep the editing surface clear. Expanded tools scroll independently on short docks. */
+#vdPrViewBtn,#vdPrCheck{display:inline-flex;align-items:center;gap:4px}
+#vdPrCheck[hidden]{display:none!important}
+#vdPrCheck{background:var(--vd-panel);color:var(--vd-text);box-shadow:inset 0 -2px var(--vd-amber)}
+#vdPrCheck::before{content:"!";font-weight:900;color:var(--vd-amber)}
+#vdPrViewBtn svg{width:14px;height:14px}
+body[data-studio] #vdMorePiano{display:inline-flex}
+body[data-studio] #vdDevRoll:not(.vd-full-tools) .vd-pr-toolbar>:not(:is(#vdMorePiano,#vdPrViewBtn,#vdPrCheck,#vdPrCreateBtn,#vdPrPlayBtn,#vdPrPlayBtnLoop,#vdPrPreviewBtn,#vdPrNotationBtn,#vdPrDrawBtn,#vdPrGrid,#vdPrRoot,#vdPrScale,#vdPrQuantBtn,#vdPrFoldBtn,#vdPrChordPill,#vdPrHighlightBtn,#vdPrHlColorBtn,[data-help=prZoom])){display:none!important}
+body[data-studio] #vdDevRoll .vd-pr-toolbar{min-height:30px;gap:4px;padding:3px 6px;overflow:auto;scrollbar-width:thin;flex-wrap:nowrap}
+body[data-studio] #vdDevRoll .vd-pr-toolbar>*{flex:none;white-space:nowrap}
+body[data-studio] #vdDevRoll .vd-pr-toolbar :is(button,select),body[data-studio] #vdDevRoll>.vd-pr-main+.row :is(button,select,input){
+ font-size:var(--studio-caption);min-height:24px
+}
+body[data-studio] #vdDevRoll>.vd-pr-main+.row{overflow:auto;scrollbar-width:thin;flex-wrap:nowrap;flex:none}
+body[data-studio] #vdDevRoll>.vd-pr-main+.row>*{flex:none;flex-wrap:nowrap}
+body[data-studio] #vdDevRoll:not(.is-drum-roll){--vd-roll-rail:72px}
+body[data-studio] #vdPrLaneToggle{font-size:var(--studio-caption);color:var(--vd-text);padding-inline:2px}
+body[data-studio] #vdPrChordPill{font-size:var(--studio-caption);border-color:transparent;max-width:220px;text-overflow:ellipsis;overflow:hidden}
+body[data-studio] #vdMorePiano[aria-expanded=true]{background:var(--studio-wash);color:var(--vd-hl);border-color:var(--vd-hl)}
+body[data-studio] #vdDevRoll.vd-full-tools .vd-pr-toolbar{flex-wrap:wrap;max-height:84px}
+body[data-studio] #vdDevRoll.vd-full-tools .vd-pr-toolbar #vdMorePiano{
+ position:sticky;left:0;z-index:2;background:var(--vd-panel);box-shadow:0 0 0 3px var(--vd-head-bg)
+}
+/* Use the editor height, including when it is detached or manually resized. */
+body[data-studio] #vdDevRoll{container:roll-panel / size}
+@container roll-panel (max-height:289px){
+ body[data-studio] #vdDevRoll.vd-full-tools .vd-pr-toolbar{flex-wrap:nowrap}
+ body[data-studio] #vdDevRoll .vd-pr-main{min-height:122px}
+}
+@media(min-width:1181px) and (max-width:1349px){
+ body[data-studio] #vdTopBar .vd-top-row-1 .vd-group{gap:2px}
+ body[data-studio] #vdTopBar .vd-top-row-1 .vd-group>button{padding-inline:4px}
+ body[data-studio] #vdTopBar .vd-brand span{display:none}
+ body[data-studio] #vdTopBar .vd-top-row-1 .vd-hero-clock{padding-inline:3px}
+}
+@media(max-height:740px),(max-width:1100px){
+ body[data-studio] #vdDevRoll.vd-full-tools .vd-pr-toolbar{flex-wrap:nowrap}
+}
+@media(max-width:800px){
+ body[data-studio] #vdDevRoll .vd-pr-toolbar #vdPrViewBtn{order:-1}
+}
+.vd-ap-grid .vd-ps-card[aria-pressed=true]{border-color:var(--vd-hl);box-shadow:inset 0 -2px var(--vd-hl)}
+.vd-ap-meter-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 0}
+.vd-ap-meter-line output{font:600 12px var(--vd-mono)}
+.vd-ap-preview .vd-ap-mini-roll{
+ height:56px;position:relative;border-radius:5px;background-color:var(--preview-panel);
+ background-image:linear-gradient(to right,color-mix(in srgb,var(--preview-text) 14%,transparent) 1px,transparent 1px);
+ background-size:12.5% 100%
+}
+.vd-ap-mini-roll span{position:absolute;width:19%;border-radius:3px;background:var(--preview-note);color:var(--preview-ink);font:600 10px/12px var(--vd-mono);text-align:center}
+.vd-ap-mini-roll.no-names span{color:transparent}
+body[data-studio] .vd-vi-wrap .vd-vi-knobs .vd-knob .vd-knob-val{white-space:nowrap;overflow-wrap:normal}
+body[data-studio] .vd-vi-wrap :is(.va-head strong,.br-head label,.vd-vi-compact-bar label){letter-spacing:.01em}
+body[data-studio] #vdDevRoll .vd-pr-toolbar :is(#vdPrZoomOutBtn,#vdPrZoomInBtn,#vdPrHlColorBtn,#vdPrViewBtn){min-width:24px}
+body[data-studio] #vdDevRoll .vd-pr-toolbar #vdPrViewBtn:hover{background:var(--studio-wash)}
+body[data-studio] .vd-vi-wrap :is(.va-strings,.vd-vw-stage) :focus-visible{outline-color:#76ffdc}
+body[data-studio] #vdDevRoll .vd-pr-toolbar #vdPrCheck{box-shadow:inset 0 -2px var(--vd-amber)}
+body[data-studio] #vdDevRoll .vd-pr-toolbar #vdPrCheck::before{color:var(--vd-text)}
+@media(min-width:1181px){
+ body[data-studio] #vdDevRoll .vd-pr-toolbar #vdPrScale{max-width:clamp(115px,12vw,210px)}
+}
+
 </style>
 </head>
 <body>
@@ -5754,6 +5932,8 @@ body[data-theme="light"] .gp .gp-knobs .vd-knob:not([data-vd-param-edited]) .vd-
      <div id="vdClipViewWrap">
       <div id="vdDevRoll" class="vd-devpane">
        <div class="vd-pr-toolbar">
+        <button type="button" id="vdPrViewBtn" aria-haspopup="dialog" aria-label="Vista de Piano Roll"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 4H5M8 4H15M1 12H9M12 12H15"/><circle cx="6.5" cy="4" r="1.7"/><circle cx="10.5" cy="12" r="1.7"/></svg></button>
+        <button id="vdPrCheck" type="button" hidden></button>
         <button type="button" id="vdMorePiano" aria-expanded="false" title="Alternar herramientas avanzadas">Más ▾</button>
         <button id="vdPrCreateBtn" type="button" class="cyan hidden" data-help="newClip" title="Crea hasta dos compases libres en el cursor. También puedes dibujar la primera nota.">+ Clip MIDI</button>
         <button id="vdPrPlayBtn" type="button" class="mint" data-help="prPlay" title="Reproducir / Detener solo este clip en bucle (Alt+P)"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 19 12 6 20 6 4" fill="currentColor" stroke="none"/><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/></svg> <span>Play Clip</span></button>
@@ -16688,6 +16868,21 @@ function vdRelLum(rgb){
  const [r,g,b]=rgb.map(v=>{const c=v/255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4);});
  return 0.2126*r+0.7152*g+0.0722*b;
 }
+function vdTextOn(hex){return vdRelLum(vdHexToRgb(hex))>.179?'#000000':'#ffffff';}
+function vdReadableInk(ink,backgrounds){
+ const score=color=>Math.min(...backgrounds.map(bg=>vdContrastRatio(color,bg)));
+ if(score(ink)>=4.5)return ink;
+ const white='#ffffff',black='#000000';
+ const best=score(white)>score(black)?white:black;
+ if(score(best)<4.5)return score(best)>score(ink)?best:ink;
+ // Keep as much of the chosen hue as possible when lifting contrast.
+ let low=0,high=1;
+ for(let i=0;i<10;i++){
+  const mid=(low+high)/2;
+  if(score(vdMixHex(ink,best,mid))>=4.5)high=mid;else low=mid;
+ }
+ return vdMixHex(ink,best,high);
+}
 function vdContrastRatio(hexA,hexB){
  const la=vdRelLum(vdHexToRgb(hexA)), lb=vdRelLum(vdHexToRgb(hexB));
  return (Math.max(la,lb)+0.05)/(Math.min(la,lb)+0.05);
@@ -16894,6 +17089,8 @@ const AppearanceRegistry=Object.freeze({
  grid:{default:null,validate:nullablePrefs(apStrictRange(.6,2))}, pianoGrid:{default:null,validate:nullablePrefs(apStrictRange(.65,1.7))},
  palette:{default:'original',validate:prefChoice(...Object.keys(AP_TRACKS))},
  clipCorners:{default:null,validate:nullablePrefs(apStrictRange(0,10))}, labels:{default:true,validate:prefBool},
+ studioSurface:{default:true,validate:prefBool},prWarnings:{default:true,validate:prefBool},
+ prLaneHeight:{default:62,validate:apStrictRange(50,134)},
  noteNames:{default:true,validate:prefBool}, velocityColor:{default:false,validate:prefBool}, ghostOpacity:{default:null,validate:nullablePrefs(apStrictRange(.1,.75))},
  spectrum:{default:'smooth',validate:prefChoice('smooth','bars','line')}, line:{default:1.5,validate:apStrictRange(1,3)},
  meterStyle:{default:'classic',validate:prefChoice('classic','segments','solid')},
@@ -17824,6 +18021,14 @@ window.vdThemePalette = function(){
  const acc=tok?tok.hl:base.accent;
  const palette={
   ...base,
+  ...(appearance?.panel?{
+   prBlack:vdMixHex(appearance.panel,appearance.app||base.bg,.5),
+   prWhite:vdMixHex(appearance.panel,appearance.text||base.textHi,.045),
+   prOut:appearance.app||base.prOut,
+   zebraA:vdMixHex(appearance.panel,appearance.app||base.bg,.55),
+   zebraB:vdMixHex(appearance.panel,appearance.app||base.bg,.24),
+   selTrack:vdMixHex(appearance.panel,acc,.16)
+  }:{}),
   accent: acc,
   accent2: tok ? tok.hl2 : base.accent2,
   playhead: appearance?.playhead||((theme==='dark'&&useAcc)?acc:(isLight?'#111827':'#FFFFFF')),
@@ -46731,7 +46936,7 @@ function _drawPianoRollPlayheadOverlay(rul,rc,vc,c,spb,stepW,pal,follow=false){
  const snap=v=>Math.round(v*dpr)/dpr;
  const baseRul=rul?.offsetLeft??57, baseRoll=rc?.offsetLeft??57, baseVel=vc?.offsetLeft??57;
  const relBar=(getTimelinePreviewBar()??playbackState.posBar)-c.start;
- const col=playbackState.playing?(PREFS.theme==='light'?'#111827':'#FFFFFF'):'rgba(56,189,248,0.85)';
+ const col=playbackState.playing?pal.playhead:vdHexRgba(pal.accent,.9);
  if(relBar>=0&&relBar<=c.len+0.25){
   const px=relBar*spb*stepW;
   if(follow&&relBar<=c.len&&!_prDrag&&getTimelinePreviewBar()===null&&!playbackState.sessionMode){
@@ -46848,10 +47053,10 @@ function prMatchesExpression(event,lane,channel){
 function prExpressionValue(event,lane){
  return lane.cmd===224?event.data[0]+128*event.data[1]:event.data[lane.cmd===208?0:1];
 }
-function drawPianoExpression(clip,g,plotWidth,clipEndX,pixelsPerBar,lane,pal){
+function drawPianoExpression(clip,g,plotWidth,clipEndX,pixelsPerBar,lane,pal,h){
  const channel=pianoExpressionChannel(clip);
  const points=clipMidiExpression(clip).filter(e=>prMatchesExpression(e,lane,channel)).sort((a,b)=>a.bar-b.bar);
- const y=value=>57-(value/lane.max)*49;
+ const y=value=>h-5-(value/lane.max)*(h-13);
  g.strokeStyle=pal.beatLine;g.beginPath();g.moveTo(0,y(lane.center));g.lineTo(clipEndX,y(lane.center));g.stroke();
  g.strokeStyle=pal.accent;g.fillStyle=pal.accent;g.beginPath();g.moveTo(0,y(lane.center));
  let previous=lane.center;
@@ -46940,6 +47145,95 @@ function visitRollGhosts(c,source,visit){
   }
  }
 }
+// Only run on a full editor redraw. The transport cursor never scans notes.
+function prReviewNotes(notes,guide){
+ const flags=new Uint8Array(notes.length),last=new Int32Array(128);
+ last.fill(-1);
+ let sorted=true;
+ for(let i=1;i<notes.length;i++)if(notes[i].s<notes[i-1].s){sorted=false;break;}
+ const order=sorted?null:notes.map((_,i)=>i).sort((a,b)=>notes[a].s-notes[b].s);
+ let overlaps=0,outside=0;
+ for(let k=0;k<notes.length;k++){
+  const i=order?order[k]:k,n=notes[i];
+  if(n.muted)continue;
+  if(guide&&(n.p<guide.lo||n.p>guide.hi)){flags[i]|=2;outside++;}
+  const j=last[n.p],prev=notes[j];
+  if(prev&&prev.s+prev.d>n.s+1e-6){
+   flags[i]|=1;flags[j]|=1;overlaps++;
+   if(prev.s+prev.d>=n.s+n.d)continue;
+  }
+  last[n.p]=i;
+ }
+ return {flags,order,overlaps,outside};
+}
+function prReviewButton(review){
+ const btn=$('vdPrCheck');
+ btn.hidden=!review||!(review.overlaps||review.outside);
+ if(btn.hidden)return;
+ const {overlaps,outside}=review;
+ btn.textContent=apLanguage('Revisar ','Check ')+(overlaps+outside);
+ btn.title=apLanguage('Solapamientos de la misma altura','Same-pitch overlaps')+' · '+overlaps+
+  ' / '+apLanguage('Fuera de registro','Outside range')+' · '+outside+
+  apLanguage('. Ir al siguiente aviso. Puede ser intencional.','. Next warning. May be intentional.');
+ btn.setAttribute('aria-label',btn.title);
+}
+function prNextWarning(){
+ const c=getPrimarySelectedClip();
+ if(c?.kind!=='midi')return;
+ const {flags,order}=prReviewNotes(c.notes,VigilioInspector.natural(P.tracks[c.track]));
+ const pitches=getVisiblePitches(c),start=UI.selNotes.size===1?UI.selNotes.values().next().value:-1;
+ const offset=order?order.indexOf(start):start;
+ for(let k=1;k<=flags.length;k++){
+  const idx=(offset+k)%flags.length,i=order?order[idx]:idx;
+  if(!flags[i])continue;
+  const n=c.notes[i],row=pitches.indexOf(n.p);
+  if(row<0)continue;
+  UI.selNotes.clear();UI.selNotes.add(i);renderPianoRoll();
+  const sc=$('vdPrScroll'),keys=$('vdRollKeys'),vel=$('vdRollVelCanvas');
+  sc.scrollTop=(row+.5)*clamp(UI.prRowH||14,10,32)-(sc.clientHeight-vel.offsetHeight-22)/2;
+  sc.scrollLeft=n.s*clamp(UI.prStepW||22,8,72)-(sc.clientWidth-keys.offsetWidth)*.25;
+  toast(noteName(n.p)+' · '+[flags[i]&1?apLanguage('Solapamiento','Overlap'):'',flags[i]&2?apLanguage('Fuera de registro','Outside range'):''].filter(Boolean).join(' / '));
+  return;
+ }
+ toast(apLanguage('Desactiva Fold para ver todas las notas.','Turn off Fold to see all notes.'));
+}
+function prEditorSettings(){
+ const t=apLanguage,d=studioPanel(t('Vista de Piano Roll','Piano Roll view')),box=d.querySelector('section');
+ const a=apEffective()||AP_DEFAULTS,changes={};
+ for(const [key,es,en] of [['noteNames','Nombres y articulaciones','Names and articulations'],['velocityColor','Color por velocidad','Velocity tint'],['prWarnings','Avisar de solapamientos y registro','Overlap and range warnings']]){
+  box.append(psToggle(t(es,en),a[key],v=>changes[key]=v));
+ }
+ for(const [key,es,en,min,max,step,fallback] of [
+  ['ghostOpacity','Notas fantasma','Ghost notes',10,75,5,25],['pianoGrid','Contraste de rejilla','Grid contrast',65,170,5,125],
+  ['prLaneHeight','Altura de expresión','Expression height',50,134,4,62]]){
+  const slider=psEl('input'),value=psEl('output'),px=key==='prLaneHeight';
+  slider.type='range';slider.min=min;slider.max=max;slider.step=step;
+  slider.value=a[key]!=null?Math.round(a[key]*(px?1:100)):key==='pianoGrid'?Math.round((a.grid??(PREFS.gridContrast||125)/100)*100):fallback;
+  const refresh=()=>value.textContent=slider.value+(px?' px':'%');
+  slider.oninput=()=>{changes[key]=Number(slider.value)/(px?1:100);refresh();};refresh();
+  const row=psField(t(es,en),slider);row.append(value);box.append(row);
+ }
+ box.append(psEl('small',null,t('Ámbar indica notas de la misma altura que coinciden. Rojo indica notas fuera del registro sugerido. La altura se adapta al espacio disponible.','Amber marks overlapping pitches. Red marks notes outside the suggested range. Lane height adapts to the available space.')));
+ const actions=psEl('div','row');
+ const apply=patch=>{
+  if(!apCommit({...a,...patch}))return toast(t('No se pudo guardar la vista.','Could not save view.'));
+  d.close();queueRollFraming();
+ };
+ actions.append(psButton(t('Restaurar','Reset'),()=>apply({noteNames:true,velocityColor:false,prWarnings:true,ghostOpacity:null,pianoGrid:null,prLaneHeight:62})),
+  psButton(t('Aplicar','Apply'),()=>apply(changes),'pri'));
+ box.append(actions);d.showModal();
+}
+function prToolMode(){
+ const button=$('vdMorePiano'),roll=$('vdDevRoll');
+ const collapsible=document.body.hasAttribute('data-studio')||document.body.hasAttribute('data-vd-basic');
+ const open=!collapsible||roll.classList.contains('vd-full-tools');
+ button.setAttribute('aria-expanded',String(open));
+ button.textContent=open?apLanguage('Menos ▴','Less ▴'):apLanguage('Más ▾','More ▾');
+ button.title=apLanguage('Transformaciones, notas fantasma y edición avanzada','Transforms, ghost notes and advanced editing');
+ $('vdPrViewBtn').title=apLanguage('Vista de Piano Roll','Piano Roll view');
+ $('vdPrViewBtn').setAttribute('aria-label',$('vdPrViewBtn').title);
+}
+
 function renderPianoRoll(opts={}){
  liveNotation?.refresh(true);
  const kc=$('vdRollKeys'), rc=$('vdRollCanvas'), vc=$('vdRollVelCanvas'), rul=$('vdRollRuler');
@@ -46994,7 +47288,9 @@ function renderPianoRoll(opts={}){
   $('vdPrRulerStub').textContent=`${zPct}%`;
  }
 
- const hk=window.vdSyncCanvasHD(kc,null,H), hr=window.vdSyncCanvasHD(rc,W,H), hv=window.vdSyncCanvasHD(vc,W,62);
+ const visual=apEffective()||AP_DEFAULTS;
+ const laneH=Math.round(Math.min(visual.prLaneHeight,Math.max(62,$('vdPrScroll').clientHeight-84)));
+ const hk=window.vdSyncCanvasHD(kc,null,H), hr=window.vdSyncCanvasHD(rc,W,H), hv=window.vdSyncCanvasHD(vc,W,laneH);
  const hrl=rul?window.vdSyncCanvasHD(rul,W,22):null;
  if(!hk||!hr||!hv)return;
  const kg=hk.g, rg=hr.g, vg=hv.g, pal=window.vdThemePalette();
@@ -47059,7 +47355,7 @@ function renderPianoRoll(opts={}){
    kg.fillStyle=ri%2===0?pal.keyTxtW:pal.keyTxtB; kg.font=`${Math.max(8,keyFontPx-1)}px ui-monospace,Consolas,monospace`;
    kg.fillText((art?.name||noteName(m)).slice(0,9),3,y+rowH*0.74);
   }else{
-   const root=m%12===UI.prRoot,light=PREFS.theme==='light';
+   const root=m%12===UI.prRoot,light=apThemeBase()==='light';
    const ink=UI.prHighlightColor==='accent'?pal.accent:(light?'#7144bf':'#b69cff');
    const rail=Math.max(26,Math.floor(hk.w*.58)),kw=hk.w-rail;
    kg.fillStyle=pal.keyWhite;kg.fillRect(rail,y,kw,rowH);
@@ -47084,7 +47380,7 @@ function renderPianoRoll(opts={}){
  // Grid & Scale Highlight (Theme-Aware, Toggleable Resaltar Lila/Azul & Metric-Aware!)
  rg.fillStyle=pal.bg; rg.fillRect(0,0,W,H);
  const hlAccent=(UI.prHighlightColor==='accent');
- const hlHex=hlAccent?(pal.accent||'#38BDF8'):(PREFS.theme==='light'?'#7C3AED':'#A78BFA');
+ const hlHex=hlAccent?(pal.accent||'#38BDF8'):(apThemeBase()==='light'?'#7C3AED':'#A78BFA');
  pitches.forEach((m,ri)=>{
   const y=ri*rowH, inS=isInScale(m), isRt=((m-UI.prRoot)%12===0);
   if(drums){
@@ -47097,12 +47393,12 @@ function renderPianoRoll(opts={}){
    rg.fillStyle=inS?([1,3,6,8,10].includes(m%12)?pal.prBlack:pal.prWhite):pal.prOut;
    rg.fillRect(0,y,W,rowH);
    if(inS){
-    rg.fillStyle=typeof vdHexRgba==='function'?vdHexRgba(hlHex,isRt?(PREFS.theme==='light'?0.24:0.28):(PREFS.theme==='light'?0.10:0.11)):(isRt?'rgba(139,92,246,0.26)':'rgba(167,139,250,0.11)');
+    rg.fillStyle=typeof vdHexRgba==='function'?vdHexRgba(hlHex,isRt?(apThemeBase()==='light'?0.24:0.28):(apThemeBase()==='light'?0.10:0.11)):(isRt?'rgba(139,92,246,0.26)':'rgba(167,139,250,0.11)');
     rg.fillRect(0,y,W,rowH);
    }
   }
   if(isRt&&!drums&&!isVPerc){
-   rg.fillStyle=PREFS.theme==='light'?'#04796a':'#60e3bf';
+   rg.fillStyle=apThemeBase()==='light'?'#04796a':'#60e3bf';
    rg.globalAlpha=.64;rg.fillRect(0,y+rowH-1,W,1);rg.globalAlpha=1;
    rg.fillRect(0,y,2,rowH);
   }
@@ -47127,19 +47423,19 @@ function renderPianoRoll(opts={}){
   visitRollGhosts(c,UI.prGhost,(pitch,s,d,track)=>{
    const ri=rows.get(pitch);if(ri==null)return;
    const x=s*stepW,y=ri*rowH+2,w=Math.max(1,d*stepW);
-   rg.fillStyle=rg.strokeStyle=P.tracks[track]?.color||pal.ghost||'#94A3B8';
+   rg.fillStyle=rg.strokeStyle=pal.ghost||P.tracks[track]?.color||'#94A3B8';
    rg.globalAlpha=pal.ghostOpacity??.25;rg.fillRect(x,y,w,rowH-4);
-   rg.globalAlpha=.6;rg.strokeRect(x,y,w,rowH-4);
+   rg.globalAlpha=Math.min(.95,(pal.ghostOpacity??.25)*1.6);rg.strokeRect(x,y,w,rowH-4);
   });
   rg.restore();
  }
 
  // Velocity Lane BG
- vg.fillStyle=pal.ruler; vg.fillRect(0,0,W,62);
- drawPianoRollGrid(vg,totalSteps,62,stepW,tm,grid,pal);
+ vg.fillStyle=pal.ruler; vg.fillRect(0,0,W,laneH);
+ drawPianoRollGrid(vg,totalSteps,laneH,stepW,tm,grid,pal);
 
  if(!c||c.kind!=='midi'){
-  updateChordPill(null);
+  prReviewButton(null);updateChordPill(null);
   if(prFramedId!=='empty:'+P.tracks[UI.selTrack]?.id)queueRollFraming();
   _prBgMeta.valid=false;
   _drawPianoRollPlayheadOverlay(rul,rc,vc,null,spb,stepW,pal);
@@ -47148,18 +47444,35 @@ function renderPianoRoll(opts={}){
  if(c.id!==prFramedId)queueRollFraming();
  updateChordPill(c);
  const isProb=UI.prLaneMode==='prob', expressionLane=PR_EXPRESSION_LANES[UI.prLaneMode];
+ const review=visual.prWarnings?prReviewNotes(c.notes,guide):null;
+ prReviewButton(review);
+ const pitchRows=new Map(pitches.map((pitch,row)=>[pitch,row]));
+ const noteColor=pal.note||pal.accent,selectedColor=vdTextOn(pal.prWhite);
+ const selectedInk=vdTextOn(selectedColor),defaultInk=vdTextOn(noteColor);
+ const labelSize=clamp(Math.round(11*(visual.scale||1)),9,Math.max(9,rowH-4));
+ const velocityPaint=pal.velocityColor?[]:null;
+ const isLightRoll=apThemeBase()==='light';
  const noteFont=window.vdCanvasEditorFont?.()||'ui-monospace';
  c.notes.forEach((n,ni)=>{
-  const ri=pitches.indexOf(n.p);
-  if(ri<0)return;
+  const ri=pitchRows.get(n.p);
+  if(ri==null)return;
+  let ink=defaultInk;
   const nx=n.s*stepW, nw=Math.max(2,n.d*stepW), ny=ri*rowH+1, nh=Math.max(4,rowH-2), sel=UI.selNotes.has(ni);
   if(n.muted){
    rg.fillStyle=sel?'rgba(255,255,255,0.45)':'rgba(148,163,184,0.24)';
    rg.strokeStyle='rgba(148,163,184,0.65)';
    rg.setLineDash([3,2]); rg.fillRect(nx,ny,nw,nh); rg.strokeRect(nx,ny,nw,nh); rg.setLineDash([]);
   }else{
-   const note=pal.note||pal.accent;
-   rg.fillStyle=sel?(apThemeBase()==='light'?'#111827':'#FFFFFF'):(pal.velocityColor?vdMixHex(note,pal.clipBg,.56*(1-n.v/127)):note); rg.strokeStyle=sel?note:pal.accent2;
+   if(sel){rg.fillStyle=selectedColor;ink=selectedInk;}
+   else if(velocityPaint){
+    const v=clamp(Math.round(n.v),0,127);
+    if(!velocityPaint[v]){
+     const paint=vdMixHex(noteColor,pal.clipBg,.56*(1-v/127));
+     velocityPaint[v]=[paint,vdTextOn(paint)];
+    }
+    [rg.fillStyle,ink]=velocityPaint[v];
+   }else rg.fillStyle=noteColor;
+   rg.strokeStyle=sel?noteColor:pal.accent2;
    rg.fillRect(nx,ny,nw,nh); rg.strokeRect(nx,ny,nw,nh);
   }
   if(!n.muted&&n.art){
@@ -47171,17 +47484,23 @@ function renderPianoRoll(opts={}){
    }
   }
   if(pal.noteNames&&nw>20&&rowH>=11){
-   rg.fillStyle=n.muted?'#94A3B8':(sel&&PREFS.theme==='light'?'#FFF':'#000');
-   rg.font='bold 9px '+noteFont;
+   rg.fillStyle=n.muted?pal.textHi:ink;
+   rg.font='bold '+labelSize+'px '+noteFont;
    const aLbl=n.art?({palmMute:'PM',slide:'/',harmonic:'H',chiff:'Ch',trino:'Tr',fall:'\\',flam:'Fl',ghost:'g',roll:'R'}[n.art]||n.art.slice(0,2)):'';
-   rg.fillText(noteName(n.p)+(aLbl&&nw>34?'·'+aLbl:''),nx+3,ny+Math.min(nh-2,rowH*0.72));
+   rg.fillText(noteName(n.p)+(aLbl&&nw>34?'·'+aLbl:''),nx+3,ny+Math.min(nh-1,(nh+labelSize*.72)/2),nw-5);
+  }
+  const warning=review?.flags[ni];
+  if(warning){
+   const size=Math.min(nw,nh,7);
+   rg.fillStyle=warning&2?'#ff4f67':'#ffc043';
+   rg.beginPath();rg.moveTo(nx+nw-size,ny);rg.lineTo(nx+nw,ny);rg.lineTo(nx+nw,ny+size);rg.closePath();rg.fill();
   }
   if(expressionLane)return;
   const valFrac=isProb?((n.prob??100)/100):(n.v/127);
-  const vh=valFrac*50;
-  vg.fillStyle=n.muted?'rgba(148,163,184,0.35)':(sel?(PREFS.theme==='light'?'#111827':'#FFFFFF'):(isProb?'#F5A623':'#10B981')); vg.fillRect(nx+1,58-vh,Math.max(5,Math.min(10,nw-2)),vh);
+  const vh=valFrac*(laneH-4);
+  vg.fillStyle=n.muted?'rgba(148,163,184,0.35)':(sel?selectedColor:(isProb?(isLightRoll?'#9f5100':'#F5A623'):(isLightRoll?'#047963':'#19c899'))); vg.fillRect(nx+1,laneH-4-vh,Math.max(5,Math.min(10,nw-2)),vh);
  });
- if(expressionLane)drawPianoExpression(c,vg,W,clipEndX,spb*stepW,expressionLane,pal);
+ if(expressionLane)drawPianoExpression(c,vg,W,clipEndX,spb*stepW,expressionLane,pal,laneH);
  if(_prDrag?.mode==='marquee'){
   const mx=Math.min(_prDrag.x0,_prDrag.x1), my=Math.min(_prDrag.y0,_prDrag.y1);
   const mw=Math.abs(_prDrag.x1-_prDrag.x0), mh=Math.abs(_prDrag.y1-_prDrag.y0);
@@ -48002,7 +48321,7 @@ function wirePianoRollEvents(){
     let active=editable.get(bucket)||[];
     if(erase&&!active.length)return;
     if(!changed){pushHistory();changed=true;c.midiExpression=events;}
-    const value=lane.cc===64&&P.tracks[c.track]?.pluginId!=='vpiano'?(y<31?127:0):Math.round(clamp((57-y)/49,0,1)*lane.max);
+    const value=lane.cc===64&&P.tracks[c.track]?.pluginId!=='vpiano'?(y<r.height/2?127:0):Math.round(clamp((r.height-5-y)/(r.height-13),0,1)*lane.max);
     const data=lane.cmd===224?[value&127,value>>7]:lane.cmd===208?[value]:[lane.cc,value];
     if(erase){
      for(const i of active)events[i]=null;
@@ -48027,11 +48346,11 @@ function wirePianoRollEvents(){
    const targetAllMatches=hasSel?[...UI.selNotes].filter(ni=>c.notes[ni]&&Math.abs(c.notes[ni].s-step)<0.9):[];
    const idxs=targetAllMatches.length?targetAllMatches:c.notes.map((n,ni)=>Math.abs(n.s-step)<0.75?ni:-1).filter(i=>i>=0);
    if(UI.prLaneMode==='prob'){
-    const pr=clamp(Math.round((1-y/58)*100),10,100);
+    const pr=clamp(Math.round((1-y/(r.height-4))*100),10,100);
     idxs.forEach(ni=>{c.notes[ni].prob=pr;});
     setPrHud(ev.clientX,ev.clientY,prLaneValueText(pr,true));
    }else{
-    const vel=clamp(Math.round((1-y/58)*127),8,127);
+    const vel=clamp(Math.round((1-y/(r.height-4))*127),8,127);
     idxs.forEach(ni=>{c.notes[ni].v=vel;});
     setPrHud(ev.clientX,ev.clientY,prLaneValueText(vel,false));
    }
@@ -54558,10 +54877,14 @@ function updateChordPill(c){
  if(!c||c.kind!=='midi'||!c.notes.length){el.textContent='Acorde: —';return;}
  let target=UI.selNotes.size?[...UI.selNotes].map(i=>c.notes[i]).filter(Boolean):[];
  if(target.length<2){
-  const s0=Math.min(...c.notes.map(n=>n.s));
-  target=c.notes.filter(n=>Math.abs(n.s-s0)<0.25);
+  let s0=selN?.s;
+  if(s0==null){s0=Infinity;for(const n of c.notes)if(!n.muted&&n.s<s0)s0=n.s;}
+  target=c.notes.filter(n=>!n.muted&&Math.abs(n.s-s0)<0.25);
  }
- el.textContent='Acorde: '+detectChordName(target);
+ const chord=detectChordName(target),count=UI.selNotes.size;
+ const detail=selN&&count===1?noteName(selN.p)+' · '+(selN.v??100):count>1?count+apLanguage(' notas',' notes'):'';
+ el.textContent=detail+(detail&&target.length>1?'  /  ':'')+(!detail||target.length>1?chord:'');
+ el.title=apLanguage('Selección y acorde estimado','Selection and estimated chord')+' · '+el.textContent;
 }
 function chopSelectedNotes(){
  const c=getPrimarySelectedClip(); if(!c||c.kind!=='midi'||!c.notes.length)return toast('Selecciona notas MIDI para Chop');
@@ -66196,8 +66519,7 @@ function layoutQuick(){
 }
 function setBasicView(on){
  document.body.toggleAttribute('data-vd-basic',on);
- $('vdMorePiano').setAttribute('aria-expanded',String(!on));
- $('vdDevRoll').classList.remove('vd-full-tools');
+ $('vdDevRoll').classList.remove('vd-full-tools');prToolMode();
  if(!on)showInstrumentOnly(false);
  try{localStorage.setItem('vd.ui.essential',on?'1':'0');}catch{}
  wsQueueDraw();
@@ -66212,8 +66534,15 @@ function showInstrumentOnly(on){
 function initQuickViews(){
  const button=psButton('Vista',layoutQuick);button.id='vdQuickView';button.title='Producción, grabación, mezcla y tamaño del texto';
  $('vdWsDesignerBtn').before(button);
- $('vdMorePiano').onclick=e=>{
-  e.currentTarget.setAttribute('aria-expanded',String($('vdDevRoll').classList.toggle('vd-full-tools')));
+ $('vdPrViewBtn').onclick=prEditorSettings;
+ $('vdPrCheck').onclick=prNextWarning;
+ $('vdMorePiano').onclick=()=>{
+  const open=$('vdDevRoll').classList.toggle('vd-full-tools');prToolMode();
+  const bar=$('vdMorePiano').parentElement;
+  if(open&&bar.scrollWidth>bar.clientWidth){
+   const shift=$('vdPrLegatoBtn').getBoundingClientRect().left-bar.getBoundingClientRect().left;
+   bar.scrollLeft+=shift-$('vdMorePiano').offsetWidth-12;
+  }else bar.scrollLeft=0;
   wsQueueDraw();
  };
  $('vdMainInstrument').onclick=()=>showInstrumentOnly(!$('vdChainHost').classList.contains('vd-instrument-solo'));
@@ -66312,8 +66641,18 @@ const AP_KNOBS=Object.freeze({
 });
 const apFontKeys=['ui','mono','title','editor','diagnostics'];
 const AP_FADER_SHAPES={digital:[2,null],analog:[3,'#cbb294'],neon:[6,null],minimal:[1,'#ecf0f4'],console:[3,'#597570'],precision:[8,'#b6c1d0']};
-const AP_BASE_SWATCH={vercel:['#0b0c0f','#161920','#f1f4f9','#38bdf8'],dark:['#141417','#212227','#f1f3f5','#38bdf8'],slate:['#19212c','#2b3845','#e7edf5','#7eb9ff'],light:['#e5eaf0','#ffffff','#202e3c','#0066e0'],ableton:['#262520','#54472e','#fff1dc','#ff9e73'],fl:['#1a2822','#344c3f','#f4fff2','#86db8b']};
-const apLanguage=(es,en)=>PREFS.lang==='es'?es:en;
+const AP_BASE_SWATCH={
+ vercel:['#111318','#161920','#f3f4f6','#38bdf8'],dark:['#191a1e','#212227','#f4f4f5','#38bdf8'],
+ slate:['#19212c','#2b3845','#e7edf5','#7eb9ff'],light:['#f2f5f9','#ffffff','#111827','#0066e0'],
+ ableton:['#2e2e2e','#363636','#f2f2f2','#ff764d'],fl:['#273039','#2f3a45','#eef2f6','#ff9e3d']
+};
+function apPreviewBase(draft){
+ const base=draft.base||PREFS.theme;
+ const swatch=AP_BASE_SWATCH[base]||AP_BASE_SWATCH.vercel;
+ if(base==='vercel'&&draft.studioSurface&&!draft.app&&!draft.panel)return ['#0b0e13','#151921',swatch[2],swatch[3]];
+ return swatch;
+}
+function apLanguage(es,en){return PREFS.lang==='es'?es:en;}
 const apId=kind=>'ap-'+kind+'-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('');
 const apThemeId=()=>apId('theme').slice(3);
 function apSetProps(node,props){
@@ -66357,6 +66696,8 @@ window.vdApplyAppearanceVisual=function(){
   if(a[key]===normal)delete node.dataset['ap'+attr[0].toUpperCase()+attr.slice(1)];
   else node.dataset['ap'+attr[0].toUpperCase()+attr.slice(1)]=a[key];
  }
+ node.toggleAttribute('data-studio',a.studioSurface);
+ prToolMode();
  node.toggleAttribute('data-ap-motion',a.reduced);
  apSetProps(node,{'--ap-app':a.app,'--ap-panel':a.panel,'--ap-text':a.text,'--ap-border':a.border,
   '--ap-radius':a.radius===null?null:a.radius+'px','--ap-focus':a.focus,'--ap-meter':a.meter,'--ap-plugin':a.plugin,'--ap-locator':a.locator});
@@ -66576,6 +66917,7 @@ const AP_FIELDS={
   ['radius','Radio de esquinas','Corner radius',0,16,1,6],['shadow','Sombras','Shadows',['original','soft','flat']],
   ['density','Densidad','Density',['original','compact','spacious']]],
  controls:[
+  ['studioSurface','Interfaz Studio · desactiva para usar la clásica','Studio interface · turn off for classic',true],
   ['knob','Perillas','Knobs',AP_SKINS],['fader','Faders','Faders',AP_FADERS],['button','Botones','Buttons',['classic','outline','soft','solid']],
   ['switch','Interruptores','Switches',['classic','accent','pill']],['led','Indicadores LED','LED indicators',['classic','square','bright']],
   ['pad','Pads','Pads',['classic','outline','round']]],
@@ -66586,6 +66928,8 @@ const AP_FIELDS={
   ['locator','Marcadores','Locators'],['automation','Automatización','Automation'],['note','Notas MIDI','MIDI notes'],
   ['ghost','Notas fantasma','Ghost notes'],['ghostOpacity','Opacidad fantasma','Ghost opacity',.1,.75,.05,.25],
   ['labels','Mostrar etiquetas de clips','Show clip labels',true],['noteNames','Mostrar nombres de notas','Show note names',true],
+  ['prWarnings','Avisos de registro y solapamiento','Range and overlap warnings',true],
+  ['prLaneHeight','Altura de expresión MIDI','MIDI expression height',50,134,4,62],
   ['velocityColor','Intensidad por velocidad','Tint by velocity',true]],
  plugins:[['plugin','Acento global de dispositivos','Global device accent']],
  analysis:[
@@ -66619,6 +66963,11 @@ function apSample(){
  for(const [name,width] of [['Drum Rack',88],['Sub Bass',60],['Vigilio Synth',74],['Andes Winds',47]]){
   const row=psEl('div','vd-ap-demo-track'),clip=psEl('i');clip.style.width=width+'%';row.append(psEl('span',null,name),clip);view.append(row);
  }
+ const midi=psEl('div','vd-ap-mini-roll');midi.setAttribute('aria-hidden','true');
+ for(const [name,x,y] of [['C3',4,3],['E3',29,2],['G3',54,1],['C4',79,0]]){
+  const n=psEl('span',null,name);n.style.left=x+'%';n.style.top=(3+y*13)+'px';midi.append(n);
+ }
+ view.append(midi);
  const strip=psEl('div','vd-ap-demo-controls'),ns='http://www.w3.org/2000/svg';
  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 40 40');svg.setAttribute('aria-hidden','true');
  for(const [tag,attrs] of [
@@ -66690,10 +67039,13 @@ async function apDesigner(){
   if(previewFrame)return;
   previewFrame=requestAnimationFrame(()=>{
    previewFrame=0;
-   const defaults=AP_BASE_SWATCH[draft.base||PREFS.theme]||AP_BASE_SWATCH.vercel;
+   const defaults=apPreviewBase(draft);
    apSetProps(preview,{'--preview-bg':draft.app||defaults[0],'--preview-panel':draft.panel||defaults[1],
     '--preview-text':draft.text||defaults[2],'--preview-accent':draft.accent||defaults[3],
     '--ap-radius':draft.radius===null?null:draft.radius+'px','--vd-hl':draft.accent||defaults[3]});
+   const note=draft.note||draft.accent||defaults[3];
+   apSetProps(preview,{'--preview-note':note,'--preview-ink':vdTextOn(note)});
+   preview.querySelector('.vd-ap-mini-roll').classList.toggle('no-names',!draft.noteNames);
    apUseBundledFonts('preview',draft);
    const knownFont=apPreviewFont?.id===draft.font?apPreviewFont.face:apLoadedFont?.id===draft.font?apLoadedFont.face:null;
    const knownImage=staged.get(draft.image)?.url||(apLoadedImage?.id===draft.image?apLoadedImage.url:null);
@@ -66703,6 +67055,21 @@ async function apDesigner(){
    apSkin(preview,draft);
    apBackground(preview,draft,knownImage||image?.url);
    preview.style.fontFamily='var(--ap-ui,inherit)';
+   const contrast=content.querySelector('[data-ap-contrast]');
+   if(contrast){
+    const surfaces=[draft.app||defaults[0],draft.panel||defaults[1]];
+    const minimum=color=>Math.min(...surfaces.map(bg=>vdContrastRatio(color,bg)));
+    const text=minimum(draft.text||defaults[2]),accent=minimum(draft.accent||defaults[3]);
+    contrast.textContent=apLanguage('Texto ','Text ')+text.toFixed(1)+':1 · '+apLanguage('Acento ','Accent ')+accent.toFixed(1)+':1';
+    const low=Math.min(text,accent)<4.5;
+    const repair=contrast.nextElementSibling;
+    repair.hidden=!low;
+    if(low){
+     const canImprove=[draft.text||defaults[2],draft.accent||defaults[3]].some(c=>minimum(vdReadableInk(c,surfaces))>minimum(c));
+     repair.disabled=!canImprove;
+     if(!canImprove)contrast.textContent+=apLanguage(' · Ajusta el fondo o el panel',' · Adjust background or panel');
+    }
+   }
    if(tab==='access'&&!search.value){
     const badge=content.querySelector('output');
     const results=[['Fondo / Background',vdContrastRatio(draft.text||defaults[2],draft.app||defaults[0])],['Panel',vdContrastRatio(draft.text||defaults[2],draft.panel||defaults[1])]];
@@ -66729,7 +67096,7 @@ async function apDesigner(){
    wrap.append(psField(label,input),output);
   }else{
    input.type='color';input.value=draft[key]||({app:0,panel:1,text:2,accent:3}[key]!==undefined?
-     (AP_BASE_SWATCH[draft.base||PREFS.theme]||AP_BASE_SWATCH.vercel)[{app:0,panel:1,text:2,accent:3}[key]]:'#38bdf8');
+     (apPreviewBase(draft))[{app:0,panel:1,text:2,accent:3}[key]]:'#38bdf8');
    input.oninput=()=>update(key,input.value);
    wrap.append(psField(label,input));
   }
@@ -66742,17 +67109,30 @@ async function apDesigner(){
  }
  function pickLook(appearance){
   if(locked())return;
-  draft={...appearance};selected=null;name.value='';render();
+  // Changing a palette must not reset typography, device skins or editing preferences.
+  const {base,app,panel,text,accent,border}=appearance;
+  draft={...draft,base,app,panel,text,accent,border};selected=null;name.value='';render();
  }
  function renderThemes(){
+  const active=(card,look)=>card.setAttribute('aria-pressed',String(
+   (draft.base||PREFS.theme)===look.base&&['app','panel','accent','text','border'].every(key=>draft[key]===look[key])));
+  const line=psEl('div','vd-ap-meter-line'),summary=psEl('output');
+  summary.dataset.apContrast='';summary.setAttribute('aria-live','polite');
+  const adjust=psButton(apLanguage('Ajustar contraste','Adjust contrast'),()=>{
+   const [app,panel,ink,accent]=apPreviewBase(draft);
+   const surfaces=[draft.app||app,draft.panel||panel];
+   update('text',vdReadableInk(draft.text||ink,surfaces));
+   update('accent',vdReadableInk(draft.accent||accent,surfaces));render();
+  });
+  line.append(summary,adjust);content.append(line);
   const cards=psEl('div','vd-ap-grid');
   for(const [,row] of Object.entries(AP_LOOKS)){
    const card=psButton(row[0],()=>pickLook(apLook(row)),'vd-ps-card');
-   card.prepend(apSwatches(row.slice(2)));cards.append(card);
+   active(card,apLook(row));card.prepend(apSwatches(row.slice(2)));cards.append(card);
   }
   for(const [id,label] of psThemeOptions){
    const card=psButton(label,()=>pickLook({...AP_DEFAULTS,base:id}),'vd-ps-card');
-   card.prepend(apSwatches((AP_BASE_SWATCH[id]||AP_BASE_SWATCH.vercel)));cards.append(card);
+   active(card,{...AP_DEFAULTS,base:id});card.prepend(apSwatches((AP_BASE_SWATCH[id]||AP_BASE_SWATCH.vercel)));cards.append(card);
   }
   content.append(cards);
  }
