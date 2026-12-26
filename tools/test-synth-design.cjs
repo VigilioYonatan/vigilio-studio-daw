@@ -74,6 +74,33 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
     D.spectral(R,I,D.warp({on:true,stages:[{type,amount:65,pivot:5}]}));
     ok(diff(original,R)>.001&&I.every(Number.isFinite),'warp '+type);
    }
+   // Two simultaneous strikes feed different tracks. Stopping one early
+   // must leave the other intact, including the last resonant mode.
+   const strike=async shared=>{
+    const c=new OfflineAudioContext(2,sr,sr),osc=c.createOscillator.bind(c);
+    let built=0;
+    c.createOscillator=()=>{built++;return osc()};
+    const modal=D.modal({on:true,count:5,width:0}),merger=c.createChannelMerger(2);
+    merger.connect(c.destination);
+    const taps=[];
+    for(let i=0;i<2;i++){
+     const sink=c.createGain();sink.connect(merger,0,i);
+     if(shared)taps.push(D.leaseStrike(c,modal,60,.01,.99,0,sink));
+     else {
+      const sources=[];
+      D.resonate(c,modal,60,.01,0,null,sink,sources,[]);
+      for(const source of sources)source.stop(.99);
+     }
+    }
+    if(shared){taps[0].stop(.1);taps[1].stop(.99)}
+    const out=await c.startRendering();
+    for(const tap of taps)tap.disconnect();
+    return {built,l:out.getChannelData(0),r:out.getChannelData(1)};
+   };
+   const isolated=await strike(false),pooled=await strike(true);
+   ok(pooled.built===5&&isolated.built===10,'modal oscillators not shared');
+   ok(diff(isolated.r,pooled.r)<1e-7&&rms(pooled.r.slice(6000,12000))>1e-5,'lost independent strike');
+   ok(rms(pooled.l.slice(0,4000))>.001&&rms(pooled.l.slice(5000))<1e-9,'strike mute leaked');
    const pixels=new Uint8ClampedArray(64*128*4);
    pixels.fill(255,127*64*4);
    const wave=D.imageBank(pixels);
@@ -159,6 +186,16 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
     const delayed=(await render({modPatch:mixed},rate)).x;
     const dry=(await render({},rate)).x;
     ok(diff(delayed.slice(255+rate*.1,255+rate*.4),dry.slice(rate*.1,rate*.4))<.0001,'shift alignment '+rate);
+    // Cancel the wet signal to measure the actual dry-path delay independently
+    // of the shaper's transfer curve, without trusting the planner.
+    for(const type of ['drive','fold','rectify']){
+     const net=rack([{type,value:45}]);
+     const make=async mix=>(await render({...studio({precision:true}),modPatch:{...net,mix}},rate)).x;
+     const wet=await make(100),blend=await make(50),lag=vdPhase.frames(rate,'4x');
+     const recovered=blend.map((v,i)=>v*2-wet[i]);
+     ok(diff(recovered.slice(lag+rate*.1,lag+rate*.4),dry.slice(rate*.1,rate*.4))<.00001,'HD dry alignment '+type+' '+rate);
+     ok(D.shiftPlan(net,rate,true).frames===lag,'HD latency '+type+' '+rate);
+    }
     const dryBypass={F1on:1,driveOversampling:2};
     const byPort=async a=>(await render({...dryBypass,modPatch:rack([{type:'shift',value:0,a}])},rate)).x;
     ok(diff(await byPort('A'),await byPort('IN'))<1e-6,'filter alignment on raw input '+rate);
@@ -242,12 +279,38 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
    await click(pane);await checkLayout('mobile-'+pane);
   }
   await click('FM / PM · precisión extra');assert.equal((await get()).lab.studio.precision,true);
-  await click('Medir módulos');await lab.getByText(/#1 loop ·/).waitFor({timeout:8000});
+  for(const [action,mode] of [['Medir módulos','aislado'],['Medir cadena','cadena']]){
+   await click(action);
+   await lab.getByText(new RegExp('#1 loop · [0-9.]+ ms · '+mode)).waitFor({timeout:10000});
+   await checkLayout(action);
+  }
   await click('Capturar A');await lab.getByText('Oír A',{exact:true}).waitFor({timeout:6000});
   await click('Capturar B');await lab.getByText('Oír B',{exact:true}).waitFor({timeout:6000});
-  await click('Biblioteca');await lab.getByPlaceholder('Nombre de cadena').fill('Echo');await click('Guardar cadena');
+  await click('Biblioteca');await lab.getByPlaceholder('Nombre de cadena',{exact:true}).fill('Echo');await click('Guardar cadena');
   await click('Recuperar');await click('Inspector');await click('Variar OSC A');await click('Volver a base');
-  await click('Biblioteca');await click('+ Shift SSB');
+  await click('Biblioteca');
+  const original=await get();
+  await lab.getByPlaceholder('Nombre de cadena FX',{exact:true}).fill('Main + returns');
+  await click('Guardar FX');
+  await lab.getByRole('button',{name:'Recuperar FX'}).waitFor({timeout:2000});
+  await page.evaluate(()=>{
+   const key='vd.synthFx.v1',raw=JSON.parse(localStorage.getItem(key));
+   const bad=structuredClone(raw[0]);bad.fx.order=['__proto__'];
+   const fx=raw[0].fx;
+   fx.order=['EQ','CHORUS'];fx.values.eq=4;fx.values.master=1;fx.values.Apos=7;
+   fx.bus={main:{A:50},lanes:[{send:{A:40},chain:['EQ']}]};
+   raw.push(bad);localStorage.setItem(key,JSON.stringify(raw));
+  });
+  await click('Inspector');await click('Biblioteca');
+  await click('Recuperar FX');
+  const recalled=await get();
+  assert.equal(recalled.eq,4);assert.equal(recalled.lab.bus.lanes[0].send.A,40);
+  assert.equal(recalled.master,original.master);assert.equal(recalled.Apos,original.Apos);
+  assert.deepEqual(recalled.modPatch,original.modPatch);
+  assert.deepEqual(await page.evaluate(()=>s3SerumApi.exportState().fxChain),['EQ','CHORUS']);
+  await click('Deshacer');assert.deepEqual(await get(),original);
+  await click('Eliminar FX');await checkLayout('library');
+  await click('+ Shift SSB');
   await click('Cerrar');const graph=page.locator('.s2-modular').first();
   if(!await graph.evaluate(e=>e.open))await graph.locator('summary').click();
   await graph.locator('svg g[role=button]').first().click();

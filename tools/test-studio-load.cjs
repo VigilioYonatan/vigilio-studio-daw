@@ -68,7 +68,13 @@ function clockInRange(point){
     P.loopOn=false;P.bars=10;
     P.clips.push({...structuredClone(P.clips[0]),id:'future',start:5});
    }
-   let voices3=0,parallelNotes=0;
+   let voices3=0,parallelNotes=0,modalUsers=0,modalGraphs=0;
+   const lease=VigilioDSP.lease;
+   VigilioDSP.lease=(ctx,input,key,create)=>{
+    if(!key.startsWith('modal:'))return lease(ctx,input,key,create);
+    modalUsers++;
+    return lease(ctx,input,key,sum=>{modalGraphs++;return create(sum)});
+   };
    const voice=s3SerumApi.voice;
    s3SerumApi.voice=function(...args){
     const v=voice.apply(this,args);
@@ -129,7 +135,7 @@ function clockInRange(point){
    const timer=setInterval(drift,500);
    const report=()=>{
     const now=performance.now(),usage=qa.playbackCacheUsage(ctx);
-    const out={n,live,shared,buses,design,parallelNotes,proof,profile:qa.profile(),baseMs:Math.round(ctx.baseLatency*1000),rate:ctx.sampleRate,aheadReady:window.__vdPerfStats.aheadReady||0,mixerReuses:window.__vdPerfStats.mixerReuses||0,prepared:qa.rehearsalBuffers.size,hits:window.__vdPerfStats.rehearsalHits||0,prepareMs:Math.round(wall-start),elapsed:(now-wall)/1000,
+    const out={n,live,shared,buses,design,parallelNotes,modalUsers,modalGraphs,proof,profile:qa.profile(),baseMs:Math.round(ctx.baseLatency*1000),rate:ctx.sampleRate,aheadReady:window.__vdPerfStats.aheadReady||0,mixerReuses:window.__vdPerfStats.mixerReuses||0,prepared:qa.rehearsalBuffers.size,hits:window.__vdPerfStats.rehearsalHits||0,prepareMs:Math.round(wall-start),elapsed:(now-wall)/1000,
      driftMs:drift(),minDriftMs,maxDriftMs,cutsMs:Number.isFinite(base)?Math.round(1000*(ctx.playbackStats.underrunDuration-base)):null,
      late:window.__vdPerfStats.lateAudioEvents||0,MiB:+(usage.bytes/1048576).toFixed(2),inBudget:usage.bytes<=usage.limit,playing:qa.playbackState.playing};
     console.log('VD load '+JSON.stringify(out));return out;
@@ -152,6 +158,7 @@ function clockInRange(point){
   assert.equal(result.rate,48000);
   if(profile!=='auto')assert.equal(result.profile,profile);
   if(buses)assert.ok(result.parallelNotes>=n,'missing parallel audio graph');
+  if(design&&live&&n>1)assert.ok(result.modalGraphs>0&&result.modalGraphs<result.modalUsers,'modal sharing inactive');
   if(!live&&n>=16)assert.ok(result.hits>=n&&result.prepared===n+Number(ahead));
   if(ahead){
    assert.equal(result.aheadReady,1);

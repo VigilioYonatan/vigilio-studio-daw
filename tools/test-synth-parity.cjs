@@ -89,7 +89,12 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
    check(sweep[0].some((v,i)=>Math.abs(v-mod[0][i])>.015),'silent BODE reversal');
    results.sweep=compare(sweep,await live(),'BODE direction change');
    results.sweepFreeze=compare(sweep,await offline(true),'BODE sweep freeze');
-   tr.automation={};state.fxChain=['DISTORTION'];
+   tr.automation={};state.fxChain=['CHORUS'];
+   Object.assign(p,{fxChorusOn:1,chorus:80});
+   const chorus=await offline();
+   results.chorus=compare(chorus,await live(),'chorus live');
+   results.chorusFreeze=compare(chorus,await offline(true),'chorus freeze');
+   state.fxChain=['DISTORTION'];
    Object.assign(p,{fxDistOn:1,dist:24,distMix:75,Amode:6,Aamount:55,AratioHD:4});
    p.modPatch=api.readModPatch({on:true,mix:57,slots:[{type:'shift',value:120,a:'IN',b:'IN'},{type:'drive',value:42,a:'1',b:'IN'}]});
    p.lab=VigilioSynthLab.clean({studio:{precision:true,A:{stereo:{on:true}},modal:{on:true},unison:{on:true,voices:3}},

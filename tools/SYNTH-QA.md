@@ -19,6 +19,24 @@ node tools/test-mix-automation.cjs
 - La comparación A/B iguala RMS sobre un segundo. El margen de pico incluye la cola. El tiempo de construcción de nodos y la mediana de render acumulado son métricas distintas. Ninguna representa el porcentaje de CPU de audio de un nodo.
 - Para ampliar la regresión usa también los scripts de prueba de modular-rider, synth-precision, synth-hd, synth-timbre, synth-held, synth-drag, synth-browser y synth-bank en este mismo directorio.
 
+## Alcance de los 40 puntos del sintetizador
+
+| Puntos | Implementación revisada | Qué comprobar y qué queda fuera |
+| --- | --- | --- |
+| 1–2, 9 | Dos buses con envíos A/B/C y procesamiento compartido o por nota | Probar en synth-engine la independencia de los retornos, la ganancia y una cadena no lineal por voz. La lista de efectos de bus es limitada. |
+| 3–6 | Frecuencias libres, Prism, seguimiento espectral y control de ruido y ataques | Probar tono y reconstrucción con entradas conocidas. La descomposición es una estimación espectral. |
+| 7–8, 20 | Red modular, entradas CV y retorno con filtro y saturación | Hasta 32 módulos, conexiones hacia delante y retorno acotado. El retorno de prueba debe decaer y mantener muestras finitas. |
+| 10 | Medidores de osciladores y copias de unison | MIX suma por índice las notas simultáneas. La caché de audio ya mezclada carece de esas señales individuales. |
+| 11–14 | Warp espectral, formantes, distorsión por bandas y desplazamiento de frecuencia | Probar rechazo de banda lateral, reconstrucción de cruces y mezcla parcial. |
+| 15–19 | Resonancias modales, granular, edición FFT, unison y movimiento estéreo | Probar la cola de grano, independencia entre canales y persistencia. El unison granular se controla con la nube de granos. |
+| 21–25 | Bloques, SIMD, control de aliasing, cachés y reutilización de voces | SIMD cubre operaciones concretas. Los golpes modales programados solo se comparten con idéntico contexto, reloj, duración, nota, afinación y configuración, fuera de la modulación externa. Comprobar que silenciar una copia no corta otra. |
+| 26 | Compensación en paralelo | Para Drive, Fold y Rectify a 4×, recuperar la rama directa restando la señal procesada al doble de la mezcla al 50 %. Comparar a 44,1, 48 y 96 kHz con la referencia retardada. |
+| 27 | Medir módulos y Medir cadena | El primer botón ejecuta tres renders por módulo aislado y muestra la mediana con cuatro voces y entradas fijas a 48 kHz. El segundo mide el coste acumulado del preset. El porcentaje de CPU por nodo en vivo sigue pendiente. |
+| 28–30 | A/B, aliasing y paridad | Comprobar también Chorus y BODE con cambio de sentido. La igualdad RMS no implica igualdad perceptiva. |
+| 31–34 | Diagrama, mapa espectral, parciales y conversión de imagen a tabla | Probar entradas y salidas del diagrama con teclado o puntero y abrir la interfaz a 390 px. El mapa trabaja sobre capturas. |
+| 35–37 | Biblioteca modular, cadenas FX y variaciones por semilla | Recuperar MAIN y buses, comprobar que se conservan osciladores y modulación, deshacer y rechazar nombres de efecto desconocidos. Las bibliotecas están en el navegador local. |
+| 38–40 | Inspector, comparación espectral y diagnósticos | Aplicar rutas sin salida y revisar los avisos. Son reglas sobre la configuración y capturas concretas. |
+
 ## Carga de reproducción
 
 En una sesión nueva de PowerShell, ejecuta estas pruebas por separado.

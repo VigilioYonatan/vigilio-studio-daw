@@ -1,4 +1,4 @@
-/* Vigilio Synth Design v234 */
+/* Vigilio Synth Design v235 */
 window.VigilioDesign=(()=>{
 'use strict';
 const osc=['A','B','C'],clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -229,9 +229,33 @@ function resonate(c,v,n,t,bend,src,dest,os,nodes){
  }
  return tuned;
 }
-// Intrinsic FIR delay only. Intentional echo times remain musical offsets.
-function shiftPlan(rack,rate=48000,precision=false){
- if(!rack?.on||!rack.mix||!Array.isArray(rack.slots)||!rack.slots.some(s=>s?.type==='shift'||precision&&['drive','fold','rectify'].includes(s?.type)))return null;
+// A finite, unmodulated strike has no dependence on the track or its input.
+// Share only its excitation. Each consumer keeps a private gate and filter.
+function leaseStrike(c,v,n,t,endTime,bend,dest){
+ const key='modal:'+JSON.stringify([v,n,t,endTime,bend]);
+ const part=VigilioDSP.lease(c,dest,key,sum=>{
+  const os=[],nodes=[];
+  resonate(c,v,n,t,bend,null,sum,os,nodes);
+  for(const src of os)src.stop(endTime);
+  return {t,endTime,os,dispose(){
+   for(const node of os)node.disconnect();
+   for(const node of nodes)node.disconnect();
+  }};
+ });
+ return {
+  stop(at=c.currentTime){if(at<endTime)part.os[0].stop(at)},
+  disconnect(){part.dispose()}
+ };
+}
+// One source of truth for the actual shapers and their parallel delay lines.
+function shaperRate(type,precision){
+ if(type==='drive')return precision?'4x':'2x';
+ return type==='fold'||type==='rectify'?'4x':null;
+}
+// Keep the original dry path for legacy patches without phase alignment.
+// Intentional echo times remain musical offsets.
+function shiftPlan(rack,rate=48000,precision=false,phaseAlign=false){
+ if(!rack?.on||!rack.mix||!Array.isArray(rack.slots)||!rack.slots.some(s=>s?.type==='shift'||(precision||phaseAlign)&&shaperRate(s?.type,precision)))return null;
  const latency=Object.create(null),steps=[];
  for(const [i,s] of rack.slots.entries()){
   const carrier=['sine','square','triangle','sawtooth','fm','pm'].includes(s.type);
@@ -239,7 +263,7 @@ function shiftPlan(rack,rate=48000,precision=false){
   const a=carrier?0:latency[s.a]||0,b=dual?latency[s.b]||0:0;
   const max=Math.max(a,b);
   steps.push({a:max-a,b:dual?max-b:0});
-  const mode=!precision&&s.type==='drive'?'2x':s.type==='fold'||s.type==='rectify'?'4x':null;
+  const mode=shaperRate(s.type,precision);
   latency[i+1]=max+(s.type==='shift'?255:mode?window.vdPhase.frames(rate,mode):0);
  }
  return {steps,frames:latency[rack.slots.length]};
@@ -250,7 +274,7 @@ function bodeFrames(p,chain){
  return p.fxBodeOn&&p.bodeSingleSide&&p.bodeAlignSsb&&chain?.includes('BODE')?255:0;
 }
 function mainFrames(p,chain,rate){
- const rack=shiftPlan(p.modPatch,rate,p.lab?.studio?.precision);
+ const rack=shiftPlan(p.modPatch,rate,p.lab?.studio?.precision,p.phaseAlign);
  const fixed=(rack?.frames||0)+bodeFrames(p,chain);
  if(!p.phaseAlign)return fixed;
  const count=(p.oscQuality?1:0)+VigilioSynthLab.driveCount(p.lab?.design?.drive);
@@ -345,26 +369,40 @@ function explore(ui){
   row(button('FM / PM · precisión extra',()=>{state.studio.precision=!active;save()},!!active));
   info('HD · 16 384 muestras por ciclo antes del límite armónico. Mayor coste al construir tablas. Saturación modular 4× con compensación.');
   if(p.modPatch?.on&&p.modPatch.mix){
-   const run=button('Medir módulos',async()=>{
-    run.disabled=true;
-    const state=snapshot(),net=state.patch.modPatch;
-    const result=[];
+   const readout=el('div'),actions=row();
+   readout.setAttribute('aria-live','polite');
+   const run=button('Medir módulos',()=>measure(true));
+   const chain=button('Medir cadena',()=>measure(false));
+   const cancel=button('Cancelar',()=>{cancel.disabled=true});
+   cancel.disabled=true;
+   actions.append(run,chain,cancel);body.append(readout);
+   info('Módulos · mediana de 3 renders aislados de 1 s, 4 voces, 48 kHz. Entrada estéreo fija en cada puerto. Base mide la señal directa. Cadena · 3 renders por salida con sus entradas y FX en el preset. Tiempos de render, sin porcentaje de CPU.');
+   async function measure(isolated){
+    if(run.disabled)return;
+    run.disabled=chain.disabled=true;cancel.disabled=false;
+    const active=()=>run.isConnected&&!cancel.disabled;
+    readout.replaceChildren();
     try{
-     for(let i=0;i<=net.slots.length&&run.isConnected;i++){
-      const cfg={...state.patch,modPatch:i?{...net,slots:net.slots.slice(0,i)}:null};
+     const state=snapshot(),net=state.patch.modPatch;
+     for(let i=0;i<=net.slots.length&&active();i++){
+      const slot=net.slots[i-1];
+      const name=i?'#'+i+' '+slot.type:'Base';
+      const line=el('p',name+' · midiendo…');readout.append(line);
+      const cfg=isolated?null:{...state.patch,modPatch:i?{...net,slots:net.slots.slice(0,i)}:null};
       const samples=[];
-      for(let j=0;j<3&&run.isConnected;j++){
-       const start=performance.now();
-       await s3SerumApi.render(cfg,state.routes,[[0,8,60,100]],120,1,state.fxChain);
-       samples.push(performance.now()-start);
+      for(let j=0;j<3&&active();j++){
+       if(isolated)samples.push(await bridge.probeSlot(slot,state.patch.lab?.studio?.precision));
+       else{
+        const start=performance.now();
+        await s3SerumApi.render(cfg,state.routes,[[0,8,60,100]],120,1,state.fxChain);
+        samples.push(performance.now()-start);
+       }
       }
-      result.push((i?'#'+i+' '+net.slots[i-1].type:'Base')+' · '+samples.sort((a,b)=>a-b)[1]?.toFixed(1)+' ms');
-      readout.textContent=result.join(' / ');
+      if(!active()){line.textContent=name+' · cancelado';return}
+      line.textContent=name+' · '+samples.sort((a,b)=>a-b)[1].toFixed(2)+' ms · '+(isolated?'aislado':'cadena');
      }
-    }catch(e){error(e)}finally{run.disabled=false}
-   });
-   const readout=el('p','Mediana de 3 renders por salida acumulada, con sus entradas conectadas. Incluye preparación y efectos generales.');
-   row(run);body.append(readout);
+    }catch(e){if(active())error(e)}finally{run.disabled=chain.disabled=false;cancel.disabled=true}
+   }
   }
   const cap=async i=>{
    const id=local.pending=(local.pending||0)+1;
@@ -451,6 +489,28 @@ function explore(ui){
   }));
   list.forEach(({name,net},i)=>row(el('strong',name),button('Recuperar',()=>{bridge.applyNetwork(net);draw()}),button('Eliminar',()=>store(list.filter((_,j)=>j!==i)))));
   info('Biblioteca local · '+list.length+'/32 redes. Añade al final de la red actual. Edita las conexiones en MATRIX → Modular.');
+  const fxKey='vd.synthFx.v1';
+  const loadFx=()=>{
+   try{
+    const raw=JSON.parse(localStorage.getItem(fxKey));
+    return Array.isArray(raw)?raw.slice(0,32).filter(x=>typeof x?.name==='string'&&x.fx&&bridge.fxSnapshot(x.fx)):[];
+   }catch{return []}
+  };
+  const fxList=loadFx(),fxName=el('input');
+  fxName.placeholder='Nombre de cadena FX';fxName.maxLength=48;
+  const storeFx=arr=>{try{localStorage.setItem(fxKey,JSON.stringify(arr));draw()}catch(e){error(e)}};
+  row(fxName,button('Guardar FX',()=>{
+   const name=fxName.value.trim(),fx=bridge.fxSnapshot();
+   if(!name||!fx||fxList.length>=32){status.textContent='Revisa el nombre, los efectos y el espacio disponible.';return}
+   if(fxList.some(x=>x.name===name)){status.textContent='Elige otro nombre para esta cadena FX.';return}
+   storeFx([...fxList,{name,fx}]);
+  }));
+  info('FX · '+fxList.length+'/32 · MAIN, distorsión y ambos buses. Recuperar reemplaza estos efectos. Deshacer restaura el ajuste anterior.');
+  for(const [i,{name,fx}] of fxList.entries()){
+   const item=el('strong',name);item.style.overflowWrap='anywhere';
+   row(item,button('Recuperar FX',()=>{try{bridge.restoreFx(fx);draw()}catch(e){error(e)}}),
+    button('Eliminar FX',()=>storeFx(fxList.filter((_,j)=>j!==i))));
+  }
   const q=el('input'),grid=row();q.placeholder='Buscar módulo';grid.before(q);
   q.oninput=()=>{
    grid.replaceChildren();
@@ -683,5 +743,5 @@ function panel(ui){
   info('L verde · R ámbar. Una ventana representa un segundo o un pulso. Los ciclos empiezan con cada nota antes de los envíos y filtros.');
  }
 }
-return {spectra,analyze,imageBank,bodeFrames,mainFrames,clean,shiftPlan,warp,unison,effective,stereo,grains,modal,feedback,loop,spectral,editFrame,grainAt,windows,reverse,motion,modes,resonate,panel};
+return {spectra,analyze,imageBank,bodeFrames,mainFrames,clean,shaperRate,shiftPlan,warp,unison,effective,stereo,grains,modal,feedback,loop,spectral,editFrame,grainAt,windows,reverse,motion,modes,resonate,leaseStrike,panel};
 })();
