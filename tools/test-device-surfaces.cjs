@@ -3,9 +3,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
 
-async function renderBus(rate){
+const processors=['comp','gluebus','gate','deesser','trans','transient','mb','multidyn'];
+async function renderBus({rate,type}){
  const ctx=new OfflineAudioContext(2,rate/4,rate);
- const d=surface.makeDefaultDevice('gluebus');
+ const d=surface.makeDefaultDevice(type);
+ if(type==='gluebus')
  Object.assign(d.params,{threshold:-34,attack:2,release:250,analog:50,drive:10,mix:82});
  const track={id:'trk',devices:[d],kind:'audio',automation:{}},project={tracks:[track]};
  await surface.prepareProductionFx(ctx,project,true);
@@ -17,9 +19,16 @@ async function renderBus(rate){
  }
  src.start();
  surface.connectDeviceChain(ctx,track,src,ctx.destination,{project,devMap:map,offline:true,registerLive:false});
- if(!map.has(d.id))throw Error('Missing Glue insert');
+ if(!map.has(d.id))throw Error('Missing insert '+type);
  const out=await ctx.startRendering();
- return [0,1].map(c=>Array.from(out.getChannelData(c)));
+ return [0,1].map(c=>{
+  const data=out.getChannelData(c);
+  if(!data.every(Number.isFinite)||!data.some(v=>Math.abs(v)>.001))throw Error('Invalid signal '+type);
+  let binary='';
+  const bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
+  for(let k=0;k<bytes.length;k+=8192)binary+=String.fromCharCode(...bytes.subarray(k,k+8192));
+  return btoa(binary);
+ });
 }
 
 (async()=>{
@@ -34,18 +43,28 @@ async function renderBus(rate){
    await p.reload();await p.waitForFunction(()=>window.surface&&window.__vdIdbRestored);
    await settle(p);await p.locator('dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
   }
-  const rates=[44100,48000,96000],prev=[];
+  const rates=[44100,48000,96000],prev=[],cases=processors.flatMap(type=>rates.map(rate=>({type,rate})));
   if(process.env.VD_COMPARE_INDEX){
    await load(process.env.VD_COMPARE_INDEX);
-   for(const sr of rates)prev.push(await p.evaluate(renderBus,sr));
+   for(const cfg of cases)prev.push(await p.evaluate(renderBus,cfg));
   }
   await load(path.join(__dirname,'../index.html'));
-  for(const [i,sr] of rates.entries()){
-   const pcm=await p.evaluate(renderBus,sr);
-   for(const c of pcm)assert(c.every(Number.isFinite)&&c.some(v=>Math.abs(v)>.001));
-   if(prev[i])assert.deepEqual(pcm,prev[i]);
+  let peak=0,exact=0;
+  for(const [i,cfg] of cases.entries()){
+   const pcm=await p.evaluate(renderBus,cfg);
+   if(!prev[i])continue;
+   let max=0;
+   for(let c=0;c<2;c++){
+    const a=Buffer.from(pcm[c],'base64'),b=Buffer.from(prev[i][c],'base64');
+    assert.equal(a.length,b.length);
+    for(let k=0;k<a.length;k+=4)max=Math.max(max,Math.abs(a.readFloatLE(k)-b.readFloatLE(k)));
+   }
+   if(!max)exact++;else console.log(cfg,max);
+   peak=Math.max(peak,max);
   }
-  console.log('Glue stereo PCM',rates,prev.length?'identical to previous release':'finite, non-silent');
+  console.log('Stereo PCM',cases.length,prev.length?{exact,peak}:'finite, non-silent');
+  // Parallel native nodes can sum in different orders. Less than -120 dBFS absolute error.
+  assert(peak<1e-6,'Stereo PCM difference '+peak);
   await p.evaluate(()=>{
    const m=surface,t=m.P.tracks[0];m.UI.selTrack=0;t.instFolded=true;
    t.devices=[...m.DEVICE_CATALOG.map(x=>m.makeDefaultDevice(x.type)),m.makeDefaultDevice('rack')];
@@ -115,6 +134,54 @@ async function renderBus(rate){
   if(process.env.VD_CAPTURE)await f.screenshot({path:path.join(process.env.VD_CAPTURE,'Glue-Expert-v249.png')});
   await p.evaluate(()=>surface.stopPlayback(true));
   assert(await f.locator('.ds-levels meter').evaluateAll(es=>es.length===2&&es.every(e=>e.value===-60)));
+  // Inspect the actual insert taps while playing and check the teardown on Stop.
+  await p.setViewportSize({width:1366,height:850});
+  async function install(type,bandsCount=1,legacy=false){
+   await p.evaluate(({type,bandsCount,legacy})=>{
+    const m=surface,t=m.P.tracks[0],d=m.makeDefaultDevice(type);
+    if(legacy)d.params.adaptive=false;
+    if(type==='transient'||type==='multidyn')d.params.bandsCount=bandsCount;
+    t.devices=[d];m.renderDeviceChain();
+   },{type,bandsCount,legacy});
+   const card=cards.first();
+   await card.locator('.ds-view').selectOption('console');
+   return card;
+  }
+  for(const type of processors){
+   const card=await install(type,type==='multidyn'?6:1);
+   const cv=card.locator('[data-ds-scope]');
+   await cv.scrollIntoViewIfNeeded();
+   await p.evaluate(()=>surface.startPlayback(0));
+   await p.waitForFunction(()=>document.querySelector('#vdChainHost [data-ds-scope]')?.dataset.live==='true');
+   if(process.env.VD_CAPTURE)await card.locator('.ds-face, .ds-scope').first().screenshot({path:path.join(process.env.VD_CAPTURE,type+'-panel.png')});
+   await p.evaluate(()=>surface.stopPlayback(true));
+   assert.equal(await cv.getAttribute('data-live'),'false',type+' stale monitor');
+  }
+  for(const [type,key,pos] of [['comp','threshold',0],['trans','attack',0],['gate','threshold',0],['deesser','freq',6200],['mb','xLow',160],['multidyn','inner1',800],['transient','xHigh',3200]]){
+   const card=await install(type,6);
+   const curve=['comp','trans'].includes(type);
+   const cv=card.locator(curve?'.vd-fx-cv':'[data-ds-scope]');
+   await cv.scrollIntoViewIfNeeded();await settle(p);
+   const val=()=>p.evaluate(k=>surface.P.tracks[0].devices[0].params[k],key);
+   const old=await val(),r=await cv.boundingBox();
+   const x=r.x+(pos?Math.log10(pos/20)/3:.2)*r.width,y=r.y+(curve?30:pos?9:8-old/90*(r.height-25));
+   await p.mouse.move(x,y);await p.mouse.down();
+   await p.mouse.move(x+(pos||type==='comp'?14:0),y+(pos?0:-11),{steps:3});await p.mouse.up();
+   assert.notEqual(await val(),old,type+' drag '+key);
+   if(type==='multidyn'||type==='transient'){
+    await card.locator('.ds-view').selectOption('expert');
+    await cv.scrollIntoViewIfNeeded();await settle(p);
+    await cv.click({position:{x:(await cv.boundingBox()).width-8,y:20}});
+    assert(await card.locator('.ds-history canvas').isVisible());
+    assert.equal(await card.locator('[data-dyn-band]:not([hidden])').getAttribute('data-dyn-band'),'5');
+   }
+  }
+  for(const type of ['gate','deesser']){
+   const card=await install(type,1,true);
+   assert.equal(await card.locator('.ds-face .vd-fx-cv').count(),1);
+   assert.equal(await card.locator('[data-ds-scope]').count(),0);
+  }
+  console.log('Eight monitors, draggable thresholds, frequency controls, six-band selection and classic modes OK');
   assert.deepEqual(errors,[]);console.log('Device views, themes, controls and live meters OK');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

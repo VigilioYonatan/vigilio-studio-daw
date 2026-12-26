@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v249">
+<meta name="vigilio-release" content="v250">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -5832,7 +5832,7 @@ body[data-ap-knob] [data-ds-view] .vd-knob[data-size=macro] .vd-knob-dial:after{
 .ds-levels .ds-clip output{color:var(--vd-red,#e54a56)}
 @container dsface (max-width:475px){
  .ds-face{grid-template-columns:1fr 1fr;padding:4px;gap:2px}
- .ds-face .ds-meter{grid-column:1/-1;grid-row:1}
+ .ds-face > .ds-meter{grid-column:1/-1;grid-row:1}
  .ds-face .vd-gr-dial{display:grid;place-items:center}
  [data-ds-view] .ds-face .vd-gr-dial svg{height:76px}
  [data-ds-view] .ds-face .vd-knob{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;--ds-dial:45px;gap:1px;padding:1px 4px}
@@ -5887,6 +5887,65 @@ body[data-ap-led=bright] [data-ds-view] .vd-sw.on .vd-sw-led{box-shadow:0 0 5px 
 @media(forced-colors:active){
  [data-ds-view] .vd-gr-dial svg>path,[data-ds-view] .vd-knob-svg path{stroke:CanvasText}
  [data-ds-view] .ds-toggle,[data-ds-view] .ds-fader{appearance:auto}
+}
+
+/* Dynamics • control hierarchy, detector and crossover surfaces */
+[data-ds-view] [data-ds-processor]:not(.vd-console){container:dsface / inline-size;background:var(--ds-metal);min-width:0;gap:4px;flex:none;display:grid;grid-template-columns:minmax(0,1fr);padding:4px}
+[data-ds-view] [data-ds-processor] .vd-knob{background:transparent!important;border-color:transparent!important;min-width:0!important;box-shadow:none!important}
+[data-ds-view] [data-ds-processor] .ds-segment{background:transparent;border:0;border-radius:0;border-block-end:2px solid transparent;color:var(--vd-muted);padding:5px 8px;font-size:var(--ds-type)}
+[data-ds-view] [data-ds-processor] .ds-segment[aria-pressed=true]{border-color:var(--vd-hl);color:var(--vd-text)}
+[data-ds-view] [data-ds-processor] .ds-zone:not([hidden]),[data-ds-view] .ds-pair{display:grid;grid-template-columns:repeat(var(--ds-cols,2),minmax(0,1fr));align-items:center;padding:4px;gap:3px}
+[data-ds-view] [data-ds-processor] .ds-zone[hidden]{display:none}
+[data-ds-view] [data-ds-processor=mb] .ds-pair{--ds-cols:3}
+[data-ds-view] [data-ds-processor] .ds-face{padding-inline:0}
+[data-ds-view] .ds-scope{background:var(--vd-app);border:1px solid var(--ds-line);box-shadow:inset 0 2px 6px #0002;border-radius:6px;overflow:hidden;min-width:0}
+.ds-legend{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:3px;padding:5px 7px;font:700 var(--ds-type) var(--vd-mono);color:var(--vd-muted);font-variant-numeric:tabular-nums}
+.ds-legend .ds-read{color:var(--vd-hl)}
+[data-ds-view]:not([data-ds-view=expert]) .ds-history{display:none}
+[data-ds-view] .ds-history canvas{display:block;width:100%;height:96px}
+[data-ds-view] [data-ds-processor=multidyn] .dyn-grid[data-dyn-band]:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-ds-view] [data-ds-processor=multidyn] .dyn-grid[data-dyn-band] .dyn-curve .dyn-grid{grid-template-columns:repeat(auto-fit,minmax(min(85px,100%),1fr))}
+[data-ds-view] [data-ds-processor] :is(.vd-mb-band-hd button,.seg button){min-height:23px;min-width:23px;font-size:var(--ds-type)}
+[data-ds-view] [data-ds-processor] .dyn-tabs i{background:linear-gradient(90deg,var(--ds-line) 49%,var(--vd-muted) 49% 51%,var(--ds-line) 51%)}
+[data-ds-view] [data-ds-processor] [data-voice-meter]{width:100%;max-width:none}
+[data-ds-view] [data-ds-processor] [data-voice-meter]+output{font:600 var(--ds-type) var(--vd-mono);padding-inline:6px}
+[data-ds-view] [data-ds-processor] .ds-face>.vd-fx-cv{width:100%;min-width:0;height:88px!important}
+[data-ds-view] canvas[data-ds-scope]{display:block;inline-size:100%;height:clamp(88px,22cqi,134px);min-width:0}
+canvas.ds-cross,canvas.ds-threshold{touch-action:none;cursor:ew-resize}
+canvas.ds-threshold{cursor:ns-resize}
+[data-ds-view=compact] canvas[data-ds-scope]{height:72px}
+[data-ds-view=compact] [data-ds-processor=comp]>.ds-scope,[data-ds-view=compact] .vd-console>.ds-scope{display:none}
+[data-ds-view]:not([data-ds-view=expert]) [data-ds-processor]>small{display:none}
+[data-ds-view] .ds-comp{display:grid;gap:3px;grid-template-columns:minmax(0,1fr);align-items:center}
+[data-ds-view] .ds-comp .vd-fx-cv{width:100%;height:78px!important;min-width:0}
+[data-ds-view] [data-ds-processor]:is([data-ds-processor=mb],[data-ds-processor=trans])>.vd-fx-cv{height:86px!important}
+[data-ds-view] [data-ds-processor] .ds-band-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1/-1;align-items:center;background:var(--ds-glass);border-block:1px solid var(--ds-line);padding-block:5px}
+[data-ds-view] [data-ds-processor=transient] .ds-band-pair{grid-template-columns:repeat(4,minmax(0,1fr))}
+[data-ds-view] [data-ds-processor] .ds-band-pair .vd-knob{--ds-dial:var(--ds-large)}
+[data-ds-view] [data-ds-processor] .dyn-curve svg{background:var(--vd-app)}
+[data-ds-view] .dyn-curve svg polyline{stroke:var(--vd-hl)}
+[data-ds-view] .dyn-curve svg circle{fill:var(--vd-text);stroke:var(--vd-active-bg)}
+[data-ds-view] .dyn-curve svg text{fill:var(--vd-muted)}
+[data-ds-view] .dyn-curve svg path{stroke:var(--vd-muted)}
+[data-ds-view] [data-ds-processor] .dyn-tabs>*{min-width:0}
+[data-ds-view] [data-ds-processor] .dyn-tabs span{overflow-wrap:anywhere;white-space:normal}
+[data-ds-view] [data-ds-processor] .dyn-row{padding:4px}
+[data-ds-view] [data-ds-processor] .dyn-options{padding-inline:4px;border-color:var(--ds-line)}
+[data-ds-view] [data-ds-processor] [data-voice-meter]+output{color:var(--vd-text)}
+[data-ds-view] [data-ds-processor] .vd-mb-band-hd{font-size:var(--ds-type)}
+[data-ds-view] [data-ds-processor] .vd-mb-band{background:var(--ds-glass);border:0;border-top:2px solid var(--vd-hl);border-radius:0}
+[data-ds-view] [data-ds-processor] .vd-mb-band:nth-child(2){border-color:var(--ds-warm)}
+[data-ds-view] [data-ds-processor] .vd-mb-band:nth-child(3){border-color:var(--vd-accent2,var(--vd-text))}
+@container dsface (max-width:475px){
+ .ds-face .ds-center{grid-column:1/-1;grid-row:1}
+ [data-ds-view] .ds-comp{grid-template-columns:1fr 1fr}
+ [data-ds-view] [data-ds-processor] .vd-mb-bands{display:grid;grid-template-columns:minmax(0,1fr)}
+ [data-ds-view] [data-ds-processor] .vd-mb-band{display:grid;grid-template-columns:1fr 1fr}
+ [data-ds-view] [data-ds-processor] .vd-mb-bknobs{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container dsface (max-width:320px){
+ [data-ds-view] [data-ds-processor] .ds-zone:not([hidden]),[data-ds-view] [data-ds-processor=transient] .ds-band-pair{grid-template-columns:repeat(min(3,var(--ds-cols,2)),minmax(0,1fr))}
+ [data-ds-view] [data-ds-processor] .ds-zone.ds-grid-narrow:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -8002,6 +8061,7 @@ Abre el menú contextual de una perilla compatible o de su carril y elige **Edit
 - **Vistas de dispositivo.** Compact prioriza el trabajo en cadena. Console da más espacio a los controles. Expert muestra la latencia declarada, la ruta de la pista y el acceso a modulación. Usa «Ir al control» para enfocar un mando. La vista es local a la instancia abierta y no modifica el preset ni el audio. El menú de tres puntos muestra las acciones de orden y eliminación.
 - **Consola de Glue Compressor Pro.** Umbral y Makeup permanecen junto a la aguja GR. En Principal ajusta Ratio, Attack, Release y Mix. En Dinámica están Knee, Límite, Auto release, Memoria y Retorno rápido. En Detector elige el sidechain y comprueba la señal. En Color ajusta Circuito, Drive, Calidez, Asimetría y Salida. En Expert, IN y OUT muestran picos de muestra estéreo en dBFS durante reproducción monitorizada. La aguja de reducción usa dB y no equivale al nivel de entrada ni a una medida de true peak.
 - **Perillas.** El anillo exterior muestra intervalos de modulación asignados. El indicador ∿ identifica una curva escrita. Abre Modulación para inspeccionar su efecto y sus fuentes.
+- **Paneles de dinámica.** En Console, arrastra el punto de umbral de Glue Comp, las líneas de apertura y cierre de Gate adaptativo, el centro del De-Esser adaptativo o la forma orientativa de Transient Classic. El teclado ajusta las mismas perillas. En Shaper Pro multibanda y Multiband Dynamics, pulsa una franja del espectro para elegir banda o arrastra los cruces. Expert añade cuatro segundos de historial de ganancia con la banda activa resaltada. En Multiband 3B arrastra los cruces y usa Solo para aislar. El espectro de entrada y los picos IN/OUT de transitorios son lecturas mono de monitorización, no mediciones de pico real. El historial comienza al mostrar el panel durante la reproducción y se reinicia al detenerla.
 - **Dinámica avanzada.** En Device Chain añade Dynamic EQ Pro (dyneq), Transient Shaper Pro (transient), Multiband Dynamics (multidyn) o Glue Compressor Pro (gluebus). Se pueden insertar también en ramas o en Master FX. Requieren AudioWorklet. Conserva los efectos anteriores para reproducir mezclas antiguas. En pista, mantén los botones de escucha durante la reproducción. Se sueltan al dejar de pulsar y quedan fuera del render. Los indicadores muestran el cambio dinámico de la banda antes de Mix y ganancia de salida.
 - **Detector.** En pista elige una fuente interna o usa una pista externa en EQ, Transient y Glue. En el EQ activa B1–B4 por separado. Usa Filtro solo para localizar el problema. El rango con signo limita la corrección sobre el umbral. RMS al 0 % detecta pico y al 100 % usa potencia media. Compara Attack y Sustain con Diferencia para separar el golpe de la cola. En Glue empieza con una reducción de 1 a 2 dB y compara a igual nivel.
 - **Multibanda.** Solo banda aísla una de 2 a 6 bandas. Los cruces interiores se acotan entre los extremos para impedir inversiones. Las pestañas indican los cortes efectivos en Hz. Ratio controla la compresión superior y Bajos niveles actúa bajo el umbral inferior, que queda acotado al superior. Usa valores positivos para recuperar detalle y negativos para expandir. Cantidad interpola sobre las ramas con fase compensada. La suma plana conserva la magnitud pero gira la fase. Para comparar con la ruta original usa bypass.
@@ -9220,7 +9280,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1173 parámetros de 48 familias en v249. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1173 parámetros de 48 familias en v250. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -22113,7 +22173,7 @@ function enabledGlueKeys(project,track){
    }
    report(n,hz){
     if(this.meter&&(this.clock+=n)>=sr/20){
-     this.port.postMessage([this.peak,hz]);this.peak=this.clock=0;
+     this.port.postMessage([this.peak,hz,this.env,this.open,this.holding]);this.peak=this.clock=0;
     }
    }
   }
@@ -22161,6 +22221,7 @@ function enabledGlueKeys(project,track){
      L[i]=this.monitor===1?this.hpL:u*gain;R[i]=this.monitor===1?this.hpR:v*gain;
      if(this.meter)this.peak=Math.max(this.peak,1-this.gain);
     }
+    this.holding=this.open&&this.env<low&&this.hold>0;
     this.report(L.length,0);return true;
    }
   }
@@ -23130,7 +23191,8 @@ function enabledGlueKeys(project,track){
   }
   if(monitor&&modernVoice(device)&&!(ctx instanceof OfflineAudioContext)){
    const selector='[data-voicepanel="'+CSS.escape(String(device.id))+'"] [data-voice-meter]';
-   node.port.onmessage=({data:[peak,hz]})=>{
+   node.port.onmessage=({data:[peak,hz,env,open,hold]})=>{
+    node.dsHz=hz;node.dsEnv=env;node.dsOpen=open;node.dsHold=hold;
     const db=-20*Math.log10(Math.max(1e-5,1-peak));
     node.mixReduction=-db;
     if(document.hidden||_liveDevNodes.get(device.id)?.spectralCore!==node)return;
@@ -23362,6 +23424,10 @@ function wireDynamics(host,devs){
  }
 }
 function clearDynamicsMeters(){
+ studioDynamics.reset();
+ for(const meter of document.querySelectorAll('[data-voice-meter]')){
+  meter.value=0;meter.nextElementSibling.textContent='— dB';
+ }
  studioSurface.cancel();
  for(const el of document.querySelectorAll('.ds-levels'))studioSurface.levels(el,null);
  for(const cv of document.querySelectorAll('[data-vocal-display]')){
@@ -25508,7 +25574,10 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,stageStart=0,au
  }
  cur.connect(outNode);
  if(!offline&&registerLive){
-  for(const [id,nd] of tracked)_liveDevNodes.set(id,nd);
+  for(const [id,nd] of tracked){
+   if(devMap?.mixTaps?.has(id))nd.scopePair=devMap.mixTaps.get(id);
+   _liveDevNodes.set(id,nd);
+  }
  }
  if(devMap){
   for(const [id,nd] of tracked)devMap.set(id,nd);
@@ -26053,7 +26122,7 @@ function drawMbCanvas(cv,dev){
  g.fillStyle=pal.eqBg; g.fillRect(0,0,w,h);
  g.strokeStyle=pal.eqGrid; g.lineWidth=1;
  for(const yF of [0.25,0.5,0.75]){g.beginPath();g.moveTo(0,h*yF);g.lineTo(w,h*yF);g.stroke();}
- const xl=clamp(p.xLow??160,50,650), xh=clamp(p.xHigh??3200,700,12000);
+ const xl=clamp(p.xLow??160,50,650), xh=clamp(p.xHigh??3200,Math.max(xl+180,700),12000);
  const xPos=f=>Math.log10(clamp(f,20,20000)/20)/3*w;
  for(const fx of [xl,xh]){const px=xPos(fx);g.beginPath();g.moveTo(px,0);g.lineTo(px,h);g.stroke();}
  const bands=[
@@ -26070,22 +26139,23 @@ function drawMbCanvas(cv,dev){
   const mbNd=playbackState.playing?_liveDevNodes.get(dev.id):null;
   const bandAn=b.s===0?mbNd?.anL:(b.s===1?mbNd?.anM:mbNd?.anH);
   if(bandAn){
-   const arr=new Float32Array(bandAn.fftSize); bandAn.getFloatTimeDomainData(arr);
+   const arr=mbNd.meterSamples??=new Float32Array(bandAn.fftSize); bandAn.getFloatTimeDomainData(arr);
    let pk=0; for(let i=0;i<arr.length;i+=2)pk=Math.max(pk,Math.abs(arr[i]));
    liveEnergy=clamp(pk*1.4,0,1);
   }
-  g.fillStyle=b.col+(liveEnergy>0.03?'42':'26');
+  g.fillStyle=b.col;g.globalAlpha*=liveEnergy>0.03?.26:.15;
   g.fillRect(x0,ym,Math.max(2,x1-x0),h-ym);
+  g.globalAlpha=(solo===-1||solo===b.s)?1:0.25;
   if(liveEnergy>0.02){
    const eH=liveEnergy*(h-4);
-   g.fillStyle=b.col+'66';
-   g.fillRect(x0+1,h-eH,Math.max(2,x1-x0-2),eH);
+   g.save();g.globalAlpha*=.4;
+   g.fillRect(x0+1,h-eH,Math.max(2,x1-x0-2),eH);g.restore();
   }
   g.strokeStyle=b.col; g.lineWidth=2;
   g.beginPath(); g.moveTo(x0,ym); g.lineTo(x1,ym); g.stroke();
   if(b.d>0.2&&b.w>0.01){
    const barH=clamp((b.d/24)*b.w*(h*0.35),2,h*0.4);
-   g.fillStyle=b.col+'66';
+   g.globalAlpha*=.4;
    g.fillRect(x0+2,h-barH-2,Math.max(4,x1-x0-4),barH);
   }
   g.restore();
@@ -26154,12 +26224,12 @@ function drawCompCanvas(cv,dev){
  g.stroke();
  // Knee point dot + Live Gain Reduction bar on right
  const kx=((thr+48)/48)*w, ky=(1-(output(thr)+48)/48)*h;
- g.fillStyle='#FFFFFF'; g.beginPath(); g.arc(kx,ky,3.2,0,Math.PI*2); g.fill();
+ g.fillStyle=studioSurface.palette(cv).text; g.beginPath(); g.arc(kx,ky,4,0,Math.PI*2); g.fill();
  const nd=_liveDevNodes.get(dev.id);
  const gr=nd?.comp?Math.abs(nd.comp.reduction||0):0;
  showReduction(cv.parentElement.querySelector('.vd-gr-dial'),dev.on&&playbackState.playing?nd?.comp?.reduction:null);
  const grH=clamp(gr/18,0,1)*h;
- g.fillStyle='#F5A623'; g.fillRect(w-8,0,6,grH);
+ g.fillStyle=studioSurface.palette(cv).hot; g.fillRect(w-8,0,6,grH);
 }
 
 function drawTransCanvas(cv,dev){
@@ -26179,12 +26249,15 @@ function drawTransCanvas(cv,dev){
  g.strokeStyle=pal.textLo||'#64748B'; g.globalAlpha=0.38; g.lineWidth=1.2; g.beginPath();
  g.moveTo(8,baseY); g.lineTo(w*0.16,natAtkY); g.quadraticCurveTo(w*0.28,natSusY,w*0.92,baseY); g.stroke();
  g.globalAlpha=1;
- // Live shaped envelope
+ // Schematic response; actual input and output are monitored separately.
  const shAtkY=clamp(natAtkY-atk*(h*0.28),8,baseY-6);
  const shSusY=clamp(natSusY-sus*(h*0.22),12,baseY-3);
  g.strokeStyle=pal.accent; g.lineWidth=2.2; g.beginPath();
  g.moveTo(8,baseY); g.lineTo(w*0.16,shAtkY); g.quadraticCurveTo(w*0.30,shSusY,w*0.92,baseY); g.stroke();
- g.fillStyle=pal.accent2||pal.accent; g.fillRect(w*0.16-3,shAtkY-3,6,6);
+ g.fillStyle=studioSurface.palette(cv).text;
+ for(const [x,y] of [[w*.16,shAtkY],[w*.42,.25*(shAtkY+baseY+2*shSusY)]]){
+  g.beginPath();g.arc(x,y,3.5,0,Math.PI*2);g.fill();
+ }
 }
 
 function drawUtilCanvas(cv,dev){
@@ -27003,6 +27076,359 @@ const vdParameterChanges=(()=>{
 })();
 
 // Presentation state belongs to the device instance, never to the audio project.
+// The scopes subscribe to live insert taps only while visible. Never place a meter in the signal path.
+const studioDynamics=(()=>{
+ const visible=new Set(),state=new WeakMap(),pages=new WeakMap();
+ const types=new Set(['comp','gluebus','gate','deesser','trans','transient','mb','multidyn']);
+ const es=apLanguage;
+ const create=(tag,cls)=>Object.assign(document.createElement(tag),{className:cls});
+ const fmt=f=>f>=1000?+(f/1000).toFixed(2)+'k':Math.round(f)+'';
+ const level=x=>20*Math.log10(Math.max(.00001,x));
+ const scale=f=>Math.log10(clamp(f,20,20000)/20)/3;
+ const hz=x=>20*1000**clamp(x,0,1);
+ function release(s){
+  if(!s)return;
+  for(const tap of s.taps||[])try{tap.src.disconnect(tap.an);}catch{}
+  s.taps=null;s.source=null;s.points=0;s.start=0;s.last=0;
+ }
+ function attach(s,nd){
+  if(s.source===nd)return;
+  release(s);s.source=nd;
+  if(!nd||!nd.scopePair)return;
+  const {before,after}=nd.scopePair;
+  const inputs=s.wave?[before,after]:s.spectrum?[before]:[];
+  s.taps=inputs.map(src=>{
+   const an=src.context.createAnalyser();
+   an.fftSize=2048;an.smoothingTimeConstant=.58;src.connect(an);
+   return {src,an,samples:new Float32Array(s.wave?an.fftSize:an.frequencyBinCount)};
+  });
+ }
+ const watch=new IntersectionObserver(items=>{
+  for(const item of items){
+   const cv=item.target;
+   if(item.isIntersecting&&cv.isConnected){
+    visible.add(cv);update(cv);
+   }else{
+    visible.delete(cv);release(state.get(cv));
+    if(!cv.isConnected){watch.unobserve(cv);resize.unobserve(cv);}
+   }
+  }
+ });
+ const resize=new ResizeObserver(items=>{for(const {target} of items)if(visible.has(target))paint(target);});
+ let lastFrame=0;
+ function tick(){
+  if(!visible.size||document.hidden)return;
+  const now=performance.now();
+  if(now-lastFrame<40)return;
+  lastFrame=now;
+  for(const cv of visible)update(cv);
+ }
+ function reset(){
+  for(const cv of visible){release(state.get(cv));if(cv.isConnected)paint(cv);}
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
+ function update(cv){
+  const s=state.get(cv);
+  if(!cv.isConnected){release(s);visible.delete(cv);return;}
+  const nd=!document.hidden&&playbackState.playing&&s.d.on?_liveDevNodes.get(s.d.id):null;
+  attach(s,nd||null);
+  paint(cv);
+ }
+ function thresholds(s){
+  const {d,n}=s,p=d.params;
+  if(s.gate)return [p.threshold,p.threshold-p.hysteresis];
+  if(s.ess)return [p.freq];
+  if(n<=1)return [];
+  if(d.type==='mb'){
+   const lo=clamp(p.xLow??160,50,650);
+   return [lo,clamp(p.xHigh??3200,Math.max(lo+180,700),12000)];
+  }
+  const cuts=[];
+  dynCuts(cuts,n,p.xLow??160,p.xHigh??3200,p.inner0??400,p.inner1??800,p.inner2??1600);
+  return cuts;
+ }
+ function paint(cv){
+  const s=state.get(cv),{d,n,gate,ess,wave,spectrum,source:nd}=s;
+  const p=d.params,pal=studioSurface.palette(cv),core=nd?.spectralCore;
+  const {g,w,h}=window.vdSyncCanvasHD(cv);
+  const top=8,bottom=h-17,dh=bottom-top,x=f=>scale(f)*w;
+  const y=db=>top+clamp(s.changes?.5-db/36:-db/(gate?90:wave?60:30),0,1)*dh;
+  const line=(a,b,c,e,color,width=1)=>{
+   g.beginPath();g.moveTo(a,b);g.lineTo(c,e);g.strokeStyle=color;g.lineWidth=width;g.stroke();
+  };
+  function label(t,a,b,color=pal.muted){
+   g.fillStyle=color;g.fillText(t,clamp(a,3,Math.max(3,w-g.measureText(t).width-3)),b);
+  }
+  const cuts=thresholds(s);
+  const band=s.band;
+  g.fillStyle=pal.bg;g.fillRect(0,0,w,h);
+  g.font='600 10px monospace';g.lineJoin='round';
+  for(let i=0;i<=4;i++)line(0,top+dh*i/4,w,top+dh*i/4,pal.line);
+  let value='';
+  if(spectrum){
+   const tap=s.taps?.[0];
+   for(const f of [50,100,200,500,1000,2000,5000,10000])line(x(f),top,x(f),bottom,pal.line);
+   const center=core?.dsHz||p.freq;
+   if(ess||d.type!=='mb'||p.solo>=0){
+    const i=d.type==='mb'?p.solo:band;
+    const span=ess?Math.asinh(.5/Math.max(p.q,.1)):0;
+    const a=x(ess?center*Math.exp(-span):cuts[i-1]||20),b=x(ess?center*Math.exp(span):cuts[i]||20000);
+    g.fillStyle=pal.accent;g.globalAlpha=.14;g.fillRect(a,0,b-a,h);g.globalAlpha=1;
+   }
+   if(tap){
+    const {an,samples}=tap;
+    an.getFloatFrequencyData(samples);
+    const step=an.context.sampleRate/an.fftSize;
+    g.beginPath();g.moveTo(0,bottom);
+    for(let k=1;k<samples.length&&step*k<=20000;k++)g.lineTo(x(step*k),bottom-dh*clamp((samples[k]+96)/96,0,1));
+    g.lineTo(w,bottom);g.strokeStyle=pal.accent;g.lineWidth=1.3;g.stroke();
+    g.globalAlpha=.2;g.fillStyle=pal.accent;g.fill();g.globalAlpha=1;
+   }
+   if(ess){
+    if(core?.dsHz)line(x(center),top,x(center),bottom,pal.hot,2);
+    value=Math.round(center)+' Hz';
+   }else{
+    if(d.type!=='mb')value='B'+(band+1)+' · '+(Number.isFinite(core?.mixReduction?.[band])?core.mixReduction[band].toFixed(1)+' dB':dynFrequencyLabels(p,n)[band]);
+    else value=cuts.map(fmt).join(' / ')+' Hz';
+   }
+   label('20',2,h-4);label('20k',w-21,h-4);
+   let end=19;
+   cuts.forEach(f=>{
+    const a=x(f);
+    line(a,top,a,bottom,pal.text,1.2);
+    g.beginPath();g.arc(a,top,4,0,Math.PI*2);g.fillStyle=pal.text;g.fill();
+    if(a>end+13&&a<w-33){label(fmt(f),a-10,h-4,pal.text);end=a+18;}
+   });
+  }else{
+   const gr=nd?.comp?.reduction??core?.mixReduction?.[0];
+   const time=nd?.scopePair?.before.context.currentTime;
+   const detector=core?.dsEnv;
+   if(nd&&Number.isFinite(time)&&(time-s.last>=.032||!s.points)){
+    if(time-s.last>.25)s.points=0;
+    const j=s.start;
+    if(wave){
+     for(let k=0;k<2;k++){
+      const {an,samples}=s.taps[k];an.getFloatTimeDomainData(samples);
+      let peak=0;
+      for(let m=0;m<samples.length;m++)peak=Math.max(peak,Math.abs(samples[m]));
+      s.hist[k][j]=level(peak);
+     }
+    }else if(s.changes){
+     for(let k=0;k<n;k++)s.hist[k][j]=core?.mixReduction?.[k]??0;
+    }else s.hist[0][j]=gate?level(detector??0):gr??0;
+    s.time[j]=time;s.start=(j+1)%128;s.points=Math.min(128,s.points+1);s.last=time;
+   }
+   if(s.changes)line(0,y(0),w,y(0),pal.muted);
+   for(let t=0;t<(wave?2:s.changes?n:1);t++){
+    const k=s.changes?(t+band+1)%n:t;
+    g.beginPath();
+    for(let m=0;m<s.points;m++){
+     const j=(s.start+127-m)%128,a=w*(1-(s.last-s.time[j])/4);
+     if(a<0)break;
+     g.lineTo(a,y(s.hist[k][j]));
+    }
+    const dim=s.changes&&k!==band;
+    g.globalAlpha=dim?.45:1;
+    g.strokeStyle=dim||wave&&!k?pal.muted:pal.accent;g.lineWidth=dim||wave&&!k?1.5:2;g.stroke();
+    g.globalAlpha=1;
+   }
+   if(gate){
+    cuts.forEach((db,i)=>{
+     const pos=y(db),col=i?pal.hot:pal.text;
+     line(0,pos,w,pos,col);
+     label(+db.toFixed(1)+' dB',i?w-48:4,i||pos<14?pos+11:pos-3,col);
+    });
+    value=core?.dsOpen?core.dsHold?'Hold':es('Abierta','Open'):es('Cerrada','Closed');
+   }else if(s.changes){
+    label('+18',2,top+8);label('−18',2,bottom-2);
+    value='B'+(band+1)+' · '+(core?.mixReduction?.[band]??0).toFixed(1)+' dB';
+   }else{
+    label('0',2,top+8);label(wave?'−60':'−30',2,bottom-2);
+    if(wave){
+     const pair=s.hist.map(a=>a[(s.start+127)%128]).map(v=>v<=-99?'−∞':v.toFixed(1));
+     value=pair.join(' / ')+' dB';
+    }else value=Number.isFinite(gr)?gr.toFixed(1)+' dB':'—';
+   }
+   label('−4 s',2,h-4);label('0',w-10,h-4);
+  }
+  const live=!!nd?.scopePair&&(spectrum||wave||(gate?Number.isFinite(core?.dsEnv):!!nd.comp||!!core?.mixReduction));
+  const text=live?value:es('En espera','Idle');
+  if(s.value.textContent!==text)s.value.textContent=text;
+  if(cv.dataset.live!==String(live))cv.dataset.live=String(live);
+ }
+ function drag(cv,e,panel,key,read){
+  const control=panel.querySelector('input[data-devp$=":'+key+'"]');
+  if(!control)return;
+  e.preventDefault();e.stopPropagation();cv.setPointerCapture(e.pointerId);
+  const original=+control.value;
+  let changed=false;
+  cv.onpointermove=ev=>{
+   if(ev.pointerId!==e.pointerId)return;
+   const prev=control.value;control.value=read(ev,original);
+   if(prev===control.value)return;
+   if(!changed)pushHistory();
+   changed=true;syncKnobWrap(control.closest('.vd-knob'),control.value);
+   control.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  cv.onlostpointercapture=()=>{cv.onpointermove=null;cv.onlostpointercapture=null;if(changed)scheduleAutosave();};
+ }
+ function gestures(cv,s,panel){
+  if(!s.spectrum&&!s.gate)return;
+  cv.className=s.gate?'ds-threshold':'ds-cross';
+  cv.onpointerdown=e=>{
+   if(e.button!==0||!e.isPrimary)return;
+   const r=cv.getBoundingClientRect(),cuts=thresholds(s);
+   const pos=ev=>s.gate?(ev.clientY-r.top-8)/(r.height-25):(ev.clientX-r.left)/r.width;
+   const dist=f=>Math.abs((s.gate?-f/90:scale(f))-pos(e));
+   const i=s.gate&&Math.abs(cuts[1]-cuts[0])<1?Number(e.clientX>r.left+r.width/2):cuts.reduce((a,f,j)=>dist(f)<dist(cuts[a])?j:a,0);
+   if(dist(cuts[i])*(s.gate?r.height-25:r.width)>13&&!s.ess){
+    if(s.n>1&&s.d.type!=='mb')panel.querySelector('[data-dyn-tab="'+cuts.filter(f=>scale(f)<pos(e)).length+'"]')?.click();
+    return;
+   }
+   const key=s.gate?(i?'hysteresis':'threshold'):s.ess?'freq':!i?'xLow':i===s.n-2?'xHigh':'inner'+(i-1);
+   drag(cv,e,panel,key,ev=>{
+    const a=pos(ev);
+    if(s.gate)return i?s.d.params.threshold+a*90:-a*90;
+    if(s.ess)return hz(a);
+    if(s.d.type==='mb')return i?Math.max(cuts[0]+180,hz(a)):Math.min(cuts[1]-180,hz(a));
+    return clamp(hz(a),i?cuts[i-1]*1.02:20,cuts[i+1]?cuts[i+1]/1.02:20000);
+   });
+  };
+ }
+
+ function mount(body,d){
+  if(!types.has(d.type)||body.querySelector('[data-ds-scope]'))return;
+  const type=d.type,panel=body.querySelector(':scope > .vd-fx-body,:scope > .vd-dyn');
+  if(!panel||panel.dataset.dsProcessor)return;
+  const gate=type==='gate',ess=type==='deesser',classic=type==='trans',pro=type==='transient',mb=type==='mb',multi=type==='multidyn',comp=type==='comp';
+  const legacy=(gate||ess)&&!panel.hasAttribute('data-voicepanel');
+  if(type!=='gluebus')panel.dataset.dsProcessor=type;
+  const n=mb?3:pro||multi?dynCount(type,d.params):1;
+  const wave=classic||pro&&n===1,spectrum=ess||n>1;
+  const graph=create('div','ds-scope'),title=create('div','ds-legend'),value=create('span','ds-read'),cv=document.createElement('canvas');
+  const heading=gate?'Detector':ess?es('Sibilancia','Sibilance'):wave?'IN / OUT · Mono':spectrum?es('Cruces','Crossovers'):'Δ Gain';
+  const help=gate?es('Arrastra apertura (blanco) y cierre (ámbar).','Drag open and close thresholds.'):
+   ess?es('Espectro de entrada mono. Arrastra el centro. Ámbar indica el seguimiento.','Mono input spectrum. Drag the centre. Amber shows tracking.'):
+   spectrum?es('Espectro de entrada mono. Arrastra los cruces.','Mono input spectrum. Drag the crossovers.'):
+   wave?es('Pico mono de entrada y salida. La salida usa el color de acento.','Mono input and output peaks. Output in accent colour.'):
+   es('Historial de reducción en dB','Gain reduction history in dB');
+  title.append(heading,value);graph.append(title,cv);cv.title=help;cv.role='img';cv.setAttribute('aria-label',help);cv.dataset.dsScope=type;
+  const s={d,n,gate,ess,wave,spectrum,value,band:clamp(activeDynamicsBand.get(d)??0,0,n-1),hist:[new Float32Array(128),new Float32Array(128)],time:new Float64Array(128)};
+  state.set(cv,s);release(s);
+  gestures(cv,s,panel);
+  if(!legacy)panel.addEventListener('input',()=>studioSurface.frame(cv,paint));
+  if(!legacy)panel.addEventListener('click',e=>{
+   const tab=e.target.closest('[data-dyn-tab]');
+   if(tab)s.band=+tab.dataset.dynTab;
+   studioSurface.frame(cv,paint);
+  });
+  const dial=k=>panel.querySelector('input[data-devp$=":'+k+'"]')?.closest('.vd-knob');
+  function face(left,middle,right){
+   const a=dial(left),b=dial(right);
+   if(!a||!b)return panel.prepend(middle);
+   const unit=create('div','ds-face');
+   a.dataset.size=b.dataset.size='macro';
+   middle.classList.add('ds-center');
+   panel.prepend(unit);unit.append(a,middle,b);
+  }
+  function sections(grid,groups){
+   const nav=create('div','ds-selector');
+   grid.before(nav);nav.setAttribute('role','group');nav.setAttribute('aria-label',es('Controles','Controls'));
+   const panes=[];
+   function choose(i){
+    pages.set(d,i);
+    panes.forEach(({button,zone},k)=>{button.setAttribute('aria-pressed',String(i===k));zone.hidden=i!==k;});
+   }
+   for(const [name,fields] of groups){
+    const parts=fields.map(k=>typeof k==='string'?dial(k):k).filter(Boolean);
+    if(!parts.length)continue;
+    const idx=panes.length,button=psButton(name,()=>choose(idx),'ds-segment');
+    const zone=create('div','ds-zone');
+    zone.style.setProperty('--ds-cols',Math.min(4,parts.length));
+    if(parts.length>=4)zone.classList.add('ds-grid-narrow');
+    nav.append(button);zone.append(...parts);grid.before(zone);panes.push({button,zone});
+   }
+   if(!grid.children.length)grid.remove();
+   choose(Math.min(pages.get(d)||0,panes.length-1));
+  }
+  const grid=panel.querySelector(':scope > .dyn-grid:not([data-dyn-band]),:scope > .vd-fx-knobs');
+  if(comp||classic){
+   const curve=panel.querySelector('.vd-fx-cv');
+   curve.classList.add(comp?'ds-cross':'ds-threshold');
+   curve.title=comp?es('Arrastra el umbral · curva antes de Makeup y Mix','Drag threshold · pre-makeup and mix'):es('Arrastra ataque o sustain · forma orientativa','Drag attack or sustain · schematic shape');
+   curve.setAttribute('aria-label',curve.title);
+   curve.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary)return;
+    const r=curve.getBoundingClientRect(),attack=(e.clientX-r.left)/r.width<.29;
+    if(comp)drag(curve,e,panel,'threshold',(ev,v)=>v+(ev.clientX-e.clientX)*48/r.width);
+    else drag(curve,e,panel,attack?'attack':'sustain',(ev,v)=>v+(e.clientY-ev.clientY)*100/r.height/(attack?.28:.22));
+   };
+  }
+  if(legacy){
+   const curve=panel.querySelector('.vd-fx-cv');
+   face(gate?'threshold':'freq',curve,gate?'floorDb':'threshold');
+   curve.title=es('Curva orientativa · modo clásico','Illustrative curve · classic mode');
+   grid.classList.add('ds-pair');
+   return;
+  }
+  if(type==='gluebus'){
+   panel.querySelector('.ds-levels').after(graph);
+  }else if(comp){
+   const display=create('div','ds-comp');
+   display.append(panel.querySelector('.ds-meter'),panel.querySelector('.vd-fx-cv'));
+   face('threshold',display,'makeup');
+   const rows=panel.querySelectorAll(':scope > .row');
+   rows[0].after(grid);
+   sections(grid,[[es('Compresión','Compression'),['ratio','attack','release','mix']],[es('Respuesta','Response'),['knee','rmsMs',panel.querySelector('[data-compscdepth]')?.closest('.vd-knob')]]]);
+   rows[1].before(graph);
+  }else if(gate||ess){
+   face(gate?'threshold':'freq',graph,gate?'floorDb':'threshold');
+   sections(grid,gate?[[es('Tiempos','Timing'),['attack','holdMs','release']],[es('Expansión','Expansion'),['hysteresis','hpf','expRatio','expand']]]:
+    [[es('Banda','Band'),['amount','tracking','q']],[es('Respuesta','Response'),['range','attack','release']]]);
+   const faceRow=panel.firstElementChild;
+   faceRow.after(panel.querySelector('[data-voice-meter]').parentElement);
+   const sel=panel.querySelector('.ds-selector');
+   faceRow.nextElementSibling.after(sel,...panel.querySelectorAll('.ds-zone'));
+  }else if(classic){
+   face('attack',graph,'sustain');
+   const caption=panel.querySelector('.row');
+   caption.firstElementChild.textContent=es('Forma orientativa','Illustrative shape');
+   panel.querySelector('.vd-fx-cv').before(caption);grid.classList.add('ds-pair');
+  }else if(mb){
+   const curve=panel.querySelector('.vd-fx-cv');
+   panel.prepend(graph,grid);grid.classList.add('ds-pair');
+   curve.title=es('Ganancia por banda y actividad','Band gain and activity');
+  }else{
+   if(pro&&wave)face('punch',graph,'body');
+   else panel.prepend(graph);
+   const crossing=['xLow','inner0','inner1','inner2','xHigh'];
+   const groups=pro?[[es('Forma','Shape'),[...(wave?[]:['punch','body']),'snap','length','tail','sense']],
+    [es('Detector','Detector'),['detHP','floor','rms','guard']],[es('Salida','Output'),['mix','outDb']]]:
+    [[es('Global','Global'),['amount','outDb','knee','rms']]];
+   if(n>1)groups.push([es('Cruces','Split'),[...crossing,grid.querySelector('.dyn-switch')]]);
+   sections(grid,groups);
+   if(n>1){
+    const history=create('div','ds-scope ds-history'),trace=document.createElement('canvas');
+    const title=create('div','ds-legend'),read=create('span','ds-read');
+    title.append(es('Ganancia por banda','Band gain'),read);history.append(title,trace);
+    trace.role='img';trace.setAttribute('aria-label',title.textContent);
+    panel.querySelector('.dyn-tabs').after(history);
+    const h={d,n,value:read,changes:true,band:s.band,hist:Array.from({length:n},()=>new Float32Array(128)),time:new Float64Array(128)};
+    state.set(trace,h);release(h);watch.observe(trace);resize.observe(trace);
+    panel.addEventListener('click',()=>{h.band=s.band;studioSurface.frame(trace,paint);});
+   }
+   for(const band of panel.querySelectorAll('[data-dyn-band]')){
+    const k='b'+band.dataset.dynBand;
+    const pair=create('div','ds-band-pair');
+    pair.append(band.querySelector('.dyn-switch'),dial(k+(multi?'threshold':'hit')),dial(k+(multi?'ratio':'ring')));
+    if(!multi)pair.append(dial(k+'detect'));
+    band.prepend(pair);
+   }
+  }
+  watch.observe(cv);resize.observe(cv);
+ }
+ return {mount,tick,reset,types,refresh(){for(const cv of visible)paint(cv);}};
+})();
 const studioSurface=(()=>{
  const views=new WeakMap(),pages=new WeakMap(),digital=new WeakSet(),visible=new WeakMap(),paints=new Map(),colors=new WeakMap();
  let raf=0;
@@ -27042,6 +27468,7 @@ const studioSurface=(()=>{
   colors.set(el,p);return p;
  }
  function refresh(){
+  studioDynamics.refresh();
   for(const canvas of document.querySelectorAll('[data-vocal-display],[data-tune]')){
    colors.delete(canvas);
    if(canvas.dataset.vocalDisplay)vocalDisplay(canvas,canvas.dataset.vocalDisplay,canvas.vocalFrame||null,true);
@@ -27191,7 +27618,7 @@ const studioSurface=(()=>{
     if(!el.getClientRects().length&&!zone)continue;
     const label=el.getAttribute('aria-label')||el.closest('.vd-knob')?.querySelector('.vd-knob-lbl')?.textContent;
     if(!label)continue;
-    const section=zone?.closest('.vd-console');
+    const section=zone?.closest('[data-ds-processor],.vd-console');
     const index=section?[...section.querySelectorAll('.ds-zone')].indexOf(zone):-1;
     const tab=section?.querySelectorAll('.ds-segment')[index];
     const key=String(targets.length);
@@ -27248,6 +27675,7 @@ const studioSurface=(()=>{
    }
   }
   controls(body,track,device);
+  if(isFx)studioDynamics.mount(body,device);
   const viewKey=floating?'floating':'chain';
   if(!floating&&device)header.querySelector('.vd-ab-btn')?.setAttribute('aria-label',apLanguage('Comparar A y B','Compare A and B'));
   function change(mode){
@@ -44157,6 +44585,7 @@ function tickPlayhead(){
     if(d.type==='shaper')drawShaperCanvas(graph,d);
    });
   }
+  studioDynamics.tick();
   if(typeof tickFloatingFxCanvases==='function')tickFloatingFxCanvases();
   window.s3SerumApi?.syncLiveVisuals?.();
   if(typeof window.vdTickMirrorSerums==='function')window.vdTickMirrorSerums(ctx.currentTime,cur,tm);
@@ -60104,10 +60533,10 @@ function getDefaultPluginWinSize(kind, devType, pluginId){
   return {w:Math.min(790,vw-36), h:Math.min(480,availH), autoFit:true};
  }
  if(devType==='amp') return {w:Math.min(860,vw-40), h:Math.min(470,availH), autoFit:true};
- if(devType==='gluebus')return {w:Math.min(680,vw-36),h:Math.min(475,availH),autoFit:true};
+ if(studioDynamics.types.has(devType))return {w:Math.min(devType==='multidyn'||devType==='mb'?760:680,vw-36),h:Math.min(475,availH),autoFit:true};
  if(devType==='eq8') return {w:Math.min(420,vw-60), h:Math.min(340,availH), autoFit:true};
  if(devType==='midifx') return {w:Math.min(360,vw-60), h:Math.min(360,availH), autoFit:true};
- if(devType==='mb') return {w:Math.min(410,vw-60), h:Math.min(340,availH), autoFit:true};
+
  return {w:Math.min(320,vw-60), h:Math.min(265,availH), autoFit:true};
 }
 
