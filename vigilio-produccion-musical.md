@@ -758,7 +758,13 @@ Abre el menú contextual de una perilla compatible o de su carril y elige **Edit
 - **Shaper MIDI.** Cambia Transporte a Shaper MIDI, elige la pista del arreglo y filtra por número MIDI y velocity mínima. Con una curva de 1/4, cada nota válida vuelve al principio de la forma. Al terminar vuelve al valor base o repite si activas Repetir. Puedes elegir Notas del clip o Después de MIDI FX y capas. Para evitar ciclos, un Shaper MIDI que mueve el selector de notas toma el disparo de las notas originales para ese destino. El disparo del Shaper usa Arrangement y no recibe directamente el teclado externo mientras tocas.
 - **Dinámica avanzada.** En Device Chain añade Dynamic EQ Pro (dyneq), Transient Shaper Pro (transient), Multiband Dynamics (multidyn) o Glue Compressor Pro (gluebus). Se pueden insertar también en ramas o en Master FX. Requieren AudioWorklet. Conserva los efectos anteriores para reproducir mezclas antiguas. En pista, mantén los botones de escucha durante la reproducción. Se sueltan al dejar de pulsar y quedan fuera del render. Los indicadores muestran el cambio dinámico de la banda antes de Mix y ganancia de salida.
 - **Detector.** En pista elige una fuente interna o usa una pista externa en EQ, Transient y Glue. En el EQ activa B1–B4 por separado. Usa Filtro solo para localizar el problema. El rango con signo limita la corrección sobre el umbral. RMS al 0 % detecta pico y al 100 % usa potencia media. Compara Attack y Sustain con Diferencia para separar el golpe de la cola. En Glue empieza con una reducción de 1 a 2 dB y compara a igual nivel.
-- **Multibanda.** Solo banda permite escuchar el reparto de los dos cruces LR4. Ratio controla la compresión superior y Bajos niveles actúa bajo el umbral inferior, que queda acotado al superior. Usa valores positivos para recuperar detalle y negativos para expandir. Cantidad interpola sobre las ramas con fase compensada. La suma plana conserva la magnitud pero gira la fase. Para comparar con la ruta original usa bypass.
+- **Multibanda.** Solo banda aísla una de 2 a 6 bandas. Los cruces interiores se acotan entre los extremos para impedir inversiones. Las pestañas indican los cortes efectivos en Hz. Ratio controla la compresión superior y Bajos niveles actúa bajo el umbral inferior, que queda acotado al superior. Usa valores positivos para recuperar detalle y negativos para expandir. Cantidad interpola sobre las ramas con fase compensada. La suma plana conserva la magnitud pero gira la fase. Para comparar con la ruta original usa bypass.
+- **Glue Comp.** Clean, VCA, FET, Optical, Vari-Mu y T90 admiten Lookahead de 0 a 20 ms y Hold hasta 500 ms. Classic conserva la respuesta anterior. En un bajo prueba Clean con HPF del detector a 30 Hz, Hold de 12 ms y Lookahead de 3 ms. Mantén Oír SC para comprobar el detector con la mezcla al 100 % y Makeup a cero. Cada una de las seis campanas se omite con ganancia cero.
+- **Estéreo.** Enlace al 100 % aplica la misma reducción a ambos canales. Al 0 % cada canal usa su propia envolvente. Solo Mid y Solo Side procesan el componente elegido conservando el otro. Auto Gain sigue la energía con tope de +12 dB antes de Makeup. Verifica picos a la salida.
+- **Glue Compressor Pro.** Prueba Circuito al 20 %, Drive a 6 dB y Asimetría a cero. Memoria ajusta cómo Auto release responde al material sostenido. Retorno rápido acelera la recuperación tras picos aislados. Compáralo con Circuito a cero.
+- **Curva por banda.** En Multiband Dynamics abre Curva de transferencia y arrastra uno de los cinco puntos. Con Ratio a 1, Bajos niveles a 0 y Límite a 6 dB, prueba +2 dB a −48 dB y −2 dB a −12 dB. La corrección se suma a la dinámica de esa banda antes del límite. Directo suma a fase original con ganancias unitarias y pendientes suaves.
+- **Transient Shaper Pro.** Elige Global o de dos a seis bandas. Para caja prueba Attack y Sustain globales a cero, Δ ataque de +25 % en medios y Rearme a 35 ms. Mezcla RMS para reducir la sensibilidad a picos. Δ modifica los valores globales de cada banda. Classic conserva su motor de banda única.
+- **Cambios estructurales.** Lookahead, modo de canales y cantidad de bandas se configuran fuera de las curvas de automatización. Al cambiar el número de bandas se conservan los ajustes por índice. Revisa las frecuencias resultantes antes de exportar.
 - **Mid/Side Rack.** Añádelo al final de Device Chain. Mid y Side parten de (L + R) / 2 y (L − R) / 2. Añade efectos a cada rama, aísla con S y revisa en mono. Las ramas vuelven a mono antes de decodificar. El canal Side desaparece en la suma mono. Si mezclas señales filtradas en paralelo revisa la fase.
 - **True Peak.** En Master el detector 4× enlaza ambos canales. Lookahead (1–10 ms) añade latencia, ajústalo antes de reproducir. Auto release adapta la recuperación a la reducción sostenida. El margen (0–2 dB) baja el objetivo respecto al techo. La exportación con limitador mide de nuevo y aplica seguridad si hace falta. Revisa el informe final. El clipper de respaldo no controla picos entre muestras.
 - **Reference Matching.** En Reference Lab carga A y prepara A/B. Compara diez bandas de energía estéreo con sonoridad igualada. B − A positivo señala un exceso relativo en la mezcla. Elige tramos equivalentes, comprueba el oído y ajusta el EQ manualmente. La referencia no se imprime.
@@ -1301,7 +1307,7 @@ En el JSON, guarda cada control en `devices[].params` del dispositivo correspond
 | V-Bass Harmonics (bassharm) | `frequency, amount, even, listen` |
 | V-Rider (rider) | `targetDb, rise, cut, response, floorDb, mix, writtenDb, read` |
 | V-Tape (tape) | `drive, memory, ips, gap, spacing, outDb, mix` |
-| Glue Comp (comp) | `model, scMode, threshold, ratio, attack, release, makeup, mix, knee, scTrack, scHpf` |
+| Glue Comp (comp) | `model, scMode, threshold, ratio, attack, release, makeup, mix, knee, scHpf, rmsMs, lookahead, holdMs, stereoMode, stereoLink, autoGain, sc0Hz…sc5Q` |
 | Gate (gate) | `threshold, floorDb, attack, release, hpf` |
 | De-Esser (deesser) | `freq, threshold, amount, listen` |
 | Saturator (sat) | `mode, drive, wet, outDb, autoGain, matchLive, previewHq` |
@@ -1959,7 +1965,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-941 parámetros de 40 familias en v240. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1063 parámetros de 40 familias en v245. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -2687,21 +2693,44 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | autoGain | — | boolean | — | — | false | — | No | — |
 | mode | — | string | — | — | "stereo" | stereo · ms | No | — |
 
-#### Glue Comp · comp · 11
+#### Glue Comp · comp · 34
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | mix | Dry/Wet | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
-| rmsMs | — | number | 0 a 100 | — | 0 | — | No | — |
+| rmsMs | Ventana RMS | number · ms | 0 a 100 | — | 0 | — | Sí | — |
+| holdMs | Hold | number · ms | 0 a 500 | 1 | 0 | — | Sí | — |
+| stereoLink | Enlace | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| autoGain | Auto Gain | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| sc0Hz | Hz | number · Hz | 20 a 20000 | 1 | 80 | — | Sí | — |
+| sc0Db | Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| sc0Q | Q | number | 0.2 a 16 | 0.1 | 1 | — | Sí | — |
+| sc1Hz | Hz | number · Hz | 20 a 20000 | 1 | 240 | — | Sí | — |
+| sc1Db | Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| sc1Q | Q | number | 0.2 a 16 | 0.1 | 1 | — | Sí | — |
+| sc2Hz | Hz | number · Hz | 20 a 20000 | 1 | 700 | — | Sí | — |
+| sc2Db | Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| sc2Q | Q | number | 0.2 a 16 | 0.1 | 1 | — | Sí | — |
+| sc3Hz | Hz | number · Hz | 20 a 20000 | 1 | 1800 | — | Sí | — |
+| sc3Db | Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| sc3Q | Q | number | 0.2 a 16 | 0.1 | 1 | — | Sí | — |
+| sc4Hz | Hz | number · Hz | 20 a 20000 | 1 | 4500 | — | Sí | — |
+| sc4Db | Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| sc4Q | Q | number | 0.2 a 16 | 0.1 | 1 | — | Sí | — |
+| sc5Hz | Hz | number · Hz | 20 a 20000 | 1 | 10000 | — | Sí | — |
+| sc5Db | Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| sc5Q | Q | number | 0.2 a 16 | 0.1 | 1 | — | Sí | — |
 | threshold | Thresh | number · dB | -45 a 0 | 0.5 | -18 | — | Sí | — |
 | ratio | Ratio | number · :1 | 1.2 a 20 | 0.2 | 4 | — | Sí | — |
-| attack | Attack | number · ms | 1 a 100 | 1 | 10 | — | Sí | — |
+| attack | Attack | number · ms | 0.5 a 200 | 0.5 | 10 | — | Sí | — |
 | release | Release | number · ms | 20 a 800 | 10 | 140 | — | Sí | — |
 | knee | Knee | number · dB | 0 a 30 | 1 | 6 | — | Sí | — |
-| makeup | Makeup | number · dB | -6 a 18 | 0.5 | 0 | — | Sí | — |
+| makeup | Makeup | number · dB | -12 a 24 | 0.5 | 0 | — | Sí | — |
 | scHpf | SC HPF | number · Hz | 20 a 1000 | 5 | 90 | — | Sí | — |
-| model | Detector | string | — | — | "clean" | classic = Classic · clean = Clean · vca = VCA · fet = FET · optical = Optical · mu = Vari-Mu · t90 = T90 | No | — |
-| scMode | — | string | — | — | — | curve = Interno / Curva · audio = Sidechain de audio | No | — |
+| model | Modelo | string | — | — | "clean" | classic = Classic · clean = Clean · vca = VCA · fet = FET · optical = Optical · mu = Vari-Mu · t90 = T90 | No | — |
+| scMode | Detector | string | — | — | — | curve = Interno / Curva · audio = Sidechain de audio | No | — |
+| lookahead | Lookahead | number · ms | 0 a 20 | 1 | 6 | — | No | — |
+| stereoMode | Canal | number | — | — | 0 | 0 = Estéreo L/R · 1 = Mid / Side · 2 = Solo Mid · 3 = Solo Side | No | — |
 
 #### Gate / Expander · gate · 5
 
@@ -2931,7 +2960,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | b3attack | 4 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
 | b3release | 4 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
 
-#### Transient Shaper Pro · transient · 10
+#### Transient Shaper Pro · transient · 43
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2945,47 +2974,141 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | detHP | HPF detector | number · Hz | 10 a 1200 | 1 | 70 | — | Sí | — |
 | mix | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | outDb | Salida | number · dB | -24 a 12 | 0.5 | 0 | — | Sí | — |
+| rms | RMS | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| guard | Rearme | number · ms | 0 a 180 | 1 | 0 | — | Sí | — |
+| xLow | Cruce grave | number · Hz | 40 a 700 | 1 | 160 | — | Sí | — |
+| xHigh | Cruce agudo | number · Hz | 800 a 14000 | 1 | 3200 | — | Sí | — |
+| inner0 | Interior 1 | number · Hz | 45 a 13900 | 1 | 400 | — | Sí | — |
+| inner1 | Interior 2 | number · Hz | 45 a 13900 | 1 | 800 | — | Sí | — |
+| inner2 | Interior 3 | number · Hz | 45 a 13900 | 1 | 1600 | — | Sí | — |
+| directSum | Suma directa | number | 0 a 1 | 1 | 0 | — | Sí | — |
+| b0on | B1 · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b0hit | B1 · Δ ataque | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b0ring | B1 · Δ sustain | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b0detect | B1 · Sensibilidad | number · % | 0 a 100 | 1 | 50 | — | Sí | — |
+| b1on | B2 · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b1hit | B2 · Δ ataque | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b1ring | B2 · Δ sustain | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b1detect | B2 · Sensibilidad | number · % | 0 a 100 | 1 | 50 | — | Sí | — |
+| b2on | B3 · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b2hit | B3 · Δ ataque | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b2ring | B3 · Δ sustain | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b2detect | B3 · Sensibilidad | number · % | 0 a 100 | 1 | 50 | — | Sí | — |
+| b3on | B4 · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b3hit | B4 · Δ ataque | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b3ring | B4 · Δ sustain | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b3detect | B4 · Sensibilidad | number · % | 0 a 100 | 1 | 50 | — | Sí | — |
+| b4on | B5 · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b4hit | B5 · Δ ataque | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b4ring | B5 · Δ sustain | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b4detect | B5 · Sensibilidad | number · % | 0 a 100 | 1 | 50 | — | Sí | — |
+| b5on | B6 · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b5hit | B6 · Δ ataque | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b5ring | B6 · Δ sustain | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b5detect | B6 · Sensibilidad | number · % | 0 a 100 | 1 | 50 | — | Sí | — |
+| bandsCount | Bandas | number | 1 a 6 | 1 | 1 | — | No | — |
 
-#### Multiband Dynamics · multidyn · 34
+#### Multiband Dynamics · multidyn · 95
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | xLow | Cruce grave | number · Hz | 40 a 700 | 1 | 160 | — | Sí | — |
 | xHigh | Cruce agudo | number · Hz | 800 a 14000 | 1 | 3200 | — | Sí | — |
+| inner0 | Interior 1 | number · Hz | 45 a 13900 | 1 | 400 | — | Sí | — |
+| inner1 | Interior 2 | number · Hz | 45 a 13900 | 1 | 800 | — | Sí | — |
+| inner2 | Interior 3 | number · Hz | 45 a 13900 | 1 | 1600 | — | Sí | — |
+| directSum | Suma directa | number | 0 a 1 | 1 | 0 | — | Sí | — |
 | amount | Cantidad | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | outDb | Salida | number · dB | -24 a 12 | 0.5 | 0 | — | Sí | — |
 | knee | Knee | number · dB | 0 a 24 | 0.5 | 6 | — | Sí | — |
 | rms | RMS | number · % | 0 a 100 | 1 | 75 | — | Sí | — |
-| directSum | Suma directa | number | 0 a 1 | 1 | 0 | — | Sí | — |
-| b0on | Low · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
-| b0threshold | Low · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
-| b0ratio | Low · Ratio | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
-| b0below | Low · Umbral inf. | number · dB | -84 a -1 | 0.5 | -48 | — | Sí | — |
-| b0lift | Low · Bajos niveles | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
-| b0range | Low · Límite | number · dB | 0 a 36 | 0.5 | 10 | — | Sí | — |
-| b0attack | Low · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
-| b0release | Low · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
-| b0trim | Low · Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
-| b1on | Mid · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
-| b1threshold | Mid · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
-| b1ratio | Mid · Ratio | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
-| b1below | Mid · Umbral inf. | number · dB | -84 a -1 | 0.5 | -48 | — | Sí | — |
-| b1lift | Mid · Bajos niveles | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
-| b1range | Mid · Límite | number · dB | 0 a 36 | 0.5 | 10 | — | Sí | — |
-| b1attack | Mid · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
-| b1release | Mid · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
-| b1trim | Mid · Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
-| b2on | High · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
-| b2threshold | High · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
-| b2ratio | High · Ratio | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
-| b2below | High · Umbral inf. | number · dB | -84 a -1 | 0.5 | -48 | — | Sí | — |
-| b2lift | High · Bajos niveles | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
-| b2range | High · Límite | number · dB | 0 a 36 | 0.5 | 10 | — | Sí | — |
-| b2attack | High · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
-| b2release | High · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
-| b2trim | High · Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| b0on | B1 · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b0threshold | B1 · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
+| b0ratio | B1 · Ratio | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
+| b0below | B1 · Umbral inf. | number · dB | -84 a -1 | 0.5 | -48 | — | Sí | — |
+| b0lift | B1 · Bajos niveles | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b0range | B1 · Límite | number · dB | 0 a 36 | 0.5 | 10 | — | Sí | — |
+| b0attack | B1 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
+| b0release | B1 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b0trim | B1 · Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| b0curve0 | B1 · Curva -72 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b0curve1 | B1 · Curva -48 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b0curve2 | B1 · Curva -24 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b0curve3 | B1 · Curva -12 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b0curve4 | B1 · Curva 0 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b1on | B2 · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b1threshold | B2 · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
+| b1ratio | B2 · Ratio | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
+| b1below | B2 · Umbral inf. | number · dB | -84 a -1 | 0.5 | -48 | — | Sí | — |
+| b1lift | B2 · Bajos niveles | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b1range | B2 · Límite | number · dB | 0 a 36 | 0.5 | 10 | — | Sí | — |
+| b1attack | B2 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
+| b1release | B2 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b1trim | B2 · Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| b1curve0 | B2 · Curva -72 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b1curve1 | B2 · Curva -48 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b1curve2 | B2 · Curva -24 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b1curve3 | B2 · Curva -12 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b1curve4 | B2 · Curva 0 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b2on | B3 · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b2threshold | B3 · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
+| b2ratio | B3 · Ratio | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
+| b2below | B3 · Umbral inf. | number · dB | -84 a -1 | 0.5 | -48 | — | Sí | — |
+| b2lift | B3 · Bajos niveles | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b2range | B3 · Límite | number · dB | 0 a 36 | 0.5 | 10 | — | Sí | — |
+| b2attack | B3 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
+| b2release | B3 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b2trim | B3 · Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| b2curve0 | B3 · Curva -72 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b2curve1 | B3 · Curva -48 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b2curve2 | B3 · Curva -24 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b2curve3 | B3 · Curva -12 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b2curve4 | B3 · Curva 0 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b3on | B4 · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b3threshold | B4 · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
+| b3ratio | B4 · Ratio | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
+| b3below | B4 · Umbral inf. | number · dB | -84 a -1 | 0.5 | -48 | — | Sí | — |
+| b3lift | B4 · Bajos niveles | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b3range | B4 · Límite | number · dB | 0 a 36 | 0.5 | 10 | — | Sí | — |
+| b3attack | B4 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
+| b3release | B4 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b3trim | B4 · Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| b3curve0 | B4 · Curva -72 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b3curve1 | B4 · Curva -48 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b3curve2 | B4 · Curva -24 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b3curve3 | B4 · Curva -12 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b3curve4 | B4 · Curva 0 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b4on | B5 · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b4threshold | B5 · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
+| b4ratio | B5 · Ratio | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
+| b4below | B5 · Umbral inf. | number · dB | -84 a -1 | 0.5 | -48 | — | Sí | — |
+| b4lift | B5 · Bajos niveles | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b4range | B5 · Límite | number · dB | 0 a 36 | 0.5 | 10 | — | Sí | — |
+| b4attack | B5 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
+| b4release | B5 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b4trim | B5 · Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| b4curve0 | B5 · Curva -72 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b4curve1 | B5 · Curva -48 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b4curve2 | B5 · Curva -24 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b4curve3 | B5 · Curva -12 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b4curve4 | B5 · Curva 0 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b5on | B6 · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
+| b5threshold | B6 · Umbral | number · dB | -72 a 0 | 0.5 | -18 | — | Sí | — |
+| b5ratio | B6 · Ratio | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
+| b5below | B6 · Umbral inf. | number · dB | -84 a -1 | 0.5 | -48 | — | Sí | — |
+| b5lift | B6 · Bajos niveles | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| b5range | B6 · Límite | number · dB | 0 a 36 | 0.5 | 10 | — | Sí | — |
+| b5attack | B6 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
+| b5release | B6 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b5trim | B6 · Ganancia | number · dB | -18 a 18 | 0.5 | 0 | — | Sí | — |
+| b5curve0 | B6 · Curva -72 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b5curve1 | B6 · Curva -48 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b5curve2 | B6 · Curva -24 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b5curve3 | B6 · Curva -12 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| b5curve4 | B6 · Curva 0 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
+| bandsCount | Bandas | number | 2 a 6 | 1 | 3 | — | No | — |
 
-#### Glue Compressor Pro · gluebus · 14
+#### Glue Compressor Pro · gluebus · 19
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -3003,6 +3126,11 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | makeup | Makeup | number · dB | -12 a 24 | 0.5 | 0 | — | Sí | — |
 | mix | Mix | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | outDb | Salida | number · dB | -24 a 12 | 0.5 | 0 | — | Sí | — |
+| analog | Circuito | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| drive | Drive | number · dB | 0 a 24 | 0.5 | 6 | — | Sí | — |
+| bias | Asimetría | number · % | -100 a 100 | 1 | 0 | — | Sí | — |
+| recovery | Memoria | number · ms | 20 a 1500 | 1 | 220 | — | Sí | — |
+| fastReturn | Retorno rápido | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 
 #### Comb Feedback · combfb · 4
 

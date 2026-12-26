@@ -1,4 +1,4 @@
-/* Vigilio Wind Engine v244 */
+/* Vigilio Wind Engine v245 */
 window.VigilioWindEngine=(()=>{
 'use strict';
 const sharedControls={
