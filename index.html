@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v256">
+<meta name="vigilio-release" content="v257">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -6557,6 +6557,128 @@ body[data-ap-motion] .gr-hand{transition:none}
  [data-ds-view] [data-chassis] .ds-face:has(.hw-sources){grid-template-columns:1fr 1fr}
  [data-ds-view] [data-chassis] .ds-face>.ds-meter[data-source]{grid-column:1/-1;grid-row:1}
 }
+/* Spectral instruments and spatial displays */
+.hw-plot{position:relative;min-width:0;width:100%;grid-column:1/-1}
+.hw-probe{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.hw-probe[hidden]{display:none!important}
+.hw-probe i{position:absolute;inset-block:0;width:1px;left:var(--probe);background:var(--vd-hl);opacity:.75}
+.hw-probe span{
+ position:absolute;top:5px;left:clamp(0px,calc(var(--probe) + 5px),max(0px,100% - 144px));
+ width:min(144px,100%);text-align:center;box-sizing:border-box;border-radius:4px;
+ background:var(--vd-app);color:var(--vd-text);font:600 10px/20px var(--vd-mono);border:1px solid var(--vd-hl)
+}
+.hw-probe.right span{left:clamp(0px,calc(var(--probe) - 149px),max(0px,100% - 144px))}
+[data-ds-view] [data-si] .si-row.hw-space:not([hidden]){
+ grid-template-columns:minmax(0,1fr) minmax(0,2.6fr) minmax(0,1fr)!important;align-items:center
+}
+.hw-room{background:var(--vd-app);padding:5px;border:1px solid var(--vd-border);border-radius:6px;min-width:0}
+.hw-room .ds-legend{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:11px}
+.hw-room svg{display:block;width:100%;height:62px;margin-top:4px;touch-action:none;cursor:ew-resize}
+.hw-room path{vector-effect:non-scaling-stroke}
+.hw-tail{stroke:var(--vd-hl);stroke-width:1.6;fill:color-mix(in srgb,var(--vd-hl) 22%,transparent)}
+.hw-pre{stroke:var(--ds-warm);stroke-width:2;fill:none}
+[data-chassis] :is(.dyn-tabs button,[data-eqsel],.vd-mb-band)[style*="--tone"]{border-bottom:3px solid color-mix(in srgb,var(--tone) 80%,var(--vd-text))!important}
+[data-chassis] .v-read:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--vd-muted)}
+[data-chassis] .v-read[data-monitoring]:before{background:var(--vd-hl);outline:1px solid currentColor;outline-offset:2px}
+[data-chassis] .v-read{flex-wrap:wrap;min-width:0}
+[data-chassis] .v-read output{min-width:min(100%,12ch);font-variant-numeric:tabular-nums}
+[data-stage=vkeys] .kc-actions button[data-vktumbao]{
+ color:var(--vd-hl);background:var(--vd-app);border-color:currentColor;font-weight:650
+}
+[data-stage=vkeys] .kc-actions button[data-vktumbao]:is(:hover,:focus-visible){
+ color:var(--vd-active-fg);background:var(--vd-active-bg)
+}
+@media(pointer:coarse){
+ [data-stage] :is(.kc-actions button,button[data-vp-cc],.sx-pages button){min-height:44px}
+}
+/* Active pitches follow the existing note notifications. */
+.hw-notes{
+ display:grid;grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) 16ch;align-items:center;
+ padding:4px 7px;gap:8px;min-width:0;border:1px solid var(--vd-border);background:var(--vd-app);border-radius:5px;
+ font:600 11px/1.3 var(--vd-mono);color:var(--vd-muted)
+}
+.hw-notes b{letter-spacing:.12em;font-size:10px}
+.hw-octave{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
+.hw-octave i{font-style:normal;text-align:center;line-height:18px;color:var(--vd-text);border-radius:2px;background:color-mix(in srgb,var(--vd-text) 9%,var(--vd-panel))}
+.hw-octave i.sharp{background:var(--vd-panel);color:var(--vd-muted)}
+.hw-octave i.lit{background:var(--vd-active-bg);color:var(--vd-active-fg);font-weight:900;outline:1px solid var(--vd-hl);outline-offset:-1px}
+.hw-notes span{text-align:right;white-space:nowrap}
+.hw-notes.playing :is(b,span){color:var(--vd-hl)}
+[data-ds-view=compact] .hw-notes{display:none}
+@container(max-width:475px){
+ [data-ds-view] [data-si] .si-row.hw-space:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .hw-room{grid-column:1/-1;grid-row:1}
+ .hw-notes{grid-template-columns:auto 1fr;gap:3px}
+ .hw-octave{grid-column:1/-1;grid-row:2;font-size:10px}
+}
+@media(forced-colors:active){.hw-octave i.lit{outline:2px solid Highlight;text-decoration:underline}}
+@media(forced-colors:none){
+ [data-stage]:is([data-stage=vguitarpro],[data-stage=vbass],[data-stage=vguitar],[data-stage=vstrings],[data-stage=vorchestra],[data-stage=vpiano],[data-stage=vkeys],[data-stage=vbrass]){
+  --hw-ink:var(--ds-warm);
+  --hw-cap:radial-gradient(ellipse at 42% 14%,#fff6,transparent 64%),conic-gradient(from 17deg,#b59358,#ffe4a9,#96754e,#edcd90,#a48156,#ffefc8,#b59358);
+  --hw-pointer:#20180e
+ }
+ [data-stage]:is([data-stage=vperc],[data-stage=drum],[data-stage=serum],[data-stage=vsampler]){
+  --hw-cap:linear-gradient(135deg,#5d6472,#272e39 45%,#171b22 76%,#383e48)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] :is(.hw-plot,.hw-room,.v-read,.hw-notes,.si-display,.vd-vs-wavecv,.s2-fltdisp){
+  box-shadow:var(--hw-recess);border-radius:5px
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] :is(.hw-plot,.si-display){position:relative}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] :is(.hw-plot,.si-display):after{
+  content:"";position:absolute;pointer-events:none;inset:0;border-radius:inherit;
+  box-shadow:inset 0 2px 4px #0003,inset 0 1px #fff2;background:linear-gradient(157deg,#ffffff09,transparent 45%)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] :is(.si-row.hw-space,.sx-bank,.vp-controls,.gp-knobs,.br-group,.vd-drum-knobs,.vd-rack-ch[data-bus],.dyn-tabs,.vd-mb-bands){
+  background:var(--hw-metal);border-radius:6px;box-shadow:var(--hw-raised)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] :is(.gp-overview,.vp-stage,.br-panel,.va-strings,.va-wind,.kc-stage,.vd-vperc-stage){
+  border-color:color-mix(in srgb,var(--hw-ink) 28%,var(--vd-border));
+  box-shadow:inset 0 1px 2px #0006,inset 0 0 14px #0002,0 1px #fff2;border-radius:7px
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] :is(.dyn-tabs button,[data-eqsel],.sx-pages button,.vp-row [data-vp-cc]):not([aria-pressed=true]):not(.active){
+  box-shadow:var(--hw-raised);background-image:linear-gradient(#ffffff0d,transparent 60%,#0001)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] :is(.dyn-tabs button,[data-eqsel],.sx-pages button,.vp-row [data-vp-cc])[aria-pressed=true]{box-shadow:var(--hw-recess)}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] .hw-octave .lit{box-shadow:0 0 5px color-mix(in srgb,var(--vd-hl) 45%,transparent)}
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-chassis] .v-read[data-monitoring]:before{box-shadow:0 0 6px var(--vd-hl)}
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) [data-ds-view] [data-stage] .vd-knob[data-size] .vd-knob-cap{fill:transparent!important}
+ body:is([data-finish=hybrid],[data-finish=hardware]) #vdDevSerum #vdSerumHost .synth :is(#s3s_oscGrid,#s3s_modArea)>.module{
+  background:var(--hw-metal)!important;box-shadow:var(--hw-raised);border-radius:6px
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) #vdDevSerum #vdSerumHost .synth .knob .dial:before{
+  background:var(--hw-cap)!important;box-shadow:inset 0 1px 2px #fff4,inset 0 -1px 2px #0008,0 2px 3px #0007!important
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ap-knob]) #vdDevSerum #vdSerumHost .synth .knob .dial:after{background:#f4faff!important}
+ body:is([data-finish=hybrid],[data-finish=hardware]) #vdSerumHost .s2-wheel-trk{
+  background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px),var(--vd-input-bg);box-shadow:var(--hw-recess)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) #vdSerumHost .s2-wheel-thumb{
+  background:linear-gradient(#737981,#ebeff2 46%,#444c55 54%,#868e95);box-shadow:var(--hw-raised)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-stage=vpiano] button[data-vp-cc]{
+  display:flex;align-items:center;justify-content:center;column-gap:5px
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-stage=vpiano] button[data-vp-cc]:before{
+  content:"";width:5px;height:11px;border-radius:4px 4px 2px 2px;background:linear-gradient(90deg,#896a42,#f3d49b,#9a7546);box-shadow:0 1px 2px #0007
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]) [data-stage=vpiano] button[data-vp-cc][aria-pressed=true]:before{
+  background:currentColor;transform:translateY(2px) scaleY(.65)
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ix-pad]) #vdDevDrum .vd-pad:not(.hit){
+  background-image:linear-gradient(165deg,#ffffff12,transparent 53%,#0001)!important;
+  box-shadow:inset 0 1px 1px #fff3,inset 0 -3px 3px #0003,0 2px 2px #0006
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ix-pad]) #vdDevDrum .vd-pad.hit{
+  --pad-lamp:color-mix(in srgb,var(--vd-drum-tone,var(--vd-hl)) calc(var(--hit-vel,.8) * 100%),transparent);
+  box-shadow:inset 0 2px 5px #0006,inset 0 0 16px var(--pad-lamp),0 0 5px var(--pad-lamp)!important
+ }
+ body:is([data-finish=hybrid],[data-finish=hardware]):not([data-ix-pad]) #vdDevDrum .vd-pad.hit .vd-drum-dot{
+  outline:1px solid var(--vd-text);box-shadow:0 0 6px 2px var(--pad-lamp)
+ }
+ [data-chassis=rack] .vd-rack-ch[data-bus]{border-inline-start:3px solid var(--vd-hl)}
+ [data-chassis=rack] .vd-rack-ch[data-bus]:nth-child(even){border-inline-start-color:var(--ds-warm)}
+}
 </style>
 </head>
 <body>
@@ -8912,6 +9034,10 @@ Ajusta estos valores desde los controles del DAW o en una copia del JSON. Conser
 
 En **Apariencia → Controles → Acabado de dispositivos**, Hybrid combina materiales y gráficas. Hardware extiende el acabado al chasis. Modern mantiene el estilo anterior y Minimal reduce los relieves. El acabado se guarda en las preferencias.
 
+En los gráficos de frecuencia de EQ Eight, Dynamic EQ Pro, V-Resonance, multibanda y el filtro inicial de V-Sampler, mueve el puntero para leer la frecuencia del eje, nota y desviación en cents. Por ejemplo, 440 Hz equivale a La4 con la convención central Do4. En Track Delay & Space, arrastra horizontalmente la envolvente de la sala para ajustar Rev Pre. La curva representa el modelo base.
+
+En la vista Console o Expert de los instrumentos nativos, la tira MIDI muestra las clases de altura activas. Una nota muestra su frecuencia teórica, varias muestran el conteo. Vigilio Synth y Drum Rack conservan sus propios indicadores.
+
 En Glue Compressor Pro, GR indica reducción en dB. IN y OUT indican picos de muestra en dBFS. VU muestra la salida rectificada media de unos 300 ms y toma como cero un seno de −18 dBFS de pico. Para comprobar picos entre muestras usa el limitador del máster. El indicador móvil de V-Rider muestra la corrección aplicada y se controla desde los faders de nivel.
 
 ### Empieza por el encargo y fija sus parámetros
@@ -9905,7 +10031,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1173 parámetros de 48 familias en v256. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1173 parámetros de 48 familias en v257. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -24098,6 +24224,7 @@ function clearDynamicsMeters(){
  }
  studioSurface.cancel();
  for(const el of document.querySelectorAll('.ds-levels'))studioSurface.levels(el,null);
+ for(const el of document.querySelectorAll('.v-read[data-monitoring]'))el.removeAttribute('data-monitoring');
  for(const cv of document.querySelectorAll('[data-vocal-display]')){
   vocalDisplay(cv,cv.dataset.vocalDisplay,null);
   if(cv.dataset.vocalDisplay!=='vocoder')cv.closest('.vd-vocal').querySelector('.v-read output').textContent='—';
@@ -24212,7 +24339,7 @@ function vocalPanel(d,p,track,resolved){
  const list=fields.filter(f=>!['sourceMode','root','scale','chord'].includes(f[0]));
  const desc=voc?'La pista actual es la portadora. Dicción acentúa la envolvente aguda. FFT mayor aumenta latencia y detalle.':vocalDevices[type][2];
  const delta=['denoise','dereverb','vocalclean'].includes(type);
- const label=align?'CORRELACIÓN':voc?'BANDAS FFT':harmony||tune?'AFINACIÓN':type==='doubler'?'DOBLE L / R':'REDUCCIÓN';
+ const label=align?'CORRELACIÓN':voc?'BANDAS FFT':harmony||tune?'AFINACIÓN':type==='doubler'?'DOBLE L / R':type==='vocalclean'?'CORRECCIÓN':'REDUCCIÓN';
  const sr=window.__vdCtx?.sampleRate||48000;
  const frames=voc?vocoderSize(p):['denoise','dereverb'].includes(type)?spectralWindow(sr):vocalFrames(type,sr);
  return `<div class="vd-dyn vd-vocal" data-voicepanel="${id}" data-help="dev_${type}">
@@ -24272,20 +24399,27 @@ function vocalDisplay(canvas,type,values,repaint=false){
  const [,a,b,c]=values;
  if(type==='harmony'){
   const notes=values.slice(4);
+  // Two depths distinguish natural and accidental pitch classes at a glance.
   for(let k=0;k<12;k++){
    const m=notes.find(v=>v&&Math.round(v)%12===k),x=16+49*k;
-   g.fillStyle=m?pal.active:[1,3,6,8,10].includes(k)?pal.panel:pal.line;
-   g.fillRect(x,50,45,67);
+   const sharp=k===1||k===3||k===6||k===8||k===10,bottom=sharp?95:121;
+   g.fillStyle=m?pal.active:sharp?pal.panel:pal.line;
+   g.fillRect(x,42,45,bottom-42);
+   g.fillStyle=m?mint:pal.muted;g.fillRect(x,bottom-4,45,m?4:1);
    g.fillStyle=m?pal.ink:pal.text;g.textAlign='center';
-   g.font='bold 18px system-ui';g.fillText(m?vocalNote(m):vocalNames[k],x+22,92,43);
+   g.font='bold 18px system-ui';g.fillText(m?vocalNote(m):vocalNames[k],x+22,bottom-15,43);
   }
   return;
  }
  if(type==='vocoder'){
   for(let j=0;j<48;j++){
    const h=clamp(values[j+1],0,1)*85;
-   g.fillStyle=j<32?mint:amber;g.fillRect(16+j*12.3,122-h,9,h);
+   const x=16+j*12.3;
+   g.fillStyle=pal.line;g.fillRect(x,37,9,85);
+   g.fillStyle=j<32?mint:amber;g.fillRect(x,122-h,9,h);
   }
+  g.fillStyle=pal.bg;
+  for(let y=42;y<122;y+=8)g.fillRect(16,y,589,1);
   return;
  }
  const align=type==='vocalalign',double=type==='doubler',clean=type==='vocalclean';
@@ -24329,7 +24463,9 @@ function vocalMeter(d,ctx,node,values){
   d.type==='vocalclean'?Math.round(100*a)+' %':'−'+Math.max(0,a).toFixed(1)+' dB';
  for(const panel of document.querySelectorAll('.vd-vocal[data-voicepanel="'+CSS.escape(String(d.id))+'"]')){
   if(!studioSurface.inView(panel))continue;
-  if(d.type!=='vocoder')panel.querySelector('.v-read output').textContent=d.type==='doubler'?a.toFixed(1)+' / '+b.toFixed(1)+' ms':label;
+  const display=panel.querySelector('.v-read');
+  if(!display.hasAttribute('data-monitoring'))display.setAttribute('data-monitoring','');
+  if(d.type!=='vocoder')display.querySelector('output').textContent=d.type==='doubler'?a.toFixed(1)+' / '+b.toFixed(1)+' ms':label;
   const graph=panel.querySelector('[data-vocal-display]');
   if(graph)studioSurface.frame(graph,el=>vocalDisplay(el,d.type,values));
   if(d.type==='tune'&&!voiceTake(d).held)studioSurface.frame(panel.querySelector('canvas'),el=>el.paint?.());
@@ -28408,6 +28544,66 @@ const studioInserts=(()=>{
    }
   }});
  }
+ // Read the frequency coordinate, independently of the signal and the selected band.
+ function musicalFrequency(hz){
+  const exact=69+12*Math.log2(hz/440),m=Math.round(exact),delta=Math.round((exact-m)*100);
+  return noteName(m)+' '+(delta>0?'+':'')+delta+' ct';
+ }
+ function frequencyProbe(cv){
+  if(cv.hwProbe)return;
+  const host=make('div','hw-probe'),line=make('i',''),label=make('span','');
+  host.setAttribute('aria-hidden','true');
+  host.append(line,label);
+  // Adjacent overlay, outside the canvas hit area. No extra tab stop or edit target.
+  const pos=make('div','hw-plot');
+  cv.before(pos);pos.append(cv,host);
+  cv.hwProbe=host;
+  function move(e){
+   const r=cv.getBoundingClientRect();
+   if(!r.width||!r.height)return;
+   const x=clamp((e.clientX-r.left)/r.width,0,1),hz=20*1000**x;
+   host.style.setProperty('--probe',x*100+'%');
+   host.classList.toggle('right',x>.5);
+   label.textContent=+(hz.toFixed(hz<100?1:0))+' Hz · '+musicalFrequency(hz);
+   host.hidden=false;
+  }
+  host.hidden=true;
+  cv.addEventListener('pointermove',move);
+  cv.addEventListener('pointerdown',move);
+  for(const event of ['pointerleave','pointercancel','lostpointercapture','pointerup'])cv.addEventListener(event,()=>host.hidden=true);
+ }
+ function roomDisplay(panel,d){
+  const plot=make('div','hw-room'),read=make('div','ds-legend'),summary=make('span','ds-read');
+  read.append(apLanguage('Envolvente base','Base envelope'),summary);
+  plot.innerHTML='<svg aria-hidden="true" viewBox="0 0 300 60" preserveAspectRatio="none"><path d="M0 15H300M0 30H300M0 45H300M75 0V60M150 0V60M225 0V60" stroke="var(--vd-border)" fill="none"/><path class="hw-tail"/><path class="hw-pre"/></svg>';
+  plot.prepend(read);
+  plot.title=apLanguage('Modelo de la envolvente de la sala antes de reflexiones y difusión. Arrastra el inicio para el pre-delay.','Room envelope before reflections and diffusion. Drag to change pre-delay.');
+  const svg=plot.querySelector('svg'),tail=plot.querySelector('.hw-tail'),pre=plot.querySelector('.hw-pre');
+  let duration=0,last='';
+  function draw(){
+   const p=d.params,[,seconds,decay,rise]=SPACE_PROFILES[p.room]||SPACE_PROFILES.classic;
+   const delay=(p.revPre||0)/1000,mix=(p.revMix||0)/100;
+   const key=[p.room,delay,mix].join('/');
+   if(key===last)return;
+   last=key;duration=seconds+.25;
+   const start=300*delay/duration;
+   let curve='M'+start+' 59';
+   for(let i=0;i<=100;i++){
+    const t=seconds*i/100,env=Math.exp(-t*decay)*Math.min(1,t/rise);
+    curve+='L'+(300*(delay+t)/duration).toFixed(2)+' '+(59-55*env).toFixed(2);
+   }
+   tail.setAttribute('d',curve+'V59Z');tail.style.opacity=mix?1:.35;
+   pre.setAttribute('d','M'+start+' 0V60');
+   summary.textContent=(p.revPre??0)+' ms · '+seconds+' s · '+(p.revMix??0)+'%';
+  }
+  svg.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   const r=svg.getBoundingClientRect();
+   if(r.width)studioDynamics.drag(svg,e,panel,'revPre',(ev,base)=>base+1000*duration*(ev.clientX-e.clientX)/r.width);
+  };
+  for(const event of ['input','change'])panel.addEventListener(event,()=>studioSurface.frame(plot,draw));
+  draw();return plot;
+ }
  function bandReadout(cv,d){
   const head=make('div','si-eq-head');
   const read=make('span',''),cursor=make('span','');
@@ -28415,13 +28611,13 @@ const studioInserts=(()=>{
   cv.setAttribute('aria-label',apLanguage('Bandas de ecualización','Equalizer bands'));
   cv.addEventListener('pointermove',e=>{
    const r=cv.getBoundingClientRect();
-   cursor.textContent=Math.round(20*1000**clamp((e.clientX-r.left)/r.width,0,1))+' Hz · '+clamp(38*(.5-(e.clientY-r.top)/r.height),-18,18).toFixed(1)+' dB';
+   cursor.textContent=clamp(38*(.5-(e.clientY-r.top)/r.height),-18,18).toFixed(1)+' dB';
   });
   cv.addEventListener('pointerleave',()=>cursor.textContent='');
   cv.readBand=()=>{
    const i=d.params.sel||0,b=d.params.bands[i];
    if(!b)return;
-   const text='B'+(i+1)+' · '+Math.round(b.f)+' Hz'+(eqHasGain(b)?' · '+Number(b.g).toFixed(1)+' dB':'')+(b.dynOn?' · DYN':'');
+   const text='B'+(i+1)+' · '+Math.round(b.f)+' Hz · '+musicalFrequency(b.f)+(eqHasGain(b)?' · '+Number(b.g).toFixed(1)+' dB':'')+(b.dynOn?' · DYN':'');
    if(read.textContent!==text)read.textContent=text;
   };
   cv.readBand();
@@ -28685,6 +28881,8 @@ const studioInserts=(()=>{
    hero(row,'dlTime',deskScope(panel,d),'dlRatio');
    a.append(dial('dlFb'),dial('dlMix'),dial('hiCut'),dial('duck'));
    b.append(dial('revPre'),dial('revMix'));arrange(a);arrange(b);
+   b.classList.add('hw-space');
+   b.insertBefore(roomDisplay(panel,d),b.lastChild);
    row.replaceWith(a);panel.append(b);
    return;
   }
@@ -28859,6 +29057,19 @@ const studioInserts=(()=>{
  }
  // Device-specific performance pages are UI state. Keep native nodes and all
  // their listeners in place so that switching views never re-triggers a note.
+ function finishPanel(face,type){
+  const freq=face.querySelector('[data-si-plot],canvas[data-eqcv]');
+  if(freq&&type!=='tape')frequencyProbe(freq);
+  if(type==='mb'||type==='multidyn'){
+   const cv=face.querySelector('canvas[data-ds-scope]');
+   if(cv)frequencyProbe(cv);
+  }
+  for(const tab of face.querySelectorAll('.dyn-tabs button,[data-eqsel],.vd-mb-band')){
+   const n=Number(tab.dataset.eqsel?.split(':').at(-1)??tab.dataset.dynTab??Array.prototype.indexOf.call(tab.parentNode.children,tab));
+   tab.style.setProperty('--tone',bandPaint[n%bandPaint.length]);
+  }
+ }
+ const bandPaint=['#35bdd9','#48c7a0','#eab458','#ee805b','#dc7fc8','#a18ffa','#739eea','#62bacc'];
  const performancePages=new WeakMap();
  function performancePanel(body,track,floating){
   const kind=track.kind==='vinst'?track.pluginId:track.kind;
@@ -28866,10 +29077,39 @@ const studioInserts=(()=>{
   const root=body.querySelector(':scope > .vd-vi-wrap,:scope > #vdDevSerum,:scope > #vdDevDrum');
   if(!root||root.dataset.stage)return;
   root.dataset.stage=kind;
+  root.dataset.chassis=kind;
   if(kind==='serum')return;
   if(kind==='drum'){
    for(const k of root.querySelectorAll('.vd-drum-knobs .vd-knob'))k.dataset.size='main';
    return;
+  }
+  // Pitch classes are MIDI events, not an audio level or inferred fingering.
+  const stage=root.querySelector('.gp-overview,.vp-stage,.br-panel,.va-strings,.va-wind,.kc-stage,.vd-vs-wavecv,.vd-vperc-stage');
+  if(stage){
+   const rail=make('div','hw-notes');
+   const label=make('b','','MIDI'),strip=make('div','hw-octave'),out=make('span','','—');
+   const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+   const lamps=names.map((n,i)=>{
+    const key=make('i',n.length>1?'sharp':'',n);
+    strip.append(key);return key;
+   });
+   strip.setAttribute('aria-hidden','true');
+   rail.title=apLanguage('Notas MIDI activas · frecuencia teórica con La4 = 440 Hz','Active MIDI notes · equal temperament, A4 = 440 Hz');
+   rail.append(label,strip,out);stage.after(rail);
+   let prevMask=0,prevNote=-1,prevCount=0;
+   root.updateNotes=notes=>{
+    let mask=0,highest=-1,count=0;
+    for(const n of notes||[])if(Number.isInteger(n)&&n>=0&&n<=127){
+     mask|=1<<(n%12);highest=Math.max(n,highest);count++;
+    }
+    if(prevMask===mask&&prevNote===highest&&prevCount===count)return;
+    for(let i=0;i<12;i++)if((prevMask^mask)&(1<<i))lamps[i].classList.toggle('lit',!!(mask&(1<<i)));
+    prevMask=mask;prevNote=highest;prevCount=count;
+    rail.classList.toggle('playing',count>0);
+    out.textContent=!count?'—':count===1?noteName(highest)+' · '+(440*2**((highest-69)/12)).toFixed(1)+' Hz':
+     count+apLanguage(' notas',' notes');
+   };
+   root.updateNotes(_vdInstLiveNotes.get(track.id));
   }
   if(kind==='vsampler'){
    const cv=root.querySelector('.vd-vs-wavecv');
@@ -28889,6 +29129,7 @@ const studioInserts=(()=>{
      cv.classList.add('sx-native');cv.title=apLanguage('Respuesta del filtro base del banco','Base filter response of the bank');
     }
     cv.before(head);
+    if(cv.classList.contains('sx-native'))frequencyProbe(cv);
    }
    return;
   }
@@ -28968,7 +29209,7 @@ const studioInserts=(()=>{
   const allWinds=orchestra&&kind!=='vorchestra'&&floating&&window.innerWidth>=790&&window.innerHeight>840;
   show(pages[slot]??(allWinds?groups.length:orchestra?Math.max(0,groups.findIndex(([,els])=>els[0].classList.contains('current'))):0));
  }
- return {types,mount,performancePanel};
+ return {types,mount,performancePanel,finishPanel};
 })();
 
 const studioSurface=(()=>{
@@ -29231,7 +29472,10 @@ const studioSurface=(()=>{
   if(isFx){
    studioDynamics.mount(body,device);
    const face=body.querySelector(':scope > :is(.vd-dyn,.vd-fx-body,[data-si])');
-   if(face)face.dataset.chassis=device.type;
+   if(face){
+    face.dataset.chassis=device.type;
+    studioInserts.finishPanel(face,device.type);
+   }
   }
   const viewKey=floating?'floating':'chain';
   if(!floating&&device)header.querySelector('.vd-ab-btn')?.setAttribute('aria-label',apLanguage('Comparar A y B','Compare A and B'));
@@ -29965,12 +30209,15 @@ function rackOverview(body,device){
  const nav=document.createElement('nav');
  nav.className='sx-paths';nav.setAttribute('aria-label',apLanguage('Rutas y zonas','Paths and zones'));
  root.dataset.layout=p.ms?'ms':'parallel';
+ root.dataset.chassis='rack';
+ for(const knob of root.querySelectorAll('.vd-rack-ch .vd-knob'))knob.dataset.size='mini';
  for(const dial of root.querySelectorAll('.vd-rack-macros .vd-knob'))dial.dataset.size='main';
  const lanes=chains.map((ch,i)=>{
   const card=cards[i],btn=document.createElement('button');
   btn.type='button';btn.className='sx-path';
   const muted=ch.mute||solo&&!ch.solo;
   const bus=p.ms?(i?'Side':'Mid'):String(i+1).padStart(2,'0');
+  if(card)card.dataset.bus=bus;
   const path=rackBranchDevices(ch).filter(d=>d.on).map(d=>DEVICE_CATALOG.find(x=>x.type===d.type)?.name||d.type);
   if(ch.compress)path.unshift('Glue');
   const a=p.selectorOn?(ch.zoneLo??0):0,b=p.selectorOn?(ch.zoneHi??127):127;
@@ -33959,6 +34206,7 @@ function syncKeysVisual(host,notes,an,params){
 function _syncInstSurfaceDom(host, tr, activeSet, lastMidi, info={}){
  if(!host || !tr) return;
  if(host.closest('.vd-devcard.folded,.vd-pwin.minimized,.vd-pwin.shaded,.hidden')) return;
+ host.updateNotes?.(activeSet);
  const pid = tr.pluginId;
  const skbSt = _vdSkbState.get(tr.id);
  host.querySelectorAll('[data-skbnote]').forEach(btn=>{

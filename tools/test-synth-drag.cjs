@@ -29,6 +29,12 @@ const root=path.resolve(__dirname,'..');
   const move=async selector=>{
    const loc=page.locator('#vdSerumHost '+selector+':visible').first();
    await loc.waitFor({timeout:3000});
+   // Performance wheels can sit below the fold even in a floating window.
+   await loc.scrollIntoViewIfNeeded();
+   assert(await loc.evaluate(el=>{
+    const b=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+   }),'Unreachable drag handle '+selector);
    const b=await loc.boundingBox();
    await mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:5});
    if(process.env.DEBUG_DRAG)console.log(selector,b,await loc.evaluate(el=>{const b=el.getBoundingClientRect();return [document.body.className,document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.outerHTML.slice(0,120),el.closest('[data-mod-dest]')?.dataset.modDest]}));
