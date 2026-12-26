@@ -700,6 +700,15 @@ En Mixer abre **Consola de mezcla ↗**. Arrastra el título para moverla y la e
 - **Canales.** Fija con la estrella, filtra por buses o material y selecciona varios canales. El ajuste colectivo suma dB relativos con el límite de cada fader. Un VCA aplica ganancia adicional sin sobrescribir las curvas. Cada canal admite un grupo. Un envío pre-fader se mantiene independiente del VCA. Montaje mide tiempo acumulado al construir nodos, no CPU sostenida.
 - **Matriz.** Cada fila envía a la columna elegida. Para enviar una caja al 18 % a un bus paralelo selecciona Auxiliar, Post-fader y 18 %. Para sustituir su salida cambia a Salida principal. A y B tienen retornos de Reverb y Delay. Ø invierte la polaridad. Pre-FX toma antes de la EQ del canal, Post-FX al terminar los insertos, Pre-fader después del ducking y Post-fader después del panorama. Las rutas circulares están protegidas.
 - **Compensación.** Se calcula en muestras para la frecuencia del contexto y los retardos declarados por el motor. La demora musical de un eco, las rotaciones de fase de un filtro o la latencia de hardware quedan fuera de esa cuenta. Para comparar rutas usa la misma toma y el mismo filtro. Un impulso idéntico y su inverso deben cancelarse. Revisa también la exportación de buses por separado.
+### Producción vocal en pistas
+
+1. **Preparar.** Conserva la toma seca. Usa Audio FX de la pista y escucha en contexto. La edición tonal necesita una fuente monofónica. Una mezcla completa, un coro o un soplo pueden producir detecciones incorrectas.
+2. **Limpiar.** Prueba `vocalclean` antes de afinar. Trata soplos, clics cortos y graves explosivos de forma independiente. Ajusta `denoise` con una pausa de la toma, por ejemplo `threshold: -54` y `depth: 6`. Usa `dereverb` solo si hay cola, empieza con `rt60: 700` ms y `depth: 4` dB. Delta permite detectar pérdidas de consonantes. Estas estimaciones no reconstruyen una toma seca perfecta.
+3. **Afinar.** En `tune` prueba `root: 0`, `scale: 1` (Do mayor), `speed: 45` ms e intensidad `strength: 75`. Usa escala 0 para cromática. Reproduce en Arrangement y pulsa Fijar. La línea naranja indica altura detectada y la verde la corrección prevista. Arrastra verticalmente un tramo o usa flechas izquierda/derecha para elegirlo y arriba/abajo para ajustarlo en 10 cents, con Mayús en 1 cent. La captura visual es temporal. Los cambios se guardan en la automatización `trimCt` y admiten Deshacer. Para bloques vinculados usa el editor de automatización. La escucha opcional de V-Tune funciona solo durante la grabación de micrófono en esa pista. Usa auriculares. La toma se graba seca.
+4. **Alinear.** Inserta `vocalalign` en la segunda toma y asigna la principal con `effect.detector` y `input: "audio"`. Elige dos interpretaciones de la misma frase. Corrige primero a mano diferencias mayores de 120 ms. La correlación sigue cambios de energía y puede equivocarse con sílabas repetidas. Comprueba respiraciones y consonantes. Añade 160 ms de latencia, úsalo para mezclar.
+5. **Armonizar.** `harmony` trabaja con escala (`sourceMode: 0`), acorde (`1`) o notas MIDI de Arrangement (`2`). Para una tercera en Do mayor usa `scale: 1`, `degree: 2` y `voices: 1`. En modo acorde prueba `chord: 1` para menor. En MIDI usa `effect.detector` con `input: "midi"` y una pista con notas dentro de una octava de la voz. Se interpretan hasta tres alturas simultáneas. Con una entrada sin tono fiable se conserva la señal directa. V-Tune y V-Harmony añaden 22 ms cada uno.
+6. **Doblar.** Prueba `doubler` con `mix: 25`, `delayMs: 17` y `width: 80`. Reduce la mezcla si se pierde presencia en mono. Es un efecto de dobles virtuales. Evita duplicar el clip para lograr el mismo fin.
+
 - **Sidechain.** En cada destino con detector compatible elige una fuente pre-FX sin bus. Repite en otro destino para compartir una fuente sin duplicar clips. Ajusta por separado mono, nivel y polaridad. El detector externo necesita AudioWorklet. El vocoder sin fuente externa queda inactivo.
 - **Ganancia.** Selecciona una pista durante la reproducción. Compara pico de muestra, RMS y reducción disponible. Reinicia la medición y deja pasar un fragmento estable. Con el transporte detenido, **Medir cadena** cronometra un segundo de impulsos estéreo procesado sin salida audible, con ajustes fijos y sin entradas externas. Igualar ajusta la salida del inserto hasta ±18 dB a partir de ventanas estéreo ponderadas. Es una estimación para comparar con Bypass, no una medición integrada de LUFS ni un limitador.
 - **Fase y espectro.** Compara dos señales después del panorama, revisa L/R de los canales fijados y escucha en mono. Una barra alta indica coincidencia de energía en la banda. Comprueba si realmente enmascara antes de ecualizar.
@@ -1314,6 +1323,13 @@ En el JSON, guarda cada control en `devices[].params` del dispositivo correspond
 | EQ Eight (eq8) | `mode, phaseMode, fftSize, audition, autoGain, bands[].on/t/f/g/q/tg` |
 | V-Bass Harmonics (bassharm) | `frequency, amount, even, listen` |
 | V-Resonance (resonance) | `depth, threshold, amount, mix, lowHz, highHz, width, floor, attack, release, guard, focus` |
+| V-Tune (tune) | `root, scale, a4, confidence, speed, strength, human, dead, trimCt, mix` |
+| V-Harmony (harmony) | `root, scale, a4, confidence, sourceMode, chord, voices, degree, spread, glide, mix` |
+| V-Doubler (doubler) | `delayMs, depthMs, rate, detune, width, mix` |
+| V-Vocal Align (vocalalign) | `rangeMs, strength, confidence, fadeMs, mix` |
+| V-Denoise (denoise) | `threshold, depth, adapt, smoothMs, protect, mix` |
+| V-DeReverb (dereverb) | `rt60, depth, late, direct, lowHz, mix` |
+| V-Vocal Clean (vocalclean) | `breath, floorDb, click, plosive, lowHz, threshold, mix` |
 | V-Rider (rider) | `targetDb, rise, cut, response, floorDb, mix, writtenDb, read, phrase, pauseMs, breath, follow, refDb` |
 | V-Tape (tape) | `drive, memory, ips, gap, spacing, outDb, mix` |
 | Glue Comp (comp) | `model, scMode, threshold, ratio, attack, release, makeup, mix, knee, scHpf, rmsMs, lookahead, holdMs, stereoMode, stereoLink, autoGain, sc0Hz…sc5Q` |
@@ -1974,7 +1990,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1118 parámetros de 41 familias en v247. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1173 parámetros de 48 familias en v248. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -2890,13 +2906,103 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | xLow | X-Low | number · Hz | 50 a 650 | 10 | 160 | — | No | — |
 | xHigh | X-High | number · Hz | 700 a 12000 | 100 | 3200 | — | No | — |
 
-#### Vocoder espectral · vocoder · 3
+#### Vocoder espectral · vocoder · 7
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| mix | Mezcla | number · % | 0 a 100 | — | 100 | — | Sí | — |
-| detail | Suavizado espectral | number · bins | 1 a 24 | — | 5 | — | Sí | — |
-| outDb | Salida | number · dB | -24 a 12 | — | 0 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| detail | Suavizado espectral | number · bins | 1 a 24 | 1 | 5 | — | Sí | — |
+| formant | Formantes | number · st | -12 a 12 | 0.1 | 0 | — | Sí | — |
+| clarity | Dicción | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| articulation | Articulación | number · % | 0 a 100 | 1 | 50 | — | Sí | — |
+| outDb | Salida | number · dB | -24 a 12 | 1 | 0 | — | Sí | — |
+| resolution | FFT | number | — | — | 1024 | 1024 · 2048 · 4096 | No | — |
+
+#### V-Tune · tune · 10
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| root | Tónica | number | 0 a 11 | 1 | 0 | 0 = Do · 1 = Do♯ · 2 = Re · 3 = Mi♭ · 4 = Mi · 5 = Fa · 6 = Fa♯ · 7 = Sol · 8 = La♭ · 9 = La · 10 = Si♭ · 11 = Si | Sí | — |
+| scale | Escala | number | 0 a 5 | 1 | 0 | 0 = Cromática · 1 = Mayor · 2 = Menor · 3 = Menor arm. · 4 = Pent. mayor · 5 = Pent. menor | Sí | — |
+| a4 | La4 | number · Hz | 400 a 480 | 0.1 | 440 | — | Sí | — |
+| confidence | Confianza | number · % | 40 a 98 | 1 | 72 | — | Sí | — |
+| speed | Afinar | number · ms | 0 a 300 | 1 | 38 | — | Sí | — |
+| strength | Intensidad | number · % | 0 a 100 | 1 | 90 | — | Sí | — |
+| human | Vibrato | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
+| dead | Tolerancia | number · ct | 0 a 50 | 1 | 4 | — | Sí | — |
+| trimCt | Curva | number · ct | -200 a 200 | 1 | 0 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+
+#### V-Harmony · harmony · 11
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| root | Tónica | number | 0 a 11 | 1 | 0 | 0 = Do · 1 = Do♯ · 2 = Re · 3 = Mi♭ · 4 = Mi · 5 = Fa · 6 = Fa♯ · 7 = Sol · 8 = La♭ · 9 = La · 10 = Si♭ · 11 = Si | Sí | — |
+| scale | Escala | number | 0 a 5 | 1 | 1 | 0 = Cromática · 1 = Mayor · 2 = Menor · 3 = Menor arm. · 4 = Pent. mayor · 5 = Pent. menor | Sí | — |
+| a4 | La4 | number · Hz | 400 a 480 | 0.1 | 440 | — | Sí | — |
+| confidence | Confianza | number · % | 40 a 98 | 1 | 72 | — | Sí | — |
+| sourceMode | Origen | number | 0 a 2 | 1 | 0 | 0 = Escala · 1 = Acorde · 2 = MIDI | Sí | — |
+| chord | Acorde | number | 0 a 5 | 1 | 0 | 0 = Mayor · 1 = Menor · 2 = Disminuido · 3 = Sus4 · 4 = 7 · 5 = Menor 7 | Sí | — |
+| voices | Voces | number | 1 a 3 | 1 | 2 | — | Sí | — |
+| degree | Grados | number | -7 a 7 | 1 | 2 | — | Sí | — |
+| spread | Apertura | number · % | 0 a 100 | 1 | 65 | — | Sí | — |
+| glide | Glide | number · ms | 0 a 180 | 1 | 20 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
+
+#### V-Doubler · doubler · 6
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| delayMs | Desfase | number · ms | 5 a 45 | 0.1 | 17 | — | Sí | — |
+| depthMs | Variación | number · ms | 0 a 9 | 0.1 | 3 | — | Sí | — |
+| rate | Ritmo | number · Hz | 0.05 a 2 | 0.01 | 0.38 | — | Sí | — |
+| detune | Deriva | number · ct | 0 a 24 | 1 | 8 | — | Sí | — |
+| width | Anchura | number · % | 0 a 100 | 1 | 85 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
+
+#### V-Vocal Align · vocalalign · 5
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rangeMs | Buscar | number · ms | 8 a 120 | 1 | 80 | — | Sí | — |
+| strength | Ajuste | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| confidence | Confianza | number · % | 20 a 98 | 1 | 62 | — | Sí | — |
+| fadeMs | Fundido | number · ms | 3 a 45 | 1 | 14 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+
+#### V-Denoise · denoise · 6
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| threshold | Umbral | number · dB | -90 a -20 | 1 | -54 | — | Sí | — |
+| depth | Máximo | number · dB | 0 a 36 | 0.5 | 12 | — | Sí | — |
+| adapt | Adaptar | number · % | 0 a 100 | 1 | 65 | — | Sí | — |
+| smoothMs | Suavizar | number · ms | 10 a 400 | 1 | 80 | — | Sí | — |
+| protect | Ataques | number · % | 0 a 100 | 1 | 75 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+
+#### V-DeReverb · dereverb · 6
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rt60 | RT60 | number · ms | 150 a 3500 | 1 | 850 | — | Sí | — |
+| depth | Máximo | number · dB | 0 a 24 | 0.5 | 8 | — | Sí | — |
+| late | Reflexión | number · % | 0 a 100 | 1 | 50 | — | Sí | — |
+| direct | Directo | number · % | 0 a 100 | 1 | 75 | — | Sí | — |
+| lowHz | Desde | number · Hz | 30 a 1200 | 1 | 100 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+
+#### V-Vocal Clean · vocalclean · 7
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| breath | Soplo | number · dB | 0 a 24 | 0.5 | 6 | — | Sí | — |
+| floorDb | Respira bajo | number · dB | -65 a -12 | 1 | -32 | — | Sí | — |
+| click | Clics | number · % | 0 a 100 | 1 | 75 | — | Sí | — |
+| plosive | Explosivas | number · dB | 0 a 24 | 0.5 | 10 | — | Sí | — |
+| lowHz | Graves | number · Hz | 55 a 240 | 1 | 115 | — | Sí | — |
+| threshold | Disparo | number · dB | -52 a -8 | 1 | -23 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 
 #### V-Bass Harmonics · bassharm · 4
 
@@ -3384,8 +3490,8 @@ Para una capa armónica distinta, escribe una respuesta de acordes con su propia
 
 ## Vocoder espectral y Comb Feedback
 
-- Inserta **Vocoder Espectral** (`vocoder`) en una portadora con armónicos, por ejemplo un acorde brillante de Vigilio Synth. En **Modulador · entrada de audio** selecciona una voz o textura de otra pista. La entrada es pre-fader, así que puedes bajar su fader a cero para conservar el detector sin mezclar la fuente en el máster. El mute detiene el envío.
-- **Mezcla** (`mix`, 0–100 %) conserva una rama directa alineada. Prueba 85 %, **Suavizado espectral** (`detail`) de 5 bins y **Salida** (`outDb`) de −2 dB. Usa 1–4 bins para conservar detalles y valores mayores para un contorno más ancho. La ventana FFT tiene 1024 muestras. Conserva el subgrave en otra pista y compara estéreo y mono.
+- Inserta **Vocoder Espectral** (`vocoder`) en una portadora con armónicos, por ejemplo un acorde brillante de Vigilio Synth. En **Modulador** selecciona una voz o textura de otra pista. La entrada es pre-fader, así que puedes bajar su fader a cero para conservar el detector sin mezclar la fuente en el máster. El mute detiene el envío.
+- **Mezcla** (`mix`, 0–100 %) conserva una rama directa alineada. Prueba 85 %, **Suavizado espectral** (`detail`) de 5 bins y **Salida** (`outDb`) de −2 dB. Usa 1–4 bins para conservar detalles y valores mayores para un contorno más ancho. Elige `resolution` de 1024, 2048 o 4096 muestras. A 48 kHz añaden 21,33, 42,67 y 85,33 ms. Prueba `formant: 2` semitonos, `clarity: 20` y `articulation: 65`. Los proyectos anteriores conservan 1024 y el contorno original. Conserva el subgrave en otra pista y compara estéreo y mono.
 - Crea `vocoder` con `effect.add`, asigna la pista moduladora con `effect.detector` e `input: "audio"`, y edita sus parámetros publicados con `effect.configure`.
 - **Comb Feedback** (`combfb`) es un efecto de inserción. Prueba **Afinación** (`frequency`) de 110 Hz, **Realimentación** (`feedback`) de 65 %, **Amortiguación** (`damping`) de 7 kHz y mezcla de 45 % en una capa Reese. Usa realimentación negativa para invertir la polaridad de las repeticiones. Los filtros COMB clásicos del Synth conservan su comportamiento.
 - Para imprimir la cadena y crear chops, elige **Bounce → Post-FX → V-Sampler**. Selecciona **Instrumento** cuando quieras imprimir sólo el instrumento y sus efectos internos.
