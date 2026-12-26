@@ -1703,15 +1703,15 @@ En un compás de **4/4**, 1/16 tiene 16 celdas, 1/8 tiene 8 y 1/32 tiene 32. Los
 
 ## Diseño de instrumentos · de la fuente al arreglo
 
-### Teclados, bajo, percusión y muestras · v239
+### Teclados, bajo, percusión y muestras · v240
 
 En pistas nuevas se activa el modo expresivo de cada instrumento. Al abrir una pista antigua puedes activarlo y comparar al mismo nivel. Usa automatización continua solo cuando quieras mover un control durante la nota. El resto de los ajustes se toma en el ataque.
 
-- V-Cumbia Keys. Activa Teclas vivas. En acordeón prueba Movimiento 38 y una curva de Expresión 65 → 90 → 58. El corte, el movimiento, la expresión y el nivel admiten seguimiento continuo. En piano compara pulsaciones suaves y fuertes.
+- V-Cumbia Keys. Activa Teclas vivas. En acordeón prueba Movimiento 38 y una curva de Expresión 65 → 90 → 58. El corte, el movimiento, la expresión y el nivel admiten seguimiento continuo. En piano compara pulsaciones suaves y fuertes. Si empiezas en mitad de una nota, se retoma la envolvente en curso. La fase de los osciladores puede variar.
 - V-Latin Bass. Activa Pulsación viva. Prueba Caída 45, Mordida 38 y Vel → Sub 42. Escucha con el bombo. Para una base uniforme baja Vel → Sub. Tono, nivel del sub y nivel general admiten curvas continuas.
-- V-Percussion. Con Golpe natural prueba Borde 35 y Cuerpo 65 en congas. Sala añade una reflexión corta. Humanize en cero fija la toma. Los redobles y flams avanzan las tomas del instrumento que se golpea.
-- V-Sampler. En Sonido activa Filtro expresivo y cruce adaptativo. Prueba Vel → filtro 35 y Tecla → filtro 20. La frecuencia de corte, resonancia y nivel pueden variar durante la nota. Con Loop activo y fundido, una zona WAV ajusta el cruce según la similitud entre sus extremos. Revisa la unión en mono. Un cruce no repara dos extremos en oposición de fase.
-- Drum Rack. Abre la pestaña Golpe del pad. Prueba Golpe +2 dB, Transición 24 ms y Cola −3 dB. Vel → tono 30 suaviza los agudos en golpes débiles. Vuelve a 0 dB y 0 % para desactivar el procesamiento. Conserva margen para los acentos. Los campos de pad.fx son hitDb, hitMs, tailDb y velTone. Se pueden automatizar por golpe, por ejemplo pad:36:tailDb.
+- V-Percussion. Con Golpe natural prueba Borde 35 y Cuerpo 65 en congas. Sala añade una reflexión corta. Compara 0 y 70 con Humanize en cero para escuchar el ambiente sin cambiar el ataque. Humanize en cero fija la toma. Los redobles y flams avanzan las tomas del instrumento que se golpea.
+- V-Sampler. En Sonido activa Filtro expresivo y cruce adaptativo. Prueba Vel → filtro 35 y Tecla → filtro 20. La frecuencia de corte, resonancia y nivel pueden variar durante la nota. Con Loop activo y fundido, una zona WAV ajusta el cruce según la similitud entre sus extremos. Revisa la unión en mono. Un cruce no repara dos extremos en oposición de fase. Sin loop, el modo expresivo suaviza el final del WAV si la nota lo supera.
+- Drum Rack. Abre la pestaña Golpe del pad. Prueba Golpe +2 dB, Transición 24 ms y Cola −3 dB. Vel → tono 30 suaviza los agudos en golpes débiles. Vuelve a 0 dB y 0 % para desactivar el procesamiento. Conserva margen para los acentos. Los campos de pad.fx son hitDb, hitMs, tailDb y velTone. Con dos muestras en el mismo rango de velocidad puedes modular Cola y seguir alternando las tomas al tocar en vivo. Se pueden automatizar por golpe, por ejemplo pad:36:tailDb.
 
 ### Aire, arco y pulsación · v238
 
@@ -1959,7 +1959,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-941 parámetros de 40 familias en v239. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+941 parámetros de 40 familias en v240. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 

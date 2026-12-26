@@ -7,8 +7,12 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
  const browser=await chromium.launch();
  try{
   const page=await openStudio(browser,1366,768,false);
-  const html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.VigilioDAW={',
-   'window.audit={padMovement,MediaPool,normalizeDrumPad,connectAndTriggerDrumPad,_getCtxBag,P,makeDefaultVInstParams,triggerVInstNote,noteAutomation,noteTargets,sustainedLane};window.VigilioDAW={');
+  const html=fs.readFileSync(__dirname+'/../index.html','utf8')
+   .replace('if(!age&&Math.abs(frame-Math.round(frame))','if(!window.forceGraph&&!age&&Math.abs(frame-Math.round(frame))')
+   .replace('ctx.currentTime,masterIn,{rIn:null,dL:null,offline:false,chokeMap:cmap','ctx.currentTime,ctx.destination,{rIn:null,dL:null,offline:false,chokeMap:cmap')
+   .replace('window.VigilioDAW={',
+   'window.audit={updateExpressionControl,_vdLiveVoiceCtxMap,triggerLiveDrumPad,UI,padMovement,MediaPool,normalizeDrumPad,connectAndTriggerDrumPad,_getCtxBag,P,makeDefaultVInstParams,triggerVInstNote,noteAutomation,noteTargets,sustainedLane};window.VigilioDAW={');
+  assert.ok(html.includes('if(!window.forceGraph')&&html.includes('ctx.currentTime,ctx.destination,{rIn:null,dL:null,offline:false,chokeMap:cmap'),'missing reference path or drum monitor probe');
   await page.route('http://127.0.0.1/',r=>r.fulfill({contentType:'text/html;charset=utf-8',body:html}));
   await page.reload();await page.waitForFunction(()=>window.__vdIdbRestored&&window.audit);
   console.log(await page.evaluate(async()=>{
@@ -55,8 +59,52 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
      check(!peak(a.subarray(rate*1.05)),'tail '+n);
     }
    }
+   // A mid-note transport start resumes the contour, not the initial click/bend.
+   const resumed=await probe('vkeys',{model:'strings',attack:320,movement:0},[[60,0,.4,{elapsed:.6}]]);
+   const struck=await probe('vkeys',{model:'strings',attack:320,movement:0},[[60,0,.4]]);
+   check(levels(resumed.a.slice(200,1600))>7*levels(struck.a.slice(200,1600)),'restarted string swell');
+   for(const model of ['m1piano','accordion','lead','organ','brass']){
+    const sound=await probe('vkeys',{model},[[60,0,.3,{elapsed:.64}]]);
+    check(peak(sound.a)>.001&&peak(sound.a)<1,'seek '+model);
+   }
+   // Recover the remaining pitch excursion on both the string and sub.
+   for(const [art,span,cents] of [['fretless',.083,-43],['pop',.018,36],['slap',.018,19]]){
+    const c=new OfflineAudioContext(2,sr/4,sr),sources=[];
+    for(const method of ['createOscillator','createBufferSource']){
+     const make=c[method].bind(c);
+     c[method]=()=>{const src=make();sources.push(src);return src};
+    }
+    const paused=c.suspend(128/sr);
+    note(c,track('vbass'),38,96,0,.16,c.destination,{offline:true,elapsed:span*.5,art});
+    const render=c.startRendering();
+    await paused;
+    try{
+     // BufferSource.detune is k-rate (block start), Oscillator.detune is a-rate.
+     check(sources.length===2&&sources.every(s=>Math.abs(s.detune.value-cents*(.5-(s instanceof AudioBufferSourceNode?0:c.currentTime/span)))<.1),'resumed '+art+' '+sources.map(s=>s.detune.value));
+    }finally{await c.resume();await render}
+   }
+   let worst=0,delta=0;
+   for(const rate of [44100,48000,96000]){
+    for(const patch of [{},{tune:-5.5,edge:85,ring:40,punch:72,room:61},{tune:4,humanize:0,room:0}]){
+     const notes=Array.from({length:16},(_,j)=>[36+j,j*.2,.11,{vel:[38,87,127][j%3],hitIndex:j%4}]);
+     const run=()=>probe('vperc',patch,notes,rate,3.65);
+     window.forceGraph=true;
+     const native=await run();
+     window.forceGraph=false;
+     const fast=await run();
+     const err=rms(native.a,fast.a);
+     worst=Math.max(worst,err);
+     for(let j=0;j<native.a.length;j++)delta=Math.max(delta,Math.abs(native.a[j]-fast.a[j]));
+    }
+   }
+   report.percussionRms=worst;report.maxError=delta;
+   check(worst<1e-5&&delta<.001,'cached strikes '+worst+' max '+delta);
    const percussion=async patch=>(await probe('vperc',patch,[[45,0,.3,{vel:100}]])).a;
    const reference=await percussion({});
+   const dryHit=await percussion({room:0}),roomHit=await percussion({room:100});
+   check(!rms(dryHit,roomHit,0,480)&&rms(dryHit,roomHit,960,4100)>.001,'room changed excitation');
+   const mixed=await probe('vperc',{},[[45,0,.12],[45,.25,.1,{hitIndex:2}],[45,.6,.11]]);
+   check(mixed.metadata.map(x=>x.rr).join()==='0,2,1','arrangement advanced live take');
    for(const patch of [{room:0},{edge:0},{ring:0},{punch:0},{tune:-4}]){
     check(rms(reference,await percussion(patch))>1e-5,'inactive percussion control '+JSON.stringify(patch));
    }
@@ -68,7 +116,17 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
    check(rms(roll.a.subarray(.165*sr,.31*sr),seek.a.subarray(.035*sr,.18*sr))<.002,'seek in roll');
    const ctx=new OfflineAudioContext(1,sr,sr),tr=track('vperc');
    for(let i=0;i<120;i++)note(ctx,tr,42,93,i/120,.01,ctx.destination,{offline:true});
-   check(audit._getCtxBag(ctx).hand.size===4,'unbounded percussion buffers');
+   const bag=audit._getCtxBag(ctx);
+   check(bag.hand.size===12,'dry / room / processed per take '+bag.hand.size);
+   for(let i=0;i<140;i++){
+    tr.pluginParams.room=i%101;
+    note(ctx,tr,36,i%125+1,i/100,.02,ctx.destination,{offline:true});
+   }
+   check(bag.handBytes<=8*1024*1024&&bag.handBytes===[...bag.hand.values()].reduce((s,b)=>s+b.length*4,0),'percussion budget');
+   const dc=new Float32Array(sr/8).fill(.25);
+   audit.MediaPool.set('dc',{id:'dc',sr,duration:.125,channels:[dc,dc]});
+   const end=await probe('vsampler',{loopOn:false,zones:[{...sample.zones[0],assetId:'dc'}]},[[60,0,.3]]);
+   check(Math.abs(end.a[sr/8-1])<.01&&end.a[sr/8-80]>.05,'abrupt sample end');
    const loud=await probe('vsampler',{...sample,sustain:100},[[60,0,.9]]);
    const before=levels(loud.a.slice(.46*sr,.468*sr)),edge=levels(loud.a.slice(.492*sr,.5*sr));
    report.loopRatio=edge/before;
@@ -94,6 +152,15 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
     audit.connectAndTriggerDrumPad(c,null,[p],p,v,.7,0,c.destination,{offline:true});
     return (await c.startRendering()).getChannelData(0);
    }
+   const rackPad=audit.normalizeDrumPad({note:36,layers:[id,'dc'].map(wavAssetId=>({wavAssetId,minVel:1,maxVel:127}))});
+   const channel={id:'rr_test',kind:'drum',modulators:VigilioMod.sanitize([{kind:'random',targets:[{field:'pad:36:tailDb',lo:0,hi:1}]}])};
+   const kit=new OfflineAudioContext(2,sr,sr);
+   P.drumRacks[channel.id]=[rackPad];
+   audit.UI.drumDryPreview=true;
+   const strike=()=>audit.triggerLiveDrumPad(kit,channel,rackPad).src.buffer;
+   check(strike().length!==strike().length,'manual modulated pad repeated the same layer');
+   audit.UI.drumDryPreview=false;
+   delete P.drumRacks[channel.id];
    const testPad=audit.normalizeDrumPad({note:36,fx:{tailDb:-4}});
    const at=audit.padMovement({automation:{'pad:36:tailDb':[{bar:0,v:0},{bar:1,v:1}]}},P,[testPad]);
    check(at(testPad,0).fx.tailDb===-24&&at(testPad,1).fx.tailDb===9&&testPad.fx.tailDb===-4,'isolated drum automation');
@@ -154,6 +221,43 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
    check(restored.hitDb===2&&restored.tailDb===-5&&restored.hitMs===47&&restored.velTone===52,'pad restore');
    return report;
   }));
+  // MIDI monitor, two overlapping notes. Release must retire only its own
+  // sources, without touching the other attack or stacking factory wrappers.
+  await page.evaluate(async()=>{
+   const d=VigilioDAW;
+   d.loadTemplate('empty_master');
+   d.addVInstTrack('vkeys',null,{starter:true});
+   await s3SerumApi.ensureAudio();
+   const tr=d.getProject().tracks[0],ctx=window.__vdCtx;
+   tr.devices=[];tr.sendA=tr.sendB=0;
+   Object.assign(tr.pluginParams,{model:'organ',keysMotion:true,expression:100});
+   const samples=new Float32Array(2048);
+   const osc=ctx.createOscillator,buf=ctx.createBufferSource;
+   window.monitor={
+    peak(){
+     __vdUtilApi.getChain().anL.getFloatTimeDomainData(samples);
+     return samples.reduce((v,x)=>Math.max(v,Math.abs(x)),0);
+    },
+    count(){return [...audit._vdLiveVoiceCtxMap.get(ctx)||[]].filter(v=>v.trackId===tr.id&&v.nodes?.length).length},
+    change(x){audit.updateExpressionControl(tr,'expression',x)},
+    restored(){return ctx.createOscillator===osc&&ctx.createBufferSource===buf}
+   };
+  });
+  const midi=(...data)=>page.evaluate(data=>__vdInjectMidiTest({data}),data);
+  const wait=fn=>page.waitForFunction(fn,null,{timeout:4000});
+  await midi(144,60,106);
+  await wait(()=>monitor.peak()>.005&&monitor.count()===1);
+  await page.evaluate(()=>monitor.change(0));
+  await wait(()=>monitor.peak()<1e-5);
+  await page.evaluate(()=>monitor.change(100));
+  await wait(()=>monitor.peak()>.005);
+  await midi(144,64,106);
+  await wait(()=>monitor.count()===2);
+  await midi(128,60,0);
+  await wait(()=>monitor.count()===1&&monitor.peak()>.005);
+  await midi(128,64,0);
+  await wait(()=>monitor.count()===0&&monitor.peak()<1e-5);
+  assert.ok(await page.evaluate(()=>monitor.restored()),'live audio factories changed');
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e,errors);process.exitCode=1});

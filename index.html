@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v239">
+<meta name="vigilio-release" content="v240">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -7994,15 +7994,15 @@ En un compás de **4/4**, 1/16 tiene 16 celdas, 1/8 tiene 8 y 1/32 tiene 32. Los
 
 ## Diseño de instrumentos · de la fuente al arreglo
 
-### Teclados, bajo, percusión y muestras · v239
+### Teclados, bajo, percusión y muestras · v240
 
 En pistas nuevas se activa el modo expresivo de cada instrumento. Al abrir una pista antigua puedes activarlo y comparar al mismo nivel. Usa automatización continua solo cuando quieras mover un control durante la nota. El resto de los ajustes se toma en el ataque.
 
-- V-Cumbia Keys. Activa Teclas vivas. En acordeón prueba Movimiento 38 y una curva de Expresión 65 → 90 → 58. El corte, el movimiento, la expresión y el nivel admiten seguimiento continuo. En piano compara pulsaciones suaves y fuertes.
+- V-Cumbia Keys. Activa Teclas vivas. En acordeón prueba Movimiento 38 y una curva de Expresión 65 → 90 → 58. El corte, el movimiento, la expresión y el nivel admiten seguimiento continuo. En piano compara pulsaciones suaves y fuertes. Si empiezas en mitad de una nota, se retoma la envolvente en curso. La fase de los osciladores puede variar.
 - V-Latin Bass. Activa Pulsación viva. Prueba Caída 45, Mordida 38 y Vel → Sub 42. Escucha con el bombo. Para una base uniforme baja Vel → Sub. Tono, nivel del sub y nivel general admiten curvas continuas.
-- V-Percussion. Con Golpe natural prueba Borde 35 y Cuerpo 65 en congas. Sala añade una reflexión corta. Humanize en cero fija la toma. Los redobles y flams avanzan las tomas del instrumento que se golpea.
-- V-Sampler. En Sonido activa Filtro expresivo y cruce adaptativo. Prueba Vel → filtro 35 y Tecla → filtro 20. La frecuencia de corte, resonancia y nivel pueden variar durante la nota. Con Loop activo y fundido, una zona WAV ajusta el cruce según la similitud entre sus extremos. Revisa la unión en mono. Un cruce no repara dos extremos en oposición de fase.
-- Drum Rack. Abre la pestaña Golpe del pad. Prueba Golpe +2 dB, Transición 24 ms y Cola −3 dB. Vel → tono 30 suaviza los agudos en golpes débiles. Vuelve a 0 dB y 0 % para desactivar el procesamiento. Conserva margen para los acentos. Los campos de pad.fx son hitDb, hitMs, tailDb y velTone. Se pueden automatizar por golpe, por ejemplo pad:36:tailDb.
+- V-Percussion. Con Golpe natural prueba Borde 35 y Cuerpo 65 en congas. Sala añade una reflexión corta. Compara 0 y 70 con Humanize en cero para escuchar el ambiente sin cambiar el ataque. Humanize en cero fija la toma. Los redobles y flams avanzan las tomas del instrumento que se golpea.
+- V-Sampler. En Sonido activa Filtro expresivo y cruce adaptativo. Prueba Vel → filtro 35 y Tecla → filtro 20. La frecuencia de corte, resonancia y nivel pueden variar durante la nota. Con Loop activo y fundido, una zona WAV ajusta el cruce según la similitud entre sus extremos. Revisa la unión en mono. Un cruce no repara dos extremos en oposición de fase. Sin loop, el modo expresivo suaviza el final del WAV si la nota lo supera.
+- Drum Rack. Abre la pestaña Golpe del pad. Prueba Golpe +2 dB, Transición 24 ms y Cola −3 dB. Vel → tono 30 suaviza los agudos en golpes débiles. Vuelve a 0 dB y 0 % para desactivar el procesamiento. Conserva margen para los acentos. Los campos de pad.fx son hitDb, hitMs, tailDb y velTone. Con dos muestras en el mismo rango de velocidad puedes modular Cola y seguir alternando las tomas al tocar en vivo. Se pueden automatizar por golpe, por ejemplo pad:36:tailDb.
 
 ### Aire, arco y pulsación · v238
 
@@ -8250,7 +8250,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-941 parámetros de 40 familias en v239. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+941 parámetros de 40 familias en v240. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -25991,25 +25991,30 @@ window.__vdStopAllLiveVoices = function(ctx, {trackId=null, fadeSec=0.012, stopA
  }
  return stopped;
 };
-window.__vdCaptureLiveAudioNodes = function(ctx, destNode, trackId, stopAt, fn){
+window.__vdCaptureLiveAudioNodes = function(ctx, destNode, trackId, stopAt, fn, monitorVoices){
  if(!ctx || (typeof OfflineAudioContext!=='undefined' && ctx instanceof OfflineAudioContext)){
   return fn(destNode);
  }
- const origOsc = ctx.createOscillator.bind(ctx);
- const origBuf = ctx.createBufferSource.bind(ctx);
+ // Restore the exact factory methods. Binding a bound function on every
+ // attack used to retain a chain of wrappers for the life of the context.
+ const origOsc=ctx.createOscillator,origBuf=ctx.createBufferSource;
+ const ownOsc=Object.hasOwn(ctx,'createOscillator'),ownBuf=Object.hasOwn(ctx,'createBufferSource');
  const nodes = [];
  let gate = null,meta;
  const liveDest = destNode ? ((gate = ctx.createGain()), gate.connect(destNode), gate) : destNode;
- ctx.createOscillator = function(){ const o = origOsc(); nodes.push(o); return o; };
- ctx.createBufferSource = function(){ const b = origBuf(); nodes.push(b); return b; };
+ ctx.createOscillator = function(){ const o = origOsc.call(ctx); nodes.push(o); return o; };
+ ctx.createBufferSource = function(){ const b = origBuf.call(ctx); nodes.push(b); return b; };
  try{
   meta=fn(liveDest);
   return meta;
  }finally{
-  ctx.createOscillator = origOsc;
-  ctx.createBufferSource = origBuf;
+  if(ownOsc)ctx.createOscillator=origOsc;else delete ctx.createOscillator;
+  if(ownBuf)ctx.createBufferSource=origBuf;else delete ctx.createBufferSource;
   if(nodes.length || gate){
-   window.__vdRegisterLiveVoice(ctx, { gate, nodes, expression:meta?.adjust?meta:null, trackId: trackId||null, stopAt: stopAt || ((ctx.currentTime||0) + 10) });
+   // Held keys receive knob changes via the keyboard handle, once.
+   const entry={gate,nodes,expression:!monitorVoices&&meta?.adjust?meta:null,trackId:trackId??null,stopAt:stopAt||ctx.currentTime+10};
+   window.__vdRegisterLiveVoice(ctx,entry);
+   monitorVoices?.push(entry);
   }
  }
 };
@@ -26353,6 +26358,25 @@ function gestureControls(ctx,p,start,opts){
  }
  return {bind,finish};
 }
+// [time, value, shape] relative to the original note. After a seek
+// schedule only the remainder, including the current exponential segment.
+function keyContour(param,t,age,points){
+ let i=1;
+ while(i<points.length&&points[i][0]<=age)i++;
+ const [at,v]=points[i-1],next=points[i];
+ let now=v;
+ if(next&&age>at&&next[2]!=='step'){
+  const u=(age-at)/(next[0]-at);
+  now=next[2]==='exp'?v*(next[1]/v)**u:v+(next[1]-v)*u;
+ }
+ param.setValueAtTime(now,t);
+ for(;i<points.length;i++){
+  const [end,value,shape]=points[i],when=t+(end-age);
+  if(shape==='step')param.setValueAtTime(value,when);
+  else if(shape==='exp')param.exponentialRampToValueAtTime(value,when);
+  else param.linearRampToValueAtTime(value,when);
+ }
+}
 function keysGesture(ctx,p,m,vel,n,t,d,flt,out,ctrl,opts,state){
  const v=vel/127,pan=ctx.createStereoPanner(),level=ctx.createGain(),amp=ctx.createGain();
  const accent=p.touch*.01,reed=m==='accordion',pad=m==='strings',piano=m==='m1piano';
@@ -26411,13 +26435,36 @@ const handVoices=[
  [295,.21,[1,1.64,2.47]],[610,.26,[1,1.51,2.09,2.68,3.73]],
  [5800,.092],[6200,.139]
 ];
+// Both dry takes and processed strikes share the same PCM budget per context.
+function storeHandBuffer(bag,key,b){
+ const bank=bag.hand,bytes=b.length*4,cap=8*1024*1024;
+ if(bytes>cap)return b;
+ bag.handBytes??=0;
+ while(bank.size&&bag.handBytes+bytes>cap){
+  const first=bank.keys().next().value;
+  bag.handBytes-=bank.get(first).length*4;bank.delete(first);
+ }
+ bank.set(key,b);bag.handBytes+=bytes;
+ return b;
+}
 function handBuffer(ctx,id,take,high,room){
  const bag=_getCtxBag(ctx),bank=bag.hand??=new Map();
  const key=(id*16+take*2+Number(high))*101+room;
  if(bank.has(key))return bank.get(key);
  const [root,duration,modes]=handVoices[id],sr=ctx.sampleRate;
  const b=ctx.createBuffer(1,Math.ceil((duration+.036)*sr),sr),x=b.getChannelData(0);
- const rand=_detRand(17039+key*127),side=(take%2?1:-1);
+ // Room changes the reflection only. Keep the original default (18) seed.
+ if(room){
+  const dry=handBuffer(ctx,id,take,high,0).getChannelData(0);
+  x.set(dry);
+  const dt=sr*(.011+.0013*(id%5)),lag=Math.floor(dt),frac=dt-lag;
+  for(let i=lag;i<x.length;i++){
+   const j=i-lag;
+   x[i]+=(dry[j]*(1-frac)+(j?dry[j-1]:0)*frac)*room*.0021;
+  }
+  return storeHandBuffer(bag,key,b);
+ }
+ const rand=_detRand(17039+(key+18)*127),side=(take%2?1:-1);
  if(modes){
   const bell=id===13,metal=bell||id===4||id===1;
   const hz=high?(bell?545:415):root;
@@ -26466,43 +26513,58 @@ function handBuffer(ctx,id,take,high,room){
  }
  const scale=(modes?.84:.73)/peak;
  for(let i=0;i<x.length;i++)x[i]*=scale;
- // One short body reflection, baked backwards before the dynamic shelf.
- // The same fractional interpolation and one shared read head apply to
- // both paths. Varying pitch also changes the reflection time.
- if(room){
-  const dt=sr*(.011+.0013*(id%5)),lag=Math.floor(dt),frac=dt-lag;
-  for(let i=x.length-1;i>=lag;i--){
-   const j=i-lag;
-   x[i]+=(x[j]*(1-frac)+(j?x[j-1]:0)*frac)*room*.0021;
-  }
+ return storeHandBuffer(bag,key,b);
+}
+// A fixed one-shot can reuse the rate conversion, high shelf (slope 1)
+// and impact envelope. Keep Web Audio for seeks and fractional start frames.
+function preparedHand(ctx,source,key,speed,hz,db,impact,sustain){
+ const bag=_getCtxBag(ctx),bank=bag.hand;
+ const saved=bank.get(key);
+ if(saved)return saved;
+ const sr=ctx.sampleRate,step=Math.fround(speed),src=source.getChannelData(0);
+ const w=2*Math.PI*Math.fround(hz)/sr,c=Math.cos(w),a=10**(Math.fround(db)/40);
+ const k=Math.sqrt(2*a)*Math.sin(w),p=a+1,m=a-1,den=p-m*c+k;
+ const b0=a*(p+m*c+k)/den,b1=-2*a*(m+p*c)/den,b2=a*(p+m*c-k)/den;
+ const a1=2*(m-p*c)/den,a2=(p-m*c-k)/den;
+ const buffer=ctx.createBuffer(1,Math.ceil(src.length/step),sr),dst=buffer.getChannelData(0);
+ const hold=.002*sr,delta=1-Math.exp(-1/(sr*.016));
+ let x1=0,x2=0,y1=0,y2=0,level=impact;
+ for(let i=0,pos=0;i<dst.length;i++,pos+=step){
+  const j=Math.floor(pos),v=src[j],x=Math.fround(v+((src[j+1]??0)-v)*(pos-j));
+  const y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;
+  x2=x1;x1=x;y2=y1;y1=y;
+  dst[i]=y*level;
+  if(i>=hold)level+=(sustain-level)*delta;
+  else if(i+1>hold)level+=(sustain-level)*(1-Math.exp(-(i+1-hold)/(sr*.016)));
  }
- // Bound memory even when a lane changes the room on every hit.
- const cap=8*1024*1024,bytes=x.byteLength;
- bag.handBytes??=0;
- while(bank.size&&bag.handBytes+bytes>cap){
-  const first=bank.keys().next().value;
-  bag.handBytes-=bank.get(first).length*4;bank.delete(first);
- }
- bank.set(key,b);bag.handBytes+=bytes;
- return b;
+ return storeHandBuffer(bag,key,buffer);
 }
 function handHit(ctx,p,midi,vel,t,out,opts){
  const id=resolvePercArtIdx(p,midi),v=vel/127,h=p.humanize*.01;
  const layer=vel<=55?0:vel>=103?2:1;
  const rr=opts.hitIndex;
  const turn=h>0?rr%4:0,high=(id===12||id===13)&&vel>95;
- const b=handBuffer(ctx,id,h>0?turn:4,high,clamp(Math.round(p.room),0,100));
+ const take=h>0?turn:4,room=clamp(Math.round(p.room),0,100);
+ const b=handBuffer(ctx,id,take,high,room);
  const speed=2**((p.tune+h*[-.086,.045,.102,-.037][turn])/12);
  const age=(opts.elapsed||0)*speed;
  const meta={pid:'vperc',midi,vel,art:opts.art||'',noteIdx:id,dynLayer:layer,rr:turn};
  if(age>=b.duration||!p.gain)return meta;
- const src=ctx.createBufferSource(),body=ctx.createBiquadFilter(),g=ctx.createGain();
- src.buffer=b;src.playbackRate.value=speed;
- body.type='highshelf';body.frequency.value=clamp(handVoices[id][0]*1.43,275,7500);
- body.gain.value=-9.5*(1-v)+(p.edge-50)*.09+h*(turn-1.5)*.52;
+ const src=ctx.createBufferSource(),hz=clamp(handVoices[id][0]*1.43,275,7500);
+ const db=-9.5*(1-v)+(p.edge-50)*.09+h*(turn-1.5)*.52;
  const level=p.gain*.01*v**.88*(opts.art==='ghost'?.36:1);
  const impact=level*(.74+p.punch*.0046);
  const sustain=level*(.42+p.ring*.008);
+ const frame=t*ctx.sampleRate;
+ if(!age&&Math.abs(frame-Math.round(frame))<1e-7){
+  const key=[id,take,high,room,speed,db,impact,sustain].join('/');
+  src.buffer=preparedHand(ctx,b,key,speed,hz,db,impact,sustain);
+  src.connect(out);src.start(t);
+  return meta;
+ }
+ const body=ctx.createBiquadFilter(),g=ctx.createGain();
+ src.buffer=b;src.playbackRate.value=speed;
+ body.type='highshelf';body.frequency.value=hz;body.gain.value=db;
  const dt=age/speed,fall=.016;
  g.gain.setValueAtTime(age?0:impact,t);
  if(age)g.gain.linearRampToValueAtTime(sustain+(impact-sustain)*Math.exp(-dt/fall),t+.001);
@@ -26528,11 +26590,12 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    return meta;
   }
   const tStop = Math.max(ctx.currentTime||0, when) + Math.max(0.5, (dur||0.35) + (tr.pluginId==='vsampler'?2.6:1.8));
-  return window.__vdCaptureLiveAudioNodes(ctx, destNode, opts.sessionOwner??tr?.id??null, tStop, dNode=>triggerVInstNote(ctx, tr, midi, vel, when, dur, dNode, {...opts, _captured:true}));
+  return window.__vdCaptureLiveAudioNodes(ctx, destNode, opts.sessionOwner??tr?.id??null, tStop, dNode=>triggerVInstNote(ctx, tr, midi, vel, when, dur, dNode, {...opts, _captured:true}),opts.monitorVoices);
  }
  const pid = tr.pluginId || 'vguitar';
  const p = {...makeDefaultVInstParams(pid,true), ...(opts.noteParams||tr.pluginParams||{})};
  const voiceState=vVoiceState(ctx,tr);
+ if(!Number.isFinite(vel))vel=100;
  const vNorm = clamp((vel||100)/127, 0.10, 1);
  const staged=pid==='vkeys'&&p.keysMotion||pid==='vbass'&&p.bassMotion||pid==='vsampler'&&p.sampleMotion;
  const gainAmt = (staged?1:clamp((p.gain??85)/100,0,1.4))*clamp((vel||100)/127,.08,1);
@@ -26909,7 +26972,10 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
   const silent=bars&&!bars.some(Boolean),editable=bars&&opts.held&&!offline;
   if(silent&&!editable)return {pid:'vkeys',model:m,midi,vel,art};
   let adjustDrawbars;
-  const keysAttack=p.keysAttackMode?Math.min(atk,dSec*.85):p.keysMotion?Math.min(.005,dSec*.85):.005;
+  const age=p.keysMotion?Math.max(0,elapsed):0,len=dSec+age;
+  const keysAttack=p.keysAttackMode?Math.min(atk,len*.85):p.keysMotion?Math.min(.005,len*.85):.005;
+  const path=(param,...points)=>keyContour(param,t0,age,points);
+  const gate=(peak,attack,hold,tail)=>path(env.gain,[0,.001],[attack,gainAmt*peak],[len,gainAmt*hold,'step'],[len+tail,.0008,'exp']);
   const rel = clamp((p.release??380)/1000, 0.04, 1.8);
   const chAmt = clamp((p.chorus??35)/100, 0, 1);
 
@@ -26917,6 +26983,12 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
   const env = ctx.createGain();
   flt.connect(env);
   const ctrl=p.keysMotion?gestureControls(ctx,p,t0,opts):null;
+  if(age){
+   const ramp=ctx.createGain();
+   ramp.gain.setValueAtTime(0,t0);
+   ramp.gain.linearRampToValueAtTime(1,t0+Math.min(.001,dSec));
+   ramp.connect(destNode);destNode=ramp;
+  }
   if(ctrl)destNode=keysGesture(ctx,p,m,vel,midi,t0,dSec,flt,destNode,ctrl,opts,voiceState);
   const rotary=m==='organ'&&['slow','fast'].includes(p.rotary);
   if(rotary){
@@ -26934,20 +27006,16 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    car.setPeriodicWave(_getHarmWave(ctx, 'm1p', [1, 0.62, 0.34, 0.22, 0.14, 0.09, 0.05]));
    car.frequency.value = freq;
    mod.frequency.value = freq * 2.002;
-   modG.gain.setValueAtTime(Math.min(p.keysMotion?ctx.sampleRate*.09:Infinity,freq * (1.1 + vNorm*0.55)), t0);
-   modG.gain.exponentialRampToValueAtTime(Math.max(1, freq*0.08), t0 + 0.11);
+   path(modG.gain,[0,Math.min(p.keysMotion?ctx.sampleRate*.09:Infinity,freq*(1.1+vNorm*.55))],[.11,Math.max(1,freq*.08),'exp']);
    mod.connect(modG).connect(car.frequency);
-   flt.frequency.setValueAtTime(Math.min(16000, cut*(1.1+vNorm*0.5)), t0);
-   flt.frequency.exponentialRampToValueAtTime(Math.max(500, cut*0.42), t0 + 0.35);
-   env.gain.setValueAtTime(0.001, t0);
-   env.gain.linearRampToValueAtTime(gainAmt*0.92, t0 + keysAttack);
-   env.gain.exponentialRampToValueAtTime(gainAmt*0.32, t0 + Math.max(keysAttack+.001,Math.min(0.45,dSec)));
-   env.gain.exponentialRampToValueAtTime(0.0008, t0 + dSec + rel*0.65);
+   path(flt.frequency,[0,Math.min(16000,cut*(1.1+vNorm*.5))],[.35,Math.max(500,cut*.42),'exp']);
+   path(env.gain,[0,.001],[keysAttack,gainAmt*.92],
+    [Math.max(keysAttack+.001,Math.min(.45,len)),gainAmt*.32,'exp'],[len+rel*.65,.0008,'exp']);
    car.connect(flt); car.start(t0); mod.start(t0);
    car.stop(t0+dSec+rel+0.05); mod.stop(t0+dSec+rel+0.05);
   }else if(m==='organ'){
    // Chicha Organ (KORG M1 Organ / Farfisa): Drawbars + 3rd Harmonic Key-Click + Rotary Vibrato
-   const o = ctx.createOscillator(), percH = ctx.createOscillator(), percG = ctx.createGain();
+   const o = ctx.createOscillator();
    // Individual partials only for held keys. Sequenced voices use one cached wave.
    const partials=[o];
    if(editable){
@@ -26965,31 +27033,34 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    o.frequency.value = bars?freq/2:freq;
    o.connect(flt);
    }
-   percH.type = 'sine'; percH.frequency.value = freq * 3;
-   percG.gain.setValueAtTime(gainAmt*(0.16 + vNorm*0.26), t0);
-   percG.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.044);
-   if(!silent)percH.connect(percG).connect(env);
+   if(!silent&&age<.055){
+    const percH=ctx.createOscillator(),percG=ctx.createGain();
+    percH.frequency.value=freq*3;
+    path(percG.gain,[0,gainAmt*(.16+vNorm*.26)],[.044,.0008,'exp']);
+    percH.connect(percG).connect(env);
+    percH.start(t0);percH.stop(t0+(.055-age));
+   }
    if(mus > 0.05){
     const rl = ctx.createOscillator(), rg = ctx.createGain();
     rl.frequency.value = 4.5 + mus*3.5; rg.gain.value = 14*mus;
     rl.connect(rg);for(const osc of partials)rg.connect(osc.detune);rl.start(t0);rl.stop(t0+dSec+(bars ? .25 : rel+.05));
    }
-   // Key Click transient
-   const ck = ctx.createBufferSource(), ckF = ctx.createBiquadFilter(), ckG = ctx.createGain();
-   ck.buffer = _getNoiseBuf(ctx); ckF.type='bandpass'; ckF.frequency.value=3400; ckF.Q.value=2.5;
-   ckG.gain.setValueAtTime(gainAmt*(0.24 + vNorm*0.18), t0); ckG.gain.exponentialRampToValueAtTime(0.001, t0+0.014);
-   if(!silent){ck.connect(ckF).connect(ckG).connect(destNode);ck.start(t0);ck.stop(t0+0.02)}
-   flt.frequency.value = cut;
-   env.gain.setValueAtTime(0.001, t0); env.gain.linearRampToValueAtTime(gainAmt*0.8, t0+keysAttack);
-   env.gain.setValueAtTime(gainAmt*0.78, t0+dSec); env.gain.exponentialRampToValueAtTime(0.0008, t0+dSec+Math.min(0.18,rel));
+   if(!silent&&age<.02){
+    const ck=ctx.createBufferSource(),ckF=ctx.createBiquadFilter(),ckG=ctx.createGain();
+    ck.buffer=_getNoiseBuf(ctx);ckF.type='bandpass';ckF.frequency.value=3400;ckF.Q.value=2.5;
+    path(ckG.gain,[0,gainAmt*(.24+vNorm*.18)],[.014,.001,'exp']);
+    ck.connect(ckF).connect(ckG).connect(destNode);ck.start(t0,age);ck.stop(t0+(.02-age));
+   }
+   flt.frequency.value=cut;
+   gate(.8,keysAttack,.78,Math.min(.18,rel));
    for(const osc of partials){osc.start(t0);osc.stop(t0+dSec+.25)}
-   percH.start(t0);percH.stop(t0+.055);
   }else if(m==='accordion'){
    // Cumbia Accordion: 3 detuned Musette reeds + nasal formant + Bellows Breathing Swell!
    const det = 6 + mus*18;
    const fm = ctx.createBiquadFilter(); fm.type='peaking'; fm.frequency.value=1450; fm.Q.value=1.9; fm.gain.value=5.2;
-   flt.frequency.setValueAtTime(clamp(cut*(0.68+vNorm*0.28), 800, 7800), t0);
-   if(dSec > 0.16) flt.frequency.linearRampToValueAtTime(clamp(cut*0.92, 950, 8200), t0 + Math.min(0.14, dSec*0.45));
+   const open=clamp(cut*(.68+vNorm*.28),800,7800);
+   if(len>.16)path(flt.frequency,[0,open],[Math.min(.14,len*.45),clamp(cut*.92,950,8200)]);
+   else flt.frequency.setValueAtTime(open,t0);
    flt.disconnect(); flt.connect(fm).connect(env);
    [-det, 0, det].forEach((dt, idx)=>{
     const o = ctx.createOscillator();
@@ -26998,41 +27069,33 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
     const og = ctx.createGain(); og.gain.value = idx===1?0.46:0.30;
     o.connect(og).connect(flt); o.start(t0); o.stop(t0+dSec+rel+0.05);
    });
-   const atkT = Math.min(p.keysMotion?dSec*.8:Infinity,Math.max(0.018, atk));
-   env.gain.setValueAtTime(0.001, t0);
-   env.gain.linearRampToValueAtTime(gainAmt*0.74, t0 + atkT);
-   if(dSec > atkT + 0.08) env.gain.linearRampToValueAtTime(gainAmt*0.94, t0 + (ctrl?atkT+Math.min(.14,(dSec-atkT)*.6):Math.min(dSec*.6,atkT+.14)));
-   env.gain.setValueAtTime(gainAmt*0.84, t0 + dSec);
-   env.gain.exponentialRampToValueAtTime(0.0008, t0 + dSec + Math.min(0.22, rel));
+   const atkT=Math.min(p.keysMotion?len*.8:Infinity,Math.max(.018,atk));
+   const breath=[[0,.001],[atkT,gainAmt*.74]];
+   if(len>atkT+.08)breath.push([ctrl?atkT+Math.min(.14,(len-atkT)*.6):Math.min(len*.6,atkT+.14),gainAmt*.94]);
+   path(env.gain,...breath,[len,gainAmt*.84,'step'],[len+Math.min(.22,rel),.0008,'exp']);
   }else if(m==='brass'){
    // KORG M1 / Triton Synth Brass: Dual saw + snappy filter envelope + brass pitch blip!
    const dC = 7 + chAmt*10;
    [-dC, dC].forEach(dt=>{
     const o = ctx.createOscillator(); o.type='sawtooth';
-    o.frequency.setValueAtTime(freq*1.012, t0);
-    o.frequency.exponentialRampToValueAtTime(freq, t0+0.028);
+    path(o.frequency,[0,freq*1.012],[.028,freq,'exp']);
     o.detune.value = dt;
     const og = ctx.createGain(); og.gain.value = 0.45;
     o.connect(og).connect(flt); o.start(t0); o.stop(t0+dSec+rel+0.05);
    });
-   flt.frequency.setValueAtTime(420, t0);
-   flt.frequency.exponentialRampToValueAtTime(clamp(cut*(0.78+vNorm*0.28), 1200, 9800), t0 + 0.042);
-   flt.frequency.exponentialRampToValueAtTime(clamp(cut*0.48, 600, 4200), t0 + Math.max(0.12, dSec));
-   env.gain.setValueAtTime(0.001, t0); env.gain.linearRampToValueAtTime(gainAmt*0.86, t0+Math.min(atk,dSec*.85));
-   env.gain.setValueAtTime(gainAmt*0.78, t0+dSec); env.gain.exponentialRampToValueAtTime(0.0008, t0+dSec+Math.min(0.25,rel));
+   path(flt.frequency,[0,420],[.042,clamp(cut*(.78+vNorm*.28),1200,9800),'exp'],[Math.max(.12,len),clamp(cut*.48,600,4200),'exp']);
+   gate(.86,Math.min(atk,len*.85),.78,Math.min(.25,rel));
   }else if(m==='lead'){
    // The entry bend affects the two principal oscillators over 20 ms.
    const startRatio=1+clamp(Number.isFinite(p.bendIn)?p.bendIn:-3,-12,12)/100;
    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), o3 = ctx.createOscillator();
    o1.type='square'; o2.type='sawtooth'; o3.type='triangle';
-   o1.frequency.setValueAtTime(freq*startRatio, t0); o1.frequency.exponentialRampToValueAtTime(freq, t0+0.020);
-   o2.frequency.setValueAtTime(freq*startRatio, t0); o2.frequency.exponentialRampToValueAtTime(freq, t0+0.020);
+   for(const osc of [o1,o2])path(osc.frequency,[0,freq*startRatio],[.02,freq,'exp']);
    o3.frequency.value = freq*2; o2.detune.value = 8 + chAmt*10;
    const g1=ctx.createGain(), g2=ctx.createGain(), g3=ctx.createGain();
    g1.gain.value=0.46; g2.gain.value=0.38; g3.gain.value=0.14;
    flt.frequency.value = clamp(cut*1.12, 1200, 14500);
-   env.gain.setValueAtTime(0.001, t0); env.gain.linearRampToValueAtTime(gainAmt*0.86, t0+Math.min(atk,dSec*.85));
-   env.gain.setValueAtTime(gainAmt*0.80, t0+dSec); env.gain.exponentialRampToValueAtTime(0.0008, t0+dSec+Math.min(0.22,rel));
+   gate(.86,Math.min(atk,len*.85),.80,Math.min(.22,rel));
    o1.connect(g1).connect(flt); o2.connect(g2).connect(flt); o3.connect(g3).connect(flt);
    o1.start(t0); o2.start(t0); o3.start(t0);
    o1.stop(t0+dSec+0.28); o2.stop(t0+dSec+0.28); o3.stop(t0+dSec+0.28);
@@ -27046,10 +27109,8 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
     pn.pan.value = (i-1)*0.55*Math.max(0.25, chAmt); og.gain.value = 0.28;
     o.connect(og).connect(pn).connect(flt); o.start(t0); o.stop(t0+dSec+(ctrl?Math.max(.35,rel):rel)+.1);
    });
-   const sAtk = Math.min(p.keysMotion?dSec*.85:Infinity,Math.max(0.09, atk));
-   env.gain.setValueAtTime(0.001, t0); env.gain.linearRampToValueAtTime(gainAmt*0.78, t0+sAtk);
-   env.gain.setValueAtTime(gainAmt*0.74, t0+Math.max(sAtk+0.01,dSec));
-   env.gain.exponentialRampToValueAtTime(0.0008, t0+dSec+Math.max(0.35,rel));
+   const sAtk=Math.min(p.keysMotion?len*.85:Infinity,Math.max(.09,atk));
+   path(env.gain,[0,.001],[sAtk,gainAmt*.78],[Math.max(sAtk+.01,len),gainAmt*.74,'step'],[len+Math.max(.35,rel),.0008,'exp']);
   }
   const meta={pid:'vkeys',model:m,midi,vel,art,adjustDrawbars};
   return ctrl?ctrl.finish(meta):meta;
@@ -27129,11 +27190,11 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    const src = ctx.createBufferSource(); src.buffer = buf;
    const sub = ctx.createOscillator(), subG = ctx.createGain();
    sub.type='sine'; sub.frequency.value = f; subG.gain.value = steadySubGain;
-   if(!age&&(smooth||slap||pop)){
-    const cents=smooth?-43:pop?36:19;
-    for(const node of [src,sub]){
-     node.detune.setValueAtTime(cents,t0);
-     node.detune.linearRampToValueAtTime(0,t0+(smooth?.083:.018));
+   if((!age||ctrl)&&(smooth||slap||pop)){
+    const cents=smooth?-43:pop?36:19,span=smooth?.083:.018;
+    if(age<span)for(const node of [src,sub]){
+     node.detune.setValueAtTime(cents*(1-age/span),t0);
+     node.detune.linearRampToValueAtTime(0,t0+(span-age));
     }
    }
    if(tech==='slide')glide(sub,src);
@@ -27173,7 +27234,8 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
    const step=roll?clamp((elapsed+dSec)*.25,.025,.06):.028;
    const id=resolvePercArtIdx(p,midi);
    const takes=voiceState.handTakes??=new Uint32Array(16);
-   const first=opts.hitIndex??takes[id];takes[id]=first+parts;
+   const first=opts.hitIndex??takes[id];
+   if(opts.hitIndex==null)takes[id]=first+parts;
    let meta;
    for(let i=0;i<parts;i++){
     const strength=roll?[.45,.62,.78,.96][i]:flam&&!i?.54:1;
@@ -27453,7 +27515,7 @@ function triggerVInstNote(ctx, tr, midi, vel, when, dur, destNode, opts={}){
     if(dSec>fade)env.gain.linearRampToValueAtTime(releaseStart,t0+dSec);
     if(releaseStart>floor)env.gain.exponentialRampToValueAtTime(floor,t0+dSec+rel);
     else env.gain.linearRampToValueAtTime(0,t0+dSec+rel);
-    if(endTrimmed&&playDurSec<dSec+rel&&env.gain.cancelAndHoldAtTime){
+    if((endTrimmed||ctrl&&!p.loopOn)&&playDurSec<dSec+rel&&env.gain.cancelAndHoldAtTime){
      const fade=Math.min(.00075,playDurSec*.1);
      env.gain.cancelAndHoldAtTime(t0+playDurSec-fade);
      env.gain.linearRampToValueAtTime(0,t0+playDurSec);
@@ -47259,7 +47321,8 @@ const _liveDrumChokes=new Map(); // trackId -> Map
 function triggerLiveDrumPad(ctx,tr,pad,vel=105,durSec=null){
  if(!pad||!tr)return null;
  const rack=P.drumRacks[tr.id]||makeDefaultDrumRack();
- const slot=rack.indexOf(pad);
+ // A temporary modulation patch must not reset the round-robin WeakMap.
+ const slot=rack.indexOf(pad),rrPad=pad;
  const motion=UI.autoOff?null:VigilioMod.manual(tr,P,k=>k.startsWith('pad:'+pad.note+':'));
  if(motion){
   pad={...pad,fx:{...pad.fx}};
@@ -47273,13 +47336,13 @@ function triggerLiveDrumPad(ctx,tr,pad,vel=105,durSec=null){
  let cmap=_liveDrumChokes.get(tr.id);
  if(!cmap){cmap=new Map();_liveDrumChokes.set(tr.id,cmap);}
  if(UI.drumDryPreview){
-  return connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,ctx.currentTime,masterIn,{rIn:null,dL:null,offline:false,chokeMap:cmap,manualInput:true});
+  return connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,ctx.currentTime,masterIn,{rIn:null,dL:null,offline:false,chokeMap:cmap,manualInput:true,rrPad});
  }
  const pt=pad.outTarget||'track';
  const lifeSec=Math.max(2.2,(pad.decay||250)/1000+1.6);
  if(pt==='master'){
   ensureMasterRouting(ctx);
-  return connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,ctx.currentTime,masterIn,{rIn:typeof revConv!=='undefined'?revConv:null,dL:typeof dlNodeL!=='undefined'?dlNodeL:null,offline:false,chokeMap:cmap,manualInput:true});
+  return connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,ctx.currentTime,masterIn,{rIn:typeof revConv!=='undefined'?revConv:null,dL:typeof dlNodeL!=='undefined'?dlNodeL:null,offline:false,chokeMap:cmap,manualInput:true,rrPad});
  }
  if(pt.startsWith('bus:')){
   const busTr=P.tracks.find(x=>x.id===pt.slice(4)&&x.kind==='bus');
@@ -47287,7 +47350,7 @@ function triggerLiveDrumPad(ctx,tr,pad,vel=105,durSec=null){
    ensureMasterRouting(ctx);
    const preB=ctx.createGain(), bs=connectBusStripChain(ctx,busTr,masterIn,{offline:false,autoStopSec:lifeSec});
    preB.connect(bs.bIn);
-   const voice=connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,ctx.currentTime,preB,{rIn:typeof revConv!=='undefined'?revConv:null,dL:typeof dlNodeL!=='undefined'?dlNodeL:null,offline:false,chokeMap:cmap,manualInput:true});
+   const voice=connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,ctx.currentTime,preB,{rIn:typeof revConv!=='undefined'?revConv:null,dL:typeof dlNodeL!=='undefined'?dlNodeL:null,offline:false,chokeMap:cmap,manualInput:true,rrPad});
    setTimeout(()=>{try{preB.disconnect();}catch{}},Math.round((lifeSec+0.6)*1000));
    return voice;
   }
@@ -47295,7 +47358,7 @@ function triggerLiveDrumPad(ctx,tr,pad,vel=105,durSec=null){
  const preIn=ctx.createGain();
  const channel=drumChannelAt(tr,slot)||tr;
  const rt=routeLiveNodeThroughTrack(ctx,channel,preIn,{lifeSec,includeReturns:true,offlineQuality:false});
- const voice=connectAndTriggerDrumPad(ctx,channel,rack,pad,vel,durSec,ctx.currentTime,preIn,{rIn:typeof revConv!=='undefined'?revConv:null,dL:typeof dlNodeL!=='undefined'?dlNodeL:null,offline:false,chokeMap:cmap,manualInput:true,trackGated:!(pad.sendA>0||pad.sendB>0)});
+ const voice=connectAndTriggerDrumPad(ctx,channel,rack,pad,vel,durSec,ctx.currentTime,preIn,{rIn:typeof revConv!=='undefined'?revConv:null,dL:typeof dlNodeL!=='undefined'?dlNodeL:null,offline:false,chokeMap:cmap,manualInput:true,rrPad,trackGated:!(pad.sendA>0||pad.sendB>0)});
  setTimeout(()=>{rt.cleanup();},Math.round((lifeSec+0.6)*1000));
  return voice;
 }
@@ -47551,14 +47614,29 @@ window.vdLiveNoteOn=function(keyId,midi,opts={},prepared=false){
   // together, including ConstantSource nodes, so Stop can cancel them as a unit.
   const liveSources=(tr.pluginId==='vpiano'||tr.pluginId==='vguitarpro'||expressiveInstrument(tr.pluginId)||andesFlow(tr))?[]:null;
   const rt=routeLiveNodeThroughTrack(ctx,tr,gateEnv,{lifeSec:liveSources?0:holdSec+1.2,includeReturns:true,offlineQuality:false});
+  const monitorVoices=!liveSources&&['vkeys','vbass','vperc','vsampler'].includes(tr.pluginId)?[]:null;
   const metas=[];
   evs.forEach((ev,ci)=>{
-   const mInfo=triggerVInstNote(ctx,tr,ev.p,ev.v||vel,ctx.currentTime,holdSec,gateEnv,{bpm:P.bpm,chordIdx:ci,chordLen:evs.length,offline:false,art:opts.art||ev.art||'',held:true,noteParams,input:opts.windInput,slideFrom:opts.slideFrom,string:opts.guitarString,channel:opts.channel,liveSources,_captured:!!liveSources});
+   const mInfo=triggerVInstNote(ctx,tr,ev.p,ev.v||vel,ctx.currentTime,holdSec,gateEnv,{bpm:P.bpm,chordIdx:ci,chordLen:evs.length,offline:false,art:opts.art||ev.art||'',held:true,noteParams,input:opts.windInput,slideFrom:opts.slideFrom,string:opts.guitarString,channel:opts.channel,liveSources,monitorVoices,_captured:!!liveSources});
    metas.push(mInfo);
    window.vdLiveTelemetry?.setManual(tr.id,kid+'_'+ci,ev.p,true,{vel:ev.v||vel,chordIdx:ci,chordLen:evs.length,art:ev.art||mInfo?.art||'',hocketSide:mInfo?.hocketSide||'',meta:mInfo});
    window.vdNotifyInstVisual?.(tr.id,ev.p,true,{vel:ev.v||vel,chordIdx:ci,chordLen:evs.length,meta:mInfo});
   });
   let rtCleanup=rt.cleanup;
+  if(monitorVoices?.length)rtCleanup=()=>{
+   // Key-up already faded the shared gate. Retire only this key's sources,
+   // leaving the insert/return tails and other held keys intact.
+   for(const entry of monitorVoices){
+    _vdLiveVoiceCtxMap.get(ctx)?.delete(entry);
+    entry.gate?.disconnect();
+    for(const node of entry.nodes){
+     try{node.stop();}catch{}
+     node.disconnect();
+    }
+   }
+   monitorVoices.length=0;
+   rt.cleanup();
+  };
   if(liveSources){
    const entry={gate:gateEnv,nodes:liveSources,trackId:tr.id,stopAt:Infinity,mix:rt.fader?rt:null};
    let disposed=false;
