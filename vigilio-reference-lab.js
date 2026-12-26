@@ -1,4 +1,4 @@
-/* Vigilio Reference Lab v246 */
+/* Vigilio Reference Lab v247 */
 window.VigilioReferenceLab=(()=>{
  'use strict';
  const db=v=>20*Math.log10(Math.max(1e-6,v));
@@ -94,11 +94,17 @@ window.VigilioReferenceLab=(()=>{
  }
  // Compare integrated stereo power, not a mono sum (anti-phase material matters).
  const edges=[25,60,120,250,500,1000,2000,4000,8000,16000,20000];
- function balance(ch,sr,level){
-  const size=sr>=80000?8192:4096,bins=new Float64Array(edges.length-1);
+ function spectralWorkspace(sr){
+  const size=sr>=80000?8192:4096;
   const win=Float64Array.from({length:size},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/size));
-  const real=new Float64Array(size),imag=new Float64Array(size);
-  const span=Math.max(0,ch[0].length-size),frames=Math.min(96,1+Math.ceil(span/(size/2)));
+  return {size,win,real:new Float64Array(size),imag:new Float64Array(size)};
+ }
+ function balance(ch,sr,level,limit=96,workspace=spectralWorkspace(sr),framesOut=null){
+  const bins=new Float64Array(edges.length-1),{size,win,real,imag}=workspace;
+  const span=Math.max(0,ch[0].length-size),frames=Math.min(limit,1+Math.ceil(span/(size/2)));
+  // Keep time and frequency positions paired. Two signals at opposite
+  // ends of the same octave need not compete for the same spectral bins.
+  if(framesOut)framesOut.fill(0);
   for(const x of ch)for(let k=0;k<frames;k++){
    const offset=Math.round(k*span/Math.max(1,frames-1));
    for(let i=0;i<size;i++)real[i]=(x[offset+i]||0)*win[i];
@@ -108,10 +114,90 @@ window.VigilioReferenceLab=(()=>{
     const hz=i*sr/size;
     while(hz>=edges[band+1])band++;
     if(band>=bins.length)break;
-    bins[band]+=real[i]**2+imag[i]**2;
+    const power=real[i]**2+imag[i]**2;
+    bins[band]+=power;
+    if(framesOut)framesOut[k*size/2+i]+=power*level*level/ch.length;
    }
   }
   return bins.map(v=>db(Math.sqrt(v*2/(size*size*.375*frames*ch.length))*level));
+ }
+ // Estimate shared energy at matching times. Reference A and master B
+ // are alternative mixes, so masking scores are only shown for two stems.
+ function spectralSlice(pair,sr,gains,workspace=spectralWorkspace(sr),mask=true){
+  const half=workspace.size/2;
+  if(mask)workspace.probes??=[new Float64Array(6*half),new Float64Array(6*half)];
+  const values=pair.map((channels,k)=>balance(channels,sr,gains[k],6,workspace,mask?workspace.probes[k]:null));
+  const top=Math.max(...values[0],...values[1]);
+  return Array.from(values[0],(a,i)=>{
+   const b=values[1][i],low=Math.min(a,b),delta=b-a;
+   const valid=Math.max(a,b)>-78,shared=clamp((low-Math.max(-78,top-36))/30,0,1);
+   let score=0;
+   if(mask&&shared>0){
+    const [x,y]=workspace.probes;
+    let overlap=0,total=0;
+    const start=Math.ceil(edges[i]*workspace.size/sr),end=Math.min(half,Math.ceil(edges[i+1]*workspace.size/sr));
+    for(let k=0;k<6;k++)for(let j=k*half+start;j<k*half+end;j++){
+     overlap+=Math.min(x[j],y[j]);total+=x[j]+y[j];
+    }
+    score=shared*Math.sqrt(2*overlap/Math.max(1e-20,total));
+   }
+   return {a,b,delta,valid,score};
+  });
+ }
+ async function drawBands(box,pair,sr,gains,intervals,mask,current,choose){
+  const count=edges.filter(f=>f<sr/2&&f<20000).length;
+  const workspace=spectralWorkspace(sr);
+  const slices=[],rows=[],info=box.querySelector('output'),body=box.querySelector('section');
+  body.replaceChildren();info.textContent='Analizando…';
+  let best=-1,summary='Sin energía suficiente';
+  for(let j=0;j<intervals.length;j++){
+   if(!(j%2))await new Promise(done=>setTimeout(done,0));
+   if(!current())return;
+   const [l,r]=intervals[j];
+   slices.push(spectralSlice(pair.map(ch=>ch.map(x=>x.subarray(l,r))),sr,gains,workspace,mask));
+  }
+  const describe=(i,j)=>{
+   const [l,r]=intervals[j],x=slices[j][i];
+   const band=edges[i]+'–'+Math.min(edges[i+1],sr/2)+' Hz';
+   const time=(l/sr).toFixed(2)+'–'+(r/sr).toFixed(2)+' s';
+   return time+' · '+band+' · '+(!x.valid?'Silencio':mask?
+    'Coincidencia '+Math.round(100*x.score)+' % · '+x.a.toFixed(1)+' / '+x.b.toFixed(1)+' dB':
+    'B − A '+clamp(x.delta,-99,99).toFixed(1)+' dB');
+  };
+  for(let i=count-1;i>=0;i--){
+   const row=document.createElement('div'),label=document.createElement('span');
+   label.textContent=(edges[i]>=1000?edges[i]/1000+'k':edges[i])+' Hz';row.append(label);
+   const strip=document.createElement('div');strip.tabIndex=0;strip.setAttribute('role','slider');
+   strip.setAttribute('aria-label','Tiempo · '+label.textContent);strip.setAttribute('aria-valuemin','0');
+   strip.setAttribute('aria-valuemax',intervals.length-1);
+   let index=0;
+   const point=j=>{
+    index=clamp(j,0,intervals.length-1);
+    for(const other of rows)other.children[1].removeAttribute('data-point');
+    strip.dataset.point='';strip.style.setProperty('--point',100*(index+.5)/intervals.length+'%');
+    strip.setAttribute('aria-valuenow',index);
+    const msg=describe(i,index);strip.setAttribute('aria-valuetext',msg);info.textContent=msg;
+   };
+   const inspect=e=>point(Math.floor((e.clientX-strip.getBoundingClientRect().left)/strip.clientWidth*intervals.length));
+   strip.onpointermove=inspect;
+   strip.onclick=e=>{inspect(e);choose?.(i,index);};
+   strip.onfocus=()=>point(index);
+   strip.onkeydown=e=>{
+    if(e.key==='Enter'){choose?.(i,index);return;}
+    const j=({ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:intervals.length-1})[e.key];
+    if(j!=null){e.preventDefault();point(j);}
+   };
+   for(let j=0;j<slices.length;j++){
+    const cell=document.createElement('span'),x=slices[j][i];
+    const amount=mask?x.score:x.valid?Math.min(1,Math.abs(x.delta)/12):0;
+    if(amount>0&&amount>best){best=amount;summary=describe(i,j);}
+    cell.style.background=mask?'#ed83bb':x.delta>0?'#ffa769':'#73d9ff';
+    cell.style.opacity=amount;strip.append(cell);
+   }
+   strip.setAttribute('aria-valuenow',0);row.append(strip);rows.push(row);
+  }
+  body.replaceChildren(...rows);
+  info.textContent=best<0?(mask?'Sin coincidencias relevantes':'Sin diferencias relevantes'):summary;
  }
  function showMatch(box,clips,gains,sr){
   const [a,b]=clips.map((ch,i)=>balance(ch,sr,gains[i]));
@@ -202,6 +288,14 @@ window.VigilioReferenceLab=(()=>{
    #vdMatchLab .match-row div{background:#070e16}
    #vdMatchLab .match-row div span{display:block;height:4px;background:#73d9ff}
    #vdMatchLab .match-row div span+span{background:#ffa769;margin-top:2px}
+   #vdMatchLab .spectral-map{margin:10px 0}
+   #vdMatchLab .spectral-map section>div{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:5px;text-align:right;font:10px monospace;margin:2px 0}
+   #vdMatchLab .spectral-map [role=slider]{display:flex;height:17px;background:#182536;position:relative;cursor:crosshair}
+   #vdMatchLab .spectral-map [role=slider]>span{flex:1;pointer-events:none}
+   #vdMatchLab [data-point]::after{content:'';position:absolute;inset:0 auto 0 var(--point);border-left:1px solid white}
+   #vdMatchLab .spectral-map output{font-size:12px}
+   #vdMatchLab [data-mask] select{max-width:100%;flex:1;min-width:110px}
+   @media(pointer:coarse){#vdMatchLab .spectral-map [role=slider]{height:27px}}
   </style>
   <header><b>Reference Lab</b><button data-close>Cerrar ✕</button></header>
   <div class="ctrl"><button data-file>Cargar referencia A</button><input hidden type="file" accept="audio/*"><span data-name style="overflow-wrap:anywhere"></span></div>
@@ -219,15 +313,54 @@ window.VigilioReferenceLab=(()=>{
    <small>Δ RMS · B respecto a A · ±12 dB · elige un tramo</small>
    <div data-segments style="display:flex;align-items:stretch;height:46px;background:#0a111b"></div>
    <output data-compare></output></section>
+  <div class="spectral-map" data-heat hidden>
+   <b>Balance por tiempo y frecuencia</b>
+   <div><small>Azul · domina A　 Naranja · domina B　 ±12 dB</small></div>
+   <section></section><output></output><small>Selecciona una celda para escuchar su banda y tramo. Flechas y Enter con teclado. Se muestrean hasta seis ventanas por tramo.</small>
+  </div>
   <output data-dynamics></output>
   <output role="status"></output><section data-tonal></section>
+  <details data-mask hidden><summary>Enmascaramiento entre pistas</summary>
+   <p>Usa el inicio de B y la duración indicados arriba. Mantiene los niveles de cada pista sin retornos. Elige dos pistas que suenen al mismo tiempo.</p>
+   <div class="ctrl"><select aria-label="Pista 1"></select><select aria-label="Pista 2"></select><button data-check>Analizar pistas</button></div>
+   <div class="spectral-map"><section></section><output></output></div>
+   <small>Rosa indica energía de nivel similar en las mismas frecuencias y ventanas de tiempo. Se muestrean hasta seis ventanas por tramo. La coincidencia es un indicio de posible enmascaramiento. Comprueba la mezcla antes de recortar.</small>
+  </details>
   <small>B es una captura del máster. Vuelve a prepararla si editas el proyecto. Δ incluye diferencias de fase y tiempo. La referencia queda fuera de la exportación.</small>`;
   document.body.append(ui);
   const el=s=>ui.querySelector(s),status=el('[role=status]'),info=el('[data-info]'),line=el('i');
   const [a,b,d]=ui.querySelectorAll('input[type=number]'),buttons=[...ui.querySelectorAll('[data-take]')];
   a.value=options.offset.toFixed(3);b.value=options.start.toFixed(3);d.value=clamp(options.length||4,.5,120).toFixed(3);
   const band=el('[data-band]'),part=el('[data-window]'),dyn=el('[data-dynamics]');
-  let whole,windows=[];
+  let whole,windows=[],revision=0;
+  const mask=el('[data-mask]'),check=el('[data-check]'),heat=el('[data-heat]');
+  if(options.sources?.length>1&&options.stems){
+   mask.hidden=false;
+   const picks=[...mask.querySelectorAll('select')];
+   const reset=()=>{
+    revision++;mask.querySelector('section').replaceChildren();mask.querySelector('output').textContent='';
+   };
+   picks.forEach((pick,i)=>{
+    for(const item of options.sources)pick.add(new Option(item.name,item.i));
+    pick.selectedIndex=i;pick.onchange=reset;
+   });
+   check.onclick=async()=>{
+    reset();
+    const id=revision,indices=picks.map(x=>+x.value),out=mask.querySelector('output');
+    const current=()=>ui.open&&revision===id;
+    try{
+     if(indices[0]===indices[1])throw Error('Selecciona dos pistas distintas.');
+     if([b,d].some(x=>!Number.isFinite(x.valueAsNumber)||!x.checkValidity()))throw Error('Revisa el tramo de B.');
+     stop();check.disabled=el('[data-file]').disabled=el('[data-render]').disabled=true;out.textContent='Preparando las dos pistas…';
+     const {pair,sr}=await options.stems(b.valueAsNumber,d.valueAsNumber,indices,current);
+     if(!current())return;
+     const n=Math.min(pair[0][0].length,pair[1][0].length),count=clamp(Math.floor(n/(sr*.25)),1,96);
+     await drawBands(mask,pair,sr,[1,1],Array.from({length:count},(_,i)=>[Math.floor(n*i/count),Math.floor(n*(i+1)/count)]),true,current);
+    }catch(e){if(current())out.textContent=e.message;}
+    finally{check.disabled=el('[data-file]').disabled=el('[data-render]').disabled=false;}
+   };
+   for(const field of [b,d])field.addEventListener('input',reset);
+  }
   function timeline(){
    const box=el('[data-segments]'),timeline=el('[data-timeline]'),label=el('[data-compare]');
    box.replaceChildren();label.textContent='';timeline.hidden=!windows.length;
@@ -271,6 +404,7 @@ window.VigilioReferenceLab=(()=>{
    buttons.forEach(btn=>btn.setAttribute('aria-pressed','false'));
   }
   function clear(){
+   heat.hidden=true;heat.querySelector('section').replaceChildren();
    ++token;stop();whole=clips=null;windows=[];dyn.textContent='';el('[data-timeline]').hidden=true;el('[data-segments]').replaceChildren();
    band.disabled=part.disabled=true;band.length=part.length=1;el('[data-tonal]').replaceChildren();
    buttons.forEach(btn=>btn.disabled=true);info.textContent='Prepara los fragmentos para comparar.';
@@ -280,14 +414,14 @@ window.VigilioReferenceLab=(()=>{
   file.onchange=async()=>{
    const f=file.files[0];if(!f)return;el('[data-file]').disabled=true;
    clear();ref=null;el('[data-name]').textContent='Sin archivo';const id=token;file.value='';status.textContent='Decodificando…';
-   const render=el('[data-render]');render.disabled=true;
+   const render=el('[data-render]');render.disabled=check.disabled=true;
    try{
     const buf=await window.vdGetMasterCtx().decodeAudioData(await f.arrayBuffer());
     if(id!==token)return;
     ref={channels:[buf.getChannelData(0),buf.getChannelData(buf.numberOfChannels>1?1:0)],sr:buf.sampleRate};
     el('[data-name]').textContent=f.name;status.textContent='';
    }catch{if(id===token)status.textContent='No se pudo leer el archivo.';}
-   finally{render.disabled=false;el('[data-file]').disabled=false;}
+   finally{render.disabled=check.disabled=false;el('[data-file]').disabled=false;}
   };
   for(const field of [a,b,d,el('[data-align]')])field.oninput=()=>{if(ref)clear();};
   el('[data-render]').onclick=async e=>{
@@ -296,7 +430,7 @@ window.VigilioReferenceLab=(()=>{
     if(!ref)throw Error('Carga una referencia de audio.');
     const sr=ref.sr,len=d.valueAsNumber,start=Math.round(sr*a.valueAsNumber),n=Math.round(len*sr);
     if([a,b,d].some(x=>!Number.isFinite(x.valueAsNumber)||!x.checkValidity())||start+n>ref.channels[0].length)throw Error('Revisa los tiempos. Selecciona entre 0,5 y 120 s dentro de ambos audios.');
-    btn.disabled=true;el('[data-file]').disabled=true;status.textContent='Procesando solo el fragmento…';
+    btn.disabled=check.disabled=true;el('[data-file]').disabled=true;status.textContent='Procesando solo el fragmento…';
     const {chans,report}=await options.mix(b.valueAsNumber,len,sr);
     if(id!==token)return;
     const ext=ref.channels.map(ch=>ch.subarray(start,start+n));
@@ -325,10 +459,15 @@ window.VigilioReferenceLab=(()=>{
     }
     band.disabled=false;part.disabled=!windows.length;timeline();
     chooseWindow();
+    heat.hidden=false;
+    drawBands(heat,whole,sr,gains,windows.length?windows:[[0,size]],false,()=>id===token&&ui.open,(i,j)=>{
+     band.value=String(i);part.value=windows.length?String(j):'-1';part.onchange({target:part});
+    }).catch(e=>{if(token===id)heat.querySelector('output').textContent=e.message;});
+    if(id!==token)return;
     status.textContent='Escucha a '+(measurements[0].lufsI+db(gains[0])).toFixed(1)+' LUFS · '+sync+' · '+report.clippedSamples+' muestras recortadas en B';
     buttons.forEach(button=>button.disabled=false);
    }catch(err){if(id===token)status.textContent=err.message;}
-   finally{btn.disabled=false;el('[data-file]').disabled=false;}
+   finally{btn.disabled=check.disabled=false;el('[data-file]').disabled=false;}
   };
   function move(){if(!audio)return;line.style.left=100*audio.position()+'%';af=requestAnimationFrame(move);}
   buttons.forEach((btn,k)=>btn.onclick=async()=>{
@@ -355,9 +494,9 @@ window.VigilioReferenceLab=(()=>{
    if(k>=0)buttons[k].click();
   };
   el('[data-stop]').onclick=stop;el('[data-close]').onclick=()=>ui.close();
-  ui.onclose=()=>{clear();ref=null;ui.remove();};
+  ui.onclose=()=>{revision++;clear();ref=null;ui.remove();};
   ui.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')ui.close();};
   ui.showModal();
  }
- return Object.freeze({open,describe,match,balance,phase,dynamics});
+ return Object.freeze({open,describe,match,balance,phase,dynamics,spectralSlice});
 })();

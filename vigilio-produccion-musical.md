@@ -760,6 +760,9 @@ Abre el menú contextual de una perilla compatible o de su carril y elige **Edit
 - **Fuente MIDI.** En reproducción elige la pista y las notas antes o después de los MIDI FX. El selector del propio rack lee la entrada para evitar ciclos. En Session se leen los clips lanzados. Para tocar en directo usa la propia pista. La modulación del mezclador es compartida y algunos instrumentos leen parámetros solo al iniciar cada nota.
 - **Step Sequencer.** Dibuja de 1 a 32 niveles o empieza con un patrón. La división indica cuánto dura un paso. Con 16 pasos a 1/16 completas un compás de 4/4. Cambia el sentido, ajusta swing, acorta el tramo activo con gate o enlaza niveles con slide. En la gráfica usa ← y → para elegir el paso y ↑ y ↓ para editarlo. Vincula uno o varios destinos compatibles y pulsa **Aplicar y seguir**.
 - **Shaper MIDI.** Cambia Transporte a Shaper MIDI, elige la pista del arreglo y filtra por número MIDI y velocity mínima. Con una curva de 1/4, cada nota válida vuelve al principio de la forma. Al terminar vuelve al valor base o repite si activas Repetir. Puedes elegir Notas del clip o Después de MIDI FX y capas. Para evitar ciclos, un Shaper MIDI que mueve el selector de notas toma el disparo de las notas originales para ese destino. El disparo del Shaper usa Arrangement y no recibe directamente el teclado externo mientras tocas.
+- **EQ Eight.** Selecciona una banda, congela el analizador y pulsa un pico para situar la frecuencia. Ajusta la ganancia de oído. La resolución FFT cambia el análisis visual. Mantén `phaseMode: "minimum"` para grabar, usar dinámica o escuchar una banda sola. Para mezclar en paralelo prueba `"linear"` con bandas estáticas y compara los ataques. El filtro de fase lineal tiene longitud finita, puede producir un eco previo y aproxima peor las curvas muy estrechas en graves.
+- **V-Resonance.** Prueba una voz con `lowHz: 1500`, `highHz: 6000` y `depth: 3`. Escucha Delta durante la reproducción. Si retira consonantes, sube la protección de ataques. La reducción se aplica por igual a izquierda y derecha. Tanto V-Resonance como EQ Eight lineal requieren AudioWorklet y añaden cada uno 2048 muestras a 48 kHz (42,67 ms) o 4096 a 96 kHz, compensadas en la exportación.
+- **Dynamic EQ Pro.** Para dar presencia a frases suaves, activa B2, prueba `b1under: -36`, `b1liftDb: 3`, `b1lowRatio: 2` y `b1noiseFloor: -70`. Deja el umbral inferior por debajo del superior. Usa rango inferior negativo para expandir. Con `b1keyHz` y `b1keyQ` en cero el detector sigue la banda. Puedes fijarlos por separado para disparar el cambio con otra zona de la señal.
 - **Dinámica avanzada.** En Device Chain añade Dynamic EQ Pro (dyneq), Transient Shaper Pro (transient), Multiband Dynamics (multidyn) o Glue Compressor Pro (gluebus). Se pueden insertar también en ramas o en Master FX. Requieren AudioWorklet. Conserva los efectos anteriores para reproducir mezclas antiguas. En pista, mantén los botones de escucha durante la reproducción. Se sueltan al dejar de pulsar y quedan fuera del render. Los indicadores muestran el cambio dinámico de la banda antes de Mix y ganancia de salida.
 - **Detector.** En pista elige una fuente interna o usa una pista externa en EQ, Transient y Glue. En el EQ activa B1–B4 por separado. Usa Filtro solo para localizar el problema. El rango con signo limita la corrección sobre el umbral. RMS al 0 % detecta pico y al 100 % usa potencia media. Compara Attack y Sustain con Diferencia para separar el golpe de la cola. En Glue empieza con una reducción de 1 a 2 dB y compara a igual nivel.
 - **Multibanda.** Solo banda aísla una de 2 a 6 bandas. Los cruces interiores se acotan entre los extremos para impedir inversiones. Las pestañas indican los cortes efectivos en Hz. Ratio controla la compresión superior y Bajos niveles actúa bajo el umbral inferior, que queda acotado al superior. Usa valores positivos para recuperar detalle y negativos para expandir. Cantidad interpola sobre las ramas con fase compensada. La suma plana conserva la magnitud pero gira la fase. Para comparar con la ruta original usa bypass.
@@ -798,6 +801,7 @@ Abre el menú contextual de una perilla compatible o de su carril y elige **Edit
 - **Drum Rack.** Ordena seis golpes de suave a fuerte, selecciona dos tomas por nivel y pulsa Distribuir 1–127. Barajar por capa recorre las tomas de cada nivel sin repetir la frontera. Usa ida y vuelta para un redoble regular. Un hat cerrado en el mismo grupo del abierto puede cortarlo en 35 ms. Aplicar al grupo copia alternancia, polifonía y duración de cierre, sin sustituir sonidos ni niveles.
 - **Vientos y guitarra.** Con detalle acústico prueba Columna de aire y compara un ataque suave con uno acentuado sobre la misma nota. En V-Guitar Pro activa interpretación avanzada y Cuerda viva. Prueba hammer-on y pull-off en la misma cuerda y verifica los avisos de digitación. Para tomas propias usa Muestras y nombres como Emily_E2_v1_rr1.flac, con intensidades v1 a v4 y alternancias rr1 a rr3.
 - **Mezcla.** EQ Eight muestra la fase de la curva base en la banda seleccionada y el desplazamiento dinámico con el seguidor activo. Para Glue Compressor Pro compara una ventana RMS de 8 y 30 ms y añade Calidez con moderación. En Multiband Dynamics, Suma directa conserva la fase con ganancias unitarias y cruces suaves. Conserva LR 24 para aislar bandas con más pendiente. En Saturator combina Peso con A/B para estimar la compensación y comprueba el nivel real después. En Cámara · Cinta ajusta el tiempo de eco durante una cola para escuchar la transición.
+- **Reference Lab por tiempo y banda.** Compara la misma frase en A y B. Elige una celda del mapa para revisar el momento y la banda. Para buscar enmascaramiento elige dos pistas del proyecto que suenen juntas, por ejemplo bajo y bombo. Se analizan sus señales sin retornos y a su nivel de mezcla. La coincidencia espectral es una pista para la escucha, también puede ser intencional. Comprueba el resultado en contexto antes de recortar.
 - **Reference Lab.** El gráfico de Δ RMS permite elegir una ventana y comparar B respecto a A. Alinea la misma frase de 0,5 a 120 s, prepara A/B y escucha el tramo completo. Pulsa la banda de 60–120 Hz para comparar el bajo y vuelve a pulsarla para oír todo el espectro. Comparar tramo mantiene la ganancia de la frase. La cresta mide pico respecto al RMS y la correlación L/R ayuda a anticipar cancelaciones en mono. Ambas medidas usan el tramo a banda completa. La alineación analiza la sección con energía común, incluso después de un silencio. Si el resultado es ambiguo se conserva la posición. Revisa la polaridad antes de interpretar Δ.
 - **V-Brass y V-Woodwinds.** Abre Gestos. Prueba dos notas legato en el mismo canal con Enlace en 30 ms y Crecimiento en +25 %. Ajusta Soplo inicial para el ataque y Entrada vib. para desarrollar el vibrato después del retardo. Mientras sostienes la tecla puedes cambiar Crecimiento y la entrada del vibrato. Caída regula Fall y Doit al soltarla. Enlace y Soplo inicial actúan en el ataque siguiente. Usa canales separados para voces independientes y mantén el orden de las voces de cada acorde.
 - **Semilla de reproducción y exportación.** Junto a Reference Lab, prueba 73 y guarda el proyecto. Estabiliza las fuentes aleatorias de Vigilio Synth en Arrangement y Session y el dither de los WAV enteros de máster, stems, pads y clips editados. En los clips MIDI, una semilla fija conserva el orden de las tomas de Drum Rack, V-Sampler y V-Piano y la variación de la cuerda de V-Latin Bass. Prueba tres golpes seguidos, toca el pad y vuelve a reproducir desde el segundo golpe. Las tomas se siguen alternando dentro del clip. Se respetan las semillas explícitas. Cero conserva el comportamiento anterior. Repite el mismo rango, frecuencia y ajustes. El cuadro de exportación puede reutilizar el PCM mientras quepa en caché y no edites el proyecto. Comprueba renders independientes con Null Test. Pueden quedar diferencias numéricas y las pistas congeladas conservan el audio previo.
@@ -1307,8 +1311,9 @@ En el JSON, guarda cada control en `devices[].params` del dispositivo correspond
 
 | Dispositivo | Claves verificadas en el estado |
 |---|---|
-| EQ Eight (eq8) | `mode, audition, autoGain, bands[].on/t/f/g/q/tg` |
+| EQ Eight (eq8) | `mode, phaseMode, fftSize, audition, autoGain, bands[].on/t/f/g/q/tg` |
 | V-Bass Harmonics (bassharm) | `frequency, amount, even, listen` |
+| V-Resonance (resonance) | `depth, threshold, amount, mix, lowHz, highHz, width, floor, attack, release, guard, focus` |
 | V-Rider (rider) | `targetDb, rise, cut, response, floorDb, mix, writtenDb, read, phrase, pauseMs, breath, follow, refDb` |
 | V-Tape (tape) | `drive, memory, ips, gap, spacing, outDb, mix` |
 | Glue Comp (comp) | `model, scMode, threshold, ratio, attack, release, makeup, mix, knee, scHpf, rmsMs, lookahead, holdMs, stereoMode, stereoLink, autoGain, sc0Hz…sc5Q` |
@@ -1969,7 +1974,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1080 parámetros de 40 familias en v246. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1118 parámetros de 41 familias en v247. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -2689,13 +2694,15 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | velFilter | Vel → filtro | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | keyFilter | Tecla → filtro | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 
-#### EQ Eight · eq8 · 3
+#### EQ Eight · eq8 · 5
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | precisionGain | Cambiar el cálculo de Auto-G. Original conserva el ajuste del proyecto | boolean | — | — | true | — | No | — |
-| autoGain | — | boolean | — | — | false | — | No | — |
-| mode | — | string | — | — | "stereo" | stereo · ms | No | — |
+| autoGain | Auto-G | boolean | — | — | false | — | No | — |
+| phaseMode | Fase | string | — | — | "minimum" | minimum · linear | No | — |
+| fftSize | Resolución FFT | number | — | — | 2048 | 1024 · 2048 · 4096 · 8192 | No | — |
+| mode | Modo | string | — | — | "stereo" | stereo · ms | No | — |
 
 #### Glue Comp · comp · 34
 
@@ -2940,7 +2947,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | freq | Frecuencia | number · Hz | 25 a 18000 | 1 | 300 | — | Sí | — |
 | q | Q | number | 0.1 a 8 | 0.01 | 0.7 | — | Sí | — |
 
-#### Dynamic EQ Pro · dyneq · 36
+#### Dynamic EQ Pro · dyneq · 60
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2956,6 +2963,12 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | b0range | 1 · Rango | number · dB | -18 a 12 | 0.5 | -5 | — | Sí | — |
 | b0attack | 1 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
 | b0release | 1 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b0under | 1 · Umbral inf. | number · dB | -84 a 0 | 0.5 | -42 | — | Sí | — |
+| b0liftDb | 1 · Rango inf. | number · dB | -18 a 12 | 0.5 | 0 | — | Sí | — |
+| b0lowRatio | 1 · Ratio inf. | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
+| b0keyHz | 1 · SC Hz | number · Hz | 0 a 20000 | 1 | 0 | — | Sí | — |
+| b0keyQ | 1 · SC Q | number | 0 a 16 | 0.05 | 0 | — | Sí | — |
+| b0noiseFloor | 1 · Piso | number · dB | -110 a -40 | 0.5 | -84 | — | Sí | — |
 | b1on | 2 · Activa | number | 0 a 1 | 1 | 1 | — | Sí | — |
 | b1freq | 2 · Frecuencia | number · Hz | 25 a 20000 | 1 | 320 | — | Sí | — |
 | b1q | 2 · Q | number | 0.25 a 16 | 0.05 | 1.4 | — | Sí | — |
@@ -2964,6 +2977,12 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | b1range | 2 · Rango | number · dB | -18 a 12 | 0.5 | -5 | — | Sí | — |
 | b1attack | 2 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
 | b1release | 2 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b1under | 2 · Umbral inf. | number · dB | -84 a 0 | 0.5 | -42 | — | Sí | — |
+| b1liftDb | 2 · Rango inf. | number · dB | -18 a 12 | 0.5 | 0 | — | Sí | — |
+| b1lowRatio | 2 · Ratio inf. | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
+| b1keyHz | 2 · SC Hz | number · Hz | 0 a 20000 | 1 | 0 | — | Sí | — |
+| b1keyQ | 2 · SC Q | number | 0 a 16 | 0.05 | 0 | — | Sí | — |
+| b1noiseFloor | 2 · Piso | number · dB | -110 a -40 | 0.5 | -84 | — | Sí | — |
 | b2on | 3 · Activa | number | 0 a 1 | 1 | 0 | — | Sí | — |
 | b2freq | 3 · Frecuencia | number · Hz | 25 a 20000 | 1 | 2800 | — | Sí | — |
 | b2q | 3 · Q | number | 0.25 a 16 | 0.05 | 1.4 | — | Sí | — |
@@ -2972,6 +2991,12 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | b2range | 3 · Rango | number · dB | -18 a 12 | 0.5 | -5 | — | Sí | — |
 | b2attack | 3 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
 | b2release | 3 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b2under | 3 · Umbral inf. | number · dB | -84 a 0 | 0.5 | -42 | — | Sí | — |
+| b2liftDb | 3 · Rango inf. | number · dB | -18 a 12 | 0.5 | 0 | — | Sí | — |
+| b2lowRatio | 3 · Ratio inf. | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
+| b2keyHz | 3 · SC Hz | number · Hz | 0 a 20000 | 1 | 0 | — | Sí | — |
+| b2keyQ | 3 · SC Q | number | 0 a 16 | 0.05 | 0 | — | Sí | — |
+| b2noiseFloor | 3 · Piso | number · dB | -110 a -40 | 0.5 | -84 | — | Sí | — |
 | b3on | 4 · Activa | number | 0 a 1 | 1 | 0 | — | Sí | — |
 | b3freq | 4 · Frecuencia | number · Hz | 25 a 20000 | 1 | 7300 | — | Sí | — |
 | b3q | 4 · Q | number | 0.25 a 16 | 0.05 | 1.4 | — | Sí | — |
@@ -2980,6 +3005,29 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | b3range | 4 · Rango | number · dB | -18 a 12 | 0.5 | -5 | — | Sí | — |
 | b3attack | 4 · Attack | number · ms | 0.1 a 200 | 0.1 | 10 | — | Sí | — |
 | b3release | 4 · Release | number · ms | 5 a 2000 | 1 | 140 | — | Sí | — |
+| b3under | 4 · Umbral inf. | number · dB | -84 a 0 | 0.5 | -42 | — | Sí | — |
+| b3liftDb | 4 · Rango inf. | number · dB | -18 a 12 | 0.5 | 0 | — | Sí | — |
+| b3lowRatio | 4 · Ratio inf. | number · :1 | 1 a 20 | 0.1 | 2 | — | Sí | — |
+| b3keyHz | 4 · SC Hz | number · Hz | 0 a 20000 | 1 | 0 | — | Sí | — |
+| b3keyQ | 4 · SC Q | number | 0 a 16 | 0.05 | 0 | — | Sí | — |
+| b3noiseFloor | 4 · Piso | number · dB | -110 a -40 | 0.5 | -84 | — | Sí | — |
+
+#### V-Resonance · resonance · 12
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| depth | Máximo | number · dB | 0 a 24 | 0.5 | 6 | — | Sí | — |
+| threshold | Relieve | number · dB | 0 a 30 | 0.5 | 10 | — | Sí | — |
+| amount | Intensidad | number · % | 0 a 100 | 1 | 45 | — | Sí | — |
+| mix | Mezcla | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| lowHz | Desde | number · Hz | 30 a 18000 | 5 | 180 | — | Sí | — |
+| highHz | Hasta | number · Hz | 100 a 22000 | 5 | 14500 | — | Sí | — |
+| width | Ancho | number · bins | 1 a 8 | 1 | 2 | — | Sí | — |
+| floor | Piso | number · dB | -110 a -24 | 1 | -72 | — | Sí | — |
+| attack | Ataque | number · ms | 1 a 200 | 1 | 30 | — | Sí | — |
+| release | Release | number · ms | 10 a 1500 | 1 | 150 | — | Sí | — |
+| guard | Transitorios | number · % | 0 a 100 | 1 | 60 | — | Sí | — |
+| focus | Entorno | number · % | 5 a 50 | 1 | 20 | — | Sí | — |
 
 #### Transient Shaper Pro · transient · 43
 
