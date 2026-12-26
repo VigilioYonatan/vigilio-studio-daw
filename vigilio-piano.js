@@ -1,4 +1,4 @@
-/* Vigilio Piano v236 */
+/* Vigilio Piano v237 */
 // Shared by V-Piano and V-Sampler. Never bridge a velocity gap, key split or articulation.
 // Restrict each transition to half of the narrower layer so a note needs at most two sources.
 window.VigilioLayerBlend=function(zone,value,radius,zones,media){
@@ -50,7 +50,7 @@ const controls={
  action:['Martillo',0,100,28],keyNoise:['Teclas',0,100,18],damper:['Apagador',0,100,22],pedalNoise:['Pedal',0,100,14],half:['Medio pedal',0,100,60],
  width:['Estéreo',0,100,72],room:['Sala',0,100,22],distance:['Distancia',0,100,22],air:['Ambiente',0,100,24],balance:['Perspectiva',-100,100,0],
  pickup:['Pastilla',0,100,51],drive:['Drive',0,100,12],tremolo:['Trémolo',0,100,23],rate:['Velocidad',1,12,4.2,'Hz'],chorus:['Chorus',0,100,19],
- registerBalance:['Registro',-6,6,0,'dB'],layerFade:['Cruce WAV',0,24,0,'vel'],
+ coupling:['Acople',0,100,0,'%'],registerBalance:['Registro',-6,6,0,'dB'],layerFade:['Cruce WAV',0,24,0,'vel'],
  sampleMix:['Muestras',0,100,70],touch:['Curva',-90,90,0]
 };
 const curves={normal:'Normal',soft:'Suave',hard:'Firme',custom:'Personalizada'};
@@ -304,15 +304,16 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
  const trim=ep ? .0012 : .00088;
  const position=clamp((n-60)/24,-1,1);
  const noteLevel=(volume,balance)=>volume*trim*10**(position*balance/20);
- const level=gain(noteLevel(p.gain,p.registerBalance),pan),cut=x=>Math.min(ctx.sampleRate*.455,freq*1.45+((300+16400*(.18+v*.82)*(1-soft*.65))*(x/55)**1.7)*(p.lid/125+.49)*(1-p.distance*.007));
- const tone=filter('lowpass',cut(p.bright),-.5,level);
+ const level=gain(noteLevel(p.gain,p.registerBalance),pan),cut=(x,lid=p.lid)=>Math.min(ctx.sampleRate*.455,freq*1.45+((300+16400*(.18+v*.82)*(1-soft*.65))*(x/55)**1.7)*(lid/125+.49)*(1-p.distance*.007));
+ const shaping=opts.continuousKeys?.has('registerBalance')?gain(1,level):level;
+ const tone=filter('lowpass',cut(p.bright),-.5,shaping);
  const body=filter('peaking',m[7],.85,tone);body.gain.value=(p.body-50)*.15;
  let inputNode=body;
  if(ep&&p.drive>0){
   const sat=ctx.createWaveShaper();sat.curve=saturate(p.drive);sat.oversample='2x';sat.connect(body);inputNode=sat;
  }
  const amp=gain(force,inputNode),gate=gain(1,amp),bus=gain(1,gate);
- const pos=width=>clamp((n-62)*width/6200+p.balance/100,-1,1);
+ const pos=(width,balance=p.balance)=>clamp((n-62)*width/6200+balance/100,-1,1);
  pan.pan.value=pos(p.width);
  const add=(node,at=start,offset=0,until=stop)=>{
   if(at>=until)return;
@@ -430,6 +431,42 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
    }
    if(h!==1)add(o);
   }
+  // Couple common partials of the struck string and open dampers.
+  // Two resonators per attack at most, zero on isolated keys or pure samples.
+  if(acoustic&&p.coupling&&p.resonance&&list.length){
+   let first,second;
+   for(const other of list){
+    if(other.gateEnd<=start||other.end<=start||other.n===n)continue;
+    for(let h=1;h<=6;h++){
+     const target=freq*h,mode=Math.round(target/other.freq);
+     if(mode<1||mode>8||target>=ctx.sampleRate*.43)continue;
+     const centre=mode*other.freq,err=1200*Math.log2(centre/target);
+     if(Math.abs(err)>18)continue;
+     const score=other.rank(start)/(Math.sqrt(h*mode)*(1+(err/8)**2));
+     if(second&&score<=second.score)continue;
+     const hit={centre,score,end:Math.min(stop,other.gateEnd),other};
+     if(!first||score>first.score){second=first;first=hit}
+     else second=hit;
+     break;
+    }
+   }
+   meta.coupled=0;
+   for(const hit of [first,second]){
+    if(!hit||hit.end-start<.015)continue;
+    const ring=gain(0,gate);
+    const peak=clamp(hit.score*.13,0,.32)*p.coupling*p.resonance*.0001;
+    ring.gain.setValueAtTime(0,start);
+    ring.gain.linearRampToValueAtTime(peak,Math.min(hit.end,start+.024));
+    ring.gain.setTargetAtTime(0,hit.end,.012);
+    if(held){
+     const links=hit.other.links??=new Set();
+     links.add(ring.gain);
+     f0.addEventListener('ended',()=>links.delete(ring.gain),{once:true});
+    }
+    synth.connect(filter('bandpass',hit.centre,clamp(hit.centre*.12,18,95),ring));
+    meta.coupled++;
+   }
+  }
   if((p.model==='tine'||p.model==='reed')&&p.pickup){
    // A short tine overtone or a reed's odd harmonics, excited by the strike.
    const tine=p.model==='tine',f=freq*(tine?6.26:3.006);
@@ -483,14 +520,16 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
    tick(start,m[4]*p.action*.026*(.46+v)*(1-mix),m[7]*.47,.055);
   }
  }
+ let side;
+ const reflection=(width,balance)=>clamp(pos(width,balance)+(n%2?1:-1)*width*.009,-1,1);
  if(!ep&&p.room&&p.resonance&&mix<1){
   const board=filter('bandpass',m[7]*.73,4,gate);
   const reflected=gain(.000077*p.room*p.resonance,board);
   synth.connect(reflected);
   // A short early reflection on the opposite side gives the body width.
-  const early=ctx.createDelay(.08),side=ctx.createStereoPanner();
+  const early=ctx.createDelay(.08);side=ctx.createStereoPanner();
   early.delayTime.value=.011+.004*Math.sin(n*.53);
-  side.pan.value=clamp(pos(p.width)+(n%2?1:-1)*p.width*.009,-1,1);
+  side.pan.value=reflection(p.width,p.balance);
   side.connect(dest);
   level.connect(early);early.connect(gain(p.room*.0045,side));
   if(opts.offline&&ctx.length)renders.get(ctx).push({start,stop,pan:side,dest});
@@ -508,6 +547,21 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
   amp.gain.value=force*(1-depth);
   add(osc(p.rate,gain(force*depth,amp.gain)));
  }
+ // Keep pedal and stolen-voice fades independent of timbre automation.
+ const initialRegister=p.registerBalance;
+ const controls=opts.followAutomation?{...p}:null;
+ opts.followAutomation?.((x,t,initial)=>{
+  if(t>=stop)return;
+  const set=(param,value)=>initial?param.setValueAtTime(value,t):param.setTargetAtTime(value,t,.008);
+  Object.assign(controls,x);
+  if(x.bright!=null||x.lid!=null)set(tone.frequency,cut(controls.bright,controls.lid));
+  if(x.body!=null)set(body.gain,(x.body-50)*.15);
+  if(x.width!=null||x.balance!=null){
+   set(pan.pan,pos(controls.width,controls.balance));
+   if(side)set(side.pan,reflection(controls.width,controls.balance));
+  }
+  if(x.registerBalance!=null&&shaping!==level)set(shaping.gain,10**(position*(x.registerBalance-initialRegister)/20));
+ },start);
  function damp(t,half,lift){
   if(t>=stop)return;
   gate.gain.cancelAndHoldAtTime(t);
@@ -515,6 +569,7 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
   if(held){
    // Keep the source alive during the repedal window. Stop the graph once
    // the damped tail has ended, even if the key had a long natural decay.
+   muteLinks(t);
    handle.dampedAt=voice.gateEnd=t;
    const until=Math.min(stop,t+release(half)+.095);
    voice.end=until;
@@ -533,8 +588,16 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
   tick(t,p.damper*.00078+(lift?p.pedalNoise*.0017:0),310,.062);
   sample(true,t);
  }
- const voice={n,gateEnd,end:stop,rank:t=>(t<voice.gateEnd?2:0)+force*Math.exp((start-t)/natural*6),
-  steal(t){level.gain.cancelScheduledValues(t);level.gain.setTargetAtTime(0,t,.002);
+ function muteLinks(t){
+  if(!voice.links)return;
+  for(const param of voice.links){
+   param.cancelAndHoldAtTime(t);
+   param.setTargetAtTime(0,t,.012);
+  }
+  voice.links.clear();
+ }
+ const voice={n,freq,gateEnd,end:stop,rank:t=>(t<voice.gateEnd?2:0)+force*Math.exp((start-t)/natural*6),
+  steal(t){muteLinks(t);level.gain.cancelScheduledValues(t);level.gain.setTargetAtTime(0,t,.002);
    for(const src of sources)try{src.stop(t+.014)}catch{}
    if(held)held.voices.delete(handle);
   }};
@@ -573,7 +636,10 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
   if(t>=endFade)return;
   Object.assign(p,x);
   if('bright' in x||'lid' in x||'distance' in x)tone.frequency.setTargetAtTime(cut(p.bright),t,.012);
-  if('width' in x||'balance' in x)pan.pan.setTargetAtTime(pos(p.width),t,.012);
+  if('width' in x||'balance' in x){
+   pan.pan.setTargetAtTime(pos(p.width),t,.012);
+   if(side)side.pan.setTargetAtTime(reflection(p.width,p.balance),t,.012);
+  }
   if('body' in x)body.gain.setTargetAtTime((p.body-50)*.15,t,.012);
   if('gain' in x||'registerBalance' in x){
    const param=level.gain;
@@ -729,7 +795,9 @@ function panel(tr,input,{vk,vsw,keys}){
   ()=>knobs('bright body lid decay gain')+(isEP?knobs('pickup drive tremolo rate chorus'):knobs('hammer strike attack release resonance')),
   ()=>knobs('action keyNoise damper pedalNoise half')+knobs(isEP?'hammer strike attack release resonance':'dynamics stiffness unison touch gain'),
   ()=>knobs('tune stretch stiffness unison dynamics')+'<div class="vp-row">Ajuste por nota '+tune+'<input data-vp-cents aria-label="Cents" type="number" step="1" min="-100" max="100" value="'+clamp(+p.tuning?.[ui.n]||0,-100,100)+'"> ct <button data-vp-reset>Restablecer nota</button></div>',
-  ()=>knobs('width room distance air balance')+knobs('touch dynamics registerBalance release gain'),
+  ()=>knobs('width room distance air balance')+
+   knobs(m[1]==='Acústico'?'touch coupling registerBalance release gain':'touch dynamics registerBalance release gain')+
+   (m[1]==='Acústico'?'<small>Acople · resonancia entre teclas sostenidas. Ajusta Simpatía en Sonido. Solo síntesis e híbrido.</small>':''),
   ()=>c5Panel(tr,zones)+'<div class="vp-row"><button data-vp-import '+(jobs.has(tr)||zones.some(z=>z?.bank===c5Bank)?'disabled':'')+'>+ WAV / FLAC</button><input hidden type="file" accept=".wav,.flac,audio/wav,audio/flac"  multiple data-vp-files><b>'+zones.length+' zonas</b><button data-vp-clear '+(!zones.length?'disabled':'')+'>Desvincular</button></div><p>Usa C4_v1_rr1.wav y C4_v2_rr2.wav. C4 = MIDI 60. Añade _rel para la salida. Las capas se ordenan por velocidad y las tomas rr se alternan. Sin archivo disponible suena el modelo.</p>'+knobs(zones.some(z=>z?.bank===c5Bank)?'sampleMix attack release gain':'sampleMix layerFade attack release gain')+
   (zones.length?'<details><summary>Mapa de notas</summary><div class="vp-map">'+zones.filter(Boolean).map(z=>note(z.rootMidi)+' · '+note(z.loKey)+'–'+note(z.hiKey)+' · V '+(+z.velLo)+'–'+(+z.velHi)+' · RR '+(+z.rr)+(z.keyUp?' · Salida':'')).join('<br>')+'</div></details>':'')
  ];

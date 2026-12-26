@@ -1,4 +1,4 @@
-/* Vigilio Synth Lab v236 */
+/* Vigilio Synth Lab v237 */
 (() => {
 'use strict';
 const max=(x,min,top,def=0)=>Number.isFinite(x)?Math.min(top,Math.max(min,x)):def;
@@ -218,24 +218,29 @@ function drivePair(ctx,nodes,d,out,curve){
   }else shaper.connect(level);
   return level;
  }
+ // At Q=1/2 the low-pass is L² and the band-pass is 2LH, where
+ // L+H=1. Their sum with half band gain gives the original first-order
+ // low-pass L. Avoid synchronous IIR tail estimation on the audio path.
+ function split(src,hz){
+  const frequency=Math.min(ctx.sampleRate*.45,hz);
+  const lp=keep(ctx.createBiquadFilter()),bp=keep(ctx.createBiquadFilter());
+  lp.type='lowpass';lp.frequency.value=frequency;lp.Q.value=20*Math.log10(.5);
+  bp.type='bandpass';bp.frequency.value=frequency;bp.Q.value=.5;
+  const low=gain(1),high=gain(1);
+  src.connect(lp).connect(low);
+  src.connect(bp).connect(gain(.5)).connect(low);
+  src.connect(high);low.connect(gain(-1)).connect(high);
+  return [low,high];
+ }
  const input=gain(1);
  if(d.mode===0)stage(stage(input,0),1).connect(out);
  else if(d.mode===1){
   stage(input,0).connect(gain(1-d.mix*.01)).connect(out);
   stage(input,1).connect(gain(d.mix*.01)).connect(out);
  }else if(d.mode===2){
-  // Complementary first-order pair. Hlow + Hhigh = 1 before processing.
-  const k=Math.tan(Math.PI*Math.min(.45,d.split/ctx.sampleRate)),a=1/(1+k);
-  for(let i=0;i<2;i++){
-   const filter=keep(ctx.createIIRFilter(i?[a,-a]:[a*k,a*k],[1,(k-1)*a]));
-   stage(input.connect(filter),i).connect(out);
-  }
+  split(input,d.split).forEach((src,i)=>stage(src,i).connect(out));
  }else if(d.mode===4){
   // Two cascaded complementary splits. L1 + H1*(L2+H2) = 1.
-  function split(src,hz){
-   const k=Math.tan(Math.PI*Math.min(.45,hz/ctx.sampleRate)),a=1/(1+k);
-   return [[a*k,a*k],[a,-a]].map(coeff=>src.connect(keep(ctx.createIIRFilter(coeff,[1,(k-1)*a]))));
-  }
   const [low,rest]=split(input,d.split);
   [low,...split(rest,d.upper)].forEach((src,i)=>{
    if(!d.solo||d.solo===i+1)stage(src,i).connect(out);

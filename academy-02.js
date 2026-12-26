@@ -1,4 +1,4 @@
-/* Academy v236 */
+/* Academy v237 */
 // Composition studio. Note tuple = layer, MIDI pitch, sixteenth offset, length, velocity.
 window.vdCompose=function({box,row,index,prefs,key,tools,save,stop,context,find,markStar,finish,review}){
 

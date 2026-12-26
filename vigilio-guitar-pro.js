@@ -1,4 +1,4 @@
-/* Vigilio Guitar Pro v236 */
+/* Vigilio Guitar Pro v237 */
 window.VigilioGuitar=(()=>{
 'use strict';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),pid='vguitarpro';
@@ -49,7 +49,7 @@ const gestureKeys=['hardness','angle','damping','variation','bendTime','vibDelay
 const controls={
  hardness:['Dureza',0,100,53,'%'],angle:['Ángulo',0,85,25,'°'],damping:['Freno',0,100,47,'%'],
  bendTime:['Tiempo bend',25,900,255,'ms'],vibDelay:['Vib. inicio',0,700,145,'ms'],feedback:['Armónico',0,100,0,'%'],
- variation:['Variación',0,100,35,'%'],
+ variation:['Variación',0,100,35,'%'],layerFade:['Cruce WAV',0,24,0,'vel'],
  tone:['Tono',0,100,70],sustain:['Sustain',10,180,100,'%'],release:['Release',20,1100,170,'ms'],gain:['Nivel',0,120,75,'%'],
  pick:['Púa',0,100,45],attack:['Ataque',0,100,44],body:['Cuerpo',0,100,52],noise:['Roce',0,100,22],
  resonance:['Simpatía',0,100,21],width:['Estéreo',0,100,36],tension:['Tensión',0,35,6,'ct'],capo:['Capo',0,12,0],
@@ -61,7 +61,7 @@ const controls={
 };
 const defaults={stringMotion:false,advanced:false,...Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,Object.keys(x)[0]])),position:'N+M',quality:'Balanced',division:'1/16',split:false,invert:false,
  ...Object.fromEntries(Object.entries(controls).map(([k,x])=>[k,x[3]]))};
-const spec={stringMotion:true,acousticDetail:true,advanced:true,...Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,Object.keys(x)])),split:true,invert:true,
+const spec={anticipate:true,stringMotion:true,acousticDetail:true,advanced:true,...Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,Object.keys(x)])),split:true,invert:true,
  ...Object.fromEntries(Object.entries(controls).map(([k,x])=>[k,x.slice(1,3)]))};
 function profile(p){return Object.hasOwn(models,p.model)?models[p.model]:Object.values(models)[0]}
 function strings(p){
@@ -83,7 +83,7 @@ function locate(p,n,hand=3,used=new Set(),prev){
 // impossible. Never rewrite the user's pitch or discard a note in the process.
 // Solve simultaneous notes as a grip, with fixed strings, sounding notes
 // and a four-finger stretch. Bound work on impossible or very dense scores.
-function grip(p,notes,held,hand,s){
+function grip(p,notes,held,hand,s,next){
  if(notes.length>profile(p)[1])return;
  let budget=700,best,cost=Infinity;
  const options=notes.map(n=>positions(p,n.p).filter(x=>{
@@ -93,7 +93,11 @@ function grip(p,notes,held,hand,s){
  }).map(x=>{
   const prev=held.get(x.string),leg=connected.has(n.art||p.picking);
   const same=prev&&prev.end>=s-.25;
-  const price=(x.fret?Math.abs(x.fret-hand)*.64:.77)+(leg&&!same?12:0)+
+  // Prefer a string that can also play the next slur. A prescribed
+  // string remains binding. Do not discard a playable present chord.
+  const future=next?.get(x.string);
+  const travel=next?(future?Math.abs(future.fret-x.fret)*.19:6):0;
+  const price=travel+(x.fret?Math.abs(x.fret-hand)*.64:.77)+(leg&&!same?12:0)+
    (same?Math.abs(n.p-prev.pitch)*.16:0);
   return {...x,price};
  }).sort((a,b)=>a.price-b.price));
@@ -123,11 +127,18 @@ function plan(p,ns){
   if(!groups.has(at))groups.set(at,[]);
   groups.get(at).push(n);
  }
- for(const notes of [...groups.values()].sort((a,b)=>a[0].s-b[0].s)){
+ const ordered=[...groups.values()].sort((a,b)=>a[0].s-b[0].s);
+ for(const [index,notes] of ordered.entries()){
   const used=new Set(),s=notes[0].s;
   for(const [k,v] of held)if(v.end>s+.0001&&!connected.has(notes[0].art))used.add(k);
   const queue=notes.slice().sort((a,b)=>!!b.string-!!a.string||positions(p,a.p).length-positions(p,b.p).length||a.p-b.p);
-  const match=p.stringMotion&&grip(p,queue,held,hand,s);
+  const following=ordered[index+1],next=following?.[0];
+  let preferred;
+  if(p.anticipate&&p.advanced&&p.stringMotion&&notes.length===1&&following?.length===1&&
+    next.s<=s+notes[0].d+.25&&connected.has(next.art||p.picking)){
+   preferred=new Map(positions(p,next.p).filter(x=>!next.string||next.string===x.string).map(x=>[x.string,x]));
+  }
+  const match=p.stringMotion&&grip(p,queue,held,hand,s,preferred);
   for(const [i,n] of queue.entries()){
    const x=match?.[i]||locate(p,n,hand,used,last),old=held.get(x.string);
    if(p.stringMotion&&!match)x.conflict=true;
@@ -491,12 +502,23 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
   else pitch.offset.linearRampToValueAtTime(y,start+t-elapsed);
  }
  const vibrato=ctx.createOscillator(),vib=gain(0,detune),depth=art==='vib'?42:(o.vibrato??p.vibrato)*.32;
- vibrato.frequency.value=p.speed;vib.gain.setTargetAtTime(depth,start+Math.max(0,(advanced?p.vibDelay*.001:.135)-elapsed),.07);
- automation(vib.gain,'wheel',x=>x*.47);vibrato.connect(vib);add(vibrato);
+ // Keep the delay and fade-in independent of the automated depth.
+ const movingDepth=o.continuousKeys?.has('vibrato'),amount=movingDepth?gain(depth,vib):vib;
+ vibrato.frequency.value=p.speed;
+ vib.gain.setTargetAtTime(movingDepth?1:depth,start+Math.max(0,(advanced?p.vibDelay*.001:.135)-elapsed),.07);
+ automation(vib.gain,'wheel',x=>x*.47);vibrato.connect(amount);add(vibrato);
  if(p.ampTrem){
   const lfo=ctx.createOscillator();lfo.frequency.value=p.rate;
   amp.gain.value=force*(1-p.ampTrem*.005);lfo.connect(gain(force*p.ampTrem*.005,amp.gain));add(lfo);
  }
+ o.followAutomation?.((x,t,initial)=>{
+  if(t>=stop)return;
+  const write=(param,value)=>initial?param.setValueAtTime(value,t):param.setTargetAtTime(value,t,.006);
+  if(x.tone!=null)write(tone.frequency,toneHz(x.tone));
+  if(x.vibrato!=null)write(amount.gain,x.vibrato*.32);
+  if(x.speed!=null)write(vibrato.frequency,x.speed);
+  if(x.width!=null)write(pan.pan,clamp((3.5-str)*x.width*.0018,-1,1));
+ },start);
  const mic=p.sensor==='Model'?(m[6]||0):({Humbucker:6,'Single Coil':2,P90:4,Piezo:0})[p.sensor];
  const width=p.split&&mic>=5?2:mic;
  const sensor=width?({Neck:25,'N+M':15,Middle:15,'M+B':6,Bridge:6})[p.position]:0;
@@ -643,7 +665,17 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  }
  if(mix)attacks.push((i,age,t)=>{
   const pick=i?sample(p,n,vel,art,str,false,count+i,media):z;
-  if(pick)recording(pick,t,age,mix*strokeGain(i));
+  if(!pick)return;
+  const weight=mix*strokeGain(i);
+  const pair=p.layerFade&&window.VigilioLayerBlend(pick,vel,clamp(p.layerFade,0,24),
+    p.zones.filter(x=>!x.ir&&(x.part||'')===(pick.part||'')&&(x.string||0)===(pick.string||0)),media);
+  if(pair){
+   pair.hits.sort((a,b)=>a.rr-b.rr||String(a.name).localeCompare(String(b.name)));
+   const other=pair.hits[(count+i)%pair.hits.length];
+   recording(pick,t,age,weight*pair.main);
+   recording(other,t,age,weight*pair.other);
+   meta.blendedTake=other.name;
+  }else recording(pick,t,age,weight);
  });
  let nextStroke=rep?Math.floor(elapsed/rep):0;
  function fill(){
@@ -1063,10 +1095,11 @@ function panel(tr,p,{vk,vsw,keys:bed,clip,floating}){
  knobs('tone pick attack sustain release body gain capo tension resonance height cable noise hum width')+
  '<p>Split divide la pastilla humbucker. Posición afecta a las pastillas magnéticas. Capo mueve la cejilla y conserva la altura MIDI.</p>',
  ()=>row(select('picking','Técnica',{auto:'Auto',...arts},p.picking),menu('division','Repiques'),menu('quality','Calidad'))+
+ row(vsw('advanced','Interpretación avanzada'),vsw('acousticDetail','Detalle acústico'),vsw('stringMotion','Cuerda viva'),
+  p.advanced&&p.stringMotion?vsw('anticipate','Anticipar ligados'):'<span>Anticipar requiere interpretación avanzada y cuerda viva.</span>')+
  knobs('vibrato speed bend slide mute tremolo accent ampTrem rate strumMs')+
- row(vsw('advanced','Interpretación avanzada'),vsw('acousticDetail','Detalle acústico'),vsw('stringMotion','Cuerda viva'),'<span>Desde la próxima nota · relevo por cuerda</span>')+
  (p.advanced?knobs('hardness angle damping variation bendTime vibDelay feedback')+
- '<p>Dureza y ángulo cambian la púa física. Freno controla el palm mute. Cuerda viva usa el arco de los bends, el traste anterior y el apagado progresivo. Armónico añade retorno con amplificador en eléctricas sostenidas. Tiempo bend ajusta la curva de Bend, Prebend y Return.</p>':'')+
+ '<p>Dureza y ángulo cambian la púa física. Freno controla el palm mute. Cuerda viva usa el arco de los bends, el traste anterior y el apagado progresivo. Armónico añade retorno con amplificador en eléctricas sostenidas. Anticipar ligados busca un traste en la misma cuerda antes de un slide, hammer-on o pull-off, respetando la digitación manual.</p>':'')+
  '<p>Usa Art en el Piano Roll para cada nota. Repiques controla la intensidad de los ataques repetidos. Amp trem modula el volumen. Bend MIDI ±2 st · CC1 vibrato · CC11 expresión · CC74 tono.</p>',
  ()=>'<div class="gp-live" tabindex="0">'+manual+'<p>'+(
  u.mode==='edit'?'Toca un traste para incluirlo. Repite para apagar esa cuerda.':
@@ -1091,7 +1124,7 @@ function panel(tr,p,{vk,vsw,keys:bed,clip,floating}){
  '<p>Direct Input omite el amplificador. El gabinete y Master son independientes. Los cambios de Amp + Cab se aplican al iniciar la reproducción. '+
  (p.cab==='IR'?safe(p.zones?.find(z=>z.ir)?.name||'Carga un impulso WAV de hasta 2 s.'):'')+'</p>',
  ()=>libraryPanel(tr,p)+row(menu('engine','Motor'),btn('load','+ WAV / FLAC'),'<input type="file" accept=".wav,.flac" hidden multiple data-gp-files>',btn('clear','Desvincular'),'<b>'+(p.zones||[]).filter(x=>!x.ir).length+' tomas</b>')+
- knobs('mix gain tone')+'<p>Ejemplo E2_s6_palmMute_v2_rr1.wav · E2 indica la altura, s6 la cuerda, v2 la capa y rr1 la toma. Usa _rel para el sonido al soltar. C4 = MIDI 60. Las tomas sin cuerda o técnica sirven de respaldo. Sin muestra cercana se usa el modelo físico. Muestras ajusta la mezcla en Hybrid.</p>'+
+ knobs('mix layerFade gain tone')+'<p>Ejemplo E2_s6_palmMute_v2_rr1.wav · E2 indica la altura, s6 la cuerda, v2 la capa y rr1 la toma. Usa _rel para el sonido al soltar. C4 = MIDI 60. Las tomas sin cuerda o técnica sirven de respaldo. Sin muestra cercana se usa el modelo físico. Muestras ajusta la mezcla en Hybrid.</p>'+
  '<div class="gp-zone">'+(p.zones||[]).filter(z=>!z.ir).map(z=>'<span>'+safe(z.name)+' · '+z.velLo+'–'+z.velHi+'</span>').join('')+'</div>',
  ()=>tabview(p,clip)];
  return '<section class="gp" data-view="'+u.tab+'"><div class="gp-head"><strong>'+pickMark+'V-GUITAR <em>PRO</em></strong><span>' + families[m[0]].toUpperCase()+' · '+(p.model==='Twelve String'?'6 × 2':m[1])+' CUERDAS · '+m[2]+' TRASTES</span><output data-gp-read>Listo</output>'+(floating?'':'<button type="button" data-viopenfloat="inst_'+safe(tr.id)+'">Ampliar ↗</button>')+'</div>'+

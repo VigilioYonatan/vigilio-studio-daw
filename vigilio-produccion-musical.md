@@ -1703,6 +1703,15 @@ En un compás de **4/4**, 1/16 tiene 16 celdas, 1/8 tiene 8 y 1/32 tiene 32. Los
 
 ## Diseño de instrumentos · de la fuente al arreglo
 
+### Interpretación y curvas durante la nota · v237
+
+- En el editor de automatización, activa la lectura continua por carril. Deja la lectura al inicio para parámetros de ataque. Comprueba el movimiento con una sola nota larga antes de añadir más capas.
+- **V-Chicha Guitar**. Activa Fraseo y Afinación precisa. En Piano Roll prueba dos notas consecutivas con Slide en la segunda y Enlace a 85 ms. Hammer-on sube, Pull-off baja. Para repetir una nota, prueba púa alternada y Variación a 36 %. En modelo Chicha, Trémolo por encima del 15 % repite la púa en semicorcheas. Tono, Vibrato y Vib Rate admiten curvas continuas.
+- **V-Guitar Pro**. Usa Cuerda viva y Anticipar ligados para preparar la cuerda del gesto siguiente dentro del clip. La digitación explícita tiene prioridad. Para dos capas de velocidad contiguas de la misma cuerda, técnica y registro, prueba Cruce WAV a 8. Con una sola toma no se generan capas. Tono, Vibrato, Velocidad y anchura estéreo admiten curvas continuas. La expresión MIDI de la nota conserva su prioridad.
+- **V-Piano**. En un modelo acústico sintetizado o híbrido, mantén una tecla grave y toca su octava. Compara Acople a 0 y 34 con Simpatía activa. Se refuerzan hasta dos resonancias comunes por ataque. Prueba curvas de brillo, cuerpo, tapa, anchura, balance y registro. El acople no se aplica a una toma WAV pura.
+- **Vigilio Synth**. GLOBAL indica el unísono configurado de A, B y C y el límite de notas del teclado. Para medir coste real usa el monitor de rendimiento. En FM con unísono los portadores comparten la profundidad del modulador. La precisión adicional permite ciclos más densos con PM anidada y sincronización intensa.
+- Las pistas antiguas que no traen los campos de fraseo, anticipación y acople mantienen esas opciones desactivadas. Actívalas por pista y compara al mismo nivel.
+
 ### Vigilio Synth, Drum Rack y V-Sampler
 
 - **Vigilio Synth.** Empieza por el registro y la envolvente de amplitud. Usa OSC A/B/C y mezcla las fuentes según el papel del sonido. Un sub puede empezar con una voz centrada y simple. Para un Reese, reserva la anchura para los medios con diferencias pequeñas de fase, afinación o posición de wavetable. Escucha en mono antes de subir unison o distorsión.
@@ -1932,7 +1941,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-906 parámetros de 40 familias en v236. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+913 parámetros de 40 familias en v237. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -2288,7 +2297,7 @@ En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra 
 
 En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afinación inicial en cents. Usa cero para conservar la respuesta anterior. En V-Sampler ajusta nivel y afinación por zona desde Mapa. Con RR por grupo se respeta la numeración RR. En Vigilio Synth el LFO Free sigue una fase compartida, mientras Retrig comienza al atacar la nota.
 
-#### V-Chicha Guitar · vguitar · 15
+#### V-Chicha Guitar · vguitar · 19
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2303,14 +2312,18 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | vibRise | Vib Rise | number · ms | 5 a 600 | 5 | 160 | — | Sí | — |
 | stringNoise | — | number | 0 a 100 | — | 24 | — | Sí | — |
 | gain | — | number | 0 a 120 | — | 85 | — | Sí | — |
-| pluckPrecision | Afinación precisa | boolean | — | — | false | — | No | — |
+| pluckPrecision | Afinación precisa | boolean | — | — | true | — | No | — |
 | pickSnap | Pick Snap | number · % | 0 a 100 | 1 | 45 | — | Sí | — |
 | bodyMix | Cuerpo | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | pluckBend | Tensión | number · ct | 0 a 35 | 1 | 0 | — | Sí | — |
+| phrasePick | Fraseo | boolean | — | — | true | — | No | — |
+| tone | Tono | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| linkMs | Enlace | number · ms | 15 a 300 | 1 | 85 | — | Sí | — |
+| touchVar | Variación | number · % | 0 a 100 | 1 | 36 | — | Sí | — |
 
 **Detalle acústico** cambia la respuesta del motor nativo a partir de la próxima nota. Se activa en pistas nuevas de V-Guitar Pro, V-Piano, V-Orchestral Strings, V-Woodwinds y V-Brass. En proyectos anteriores se conserva el timbre al cargar. Para comparar, usa la misma frase con velocidades 60, 85 y 110 y una nota larga. En vientos prueba CC2 y CC11. En cuerdas prueba arco y legato, en guitarra revisa Técnica y en piano elige un modelo acústico. El detalle respeta las capas de muestras. Al usar únicamente una muestra, compara la propia grabación.
 
-#### V-Guitar Pro · vguitarpro · 59
+#### V-Guitar Pro · vguitarpro · 61
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2364,6 +2377,8 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | hum | Hum | number | 0 a 100 | 1 | 0 | — | Sí | — |
 | master | Master | number · % | 0 a 120 | 1 | 90 | — | Sí | — |
 | acousticDetail | Detalle acústico | boolean | — | — | true | — | No | — |
+| anticipate | Anticipar ligados | boolean | — | — | true | — | No | — |
+| layerFade | Cruce WAV | number · vel | 0 a 24 | 1 | 0 | — | Sí | — |
 | stringMotion | Cuerda viva | boolean | — | — | true | — | No | — |
 | advanced | advanced | boolean | — | — | true | — | No | — |
 | hardness | Dureza | number · % | 0 a 100 | 1 | 53 | — | Sí | — |
@@ -2374,7 +2389,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | feedback | Armónico | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | variation | Variación | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
 
-#### V-Piano · vpiano · 39
+#### V-Piano · vpiano · 40
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2413,6 +2428,7 @@ En guitarra, Cuerpo refuerza resonancias al pulsar y Tensión deja caer la afina
 | tremolo | Trémolo | number | 0 a 100 | 1 | 23 | — | Sí | — |
 | rate | Velocidad | number · Hz | 1 a 12 | 0.1 | 4.2 | — | Sí | — |
 | chorus | Chorus | number | 0 a 100 | 1 | 19 | — | Sí | — |
+| coupling | Acople | number · % | 0 a 100 | 1 | 34 | — | Sí | — |
 | registerBalance | Registro | number · dB | -6 a 6 | 1 | 0 | — | Sí | — |
 | layerFade | Cruce WAV | number · vel | 0 a 24 | 1 | 0 | — | Sí | — |
 | sampleMix | Muestras | number | 0 a 100 | 1 | 70 | — | Sí | — |
