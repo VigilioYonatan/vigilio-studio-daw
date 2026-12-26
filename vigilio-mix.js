@@ -1,4 +1,4 @@
-/* Vigilio Mix v254 */
+/* Vigilio Mix v255 */
 window.VigilioMix=(()=>{
  'use strict';
  const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
@@ -220,6 +220,7 @@ window.VigilioMix=(()=>{
   #vMixDesk section{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;padding:12px;overflow:auto}
   #vMixDesk :is(button,select,input){font:inherit;color:inherit;min-height:29px;background:#1b2533;border:1px solid #344157;border-radius:6px;padding:4px 9px;max-width:100%;width:auto}
   #vMixDesk label{display:inline-flex;flex-direction:row;align-items:center;gap:5px;font:12px system-ui}
+  #vMixDesk label[hidden]{display:none}
   #vMixDesk td label{margin-right:5px}
   #vMixDesk button{cursor:pointer;white-space:nowrap}
   #vMixDesk button:hover,#vMixDesk .active{color:#73efd6;border-color:#38a996;background:#123833}
@@ -294,8 +295,9 @@ window.VigilioMix=(()=>{
    box.title=label+' · escala −60 … 0 dBFS';
    return value=>{
     const text=level(value);
+    box.classList.toggle('hot',value>=0);
     if(out.textContent===text)return;
-    out.textContent=text;box.classList.toggle('hot',value>=0);
+    out.textContent=text;
     bar.style.transform='scaleX('+clamp(((value??-60)+60)/60,0,1)+')';
    };
   }
@@ -335,7 +337,7 @@ window.VigilioMix=(()=>{
    const prev=keep&&body.querySelector('.scroll'),pos=prev&&[prev.scrollLeft,prev.scrollTop];
    observer.disconnect();visible.clear();reset();update=[];body.replaceChildren();
    const nav=row();nav.classList.add('mixNav');
-   pages.forEach((s,i)=>btn(nav,s,()=>{tab=i;edit=null;draw()},tab===i));
+   pages.forEach((s,i)=>btn(nav,s,()=>{tab=i;edit=null;draw()},tab===i).setAttribute('aria-pressed',String(tab===i)));
    status=el(body,'output');
    const sr=window.__vdCtx?.sampleRate||strip(0)?.inN?.context.sampleRate||48000;
    let plan;
@@ -410,7 +412,9 @@ window.VigilioMix=(()=>{
       const chain=cell();
       for(const fx of t.devices||[]){
        const button=btn(chain,fx.name||fx.type,()=>{focus=i;tab=3;draw()},fx.on);
-       if(fx.on){const out=el(button,'output');update.push(()=>{const n=gr(strip(i),fx);out.textContent=n==null?'':' '+level(n)})}
+       if(fx.on){const out=el(button,'output');update.push(()=>{if(!visible.has(tr))return;
+        const n=api.playback.playing?gr(strip(i),fx):null,text=n==null?'':' '+level(n);
+        if(out.textContent!==text)out.textContent=text})}
       }
       cell(ms(plan.slots.get(id).own));cell(costs.has(id)?costs.get(id).toFixed(2):'—');
      }
@@ -435,18 +439,23 @@ window.VigilioMix=(()=>{
       note('PDC del plan actual · '+Math.max(0,plan.arrival(destId)-at(plan.slots.get(t.id),old))+' muestras',editor);
       const dest=select(editor,'',send?[['send','Envío']]:id==='master'||direct?[['main','Salida principal']]:[['send','Auxiliar'],['main','Salida principal']],send||!direct&&id!=='master'?'send':'main');
       const tap=select(editor,'Punto',[['input','Pre-FX'],['fx','Post-FX'],['pre','Pre-fader'],['post','Post-fader']],old?.tap||(send&&t[id+'Pre']?'pre':'post'));
-      const amount=input(editor,'%',send?Math.round((t[id]||0)*100):Math.round((old?.level??.2)*100),'number',0,100,1);
+      const originalLevel=send?(t[id]??0):(old?.level??.2);
+      const amount=input(editor,'%',+(originalLevel*100).toFixed(6),'number',0,100,'any');
+      const initialText=amount.value;
+      const readLevel=()=>amount.value===initialText?originalLevel:nums(amount)/100;
       dest.onchange=()=>{amount.parentNode.hidden=tap.parentNode.hidden=dest.value==='main'};dest.onchange();
-      const gain=input(editor,'Recepción dB',old?.gainDb||0,'number',-60,12);
+      const gain=input(editor,'Recepción dB',old?.gainDb||0,'number',-60,12,'any');
       const mono=input(editor,'Mono',old?.mono,'checkbox'),invert=input(editor,'Ø',old?.invert,'checkbox');
       function commit(remove=false){
+       if(!remove&&dest.value!=='main'&&(!amount.value||!amount.reportValidity())){amount.focus();return}
+       if(!remove&&(!gain.value||!gain.reportValidity())){gain.focus();return}
        const opt={gainDb:nums(gain),mono:mono.checked,invert:invert.checked};
        const copy={...t},other=aux(t).filter(x=>x.to!==id);
        if(send){
-        copy[id]=nums(amount)/100;copy[id+'Pre']=tap.value==='pre';copy[key]={...opt,tap:tap.value};
+        copy[id]=readLevel();copy[id+'Pre']=tap.value==='pre';copy[key]={...opt,tap:tap.value};
        }else if(dest.value==='main'){
         copy.busId=id==='master'?null:id;copy.mixOut=opt;copy.mixAux=other;
-       }else copy.mixAux=remove?other:[...other,{...opt,to:id,tap:tap.value,level:nums(amount)/100}];
+       }else copy.mixAux=remove?other:[...other,{...opt,to:id,tap:tap.value,level:readLevel()}];
        routes({...p,tracks:tracks.map(a=>a===t?copy:a)},true);
        change(()=>{desk().precision=true;Object.assign(t,copy);edit=null});
       }
@@ -469,7 +478,7 @@ window.VigilioMix=(()=>{
        button.style.setProperty('--amount',clamp(main?100:(v||0)*100,0,100)+'%');
        button.setAttribute('aria-label',t.name+' → '+label+' '+button.textContent);
        if(edit?.[0]===i&&edit[1]===id)button.setAttribute('aria-current','true');
-       button.title=locked?'Ruta protegida':t.name+' → '+label+' · '+(main?'Principal':opt?.tap||'post')+' · '+(opt?.gainDb||0)+' dB · '+(opt?.mono?'Mono':'Estéreo')+' · PDC '+Math.max(0,plan.arrival(target)-at(s,opt))+' muestras';
+       button.title=locked?'Ruta protegida':t.name+' → '+label+' · '+(main?'Principal':opt?.tap||(send&&t[id+'Pre']?'pre':'post'))+' · '+(opt?.gainDb||0)+' dB · '+(opt?.mono?'Mono':'Estéreo')+' · PDC '+Math.max(0,plan.arrival(target)-at(s,opt))+' muestras';
       }
      }
      note('● Salida principal · % envío · × ruta protegida. Aplicar una ruta activa la compensación por muestras. Los retornos conservan su tiempo musical.');
@@ -586,6 +595,8 @@ window.VigilioMix=(()=>{
     note('Solo cambia la escucha local después del máster. Cerrar la consola restaura la salida estéreo a 0 dB.');
    }
    if(pos)body.querySelector('.scroll')?.scrollTo(...pos);
+   const current=nav.querySelector('.active');
+   if(current&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=current.offsetLeft-current.offsetWidth/2;
    tick();
   }
   if(!tracks.length){d.close();return;}

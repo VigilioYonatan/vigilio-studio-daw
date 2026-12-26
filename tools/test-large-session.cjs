@@ -16,7 +16,7 @@ const fs=require('node:fs');
   await p.reload();
   await p.waitForFunction(()=>window.__vdIdbRestored&&window.measureDAW);
   await p.waitForTimeout(400);
-  const stats=await p.evaluate(async ({processOverride,live,seconds,active,raw,profile,flat,dense})=>{
+  const stats=await p.evaluate(async ({processOverride,live,seconds,active,raw,profile,flat,dense,controlSeconds})=>{
    const a=measureDAW,P=a.P;
    const check=(v,m)=>{if(!v)throw Error(m);};
    if(dense)check(!raw&&active>=16,'VD_DENSE needs at least 16 active tracks with preparation enabled');
@@ -83,6 +83,20 @@ const fs=require('node:fs');
     const ctx=vdGetMasterCtx(),size=document.querySelector('#vdRehearsalSize');
     if(size)size.value='256';
     const before=window.__vdPerfStats.rehearsalHits||0;
+    if(controlSeconds){
+     // Same context and buffer size, no project audio. Check clock drift and
+     // underruns in the host before attributing either to the mixer.
+     await ctx.resume();
+     const zero=ctx.createConstantSource();
+     zero.offset.value=0;zero.connect(ctx.destination);zero.start();
+     try{
+      await new Promise(done=>setTimeout(done,400));
+      const start=performance.now(),audio=ctx.currentTime,base=ctx.playbackStats?.underrunDuration;
+      await new Promise(done=>setTimeout(done,1000*controlSeconds));
+      stats.control={wallMs:Math.round(performance.now()-start),audioMs:Math.round((ctx.currentTime-audio)*1000),
+       underrunMs:Number.isFinite(base)?Math.round(1000*(ctx.playbackStats.underrunDuration-base)):null};
+     }finally{zero.stop();zero.disconnect()}
+    }
     const cutsBefore=ctx.playbackStats?.underrunDuration;
     stats.sampleRate=ctx.sampleRate;
     stats.bufferMs=1000*ctx.baseLatency;
@@ -152,6 +166,7 @@ const fs=require('node:fs');
    }
    return stats;
   },{processOverride:!!process.env.VD_BENCH_HTML,live:process.env.VD_LARGE==='1',
+   controlSeconds:Math.max(0,Number(process.env.VD_CONTROL_SECONDS)||0),
    seconds:Math.max(1,Number(process.env.VD_SECONDS)||2.5),active:Math.min(128,Math.max(1,Number(process.env.VD_ACTIVE)||128)),
    flat:process.env.VD_FLAT_EQ==='1',profile:process.env.VD_PROFILE||'',dense:process.env.VD_DENSE==='1',raw:process.env.VD_LIVE_SYNTH==='1'});
   console.log(stats);
@@ -159,7 +174,7 @@ const fs=require('node:fs');
    if(!(Math.abs(stats.clockDeltaMs)<=Number(process.env.VD_MAX_CLOCK_DELTA_MS)))throw Error('Audio clock target not met');
   }
   if(process.env.VD_MAX_CUT_MS!==undefined){
-   if(stats.underrunMs==null||!(stats.underrunMs<=Number(process.env.VD_MAX_CUT_MS)))throw Error('Audio underrun target not met');
+   if(stats.underrunMs==null||!Number.isFinite(stats.startupCutsMs)||!(stats.startupCutsMs+stats.underrunMs<=Number(process.env.VD_MAX_CUT_MS)))throw Error('Audio underrun target not met');
   }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

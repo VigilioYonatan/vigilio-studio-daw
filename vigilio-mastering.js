@@ -1,4 +1,4 @@
-/* Vigilio Mastering v254 */
+/* Vigilio Mastering v255 */
 // This class is also serialized into the live processor and the export worker.
 // All buffers and filter coefficients are built on configuration, never per frame.
 window.VigilioMasterBands=class VigilioMasterBands{
@@ -295,9 +295,16 @@ window.VigilioMastering=(()=>{
   const menu=bar(body),report=panel(),lim=panel(),dyn=panel(),codec=panel();
   const tabs=[['Informe',report],['Limitador',lim],['Multibanda',dyn],['Códec',codec]];
   function show(i){
-   tabs.forEach(([,par],j)=>{par.hidden=j!==i;menu.children[j].classList.toggle('lit',i===j)});
+   tabs.forEach(([,par],j)=>{par.hidden=j!==i;menu.children[j].classList.toggle('lit',i===j);menu.children[j].setAttribute('aria-pressed',String(i===j))});
   }
-  tabs.forEach(([name],i)=>btn(menu,name,()=>show(i)));
+  tabs.forEach(([name],i)=>btn(menu,name,()=>{
+   show(i);
+   // Keep navigation and the selected controls together on short screens.
+   if(body.clientWidth<720||body.clientHeight<520){
+    const y=menu.getBoundingClientRect().top-body.getBoundingClientRect().top;
+    body.scrollTop+=y-6;
+   }
+  }));
   const launch=fn=>{if(busy||dirty){message('Termina el análisis o aplica los cambios antes de salir.',true);return}d.close();fn()};
   btn(menu,'Cadena FX',()=>launch(api.chain));
   btn(menu,'Referencia A/B · Delta · Mono',()=>launch(api.reference));
@@ -308,7 +315,7 @@ window.VigilioMastering=(()=>{
   const hist=canvas(traces,840,250);hist.style.cursor='crosshair';
   hist.tabIndex=0;hist.setAttribute('role','slider');
   hist.setAttribute('aria-label','Posición del análisis de sonoridad');
-  hist.setAttribute('aria-valuenow','50');
+  hist.setAttribute('aria-valuenow','50');hist.setAttribute('aria-valuetext','Sin análisis');
   hist.onkeydown=e=>{
    if(!data)return;
    const step=(e.shiftKey?1:.1)/data.report.durationSec;
@@ -353,11 +360,11 @@ window.VigilioMastering=(()=>{
     limRelease:p.limRelease??55,limLook:p.limLook??4,limAuto:p.limAuto??0,limGuard:p.limGuard??.12};
    bands=T.config(p.masterBands);dirty=false;
   }
-  function mark(){dirty=true;message('Ajustes pendientes. Aplica los cambios para escucharlos o analizarlos.',true)}
+  function mark(){dirty=true;output.disabled=true;message('Ajustes pendientes. Aplica los cambios para escucharlos o analizarlos.',true)}
   function clearAnalysis(){
    data=null;output.disabled=true;
    cells.forEach(c=>{c.textContent='—';c.classList.remove('warn')});
-   hist.setAttribute('aria-valuetext','Sin análisis');events.replaceChildren();
+   hist.setAttribute('aria-valuenow','50');hist.setAttribute('aria-valuetext','Sin análisis');events.replaceChildren();
    map.textContent=location.textContent=more.textContent='';
    scope(hist);scope(scopeView);comparison.textContent='';
   }
@@ -370,7 +377,7 @@ window.VigilioMastering=(()=>{
   }
   function actions(host){
    const buttons=bar(host);btn(buttons,'Aplicar al máster',save,true);
-   btn(buttons,'Descartar cambios',()=>{load();limitUI();bandsUI();message('Ajustes recuperados del proyecto.')});
+   btn(buttons,'Descartar cambios',()=>{load();limitUI();bandsUI();output.disabled=busy||!data;message('Ajustes recuperados del proyecto.')});
   }
   function limitUI(){
    lim.replaceChildren();const controls=bar(lim);
@@ -499,7 +506,7 @@ window.VigilioMastering=(()=>{
   function setBusy(value){
    busy=value;
    for(const x of [range,rate,bits,tail,draw,upload])x.disabled=value;
-   output.disabled=value||!data;cancel.hidden=!value||!abort;
+   output.disabled=value||dirty||!data;cancel.hidden=!value||!abort;
   }
   for(const input of [range,rate,bits,tail])input.addEventListener('change',()=>{
    if(data){clearAnalysis();message('Rango o formato modificado. Vuelve a analizar.',true)}

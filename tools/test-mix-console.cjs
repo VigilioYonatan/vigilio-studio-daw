@@ -7,7 +7,7 @@ const {chromium,openStudio}=require('./studio-test-page.cjs');
   const p=await openStudio(browser,1366,768,false),issues=[];
   p.on('pageerror',e=>{issues.push(e.message);console.error(e.stack)});
   const body=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.VigilioDAW={',
-   'window.q={prepareProductionFx,captureProjectSnapshot,openMixDesk,addedRenderLatencyFrames,consolePlan,buildGraph,makeDefaultDevice,playbackState};window.VigilioDAW={');
+   'window.q={renderMixer,updateMixerMeters,prepareProductionFx,captureProjectSnapshot,openMixDesk,addedRenderLatencyFrames,consolePlan,buildGraph,makeDefaultDevice,playbackState};window.VigilioDAW={');
   await p.route('http://127.0.0.1/',r=>r.fulfill({contentType:'text/html;charset=utf-8',body}));
   await p.reload();await p.waitForFunction(()=>window.__vdIdbRestored&&window.q,null,{timeout:10000});
   await p.waitForTimeout(450);await p.locator('dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
@@ -120,6 +120,13 @@ const {chromium,openStudio}=require('./studio-test-page.cjs');
   await desk.getByLabel('%',{exact:true}).fill('35');
   await tab('Aplicar');
   assert.equal(await p.evaluate(()=>VigilioDAW.getProject().tracks[0].sendA),.35);
+  await desk.locator('tbody tr:first-child .route').first().click();
+  await desk.getByLabel('%',{exact:true}).fill('17.375');
+  await tab('Aplicar');
+  await desk.locator('tbody tr:first-child .route').first().click();
+  await desk.getByLabel('Ø',{exact:true}).check();
+  await tab('Aplicar');
+  assert.deepEqual(await p.evaluate(()=>{const t=VigilioDAW.getProject().tracks[0];return [t.sendA,t.mixSendA.invert]}),[.17375,true]);
   await tab('Estados');await tab('Recuperar A');
   assert.ok(await p.evaluate(()=>{const p=q.captureProjectSnapshot().project;return p.mixDesk.precision&&p.tracks[0].sendA===p.mixSaves.A.tracks[0].sendA}));
   await tab('Ganancia');await tab('Medir cadena');
@@ -144,6 +151,26 @@ const {chromium,openStudio}=require('./studio-test-page.cjs');
   await p.evaluate(()=>window.dropMixTest());
   if(process.env.MIX_SHOT)await p.screenshot({path:process.env.MIX_SHOT});
   await p.evaluate(()=>document.querySelector('#vMixDesk').close());
+  // Non-aligned impulse, independent post-master reading and a suspended strip.
+  const readings=await p.evaluate(()=>{
+   const state=q.playbackState,project=VigilioDAW.getProject(),tracks=project.tracks;
+   const meter=()=>document.querySelector('#vdMeterPk_0').textContent;
+   const previous=window.__s3uMeters;
+   q.renderMixer();
+   state.activeTrackNodes=[{an:{fftSize:256,getFloatTimeDomainData:x=>{x.fill(0);x[13]=.5}}},
+    {parked:[],get an(){throw Error('parked analyser allocated')}}];
+   window.__s3uMeters={peakDb:-36,truePeakActive:true};
+   q.updateMixerMeters();
+   const main=document.querySelector('#vdMeterMaster').style.transform;
+   const unit=document.querySelector('#vdMixPeakUnit').textContent;
+   const pk=meter();
+   state.activeTrackNodes=[];window.__s3uMeters=previous;
+   [tracks[0],tracks[1]]=[tracks[1],tracks[0]];q.renderMixer();
+   const moved=[meter(),document.querySelector('#vdMeterPk_1').textContent];
+   [tracks[0],tracks[1]]=[tracks[1],tracks[0]];q.renderMixer();
+   return {pk,main,unit,moved};
+  });
+  assert.deepEqual(readings,{pk:'-6.0dB',main:'scaleY(0.25)',unit:'dBTP',moved:['-∞dB','-6.0dB']});
   assert.deepEqual(issues,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

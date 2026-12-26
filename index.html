@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v254">
+<meta name="vigilio-release" content="v255">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -6336,7 +6336,12 @@ body dialog#vdMatchLab[open]{
  .refScale b:last-child{border-color:#ffb066}
  .graph canvas[role]{cursor:crosshair;touch-action:pan-y}
  .graph::after{content:'';position:absolute;pointer-events:none;left:var(--probe,-10px);inset-block:0;border-left:1px dashed #ddd}
- .match-row{grid-template-columns:60px 1fr repeat(3,38px)}
+ .match-row{grid-template-columns:60px minmax(0,1fr) repeat(3,42px)}
+ .match-row strong{font-variant-numeric:tabular-nums}
+ .match-row span:nth-child(3){border-bottom:2px solid #55d9fa}
+ .match-row span:nth-child(4){border-bottom:2px solid #ffb066}
+ [data-segments] button:is(:hover,[aria-pressed=true]){background:var(--segment)!important;outline:1px solid white;outline-offset:-1px}
+ [data-segments] button:focus-visible{outline:2px solid var(--vd-hl);outline-offset:1px}
 }
 @media(max-width:740px),(pointer:coarse){
  body dialog:is(#vMixDesk,#vMasterLab,#vdMatchLab)[open] :is(button,select,input:not([type=checkbox])){min-height:40px}
@@ -8478,7 +8483,7 @@ Abre el menú contextual de una perilla compatible o de su carril y elige **Edit
 - **Perillas.** El anillo exterior muestra intervalos de modulación asignados. El indicador ∿ identifica una curva escrita. Abre Modulación para inspeccionar su efecto y sus fuentes.
 - **Tiempo, fase y señal.** En Track Delay & Space arrastra L para el tiempo y R para la proporción de los ecos. La vista calcula repeticiones sin filtrado ni ducking. Phase Alignment muestra la fase del filtro All-pass y el retardo en muestras por separado. Utility mide la salida estéreo y su correlación durante la reproducción. V-Amp muestra los picos de entrada y salida sumados a mono en ventanas de 1024 muestras. No son mediciones de True Peak.
 - **Interpretación.** Prueba una tecla en MIDI Scale / Chord / Arp para ver cuatro pulsos sin escribir notas. En ambas guitarras y en V-Orchestral Strings usa las secciones para editar grupos de perillas o Todo para abrirlas juntas. V-Sampler muestra la respuesta nominal del filtro cuando se usa el banco sintetizado y la onda del audio al cargar un WAV.
-- **Mezcla y revisión.** En Consola → Canales comprueba el pico de salida de las filas visibles. En Matriz toca la conexión para leer la compensación del plan en muestras. La barra del envío representa su porcentaje. En Ganancia compara pico y RMS antes y después de cada inserto durante un pasaje estable. Las lecturas son ventanas de 4096 muestras, por lo que un transitorio entre lecturas puede pasar inadvertido. Confirma los máximos con Analizar sin guardar en Mastering Lab.
+- **Mezcla y revisión.** En el mezclador principal, el máster muestra el pico de salida en dBTP con True Peak activo y en dBFS cuando mide muestras. El pico retenido por canal usa la señal sumada a mono del analizador. Para comprobar niveles estéreo abre Consola → Canales y consulta las filas visibles. En Matriz toca la conexión para leer la compensación del plan en muestras. Puedes escribir porcentajes decimales. Cambiar la polaridad conserva el envío. La barra del envío representa su porcentaje. En Ganancia compara pico y RMS antes y después de cada inserto durante un pasaje estable. Las lecturas son ventanas de 4096 muestras, por lo que un transitorio entre lecturas puede pasar inadvertido. Confirma los máximos con Analizar sin guardar en Mastering Lab.
 - **Inspección.** En el historial usa ← y → para avanzar por décimas de segundo o Mayús para segundos completos. El limitador muestra el techo y el margen configurados. En Reference Lab arrastra sobre A/B para comparar los picos de cada intervalo con las ganancias de escucha. El cursor de inspección es independiente de la reproducción.
 - **Instrumentos y racks.** En V-Brass y V-Woodwinds abre Todo para comparar las cuatro secciones. En Instrument Rack y MIDI Effect Rack las tres franjas indican nota, velocidad y selector de cada ruta. En Parallel FX y Mid/Side haz clic en una ruta para ir a su cadena. El porcentaje del selector describe el peso de su zona y excluye el volumen de la rama. En la matriz revisa el sentido de los rangos y en Macros compara los valores guardados de A y B antes de interpolar.
 - **Ecualización y color.** En EQ Eight arrastra una banda y consulta la frecuencia y la ganancia. En Dynamic EQ Pro mueve un punto en horizontal para ajustar frecuencia y en vertical para cambiar el rango. La barra de cada banda indica el cambio medido. En V-Resonance arrastra los extremos del detector, en V-Bass Harmonics el corte y en Comb Feedback la afinación o la amortiguación. Los espectros en vivo son mono. Cuando se muestran dos curvas, la entrada es gris y la salida usa el acento del tema. En Comb Feedback, Respuesta calcula la curva estática. En V-Tape, Cabezal muestra únicamente la respuesta lineal del cabezal y excluye la saturación y la mezcla. En Expert puedes localizar un parámetro de otra banda o abrir su sección desde el selector.
@@ -9702,7 +9707,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1173 parámetros de 48 familias en v254. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1173 parámetros de 48 familias en v255. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -54184,7 +54189,7 @@ function setTrackSidechainConfig(ti, patchCfg={}){
  renderMixer(); scheduleAutosave();
  return {scSource:sidechainSource(P,tr),scDepth:tr.scDepth,scCfg:{...cfg}};
 }
-const _mixPeakHold=[];
+const _mixPeakHold=new Map();
 const _fmtFaderDb=v=>v<=0.002?'-∞ dB':((20*Math.log10(v)>=0?'+':'')+(20*Math.log10(v)).toFixed(1)+' dB');
 function mixerMeterBank(id){
  return '<div class="vd-mx-meter-bank" aria-hidden="true"><div class="vd-mx-scale"><span>0</span><span>−12</span><span>−24</span><span>−36</span><span>−48</span></div><div class="vd-strip-meter"><i id="'+id+'"></i></div></div>';
@@ -54232,6 +54237,8 @@ function openMixDesk(){
 }
 function renderMixer(){
  const host=$('vdMixerWrap'); if(!host)return;
+ const currentIds=new Set(P.tracks.map(t=>t.id));
+ for(const id of _mixPeakHold.keys())if(!currentIds.has(id))_mixPeakHold.delete(id);
  const T=window.vdT||((_,f)=>f);
  const buses=P.tracks.filter(x=>x.kind==='bus'&&x.padSlot==null),byId=new Map(P.tracks.map(t=>[t.id,t]));
  const padCounts=new Map();
@@ -54244,15 +54251,15 @@ function renderMixer(){
   const busOpts=t.padSlot!=null?'<option>'+esc(byId.get(t.busId)?.name||'Drum Rack')+'</option>':`<option value="">Master</option>`+buses.filter(b=>mayRouteToBus(t,b,byId)).map(b=>`<option value="${b.id}" ${t.busId===b.id?'selected':''}>Bus: ${esc(b.name)}</option>`).join('');
   const sourceIndex=sidechainSource(P,t);
   const scOpts=`<option value="">SC: ${esc(T('mix.none','Ninguno'))}</option>`+P.tracks.map((st,si)=>si===i?'':`<option value="${si}" ${sourceIndex===si?'selected':''}>SC ← ${esc(st.name)}</option>`).join('');
-  const pkVal=_mixPeakHold[i]??-60;
+  const pkVal=_mixPeakHold.get(t.id);
   const latMs=getTrackLatencyMs(t,P,undefined,false,true,mixerPrints);
   return `
   <div class="vd-strip ${UI.selTrack===i?'selected':''}" data-mxrow="${i}" data-mxkind="${t.kind==='bus'?'bus':'track'}" style="--tr-col:${t.color}">
    <div class="vd-mx-header">
     <strong role="button" tabindex="0" data-select-channel="${i}" title="${esc(t.name)}">${esc(t.name)}</strong>
-    <button type="button" class="vd-mini-btn" id="vdMeterPk_${i}" data-mxpk="${i}" title="Pico retenido dBFS (clic para resetear)">${pkVal<=-55?'-∞':pkVal.toFixed(1)}dB</button>
+    <button type="button" class="vd-mini-btn" id="vdMeterPk_${i}" data-mxpk="${i}" title="Pico retenido dBFS (clic para resetear)">${pkVal==null?'-∞':pkVal.toFixed(1)}dB</button>
     ${count?`<button class="vd-mini-btn" type="button" data-mxfold="${i}" aria-expanded="${!t.busFolded}" title="Mostrar u ocultar canales de pad">${t.busFolded?'▸':'▾'} ${count} pads</button>`:`<small>${t.padSlot!=null?'PAD '+(t.padSlot+1):(t.kind==='bus'?'BUS':T('mix.track','PISTA'))+' '+String(i+1).padStart(2,'0')}</small>`}
-    <span class="vd-mx-state ${t.frozen?'is-frozen':((t.mute&&((t.sendA||0)>0||(t.sendB||0)>0))?'':'hidden')}" data-mxstate="${i}" title="Estado de salida de pista">${t.frozen?'FRZ':(t.mute?'MUTE·RET':'')}</span>
+    <span class="vd-mx-state ${t.frozen?'is-frozen':((t.mute&&((t.sendA||0)>0||(t.sendB||0)>0))?'':'hidden')}" id="vdMxState_${i}" data-mxstate="${i}" title="Estado de salida de pista">${t.frozen?'FRZ':(t.mute?'MUTE·RET':'')}</span>
    </div>
    <div class="vd-mx-level">
     ${mixerMeterBank('vdMeter_'+i)}
@@ -54295,7 +54302,7 @@ function renderMixer(){
  const mCfg=window.__vdUtilApi?{...P.master,...window.__vdUtilApi.getConfig()}:(P.master||{});
  html+=`<div class="vd-strip master">
   <div class="vd-mix-master-stack">
-   <div class="vd-mx-header"><strong>Master</strong><small>dBFS</small><small>RETURN A/B</small></div>
+   <div class="vd-mx-header"><strong>Master</strong><small id="vdMixPeakUnit">dBFS</small><small>RETURN A/B</small></div>
    <div class="vd-mx-level">
     ${mixerMeterBank('vdMeterMaster')}
     <label class="vd-mx-fader">GAIN <b>${Number(mCfg.gainDb||0).toFixed(1)} dB</b><input id="vdMGain" type="range" min="-24" max="12" step="0.5" value="${mCfg.gainDb||0}" aria-label="Ganancia Master" aria-orientation="vertical"></label>
@@ -54350,7 +54357,7 @@ function renderMixer(){
   renderMixer(); scheduleAutosave();
  });
  host.querySelectorAll('[data-mxscedit]').forEach(b=>b.onclick=()=>openSidechainPopover(+b.dataset.mxscedit,b));
- host.querySelectorAll('[data-mxpk]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mxpk;_mixPeakHold[i]=-60;b.textContent='-∞dB';});
+ host.querySelectorAll('[data-mxpk]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mxpk;_mixPeakHold.delete(P.tracks[i].id);b.textContent='-∞dB';});
  const bindR=(sel,prop,fmt)=>host.querySelectorAll(`[${sel}]`).forEach(el=>el.oninput=()=>{
   const idx=+el.getAttribute(sel), t=P.tracks[idx], v=+el.value;
   t[prop]=v;
@@ -54418,31 +54425,39 @@ function renderMixer(){
 
 let _mixMeterArr=null;
 function updateMixerMeters(){
- let mPk=0;
  const auds=computeAllTrackAudibility(P,{offline:false,isSession:playbackState.sessionMode});
  playbackState.activeTrackNodes.forEach((n,i)=>{
-  if(!n||!n.an)return;
-  if(!_mixMeterArr||_mixMeterArr.length!==n.an.fftSize)_mixMeterArr=new Float32Array(n.an.fftSize);
-  n.an.getFloatTimeDomainData(_mixMeterArr);
-  let pk=0; for(let j=0;j<_mixMeterArr.length;j+=4)pk=Math.max(pk,Math.abs(_mixMeterArr[j]));
-  const db=pk>1e-4?20*Math.log10(pk):-60;
-  const el=$('vdMeter_'+i);if(el)el.style.transform='scaleY('+mixerMeterLevel(db)+')';
-  if(db>(_mixPeakHold[i]??-60)){
-   _mixPeakHold[i]=db;
-   const pkEl=$('vdMeterPk_'+i); if(pkEl)pkEl.textContent=db.toFixed(1)+'dB';
+  const tr=P.tracks[i],el=$('vdMeter_'+i);
+  if(!n||!tr||!el)return;
+  // A parked strip has a lazy analyser. Reading it would instantiate a silent graph.
+  const an=n.parked?null:n.an;
+  let pk=0;
+  if(an){
+   if(_mixMeterArr?.length!==an.fftSize)_mixMeterArr=new Float32Array(an.fftSize);
+   an.getFloatTimeDomainData(_mixMeterArr);
+   for(let j=0;j<_mixMeterArr.length;j++)pk=Math.max(pk,Math.abs(_mixMeterArr[j]));
   }
-  if(auds[i]?.dryAudible)mPk=Math.max(mPk,pk);
-  const tr=P.tracks[i], stEl=document.querySelector(`[data-mxstate="${i}"]`);
-  if(stEl&&tr){
-   if(tr.frozen){stEl.textContent='FRZ';stEl.className='vd-mx-state is-frozen';}
-   else if(tr.mute&&(auds[i]?.returnsAudible||(((tr.sendA||0)>0&&(P.master?.revMix??0.22)>0.01)||((tr.sendB||0)>0&&(P.master?.dlMix??0.18)>0.01)))){stEl.textContent='MUTE·RET';stEl.className='vd-mx-state';}
-   else if(tr.mute){stEl.textContent='MUTE';stEl.className='vd-mx-state';}
-   else{stEl.className='vd-mx-state hidden';stEl.textContent='';}
+  const db=pk>0?20*Math.log10(pk):-Infinity;
+  if(el._meterDb!==db){el.style.transform='scaleY('+mixerMeterLevel(db)+')';el._meterDb=db}
+  if(db>(_mixPeakHold.get(tr.id)??-Infinity)){
+   _mixPeakHold.set(tr.id,db);
+   const pkEl=$('vdMeterPk_'+i);if(pkEl)pkEl.textContent=db.toFixed(1)+'dB';
+  }
+  const stEl=$('vdMxState_'+i);
+  if(stEl){
+   const returns=auds[i]?.returnsAudible||((tr.sendA||0)>0&&(P.master?.revMix??.22)>.01)||((tr.sendB||0)>0&&(P.master?.dlMix??.18)>.01);
+   const state=tr.frozen?'FRZ':tr.mute?(returns?'MUTE·RET':'MUTE'):'';
+   if(stEl.textContent!==state){
+    stEl.textContent=state;
+    stEl.className='vd-mx-state'+(tr.frozen?' is-frozen':state?'':' hidden');
+   }
   }
  });
- const uMeters=window.__s3uMeters;
- if(uMeters&&Number.isFinite(uMeters.rms))mPk=Math.max(mPk,clamp(uMeters.rms*1.5,0,1));
- const mel=$('vdMeterMaster');if(mel)mel.style.transform='scaleY('+mixerMeterLevel(mPk>1e-4?20*Math.log10(mPk):-60)+')';
+ // A channel maximum cannot represent the sum after cancellation or limiting.
+ const masterDb=window.__s3uMeters?.peakDb,mel=$('vdMeterMaster');
+ const label=$('vdMixPeakUnit'),unit=window.__s3uMeters?.truePeakActive?'dBTP':'dBFS';
+ if(label&&label.textContent!==unit)label.textContent=unit;
+ if(mel)mel.style.transform='scaleY('+mixerMeterLevel(Number.isFinite(masterDb)?masterDb:-60)+')';
  playbackState.activeTrackNodes.forEach((n,i)=>{
   const grBar=$('vdScGr_'+i);
   if(grBar&&n?.scG){

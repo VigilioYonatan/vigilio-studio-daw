@@ -1,4 +1,4 @@
-/* Vigilio Reference Lab v254 */
+/* Vigilio Reference Lab v255 */
 window.VigilioReferenceLab=(()=>{
  'use strict';
  const db=v=>20*Math.log10(Math.max(1e-6,v));
@@ -210,9 +210,9 @@ window.VigilioReferenceLab=(()=>{
    const label=hz(edges[i])+'–'+hz(upper);
    const bar=x=>`<span style="width:${clamp((x+78)*100/78,0,100)}%"></span>`;
    rows.push(`<div class="match-row"><button data-solo="${i}" aria-label="Escuchar ${label} Hz" aria-pressed="false">${label}</button><div>${bar(a[i])}${bar(b[i])}</div>
-    <span>${a[i].toFixed(1)}</span><span>${b[i].toFixed(1)}</span><strong style="color:${weak?'inherit':delta>0?'#ffa769':'#73d9ff'}">${weak?'—':(delta>0?'+':'')+delta.toFixed(1)}</strong></div>`);
+    <span>${a[i].toFixed(1)}</span><span>${b[i].toFixed(1)}</span><strong>${weak?'—':(delta>0?'+':'')+delta.toFixed(1)}</strong></div>`);
   }
-  box.innerHTML=`<b>Reference Matching</b><div class="match-row"><span>Hz</span><span>Nivel · dB</span><span style="color:#73d9ff">A</span><span style="color:#ffa769">B</span><span>B − A</span></div>${rows.join('')}<small>Nivel RMS por banda con sonoridad igualada. + indica más energía en tu mezcla. — indica señal insuficiente. Compara partes musicales equivalentes antes de ecualizar.</small>`;
+  box.innerHTML=`<b>Reference Matching</b><div class="match-row"><span>Hz</span><span>Nivel · dB</span><span>A</span><span>B</span><span>B − A</span></div>${rows.join('')}<small>Nivel RMS por banda con sonoridad igualada. + indica más energía en tu mezcla. — indica señal insuficiente. Compara partes musicales equivalentes antes de ecualizar.</small>`;
  }
  // FFT cross-correlation of a common high-energy region. Normalize each lag
  // over the actual overlap, retaining the sign for polarity inversion.
@@ -373,6 +373,7 @@ window.VigilioReferenceLab=(()=>{
     btn.type='button';btn.title=title;btn.setAttribute('aria-label',title);
     const top=diff>0?50-pct:50,color=diff>0?'#ffa64d':'#3dc6f0';
     btn.style.cssText='flex:1;min-width:0;padding:0;border:0;border-right:1px solid #121d29;border-radius:0;background:linear-gradient(transparent '+top+'%,'+color+' '+top+'% '+(top+pct)+'%,transparent '+(top+pct)+'%)';
+    btn.style.setProperty('--segment',btn.style.backgroundImage);
     btn.onfocus=btn.onmouseenter=()=>{label.textContent=title};
     btn.onclick=()=>{part.value=String(i);part.onchange({target:part})};
     box.append(btn);return {title,diff};
@@ -430,7 +431,7 @@ window.VigilioReferenceLab=(()=>{
   function clear(){
    const graph=el('canvas');
    graph.onpointermove=graph.onpointerdown=graph.onkeydown=null;graph.tabIndex=-1;
-   graph.removeAttribute('role');graph.parentElement.style.removeProperty('--probe');
+   for(const key of ['role','aria-valuemax','aria-valuenow','aria-valuetext'])graph.removeAttribute(key);graph.parentElement.style.removeProperty('--probe');
    el('[data-probe]').textContent='Sin análisis';
    heat.hidden=true;heat.querySelector('section').replaceChildren();
    ++token;stop();whole=clips=null;windows=[];dyn.textContent='';el('[data-timeline]').hidden=true;el('[data-segments]').replaceChildren();

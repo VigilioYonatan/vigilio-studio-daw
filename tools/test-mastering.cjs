@@ -132,6 +132,13 @@ function ffmpeg(args,pcm){
  await history.press('Home');assert.equal(await history.getAttribute('aria-valuenow'),'0');
  await history.press('ArrowRight');assert.ok(+(await history.getAttribute('aria-valuenow'))>0);
  if(process.env.MASTER_SHOT)await page.screenshot({path:process.env.MASTER_SHOT});
+ await button('Limitador').click();
+ await lab.getByLabel('Techo dBTP').fill('-1.7');
+ await page.keyboard.press('Tab');
+ assert.ok(await button('Exportar prueba WAV').isDisabled());
+ assert.match(await lab.locator('.ceilingMap').innerText(),/-1.70 dBTP/);
+ await button('Descartar cambios').filter({visible:true}).click();
+ assert.ok(await button('Exportar prueba WAV').isEnabled());
  const download=page.waitForEvent('download');
  await button('Exportar prueba WAV').click();
  const file=await download;
