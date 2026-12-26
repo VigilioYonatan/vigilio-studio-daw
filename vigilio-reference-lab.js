@@ -1,4 +1,4 @@
-/* Vigilio Reference Lab v253 */
+/* Vigilio Reference Lab v254 */
 window.VigilioReferenceLab=(()=>{
  'use strict';
  const db=v=>20*Math.log10(Math.max(1e-6,v));
@@ -304,6 +304,7 @@ window.VigilioReferenceLab=(()=>{
    <label>Duración · s<input type="number" min=".5" max="120" step=".001"></label></div>
   <div class="ctrl"><button data-render>Preparar A/B</button><label><input type="checkbox" data-align> Alinear ±50 ms</label></div>
   <output data-info>Elige el inicio en cada audio. B usa la selección del arreglo o el inicio del loop.</output>
+  <div class="refScale"><b>A · Referencia</b><output data-probe>Sin análisis</output><b>B · Proyecto</b></div>
   <div class="graph"><canvas width="640" height="156" aria-label="Picos de A arriba y B abajo"></canvas><i hidden></i></div>
   <div class="ctrl"><button data-take="0" disabled>A · Original</button><button data-take="1" disabled>B · Mezcla</button>
    <button data-take="2" disabled>Δ · A − B</button><select aria-label="Escucha"><option value="stereo">Estéreo</option><option value="mid">Mono · Mid</option><option value="side">Side</option></select><button data-stop>■ Parar</button></div>
@@ -387,13 +388,36 @@ window.VigilioReferenceLab=(()=>{
     const {crest,correlation}=dynamics(channels);
     return (i?'B':'A')+'  ·  Cresta '+fmt(crest)+' dB  ·  Correlación L/R '+fmt(correlation);
    }).join('\n')+'\nMedidas de banda completa. Ganancia A/B fija en todos los tramos.';
-   scope(el('canvas'),clips.map(ch=>{
+   const envelopes=clips.map(ch=>{
     const env=new Float32Array(320);
     for(const x of ch)for(let j=0;j<x.length;j++){
      const k=Math.floor(j*320/x.length);env[k]=Math.max(env[k],Math.abs(x[j]));
     }
     return {env};
-   }),gains);
+   });
+   scope(el('canvas'),envelopes,gains);
+   const graph=el('canvas'),probe=el('[data-probe]');
+   let bin=0;
+   function inspect(i){
+    bin=clamp(i,0,319);
+    const peak=k=>{
+     const v=envelopes[k].env[bin]*gains[k];
+     return v>0?(20*Math.log10(v)).toFixed(1):'−∞';
+    };
+    probe.textContent=((left+bin*(right-left)/320)/ref.sr).toFixed(2)+' s · '+peak(0)+' / '+peak(1)+' dBFS';
+    graph.parentElement.style.setProperty('--probe',(bin+.5)/3.2+'%');
+    graph.setAttribute('aria-valuenow',bin);
+    graph.setAttribute('aria-valuetext',probe.textContent);
+   }
+   graph.tabIndex=0;graph.setAttribute('role','slider');graph.setAttribute('aria-valuemax','319');
+   graph.onpointerdown=e=>{graph.setPointerCapture(e.pointerId);graph.onpointermove=v=>inspect(Math.floor(v.offsetX*320/graph.clientWidth));graph.onpointermove(e)};
+   graph.onlostpointercapture=()=>graph.onpointermove=null;
+   graph.onkeydown=e=>{
+    const i={Home:0,End:319,ArrowLeft:bin-1,ArrowRight:bin+1}[e.key];
+    if(Number.isFinite(i)){e.preventDefault();inspect(i)}
+   };
+   probe.title='Tiempo relativo al inicio de la comparación y picos por intervalo con ganancia de escucha';
+   inspect(0);
    showMatch(el('[data-tonal]'),clips,gains,ref.sr);
    highlightBand();
   }
@@ -404,6 +428,10 @@ window.VigilioReferenceLab=(()=>{
    buttons.forEach(btn=>btn.setAttribute('aria-pressed','false'));
   }
   function clear(){
+   const graph=el('canvas');
+   graph.onpointermove=graph.onpointerdown=graph.onkeydown=null;graph.tabIndex=-1;
+   graph.removeAttribute('role');graph.parentElement.style.removeProperty('--probe');
+   el('[data-probe]').textContent='Sin análisis';
    heat.hidden=true;heat.querySelector('section').replaceChildren();
    ++token;stop();whole=clips=null;windows=[];dyn.textContent='';el('[data-timeline]').hidden=true;el('[data-segments]').replaceChildren();
    band.disabled=part.disabled=true;band.length=part.length=1;el('[data-tonal]').replaceChildren();

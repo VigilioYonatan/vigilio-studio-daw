@@ -127,6 +127,10 @@ function ffmpeg(args,pcm){
  await lab.getByLabel('Rango').selectOption('loop');
  await button('Analizar sin guardar').click();
  await lab.getByRole('status').first().filter({hasText:'Prueba terminada'}).waitFor({timeout:18000}).catch(async e=>{throw Error(e.message+' '+await lab.innerText())});
+ await button('Informe').click();
+ const history=lab.locator('canvas[role=slider]');
+ await history.press('Home');assert.equal(await history.getAttribute('aria-valuenow'),'0');
+ await history.press('ArrowRight');assert.ok(+(await history.getAttribute('aria-valuenow'))>0);
  if(process.env.MASTER_SHOT)await page.screenshot({path:process.env.MASTER_SHOT});
  const download=page.waitForEvent('download');
  await button('Exportar prueba WAV').click();

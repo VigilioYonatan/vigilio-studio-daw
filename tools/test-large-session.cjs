@@ -7,7 +7,7 @@
 const {chromium,openStudio}=require('./studio-test-page.cjs');
 const fs=require('node:fs');
 (async()=>{
- const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+ const browser=await chromium.launch({args:['--enable-precise-memory-info','--autoplay-policy=no-user-gesture-required']});
  try{
   const p=await openStudio(browser,1440,900,false);
   const html=fs.readFileSync(process.env.VD_BENCH_HTML||__dirname+'/../index.html','utf8').replace('window.VigilioDAW={',
@@ -108,8 +108,14 @@ const fs=require('node:fs');
     stats.maxMixers=0;
     stats.maxParked=0;
     const until=performance.now()+seconds*1000;
+    stats.heapMiB=[];
+    let nextSample=wall;
     do{
      await new Promise(done=>setTimeout(done,Math.max(10,Math.min(200,until-performance.now()))));
+     if(performance.now()>=nextSample&&performance.memory){
+      stats.heapMiB.push(Math.round(performance.memory.usedJSHeapSize/1048576));
+      nextSample+=10000;
+     }
      const mixers=a.mixers();
      const passes=a.playbackState.arrangementActivePasses;
      const pass=passes?.at(-1);

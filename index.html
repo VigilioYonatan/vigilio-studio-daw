@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v253">
+<meta name="vigilio-release" content="v254">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -6274,6 +6274,82 @@ body dialog#vdNoteRack :is(label,.nr-devices .nr-line label){color:var(--vd-text
 body dialog#vdNoteRack .nr-devices strong,body dialog#vdNoteRack .nr-grid output{color:var(--vd-hl)}
 body dialog#vdNoteRack .nr-list button[aria-pressed=true]{background:color-mix(in srgb,var(--vd-hl) 9%,var(--vd-panel));color:var(--vd-text);border-color:var(--vd-hl);box-shadow:inset 3px 0 var(--vd-hl)}
 body dialog:is(#vdNoteRack,#vdModPanel) button[aria-pressed=true] small{color:inherit}
+/* Engineering panels share the active Studio palette. */
+body dialog:is(#vMixDesk,#vMasterLab,#vdMatchLab)[open]{
+ --eng-soft:color-mix(in srgb,var(--vd-hl) 12%,var(--vd-panel));--eng-label:color-mix(in srgb,var(--vd-text) 81%,var(--vd-panel));
+ color:var(--vd-text);background:var(--vd-bg);border-color:var(--vd-border-hi);font-family:inherit;font-variant-numeric:tabular-nums;
+ :is(header,.well,.plate,.stats div,th,tr>:first-child){background:var(--vd-panel);color:var(--vd-text);border-color:var(--vd-border)}
+ header{box-shadow:inset 3px 0 var(--vd-hl);font-weight:700}
+ :is(td,th){border-color:var(--vd-border)}
+ :is(label,small,th){color:var(--eng-label)}
+ :is(label,select,input){min-width:0;max-width:100%;box-sizing:border-box}
+ :is(select,button,input){accent-color:var(--vd-hl);color:var(--vd-text);background:var(--vd-panel);border-color:var(--vd-border-hi)}
+ :is(button.active,button.lit,button[aria-pressed=true],button:hover){background:var(--eng-soft)!important;color:var(--vd-hl)!important;border-color:var(--vd-hl)!important}
+ :is(output,.stats strong){color:var(--vd-hl)}
+ .warn{color:var(--vd-text)!important;background:color-mix(in srgb,#ff733c 23%,var(--vd-panel));box-shadow:inset 3px 0 #ee7532;padding-inline:6px}
+ :focus-visible{outline:2px solid var(--vd-hl);outline-offset:1px}
+}
+body dialog#vMixDesk[open]{
+ section>*:not(.scroll){flex-shrink:0}
+ .mixNav{position:sticky;top:-12px;z-index:5;background:var(--vd-bg);padding:5px 0}
+ .mixNav button{font-weight:600}
+ .mixBatch summary{cursor:pointer;padding:6px;color:var(--vd-hl)}
+ .mixFader output{display:inline-block;min-width:48px;text-align:center}
+ .mixFader input{width:140px}
+ .mixGauge output{min-width:0}
+ .mixFader label{vertical-align:middle}
+ tr:hover td,.mixSelected td{background:var(--eng-soft)}
+ tr td:first-child{max-width:min(248px,38vw);overflow:hidden;text-overflow:ellipsis}
+ td:first-child button:last-child{display:inline-block;max-width:min(158px,29vw);overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+ td:first-child label{vertical-align:middle}
+ .route{position:relative;min-width:76px;overflow:hidden}
+ .route::after{content:'';position:absolute;inset:auto 0 0 0;width:var(--amount);height:3px;background:currentColor}
+ .route[data-kind=send]::after{background:var(--vd-amber)}
+ .route[aria-current]{outline:2px solid var(--vd-hl);outline-offset:1px}
+ .mixGauge{display:grid;align-items:center;grid-template-columns:85px 48px;gap:5px;background:linear-gradient(var(--vd-border) 0 0) left center/85px 7px no-repeat}
+ .mixGauge i{height:7px;background:var(--vd-hl);transform-origin:left}
+ .mixGauge.hot i{background:#ff6a42}
+ .mixGauge output{text-align:right}
+ .mixCorr{flex:1 0 120px;position:relative;margin:5px;height:8px;border-radius:5px;background:linear-gradient(90deg,#e15644,var(--vd-border) 49%,var(--vd-text) 50%,var(--vd-border) 51%,var(--vd-hl))}
+ .mixCorr i{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--vd-text);box-shadow:0 0 0 1px var(--vd-bg)}
+ meter{width:clamp(105px,24vw,340px);height:16px}
+}
+body dialog#vMasterLab[open]{
+ .stats div{min-width:0;border-top:2px solid var(--vd-border-hi)}
+ .stats div:is(:first-child,:nth-child(4)){background:var(--eng-soft);border-top-color:var(--vd-hl)}
+ .stats strong{font-size:clamp(15px,2vw,21px)}
+ .graphs>*{min-width:0}
+ .ceilingMap{padding:20px 14px 12px;background:var(--vd-bg);border-radius:7px}
+ .ceilingMap>div:first-child{height:12px;border-radius:3px;background:linear-gradient(to right,var(--vd-hl),var(--vd-amber) 85%,#ef6540);position:relative}
+ .ceilingMap i,.ceilingMap b{position:absolute;inset-block:-4px;background:var(--vd-text)}
+ .ceilingMap i{opacity:.42}
+ .ceilingMap b{width:3px;box-shadow:0 0 0 1px var(--vd-bg)}
+ .ceilingMap div+div{display:flex;justify-content:space-between;margin:8px 0;font:12px monospace}
+ .bypassed>div{opacity:.45}
+}
+body dialog#vdMatchLab[open]{
+ header{padding-left:10px}
+ label:has([data-align]){display:flex;align-items:center;gap:6px}
+ input[type=checkbox]{min-height:0;width:17px;height:17px;margin:0}
+ .refScale{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;font-size:12px}
+ .refScale b{border-left:3px solid #55d9fa;padding-left:6px}
+ .refScale b:last-child{border-color:#ffb066}
+ .graph canvas[role]{cursor:crosshair;touch-action:pan-y}
+ .graph::after{content:'';position:absolute;pointer-events:none;left:var(--probe,-10px);inset-block:0;border-left:1px dashed #ddd}
+ .match-row{grid-template-columns:60px 1fr repeat(3,38px)}
+}
+@media(max-width:740px),(pointer:coarse){
+ body dialog:is(#vMixDesk,#vMasterLab,#vdMatchLab)[open] :is(button,select,input:not([type=checkbox])){min-height:40px}
+ body dialog#vMixDesk[open] .mixBatch summary{padding:11px 4px}
+ body dialog#vMixDesk[open] td:first-child button:last-child{white-space:normal;overflow-wrap:anywhere;padding:4px}
+ body dialog#vMixDesk[open] .mixFader input{width:clamp(90px,28vw,140px)}
+ body dialog#vMixDesk[open] .scroll{min-height:235px}
+ body dialog#vMixDesk[open] .mixNav{overflow:auto;flex-wrap:nowrap;min-height:48px}
+ body dialog#vMixDesk[open] tr td:first-child{white-space:normal;overflow-wrap:anywhere;min-width:82px}
+ body dialog#vMixDesk[open] .mixNav button{flex:none}
+ body dialog#vMasterLab[open] section{padding:8px}
+ body dialog#vdMatchLab[open]{padding:10px}
+}
 body dialog#vdNoteRack .nr-list button.hit small{color:var(--vd-hl)}
 body dialog#vdNoteRack .nr-list button:not(.hit) i u{opacity:.58}
 body dialog#vdNoteRack .nr-list button.hit span::before{content:"● ";color:var(--vd-hl)}
@@ -8402,6 +8478,8 @@ Abre el menú contextual de una perilla compatible o de su carril y elige **Edit
 - **Perillas.** El anillo exterior muestra intervalos de modulación asignados. El indicador ∿ identifica una curva escrita. Abre Modulación para inspeccionar su efecto y sus fuentes.
 - **Tiempo, fase y señal.** En Track Delay & Space arrastra L para el tiempo y R para la proporción de los ecos. La vista calcula repeticiones sin filtrado ni ducking. Phase Alignment muestra la fase del filtro All-pass y el retardo en muestras por separado. Utility mide la salida estéreo y su correlación durante la reproducción. V-Amp muestra los picos de entrada y salida sumados a mono en ventanas de 1024 muestras. No son mediciones de True Peak.
 - **Interpretación.** Prueba una tecla en MIDI Scale / Chord / Arp para ver cuatro pulsos sin escribir notas. En ambas guitarras y en V-Orchestral Strings usa las secciones para editar grupos de perillas o Todo para abrirlas juntas. V-Sampler muestra la respuesta nominal del filtro cuando se usa el banco sintetizado y la onda del audio al cargar un WAV.
+- **Mezcla y revisión.** En Consola → Canales comprueba el pico de salida de las filas visibles. En Matriz toca la conexión para leer la compensación del plan en muestras. La barra del envío representa su porcentaje. En Ganancia compara pico y RMS antes y después de cada inserto durante un pasaje estable. Las lecturas son ventanas de 4096 muestras, por lo que un transitorio entre lecturas puede pasar inadvertido. Confirma los máximos con Analizar sin guardar en Mastering Lab.
+- **Inspección.** En el historial usa ← y → para avanzar por décimas de segundo o Mayús para segundos completos. El limitador muestra el techo y el margen configurados. En Reference Lab arrastra sobre A/B para comparar los picos de cada intervalo con las ganancias de escucha. El cursor de inspección es independiente de la reproducción.
 - **Instrumentos y racks.** En V-Brass y V-Woodwinds abre Todo para comparar las cuatro secciones. En Instrument Rack y MIDI Effect Rack las tres franjas indican nota, velocidad y selector de cada ruta. En Parallel FX y Mid/Side haz clic en una ruta para ir a su cadena. El porcentaje del selector describe el peso de su zona y excluye el volumen de la rama. En la matriz revisa el sentido de los rangos y en Macros compara los valores guardados de A y B antes de interpolar.
 - **Ecualización y color.** En EQ Eight arrastra una banda y consulta la frecuencia y la ganancia. En Dynamic EQ Pro mueve un punto en horizontal para ajustar frecuencia y en vertical para cambiar el rango. La barra de cada banda indica el cambio medido. En V-Resonance arrastra los extremos del detector, en V-Bass Harmonics el corte y en Comb Feedback la afinación o la amortiguación. Los espectros en vivo son mono. Cuando se muestran dos curvas, la entrada es gris y la salida usa el acento del tema. En Comb Feedback, Respuesta calcula la curva estática. En V-Tape, Cabezal muestra únicamente la respuesta lineal del cabezal y excluye la saturación y la mezcla. En Expert puedes localizar un parámetro de otra banda o abrir su sección desde el selector.
 - **Producción vocal.** V-Tune distingue la entrada del objetivo. V-Harmony indica notas de salida, V-Doubler los desfases y V-Vocal Align el desplazamiento. En V-Denoise y V-DeReverb las 32 barras muestran muestras de la atenuación espectral aplicada. V-Vocal Clean muestra las correcciones y el vocoder la envolvente del modulador. En V-Rider puedes elegir una referencia y seguir el historial de ganancia. Las lecturas en vivo necesitan reproducción y señal en la ruta correspondiente.
@@ -9624,7 +9702,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1173 parámetros de 48 familias en v253. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1173 parámetros de 48 familias en v254. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 

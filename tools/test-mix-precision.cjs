@@ -87,6 +87,10 @@ async function run(){
   assert.equal(await p.locator('#vdMatchLab .match-row').count(),11);
   await p.locator('#vdMatchLab [data-segments] button').last().click();
   assert.equal(await p.locator('#vdMatchLab [data-window]').inputValue(),'1');
+  const graph=p.locator('#vdMatchLab canvas');
+  await graph.press('End');
+  assert.equal(await graph.getAttribute('aria-valuenow'),'319');
+  assert.match(await p.locator('#vdMatchLab [data-probe]').textContent(),/dBFS/);
   await p.locator('#vdMatchLab [data-close]').click();
   assert.deepEqual(errors,[]);
   console.log('Mix precision OK');

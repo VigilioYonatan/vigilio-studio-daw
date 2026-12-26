@@ -1,4 +1,4 @@
-/* Vigilio Mastering v253 */
+/* Vigilio Mastering v254 */
 // This class is also serialized into the live processor and the export worker.
 // All buffers and filter coefficients are built on configuration, never per frame.
 window.VigilioMasterBands=class VigilioMasterBands{
@@ -288,6 +288,7 @@ window.VigilioMastering=(()=>{
   const status=add(body,'output');status.setAttribute('role','status');
   function message(s,warn=false){status.textContent=s;status.classList.toggle('warn',warn)}
   const stats=add(body,'div',null,'stats');
+  stats.title='Mediciones del último análisis sin guardar';
   const cells=['LUFS-I','LUFS-S máx','LUFS-M máx','dBTP','LRA · LU','Crest · dB','GR máx · dB','Clips'].map(label=>{
    const cell=add(stats,'div');note(cell,label);return add(cell,'strong','—');
   });
@@ -305,6 +306,15 @@ window.VigilioMastering=(()=>{
   const graphs=add(report,'div',null,'graphs'),traces=add(graphs,'div'),spectrum=add(graphs,'div');
   note(traces,'Historial · M turquesa · S amarillo · reducción rosa (×2)');
   const hist=canvas(traces,840,250);hist.style.cursor='crosshair';
+  hist.tabIndex=0;hist.setAttribute('role','slider');
+  hist.setAttribute('aria-label','Posición del análisis de sonoridad');
+  hist.setAttribute('aria-valuenow','50');
+  hist.onkeydown=e=>{
+   if(!data)return;
+   const step=(e.shiftKey?1:.1)/data.report.durationSec;
+   const x={Home:0,End:1,ArrowLeft:cursor-step,ArrowRight:cursor+step}[e.key];
+   if(Number.isFinite(x)){e.preventDefault();e.stopPropagation();inspect(x)}
+  };
   note(spectrum,'Espectro y estéreo · ventana de 4096 muestras');
   const scopeView=canvas(spectrum,600,250);
   const location=add(report,'output'),more=note(report,''),events=bar(report);
@@ -312,6 +322,8 @@ window.VigilioMastering=(()=>{
    if(!data)return;
    cursor=clamp(x,0,1);
    const {stats,report:r}=data,i=Math.min(stats.m.length-1,Math.floor(cursor*r.frames*10/r.sr));
+   hist.setAttribute('aria-valuenow',String(+(cursor*100).toFixed(3)));
+   hist.setAttribute('aria-valuetext',clock(r.durationSec*cursor));
    historyView(hist,data,cursor);detail(scopeView,data,cursor);
    location.textContent=clock(r.durationSec*cursor)+'  /  M '+fmt(stats.m[i])+' · S '+fmt(stats.s[i])+' LUFS · GR '+fmt(stats.gr?.[i]||0)+' dB · L/R '+fmt(data.history.corr[i]);
   }
@@ -344,7 +356,8 @@ window.VigilioMastering=(()=>{
   function mark(){dirty=true;message('Ajustes pendientes. Aplica los cambios para escucharlos o analizarlos.',true)}
   function clearAnalysis(){
    data=null;output.disabled=true;
-   cells.forEach(c=>c.textContent='—');events.replaceChildren();
+   cells.forEach(c=>{c.textContent='—';c.classList.remove('warn')});
+   hist.setAttribute('aria-valuetext','Sin análisis');events.replaceChildren();
    map.textContent=location.textContent=more.textContent='';
    scope(hist);scope(scopeView);comparison.textContent='';
   }
@@ -364,7 +377,21 @@ window.VigilioMastering=(()=>{
    input(controls,'Limitador',master,'limiterOn',null,null,null,mark);
    pick(controls,'Perfil',modes,master.limMode,k=>{master.limMode=k;mark();limitUI()});
    note(lim,hints[master.limMode]);
+   const ruler=add(lim,'div',null,'ceilingMap');
+   const rail=add(ruler,'div'),reserve=add(rail,'i'),pointer=add(rail,'b');
+   const scale=add(ruler,'div');
+   for(let n=-12;n<=0;n+=2)add(scale,'span',String(n));
+   const readout=add(ruler,'output');
+   function ceiling(){
+    const x=(12+master.ceilDb)*100/12;
+    pointer.style.left=x+'%';reserve.style.right=(100-x)+'%';
+    reserve.style.width=Math.min(x,master.limGuard*100/12)+'%';
+    ruler.classList.toggle('bypassed',!master.limiterOn);
+    readout.textContent=master.limiterOn?'Techo '+master.ceilDb.toFixed(2)+' dBTP · margen configurado '+master.limGuard.toFixed(2)+' dB · escala de ajuste':'Limitador desactivado';
+   }
+   ceiling();
    const params=bar(lim);
+   lim.onchange=ceiling;
    for(const [name,k,min,max,step] of [['Techo dBTP','ceilDb',-12,-.1,.1],['Margen dB','limGuard',0,2,.01],['Anticipación ms','limLook',1,10,.5],['Release ms','limRelease',20,500,5],['Auto %','limAuto',0,100,1]])
     input(params,name,master,k,min,max,step,mark).disabled=k==='limLook'&&master.limMode==='lowLatency';
    note(lim,'El perfil adaptativo detecta a 8×. Los otros perfiles detectan a 4×. La reducción indica la acción del limitador y la protección final. El redondeo de Soft Clip y Aggressive se aplica antes del detector.');

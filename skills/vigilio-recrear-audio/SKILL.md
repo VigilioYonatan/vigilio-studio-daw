@@ -76,6 +76,8 @@ Ante un chop, coro, growl, voz robotizada, compuerta o sample dudoso, aplica [Vo
 
 ## Controles de calidad
 
+En la consola compara pico y RMS por etapa en Ganancia. Si dos capas se anulan, comprueba polaridad, fase y compensación en muestras en Matriz antes de mover notas. En Reference Lab compara el mismo tramo A/B a nivel igualado. El cursor indica picos por intervalo después del ajuste de escucha. Para cuantificar la entrega ejecuta Analizar sin guardar sobre el rango final. Informa por separado del techo configurado, dBTP medido y reducción máxima. Conserva el original al revisar proyectos antiguos.
+
 1. Audita el arreglo con `python scripts/arreglo.py "proyecto.vdawpack"`. Usa `--resumen --medios` para comprobar ruteo, canales y medios, y añade `--v173` si se requiere ese lector. Sin `--resumen` revisa también márgenes MIDI y huecos internos. Solo corrige clips seleccionados hacia una copia nueva. Para voces y audio usa los límites escuchados, no los de una nota MIDI.
 2. Si una pista selecciona cortes monofónicos sin transponer, usa el [control de disparadores](references/vocal-chops.md#4-tiempo-y-control-de-disparadores) con `--chops`. Contrasta los ataques escritos con el MP3 y escucha el render. Para otros mapas verifica sus zonas y articulaciones en el instrumento.
 3. Para audición nivelada y frases recortadas usa [los ejemplos de audio](references/sonido.md) y `python scripts/audio.py --help`. Ejecuta desde la carpeta de la skill o resuelve rutas absolutas. Los scripts requieren Python 3.10+ y las operaciones de sonido requieren FFmpeg. El DAW puede hacer las tareas manualmente si faltan esas herramientas.

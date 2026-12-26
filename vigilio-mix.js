@@ -1,4 +1,4 @@
-/* Vigilio Mix v253 */
+/* Vigilio Mix v254 */
 window.VigilioMix=(()=>{
  'use strict';
  const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
@@ -262,8 +262,9 @@ window.VigilioMix=(()=>{
   }
   function input(par,label,value,type='number',min,max,step=.1){
    const l=el(par,'label',label+' '),x=el(l,'input');x.type=type;
-   if(type==='checkbox')x.checked=value;else x.value=value;
+   // Range inputs quantize immediately with the browser's default integer step.
    if(min!=null)Object.assign(x,{min,max,step});
+   if(type==='checkbox')x.checked=value;else x.value=value;
    return x;
   }
   function select(par,label,options,value,change){
@@ -278,7 +279,26 @@ window.VigilioMix=(()=>{
   }
   const pages=['Canales','Matriz','Sidechain','Ganancia','Fase y espectro','Estados','Control Room'];
   let tab=0,filter='all',focus=0,pair=1,search='',status,edit,update=[],meters=new Map();
-  const selected=new Set();
+  const selected=new Set(),visible=new Set();
+  // Subscribe only to visible rows. tick drops unused audio taps on the next refresh.
+  const observer=new IntersectionObserver(entries=>{
+   for(const {target,isIntersecting} of entries){
+    if(isIntersecting&&target.isConnected)visible.add(target);
+    else visible.delete(target);
+   }
+  });
+  d.addEventListener('close',()=>{observer.disconnect();visible.clear()},{once:true});
+  function gauge(host,label){
+   const box=el(host,'span',null,'mixGauge'),bar=el(box,'i'),out=el(box,'output','—');
+   bar.style.transform='scaleX(0)';
+   box.title=label+' · escala −60 … 0 dBFS';
+   return value=>{
+    const text=level(value);
+    if(out.textContent===text)return;
+    out.textContent=text;box.classList.toggle('hot',value>=0);
+    bar.style.transform='scaleX('+clamp(((value??-60)+60)/60,0,1)+')';
+   };
+  }
   // All labels and project names are assigned as plain text.
   const groups=()=>p.mixDesk?.groups||[],desk=()=>p.mixDesk??={};
   const alertUser=msg=>{status.textContent=msg;status.className='warn'};
@@ -313,8 +333,8 @@ window.VigilioMix=(()=>{
   };
   function draw(keep=false){
    const prev=keep&&body.querySelector('.scroll'),pos=prev&&[prev.scrollLeft,prev.scrollTop];
-   reset();update=[];body.replaceChildren();
-   const nav=row();
+   observer.disconnect();visible.clear();reset();update=[];body.replaceChildren();
+   const nav=row();nav.classList.add('mixNav');
    pages.forEach((s,i)=>btn(nav,s,()=>{tab=i;edit=null;draw()},tab===i));
    status=el(body,'output');
    const sr=window.__vdCtx?.sampleRate||strip(0)?.inN?.context.sampleRate||48000;
@@ -337,7 +357,10 @@ window.VigilioMix=(()=>{
     if(tab===0){
      btn(tools,'Seleccionar visibles',()=>{list.forEach(([t])=>selected.add(t.id));draw(true)});
      btn(tools,'Limpiar',()=>{selected.clear();draw(true)});
-     const bulk=row(body,true);el(bulk,'b',selected.size+' canales');
+     const batchPanel=el(body,'details',null,'mixBatch');
+     batchPanel.open=d.clientWidth>740||selected.size>0;
+     el(batchPanel,'summary','Edición múltiple · '+selected.size+' canales');
+     const bulk=row(batchPanel,true);
      const delta=input(bulk,'Ajuste dB',0,'number',-48,12);
      const batch=fn=>{if(!selected.size)throw Error('Selecciona canales');change(()=>tracks.filter(t=>selected.has(t.id)).forEach(fn))};
      btn(bulk,'Aplicar',()=>batch(t=>t.vol=clamp((t.vol??1)*lin(nums(delta)),0,1.5)));
@@ -360,14 +383,14 @@ window.VigilioMix=(()=>{
       btn(bar,'Mute',()=>change(()=>g.muted=!g.muted),g.muted);
       btn(bar,'Quitar grupo',()=>change(()=>{desk().groups=groups().filter(x=>x!==g);for(const t of tracks)if(t.mixVca===g.id)delete t.mixVca}));
      }
-     const next=table(['Canal','Fader · dB','VCA','Inserciones · reducción dB','FX ms','Montaje ms']);
+     const next=table(['Canal','Fader · dB','Pico · dBFS','VCA','Inserciones · reducción dB','FX ms','Montaje ms']);
      const costs=new Map();
      for(const [k,c] of api.costs){const id=k.split('|')[0];costs.set(id,(costs.get(id)||0)+c.ms)}
      for(const [t,i] of list){
       const cell=next(),ch=cell(),id=t.id;
       input(ch,'',selected.has(id),'checkbox').onchange=e=>{if(e.target.checked)selected.add(id);else selected.delete(id);draw(true)};
       btn(ch,t.mixPin?'★':'☆',()=>change(()=>t.mixPin=!t.mixPin,false),t.mixPin).title='Fijar canal';
-      btn(ch,t.name,()=>{focus=i;tab=3;draw()});
+      btn(ch,t.name,()=>{focus=i;tab=3;draw()}).title=t.name;
       const fader=cell(),f=input(fader,'',t.vol??1,'range',0,1.5,.001),v=el(fader,'output',level(db(t.vol??1)));
       f.oninput=()=>{
        if(!f.dirty){api.history();f.dirty=true}
@@ -376,6 +399,13 @@ window.VigilioMix=(()=>{
       };
       f.onchange=()=>{f.dirty=false;api.save();api.sync()};
       btn(fader,'M',()=>change(()=>t.mute=!t.mute),t.mute);btn(fader,'S',()=>change(()=>t.solo=!t.solo),t.solo);
+      f.setAttribute('aria-label','Nivel de '+t.name);
+      ch.querySelector('input').setAttribute('aria-label','Seleccionar '+t.name);
+      const meter=cell(),showPeak=gauge(meter,'Pico de salida');
+      const tr=ch.parentElement;fader.className='mixFader';
+      tr.classList.toggle('mixSelected',selected.has(id));
+      observer.observe(tr);
+      update.push(()=>showPeak(visible.has(tr)?read(strip(i)?.muteSoloG)?.peak:null));
       cell(groups().find(g=>g.id===t.mixVca)?.name||'—');
       const chain=cell();
       for(const fx of t.devices||[]){
@@ -401,6 +431,8 @@ window.VigilioMix=(()=>{
       const old=send||direct?t[key]:aux(t).find(x=>x.to===id);
       const editor=row(body,true);
       el(editor,'b',t.name+' → '+columns.find(([k])=>k===id)?.[1]);
+      const destId=send?output(p,id):id;
+      note('PDC del plan actual · '+Math.max(0,plan.arrival(destId)-at(plan.slots.get(t.id),old))+' muestras',editor);
       const dest=select(editor,'',send?[['send','Envío']]:id==='master'||direct?[['main','Salida principal']]:[['send','Auxiliar'],['main','Salida principal']],send||!direct&&id!=='master'?'send':'main');
       const tap=select(editor,'Punto',[['input','Pre-FX'],['fx','Post-FX'],['pre','Pre-fader'],['post','Post-fader']],old?.tap||(send&&t[id+'Pre']?'pre':'post'));
       const amount=input(editor,'%',send?Math.round((t[id]||0)*100):Math.round((old?.level??.2)*100),'number',0,100,1);
@@ -433,6 +465,10 @@ window.VigilioMix=(()=>{
        const button=btn(cell(),locked?'×':(opt?.invert?'Ø ':'')+(main?'●':v?+(v*100).toFixed(1)+'%':'—'),()=>{edit=[i,id];draw(true)},main||!!v);
        const target=send?output(p,id):id;
        button.classList.add('route');button.disabled=locked;
+       button.dataset.kind=main?'main':v?'send':'off';
+       button.style.setProperty('--amount',clamp(main?100:(v||0)*100,0,100)+'%');
+       button.setAttribute('aria-label',t.name+' → '+label+' '+button.textContent);
+       if(edit?.[0]===i&&edit[1]===id)button.setAttribute('aria-current','true');
        button.title=locked?'Ruta protegida':t.name+' → '+label+' · '+(main?'Principal':opt?.tap||'post')+' · '+(opt?.gainDb||0)+' dB · '+(opt?.mono?'Mono':'Estéreo')+' · PDC '+Math.max(0,plan.arrival(target)-at(s,opt))+' muestras';
       }
      }
@@ -469,7 +505,7 @@ window.VigilioMix=(()=>{
     const next=table(['Etapa','Pico dBFS','RMS dBFS','Δ RMS','Reducción','Ajuste','Comparación']);
     function stage(name,source,fx){
      const cell=next();cell(name);
-     const peak=cell(),avg=cell(),diff=cell(),reduction=cell();
+     const peak=gauge(cell(),'Pico'),avg=gauge(cell(),'RMS'),diff=cell(),reduction=cell();
      let match;
      if(fx){
       const trim=input(cell(),'dB',fx.mixTrimDb||0,'number',-18,18);
@@ -479,12 +515,12 @@ window.VigilioMix=(()=>{
       match=btn(actions,'Igualar',()=>change(()=>fx.mixTrimDb=clamp((fx.mixTrimDb||0)+match.delta,-18,18)));
       match.disabled=true;
       btn(actions,'0 dB',()=>change(()=>delete fx.mixTrimDb));
-     }
+     }else{cell();cell()}
      update.push(()=>{
       const s=strip(focus),taps=s&&source(s);
       const a=taps?.before&&read(taps.before,true),b=taps?.after&&read(taps.after,!!fx||taps.after===s.eqOutput);
-      peak.textContent=level(b?.peak);peak.className=b?.peak>=0?'warn':'';
-      avg.textContent=level(b?.rms);diff.textContent=a&&b&&a.rms>-90&&b.rms>-90?level(b.rms-a.rms):'—';
+      peak(b?.peak);
+      avg(b?.rms);diff.textContent=a&&b&&a.rms>-90&&b.rms>-90?level(b.rms-a.rms):'—';
       reduction.textContent=fx?level(gr(s,fx)):'';
       if(match){
        match.disabled=!(fx.on&&a?.seen>=12&&b?.seen>=12&&a.weighted>-70&&b.weighted>-70);
@@ -505,6 +541,9 @@ window.VigilioMix=(()=>{
     const watched=new Set([focus,pair,...tracks.map((t,i)=>t.mixPin?i:-1).filter(i=>i>=0)]);
     const phase=row(body,true),labels=new Map();
     for(const i of watched)labels.set(i,el(phase,'output'));
+    const stereo=el(phase,'div',null,'mixCorr');
+    stereo.title='Correlación mono entre canales A y B · −1 a +1';
+    const marker=el(stereo,'i');marker.hidden=true;
     const next=table(['Banda Hz','A · dB','B · dB','Energía compartida']);
     const rows=[],cross=el(phase,'output');
     for(let lo=32;lo<Math.min(16000,sr/2);lo*=Math.SQRT2){
@@ -517,7 +556,10 @@ window.VigilioMix=(()=>{
       label.textContent=tracks[i].name+' · L/R '+(v?.corr==null?'—':v.corr.toFixed(2));label.className=v?.corr<0?'warn':'';
      }
      const a=data.get(focus),b=data.get(pair),bands=a&&b?overlap(a,b):[];
-     cross.textContent='A ↔ B '+(a&&b?level(correlation(a,b)):'—');
+     const corr=a&&b?correlation(a,b):null;
+     marker.hidden=!Number.isFinite(corr);
+     if(!marker.hidden)marker.style.left=(50+50*clamp(corr,-1,1))+'%';
+     cross.textContent='A ↔ B '+(marker.hidden?'—':corr.toFixed(2));
      rows.forEach(([x,y,m],i)=>{
       const r=bands[i];x.textContent=level(r?.a);y.textContent=level(r?.b);m.value=r?clamp((r.score+75)/65,0,1):0;
      });
