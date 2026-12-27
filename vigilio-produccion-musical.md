@@ -2021,7 +2021,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1241 parámetros de 49 familias en v265. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1246 parámetros de 50 familias en v266. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -2959,6 +2959,16 @@ V-Vocal Strip usa los procesadores nativos en serie. Pulsa el nombre de una etap
 - Para construir la cadena desde cero, usa Inicio vacío. La salida global sigue disponible.
 
 Desde v265 ajusta Entrada antes de comprimir. Copia A → B para comparar una variante con la original. Usa A/B en la cabecera o Usar A y Usar B en la ventana flotante. Puedes mover la etapa seleccionada con Antes y Después. Restablecer etapa conserva las demás etapas. Para comparar durante la reproducción mantén Seca o Delta. Igualar ajusta Salida hasta 6 dB por pulsación según el RMS observado en ambos canales. La medición es aproximada y requiere señal. El botón Picos limpia los máximos observados.
+
+#### V-Convolver · convolver · 5
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| wet | Mezcla | number · % | 0 a 100 | 1 | 25 | — | Sí | — |
+| pre | Pre-delay | number · ms | 0 a 500 | 0.1 | 12 | — | Sí | — |
+| low | Pasa altos | number · Hz | 0 a 1600 | 1 | 60 | — | Sí | — |
+| high | Pasa bajos | number · Hz | 800 a 24000 | 1 | 14000 | — | Sí | — |
+| outDb | Salida | number · dB | -36 a 12 | 0.1 | 0 | — | Sí | — |
 
 #### V-Vocal Strip · vocalstrip · 68
 

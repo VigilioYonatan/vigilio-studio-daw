@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v265">
+<meta name="vigilio-release" content="v266">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -4396,6 +4396,16 @@ function vdBindDeviceButton(button,onPress) {
 :is(#vdChainHost,.vd-chain-host)>.vd-devcard[data-devtype]:not(.folded,.floating-stub){
  flex:0 0 auto;inline-size:min(100%,var(--vd-fx-card-width,254px));min-inline-size:0;container-type:inline-size
 }
+.vd-devcard[data-devtype="convolver"]{--vd-fx-card-width:380px}
+.vd-ir{display:grid;gap:7px;min-width:0;color:var(--vd-text);font-size:11px;container-type:inline-size}
+.vd-ir>div,.vd-ir label{display:flex;flex-wrap:wrap;align-items:center;gap:5px;justify-content:space-between}
+.vd-ir select{min-width:90px;flex:1;max-width:100%}
+.vd-ir input[type=number]{width:64px}
+.vd-ir :is(select,input[type=number],button){min-height:29px}
+.vd-ir canvas{width:100%;height:90px;border:1px solid var(--vd-border);border-radius:6px;box-sizing:border-box}
+.vd-ir output{color:var(--vd-hl);font:600 10px var(--vd-mono)}
+.vd-ir section{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+@container(width<335px){.vd-ir section{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .vd-devcard[data-devtype="vocalstrip"]{--vd-fx-card-width:388px}
 .vs-strip{container-type:inline-size;display:grid;gap:6px;min-width:0;flex:none;color:var(--vd-text);font-size:11px}
 .vs-strip :is(.vs-bar,.vs-caption,.vs-key){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
@@ -19301,6 +19311,7 @@ const DEVICE_CATALOG=[
  {type:'deesser',cat:'Audio FX',name:'V-De-Esser',sub:'Seguimiento · Banda selectiva · Delta',desc:'Ecualizador dinámico de alta frecuencia para domar eses vocales, platillos hirientes o brillo excesivo.'},
  {type:'sat',cat:'Audio FX',name:'Saturator',sub:'WaveShaper 5 Curvas + Auto-Gain',desc:'Distorsión controlada Soft, Analog Tube, Hard Clip, Sine Fold y Digital Fold con compensación A/B.'},
  {type:'trans',cat:'Audio FX',name:'V-Transient · Classic',sub:'Banda única · legado',desc:'Realza o suaviza transientes de ataque y cola sin aplastar dinámicamente como un compresor.'},
+ {type:'convolver',cat:'Audio FX',name:'V-Convolver',sub:'IR · Salas y cabinas',desc:'Carga una respuesta de impulso mono o estéreo, recorta la cola y mezcla el espacio con la señal directa.'},
  {type:'trackfx',cat:'Audio FX',name:'Track Delay & Space',sub:'Echo Estéreo · Reverb Insert',desc:'Delay ping-pong y cámara reverb insertables directamente en la pista con filtro paso-bajos.'},
  {type:'mb',cat:'Audio FX',name:'V-Multiband Drive',sub:'Low / Mid / High + Solo Banda',desc:'Divide en 3 bandas con ganancia, drive independiente y botones Solo por banda.'},
  {type:'shaper',cat:'Audio FX',name:'Shaper 3B',sub:'Volume · Filter · Pan por Banda',desc:'Modulador rítmico por banda (Full, Low, Mid, High) con curvas dibujables, Solo de banda, Transport Sync, MIDI Trigger y Signal Follower en Vivo y Offline.'},
@@ -21727,6 +21738,7 @@ function makeDefaultDevice(type,options){
  if(Object.hasOwn(voiceFields,type))return {id,type,on:true,folded:false,params:{
   ...Object.fromEntries(voiceFields[type].map(([k,,,,v])=>[k,v])),adaptive:true,
   ...(type==='gate'?{lookahead:0,scMode:'audio',audioKey:-1,audioKeyId:null}:{mode:'split',listen:false})}};
+ if(type==='convolver')return {id,type,on:true,folded:false,params:irDefaults()};
  if(type==='trackfx')return {id,type:'trackfx',on:true,folded:false,params:{room:'classic',duck:0,dlTime:240,dlRatio:75,dlFb:28,dlMix:18,revMix:16,hiCut:7200}};
  if(type==='sat')return {id,type:'sat',on:true,folded:false,params:{
   mode:0,drive:6,wet:100,outDb:-1.5,autoGain:1,phaseAlign:true,cleanFilters:true,matchLive:true,previewHq:true,osLive:'4x',osRender:'4x',
@@ -22334,6 +22346,93 @@ function configureMbDynamics({node,trim},p,band){
  node.release.value=clamp(p.dynRel??120,20,600)/1000;
 }
 const SPACE_PROFILES={classic:['Classic',1.15,4.4,.012],room:['Room',.46,14,.003],plate:['Plate',1.85,3.7,.002],hall:['Hall',3.25,2.15,.041],wood:['Estudio · Madera',1.46,5.1,.018],chamber:['Cámara · Cinta',2.18,3.35,.034]};
+// V-Convolver uses private, immutable buffers. Keep source PCM in the media pool.
+const irFields=[
+ ['wet','Mezcla',0,100,25,'%',1],['pre','Pre-delay',0,500,12,'ms',.1],
+ ['low','Pasa altos',0,1600,60,'Hz',1],['high','Pasa bajos',800,24000,14000,'Hz',1],
+ ['outDb','Salida',-36,12,0,'dB',.1]
+];
+const irDefaults=()=>({...Object.fromEntries(irFields.map(f=>[f[0],f[4]])),profile:'room',start:0,end:100,tail:0,reverse:false,normalize:true});
+const irCache=new WeakMap();
+function irSource(ctx,p,media){
+ if(p.assetId){
+  const a=media.get(p.assetId);
+  if(a?.missing||!a?.channels?.[0]?.length||!a.sr||a.channels[0].length>a.sr*12)return null;
+  return {channels:a.channels.slice(0,2),sr:a.sr,owner:a,rev:getAssetRev(a)};
+ }
+ const b=getTrackFxIrBuf(ctx,p.profile||'room');
+ return {channels:[b.getChannelData(0),b.getChannelData(1)],sr:b.sampleRate,owner:b,rev:0};
+}
+function irBuffer(ctx,p,media){
+ const src=irSource(ctx,p,media);if(!src)return null;
+ const {channels,sr,owner,rev}=src,n=channels[0].length;
+ const a=clamp(Math.floor(n*(p.start??0)/100),0,n-1),b=clamp(Math.ceil(n*(p.end??100)/100),a+1,n);
+ const ratio=sr/ctx.sampleRate,frames=Math.max(1,Math.round((b-a)/ratio));
+ const fade=Math.min(frames,Math.round(clamp(p.tail||0,0,2000)*ctx.sampleRate/1000));
+ const key=[rev,a,b,frames,ctx.sampleRate,!!p.reverse,fade].join('/');
+ const cached=irCache.get(owner);
+ if(cached?.key===key)return cached.buffer;
+ const out=ctx.createBuffer(channels.length,frames,ctx.sampleRate);
+ // Windowed sinc conversion with shared source positions for both channels.
+ const cut=Math.min(1,1/ratio),r=20;
+ // Cache exact fractional phases for common sample-rate pairs (e.g. 160 for 44.1 → 48 kHz).
+ const phases=new Map();
+ function kernel(phase){
+  let weights=phases.get(phase);
+  if(weights)return weights;
+  if(phases.size>=1024)return null;
+  weights=new Float64Array(2*r);
+  for(let k=1-r;k<=r;k++){
+   const z=phase/ctx.sampleRate-k,u=z*cut*Math.PI;
+   weights[k+r-1]=cut*(u?Math.sin(u)/u:1)*(.5+.5*Math.cos(Math.PI*z/r));
+  }
+  phases.set(phase,weights);
+  return weights;
+ }
+ for(let ch=0;ch<channels.length;ch++){
+  const x=channels[ch],y=out.getChannelData(ch);
+  for(let i=0;i<frames;i++){
+   let value=0;
+   if(ratio===1)value=x[p.reverse?b-1-i:a+i];
+   else{
+    const pos=p.reverse?(b-1)*ctx.sampleRate-i*sr:a*ctx.sampleRate+i*sr;
+    const t=pos/ctx.sampleRate,j=Math.floor(t),weights=kernel(pos-j*ctx.sampleRate);
+    const stop=Math.min(b,j+r+1);
+    for(let k=Math.max(a,j-r+1);k<stop;k++){
+     if(weights)value+=x[k]*weights[k-j+r-1];
+     else{
+      const z=t-k,u=z*cut*Math.PI;
+      value+=x[k]*cut*(u?Math.sin(u)/u:1)*(.5+.5*Math.cos(Math.PI*z/r));
+     }
+    }
+    value*=ratio;
+   }
+   if(fade&&i>=frames-fade)value*=.5-.5*Math.cos(Math.PI*(frames-1-i)/Math.max(1,fade-1));
+   y[i]=Number.isFinite(value)?value:0;
+  }
+ }
+ irCache.set(owner,{key,buffer:out});
+ return out;
+}
+function irInsert(ctx,source,p){
+ const buffer=irBuffer(ctx,p,renderMedia(ctx));
+ if(!buffer)return null;
+ const conv=ctx.createConvolver(),pre=ctx.createDelay(.51),wetG=ctx.createGain(),dryG=ctx.createGain(),outG=ctx.createGain();
+ const low=ctx.createBiquadFilter(),high=ctx.createBiquadFilter();
+ low.type='highpass';high.type='lowpass';low.Q.value=high.Q.value=-3.0103;
+ conv.normalize=p.normalize!==false;conv.buffer=buffer;
+ const node={type:'convolver',conv,pre,low,high,wetG,dryG,outG};
+ for(const [key,,min,max,def] of irFields)for(const [param,convert] of DEVICE_AUTOMATION.convolver[key].bind(node,p))
+  param.value=convert(clamp(p[key]??def,min,max));
+ source.connect(dryG).connect(outG);
+ source.connect(pre).connect(conv).connect(low).connect(high).connect(wetG).connect(outG);
+ return node;
+}
+function eachStripIR(track,fn){
+ for(const d of track?.devices||[])if(d.type==='convolver'){
+  for(const p of [d.params,d._altParams])if(p?.assetId)fn(p.assetId,p);
+ }
+}
 function getTrackFxIrBuf(ctx,profile='classic'){
  if(!Object.hasOwn(SPACE_PROFILES,profile))profile='classic';
  let cache=_trackFxIrCache.get(ctx);
@@ -22646,7 +22745,10 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,stageStart=0,au
   const timed=!offline&&registerLive&&!!devMap;
   const setupAt=timed?performance.now():0;
   try{
-  if(d.type==='vocalstrip'){
+  if(d.type==='convolver'){
+   const handle=irInsert(ctx,cur,d.params);
+   if(handle){cur=handle.outG;tracked.push([d.id,handle]);}
+  }else if(d.type==='vocalstrip'){
    const handle=connectVocalStrip(ctx,cur,d,{offline,autoStopSec,project,spectralLatencyRate,audition:registerLive&&!embedded});
    cur=handle.monitorOut||handle.outG;tracked.push([d.id,handle]);
   }else if(d.type==='phasealign'){
@@ -23272,6 +23374,11 @@ function updateLiveDeviceParam(dev,override=null,changed=null){
    smoothLiveParameter(tuneMonitor.handle.spectralCore.parameters.get(name),clamp(Number(dev.params[name]??def)||0,min,max));
  }
  const nd=override||_liveDevNodes.get(dev.id); if(!nd)return;
+ if(dev.type==='convolver'){
+  for(const [key,,min,max,def] of irFields)if(!changed||changed===key)
+   for(const [param,convert] of DEVICE_AUTOMATION.convolver[key].bind(nd,dev.params))smoothLiveParameter(param,convert(clamp(dev.params[key]??def,min,max)));
+  return;
+ }
  if(dev.type==='vocalstrip')return updateStripParams(dev,nd,changed);
  const p=dev.params||{};
  try{
@@ -26635,6 +26742,80 @@ function stripSection(d,stage){
   '<button type="button" data-strip-reset title="Recuperar los valores de esta etapa">Restablecer etapa</button></div>'+
   '<div class="vs-controls">'+stage.fields.map(f=>dynParameter(id,p,f)).join('')+'</div>';
 }
+let irDisplayContext;
+function convolverPanel(d){
+ const p=d.params;
+ const choices=Object.entries(SPACE_PROFILES).map(([id,[label]])=>'<option value="'+id+'" '+(!p.assetId&&id===p.profile?'selected':'')+'>'+esc(label)+'</option>');
+ if(p.assetId&&!irSource(null,p,MediaPool))choices.push('<option selected disabled>IR ausente · señal directa</option>');
+ for(const a of MediaPool.values())if(!a.missing&&a.channels?.[0]?.length&&a.channels[0].length<=a.sr*12)
+  choices.push('<option value="ir:'+esc(a.id)+'" '+(a.id===p.assetId?'selected':'')+'>IR · '+esc(a.name)+'</option>');
+ const field=(key,title,max)=>'<label>'+title+'<input type="number" min="0" max="'+max+'" step="'+(max===100?.01:1)+'" data-ir-field="'+key+'" value="'+Number(p[key])+'"></label>';
+ return '<div class="vd-ir" data-ir="'+esc(d.id)+'" data-help="dev_convolver">'+
+  '<div><select aria-label="Respuesta de impulso">'+choices.join('')+'</select><input hidden type="file" accept=".wav,audio/wav"><button type="button" data-ir-load>Importar IR</button></div>'+
+  '<canvas width="768" height="152" aria-label="Respuesta de impulso y recorte"></canvas><output></output>'+
+  '<div>'+field('start','Inicio %',100)+field('end','Fin %',100)+field('tail','Fundido ms',2000)+'</div>'+
+  '<div>'+[['reverse','Invertir'],['normalize','Normalizar IR']].map(([k,t])=>'<label><input type="checkbox" data-ir-field="'+k+'" '+(p[k]?'checked':'')+'>'+t+'</label>').join('')+'</div>'+
+  '<section>'+irFields.map(f=>dynParameter(esc(d.id),p,f)).join('')+'</section></div>';
+}
+function wireConvolver(el,tr,d){
+ const project=P,p=d.params,sel=el.querySelector('select'),file=el.querySelector('[type=file]'),read=el.querySelector('output');
+ const valid=()=>project===P&&tr.devices.includes(d)&&p===d.params&&el.isConnected;
+ function apply(next,asset){
+  if(!valid())return;
+  pushHistory();
+  if(asset){MediaPool.set(asset.id,asset);renderPoolList()}
+  Object.assign(p,next);
+  if(playbackState.playing)restartActivePlaybackPreservingState();
+  renderDeviceChain();refreshFloatingPluginBodies();refreshSynthMonitor();scheduleAutosave();
+ }
+ const selectAsset=a=>({assetId:a.id,irName:a.name,start:0,end:100});
+ sel.onchange=()=>{
+  if(sel.value.startsWith('ir:')){
+   const a=MediaPool.get(sel.value.slice(3));if(a)apply(selectAsset(a));
+  }else if(Object.hasOwn(SPACE_PROFILES,sel.value))apply({profile:sel.value,assetId:null,irName:'',start:0,end:100});
+ };
+ el.querySelector('[data-ir-load]').onclick=()=>file.click();
+ file.onchange=async()=>{
+  const input=file.files?.[0];if(!input)return;
+  file.value='';
+  try{
+   if(input.size>32*1024*1024||!/[.]wav$/i.test(input.name))throw Error('Usa un archivo WAV de hasta 32 MiB.');
+   const a=await decodeMediaAsset(window.vdGetMasterCtx(),input,input.name,null,{validateAudio:b=>{
+    if(b.numberOfChannels>2||!b.length||b.length>12*b.sampleRate)throw Error('Usa una IR mono o estéreo de hasta 12 s.');
+   }});
+   if(!a.channels.some(x=>x.some(v=>Math.abs(v)>1e-9))||a.channels.some(x=>!x.every(Number.isFinite)))throw Error('IR vacía o no válida.');
+   apply(selectAsset(a),a);
+  }catch(e){toast(e.message||'No se pudo leer la IR.')}
+ };
+ for(const control of el.querySelectorAll('[data-ir-field]'))control.onchange=()=>{
+  const k=control.dataset.irField;
+  if(control.type==='checkbox')return apply({[k]:control.checked});
+  if(!control.value||!control.checkValidity()||k==='start'&&+control.value>=p.end||k==='end'&&+control.value<=p.start){
+   control.value=p[k];toast('Revisa el recorte y el fundido.');return;
+  }
+  apply({[k]:+control.value});
+ };
+ const cv=el.querySelector('canvas');
+ studioSurface.frame(cv,()=>{
+  if(!valid())return;
+  const ctx=window.__vdCtx||(irDisplayContext??=new OfflineAudioContext(2,1,48000));
+  const raw=irSource(ctx,p,MediaPool);
+  if(!raw){read.textContent='Falta la IR. Se conserva la señal directa.';return}
+  const g=cv.getContext('2d'),pal=studioSurface.palette(cv),w=cv.width,h=cv.height;
+  const n=raw.channels[0].length;
+  read.textContent=Math.round(n/raw.sr*(p.end-p.start)*10)+' ms · '+raw.sr+' Hz · '+(p.reverse?'Inversa':'Directa');
+  g.fillStyle=pal.bg;g.fillRect(0,0,w,h);
+  const peaks=new Float32Array(w);
+  for(const x of raw.channels)for(let k=0;k<n;k++){const j=Math.floor(k*w/n);peaks[j]=Math.max(peaks[j],Math.abs(x[k]))}
+  const max=Math.max(.000001,...peaks);
+  for(let i=0;i<w;i++){
+   const u=i/w*100,inside=u>=p.start&&u<p.end;
+   g.fillStyle=inside?pal.accent:pal.muted;
+   const v=Math.max(1,h*.92*Math.sqrt(peaks[i]/max));g.fillRect(i,(h-v)/2,1,v);
+  }
+  g.fillStyle=pal.text;for(const u of [p.start,p.end])g.fillRect(clamp(u*w/100,0,w-2),0,2,h);
+ });
+}
 function vocalStripPanel(d){
  const p=d.params,stage=stripPageFor(d),rate=window.__vdCtx?.sampleRate||48000;
  const tabs=stripSequence(p).map(({type,title,switchKey},i)=>{
@@ -26909,6 +27090,7 @@ function buildDeviceBodyHtml(d){
 function buildNativeDeviceBody(d){
  if(!deviceDspAvailable(d))return '<div class="vd-dlg-msg" role="status">DSP '+esc(String(d?.dspVersion??1))+' no disponible. Los ajustes se conservan.</div>';
  const p=d.params||{};
+ if(d.type==='convolver')return convolverPanel(d);
  if(d.type==='vocalstrip')return vocalStripPanel(d);
  if(d.type==='phasealign')return phasePanel(d,p);
  if(Object.hasOwn(SPECTRAL_FIELDS,d.type)&&(!voiceFields[d.type]||modernVoice(d)))return buildSpectralDeviceBody(d,p);
@@ -27518,6 +27700,10 @@ function wireDeviceRanges(host,tr){
 }
 function wireChainCardEvents(host,tr){
  wireDynamics(host,tr.devices);
+ for(const el of host.querySelectorAll('[data-ir]')){
+  const child=tr.devices.find(x=>x.type==='convolver'&&x.id===el.dataset.ir);
+  if(child)wireConvolver(el,tr,child);
+ }
  for(const panel of host.querySelectorAll('[data-vocal-strip]')){
   const d=tr.devices.find(x=>x.type==='vocalstrip'&&x.id===panel.dataset.vocalStrip);
   if(d)wireVocalStrip(panel,tr,d);
@@ -27627,10 +27813,10 @@ function wireChainCardEvents(host,tr){
   d.params=JSON.parse(JSON.stringify(d._altParams));
   d._altParams=cur;
   d._usingB=!d._usingB;
-  if(playbackState.playing&&(isDynamics(d)||d.type==='rack'||d.type==='phasealign'||d.type==='vocalstrip'))restartActivePlaybackPreservingState();
+  if(playbackState.playing&&(isDynamics(d)||d.type==='rack'||d.type==='phasealign'||d.type==='vocalstrip'||d.type==='convolver'))restartActivePlaybackPreservingState();
   else updateLiveDeviceParam(d);
   renderDeviceChain();
-  if(d.type==='vocalstrip'){refreshFloatingPluginBodies();refreshSynthMonitor();}
+  if(d.type==='vocalstrip'||d.type==='convolver'){refreshFloatingPluginBodies();refreshSynthMonitor();}
   scheduleAutosave();
   toast(`${d.type.toUpperCase()} → Estado ${d._usingB?'B':'A'}`);
  });
@@ -36581,6 +36767,7 @@ function collectProjectMediaInventory(proj=P, pool=MediaPool,{includePool=false,
  }
  for(const tr of (proj?.tracks||[])){
   if(!tr)continue;
+  eachStripIR(tr,(id,p)=>addUsage(id,{kind:'impulse',trackId:tr.id,trackName:tr.name,label:'V-Convolver · '+tr.name},p.irName));
   if(Array.isArray(tr.pluginParams?.zones)){
    tr.pluginParams.zones.forEach((z,zi)=>{
     if(z?.assetId)addUsage(z.assetId,{kind:'samplerZone',trackId:tr.id,trackName:tr.name,zoneIndex:zi,zoneName:z.name,label:`Zona ${zi+1} "${z.name||'Sample'}" en V-Sampler (${tr.name||'V-Sampler'})`},z.name);
@@ -38630,7 +38817,10 @@ function liveMixerTail(project){
    if(!device.on)continue;
    const room=device.type==='vocalstrip'&&device.params?.trackfx_on===true;
    const p=room?stripStageDevice(device,stripByType.get('trackfx')).params:device.params||{};
-   if(room||device.type==='trackfx'){
+   if(device.type==='convolver'){
+    const secs=p.assetId?projectMedia(project).get(p.assetId)?.duration:SPACE_PROFILES[p.profile]?.[1];
+    tail+=Math.min(12,secs||12)*clamp(((p.end??100)-(p.start??0))/100,0,1)+.5;
+   }else if(room||device.type==='trackfx'){
     const t=clamp((p.dlTime??240)/1000,.02,1.2), fb=clamp((p.dlFb??28)/100,0,.78);
     const maxTime=Math.max(t,clamp(t*(clamp(p.dlRatio??75,25,125)/100),.02,1.2));
     const space=(SPACE_PROFILES[p.room]?.[1]??1.15)+clamp(p.revPre??0,0,250)/1000;
@@ -40560,6 +40750,7 @@ function instrumentMediaRevisions(proj,tr){
   if(state?.patch?.[osc+'smpId'])mediaIds.push(state.patch[osc+'smpId']);
   if(state?.patch?.[osc+'wtId'])mediaIds.push(state.patch[osc+'wtId']);
  }
+ eachStripIR(tr,id=>mediaIds.push(id));
  for(const zone of tr.pluginParams?.zones||[])if(zone.assetId)mediaIds.push(zone.assetId);
  return mediaIds.map(id=>[id,projectMedia(proj).has(id)?getAssetRev(projectMedia(proj).get(id)):null]);
 }
@@ -42111,6 +42302,7 @@ function collectUsedMediaAssetIds(proj=P, opts={}){
   }
   if(Array.isArray(pr.tracks)){
    for(const t of pr.tracks){
+    eachStripIR(t,id=>used.add(id));
     if(Array.isArray(t?.pluginParams?.zones))for(const z of t.pluginParams.zones)if(z?.assetId)used.add(z.assetId);
     if(Array.isArray(t?.frozenAssetIds))for(const f of t.frozenAssetIds)if(f?.assetId)used.add(f.assetId);
    }
@@ -45898,6 +46090,13 @@ const DEVICE_AUTOMATION={
   q:autoParam('Q',.1,8,'',singleParam('filter','Q'))
  },
  ...Object.fromEntries(dynamicsTypes.map(type=>[type,spectralAutomation(type)])),
+ convolver:{
+  wet:autoParam('Mezcla',0,100,'%',wetDry),
+  pre:autoParam('Pre-delay',0,500,'ms',singleParam('pre','delayTime',v=>v/1000)),
+  low:autoParam('Pasa altos',0,1600,'Hz',singleParam('low','frequency',v=>v)),
+  high:autoParam('Pasa bajos',800,24000,'Hz',n=>[[n.high.frequency,v=>Math.min(v,n.high.context.sampleRate/2)]]),
+  outDb:autoParam('Salida',-36,12,'dB',gainParam('outG',dbToLinear))
+ },
  trackfx:{
   dlTime:autoParam('Tiempo Delay',30,900,'ms',(n,p)=>[[n.dlL?.delayTime,v=>v/1000],[n.dlR?.delayTime,v=>clamp(v*(p.dlRatio??75)/100000,.02,1.2)]],'log'),
   dlFb:autoParam('Feedback',0,75,'%',n=>[[n.fbL?.gain,v=>v/100],[n.fbR?.gain,v=>v/100]]),
@@ -53436,6 +53635,7 @@ const VD_HELP={
  dev_deesser:['Insertar V-De-Esser','Sigue las sibilancias en una banda selectiva o regula la señal completa. Mantén Delta para oír la diferencia.','',''],
  dev_sat:['Insertar Saturator','Añade distorsión armónica WaveShaper con 5 curvas y Equal-Loudness A/B.','',''],
  dev_trans:['Insertar Transient Shaper','Añade modelador de transientes (Attack Punch / Sustain Body / Snap Freq).','',''],
+ dev_convolver:['V-Convolver','IR mono o estéreo de hasta 12 s.','Elige una sala o importa un WAV. El recorte y la inversión conservan la muestra. Ajusta la mezcla y el pre-delay al escuchar.',''],
  dev_trackfx:['Insertar Track Delay & Space','Delay ping-pong estéreo y reverb de sala insertable directamente en la cadena de pista.','',''],
  dev_mb:['Insertar V-Multiband Drive','Añade divisor multibanda Low/Mid/High con crossovers y botones Solo.','',''],
  dev_util:['Insertar Track Utility','Añade control de ganancia, anchura M/S, Mono, Bass Mono y fase Ø L/R.','',''],
@@ -59948,6 +60148,7 @@ function getDefaultPluginWinSize(kind, devType, pluginId){
   if(pluginId==='vwinds') return {w:Math.min(880,vw-36), h:Math.min(455,availH), autoFit:true};
   return {w:Math.min(790,vw-36), h:Math.min(480,availH), autoFit:true};
  }
+ if(devType==='convolver')return {w:Math.min(640,vw-32),h:Math.min(422,availH),autoFit:true};
  if(devType==='vocalstrip')return {w:Math.min(786,vw-32),h:Math.min(575,availH),autoFit:true};
  if(devType==='rack')return {w:Math.min(820,vw-36),h:Math.min(690,availH),autoFit:true};
  if(devType==='amp') return {w:Math.min(860,vw-40), h:Math.min(470,availH), autoFit:true};
@@ -74187,13 +74388,25 @@ function remixSource(c){
    const buf=await ctx.startRendering();
    return [buf.getChannelData(0),buf.getChannelData(1)];
   },
+  sampler(channels,rootMidi){
+   guard();pushHistory();
+   const track=P.tracks.length,name=c.name+' · Muestra',assetId=vdAsset(name,channels,sr);
+   const zone={id:'z_'+uid(),assetId,name,rootMidi,loKey:0,hiKey:127,velLo:0,velHi:127,rr:1,gainDb:0,trimStartPct:0,trimEndPct:1};
+   P.tracks.push({id:'tr_'+uid(),name,kind:'vinst',pluginId:'vsampler',color:apNewTrackColor(track),
+    vol:1,pan:0,mute:false,solo:false,arm:false,sendA:0,sendB:0,cutoff:20000,eqLow:0,eqMid:0,eqHigh:0,
+    scSource:null,scDepth:0,busId:null,devices:[],autoOpen:false,autoLanes:['vol'],automation:{},
+    pluginParams:{...makeDefaultVInstParams('vsampler'),bank:'',zones:[zone],strictZones:true,rrMode:false,
+     gain:100,attack:1,decay:20,sustain:100,release:6,filterCut:20000}});
+   renderPoolList();selectTrack(track);finish('Muestra en V-Sampler · raíz MIDI '+rootMidi);
+  },
   link(pins,mode){
    guard();
    if(!pins){pushHistory();delete c.warpGroup;finish('Clip desvinculado. Conserva sus anclas.');return}
    if(c.warp&&c.warpMarkers?.length)throw Error('El clip ya tiene Warp. Edita sus anclas o consolida una copia antes de volver a alinear.');
    for(const x of others){
     const a=MediaPool.get(x.assetId);
-    if(x.offset||x.transpose||x.loopClip||x.compRegions?.length||!a||Math.abs(a.channels[0].length/a.sr-seconds)>.002||
+    if(x.warp&&x.warpMarkers?.length)throw Error("Hay anclas previas en la selección. Consolida antes de alinear.");
+    if(x.offset||x.transpose||x.loopClip||x.compRegions?.length||!a?.channels?.[0]||Math.abs(a.channels[0].length/a.sr-seconds)>.002||
       Math.abs(barToSec(x.start+x.len,P)-barToSec(x.start,P)-seconds)>.002||x.warp&&x.sourceBpm&&x.sourceBpm!==P.bpm)
       throw Error('Usa clips completos sin transposición ni cambio previo de tempo, de igual duración.');
    }

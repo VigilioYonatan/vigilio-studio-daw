@@ -1,4 +1,4 @@
-/* Vigilio Reference Lab v265 */
+/* Vigilio Reference Lab v266 */
 Object.defineProperty(window,'VigilioReferenceLab',{configurable:true,get(){
  const api=(()=>{
  'use strict';

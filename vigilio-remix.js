@@ -1,4 +1,4 @@
-/* Vigilio Remix v265 */
+/* Vigilio Remix v266 */
 window.VigilioRemix=(()=>{
  'use strict';
  // Pure worker tasks. Only disposable PCM copies are transferred.
@@ -215,6 +215,30 @@ window.VigilioRemix=(()=>{
    for(let i=0;i<fade;i++){const t=.5-.5*Math.cos(Math.PI*i/(fade-1));y[i]=x[y.length+i]*(1-t)+x[i]*t}
    return y;
   });
+  if(opt.dc||opt.fadeIn||opt.fadeOut||opt.normalize||opt.invertPolarity||opt.gainDb||opt.stereo&&opt.stereo!=='keep'){
+   const [l,r]=ch,N=l.length;
+   let ml=0,mr=0,peak=0;
+   if(opt.dc){
+    for(let i=0;i<N;i++){ml+=l[i];mr+=r[i]}
+    ml/=N;mr/=N;
+   }
+   const fi=Math.min(N-1,Math.round((opt.fadeIn||0)*sr/1000)),fo=Math.min(N-1,Math.round((opt.fadeOut||0)*sr/1000));
+   const gain=(opt.invertPolarity?-1:1)*(opt.normalize?1:10**((opt.gainDb||0)/20));
+   for(let i=0;i<N;i++){
+    let a=l[i]-ml,b=r[i]-mr,g=gain;
+    if(opt.stereo==='swap')[a,b]=[b,a];
+    else if(opt.stereo==='mid')a=b=(a+b)*.5;
+    else if(opt.stereo==='side')a=b=(a-b)*.5;
+    if(i<fi)g*=Math.sin(Math.PI*.5*i/fi);
+    if(N-1-i<fo)g*=Math.sin(Math.PI*.5*(N-1-i)/fo);
+    l[i]=a*g;r[i]=b*g;
+    if(opt.normalize)peak=Math.max(peak,Math.abs(l[i]),Math.abs(r[i]));
+   }
+   if(opt.normalize&&peak>1e-8){
+    const scale=10**((opt.ceiling??-1)/20)/peak;
+    for(let i=0;i<N;i++){l[i]*=scale;r[i]*=scale}
+   }
+  }
   return ch;
  }
  function run(kind,channels,sr,settings,signal,tools){
@@ -257,15 +281,16 @@ window.VigilioRemix=(()=>{
   }
   return at;
  }
- function markers(hits,seconds,step,strength,origin=0,grid=null){
+ function markers(hits,seconds,step,strength,origin=0,grid=null,swing=0){
   let cursor=0;
   const out=[],gap=Math.min(.005,.005/seconds);
   for(const h of hits){
    const src=h.t/seconds;
-   let target=(origin+Math.round((h.t-origin)/step)*step)/seconds;
+   const tick=Math.round((h.t-origin)/step);
+   let target=(origin+(tick+(tick&1?swing:0))*step)/seconds;
    if(grid?.length){
     while(cursor+1<grid.length&&Math.abs(grid[cursor+1]-h.t)<=Math.abs(grid[cursor]-h.t))cursor++;
-    target=grid[cursor]/seconds;
+    target=(grid[cursor]+(cursor&1&&cursor+1<grid.length?swing*(grid[cursor+1]-grid[cursor]):0))/seconds;
    }
    const dst=src+(target-src)*strength,prev=out.at(-1);
    if(Math.min(src,dst)<gap||Math.max(src,dst)>1-gap||prev&&(prev.srcPct+gap>=src||prev.dstPct+gap>=dst))continue;
@@ -416,7 +441,7 @@ window.VigilioRemix=(()=>{
    return [a,b];
   };
   function selected(){const [a,b]=bounds();return audio.map(x=>x.subarray(a,b))}
-  function clear(){cuts=[];pins=[];analysis=null;point.textContent='';report('Región actualizada. Vuelve a analizar.');draw()}
+  function clear(){cuts=[];pins=[];historyPins.length=0;analysis=null;point.textContent='';report('Región actualizada. Vuelve a analizar.');draw()}
   button(region,'Todo',()=>{f.a.value=0;f.b.value=duration;clear()});
   region.onchange=clear;
   q('[data-id=raw]').onclick=()=>{try{preview(selected())}catch(e){report(e.message,true)}};
@@ -431,6 +456,7 @@ window.VigilioRemix=(()=>{
    g.fillStyle='#ffb05b';if(view===2)for(const t of cuts)g.fillRect(x(start+t),0,2,248);
    if(view===1)for(const m of pins){
     g.strokeStyle='#ffa44f';g.lineWidth=2;g.beginPath();g.moveTo(x(start+m.srcPct*(end-start)),0);g.lineTo(x(start+m.dstPct*(end-start)),248);g.stroke();
+    g.fillStyle='#ffa44f';g.fillRect(x(start+m.dstPct*(end-start))-5,230,10,18);
    }
   }
   const time=e=>Math.max(0,Math.min(duration,e.offsetX/cv.clientWidth*duration));
@@ -440,7 +466,7 @@ window.VigilioRemix=(()=>{
    if(view===1&&pins.length){
     const u=(anchor- +f.a.value)/(+f.b.value- +f.a.value);
     const i=nearest(pins,u,(+f.b.value- +f.a.value)*cv.clientWidth/duration,9);
-    if(i>=0)anchor={i};
+    if(i>=0){rememberPins();anchor={i};showPin(pins[i])}
    }
   };
   cv.onpointermove=e=>{
@@ -448,7 +474,7 @@ window.VigilioRemix=(()=>{
    const t=time(e);
    if(typeof anchor==='object'){
     const i=anchor.i,u=(t- +f.a.value)/(+f.b.value- +f.a.value);
-    pins[i].dstPct=Math.max(pins[i-1]?.dstPct+.000001||.000001,Math.min(pins[i+1]?.dstPct-.000001||.999999,u));draw();
+    pins[i].dstPct=Math.max(pins[i-1]?.dstPct+.000001||.000001,Math.min(pins[i+1]?.dstPct-.000001||.999999,u));showPin(pins[i]);draw();
    }else if(Math.abs(t-anchor)>.01){f.a.value=Math.min(t,anchor);f.b.value=Math.max(t,anchor);clear()}
   };
   cv.onlostpointercapture=cv.onpointerup=()=>anchor=null;
@@ -499,16 +525,50 @@ window.VigilioRemix=(()=>{
   field(w,'division','Rejilla',{'1':'Negra','2':'Corchea','4':'Semicorchea'});
   field(w,'strength','Ajuste %',90,0,100,1);
   field(w,'origin','Anclar al acento',false);
+  field(w,'swing','Swing %',0,0,45,1);
+  const historyPins=[];
+  function rememberPins(){
+   if(historyPins.length>=32)historyPins.shift();
+   historyPins.push(pins.map(m=>({...m})));
+  }
+  const manual=line(warp);
+  field(manual,'pinIn','Origen %',50,.0001,99.9999,.0001);
+  field(manual,'pinOut','Destino %',50,.0001,99.9999,.0001);
+  function showPin(m){
+   f.pinIn.value=(100*m.srcPct).toFixed(4);
+   f.pinOut.value=(100*m.dstPct).toFixed(4);
+  }
+  function changePin(remove){
+   const src=get('pinIn')/100;
+   const prev=pins.findIndex(m=>Math.abs(m.srcPct-src)<.00000051);
+   if(remove&&prev<0)throw Error('Selecciona el extremo inferior de un ancla.');
+   const next=pins.filter((_,i)=>i!==prev);
+   if(!remove){
+    next.push({srcPct:pins[prev]?.srcPct??src,dstPct:get('pinOut')/100,precise:true});
+    next.sort((a,b)=>a.srcPct-b.srcPct);
+    if(next.some((m,i)=>i&&m.dstPct<=next[i-1].dstPct))throw Error('Las anclas no pueden cruzarse.');
+   }
+   rememberPins();pins=next;draw();report(pins.length+' anclas en la región.');
+  }
+  button(manual,'Fijar ancla',()=>changePin(false));
+  button(manual,'Quitar ancla',()=>changePin(true));
+  button(manual,'Deshacer anclas',()=>{if(historyPins.length){pins=historyPins.pop();draw();report(pins.length+' anclas.')}});
   const ww=line(warp);
+  field(ww,'bpmIn','BPM de origen',api.bpm,1,999,'any');
+  button(ww,'Ajustar al BPM',()=>{
+   const ratio=Math.round(1000*get('bpmIn')/api.bpm)/10;
+   if(ratio<25||ratio>400)throw Error('La duración debe estar entre 25 y 400 %.');
+   f.ratio.value=ratio;report('Duración '+ratio+' % · destino '+api.bpm+' BPM');
+  });
   button(ww,'Alinear transitorios',()=>job(async s=>{
    const a=await scan(s);
    const span=selected()[0].length/sr,ratio=get('ratio')/100,div=+get('division');
    const grid=get('origin')?null:[0,...api.beatGrid(bounds()[0]/sr,span*ratio,div).map(t=>t/ratio),span];
-   pins=markers(a.hits,span,60/api.bpm/div/ratio,get('strength')/100,a.first,grid);
+   rememberPins();pins=markers(a.hits,span,60/api.bpm/div/ratio,get('strength')/100,a.first,grid,get('swing')/100);
    draw();report(pins.length+' anclas. Arrastra los extremos inferiores para ajustar el destino.');
   }));
-  button(ww,'Limpiar anclas',()=>{pins=[];draw()});
-  for(const x of [f.division,f.ratio,f.strength,f.origin])x.onchange=()=>{pins=[];draw()};
+  button(ww,'Limpiar anclas',()=>{rememberPins();pins=[];draw()});
+  el(warp,'small','La rejilla y el swing se aplican al alinear. Arrastra un extremo inferior para editar su destino. Las anclas se mantienen en porcentaje al cambiar la duración.');
   const sc=line(slice);
   field(sc,'split','Método',{transient:'Transitorios',beat:'Pulso del proyecto',silence:'Silencio'});
   field(sc,'div','División',{'1':'1/4','2':'1/8','4':'1/16'});
@@ -540,6 +600,16 @@ window.VigilioRemix=(()=>{
   field(e,'reverse','Invertir',false);field(e,'xf','Cruce loop ms',0,0,500,1);
   field(e,'p1','Tono inicial st',0,-12,12,.1);field(e,'p2','Final st',0,-12,12,.1);
   field(e,'protect','Preservar formantes',true);field(e,'form','Formantes st',0,-12,12,.1);
+  const levels=line(edit);
+  field(levels,'stereo','Canales',{keep:'Estéreo',swap:'Intercambiar L/R',mid:'Centro mono',side:'Lateral mono'});
+  field(levels,'dc','Quitar DC',false);field(levels,'invertPolarity','Invertir polaridad',false);
+  field(levels,'fadeIn','Entrada ms',0,0,30000,.1);field(levels,'fadeOut','Salida ms',0,0,30000,.1);
+  const level=line(edit);
+  field(level,'gainDb','Nivel dB',0,-60,24,.1);
+  field(level,'normalize','Normalizar pico',false);
+  field(level,'ceiling','Pico dBFS',-1,-60,0,.1);
+  f.ceiling.disabled=true;
+  f.normalize.onchange=()=>{f.gainDb.disabled=f.normalize.checked;f.ceiling.disabled=!f.normalize.checked};
   const spec=line(edit);
   field(spec,'lo','Banda desde Hz',250,0,sr/2,1);field(spec,'hi','Hasta Hz',2000,1,sr/2,1);
   field(spec,'db','Ganancia dB',0,-60,12,.5);
@@ -549,7 +619,7 @@ window.VigilioRemix=(()=>{
    const process=(save,loop=false)=>job(async s=>{
     const opts={reverse:false,xf:0,p1:0,p2:0,form:0,protect:true,db:0,mode:'phase',ratio:1,marks:[]};
     if(panel===edit){
-     for(const k of ['reverse','xf','p1','p2','form','protect','db','lo','hi'])opts[k]=get(k);
+     for(const k of ['reverse','xf','p1','p2','form','protect','db','lo','hi','dc','stereo','invertPolarity','fadeIn','fadeOut','normalize','gainDb','ceiling'])opts[k]=get(k);
      if(opts.db&&opts.hi<=opts.lo)throw Error('Frecuencias de banda invertidas.');
     }else Object.assign(opts,{mode:get('mode'),ratio:get('ratio')/100,marks:pins});
     const x=selected();
@@ -557,12 +627,17 @@ window.VigilioRemix=(()=>{
     if(opts.xf*sr/1000>x[0].length/3)throw Error('El cruce supera un tercio de la selección.');
     const out=await run('transform',x,sr,opts,s,api.tools);
     s.throwIfAborted();api.guard();
-    if(save){api.save('print',out,bounds());d.close()}
+    if(save==='sampler'){api.sampler(out,get('root'));d.close()}
+    else if(save){api.save('print',out,bounds());d.close()}
     else{preview(out,loop);report('Preescucha · '+fmt(out[0].length/sr)+' s · original intacto.')}
    });
    button(controls,'▶ Preescuchar',()=>process(false));
    if(panel===edit)button(controls,'▶ Loop',()=>process(false,true));
    button(controls,'Consolidar copia',()=>process(true),true);
+   if(panel===edit&&api.sampler){
+    field(controls,'root','Raíz MIDI',60,0,127,1);
+    button(controls,'Enviar a V-Sampler',()=>process('sampler'));
+   }
   }
   button(ww,'Vincular Warp en selección',()=>{
    if(!pins.length||get('mode')==='repitch'||+get('ratio')!==100||bounds()[0]||bounds()[1]!==audio[0].length)

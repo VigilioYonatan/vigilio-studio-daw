@@ -1,4 +1,4 @@
-/* Vigilio Stream v265 */
+/* Vigilio Stream v266 */
 'use strict';
 window.VigilioStream=(()=>{
  const folder='vigilio-pcm-temp-v1';
