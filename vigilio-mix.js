@@ -1,4 +1,4 @@
-/* Vigilio Mix v258 */
+/* Vigilio Mix v259 */
 window.VigilioMix=(()=>{
  'use strict';
  const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
@@ -276,16 +276,41 @@ window.VigilioMix=(()=>{
   function table(labels){
    const wrap=el(body,'div',null,'scroll'),table=el(wrap,'table'),head=el(el(table,'thead'),'tr'),rows=el(table,'tbody');
    for(const l of labels)el(head,'th',l);
-   return ()=>{const tr=el(rows,'tr');return text=>el(tr,'td',text)};
+   const next=()=>{const tr=el(rows,'tr');return text=>el(tr,'td',text)};
+   next.rows=rows;next.cols=labels.length;
+   return next;
   }
   const pages=['Canales','Matriz','Sidechain','Ganancia','Fase y espectro','Estados','Control Room'];
   let tab=0,filter='all',focus=0,pair=1,search='',status,edit,update=[],meters=new Map();
   const selected=new Set(),visible=new Set();
+  // Keep table geometry and the focused row stable. Release off-screen controls and callbacks.
+  function windowRows(next,list,fill){
+   const virtual=list.length>32;
+   for(const [t,i] of list){
+    const tr=el(next.rows,'tr');
+    tr.mount=()=>{
+     if(tr.mounted)return;
+     tr.replaceChildren();tr.mounted=true;tr.updaters=[];
+     fill(t,i,text=>el(tr,'td',text),tr.updaters);
+    };
+    tr.sleep=()=>{
+     if(!virtual||tr.contains(document.activeElement)||tr.querySelector(':active'))return;
+     if(tr.mounted)tr.style.height=tr.offsetHeight+'px';
+     tr.mounted=false;tr.updaters=null;tr.replaceChildren();
+     const pad=el(tr,'td');pad.colSpan=next.cols;pad.style.height=tr.style.height||'38px';
+     pad.tabIndex=0;pad.setAttribute('aria-label',t.name);
+     pad.onfocus=()=>{tr.mount();tr.querySelector('input,button:not(:disabled)')?.focus()};
+    };
+    if(!virtual||tr.sectionRowIndex<12)tr.mount();else tr.sleep();
+    observer.observe(tr);
+   }
+  }
   // Subscribe only to visible rows. tick drops unused audio taps on the next refresh.
   const observer=new IntersectionObserver(entries=>{
    for(const {target,isIntersecting} of entries){
-    if(isIntersecting&&target.isConnected)visible.add(target);
-    else visible.delete(target);
+    if(!target.isConnected)continue;
+    if(isIntersecting){target.mount?.();visible.add(target)}
+    else{visible.delete(target);target.sleep?.()}
    }
   });
   d.addEventListener('close',()=>{observer.disconnect();visible.clear()},{once:true});
@@ -322,6 +347,7 @@ window.VigilioMix=(()=>{
    if(document.hidden){reset();return;}
    for(const m of meters.values())m.used=false;
    for(const f of update)f();
+   for(const tr of visible)if(tr.updaters)for(const f of tr.updaters)f();
    for(const [node,m] of meters)if(!m.used){m.drop();meters.delete(node);}
   }
   const timer=setInterval(tick,125);
@@ -388,8 +414,8 @@ window.VigilioMix=(()=>{
      const next=table(['Canal','Fader · dB','Pico · dBFS','VCA','Inserciones · reducción dB','FX ms','Montaje ms']);
      const costs=new Map();
      for(const [k,c] of api.costs){const id=k.split('|')[0];costs.set(id,(costs.get(id)||0)+c.ms)}
-     for(const [t,i] of list){
-      const cell=next(),ch=cell(),id=t.id;
+     windowRows(next,list,(t,i,cell,update)=>{
+      const ch=cell(),id=t.id;
       input(ch,'',selected.has(id),'checkbox').onchange=e=>{if(e.target.checked)selected.add(id);else selected.delete(id);draw(true)};
       btn(ch,t.mixPin?'★':'☆',()=>change(()=>t.mixPin=!t.mixPin,false),t.mixPin).title='Fijar canal';
       btn(ch,t.name,()=>{focus=i;tab=3;draw()}).title=t.name;
@@ -400,13 +426,12 @@ window.VigilioMix=(()=>{
        for(const sn of api.strips(i))sn.fader.gain.setTargetAtTime(t.vol,sn.fader.context.currentTime,.008);
       };
       f.onchange=()=>{f.dirty=false;api.save();api.sync()};
-      btn(fader,'M',()=>change(()=>t.mute=!t.mute),t.mute);btn(fader,'S',()=>change(()=>t.solo=!t.solo),t.solo);
+      btn(fader,'M',()=>{api.mute(i);draw(true)},t.mute);btn(fader,'S',()=>{api.solo(i);draw(true)},t.solo);
       f.setAttribute('aria-label','Nivel de '+t.name);
       ch.querySelector('input').setAttribute('aria-label','Seleccionar '+t.name);
       const meter=cell(),showPeak=gauge(meter,'Pico de salida');
       const tr=ch.parentElement;fader.className='mixFader';
       tr.classList.toggle('mixSelected',selected.has(id));
-      observer.observe(tr);
       update.push(()=>showPeak(visible.has(tr)?read(strip(i)?.muteSoloG)?.peak:null));
       cell(groups().find(g=>g.id===t.mixVca)?.name||'—');
       const chain=cell();
@@ -417,7 +442,7 @@ window.VigilioMix=(()=>{
         if(out.textContent!==text)out.textContent=text})}
       }
       cell(ms(plan.slots.get(id).own));cell(costs.has(id)?costs.get(id).toFixed(2):'—');
-     }
+     });
      note('Montaje mide la creación de nodos desde Play. FX indica la latencia declarada. Los VCA conservan los valores de fader y afectan a los envíos post-fader.');
     }
 
@@ -464,8 +489,8 @@ window.VigilioMix=(()=>{
       btn(editor,'Cerrar',()=>{edit=null;draw(true)});
      }
      const next=table(['Origen ↓',...columns.map(c=>c[1])]);
-     for(const [t,i] of list){
-      const cell=next(),s=plan.slots.get(t.id);cell(t.name);
+     windowRows(next,list,(t,i,cell)=>{
+      const s=plan.slots.get(t.id);cell(t.name);
       for(const [id,label] of columns){
        const main=(t.busId||'master')===id,send=sends.includes(id);
        const opt=send?t['mixS'+id.slice(1)]:main?t.mixOut:aux(t).find(a=>a.to===id);
@@ -480,7 +505,7 @@ window.VigilioMix=(()=>{
        if(edit?.[0]===i&&edit[1]===id)button.setAttribute('aria-current','true');
        button.title=locked?'Ruta protegida':t.name+' → '+label+' · '+(main?'Principal':opt?.tap||(send&&t[id+'Pre']?'pre':'post'))+' · '+(opt?.gainDb||0)+' dB · '+(opt?.mono?'Mono':'Estéreo')+' · PDC '+Math.max(0,plan.arrival(target)-at(s,opt))+' muestras';
       }
-     }
+     });
      note('● Salida principal · % envío · × ruta protegida. Aplicar una ruta activa la compensación por muestras. Los retornos conservan su tiempo musical.');
     }
    }else if(tab===2){

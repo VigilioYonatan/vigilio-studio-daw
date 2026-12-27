@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v258">
+<meta name="vigilio-release" content="v259">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -6699,6 +6699,9 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
  position:absolute;inset:0 54% 0 0;transform-origin:bottom;transform:scaleY(0);
  background:var(--vd-hl);border-inline-end:1px solid var(--vd-app)
 }
+#vdMixerWrap .vd-strip-meter.stereo i:first-child{left:31%;width:31%}
+#vdMixerWrap .vd-strip-meter.stereo .mx-right{left:68%;width:32%}
+#vdMixerWrap .vd-strip-meter.stereo .mx-rms{right:72%}
 #vdMixerWrap .vd-strip-meter .mx-hold{
  position:absolute;left:0;right:0;height:2px;background:var(--vd-text);z-index:1;
  bottom:0;transform:translateY(1px);box-shadow:0 0 0 1px #0009
@@ -18892,6 +18895,8 @@ drawIdle(); syncUi();
 <script src="./vigilio-remix.js"></script>
 <script src="./vigilio-midi-racks.js"></script>
 <script src="./vigilio-inspector.js"></script>
+<script src="./vigilio-stream.js"></script>
+<script src="./vigilio-session.js"></script>
 <script src="./vigilio-performance.js"></script>
 <script src="./vigilio-guitar-pro.js"></script>
 <script src="./vigilio-piano.js"></script>
@@ -31909,7 +31914,7 @@ function samplerStretchPlan(asset,zone,p,rate){
 }
 function* renderSamplerStretch(asset,plan){
  const {key,from,to,factor,pitch,mode,lpS,lpE}=plan;
- let channels=_stretchCache.get(key);
+ let channels=touchCache(_stretchCache,key);
  if(!channels){
   const chunk=asset.channels.map(ch=>ch.subarray(from,to));
   if(mode==='hq'||mode==='formant'){
@@ -37404,7 +37409,13 @@ function computePeaks(channels,buckets=1024){
  return {min,max,buckets};
 }
 
-const waveformLevels=new WeakMap();
+const waveformLevels=new Map();
+const waveformBytes=e=>e.levels.reduce((total,level)=>total+level.buckets*8,0);
+function touchCache(map,key){
+ const v=map.get(key);
+ if(v!==undefined){map.delete(key);map.set(key,v)}
+ return v;
+}
 let waveformGeneration=0;
 const pendingWaveforms=[];
 let waveformTimer=0,waveformRedraw=0;
@@ -37415,7 +37426,7 @@ function queueWaveformWork(){
   const until=performance.now()+3;
   while(pendingWaveforms.length&&performance.now()<until){
    const job=pendingWaveforms[0],{asset,entry}=job;
-   if(MediaPool.get(asset.id)!==asset||entry.rev!==getAssetRev(asset)||entry.gen!==waveformGeneration){
+   if(waveformLevels.get(asset.id)!==entry||MediaPool.get(asset.id)!==asset||entry.rev!==getAssetRev(asset)||entry.gen!==waveformGeneration){
     pendingWaveforms.shift();continue;
    }
    const L=asset.channels[0],R=asset.channels[1]||L;
@@ -37436,7 +37447,7 @@ function queueWaveformWork(){
      const next={min,max,buckets};
      entry.levels.push(next);prev=next;
     }
-    entry.ready=true;
+    entry.ready=true;checkPlaybackCache();
     if(!waveformRedraw){
      const generation=waveformGeneration;
      waveformRedraw=requestAnimationFrame(()=>{
@@ -37454,14 +37465,21 @@ function queueWaveformWork(){
 function waveformForPixels(asset,pixels){
  const L=asset.channels?.[0];
  if(!L?.length||L.length<1024)return asset.peaks;
- let entry=waveformLevels.get(asset);
+ let entry=touchCache(waveformLevels,asset.id);
  const rev=getAssetRev(asset);
- if(!entry||entry.rev!==rev||entry.gen!==waveformGeneration){
+ if(!entry||entry.ref.deref()!==asset||entry.rev!==rev||entry.gen!==waveformGeneration){
   const stride=Math.max(16,Math.ceil(L.length/8192)),buckets=Math.ceil(L.length/stride);
   entry={stride,rev,gen:waveformGeneration,ready:false,levels:[{buckets,min:new Float32Array(buckets),max:new Float32Array(buckets)}]};
-  waveformLevels.set(asset,entry);
+  if(waveformLevels.size>=192&&!waveformLevels.has(asset.id)){
+   // Never let demand above capacity cycle evictions on every redraw.
+   const oldest=waveformLevels.keys().next().value;
+   if(performance.now()-waveformLevels.get(oldest).last<1000)return asset.peaks;
+   waveformLevels.delete(oldest);
+  }
+  entry.ref=new WeakRef(asset);waveformLevels.set(asset.id,entry);
   pendingWaveforms.push({entry,asset,bucket:0});queueWaveformWork();
  }
+ entry.last=performance.now();
  if(!entry.ready)return asset.peaks;
  let chosen=entry.levels[0];
  for(const level of entry.levels){
@@ -37611,15 +37629,15 @@ function playbackCacheUsage(ctx,trim=false){
  const parts=[
   [_stretchCache,a=>(Array.isArray(a)?a:a.channels).reduce((n,ch)=>n+ch.byteLength,0)],
   [UI.serumAudioCache,cachedPcmBytes],[regional?.plucks,audioBufferBytes],
-  [ContextAudioBufCache.get(ctx),audioBufferBytes],
+  [ContextAudioBufCache.get(ctx),audioBufferBytes],[waveformLevels,waveformBytes],
   [ContextRevBufCache.get(ctx),audioBufferBytes],[rehearsalBuffers,e=>audioBufferBytes(e.buffer)]
  ];
  const limit=REV_BUFFER_BUDGET_BYTES+rehearsalBudget()+64*1024*1024;
- let bytes=0;
+ let bytes=diskListening?.ring?.bytes||0;
  for(const [map,measure] of parts)if(map)for(const v of map.values())bytes+=measure(v);
  // A running graph holds its own references. Never evict a promised
  // disk block, an explicit rehearsal clip or editable pool data.
- if(trim&&bytes>limit)for(const [map,measure] of parts.slice(0,4)){
+ if(trim&&bytes>limit)for(const [map,measure] of parts.slice(0,5)){
   if(!map)continue;
   for(const [k,v] of map){
    if(bytes<=limit)break;
@@ -38551,23 +38569,19 @@ function updateSessionHeaderUi(stateOverride=null){
 }
 window.updateSessionHeaderUi=updateSessionHeaderUi;
 const markProjectClean=()=>{_vdDirty=false;_vdSaveError='';updateSessionHeaderUi('saved');};
+let historyMirror=null;
+function historyFrame(){
+ return historyMirror=VigilioSession.snapshot(P,historyMirror);
+}
 function retainHistory(stack,snap){
- stack.push(snap);
- // Conservative UTF-16 ceiling for retained project strings. Keep at least the latest edit.
- let bytes=0, first=stack.length-1;
- for(let i=stack.length-1;i>=0&&i>=stack.length-80;i--){
-  bytes+=stack[i].length*2;
-  if(bytes>32*1024*1024&&i<stack.length-1)break;
-  first=i;
- }
- if(first>0)stack.splice(0,first);
+ stack.push(snap);VigilioSession.trim(stack);
 }
 let pdMacroHistory=null;
 function pushHistory(){
  if(diskListening?.compact)throw Error('Vuelve a edición para modificar el proyecto.');
- if(!pdMacroHistory){pushHistorySnapshot(JSON.stringify(P));return;}
+ if(!pdMacroHistory){pushHistorySnapshot(historyFrame());return;}
  if(!pdMacroHistory.pushed){
-  pushHistorySnapshot(JSON.stringify(P));
+  pushHistorySnapshot(historyFrame());
   pdMacroHistory.pushed=true;
  }
 }
@@ -38583,17 +38597,19 @@ function pushHistorySnapshot(snap){
 function undo(){
  if(diskListening?.compact)return;
  if(!UI.undoStack.length)return toast('Nada que deshacer');
- retainHistory(UI.redoStack,JSON.stringify(P));
+ retainHistory(UI.redoStack,historyFrame());
  clearSynthMirrors();
- P=JSON.parse(UI.undoStack.pop());
+ P=VigilioSession.restore(UI.undoStack.pop(),historyMirror,P);
+ scheduleAutosave();
  syncAfterStateChange('Deshacer');
 }
 function redo(){
  if(diskListening?.compact)return;
  if(!UI.redoStack.length)return toast('Nada que rehacer');
- retainHistory(UI.undoStack,JSON.stringify(P));
+ retainHistory(UI.undoStack,historyFrame());
  clearSynthMirrors();
- P=JSON.parse(UI.redoStack.pop());
+ P=VigilioSession.restore(UI.redoStack.pop(),historyMirror,P);
+ scheduleAutosave();
  syncAfterStateChange('Rehacer');
 }
 
@@ -38649,9 +38665,9 @@ function scheduleAutosave(){
  proExportRender=null;
  if(!_vdDirty){_vdDirty=true;if(_vdSaveState!=='error')updateSessionHeaderUi('dirty');}
  clearTimeout(_saveTimer);
- _saveTimer=setTimeout(()=>saveToIDB(),900);
- clearTimeout(_quickTimer);
- _quickTimer=setTimeout(()=>{if(typeof syncProjectQuickLocal==='function')syncProjectQuickLocal();},120);
+ _saveTimer=setTimeout(()=>{clearTimeout(_quickTimer);_quickTimer=0;saveToIDB()},350);
+ // Group a gesture; also checkpoint during long edits.
+ if(!_quickTimer)_quickTimer=setTimeout(()=>{_quickTimer=0;if(_vdDirty&&!_idbSaving)saveToIDB()},4000);
 }
 function flushAutosaveNow(){
  clearTimeout(_saveTimer); _saveTimer=0;
@@ -38813,7 +38829,17 @@ async function renderAutosaveHistory(){
   const project=P,snap=_autosaveHist[+b.dataset.asrest];
   if(!snap)return;
   try{
-   const restored=JSON.parse(snap.json),val=validateProjectSchema(restored);
+   let saved=snap;
+   if(!saved.json){
+    const db=await openIDB();
+    try{
+     const st=db.transaction('snapshots').objectStore('snapshots');
+     const [base,history,log]=await Promise.all(['latest-v3','history-v3','pages-v4'].map(k=>_idbReqP(st.get(k))));
+     saved=VigilioSession.replay(base,history,log).history.find(h=>h.epoch===snap.epoch&&h.tabId===snap.tabId);
+     if(!saved)throw Error('La revisión ya no está disponible.');
+    }finally{db.close()}
+   }
+   const restored=JSON.parse(saved.json),val=validateProjectSchema(restored);
    if(!val.ok)throw new Error(val.error);
    const refs=snap.mediaRefs||{},db=await openIDB();
    let assets;
@@ -38912,8 +38938,37 @@ async function _runSaveToIDBInternal(){
  let db=null;
  let project=null, editEpoch=0;
  try{
-  const captured=captureProjectSnapshot();
   project=P;editEpoch=_vdEditEpoch;
+  syncCurrentTrackSerum();
+  const digest=_buildProjectMediaDigest(P);
+  if(digest.allCommitted&&typeof Worker==='function'&&!window.__vdTestQuotaHook){
+   const clean={...P,format:VDAWPACK_LIMITS.projectFormat,version:2,allowEmptyTracks:!!P.allowEmptyTracks||!P.tracks.length,
+    master:window.__vdUtilApi?{...P.master,...window.__vdUtilApi.getConfig()}:P.master};
+   delete clean.savedAt;delete clean.assetsPacked;
+   const frame=VigilioSession.snapshot(clean,historyMirror);
+   historyMirror=frame;
+   try{
+    const result=await VigilioSession.persist(frame,{refs:digest.refs,missing:[],tabId:_vdTabId,expected:_lastAutosaveCommitEpoch});
+    const changed=_lastAutosaveCommitEpoch!==result.seq;
+    _lastAutosaveCommitEpoch=result.seq;
+    if(result.history)_autosaveHist=result.history;
+    else if(changed)_autosaveHist=[{ts:result.ts,epoch:result.seq,label:clean.name||'Sesión',tabId:_vdTabId,mediaRefs:digest.refs},..._autosaveHist].slice(0,6);
+    Object.assign(metrics,{mode:result.incremental?'worker-pages':'worker-checkpoint',epoch:result.seq,committed:true,
+     missingMedia:0,pages:result.pages,projectBytesWritten:result.bytes,superseded:project!==P||editEpoch!==_vdEditEpoch});
+    if(metrics.superseded){_idbQueued=true;_vdDirty=true;updateSessionHeaderUi('dirty')}
+    else markProjectClean();
+    _vdAutosaveBc?.postMessage({type:'autosave-committed',tabId:_vdTabId,epoch:result.seq,ts:result.ts});
+    renderAutosaveHistory();
+    if($('vdAutoSaveTxt'))$('vdAutoSaveTxt').textContent='Auto‑guardado '+new Date().toLocaleTimeString();
+    return metrics;
+   }catch(e){
+    if(/pestaña|Conflicto/.test(e.message))throw e;
+    if(project!==P||editEpoch!==_vdEditEpoch){_idbQueued=true;return metrics}
+    metrics.fallback=e.message;
+   }
+  }
+  VigilioSession.reset();
+  const captured=captureProjectSnapshot();
   delete captured.project.savedAt;
   const snapJson=JSON.stringify(captured.project);
   const {refs:mediaRefs,missing}=buildAutosaveMediaRefs(captured.project,captured.pool);
@@ -38930,11 +38985,14 @@ async function _runSaveToIDBInternal(){
    tx.onabort=()=>reject(failure||tx.error||new Error('Guardado cancelado'));
    tx.oncomplete=()=>resolve({batch,history,seq});
    // This read and the subsequent writes are serialized with every tab using these stores.
+   const readJournal=_idbReqP(snap.get('pages-v4'));
    const readLatest=_idbReqP(snap.get(ATOMIC_SNAPSHOT_KEY));
    const readHistory=_idbReqP(snap.get(ATOMIC_HISTORY_KEY));
    const readLegacy=_idbReqP(snap.get('latest'));
    const checks=[...records.values()].map(async rec=>[rec,await _idbReqP(media.getKey(rec.key))]);
-   Promise.all([readLatest,readHistory,readLegacy,Promise.all(checks)]).then(([latest,storedHistory,legacy,keys])=>{
+   Promise.all([readLatest,readHistory,readLegacy,Promise.all(checks),readJournal]).then(([latest,storedHistory,legacy,keys,journal])=>{
+    ({rec:latest,history:storedHistory}=VigilioSession.replay(latest,storedHistory,journal));
+    if(latest?.epoch>_lastAutosaveCommitEpoch&&latest.tabId!==_vdTabId)throw Error('Otra pestaña guardó una revisión más reciente');
     batch=keys.filter(([,key])=>key===undefined).map(([rec])=>rec);
     if(batch.length&&typeof window.__vdTestQuotaHook==='function')window.__vdTestQuotaHook('media',batch);
     for(const rec of batch)media.put(rec.record,rec.key);
@@ -38946,6 +39004,7 @@ async function _runSaveToIDBInternal(){
      history.unshift({ts,label:captured.project.name||'Sesión',json:snapJson,mediaRefs,missing,epoch:seq,tabId:_vdTabId});
     }
     history=history.slice(0,6);
+    snap.delete('pages-v4');snap.delete('head-v4');
     snap.put(rec,ATOMIC_SNAPSHOT_KEY);
     snap.put(history,ATOMIC_HISTORY_KEY);
    }).catch(err=>{
@@ -38981,7 +39040,6 @@ async function _runSaveToIDBInternal(){
    updateSessionHeaderUi('error');
   }else{
    markProjectClean();
-   if(typeof syncProjectQuickLocal==='function')syncProjectQuickLocal();
   }
   try{_vdAutosaveBc?.postMessage({type:'autosave-committed',tabId:_vdTabId,epoch:saved.seq,ts:Date.now()});}catch{}
   renderAutosaveHistory();
@@ -39085,7 +39143,7 @@ function unpackAutosaveAsset(a){
 }
 let psRecoveryRead=false;
 async function inspectDeferredRecovery(){
- if(localStorage.getItem(ATOMIC_QUICK_KEY)||localStorage.getItem('vd_project_quick'))return true;
+ const hasQuick=!!(localStorage.getItem(ATOMIC_QUICK_KEY)||localStorage.getItem('vd_project_quick'));
  const db=await openIDB();
  try{
   const candidates=[['snapshots',ATOMIC_SNAPSHOT_KEY],['snapshots','latest'],['autosave','latest']]
@@ -39093,7 +39151,11 @@ async function inspectDeferredRecovery(){
   if(!candidates.length)return false;
   const tx=db.transaction([...new Set(candidates.map(([store])=>store))],'readonly');
   const counts=await Promise.all(candidates.map(([store,key])=>_idbReqP(tx.objectStore(store).count(key))));
-  return counts.some(Boolean);
+  const store=db.transaction('snapshots','readonly').objectStore('snapshots');
+  const head=await _idbReqP(store.get('head-v4'));
+  const rec=head||await _idbReqP(db.transaction('snapshots').objectStore('snapshots').get(ATOMIC_SNAPSHOT_KEY));
+  _lastAutosaveCommitEpoch=Math.max(_lastAutosaveCommitEpoch,rec?.epoch||0);
+  return hasQuick||counts.some(Boolean);
  }finally{db.close();}
 }
 async function tryRestoreIDB({force=false,accept=null}={}){
@@ -39116,9 +39178,12 @@ async function tryRestoreIDB({force=false,accept=null}={}){
    if(db.objectStoreNames.contains('snapshots')){
     const txS=db.transaction('snapshots','readonly');
     const st=txS.objectStore('snapshots');
-    const [atomic,atomicHistory,previous,previousHistory]=await Promise.all(
-     [ATOMIC_SNAPSHOT_KEY,ATOMIC_HISTORY_KEY,'latest','history'].map(key=>_idbReqP(st.get(key)))
+    let [atomic,atomicHistory,previous,previousHistory,journal]=await Promise.all(
+     [ATOMIC_SNAPSHOT_KEY,ATOMIC_HISTORY_KEY,'latest','history','pages-v4'].map(key=>_idbReqP(st.get(key)))
     );
+    if(journal)try{
+     ({rec:atomic,history:atomicHistory}=VigilioSession.replay(atomic,atomicHistory,journal));
+    }catch(err){console.warn('Revisión incompleta, se conserva el último guardado íntegro',err)}
     snapRec=(previous?.ts||0)>(atomic?.ts||0)?previous:atomic||previous;
     snapHist=[...(Array.isArray(atomicHistory)?atomicHistory:[]),...(Array.isArray(previousHistory)?previousHistory:[])]
      .sort((a,b)=>(b.ts||0)-(a.ts||0));
@@ -40381,7 +40446,7 @@ function _vdCommitLoadedProject(obj,nextPool,msgText,val){
  for(const [k,v] of nextPool.entries()){if(v&&!v._rev)v._rev=1;MediaPool.set(k,v);}
  const mc=window.__vdCtx;
  if(mc){ContextRevBufCache.get(mc)?.clear();ContextAudioBufCache.get(mc)?.clear();}
- waveformGeneration++;pendingWaveforms.length=0;
+ waveformGeneration++;pendingWaveforms.length=0;waveformLevels.clear();
  P=obj;
  _loadedSerumTrackId=null;
  migrateProjectSchema(P);
@@ -41496,10 +41561,24 @@ function loopMixerKey(project){
      t.devices?.some(d=>d.on&&['shaper','colour','rack'].includes(d.type))||
      Object.entries(t.automation||{}).some(([k,v])=>v?.length&&!['vol','pan','cutoff','sendA','sendB'].includes(k)))return null;
   tracks.push([t.id,t.kind,t.pluginId,t.busId,t.padSlot,t.rackSum,t.printedInput,t.cutoff,t.mute,t.solo,t.soloSafe,t.frozen,
-   t.kind==='serum'&&synthLatencyFrames(project.serumStates?.[t.id],window.__vdCtx?.sampleRate),t.eqLow,t.eqMid,t.eqHigh,
-   t.mixVca,t.mixAux,t.mixOut,t.mixSendA,t.mixSendB,t.vol,t.pan,t.sendA,t.sendB,t.sendAPre,t.sendBPre,t.automation,t.devices]);
+   t.kind==='serum'&&synthLatencyFrames(project.serumStates?.[t.id],window.__vdCtx?.sampleRate),
+   t.mixVca,t.mixAux,t.mixOut,t.mixSendA,t.mixSendB,t.sendAPre,t.sendBPre,t.automation,t.devices,
+   {vol:t.vol,pan:t.pan,sendA:t.sendA,sendB:t.sendB,eqLow:t.eqLow,eqMid:t.eqMid,eqHigh:t.eqHigh}]);
  }
- return JSON.stringify([_vdEditEpoch,project.mixDesk,UI.autoOff,UI.mixPreMeter,project.bpm,project.tsNum,project.tsDen,project.tempoMap,project.master?.revOut,project.master?.dlOut,tracks]);
+ return JSON.stringify([_vdEditEpoch,project.mixDesk,UI.autoOff,project.bpm,project.tsNum,project.tsDen,project.tempoMap,project.master?.revOut,project.master?.dlOut,tracks]);
+}
+function sameLiveMix(previous,key){
+ if(!previous.liveEdits?.size)return false;
+ const prior=JSON.parse(previous.key),next=JSON.parse(key);
+ // Only parameters actually updated in this pass may differ. Other changes rebuild normally.
+ for(const [id,value] of previous.liveEdits){
+  const [i,prop]=id.split(':');
+  const controls=next.at(-1)[i]?.at(-1);
+  if(!controls||!Object.hasOwn(controls,prop)||controls[prop]!==value)return false;
+  prior.at(-1)[i].splice(-1,1,{...prior.at(-1)[i].at(-1),[prop]:value});
+ }
+ prior[0]=next[0];
+ return JSON.stringify(prior)===JSON.stringify(next);
 }
 const liveMixerPasses=new Set();
 function rememberMixerPass(ctx,built){
@@ -41679,7 +41758,7 @@ function clipSerumCacheKey(tr,c,bpm,sr){
 
 async function renderSerumClipOffline(tr,c,bpm,sr=SR){
  const key=clipSerumCacheKey(tr,c,bpm,sr);
- if(UI.serumAudioCache.has(key))return UI.serumAudioCache.get(key);
+ if(UI.serumAudioCache.has(key))return touchCache(UI.serumAudioCache,key);
  const st=P.serumStates[tr.id]||makeSerumPreset('reese');
  const tm=getTimeSigMetrics({...P,bpm}), sec=tm.secPerBar, spb=tm.stepsPerBar, dur=Math.max(0.25,c.len*sec+0.45);
  const oc=new OfflineAudioContext(2,Math.ceil(dur*sr),sr);
@@ -42618,7 +42697,7 @@ function resolvePreparedAudioClipEntry(proj,c,sec){
  const hasComp=(Array.isArray(c.compRegions)&&c.compRegions.length&&Array.isArray(c.takes)&&c.takes.length>1);
  if(hasComp){
   const ck=compAudioCacheKey(proj,c,sec);
-  let comped=_stretchCache.get(ck);
+  let comped=touchCache(_stretchCache,ck);
   if(!comped){
    comped=stitchCompClipChannels(proj,c,sec);
    if(comped)retainStretchedAudio(ck,comped);
@@ -42644,7 +42723,7 @@ function resolvePreparedAudioClipEntry(proj,c,sec){
   }else if(Math.abs(bpmR-1)>(c.warpWide?1e-9:0.01)||hasMk){
    const wm=c.warpMode||'beats';
    const sk=`${asset.id}:v${rev}:r${revFlag}:${bpmR.toFixed(c.warpWide?9:3)}:${wm}${hasMk?(':'+JSON.stringify(c.warpMarkers)):''}`;
-   let sc=_stretchCache.get(sk);
+   let sc=touchCache(_stretchCache,sk);
    if(!sc){
     sc=stretchChannelsOLA(chans,bpmR,wm,c.warpMarkers,c.warpWide);
     retainStretchedAudio(sk,sc);
@@ -42785,10 +42864,11 @@ function readDiskWindow(ctx,asset,index,isCurrent){
  const key=diskWindowKey(asset,index);
  const cached=getCachedRevisionBuffer(ctx,key);
  if(cached)return Promise.resolve(cached);
- const start=index*asset.sr*LIVE_PCM_WINDOW_SECONDS*4;
- const end=start+asset.sr*LIVE_PCM_WINDOW_SECONDS*4;
- return Promise.all(source.channels.map(ch=>ch.slice(start,end).arrayBuffer())).then(parts=>{
+ const {ring}=diskListening,bytes=asset.sr*LIVE_PCM_WINDOW_SECONDS*4;
+ return ring.get(source,index,bytes).then(parts=>{
+  ring.consume(source,index);
   if(!isCurrent()||source!==diskPcmSource(asset))return null;
+  ring.get(source,index+1,bytes,true)?.catch(()=>{});
   return getCachedRevisionBuffer(ctx,key)||bufferForCtx(ctx,parts.map(part=>new Float32Array(part)),asset.sr,key);
  });
 }
@@ -42859,7 +42939,8 @@ async function openDiskListening(){
  }
  const dialog=$('vdDiskListen'),status=$('vdDiskListenStatus'), play=$('vdDiskListenPlay');
  const close=$('vdDiskListenClose'),seek=$('vdDiskListenBar');
- const state={project,sources:new Map(),busy:true,error:status};
+ const io=VigilioStream.session();
+ const state={project,sources:new Map(),busy:true,error:status,io,ring:VigilioStream.ring(io)};
  diskListening=state;
  const keys=[];
  let db=null;
@@ -42878,6 +42959,7 @@ async function openDiskListening(){
   for(const key of buffers?.keys()||[]){
    if(key.includes(':disk:pcm:'))buffers.delete(key);
   }
+  state.ring.clear();void io.close();
   diskListening=null;
  };
  const clean=async()=>{
@@ -42907,12 +42989,17 @@ async function openDiskListening(){
   for(const [index,{poolAsset:asset}] of eligible.entries()){
    const key=tape+index,frames=asset.channels[0].length;
    status.textContent='Preparando audio · '+(index+1)+' / '+eligible.length;
-   const channels=asset.channels.map(ch=>new Blob([ch]));
-   await diskMediaTransaction(db,'readwrite',store=>store.put({channels},key));
-   keys.push(key);
-   const savedPcm=await diskMediaTransaction(db,'readonly',store=>store.get(key));
+   const files=await io.store(asset.channels);
+   let savedPcm;
+   if(files)savedPcm={channels:files};
+   else{
+    const channels=asset.channels.map(ch=>new Blob([ch]));
+    await diskMediaTransaction(db,'readwrite',store=>store.put({channels},key));
+    keys.push(key);
+    savedPcm=await diskMediaTransaction(db,'readonly',store=>store.get(key));
+   }
    if(!savedPcm?.channels.every(ch=>ch.size===frames*4))throw Error('La copia temporal quedó incompleta.');
-   state.sources.set(asset,{frames,channels:savedPcm.channels});
+   state.sources.set(asset,{frames,channels:savedPcm.channels,opfs:!!files});
    await _yieldSlice();
    if(P!==project)throw Error('La sesión cambió durante la preparación.');
   }
@@ -42926,7 +43013,7 @@ async function openDiskListening(){
  for(const asset of state.sources.keys()){asset.channels=null;asset.revChannels=null;}
  state.compact=true;
  const bytes=[...state.sources.values()].reduce((total,source)=>total+source.frames*8,0);
- const ready='PCM en almacenamiento · '+Math.round(bytes/1048576)+' MiB';
+ const ready=([...state.sources.values()].every(s=>s.opfs)?'PCM en OPFS':'PCM en almacenamiento')+' · '+Math.round(bytes/1048576)+' MiB';
  status.textContent=ready;
  state.busy=false;
  play.disabled=close.disabled=seek.disabled=false;
@@ -43995,7 +44082,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
     return;
    }
   }
-  const cached=offline||UI.autoOff||hasTM||opts.incremental||c.playMidiExpression||tr.midiRack||tr.instrumentRack||c[layerRoute]?null:UI.serumAudioCache.get(clipSerumCacheKey(tr,c,proj.bpm,ctx.sampleRate));
+  const cached=offline||UI.autoOff||hasTM||opts.incremental||c.playMidiExpression||tr.midiRack||tr.instrumentRack||c[layerRoute]?null:touchCache(UI.serumAudioCache,clipSerumCacheKey(tr,c,proj.bpm,ctx.sampleRate));
   if(cached&&!offline){
    const buf=bufferForCtx(ctx,cached.channels,cached.sr,cached.channels);
    const src=ctx.createBufferSource(), g=ctx.createGain();
@@ -44354,31 +44441,35 @@ class TransportEventQueue{
 // At 0 dB all three mixer EQ bands are unity. Large real-time arrangements
 // can defer the bank until a band changes. Keep the LPF and PDC in place.
 function connectStripEq(ctx,input,output,settings,defer,nodes){
- function bank(dest){
-  const eqL=ctx.createBiquadFilter(),eqM=ctx.createBiquadFilter(),eqH=ctx.createBiquadFilter();
-  eqL.type='lowshelf';eqL.frequency.value=160;eqL.gain.value=settings?.eqLow||0;
-  eqM.type='peaking';eqM.frequency.value=1150;eqM.Q.value=.9;eqM.gain.value=settings?.eqMid||0;
-  eqH.type='highshelf';eqH.frequency.value=6500;eqH.gain.value=settings?.eqHigh||0;
-  nodes.push(eqL,eqM,eqH);
-  input.connect(eqL).connect(eqM).connect(eqH).connect(dest);
-  return {eqL,eqM,eqH};
+ const bands=[['eqLow','eqL','lowshelf',160],['eqMid','eqM','peaking',1150],['eqHigh','eqH','highshelf',6500]];
+ const eq={},chain=[input,null,null,null,output];
+ function make(i,value){
+  const [,key,type,hz]=bands[i],node=ctx.createBiquadFilter();
+  node.type=type;node.frequency.value=hz;node.gain.value=value;
+  if(i===1)node.Q.value=.9;
+  nodes.push(node);chain[i+1]=node;eq[key]=node;
+  return node;
  }
- if(!defer||settings?.eqLow||settings?.eqMid||settings?.eqHigh)return bank(output);
- const dry=ctx.createGain();
- input.connect(dry).connect(output);
- nodes.push(dry);
- return {activateEq(){
-  const wet=ctx.createGain();
-  wet.gain.value=0;
-  nodes.push(wet);
-  Object.assign(this,bank(wet));
-  wet.connect(output);
-  // Complementary ramps avoid disconnecting a playing source at the edit.
-  const now=ctx.currentTime;
-  dry.gain.setValueAtTime(1,now);dry.gain.linearRampToValueAtTime(0,now+.008);
-  wet.gain.setValueAtTime(0,now);wet.gain.linearRampToValueAtTime(1,now+.008);
-  this.activateEq=null;
- }};
+ let last=input;
+ for(let i=0;i<3;i++){
+  const value=settings?.[bands[i][0]]||0;
+  if(!defer||value)last=last.connect(make(i,value));
+ }
+ last.connect(output);
+ if(defer&&chain.includes(null))eq.activateEq=function(field){
+  if(field===undefined){for(const [name] of bands)this.activateEq?.(name);return}
+  const i=bands.findIndex(b=>b[0]===field);
+  if(i<0||chain[i+1])return;
+  let a=i,b=i+2;
+  while(!chain[a])a--;
+  while(!chain[b])b++;
+  // The new filter starts at unity. Never reconnect unrelated taps or reset existing filters.
+  const node=make(i,0);
+  chain[a].disconnect(chain[b]);chain[a].connect(node).connect(chain[b]);
+  this[bands[i][1]]=node;
+  if(!chain.includes(null))this.activateEq=null;
+ };
+ return eq;
 }
 function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrackIdx=null,onlyBusId=null,offline=false,premaster=false,skipClips=false,includeReturns=true,returnsOnly=false,bypassDevices=false,deferArrangement=false,offlineWindow=null,postFxTap=false,onlyPadNote=null,loopMixer=null,reuseStrips=null,latencyFloor=0,isolatedPreview=false}={}){
  const renderState=_projectRenderState.get(proj);
@@ -44583,7 +44674,8 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
  // Park silent leaf outputs until the very first input, including a live
  // unmute, a library drop or an instrument-rack layer. Never park buses or FX.
  const sounding=deferArrangement&&!isolatedPreview&&!reused?new Set():null;
- if(sounding)for(const c of proj.clips)if(c.start<endBar&&c.start+c.len>startBar&&!c.muted&&!c.arrMuted&&!c.sessionOnly)sounding.add(c.track);
+ // A later scheduled clip wakes the strip via inN before scheduling its first source.
+ if(sounding)for(const c of proj.clips)if(c.start<Math.min(endBar,startBar+.25)&&c.start+c.len>startBar&&!c.muted&&!c.arrMuted&&!c.sessionOnly)sounding.add(c.track);
  for(let i=reused;i<proj.tracks.length;i++){
   const t=vdPrintedStrip(vdClipAutomation(proj.tracks[i],laneIndex.get(i)),prints.get(i)), aud=trackAud[i]||{dryAudible:true,returnsAudible:true,busRevMatch:false,busDlMatch:false};
   // The preview projection marks only unrelated paths muted. Preserve index-based routing
@@ -44591,23 +44683,24 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   if(isolatedPreview&&t.mute&&(t.padSlot==null||trackById.get(t.busId)?.mute)){trackStripNodes.push(null);continue;}
   const slot=hybrid?.slots.get(t.id);
   const parked=sounding&&!slot?.bus&&!sounding.has(i)&&!fedBuses.has(t.id)&&!detectorInputs.has(i)&&
-   (t.kind==='serum'||t.kind==='audio'||t.kind==='vinst'&&t.pluginId!=='vguitarpro'&&!t.instrumentRack)&&!t.devices?.some(d=>d.on)&&!t.modulators?.some(m=>m.on)&&!t.frozen?[]:null;
+   (t.kind==='serum'||t.kind==='audio'||t.kind==='vinst'&&t.pluginId!=='vguitarpro'&&!t.instrumentRack)&&!t.devices?.some(d=>d.on)&&!t.modulators?.some(m=>m.on)&&!t.arm?[]:null;
   const wireOutput=(node,target)=>{if(parked)parked.push([node,target]);else node.connect(target);};
   const inN=ctx.createGain();
   const lpf=ctx.createBiquadFilter(), scG=ctx.createGain(), fader=ctx.createGain(), panN=ctx.createStereoPanner();
-  const muteSoloG=ctx.createGain(), retGateG=ctx.createGain(), sAG=ctx.createGain(), sBG=ctx.createGain();
+  const muteSoloG=ctx.createGain(), retGateG=ctx.createGain();
+  let sAG=null,sBG=null;
   lpf.type='lowpass'; lpf.Q.value=0.7;
   const dryAudible=aud.dryAudible, busRevMatch=aud.busRevMatch, busDlMatch=aud.busDlMatch;
   muteSoloG.gain.value=dryAudible?1:0;
   retGateG.gain.value=(onlyBusId!==null)?((aud.auxAudible||dryAudible||busRevMatch||busDlMatch)?1:0):(aud.returnsAudible?1:0);
   fader.gain.value=clamp(t.vol??1,0,1.5);
-  sAG.gain.value=t.sendA||0; sBG.gain.value=t.sendB||0;
+
   const muteGates=[muteSoloG];
 
   if(t.printedInput){panN.channelCount=2;panN.channelCountMode='explicit';}
-  const ownedNodes=[inN,lpf,scG,fader,panN,retGateG,sAG,sBG];
+  const ownedNodes=[inN,lpf,scG,fader,panN,retGateG];
   const mixInput=slot&&!slot.bus?VigilioMix.delay(ctx,inN,slot.input-slot.source,ownedNodes):inN;
-  const eq=connectStripEq(ctx,mixInput,lpf,bypassDevices?null:t,deferArrangement&&!offline&&!isolatedPreview,ownedNodes);
+  const eq=connectStripEq(ctx,mixInput,lpf,bypassDevices||parked?null:t,deferArrangement&&!offline&&!isolatedPreview,ownedNodes);
   const devMap=new Map();
   const busTarget=t.id!==stemEnd?trackById.get(t.busId):null;
   const downstreamBusLatMs=!hybrid&&!bypassDevices&&busTarget?pathMs(busTarget,stemEnd):0;
@@ -44668,13 +44761,24 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   const allowReturns=includeReturns!==false;
   const skipped=skippedFrames(busTarget),tapNodes=[];
   let deferredSends;
-  function connectSend(field,source,node,frames){
-   if(!offline&&deferArrangement&&!session&&proj.tracks.length>=24&&frames<=0&&!t[field]&&!t.automation?.[field]?.length&&!mod&&!clipBindings){
-    (deferredSends??=[]).push([field==='sendA'?'sAG':'sBG',source,node]);return node;
+  function makeSend(field){
+   const g=ctx.createGain();g.gain.value=t[field]||0;ownedNodes.push(g);return g;
+  }
+  function sendPath(field,source,frames,target){
+   const lazy=!offline&&deferArrangement&&!session&&frames<=0&&!t[field]&&!t.automation?.[field]?.length&&!mod&&!clipBindings;
+   if(lazy){
+    (deferredSends??=[]).push([field,source,target]);return null;
    }
-   return source.connect(node);
+   const g=makeSend(field);
+   if(target){
+    source.connect(g);
+    wireOutput(window.vdPhase.align(ctx,g,Math.max(0,frames),tapNodes),target);
+    scheduleParam(g.gain,t.automation?.[field],t[field]||0,v=>v,mod,field);
+   }
+   return g;
   }
   if(slot){
+   sAG=makeSend('sendA');sBG=makeSend('sendB');
    for(const [field,opt,g,out,tail,match] of [['sendA',t.mixSendA,sAG,rIn,revFrames,busRevMatch],['sendB',t.mixSendB,sBG,dL,dlFrames,busDlMatch]]){
     if(!out||!allowReturns||hybrid.blocked.has(t.id+'|'+field)||onlyBusId!==null&&!match&&!dryAudible)continue;
     const src=VigilioMix.tap(ctx,{mixInput,fxOut,extraGates,retGateG,preRetGate,ownedNodes},opt,t[field+'Pre']);
@@ -44684,16 +44788,10 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
     scheduleParam(g.gain,t.automation?.[field],t[field]||0,v=>v,mod,field);
    }
   }else{
-  if(rIn&&allowReturns&&!routeIncludes(returnA,t.id)&&(onlyBusId===null||dryAudible||busRevMatch)){
-   const send=connectSend('sendA',t.sendAPre?preRetGate:retGateG,sAG,skipped-revFrames);
-   wireOutput(window.vdPhase.align(ctx,send,Math.max(0,skipped-revFrames),tapNodes),rIn);
-   scheduleParam(sAG.gain,t.automation?.sendA,t.sendA||0,v=>v,mod,'sendA');
-  }
-  if(dL&&allowReturns&&!routeIncludes(returnB,t.id)&&(onlyBusId===null||dryAudible||busDlMatch)){
-   const send=connectSend('sendB',t.sendBPre?preRetGate:retGateG,sBG,skipped-dlFrames);
-   wireOutput(window.vdPhase.align(ctx,send,Math.max(0,skipped-dlFrames),tapNodes),dL);
-   scheduleParam(sBG.gain,t.automation?.sendB,t.sendB||0,v=>v,mod,'sendB');
-  }
+   const a=rIn&&allowReturns&&!routeIncludes(returnA,t.id)&&(onlyBusId===null||dryAudible||busRevMatch);
+   const b=dL&&allowReturns&&!routeIncludes(returnB,t.id)&&(onlyBusId===null||dryAudible||busDlMatch);
+   sAG=sendPath('sendA',t.sendAPre?preRetGate:retGateG,skipped-revFrames,a?rIn:null);
+   sBG=sendPath('sendB',t.sendBPre?preRetGate:retGateG,skipped-dlFrames,b?dL:null);
   }
   if(!bypassDevices&&(t.automation||mod||!offline&&manualLanes.size)&&(offline||!UI.autoOff)){
    const devices=new Map(trackAutomationDevices(t).map(d=>[d.id,d]));
@@ -44713,16 +44811,16 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
     }
    }
   }
-  const deferMeter=!offline&&deferArrangement&&proj.tracks.length>=24;
+  const deferMeter=!offline&&deferArrangement;
   const an=offline||deferMeter?null:ctx.createAnalyser();
   if(an){an.fftSize=256;(UI.mixPreMeter?scG:muteSoloG).connect(an);}
   const detectorTap=detectorInputs.get(i);
   ownedNodes.push(preRetGate,an,detectorTap,...tapNodes);
   trackStripNodes.push({slot,auxTargets:aud.auxTargets,auxAudible:aud.auxAudible,eqOutput:lpf,mixInput,fxOut,extraGates,vca,stageDelays,autoDelayMs:stageDelays?.get('post')||0,loopCutoff:lpf.frequency,clipBindings,sessionMovement:mod?.session,meterRoutes:mod?.audio,modDetectors:mod?.detectors,modManual:mod?.manual,modSources:mod?.sources,inN,scG,fader,panN,detectorTap,muteSoloG,retGateG,preRetGate,muteGates,...eq,sAG,sBG,an,devMap,ownedNodes,directFrames,revFrames,dlFrames,busId:t.busId,dryAudible,userAudible:aud.userAudible??dryAudible,returnsAudible:aud.returnsAudible});
   if(deferMeter){
-   const strip=trackStripNodes[i],from=UI.mixPreMeter?scG:muteSoloG;
+   const strip=trackStripNodes[i];
    Object.defineProperty(strip,'an',{enumerable:true,configurable:true,get(){
-    const meter=ctx.createAnalyser();meter.fftSize=256;from.connect(meter);
+    const meter=ctx.createAnalyser();meter.fftSize=256;(UI.mixPreMeter?scG:muteSoloG).connect(meter);
     ownedNodes.push(meter);
     Object.defineProperty(strip,'an',{value:meter,enumerable:true,configurable:true,writable:true});
     return meter;
@@ -44730,10 +44828,14 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   }
   // With no delay line to prime, silent static sends can remain disconnected
   // until a fader really needs them. Preserve pre-roll on compensated paths.
-  if(deferredSends)for(const [field,source,node] of deferredSends){
-   const strip=trackStripNodes[i];
+  if(deferredSends)for(const [lane,source,target] of deferredSends){
+   const strip=trackStripNodes[i],field=lane==='sendA'?'sAG':'sBG';
    Object.defineProperty(strip,field,{enumerable:true,configurable:true,get(){
-    source.connect(node);
+    const node=makeSend(lane);
+    if(target){
+     source.connect(node);
+     if(strip.parked)strip.parked.push([node,target]);else node.connect(target);
+    }
     Object.defineProperty(strip,field,{value:node,enumerable:true,configurable:true,writable:true});
     return node;
    }});
@@ -44742,6 +44844,9 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
    const strip=trackStripNodes[i];
    strip.parked=parked;
    Object.defineProperty(strip,'inN',{enumerable:true,configurable:true,get(){
+    if(!bypassDevices)for(const [field,key] of [['eqLow','eqL'],['eqMid','eqM'],['eqHigh','eqH']]){
+     if(t[field]&&!strip[key]){strip.activateEq?.(field);if(strip[key])strip[key].gain.value=t[field]}
+    }
     for(const [node,target] of parked)node.connect(target);
     parked.length=0;strip.parked=null;
     Object.defineProperty(strip,'inN',{value:inN,enumerable:true,configurable:true,writable:true});
@@ -44922,7 +45027,7 @@ function purgeAudioCaches(notify=true){
   pumpCompletedAudioCleanup();
  }
  _serumWtFrameCache.clear();
- waveformGeneration++;pendingWaveforms.length=0;
+ waveformGeneration++;pendingWaveforms.length=0;waveformLevels.clear();
  cache.clear();
  if(typeof clearLibPreviewCaches==='function')clearLibPreviewCaches();
  if(notify){
@@ -44972,7 +45077,9 @@ function collectUsedMediaAssetIds(proj=P, opts={}){
   }
  }
  if(opts.includeHistory!==false){
+  const scanned=new Set();
   const addRefsFromJson=s=>{
+   if(s?.parts){for(const p of s.parts)if(!scanned.has(p)){scanned.add(p);addRefsFromJson(p.json)}return}
    if(typeof s!=='string'||!s.length)return;
    const re=/"(?:wavAssetId|assetId|[ABCN](?:wtId|smpId))"\s*:\s*"([^"]+)"/g;
    let m;
@@ -46203,7 +46310,9 @@ async function startPlayback(fromBar=null,opts={}){
   const project=preview?.isolated?clipPreviewProject(preview):P;
   const previous=playbackState.arrangementActivePasses.at(-1)?.mixer;
   const key=preview?null:loopMixerKey(project);
-  const loopMixer=key&&previous?.key===key&&previous.strips.length===project.tracks.length?previous:null;
+  const loopMixer=key&&previous?.key&&previous.strips.length===project.tracks.length&&
+   (previous.key===key||sameLiveMix(previous,key))?previous:null;
+  previous?.liveEdits?.clear();
   const built=buildGraph(ctx,project,sB,eB,when,null,{isolatedPreview:!!preview?.isolated,metro:!preview?.isolated&&$('vdMetroBtn').classList.contains('active'),deferArrangement:true,loopMixer});
   playbackState.activeSources.push(...built.sources);
   playbackState.activeTrackNodes=built.trackStripNodes;
@@ -46387,6 +46496,7 @@ function stopPlayback(resetPos=true, opts={}){
  if(typeof window.vdClearAllSyncVisuals==='function')window.vdClearAllSyncVisuals();
  else if(typeof window.vdClearInstPlayVisuals==='function')window.vdClearInstPlayVisuals();
  if(typeof window.vdMascotApi?.reset==='function')window.vdMascotApi.reset();
+ stereoMeters.clear();
  for(const meter of document.querySelectorAll('.vd-mx-meter-bank .vd-strip-meter :is(i,.mx-rms)')){
   meter.style.transform='scaleY(0)';meter._meterDb=meter._rmsLevel=undefined;meter.removeAttribute('data-zone');
  }
@@ -46596,7 +46706,7 @@ function tickPlayhead(){
   tickTopMasterScope(false);
   if($('vdMemBadge'))$('vdMemBadge').textContent=playbackState.clipPreview?.isolated?'SOLO · CLIP':`PLAY · ${P.tracks.length} trk`;
   if(typeof window.vdSyncCurrentLocatorHighlight==='function')window.vdSyncCurrentLocatorHighlight(cur);
-  if(wsVisible('mix')||UI.splitMix||_scPopTrackIdx>=0)updateMixerMeters();
+  if(wsVisible('mix')||UI.splitMix||_scPopTrackIdx>=0)updateMixerMeters();else stereoMeters.clear();
   if(typeof drawMiniMapCursorOnly==='function')drawMiniMapCursorOnly(); else drawMiniMap();
  }
  if(PREFS.followPlay&&getTimelinePreviewBar()===null)followArrangementPlayhead(cur);
@@ -46788,21 +46898,19 @@ async function createPcmRecording(ctx,stream,onEnd){
  const source=ctx.createMediaStreamSource(stream);
  const node=new AudioWorkletNode(ctx,'vigilio-pcm-capture',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
  const silent=ctx.createGain();silent.gain.value=0;
- const chunks=[];let frames=0,finished=false;
- function finish(error){
+ const spool=VigilioStream.recorder();let finished=false;
+ async function finish(error){
   if(finished)return;
   finished=true;node.port.close();source.disconnect();node.disconnect();silent.disconnect();
   stream.getTracks().forEach(track=>track.stop());
-  if(error){onEnd(null,error);return;}
-  const left=new Float32Array(frames),right=new Float32Array(frames);
-  let offset=0;
-  for(const chunk of chunks){left.set(chunk.left,offset);right.set(chunk.right,offset);offset+=chunk.left.length;}
-  chunks.length=0;
-  onEnd([left,right],null);
+  if(error){await spool.abort();onEnd(null,error);return;}
+  let channels;
+  try{channels=await spool.finish()}catch(e){onEnd(null,e);return}
+  onEnd(channels,null);
  }
  node.port.onmessage=({data})=>{
   if(data.done)finish(null);
-  else if(data.left){frames+=data.left.length;chunks.push(data);}
+  else if(data.left&&!finished)spool.push(data.left,data.right);
  };
  node.onprocessorerror=()=>finish(new Error('Falló la captura PCM'));
  return {
@@ -49328,7 +49436,7 @@ function openRoutes(t,key){
    out.textContent='Base '+fmt(base)+'  ·  Curva '+(read&&pts?.length?fmt(v):'—')+'  ·  '+(hold?'Manual ':read?'Calculado ':'Read OFF ')+(missing?'Esperando audio':fmt(b.value));
    const strip=playbackState.playing&&playbackState.activeTrackNodes?.[ti];
    if(strip){
-    const param={vol:strip.fader?.gain,pan:strip.panN?.pan,sendA:strip.sAG?.gain,sendB:strip.sBG?.gain,cutoff:strip.loopCutoff}[key];
+    const param={vol:strip.fader?.gain,pan:strip.panN?.pan,sendA:key==='sendA'?strip.sAG?.gain:null,sendB:key==='sendB'?strip.sBG?.gain:null,cutoff:strip.loopCutoff}[key];
     const control=param&&strip.modSources?.get(param);
     // Intrinsic AudioParam values exclude audio-rate inputs. Only add offsets
     // whose control source is directly accessible. Never label a follower estimate as measured.
@@ -49749,7 +49857,7 @@ function applyManualValue(tr,key,normVal){
    if(source){source.stop();source.disconnect();sn.modSources.delete(param);}
    param.cancelScheduledValues(now);param.setTargetAtTime(value,now,.004);
   };
-  const direct={vol:sn.fader?.gain,pan:sn.panN?.pan,sendA:sn.sAG?.gain,sendB:sn.sBG?.gain,cutoff:sn.loopCutoff}[key];
+  const direct={vol:sn.fader?.gain,pan:sn.panN?.pan,sendA:key==='sendA'?sn.sAG?.gain:null,sendB:key==='sendB'?sn.sBG?.gain:null,cutoff:sn.loopCutoff}[key];
   if(direct)override(direct,key==='pan'?normVal*2-1:key==='cutoff'?200+17800*normVal:normVal);
   else if(key.startsWith('dev:')){
    const [,id,prop]=key.split(':'),nodes=sn.devMap?.get(id),device=trackAutomationDevices(tr).find(d=>d.id===id);
@@ -54863,16 +54971,16 @@ function setTrackSidechainConfig(ti, patchCfg={}){
  renderMixer(); scheduleAutosave();
  return {scSource:sidechainSource(P,tr),scDepth:tr.scDepth,scCfg:{...cfg}};
 }
-const _mixPeakHold=new Map();
+const stereoMeters=VigilioMeters.create(),_mixPeakHold=new Map();
 const _fmtFaderDb=v=>v<=0?'-∞ dB':((20*Math.log10(v)>=0?'+':'')+(20*Math.log10(v)).toFixed(1)+' dB');
 let mixHoldProject;
 // Retention is local to this project and the current tap. Do not serialize it.
 function mixerMeterBank(id,held){
  const track=id!=='vdMeterMaster';
  const extra=track?'<span class="mx-rms"></span><span class="mx-hold" '+(held==null||held< -48?'hidden':'style="bottom:'+mixerMeterLevel(held)*100+'%"')+'></span>':'';
- const title=track?'Pico · RMS de la ventana en la columna izquierda · marca de pico retenido. Escala −48 a 0 dBFS.':'Pico del máster. Escala −48 a 0 dB.';
+ const title=track?'Picos L/R · RMS a la izquierda · marca de pico retenido. Escala −48 a 0 dBFS.':'Pico del máster. Escala −48 a 0 dB.';
 
- return '<div class="vd-mx-meter-bank" aria-hidden="true" title="'+title+'"><div class="vd-mx-scale"><span>0</span><span>−12</span><span>−24</span><span>−36</span><span>−48</span></div><div class="vd-strip-meter"><i id="'+id+'"></i>'+extra+'</div></div>';
+ return '<div class="vd-mx-meter-bank" aria-hidden="true" title="'+title+'"><div class="vd-mx-scale"><span>0</span><span>−12</span><span>−24</span><span>−36</span><span>−48</span></div><div class="vd-strip-meter"><i id="'+id+'"></i>'+extra+(track?'<i class="mx-right" hidden></i>':'')+'</div></div>';
 }
 const mixerMeterLevel=db=>clamp((db+48)/48,0,1);
 async function benchmarkMixInserts(track,sr){
@@ -54895,7 +55003,7 @@ async function benchmarkMixInserts(track,sr){
 }
 function openMixDesk(){
  VigilioMix.open({
-  project:()=>P,panel:studioPanel,toast,uid,plan:consolePlan,playback:playbackState,strips:getLiveTrackStrips,sync:renderMixer,benchmark:benchmarkMixInserts,
+  project:()=>P,panel:studioPanel,toast,uid,plan:consolePlan,playback:playbackState,strips:getLiveTrackStrips,sync:renderMixer,benchmark:benchmarkMixInserts,mute:toggleTrackMute,solo:toggleTrackSolo,
   history:pushHistory,save:scheduleAutosave,costs:setupCosts,latency:getDeviceLatencyMs,
   refresh:()=>{drawAll();scheduleAutosave();if(playbackState.playing)restartActivePlaybackPreservingState();},
   keys:t=>{
@@ -54915,6 +55023,16 @@ function openMixDesk(){
   }
  });
 }
+// Start history at the first actual input, even with keyboard/assistive controls.
+function watchMixerFader(e){
+ const input=e.target;
+ if(!input.matches?.('input[data-mxv],input[data-smxv],input#vdMGain'))return;
+ if(e.type==='input'){
+  if(input._mixGesture!==P){pushHistory();input._mixGesture=P}
+ }else input._mixGesture=null;
+}
+for(const type of ['input','change','focusout','pointercancel','pointerup'])
+ document.addEventListener(type,watchMixerFader,true);
 function renderMixer(){
  const host=$('vdMixerWrap'); if(!host)return;
  const currentIds=new Set(P.tracks.map(t=>t.id));
@@ -54926,8 +55044,10 @@ function renderMixer(){
  for(const t of P.tracks)if(t.padSlot!=null)padCounts.set(t.busId,(padCounts.get(t.busId)||0)+1);
  const hiddenPad=t=>t.padSlot!=null&&byId.get(t.busId)?.busFolded;
  const mixerPrints=P.tracks.some(MR.isPrinted)?currentPrints(P):undefined;
- let html=P.tracks.map((t,i)=>{
-  if(hiddenPad(t))return '';
+ const virtual=P.tracks.length>24&&!!window.IntersectionObserver;
+ const buildStrip=i=>{
+  const t=P.tracks[i];
+  if(!t||hiddenPad(t))return '';
   const count=padCounts.get(t.id)||0;
   const busOpts=t.padSlot!=null?'<option>'+esc(byId.get(t.busId)?.name||'Drum Rack')+'</option>':`<option value="">Master</option>`+buses.filter(b=>mayRouteToBus(t,b,byId)).map(b=>`<option value="${b.id}" ${t.busId===b.id?'selected':''}>Bus: ${esc(b.name)}</option>`).join('');
   const sourceIndex=sidechainSource(P,t);
@@ -54979,7 +55099,10 @@ function renderMixer(){
     ${renderKnobHtml({label:'EQ H',value:t.eqHigh||0,def:0,min:-12,max:12,step:0.5,unit:'dB',bip:true,prec:1,small:true,attrs:`data-mxeqh="${i}"`})}
    </div>
   </div>`;
- }).join('');
+ };
+ const shell=(t,i)=>`<div class="vd-strip ${UI.selTrack===i?'selected':''}" data-mxrow="${i}" data-mxkind="${t.kind==='bus'?'bus':'track'}" style="--tr-col:${t.color};border-top-color:${t.color}" data-mxempty tabindex="0" aria-label="${esc(t.name)}"></div>`;
+ const rows=make=>P.tracks.map((t,i)=>hiddenPad(t)?'':virtual&&i>=8?shell(t,i):make(i)).join('');
+ let html=rows(buildStrip);
  const mCfg=window.__vdUtilApi?{...P.master,...window.__vdUtilApi.getConfig()}:(P.master||{});
  html+=`<div class="vd-strip master">
   <div class="vd-mix-master-stack">
@@ -55012,6 +55135,7 @@ function renderMixer(){
  </div>`;
  host.innerHTML=html;
  deskMixFilter();
+ function bindMixerStrip(host){
  host.querySelectorAll('[data-mxfold]').forEach(b=>b.onclick=()=>toggleRackChannels(P.tracks[+b.dataset.mxfold]));
  host.querySelectorAll('[data-mxm]').forEach(b=>b.onclick=()=>toggleTrackMute(+b.dataset.mxm,{batch:true}));
  host.querySelectorAll('[data-mxs]').forEach(b=>b.onclick=e=>toggleTrackSolo(+b.dataset.mxs,{invert:e.ctrlKey||e.metaKey}));
@@ -55046,11 +55170,14 @@ function renderMixer(){
   if(line)line.hidden=true;
  }
  for(const b of peakButtons)b.onclick=e=>{
-  if(e.shiftKey){_mixPeakHold.clear();peakButtons.forEach(clearPeak)}
+  if(e.shiftKey){_mixPeakHold.clear();$('vdMixerWrap').querySelectorAll('[data-mxpk]').forEach(clearPeak)}
   else clearPeak(b);
  };
  const bindR=(sel,prop,fmt)=>host.querySelectorAll(`[${sel}]`).forEach(el=>el.oninput=()=>{
   const idx=+el.getAttribute(sel), t=P.tracks[idx], v=+el.value;
+  // The live parameter has already reached every strip. Track it for the next loop
+  // without serializing the graph per pointer move.
+  const pass=playbackState.arrangementActivePasses?.at(-1)?.mixer;
   t[prop]=v;
   if(fmt&&el.previousElementSibling?.tagName==='B')el.previousElementSibling.textContent=fmt(v);
   if(prop==='vol'){el.setAttribute('aria-valuetext',_fmtFaderDb(v));recordTouchAuto(t,'vol',clamp(v,0,1))}
@@ -55062,12 +55189,15 @@ function renderMixer(){
    if(prop==='pan'&&sn.panN)sn.panN.pan.value=clamp(v,-1,1);
    if(prop==='sendA'&&sn.sAG)sn.sAG.gain.value=v;
    if(prop==='sendB'&&sn.sBG)sn.sBG.gain.value=v;
-   if(v&&prop.startsWith('eq'))sn.activateEq?.();
-   if(prop==='eqLow'&&sn.eqL)sn.eqL.gain.value=v;
-   if(prop==='eqMid'&&sn.eqM)sn.eqM.gain.value=v;
-   if(prop==='eqHigh'&&sn.eqH)sn.eqH.gain.value=v;
+   if(v&&prop.startsWith('eq'))sn.activateEq?.(prop);
+   if(prop==='eqLow'&&sn.eqL)smoothLiveParameter(sn.eqL.gain,v);
+   if(prop==='eqMid'&&sn.eqM)smoothLiveParameter(sn.eqM.gain,v);
+   if(prop==='eqHigh'&&sn.eqH)smoothLiveParameter(sn.eqH.gain,v);
   }
   scheduleAutosave();
+  if(pass?.key&&playbackState.activeTrackNodes[idx]===pass.strips[idx]&&!autoWriting){
+   (pass.liveEdits??=new Map()).set(idx+':'+prop,v);
+  }
  });
  bindR('data-mxv','vol',v=>`${_fmtFaderDb(v)} (${Math.round(v*100)}%)`);
  bindR('data-mxp','pan',v=>String(Math.round(v*100)));
@@ -55079,6 +55209,9 @@ function renderMixer(){
   if(playbackState.playing)rescheduleLiveSidechainForTrack(ti);
  }));
  bindR('data-mxeql','eqLow'); bindR('data-mxeqm','eqMid'); bindR('data-mxeqh','eqHigh');
+ }
+ bindMixerStrip(host);
+ vdWindowMixer(host,buildStrip,bindMixerStrip);
  $('vdMGain')?.addEventListener('input',e=>{const v=+e.target.value;P.master.gainDb=v;if(e.target.previousElementSibling?.tagName==='B')e.target.previousElementSibling.textContent=v.toFixed(1)+' dB';window.__vdUtilApi?.setConfig({gainDb:v});scheduleAutosave();});
  $('vdMWidth')?.addEventListener('input',e=>{const v=+e.target.value;P.master.width=v;window.__vdUtilApi?.setConfig({width:v});scheduleAutosave();});
  $('vdMDrive')?.addEventListener('input',e=>{const v=+e.target.value;P.master.satDrive=v;window.__vdUtilApi?.setConfig({satDrive:v});scheduleAutosave();});
@@ -55086,8 +55219,16 @@ function renderMixer(){
  $('vdMixMeterModeBtn')?.addEventListener('click',()=>{
   UI.mixPreMeter=!UI.mixPreMeter;
   _mixPeakHold.clear();
+  stereoMeters.clear();
+  const seen=new Set();
+  P.tracks.forEach((_,i)=>{for(const sn of getLiveTrackStrips(i)){
+   const meter=Object.getOwnPropertyDescriptor(sn,'an')?.value;
+   if(!meter||seen.has(meter)||!sn.scG||!sn.muteSoloG)continue;
+   seen.add(meter);
+   try{(UI.mixPreMeter?sn.muteSoloG:sn.scG).disconnect(meter)}catch{}
+   (UI.mixPreMeter?sn.scG:sn.muteSoloG).connect(meter);
+  }});
   renderMixer();
-  if(playbackState.playing)restartActivePlaybackPreservingState();
   toast('Medidor de canales: '+(UI.mixPreMeter?'Pre-Fader':'Post-Fader'));
  });
  $('vdMRev')?.addEventListener('input',e=>{P.master.revMix=+e.target.value;if(revRet)revRet.gain.value=P.master.revMix;scheduleAutosave();});
@@ -55098,13 +55239,15 @@ function renderMixer(){
 
  const splitHost=$('vdSplitMixerBar');
  if(splitHost&&UI.splitMix){
-  splitHost.innerHTML=P.tracks.map((t,i)=>hiddenPad(t)?'':`<div class="vd-strip" data-mxrow="${i}" style="border-top-color:${t.color}">
+  const buildSplit=i=>{const t=P.tracks[i];if(!t)return '';return `<div class="vd-strip" data-mxrow="${i}" style="border-top-color:${t.color}">
    ${padCounts.has(t.id)?`<button type="button" class="vd-mini-btn" aria-expanded="${!t.busFolded}" data-smxfold="${i}">${t.busFolded?'▸':'▾'} Pads</button>`:''}
    <strong style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" data-smxsel="${i}">${esc(t.name)}</strong>
    <div class="row"><button type="button" class="vd-mini-btn ${t.mute?'m-on':''}" data-smxm="${i}">M</button><button type="button" class="vd-mini-btn ${t.solo?'s-on':''}" data-smxs="${i}">S</button>${t.padSlot==null?`<button type="button" class="vd-mini-btn ${t.arm?'r-on':''}" data-smxa="${i}">●</button>`:''}</div>
    <label>VOL <b>${Math.round(t.vol*100)}%</b><input class="vd-fader" type="range" min="0" max="1.5" step="0.001" aria-label="Volumen de ${esc(t.name)}" value="${t.vol}" data-smxv="${i}"></label>
    ${renderKnobHtml({label:'Pan',value:t.pan||0,def:0,min:-1,max:1,step:0.01,unit:'pan1',bip:true,small:true,attrs:`data-smxp="${i}"`})}
-  </div>`).join('');
+  </div>`};
+  splitHost.innerHTML=rows(buildSplit);
+  function bindSplit(splitHost){
   splitHost.querySelectorAll('[data-smxfold]').forEach(b=>b.onclick=()=>toggleRackChannels(P.tracks[+b.dataset.smxfold]));
   splitHost.querySelectorAll('[data-smxsel]').forEach(el=>el.onclick=()=>selectTrack(+el.dataset.smxsel));
   splitHost.querySelectorAll('[data-smxm]').forEach(b=>b.onclick=()=>toggleTrackMute(+b.dataset.smxm,{batch:true}));
@@ -55112,6 +55255,8 @@ function renderMixer(){
   splitHost.querySelectorAll('[data-smxa]').forEach(b=>b.onclick=()=>{pushHistory();P.tracks[+b.dataset.smxa].arm=!P.tracks[+b.dataset.smxa].arm;drawAll();});
   splitHost.querySelectorAll('[data-smxv]').forEach(el=>el.oninput=()=>{const i=+el.dataset.smxv,t=P.tracks[i];t.vol=+el.value;if(el.previousElementSibling?.tagName==='B')el.previousElementSibling.textContent=Math.round(t.vol*100)+'%';const sn=playbackState.activeTrackNodes[i];if(sn?.fader)sn.fader.gain.value=clamp(t.vol,0,1.5);scheduleAutosave();});
   splitHost.querySelectorAll('[data-smxp]').forEach(el=>el.oninput=()=>{const i=+el.dataset.smxp,t=P.tracks[i];t.pan=+el.value;const sn=playbackState.activeTrackNodes[i];if(sn?.panN)sn.panN.pan.value=clamp(t.pan,-1,1);scheduleAutosave();});
+  }
+  bindSplit(splitHost);vdWindowMixer(splitHost,buildSplit,bindSplit);
  }
 }
 
@@ -55124,14 +55269,24 @@ function mixerLamp(el,db){
  el._meterDb=db;
 }
 function updateMixerMeters(){
+ const tap=sn=>UI.mixPreMeter?sn.scG:sn.muteSoloG;
+ const inputs=[];
+ playbackState.activeTrackNodes.forEach((sn,i)=>{
+  if(sn&&!sn.parked&&tap(sn)?.context&&$('vdMeter_'+i)&&!$('vdMeter_'+i).closest('[hidden]'))inputs.push(tap(sn));
+ });
+ stereoMeters.sync(inputs);
  const auds=computeAllTrackAudibility(P,{offline:false,isSession:playbackState.sessionMode});
  playbackState.activeTrackNodes.forEach((n,i)=>{
   const tr=P.tracks[i],el=$('vdMeter_'+i);
-  if(!n||!tr||!el)return;
+  if(!n||!tr||!el||el.closest('[hidden]'))return;
   // A parked strip has a lazy analyser. Reading it would instantiate a silent graph.
-  const an=n.parked?null:n.an;
-  let pk=0,energy=0;
-  if(an){
+  const pair=stereoMeters.readings.get(tap(n));
+  const an=pair||n.parked?null:n.an;
+  let pk=0,energy=0,left=0,right=0;
+  if(pair){
+   left=pair.l;right=pair.r;pk=Math.max(left,right);energy=pair.rms;
+   pair.l=pair.r=0;
+  }else if(an){
    if(_mixMeterArr?.length!==an.fftSize)_mixMeterArr=new Float32Array(an.fftSize);
    an.getFloatTimeDomainData(_mixMeterArr);
    for(let j=0;j<_mixMeterArr.length;j++){
@@ -55139,9 +55294,14 @@ function updateMixerMeters(){
    }
   }
   const db=pk>0?20*Math.log10(pk):-Infinity;
-  mixerLamp(el,db);
+  const rightBar=el.parentElement.querySelector('.mx-right');
+  if(rightBar){
+   rightBar.hidden=!pair;el.parentElement.classList.toggle('stereo',!!pair);
+   if(pair)mixerLamp(rightBar,20*Math.log10(right));
+  }
+  mixerLamp(el,pair?20*Math.log10(left):db);
   const rms=el.nextElementSibling;
-  const rmsLevel=energy>0?mixerMeterLevel(10*Math.log10(energy/an.fftSize)):0;
+  const rmsLevel=energy>0?mixerMeterLevel(10*Math.log10(energy/(pair?1:an.fftSize))):0;
   if(rms&&rms._rmsLevel!==rmsLevel){rms.style.transform='scaleY('+rmsLevel+')';rms._rmsLevel=rmsLevel}
   if(db>(_mixPeakHold.get(tr.id)??-Infinity)){
    _mixPeakHold.set(tr.id,db);
@@ -56575,7 +56735,7 @@ function wireExtraContextMenus(){
   if(playbackState.playing){
    const params={vol:'fader',pan:'panN',eqLow:'eqL',eqMid:'eqM',eqHigh:'eqH'};
    for(const sn of getLiveTrackStrips(ti))for(const [key,value] of Object.entries(values)){
-    if(value&&key.startsWith('eq'))sn.activateEq?.();
+    if(value&&key.startsWith('eq'))sn.activateEq?.(key);
     const node=sn[params[key]];
     if(node)smoothLiveParameter(key==='pan'?node.pan:node.gain,value);
    }
@@ -59304,6 +59464,7 @@ function wireAllUI(){
  wireExtraContextMenus();
  const _flushPersist=()=>{
   PreferenceManager.flush({quiet:true});
+  if(_vdDirty&&!_idbSaving)void saveToIDB();
   try{if(typeof syncProjectQuickLocal==='function')syncProjectQuickLocal();}catch{}
  };
  window.addEventListener('pagehide',_flushPersist);
@@ -63613,8 +63774,8 @@ function syncKnobWrap(wrap, rawVal){
   if(out&&!out.closest('.vd-master-bank')&&out.closest('.vd-knob'))editKnobValue(out.closest('.vd-knob'));
  });
  document.addEventListener('pointerdown', e=>{
-  const fd=e.target.closest?.('input.vd-fader');
-  if(fd&&!fd.dataset._undoPend){fd.dataset._undoPend='1';if(typeof pushHistory==='function')pushHistory();setTimeout(()=>{delete fd.dataset._undoPend;},250);}
+  const fd=e.target.closest?.('input.vd-fader:not([data-smxv])');
+  if(fd&&e.button===0&&!fd.disabled)pushHistory();
   const dial=e.target.closest('.vd-knob-dial'); if(!dial||e.button!==0)return;
   const w=dial.closest('.vd-knob'); if(!w)return;
   const rng=w.querySelector('.vd-knob-rng'); if(!rng||rng.disabled)return;
@@ -63901,7 +64062,8 @@ function loadDefaultStartProject(explicitTpl=null){
 }
 
 function syncProjectQuickLocal(){
- if(diskListening?.compact)return;
+ if(diskListening?.compact||!_vdDirty||_vdAutosavePeerEvent?.epoch>_lastAutosaveCommitEpoch)return;
+ if(historyMirror?.length>2400000)return;
  try{
   if(!P||!Array.isArray(P.tracks)||isUneditedStartupProject())return;
   syncCurrentTrackSerum();
@@ -67985,6 +68147,7 @@ function wirePlaybackResources(){
   rehearsal.textContent=rehearsalJob?tr('perf.cancelCache')+' · '+rehearsalJob.done+'/'+rehearsalJob.total:
    preparedBytes?tr('perf.clearCache')+' · '+rehearsalBuffers.size+' clips · '+unit(preparedBytes):tr('perf.makeCache');
   buffersValue.textContent=unit(usage.bytes)+' / '+unit(usage.limit);
+  buffersValue.title='Caché de reproducción · incluye formas de onda y lectura anticipada. El PCM editable y las voces activas se cuentan aparte.';
   renderSetupCosts();
   const src=window.VigilioDAW.getPlaybackState().activeSourceCount;
   $('vdResourceEvents').textContent=src+' / '+lateTotal;
@@ -70326,7 +70489,7 @@ const vigilioProduction=(()=>{
     const result=command.describe||command.requiresIdle||command.allowsRecording?actionResult:undefined;
     const undoable=command.undoable&&P===p&&(UI.undoStack.length!==historySize||UI.undoStack.at(-1)!==historyTop);
     if(undoable){
-     previous={ticket,session:pending.session,ref:new WeakRef(P),revision:revisionOf(JSON.stringify(P)),historyIndex:UI.undoStack.length-1,historyRevision:revisionOf(UI.undoStack.at(-1))};
+     previous={ticket,session:pending.session,ref:new WeakRef(P),revision:revisionOf(JSON.stringify(P)),historyIndex:UI.undoStack.length-1,historyRevision:revisionOf(VigilioSession.json(UI.undoStack.at(-1)))};
      scheduleAutosave();
     }
     finishPending(ticket,pending,result?.cancelled?'cancelled':'applied',result);
@@ -70417,7 +70580,7 @@ const vigilioProduction=(()=>{
  }
  function undoLast(){
   const p=project();
-  if(!previous||p!==previous.ref.deref()||UI.undoStack.length-1!==previous.historyIndex||revisionOf(UI.undoStack.at(-1))!==previous.historyRevision||revisionOf(JSON.stringify(p))!==previous.revision)fail('Usa el historial normal para deshacer ediciones posteriores.');
+  if(!previous||p!==previous.ref.deref()||UI.undoStack.length-1!==previous.historyIndex||revisionOf(VigilioSession.json(UI.undoStack.at(-1)))!==previous.historyRevision||revisionOf(JSON.stringify(p))!==previous.revision)fail('Usa el historial normal para deshacer ediciones posteriores.');
   if(playbackState.playing||playbackState.preparing||playbackState.recording||recStarting)fail('Detén el transporte antes de deshacer el lote.');
   undo();
   if(owner&&ownerProject?.deref()===p)ownerProject=new WeakRef(P);

@@ -21,7 +21,8 @@ const fs=require('node:fs');
    const check=(v,m)=>{if(!v)throw Error(m);};
    if(dense)check(!raw&&active>=16,'VD_DENSE needs at least 16 active tracks with preparation enabled');
    const track=P.tracks.find(t=>t.kind==='serum');
-   P.tracks=Array.from({length:128},(_,i)=>({...structuredClone(track),id:'large'+i,name:'Layer '+i,busId:null,devices:[],solo:false,mute:false,vol:.01}));
+   // An armed strip must stay ready for input. These layers only play the arrangement.
+   P.tracks=Array.from({length:128},(_,i)=>({...structuredClone(track),id:'large'+i,name:'Layer '+i,busId:null,devices:[],arm:false,solo:false,mute:false,vol:.01}));
    P.clips=Array.from({length:8192},(_,i)=>({id:'clip'+i,track:i%128,name:'Test',kind:'midi',start:i>>7,len:1,
     notes:Array.from({length:12},(_,j)=>({p:48+j,s:j+0.1,d:.25,v:65}))}));
    P.bars=64;P.loopStart=0;P.loopEnd=.125;

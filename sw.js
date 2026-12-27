@@ -1,6 +1,6 @@
 /* Offline assets and user-approved updates for Vigilio DAW */
 const CACHE_PREFIX = 'vigilio-studio-';
-const VERSION = 258;
+const VERSION = 259;
 const CACHE_NAME = CACHE_PREFIX + 'v' + VERSION;
 const STATE_CACHE = CACHE_PREFIX + 'installation';
 const STATE_URL = new URL('./.vigilio-installation', self.registration.scope).href;
@@ -21,6 +21,8 @@ const REMIX_URL = new URL('./vigilio-remix.js', APP_URL).href;
 const MASTERING_URL = new URL('./vigilio-mastering.js', APP_URL).href;
 const MIX_URL = new URL('./vigilio-mix.js', APP_URL).href;
 const MODULATION_URL = new URL('./vigilio-modulation.js', APP_URL).href;
+const SESSION_URL = new URL('./vigilio-session.js', APP_URL).href;
+const STREAM_URL = new URL('./vigilio-stream.js', APP_URL).href;
 const PERFORMANCE_URL = new URL('./vigilio-performance.js', APP_URL).href;
 const GUITAR_URL = new URL('./vigilio-guitar-pro.js', APP_URL).href;
 const PIANO_URL = new URL('./vigilio-piano.js', APP_URL).href;
@@ -31,7 +33,7 @@ const NATIVE_BANK_URL = new URL("./vigilio-native-bank.js", self.registration.sc
 // Optional lessons join this release only after the user opens them.
 const LESSONS = new Set(['theory.html','academy.js','academy-01.js','academy-02.js','academy-03.js','academy-03.5.js','academy-04.js','academy-05.js','academy-06.js','academy-07.js','academy-08.js','academy-09.js','academy10/course.html','academy10/practice.js','academy10/practice.css'].map(file=>new URL(file,APP_URL).href));
 const CORE_ASSETS = [
-  APP_URL, HELP_URL, BANK_URL, NATIVE_BANK_URL, WIND_ENGINE_URL, BRASS_URL, WOODWINDS_URL, ORCHESTRA_URL, PIANO_URL, PERFORMANCE_URL, REMIX_URL, MASTERING_URL, MIX_URL, MODULATION_URL, RACKS_URL, INSPECTOR_URL, GUITAR_URL, ART_URL, DSP_URL, DESIGN_URL, ENGINE_URL, LAB_URL, REFERENCE_URL,
+  APP_URL, HELP_URL, BANK_URL, NATIVE_BANK_URL, WIND_ENGINE_URL, BRASS_URL, WOODWINDS_URL, ORCHESTRA_URL, PIANO_URL, PERFORMANCE_URL, REMIX_URL, MASTERING_URL, MIX_URL, MODULATION_URL, SESSION_URL, STREAM_URL, RACKS_URL, INSPECTOR_URL, GUITAR_URL, ART_URL, DSP_URL, DESIGN_URL, ENGINE_URL, LAB_URL, REFERENCE_URL,
   ...['manifest.webmanifest','vigilio-produccion-musical.md',
       'assets/brand/logo-light.png','assets/brand/logo-dark.png',
       'assets/brand/favicon-light.png','assets/brand/favicon-dark.png',
@@ -64,6 +66,8 @@ async function verifyAsset(url, response, version) {
   if (url === MASTERING_URL) return (await response.clone().text()).startsWith("/* Vigilio Mastering v"+version+" */");
   if (url === MIX_URL) return (await response.clone().text()).startsWith("/* Vigilio Mix v"+version+" */");
   if (url === MODULATION_URL) return (await response.clone().text()).startsWith("/* Vigilio Modulation v"+version+" */");
+  if (url === SESSION_URL) return (await response.clone().text()).startsWith("/* Vigilio Session v"+version+" */");
+  if (url === STREAM_URL) return (await response.clone().text()).startsWith("/* Vigilio Stream v"+version+" */");
   if (url === PERFORMANCE_URL) return (await response.clone().text()).startsWith("/* Vigilio Performance v"+version+" */");
   if (url === GUITAR_URL) return (await response.clone().text()).startsWith("/* Vigilio Guitar Pro v"+version+" */");
   if (url === PIANO_URL) return (await response.clone().text()).startsWith("/* Vigilio Piano v"+version+" */");
