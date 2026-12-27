@@ -1,4 +1,4 @@
-/* Academy v286 */
+/* Academy v287 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -1097,7 +1097,21 @@ const routeOrigin=location.protocol==='file:'?'*':location.origin;
 function routeCommand(action,value){
  routeFrame?.contentWindow?.postMessage({type:'vdTheory',action,value},routeOrigin)
 }
+// Only accept a drag initiated by the active course frame. No project edits during preview.
+let courseDrag=null;
+function insertTheory(score,start){
+ try{
+  tools.insertTheory(score,start);
+  routeCommand('stop');
+  if(!host.classList.contains('small')&&!prefs.pin)$('mini').click();
+ }catch(err){routeCommand('feedback',err.message)}
+}
+window.vdDropLesson=(token,bar)=>{
+ const pending=courseDrag;courseDrag=null;
+ if(pending&&pending.token===token&&pending.frame===routeFrame&&!host.hidden)insertTheory(pending.score,bar)
+};
 function closeRoute(){
+ courseDrag=null;
  if(!routeFrame)return;
  routeFrame.remove();routeFrame=null;
  $('routeStatus').hidden=true;
@@ -1125,6 +1139,11 @@ window.addEventListener('message',e=>{
  if(!routeFrame||e.source!==routeFrame.contentWindow||e.origin!==(location.protocol==='file:'?'null':location.origin)||e.data?.type!=='vdTheory')return;
  const data=e.data;
  if(data.close){toggle();return}
+ if(data.dragEnd){courseDrag=null;return}
+ if(data.dragScore&&typeof data.token==='string'){
+  courseDrag={token:data.token,score:data.dragScore,frame:routeFrame};return
+ }
+ if(data.insertScore){insertTheory(data.insertScore,0);return}
  if(Number.isFinite(data.height)){
   routeFrame.style.height=Math.max(1,data.height)+'px';return
  }

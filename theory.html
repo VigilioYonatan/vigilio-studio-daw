@@ -1,4 +1,4 @@
-<!-- Academy v286 -->
+<!-- Academy v287 -->
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
@@ -191,6 +191,53 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 #tieLab .compare{width:100%;margin-bottom:6px;text-align:left}
 #tieLab .compare .tieTrack{margin:6px 0 0}
 #tieLab .compare small{display:block;font-weight:400}
+#visualCourse{border-top:2px solid var(--mint);font-variant-numeric:tabular-nums}
+#visualCourse h3{font-size:1.05em;margin:12px 0 6px}
+#visualCourse p{margin:8px 0}
+#visualCourse .row{gap:5px;margin:8px 0}
+#visualCourse button{line-height:1.25;padding:7px 9px}
+#visualCourse [data-change=step]{flex:1;min-width:0;text-overflow:ellipsis}
+#visualCourse [data-change=tempo]{width:68px}
+#visualCourse output{display:block;color:#ffcc83;margin:4px 0}
+#visualCourse .tvChips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+#visualCourse .tvChips button{flex:auto;font-size:12px;padding:6px}
+.tvList{display:grid;gap:4px;margin-bottom:8px}
+#visualCourse .tvList button{text-align:left}
+#visualCourse .tvList button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#133439}
+.tvPanel{background:#0b121e;padding:10px;border-radius:10px;border:1px solid var(--line);margin:8px 0}
+.tvPanel>strong{display:block;color:var(--blue);margin-bottom:6px}
+.tvPreview{background:#121e2c;border-radius:6px;width:100%}
+.tvSequence{color:#bfcee2;font:13px/1.55 monospace}
+#visualCourse [draggable=true]{cursor:grab;touch-action:pan-y}
+#visualCourse [data-tv=place]{background:var(--mint);color:#102526}
+.tvStats,.tvPulse{display:flex;gap:4px;margin:10px 0;flex-wrap:wrap}
+.tvStats>*{flex:auto;color:#bddfff;background:#162539;border-radius:6px;padding:6px;text-align:center}
+.tvPulse b{flex:1;min-width:0;text-align:center;padding:12px 0;background:#23344a;border-radius:4px}
+.tvPulse b:nth-last-child(2){color:#ffba6a}.tvPulse b:last-child{color:var(--mint)}
+.tvTable,.tvStaff,.tvCells{overflow:auto;max-width:100%;margin:8px 0}
+.tvTable table{border-collapse:collapse;width:100%;font-size:.94em}
+.tvTable td{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+.tvTable tr:first-child,.tvGoal input{color:var(--mint);accent-color:var(--mint)}
+.tvKeys{position:relative;height:110px;margin:10px 0}
+#visualCourse .tvKeys button{display:flex;align-items:end;justify-content:center;position:absolute;border-radius:0 0 5px 5px;padding:0 0 7px;height:100%;color:#0c182b;background:#ecf2fd;font-size:clamp(10px,2.7vw,14px)}
+#visualCourse .tvKeys .tvBlack{background:#1a2537;color:white;height:60%;z-index:1}
+#visualCourse .tvKeys [aria-pressed=true],#visualCourse .tvPlaying:not(svg *){background:#ffc171;color:#141e27}
+#visualCourse svg .tvPlaying{fill:#ffc171}
+.tvClock{position:relative;aspect-ratio:1;display:grid;place-items:center;width:min(100%,270px);margin:auto;border-radius:50%;background:radial-gradient(circle,transparent 54%,#2a425a 55%,transparent 57%)}
+#visualCourse .tvClock button{position:absolute;transform:translate(-50%,-50%);padding:3px;width:36px}
+.tvMemory,.tvFour{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.tvFour{grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}
+.tvMemory label{display:grid;text-align:center;background:#1a2639;border-radius:6px;gap:4px;padding:4px}
+#visualCourse .tvMemory select{font-size:16px;padding:3px;color:#fff;min-width:0}
+.tvCells>div{display:grid;gap:2px;align-items:center;font-size:12px}
+#visualCourse .tvCells button{min-height:28px;height:28px;padding:0;border-radius:4px}
+#visualCourse .tvCells button.tvPlaying{outline:1px solid #ffb552;background:#34425c}
+#visualCourse .tvCells button.tvPlaying[aria-pressed=true]{background:#ffd270}
+#visualCourse fieldset{display:grid;min-width:0;gap:4px;margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:8px}
+#visualCourse fieldset button:disabled{opacity:.85}
+.tvGoal{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;border-bottom:1px solid var(--line)}
+.tvGoal input{width:18px;flex:none}
+@media(pointer:coarse){#visualCourse :is(button,select){min-height:40px}#visualCourse .tvCells button{min-height:34px}}
 </style>
 <main>
 <header><strong><b>V</b> &nbsp; Vigilio Academy &nbsp; / &nbsp; Teoría musical</strong><small id="total"></small></header>
@@ -200,6 +247,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 <div class="layout">
 <article>
 <section><div class="tag" id="topic"></div><h1 id="title"></h1><h2>¿Qué es?</h2><p id="intro"></p><h2>Qué vas a aprender</h2><p id="focus"></p></section>
+<section id="visualCourse" aria-label="Teoría interactiva" hidden></section>
 <section id="downbeat" hidden>
 <h2>1 · ¿Dónde cae el UNO?</h2>
 <p>Marca un pulso con el pie y cuenta en voz alta. El primer tiempo, también llamado <em>downbeat</em>, es el punto de apoyo de cada compás.</p>
@@ -467,6 +515,809 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 </aside>
 </div>
 </main>
+<script id="visualCopy" type="application/json">
+[
+ {
+  "steps": [
+   [
+    "El impulso",
+    "<p>Antes de saltar tomas impulso. Una <strong>anacrusa</strong> cumple esa función musical. Puede tener uno o varios sonidos y dirige la frase hacia un apoyo. Aquí ese apoyo es el primer pulso del segundo compás.</p>"
+   ],
+   [
+    "Encuentra la última «y»",
+    "<p>Cada + es la segunda mitad de un pulso. Cuenta en voz alta <strong>uno y dos y tres y cuatro Y UNO</strong>. En la última «y» toca suave y apoya la llegada en el siguiente uno.</p>"
+   ],
+   [
+    "Compara dos entradas",
+    "<p>Empieza a 60 BPM. Escucha A y después B con la misma cuenta de cuatro. El clic marca los pulsos y las notas muestran dónde entra el motivo.</p>"
+   ],
+   [
+    "Una corchea de diferencia",
+    "<p><strong>A · TA</strong> entra directamente en el uno. <strong>B · ta-TÁ</strong> añade un impulso. En 4/4, con la negra como unidad de pulso, una corchea ocupa la mitad de un pulso. El compás y el tempo se mantienen mientras cambia la entrada del motivo.</p>"
+   ],
+   [
+    "Experimenta con el tempo",
+    "<p>Prueba 60, 90 y 120 BPM. A mayor velocidad, la misma corchea ocupa menos milisegundos. El tiempo de un pulso se calcula dividiendo 60 000 entre los BPM.</p>"
+   ],
+   [
+    "Manos, voz e instrumento",
+    "<p>Cuenta 1 y, 2 y, 3 y, 4. En el + de 4 da una palmada suave. En el 1 siguiente da otra con apoyo. Cuando lo consigas, canta o toca Sol–Do. Repite cinco veces con el mismo pulso.</p>"
+   ],
+   [
+    "Del primer intento al fraseo",
+    "<ul><li>Principiante · Identifica la última «y».</li><li>Básico · Entra sin perder el pulso.</li><li>Intermedio · Controla la intensidad de los dos sonidos.</li><li>Avanzado · Cambia la duración de la anacrusa.</li><li>Senior · Dirige la frase hacia un apoyo y genera expectativa.</li></ul><p>Una anacrusa puede durar más o menos de media pulsación y admite otros acentos. La corchea suave es una elección de este ejercicio.</p>"
+   ]
+  ],
+  "quiz": [
+   [
+    "¿En qué momento debes tocar la anacrusa de este ejercicio?",
+    [
+     "En el primer pulso",
+     "En la segunda mitad del cuarto pulso",
+     "En el tercer pulso"
+    ],
+    1,
+    "La última «y» prepara el siguiente uno."
+   ],
+   [
+    "¿Qué ocurre con el pulso cuando introduces la anacrusa?",
+    [
+     "Se acelera",
+     "Se detiene",
+     "Se mantiene constante"
+    ],
+    2,
+    "Cambia la entrada del motivo y se conserva el tempo."
+   ],
+   [
+    "¿Qué sonido debe tener mayor sensación de apoyo en este ejercicio?",
+    [
+     "El sonido del siguiente uno",
+     "El sonido de anticipación",
+     "Ambos necesariamente por igual"
+    ],
+    0,
+    "El impulso se dirige al uno del segundo compás."
+   ]
+  ],
+  "goals": [
+   "Mantengo cuatro pulsos regulares.",
+   "Identifico la segunda mitad del cuarto pulso.",
+   "Entro antes del uno sin acelerar.",
+   "Diferencio el impulso de la llegada.",
+   "Repito el motivo cinco veces sin perder el pulso."
+  ],
+  "idea": "Tocar antes da dirección al fraseo cuando preparas la llegada al tiempo fuerte."
+ },
+ {
+  "steps": [
+   [
+    "Comprende el concepto",
+    "<p>El <strong>Piano Roll</strong> es una representación visual de la música que permite ver, crear y modificar notas sin necesidad de leer una partitura tradicional.</p><p>Imagina que estás mirando un mapa del sonido con dos dimensiones:</p><p>• <strong>Horizontal:</strong> cuándo empieza una nota y cuánto dura.</p><p>• <strong>Vertical:</strong> qué tan grave o aguda suena.</p><p>Cada rectángulo representa una nota musical. Su posición vertical indica su altura, su posición horizontal indica cuándo empieza y su longitud indica cuánto dura.</p>"
+   ],
+   [
+    "Explora el piano interactivo",
+    "<p>En la música occidental, el sistema habitual de afinación divide la octava en <strong>12 semitonos</strong>.</p><p>Tenemos siete notas naturales y cinco alturas adicionales, representadas por las teclas negras.</p><p>Pulsa cualquier tecla para escucharla e identificar su nombre.</p><p>Observa tres características:</p><p>• Los dos Do tienen el mismo nombre, pero distinta altura.</p><p>• Las teclas negras se agrupan en conjuntos de dos y tres.</p><p>• No existe una tecla negra entre todas las teclas blancas.</p>"
+   ],
+   [
+    "Aprende el idioma de las notas",
+    "<p>En los programas de producción musical y los editores MIDI se utiliza habitualmente la nomenclatura anglosajona.</p><p>El signo <strong>#</strong> se llama sostenido e indica que la nota sube un semitono.</p><p>Por ejemplo, C# significa Do sostenido. En este caso corresponde a la tecla negra situada inmediatamente después de Do.</p>"
+   ],
+   [
+    "¿Dónde están las 12 notas?",
+    "<p>Después de B (Si), volvemos a C (Do), pero en un registro más agudo.</p><p>Por eso, si contamos ambos Do, veremos 13 teclas en el recorrido completo, aunque solamente existen <strong>12 clases de altura diferentes</strong>.</p>"
+   ],
+   [
+    "Descubre las teclas negras que faltan",
+    "<p>Entre Mi y Fa, y entre Si y Do, las teclas blancas ya están separadas por la distancia mínima del sistema cromático habitual: un semitono.</p><p>No falta ninguna nota. Simplemente no hay otro semitono intermedio.</p><div class=\"tvTable\"><table><tr><td>Notas naturales</td><td>Distancia</td></tr><tr><td>Do – Re</td><td>2 semitonos</td></tr><tr><td>Re – Mi</td><td>2 semitonos</td></tr><tr><td>Mi – Fa</td><td>1 semitono</td></tr><tr><td>Fa – Sol</td><td>2 semitonos</td></tr><tr><td>Sol – La</td><td>2 semitonos</td></tr><tr><td>La – Si</td><td>2 semitonos</td></tr><tr><td>Si – Do</td><td>1 semitono</td></tr><tr><td>Total</td><td>12 semitonos</td></tr></table></div>"
+   ],
+   [
+    "Laboratorio de Piano Roll",
+    "<p>Ahora vas a experimentar como si estuvieras dentro de un programa de producción musical.</p><p>Puedes crear tus propios motivos directamente en la cuadrícula.</p><h3>Experimentos guiados</h3><p><strong>Experimento A — Altura:</strong> borra el ejemplo y coloca varias notas en una misma fila. Escúchalas. Después coloca las notas en filas progresivamente más altas. Percibirás una melodía ascendente.</p><p><strong>Experimento B — Tiempo:</strong> coloca dos notas en la misma fila, pero en columnas diferentes. La altura será idéntica, aunque sonarán en momentos distintos.</p><p><strong>Experimento C — Simultaneidad:</strong> coloca tres notas en una misma columna, a diferentes alturas. Escucharás varios sonidos simultáneos.</p><p><strong>Experimento D — Transporte:</strong> crea un motivo cerca del centro del Piano Roll y pulsa «Subir +1». Todas sus notas subirán un semitono conservando las distancias entre ellas, siempre que estén dentro del registro disponible.</p><p>Este simulador utiliza notas de duración fija para concentrarnos en la altura y la posición temporal. En un Piano Roll profesional también puedes modificar la longitud, intensidad y otros parámetros de cada nota.</p>"
+   ],
+   [
+    "Comprende el número junto a la letra",
+    "<p>El número indica la octava o registro de la nota.</p><p>Modelo de afinación temperada con A4 = 440 Hz.</p><p>Selecciona C y cambia únicamente el número de octava. Observa cómo cambia la frecuencia y la cantidad de oscilaciones de la onda.</p><p>Cada vez que subes una octava, la frecuencia se duplica.</p><p>C5 es el doble de frecuencia que C4, pero ambos pertenecen a la misma clase de altura: Do.</p><p>Utilizamos la convención en la que C4 es el Do central (MIDI 60). Algunos programas musicales emplean otra numeración de octavas.</p>"
+   ],
+   [
+    "Nivel senior: la estructura matemática",
+    "<p>La distancia entre dos teclas consecutivas del piano es un semitono, independientemente de si son blancas o negras.</p><p>En la afinación temperada, la relación de frecuencia entre semitonos consecutivos es 2<sup>1/12</sup>.</p><p>Esto significa que cada semitono ascendente multiplica la frecuencia aproximadamente por 1.05946.</p><p>Después de doce semitonos el factor acumulado es dos.</p><p>Por eso se duplica la frecuencia al completar una octava.</p><p>No necesitas memorizar esta fórmula todavía. Lo importante es comprender que las 12 posiciones del Piano Roll siguen una estructura musical y matemática.</p>"
+   ]
+  ],
+  "quiz": [
+   [
+    "¿Qué ocurre cuando desplazas una nota hacia arriba en el Piano Roll?",
+    [
+     "Suena más aguda",
+     "Suena más fuerte",
+     "Dura más tiempo"
+    ],
+    0,
+    "El eje vertical representa la altura, no el volumen."
+   ],
+   [
+    "¿Entre qué notas naturales no hay una tecla negra?",
+    [
+     "Do–Re y Fa–Sol",
+     "Mi–Fa y Si–Do",
+     "Re–Mi y Sol–La"
+    ],
+    1,
+    "Esas parejas están separadas por un solo semitono."
+   ],
+   [
+    "¿Cuántos semitonos separan C4 de C5?",
+    [
+     "7",
+     "13",
+     "12"
+    ],
+    2,
+    "Una octava contiene 12 semitonos."
+   ],
+   [
+    "¿Qué significa C#4?",
+    [
+     "Do sostenido en la octava 4",
+     "Do con duración de cuatro pulsos",
+     "Do cuatro veces más fuerte"
+    ],
+    0,
+    "La letra indica la nota, el sostenido modifica su altura y el número indica el registro."
+   ],
+   [
+    "¿Qué sucede al colocar dos notas en la misma columna?",
+    [
+     "Una siempre suena después de la otra",
+     "Comienzan al mismo tiempo",
+     "Se convierten en la misma nota"
+    ],
+    1,
+    "La posición horizontal determina el momento de inicio."
+   ]
+  ],
+  "goals": [
+   "Localizo C4 y C5 en el piano.",
+   "Identifico los grupos de dos y tres teclas negras.",
+   "Reconozco dónde no hay teclas negras.",
+   "Distingo altura, tiempo y duración.",
+   "Comprendo qué significa el número de octava.",
+   "Creo un motivo de cuatro notas en el Piano Roll."
+  ],
+  "idea": "El Piano Roll convierte el sonido en geometría. Cuando aprendes a interpretar sus posiciones, distancias y longitudes, puedes comenzar a construir melodías, ritmos y acordes de forma visual e intuitiva."
+ },
+ {
+  "steps": [
+   [
+    "Comprende el concepto",
+    "<p>Imagina que el teclado de un piano es una escalera. Cada escalón representa un semitono, la distancia entre dos teclas consecutivas, sean blancas o negras.</p><p>Existen dos símbolos que permiten modificar la altura de una nota.</p><p>♯ Sostenido · sube un semitono.</p><p>♭ Bemol · baja un semitono.</p><p>Lo interesante es que puedes llegar a una misma tecla desde dos direcciones diferentes.</p>"
+   ],
+   [
+    "Dos nombres para un mismo sonido",
+    "<p>Si partes de Do y subes un semitono, llegas a Do sostenido.</p><p>Si partes de Re y bajas un semitono, llegas a Re bemol.</p><p>En ambos casos llegas a la misma tecla negra. Esta equivalencia recibe el nombre de <strong>enarmonía</strong>.</p>"
+   ],
+   [
+    "Laboratorio auditivo interactivo",
+    "<p>Escucha los cuatro sonidos del ejercicio. Presta especial atención al segundo y al tercero.</p><h3>¿Qué debes percibir?</h3><p>La secuencia sube, permanece en la misma altura y vuelve a subir.</p><p>Aunque C♯ y D♭ se escriben de forma diferente, en este sistema de afinación tienen exactamente la misma frecuencia.</p>"
+   ],
+   [
+    "Piano interactivo: explora las alteraciones",
+    "<p>Cambia entre el modo sostenidos y el modo bemoles. Observa cómo cambian los nombres de las teclas negras, pero no sus posiciones ni sus sonidos.</p><p>Realiza tres experimentos:</p><p>• Toca C y pulsa «Subir semitono».</p><p>• Toca D y pulsa «Bajar semitono».</p><p>• Cambia entre sostenidos y bemoles.</p><p>Comprueba que los dos primeros experimentos terminan en la misma tecla y que cambiar la nomenclatura no modifica el sonido.</p>"
+   ],
+   [
+    "Las cinco teclas negras y sus nombres",
+    "<p>No estamos añadiendo cinco sonidos nuevos al utilizar bemoles. Estamos utilizando otros nombres para alturas que ya conocemos.</p>"
+   ],
+   [
+    "¿Todos los sostenidos y bemoles son teclas negras?",
+    "<p>No. Este es uno de los errores más frecuentes al comenzar a estudiar música.</p><p>Recuerda la lección anterior: entre Mi y Fa, y entre Si y Do, no existe una tecla negra.</p><p>Mi sostenido existe y corresponde a Fa en el piano. Si sostenido existe y corresponde a Do.</p><p>La regla correcta no es «sostenido significa tecla negra», sino <strong>sostenido significa subir un semitono</strong>.</p>"
+   ],
+   [
+    "Simulador de alteraciones",
+    "<p>Selecciona cualquier nota natural y aplica una alteración. Observa el desplazamiento y el resultado.</p><p>Al alterar La4 con un sostenido, por ejemplo, obtienes A♯4.</p><p>Prueba especialmente E♯, B♯, F♭ y C♭. Verás que las cuatro alteraciones terminan en teclas blancas.</p>"
+   ],
+   [
+    "¿Cómo se ve en el Piano Roll?",
+    "<p>Los dos sonidos centrales aparecen en la misma fila horizontal porque tienen la misma altura.</p><p>En MIDI, tanto C♯4 como D♭4 corresponden al número de nota 61. El nombre mostrado dependerá del programa y de su configuración musical.</p>"
+   ],
+   [
+    "Nivel senior: ¿por qué necesitamos dos nombres?",
+    "<p>Si suenan igual, ¿por qué no utilizar solamente sostenidos?</p><p>Porque la escritura musical no describe únicamente la altura de los sonidos. También describe sus relaciones y funciones dentro de una tonalidad.</p><p>Compara las dos escalas mayores del simulador.</p><p>En Re mayor, C♯ funciona como séptimo grado y conduce hacia D.</p><p>En Re bemol mayor, D♭ funciona como primer grado, el centro tonal de la escala.</p><p>Misma tecla, pero distinta función musical en estos dos contextos.</p><p>Una precisión técnica: esta equivalencia exacta de frecuencias se cumple en el temperamento igual de doce notas que estamos utilizando. En otros sistemas de afinación pueden existir diferencias entre notas enarmónicas.</p>"
+   ],
+   [
+    "Entrenamiento auditivo",
+    "<p>Vamos a entrenar tu capacidad de distinguir dos alturas sin depender de sus nombres.</p><p>Intenta conseguir diez aciertos. No necesitas identificar el nombre de cada nota, solamente reconocer si cambia su altura.</p>"
+   ]
+  ],
+  "quiz": [
+   [
+    "¿Qué hace un sostenido?",
+    [
+     "Sube un semitono",
+     "Baja un semitono",
+     "Aumenta el volumen"
+    ],
+    0,
+    "El sostenido modifica la altura hacia arriba."
+   ],
+   [
+    "¿Qué hace un bemol?",
+    [
+     "Sube una octava",
+     "Baja un semitono",
+     "Reduce la duración"
+    ],
+    1,
+    "El bemol modifica la altura hacia abajo."
+   ],
+   [
+    "¿Qué nota es enarmónica de C♯?",
+    [
+     "D",
+     "E♭",
+     "D♭"
+    ],
+    2,
+    "C♯ y D♭ ocupan la misma tecla."
+   ],
+   [
+    "¿Qué tecla corresponde a E♯?",
+    [
+     "Una tecla negra entre E y F",
+     "F",
+     "D"
+    ],
+    1,
+    "Mi y Fa están separados por un semitono."
+   ],
+   [
+    "¿Qué ocurre con C♯4 y D♭4 en el Piano Roll?",
+    [
+     "Ocupan la misma fila",
+     "Están separados por una octava",
+     "Siempre tienen distinta duración"
+    ],
+    0,
+    "Ambos representan la misma altura en el sistema MIDI."
+   ]
+  ],
+  "goals": [
+   "Sé qué significa el símbolo ♯.",
+   "Sé qué significa el símbolo ♭.",
+   "Localizo la tecla negra entre C y D.",
+   "Reconozco que C♯ y D♭ tienen la misma altura.",
+   "Comprendo que una alteración también puede llevarme a una tecla blanca.",
+   "Distingo auditivamente un semitono de dos sonidos de igual altura."
+  ],
+  "idea": "Una nota musical tiene una altura sonora y una identidad escrita. Los sostenidos y bemoles te permiten modificar la primera y comprender la segunda. Dominar esta diferencia será fundamental para construir escalas, melodías y acordes."
+ },
+ {
+  "steps": [
+   [
+    "Comprende el concepto",
+    "<p>Hasta ahora has aprendido a representar las notas mediante el Piano Roll. Ahora vas a aprender otra forma de representar esos mismos sonidos: <strong>el pentagrama musical</strong>.</p><p>El pentagrama funciona como una escalera de alturas musicales. Cuanto más arriba está una nota, más aguda suena.</p><p>Está formado por cinco líneas horizontales y cuatro espacios, que se cuentan siempre desde abajo hacia arriba.</p><p>Pero todavía necesitamos saber qué nota corresponde a cada posición. Para eso utilizamos una clave musical.</p>"
+   ],
+   [
+    "La clave de Sol es tu punto de referencia",
+    "<p>La clave de Sol establece que la segunda línea del pentagrama corresponde a la nota <strong>Sol4 (G4)</strong>.</p><p>No necesitas memorizar todas las notas de golpe. Primero aprende a localizar Sol. Después puedes descubrir las demás contando hacia arriba o hacia abajo.</p>"
+   ],
+   [
+    "Las notas vecinas de Sol",
+    "<p>Si estás en Sol4:</p><p>• El espacio inmediatamente inferior corresponde a Fa4.</p><p>• El espacio inmediatamente superior corresponde a La4.</p><p>• La siguiente línea superior corresponde a Si4.</p><p>Cada desplazamiento de una línea a un espacio, o de un espacio a una línea, avanza un nombre de nota natural.</p><p>Pero atención: eso no significa que siempre avances un semitono. Algunas notas naturales están separadas por un tono completo, como aprendiste en las lecciones anteriores.</p>"
+   ],
+   [
+    "Laboratorio interactivo: pentagrama y piano",
+    "<p>Pulsa cualquier nota del pentagrama para escucharla. Observa cómo se ilumina simultáneamente su tecla correspondiente en el piano.</p><p>También puedes tocar directamente el teclado y ver dónde se escribe esa nota.</p><h3>Experimentos guiados</h3><p><strong>Experimento A — Encuentra Sol:</strong> pulsa G4 en el teclado. Observa su posición exacta en la segunda línea.</p><p><strong>Experimento B — Canta las notas vecinas:</strong> reproduce Fa–Sol–La e intenta cantar cada nota después de escucharla.</p><p><strong>Experimento C — Movimiento ascendente:</strong> reproduce la escala ascendente. Comprueba que las notas suben alternando líneas y espacios.</p><p><strong>Experimento D — Lectura independiente:</strong> desactiva los nombres de las notas e intenta reconocerlas antes de pulsarlas.</p>"
+   ],
+   [
+    "¿Dónde se encuentra el Do central?",
+    "<p>El Do4 está por debajo de las cinco líneas del pentagrama en clave de Sol.</p><p>Para escribirlo necesitamos una pequeña línea adicional que atraviesa la cabeza de la nota.</p><p>La secuencia es muy lógica:</p><div class=\"tvTable\"><table><tr><td>Nota</td><td>Posición</td></tr><tr><td>Do4</td><td>Primera línea adicional inferior</td></tr><tr><td>Re4</td><td>Espacio debajo del pentagrama</td></tr><tr><td>Mi4</td><td>Primera línea</td></tr><tr><td>Fa4</td><td>Primer espacio</td></tr><tr><td>Sol4</td><td>Segunda línea</td></tr></table></div><p>Las líneas adicionales permiten escribir notas que quedan fuera del pentagrama sin necesidad de añadir líneas completas.</p>"
+   ],
+   [
+    "Aprende las cinco líneas y los cuatro espacios",
+    "<p>En lugar de memorizar todas las posiciones juntas, vamos a separarlas en dos familias.</p><p>Un truco para memorizar los espacios es utilizar sus letras anglosajonas F, A, C y E.</p><p>Las cuatro letras forman la palabra inglesa FACE.</p>"
+   ],
+   [
+    "Simulador de altura musical",
+    "<p>Mueve la nota hacia arriba y hacia abajo. Observa cómo cambian su nombre, su registro, su posición y su frecuencia.</p><p>Observa qué sucede cuando pasas de Si4 a Do5. El número cambia de 4 a 5 porque comienza una nueva octava.</p>"
+   ],
+   [
+    "Pentagrama vs. Piano Roll",
+    "<p>Ambos sistemas representan la misma música, pero organizan las alturas de manera diferente.</p><p>En el pentagrama, Mi–Fa y Fa–Sol ocupan pasos visuales iguales. Sin embargo, en el Piano Roll puedes comprobar que Mi–Fa está separado por un semitono, mientras que Fa–Sol está separado por dos.</p><div class=\"tvTable\"><table><tr><td>Característica</td><td>Pentagrama</td><td>Piano Roll</td></tr><tr><td>Altura vertical</td><td>Posición según nombre de nota</td><td>Posición según semitono</td></tr><tr><td>Tiempo</td><td>Lectura de izquierda a derecha</td><td>Eje horizontal</td></tr><tr><td>Duración</td><td>Figuras musicales</td><td>Longitud del rectángulo</td></tr><tr><td>Alteraciones</td><td>Símbolos ♯ y ♭</td><td>Filas correspondientes</td></tr><tr><td>Registro</td><td>Posición y clave</td><td>Número de octava</td></tr></table></div>"
+   ],
+   [
+    "Entrenamiento de lectura musical",
+    "<p>Ahora intenta identificar notas sin ver sus nombres.</p><p>El simulador te presentará una nota aleatoria en clave de Sol. Selecciona su nombre y recibe retroalimentación inmediata.</p><p>Empieza identificando Sol4. Cuando puedas reconocerlo instantáneamente, intenta descubrir las demás notas a partir de esa referencia.</p>"
+   ],
+   [
+    "Nivel senior: la geometría del pentagrama",
+    "<p>Cada paso vertical del pentagrama representa un <strong>grado diatónico</strong>.</p><p>Esto significa que el sistema está organizado según la sucesión de nombres:</p><p>Do → Re → Mi → Fa → Sol → La → Si → Do.</p><p>No según una sucesión uniforme de semitonos.</p><p>Por eso Do4 y Do♯4 se escriben en la misma posición vertical del pentagrama, aunque tienen alturas sonoras diferentes.</p><p>La posición identifica el nombre base de la nota. La alteración modifica su altura.</p><p>Esta es una diferencia fundamental entre la escritura musical tradicional y la representación MIDI.</p>"
+   ]
+  ],
+  "quiz": [
+   [
+    "¿Cuántas líneas tiene el pentagrama?",
+    [
+     "4",
+     "5",
+     "7"
+    ],
+    1,
+    "Tiene cinco líneas y cuatro espacios interiores."
+   ],
+   [
+    "¿Desde dónde se cuentan las líneas?",
+    [
+     "Desde abajo",
+     "Desde arriba",
+     "Desde el centro"
+    ],
+    0,
+    "La línea inferior es la primera."
+   ],
+   [
+    "¿Dónde se encuentra Sol4 en clave de Sol?",
+    [
+     "Primer espacio",
+     "Tercera línea",
+     "Segunda línea"
+    ],
+    2,
+    "La clave de Sol establece esa posición."
+   ],
+   [
+    "¿Qué nota está inmediatamente encima de Sol4?",
+    [
+     "Fa4",
+     "La4",
+     "Si4"
+    ],
+    1,
+    "La4 ocupa el segundo espacio."
+   ],
+   [
+    "¿Dónde se escribe el Do central?",
+    [
+     "En una línea adicional inferior",
+     "En la primera línea",
+     "En el tercer espacio"
+    ],
+    0,
+    "Do4 necesita una pequeña línea debajo del pentagrama."
+   ],
+   [
+    "¿Qué notas ocupan los cuatro espacios?",
+    [
+     "Mi, Sol, Si, Re",
+     "Do, Re, Mi, Fa",
+     "Fa, La, Do, Mi"
+    ],
+    2,
+    "En letras anglosajonas forman FACE."
+   ]
+  ],
+  "goals": [
+   "Identifico las cinco líneas y los cuatro espacios.",
+   "Localizo Sol4 sin ayuda.",
+   "Reconozco Fa4 y La4 alrededor de Sol4.",
+   "Localizo el Do central en su línea adicional.",
+   "Relaciono las notas del pentagrama con las teclas del piano.",
+   "Identifico las notas de los cuatro espacios.",
+   "Reconozco diez notas consecutivas en el entrenador de lectura."
+  ],
+  "idea": "Leer música no consiste únicamente en memorizar posiciones. Consiste en conectar lo que ves, lo que escuchas, lo que cantas y lo que tocas. Cuando esas cuatro habilidades comienzan a trabajar juntas, el pentagrama deja de ser un conjunto de símbolos y se convierte en música."
+ },
+ {
+  "steps": [
+   [
+    "Comprende el concepto",
+    "<p>En la lección anterior aprendiste que la clave de Sol coloca Sol4 en la segunda línea del pentagrama.</p><p>Pero ¿qué sucede cuando queremos escribir sonidos mucho más graves?</p><p>Podríamos utilizar muchas líneas adicionales debajo del pentagrama, pero eso dificultaría la lectura. Para resolver este problema utilizamos la <strong>clave de Fa</strong>.</p><p>Imagina que el pentagrama es una ventana que puedes desplazar hacia diferentes registros del sonido.</p><p>El Do central conecta ambos registros.</p><p>Las notas siguen siendo las mismas. Lo que cambia es la correspondencia entre las posiciones del pentagrama y sus alturas musicales.</p>"
+   ],
+   [
+    "La clave de Fa es tu nuevo punto de referencia",
+    "<p>La clave de Fa establece que la cuarta línea del pentagrama corresponde a <strong>Fa3 (F3)</strong>.</p><p>Recuerda que las líneas se cuentan desde abajo.</p><p>Los dos puntos de la clave de Fa se encuentran a ambos lados de la cuarta línea. Son una pista visual que te permite localizar Fa3 inmediatamente.</p><p>No necesitas contar todas las líneas cada vez que quieras encontrarlo.</p>"
+   ],
+   [
+    "Descubre las notas vecinas de Fa3",
+    "<p>Una vez localizado Fa3, puedes encontrar las demás notas siguiendo el orden de los nombres musicales.</p><div class=\"tvTable\"><table><tr><td>Nota</td><td>Posición</td></tr><tr><td>Re3</td><td>Tercera línea</td></tr><tr><td>Mi3</td><td>Tercer espacio</td></tr><tr><td>Fa3</td><td>Cuarta línea</td></tr><tr><td>Sol3</td><td>Cuarto espacio</td></tr><tr><td>La3</td><td>Quinta línea</td></tr></table></div><p>La lógica de lectura es exactamente la misma que en clave de Sol: alternamos líneas y espacios para avanzar un nombre de nota.</p>"
+   ],
+   [
+    "Laboratorio interactivo: clave de Fa y piano",
+    "<p>Pulsa las notas del pentagrama para escuchar sus sonidos graves y localizar sus teclas correspondientes.</p><p>Intenta identificar Fa3 antes de tocarlo.</p><h3>Experimentos guiados</h3><p><strong>Experimento A — Referencia:</strong> localiza Fa3 utilizando los dos puntos de la clave.</p><p><strong>Experimento B — Ascenso:</strong> pulsa «Fa3 hasta Do4». Escucha cómo aumenta progresivamente la altura.</p><p><strong>Experimento C — Canto:</strong> reproduce Mi3–Fa3–Sol3 e intenta cantar las notas. Si quedan fuera de tu registro vocal, puedes cantarlas una octava más arriba.</p><p><strong>Experimento D — Memoria:</strong> oculta los nombres e intenta identificar cada nota antes de escucharla.</p><p>Utiliza auriculares a un volumen cómodo si los altavoces de tu dispositivo apenas reproducen las frecuencias graves. Los sonidos del simulador son tonos sintetizados, no grabaciones de un piano acústico.</p>"
+   ],
+   [
+    "El camino desde Fa3 hasta el Do central",
+    "<p>Este es el recorrido principal que debes dominar en esta lección.</p><div class=\"tvTable\"><table><tr><td>Nota</td><td>Posición</td><td>Frecuencia</td></tr><tr><td>Fa3</td><td>Cuarta línea</td><td>174.61 Hz</td></tr><tr><td>Sol3</td><td>Cuarto espacio</td><td>196.00 Hz</td></tr><tr><td>La3</td><td>Quinta línea</td><td>220.00 Hz</td></tr><tr><td>Si3</td><td>Espacio superior</td><td>246.94 Hz</td></tr><tr><td>Do4</td><td>Línea adicional superior</td><td>261.63 Hz</td></tr></table></div><p>Al pasar de Si3 a Do4 comienza una nueva octava.</p>"
+   ],
+   [
+    "Las cinco líneas y los cuatro espacios",
+    "<p>Al igual que hicimos con la clave de Sol, vamos a organizar las notas en dos familias.</p><p>Puedes utilizar frases en español para memorizar sus iniciales anglosajonas.</p><p>En las líneas, G B D F A se recuerda con «Grandes Barcos De Fuego Azul». En los espacios, A C E G con «Ana Come Ensalada Griega». Estas frases son ayudas temporales. El objetivo final es reconocer las notas directamente, sin tener que recitar las iniciales.</p>"
+   ],
+   [
+    "Clave de Sol vs. clave de Fa",
+    "<p>Aquí aparece una de las ideas más importantes de la lectura musical.</p><p><strong>Una misma posición gráfica puede representar sonidos diferentes dependiendo de la clave.</strong></p><p>Prueba la segunda y la cuarta línea.</p><div class=\"tvTable\"><table><tr><td>Posición</td><td>Clave de Sol</td><td>Clave de Fa</td></tr><tr><td>Primera línea</td><td>Mi4</td><td>Sol2</td></tr><tr><td>Segunda línea</td><td>Sol4</td><td>Si2</td></tr><tr><td>Tercera línea</td><td>Si4</td><td>Re3</td></tr><tr><td>Cuarta línea</td><td>Re5</td><td>Fa3</td></tr><tr><td>Quinta línea</td><td>Fa5</td><td>La3</td></tr></table></div><p>La clave es el elemento que permite interpretar correctamente la posición vertical de cada nota.</p>"
+   ],
+   [
+    "El Do central: el puente entre ambas claves",
+    "<p>Cuando se escribe música para piano, normalmente se utilizan dos pentagramas unidos mediante una llave.</p><p>Este sistema se denomina <strong>gran pentagrama</strong>.</p><p>Observa cómo el Do4 queda exactamente entre los dos pentagramas en esta representación.</p><p>En clave de Sol necesita una línea adicional inferior. En clave de Fa necesita una línea adicional superior.</p><p>Cambiar de clave no modifica el sonido de una nota si conservamos su altura musical. Modifica la posición en la que debemos escribirla.</p>"
+   ],
+   [
+    "Laboratorio de frecuencias graves",
+    "<p>¿Por qué Fa3 suena más grave que Fa4?</p><p>Porque su frecuencia es la mitad. Ambas notas pertenecen a la misma clase de altura, pero están separadas por una octava.</p><p>Cuanto menor es la frecuencia fundamental, más grave percibimos la nota.</p><p>Esto no significa que los sonidos graves deban tener menos volumen. Altura e intensidad son propiedades diferentes del sonido.</p>"
+   ],
+   [
+    "¿Para qué se utiliza la clave de Fa?",
+    "<p><b>Piano · </b>Habitualmente se utiliza para escribir las notas graves que toca la mano izquierda, aunque cualquiera de las manos puede tocar notas de ambas claves.</p><p><b>Bajo eléctrico · </b>Permite escribir líneas de bajo que sostienen el ritmo y la armonía de una canción.</p><p><b>Violonchelo · </b>Utiliza habitualmente la clave de Fa para su registro grave y medio.</p><p><b>Contrabajo · </b>Proporciona profundidad y fundamento armónico en conjuntos musicales. Habitualmente suena una octava por debajo de lo escrito.</p><p>La clave de Fa no está limitada a un instrumento específico. Su utilidad consiste en facilitar la escritura y lectura de registros graves.</p>"
+   ],
+   [
+    "Crea tu primer motivo de bajo",
+    "<p>Vamos a conectar esta lección con lo que aprendiste anteriormente sobre ritmo, altura y Piano Roll.</p><p>Construye una secuencia de cuatro notas graves y escucha cómo funciona como motivo musical.</p><p>Prueba estos tres motivos originales:</p><div class=\"tvTable\"><table><tr><td>Motivo</td><td>Notas</td><td>Sensación posible</td></tr><tr><td>A</td><td>Do3 – Fa3 – Sol3 – Do3</td><td>Estabilidad y retorno</td></tr><tr><td>B</td><td>Fa3 – Sol3 – La3 – Do4</td><td>Ascenso</td></tr><tr><td>C</td><td>Do4 – La3 – Sol3 – Fa3</td><td>Descenso</td></tr></table></div><p>El simulador utiliza corcheas de duración fija y una sola nota por columna para simplificar la composición.</p>"
+   ],
+   [
+    "Entrenamiento de lectura musical",
+    "<p>Identifica la nota que aparece en el pentagrama. Utiliza Fa3 como referencia mental.</p><p>Intenta conseguir diez aciertos consecutivos sin consultar las tablas anteriores.</p>"
+   ],
+   [
+    "Nivel senior: la función musical del bajo",
+    "<p>Hasta ahora hemos estudiado la clave de Fa como sistema de lectura. Pero los sonidos graves también cumplen funciones fundamentales dentro de una composición.</p><p>Una línea de bajo puede proporcionar:</p><p>• <strong>Fundamento armónico:</strong> ayuda a establecer los acordes y centros tonales.</p><p>• <strong>Estabilidad rítmica:</strong> puede reforzar los pulsos importantes.</p><p>• <strong>Dirección musical:</strong> conecta diferentes regiones armónicas.</p><p>• <strong>Contraste de registros:</strong> deja espacio para que destaque la melodía.</p><p>• <strong>Movimiento independiente:</strong> puede formar su propia melodía y no limitarse a acompañar.</p><p>La clave de Fa facilita la lectura de estas líneas, aunque no todas las notas escritas en ella cumplen necesariamente una función de bajo.</p>"
+   ]
+  ],
+  "quiz": [
+   [
+    "¿Qué línea identifica la clave de Fa?",
+    [
+     "Segunda línea",
+     "Cuarta línea",
+     "Quinta línea"
+    ],
+    1,
+    "Los dos puntos de la clave rodean la cuarta línea."
+   ],
+   [
+    "¿Qué nota ocupa la cuarta línea?",
+    [
+     "Fa4",
+     "Sol3",
+     "Fa3"
+    ],
+    2,
+    "Fa3 es la referencia de esta clave."
+   ],
+   [
+    "¿Qué nota está inmediatamente encima de Fa3?",
+    [
+     "Sol3",
+     "Mi3",
+     "La3"
+    ],
+    0,
+    "Sol3 ocupa el cuarto espacio."
+   ],
+   [
+    "¿Dónde se escribe Do4 en clave de Fa?",
+    [
+     "Primera línea inferior",
+     "Primera línea adicional superior",
+     "Cuarto espacio"
+    ],
+    1,
+    "El Do central queda encima del pentagrama."
+   ],
+   [
+    "¿Qué notas ocupan los cuatro espacios?",
+    [
+     "Sol, Si, Re, Fa",
+     "Fa, La, Do, Mi",
+     "La, Do, Mi, Sol"
+    ],
+    2,
+    "Sus letras anglosajonas son A C E G."
+   ],
+   [
+    "¿Do4 cambia de frecuencia al escribirlo en otra clave?",
+    [
+     "No, conserva su altura",
+     "Sí, baja una octava",
+     "Sí, sube un semitono"
+    ],
+    0,
+    "La clave modifica su posición escrita, no su altura."
+   ],
+   [
+    "¿Cuál es la frecuencia aproximada de Fa3?",
+    [
+     "349.23 Hz",
+     "174.61 Hz",
+     "440 Hz"
+    ],
+    1,
+    "Fa3 tiene la mitad de la frecuencia de Fa4."
+   ]
+  ],
+  "goals": [
+   "Localizo Fa3 utilizando los dos puntos de la clave.",
+   "Identifico Mi3 y Sol3 alrededor de Fa3.",
+   "Leo el recorrido ascendente desde Fa3 hasta Do4.",
+   "Reconozco las cinco notas de las líneas.",
+   "Reconozco las cuatro notas de los espacios.",
+   "Comprendo la conexión entre ambas claves mediante Do4.",
+   "Identifico diez notas consecutivas sin ayuda.",
+   "Creo y escucho mi propio motivo de bajo."
+  ],
+  "idea": "La clave de Sol y la clave de Fa no son dos sistemas musicales independientes. Son dos ventanas hacia el mismo universo de alturas. El Do central las conecta y te permite comprender el teclado como un espacio musical continuo, desde los sonidos más graves hasta los más agudos."
+ },
+ {
+  "steps": [
+   [
+    "Comprende el concepto",
+    "<p>En la lección 16 aprendiste que un sostenido sube un semitono y un bemol baja un semitono.</p><p>Ahora aparece una pregunta importante: <strong>¿durante cuánto tiempo permanece activa esa alteración?</strong></p><p>El pentagrama tiene una especie de memoria temporal. Cuando escribes un sostenido delante de Fa4, las siguientes apariciones de Fa4 dentro del mismo compás también serán sostenidas, aunque no vuelvas a escribir el símbolo.</p><p>Para cancelar ese efecto utilizamos el <strong>becuadro (♮)</strong>.</p><p>Piensa en las alteraciones como interruptores que modifican temporalmente el sonido de una nota.</p><p>El becuadro devuelve ese interruptor a su estado natural.</p>"
+   ],
+   [
+    "¿Qué hace exactamente el becuadro?",
+    "<p>En este ejemplo, el becuadro baja la altura un semitono porque está cancelando un sostenido.</p><p>Pero si estuviera cancelando un bemol, subiría un semitono.</p><div class=\"tvTable\"><table><tr><td>Nota alterada</td><td>Aplicamos ♮</td><td>Movimiento</td></tr><tr><td>Fa♯</td><td>Fa natural</td><td>−1 semitono</td></tr><tr><td>Si♭</td><td>Si natural</td><td>+1 semitono</td></tr><tr><td>Do♯</td><td>Do natural</td><td>−1 semitono</td></tr><tr><td>Re♭</td><td>Re natural</td><td>+1 semitono</td></tr></table></div><p><strong>El becuadro no significa subir ni bajar. Significa volver a la altura natural.</strong></p>"
+   ],
+   [
+    "La memoria del compás",
+    "<p>Observa este ejemplo en clave de Sol y compás de 4/4.</p><p>Fíjate en lo que sucede:</p><p>• El primer Fa tiene un sostenido escrito.</p><p>• El segundo Fa también suena sostenido.</p><p>• Sol no resulta afectado.</p><p>• El siguiente Fa sigue siendo sostenido.</p><p>• Después de la barra de compás, Fa vuelve a ser natural, suponiendo que no exista una armadura que lo altere.</p><p>No es necesario escribir el sostenido delante de cada repetición.</p>"
+   ],
+   [
+    "Comparación A/B: escucha el efecto del becuadro",
+    "<p>En ambos casos, las notas escritas ocupan exactamente las mismas posiciones del pentagrama.</p><p>La tercera nota de B es un semitono más grave que la tercera nota de A.</p><h3>Experimentos guiados</h3><p><strong>Experimento A:</strong> escucha la versión sin becuadro. Percibe la pequeña distancia entre Fa♯ y Sol.</p><p><strong>Experimento B:</strong> escucha la versión con becuadro. El descenso desde Sol hasta la tercera nota es ahora mayor.</p><p><strong>Experimento C:</strong> reduce el tempo a 40 BPM y canta la secuencia de B.</p><p><strong>Experimento D:</strong> compara ambas versiones concentrándote exclusivamente en la tercera nota.</p>"
+   ],
+   [
+    "¿Por qué cambia la sensación melódica?",
+    "<p>El becuadro modifica los intervalos entre las notas.</p><div class=\"tvTable\"><table><tr><td>Movimiento</td><td>Versión A</td><td>Versión B</td></tr><tr><td>Primera a segunda nota</td><td>+1 semitono</td><td>+1 semitono</td></tr><tr><td>Segunda a tercera nota</td><td>−1 semitono</td><td>−2 semitonos</td></tr><tr><td>Tercera a cuarta nota</td><td>+1 semitono</td><td>+2 semitonos</td></tr></table></div><p>Fa♯ está más cerca de Sol que Fa natural. Por eso, la llegada a Sol desde Fa♯ puede producir una sensación de atracción más inmediata, dependiendo del contexto armónico.</p><p>Ya estás comenzando a comprender cómo una pequeña modificación de altura puede transformar la expresión de un motivo musical.</p>"
+   ],
+   [
+    "Simulador: controla la memoria del compás",
+    "<p>Aquí puedes experimentar directamente con el alcance de las alteraciones.</p><p>Cada columna representa una negra. Las cuatro notas de cada compás son Fa4.</p><p>Prueba a quitar el becuadro del tercer pulso. Verás cómo el sostenido permanece activo hasta terminar el primer compás.</p><p>Después, coloca un bemol en el segundo pulso. Comprueba cómo sustituye al sostenido anterior.</p><p>El ejemplo comienza sin armadura ni ligaduras. Activa la armadura para que Fa♯ vuelva al cruzar cada barra.</p>"
+   ],
+   [
+    "Una regla importante: la octava",
+    "<p>Las alteraciones accidentales normalmente afectan a las repeticiones de la misma nota en la misma octava dentro del compás.</p><p>Un sostenido en Fa4 no convierte automáticamente Fa5 en Fa sostenido.</p><p>Fa4 conserva su sostenido. Fa5 permanece natural.</p><p>Esto es importante porque compartir el nombre Fa no significa compartir exactamente la misma altura.</p>"
+   ],
+   [
+    "Diferencia entre alteración accidental y armadura",
+    "<p>Hasta ahora hemos trabajado con alteraciones escritas delante de notas individuales. Pero también puedes encontrar sostenidos o bemoles al comienzo del pentagrama.</p><p>Estos forman la <strong>armadura de clave</strong>.</p><p>El sostenido se aplica hasta el final del compás.</p><p>El sostenido de la armadura continúa después de la barra de compás.</p><div class=\"tvTable\"><table><tr><td>Característica</td><td>Accidental</td><td>Armadura</td></tr><tr><td>Ubicación</td><td>Delante de la nota</td><td>Después de la clave</td></tr><tr><td>Duración habitual</td><td>Hasta terminar el compás</td><td>Hasta cambiar la armadura</td></tr><tr><td>Octavas afectadas</td><td>La misma octava</td><td>Todas las octavas</td></tr><tr><td>Se puede cancelar con ♮</td><td>Sí</td><td>Sí, localmente</td></tr></table></div><p>Si la armadura establece Fa♯ y escribes un becuadro delante de Fa, sonará Fa natural durante el alcance de esa alteración accidental. En el siguiente compás volverá a regir la armadura.</p>"
+   ],
+   [
+    "Nivel senior: el pentagrama como sistema de estados",
+    "<p>Desde un punto de vista lógico, puedes imaginar que cada nota tiene un estado de alteración.</p><p>En el contexto de alteraciones simples, podemos expresar la altura MIDI resultante sumando a la altura natural el estado vigente.</p><p>• ♯ = +1</p><p>• ♮ = 0</p><p>• ♭ = −1</p><p>Un detalle fundamental: si Fa ya tiene un sostenido y escribes otro sostenido delante de su repetición, no estás sumando otro semitono. Estás reafirmando Fa sostenido.</p><p>Las alteraciones simples establecen un estado; no se acumulan aritméticamente.</p>"
+   ],
+   [
+    "Entrenamiento auditivo",
+    "<p>Intenta distinguir una llegada a Sol desde Fa natural y una llegada desde Fa sostenido.</p><p>No intentes adivinar por el volumen. Concéntrate en la distancia de altura entre los dos sonidos.</p>"
+   ]
+  ],
+  "quiz": [
+   [
+    "¿Qué función cumple el becuadro?",
+    [
+     "Subir siempre un semitono",
+     "Restaurar la nota natural",
+     "Bajar siempre un semitono"
+    ],
+    1,
+    "Cancela la alteración y restaura la altura natural."
+   ],
+   [
+    "Escribes Fa♯ y después otro Fa4 sin signo en el mismo compás. ¿Qué suena?",
+    [
+     "Fa natural",
+     "Sol",
+     "Fa sostenido"
+    ],
+    2,
+    "El sostenido sigue vigente."
+   ],
+   [
+    "¿Qué ocurre al terminar el compás si no hay armadura?",
+    [
+     "Se reinicia la alteración accidental",
+     "El sostenido continúa indefinidamente",
+     "Todas las notas bajan"
+    ],
+    0,
+    ""
+   ],
+   [
+    "¿Fa♯4 altera automáticamente Fa5?",
+    [
+     "Sí",
+     "No"
+    ],
+    1,
+    "Las alteraciones accidentales afectan a la misma octava."
+   ],
+   [
+    "Si aplicas un becuadro a Si♭, ¿qué sucede?",
+    [
+     "Baja un semitono",
+     "No cambia",
+     "Sube un semitono"
+    ],
+    2,
+    ""
+   ],
+   [
+    "¿Cuántos semitonos hay entre Fa natural y Sol?",
+    [
+     "Dos",
+     "Uno",
+     "Tres"
+    ],
+    0,
+    "Fa–Fa♯–Sol son dos semitonos."
+   ],
+   [
+    "¿Qué signo cambia la tercera nota de nuestra versión B?",
+    [
+     "♯",
+     "♭",
+     "♮"
+    ],
+    2,
+    "El becuadro cancela el sostenido anterior."
+   ]
+  ],
+  "goals": [
+   "Reconozco visualmente el becuadro.",
+   "Comprendo cómo cancela un sostenido o un bemol.",
+   "Identifico las notas afectadas dentro de un compás.",
+   "Comprendo qué sucede al cruzar una barra de compás.",
+   "Distingo el alcance de una alteración accidental y una armadura.",
+   "Escucho la diferencia entre Fa–Sol y Fa♯–Sol.",
+   "Puedo cantar el descenso y la llegada a Sol de la versión B."
+  ],
+  "idea": "Hasta ahora leías las notas según su posición en el pentagrama. A partir de esta lección también debes recordar su contexto. Una nota puede no tener ningún símbolo delante y, aun así, sonar alterada debido a lo que ocurrió anteriormente en el compás."
+ },
+ {
+  "steps": [
+   [
+    "¿Qué es realmente una octava?",
+    "<p>Una octava es la distancia entre dos notas de la misma clase de altura cuya frecuencia tiene una relación de 2 a 1.</p><p>Por ejemplo, La3 y La4 son dos notas La, pero La4 vibra el doble de rápido.</p><p>Observa que las ondas tienen la misma amplitud en el dibujo, pero diferente frecuencia.</p><p>• <strong>Frecuencia:</strong> determina principalmente la altura que percibimos.</p><p>• <strong>Amplitud:</strong> está relacionada con la intensidad del sonido.</p><p>• <strong>Hercios (Hz):</strong> unidad que mide los ciclos por segundo.</p><p>Un sonido más agudo no tiene por qué ser más fuerte.</p>"
+   ],
+   [
+    "La regla matemática de las octavas",
+    "<p>Subir una octava significa multiplicar la frecuencia por dos. Bajar una octava significa dividirla entre dos.</p><p>Cada octava ascendente duplica la frecuencia anterior.</p><p>Aunque las frecuencias cambian considerablemente, seguimos reconociendo todas estas notas como La en diferentes registros.</p>"
+   ],
+   [
+    "Laboratorio interactivo: escucha las octavas",
+    "<p>Pulsa las notas para escuchar cómo se conserva su identidad musical mientras cambia su altura.</p><h3>Experimentos guiados</h3><p><strong>A — La:</strong> escucha La3 y La4. Intenta cantar ambos sonidos.</p><p><strong>B — Do:</strong> cambia a la familia de Do y compara Do3 con Do4.</p><p><strong>C — Observación:</strong> fíjate en cómo aumenta la cantidad de ondas al subir de octava.</p><p><strong>D — Reconocimiento:</strong> reproduce las octavas descendentes. Intenta reconocer la identidad común de las notas.</p><p>Los sonidos del laboratorio son tonos sintetizados. Si una nota queda fuera de tu registro vocal, no fuerces la voz.</p>"
+   ],
+   [
+    "¿Por qué se llama octava?",
+    "<p>Porque contando los nombres de las notas desde la inicial hasta su repetición llegamos a ocho.</p><p>Sin embargo, si contamos todas las teclas del piano, incluyendo las negras, encontramos <strong>12 semitonos</strong> de distancia.</p><p>Son tres maneras de describir la misma distancia:</p><div class=\"tvTable\"><table><tr><td>Sistema</td><td>Una octava</td></tr><tr><td>Nombres musicales</td><td>8 notas contando ambos extremos</td></tr><tr><td>Piano Roll</td><td>12 semitonos</td></tr><tr><td>Física del sonido</td><td>Frecuencia × 2</td></tr></table></div>"
+   ],
+   [
+    "Simulador de frecuencia y registro",
+    "<p>Selecciona cualquier nota y modifica su octava. Observa cómo cambia su frecuencia, su número MIDI y su onda sonora.</p><p>Prueba con Fa, Sol y Mi. Descubrirás que la regla de duplicación funciona con todas las notas, incluso con sostenidos y bemoles.</p>"
+   ],
+   [
+    "Las octavas en el pentagrama",
+    "<p>Recuerda las claves que estudiaste anteriormente. Ahora puedes relacionar diferentes registros de Do utilizando el gran pentagrama.</p><div class=\"tvTable\"><table><tr><td>Nota</td><td>Posición escrita</td></tr><tr><td>Do3</td><td>Segundo espacio en clave de Fa</td></tr><tr><td>Do4</td><td>Línea adicional entre ambas claves</td></tr><tr><td>Do5</td><td>Tercer espacio en clave de Sol</td></tr></table></div><p>Ahora puedes comprender que los números de las notas no son arbitrarios: identifican el registro al que pertenecen.</p>"
+   ],
+   [
+    "La idea más importante: trasladar una melodía",
+    "<p>Imagina que tienes este pequeño motivo musical de Do4, Mi4, Sol4, Mi4 y Do4.</p><p>¿Qué sucede si subes todas sus notas una octava?</p><p>Obtienes Do5, Mi5, Sol5, Mi5 y Do5.</p><p>El registro cambia, pero las distancias entre las notas permanecen iguales.</p><p>Observa que ambos dibujos tienen exactamente la misma forma.</p><p>Este procedimiento se denomina <strong>transposición de octava</strong>.</p><p>Se conservan los nombres de las notas, los intervalos, el ritmo y el contorno melódico. Lo que cambia es el registro.</p>"
+   ],
+   [
+    "Laboratorio creativo: transporta tu motivo",
+    "<p>Aquí puedes escuchar un motivo original, cambiar su registro y experimentar con sus notas.</p><h3>Experimentos de composición</h3><p>Prueba primero el motivo original. Después, trasládalo una octava hacia arriba y hacia abajo.</p><p>Modifica las celdas del Piano Roll para crear tus propias secuencias.</p><div class=\"tvTable\"><table><tr><td>Motivo</td><td>Notas</td><td>Contorno</td></tr><tr><td>A</td><td>Do – Mi – Sol – Mi – Do</td><td>Montaña</td></tr><tr><td>B</td><td>Do – Re – Mi – Fa – Sol</td><td>Ascendente</td></tr><tr><td>C</td><td>Sol – Fa – Mi – Re – Do</td><td>Descendente</td></tr><tr><td>D</td><td>Do – Sol – Do – Sol – Do</td><td>Alternante</td></tr></table></div><p>El simulador utiliza cinco notas de duración rítmica fija para que puedas concentrarte exclusivamente en el registro y el contorno melódico.</p>"
+   ],
+   [
+    "¿Para qué sirve esto en producción musical?",
+    "<p>La transposición de octava es una herramienta que utilizarás constantemente al componer en un DAW.</p><div class=\"tvTable\"><table><tr><td>Aplicación</td><td>Qué consigues</td></tr><tr><td>Subir una melodía</td><td>Un registro más brillante</td></tr><tr><td>Bajar una melodía</td><td>Un registro más profundo</td></tr><tr><td>Duplicar en octavas</td><td>Reforzar una línea musical</td></tr><tr><td>Adaptar a una voz</td><td>Ajustar el registro al cantante</td></tr><tr><td>Distribuir instrumentos</td><td>Separar sus regiones sonoras</td></tr></table></div><p>Por ejemplo, puedes crear una melodía con un sintetizador y duplicarla una octava inferior para darle más cuerpo.</p><p>Aunque las notas sean las mismas en cuanto a clase de altura, el resultado expresivo puede cambiar debido al registro, al timbre y al contexto musical.</p>"
+   ],
+   [
+    "Nivel senior: frecuencia, longitud de onda y periodo",
+    "<p>La frecuencia no es la única propiedad física que cambia cuando subimos una octava.</p><p>También cambia el tiempo que tarda la onda en completar una vibración.</p><p>Ese tiempo se denomina <strong>periodo</strong>.</p><p>Si duplicamos la frecuencia, reducimos el periodo a la mitad.</p><p>En el aire, si la velocidad del sonido permanece constante, la longitud de onda también se reduce a la mitad al subir una octava.</p><div class=\"tvTable\"><table><tr><td>Propiedad</td><td>La3</td><td>La4</td></tr><tr><td>Frecuencia</td><td>220 Hz</td><td>440 Hz</td></tr><tr><td>Periodo</td><td>4.545 ms</td><td>2.273 ms</td></tr><tr><td>Longitud de onda aproximada</td><td>1.56 m</td><td>0.78 m</td></tr><tr><td>MIDI</td><td>57</td><td>69</td></tr></table></div><p>Longitud de onda calculada con una velocidad del sonido de 343 m/s.</p><h3>¿Y qué ocurre con cada semitono?</h3><p>En el sistema de afinación temperada, una octava se divide en doce semitonos iguales en proporción de frecuencia.</p><p>Cada semitono multiplica la frecuencia por 2<sup>1/12</sup> ≈ 1,059463.</p><p>Después de doce semitonos la frecuencia se duplica.</p><p>Por eso las frecuencias no aumentan sumando una cantidad fija de hercios. Aumentan multiplicándose.</p><p>Esta es la razón matemática por la que el Piano Roll puede tener filas igualmente espaciadas aunque las diferencias en hercios entre las notas sean distintas.</p>"
+   ],
+   [
+    "¿Por qué dos octavas suenan tan relacionadas?",
+    "<p>Muchos sonidos musicales contienen una frecuencia fundamental y otras frecuencias llamadas armónicos.</p><p>Los armónicos de La4 coinciden con los armónicos pares de La3. Esta relación acústica contribuye a que percibamos las octavas como sonidos estrechamente relacionados.</p><p>En teoría musical, esta propiedad se conoce como <strong>equivalencia de octava</strong>.</p>"
+   ],
+   [
+    "Entrenamiento auditivo",
+    "<p>Intenta reconocer si dos sonidos están separados por una octava ascendente, una descendente o si tienen exactamente la misma altura.</p><p>Intenta conseguir diez aciertos. No necesitas reconocer el nombre exacto de las notas; solamente su relación de altura.</p>"
+   ]
+  ],
+  "quiz": [
+   [
+    "Si La3 tiene 220 Hz, ¿cuánto tiene La4?",
+    [
+     "330 Hz",
+     "440 Hz",
+     "660 Hz"
+    ],
+    1,
+    ""
+   ],
+   [
+    "Si La4 tiene 440 Hz, ¿cuánto tiene La2?",
+    [
+     "110 Hz",
+     "220 Hz",
+     "55 Hz"
+    ],
+    0,
+    ""
+   ],
+   [
+    "¿Cuántos semitonos tiene una octava?",
+    [
+     "7",
+     "8",
+     "12"
+    ],
+    2,
+    ""
+   ],
+   [
+    "¿Qué mide la frecuencia?",
+    [
+     "El volumen",
+     "Las vibraciones por segundo",
+     "La duración de la nota musical"
+    ],
+    1,
+    ""
+   ],
+   [
+    "Si Do4 tiene 261.63 Hz, ¿cuánto tiene aproximadamente Do5?",
+    [
+     "130.81 Hz",
+     "392 Hz",
+     "523.25 Hz"
+    ],
+    2,
+    ""
+   ],
+   [
+    "¿Qué sucede con el dibujo de una melodía al subirla una octava?",
+    [
+     "Conserva su forma",
+     "Se invierte",
+     "Se vuelve más rápido"
+    ],
+    0,
+    ""
+   ],
+   [
+    "¿Cuántas posiciones MIDI debes subir para trasladar una octava?",
+    [
+     "8",
+     "12",
+     "24"
+    ],
+    1,
+    ""
+   ],
+   [
+    "Si duplicas la frecuencia, ¿qué sucede con el periodo?",
+    [
+     "Se duplica",
+     "Permanece igual",
+     "Se reduce a la mitad"
+    ],
+    2,
+    ""
+   ]
+  ],
+  "goals": [
+   "Comprendo qué mide la frecuencia en hercios.",
+   "Sé calcular la frecuencia de una octava superior e inferior.",
+   "Localizo Do3, Do4 y Do5.",
+   "Comprendo por qué una octava contiene doce semitonos.",
+   "Distingo auditivamente octavas ascendentes y descendentes.",
+   "Puedo trasladar un motivo musical una octava.",
+   "Comprendo la diferencia entre frecuencia y amplitud.",
+   "Comprendo la relación entre frecuencia y periodo."
+  ],
+  "idea": "Una melodía no depende exclusivamente de sus frecuencias absolutas, sino también de las relaciones entre sus notas. Puedes trasladarla a otro registro y conservar su identidad musical. Con esta clase llegas a la mitad de las 40 lecciones de «Del sonido a tu primer motivo»."
+ }
+]
+</script>
 <script id="scores" type="text/plain">
 @base|Básico|Del sonido a tu primer motivo
 base-1|Vibración y altura|Cuando algo vibra más veces por segundo, percibes un sonido más agudo. Compara dos sonidos de igual duración. Moverte hacia arriba en el dibujo sube la altura.|C3 C3 C3 C3|C3 C4 C3 C4|Canta la segunda altura antes de repetirla. Evita subir el volumen para buscar una nota más aguda.||La altura cambia con la rapidez de la vibración. El volumen indica si el sonido es fuerte o suave.
@@ -482,12 +1333,12 @@ base-10|Binario y ternario|Puedes partir un pulso en dos o tres trozos iguales. 
 metro|Tres pulsos en 3/4|El número superior indica cuántas figuras caben en el compás. El 4 inferior representa la negra. En 3/4 caben tres negras. Aquí A y B usan doce golpes idénticamente espaciados. Solo cambia dónde vuelve el apoyo.|K!112 K!54 K!54 K!54 K!112 K!54 K!54 K!54 K!112 K!54 K!54 K!54|K!112 K!54 K!54 K!112 K!54 K!54 K!112 K!54 K!54 K!112 K!54 K!54|Cuenta UNO dos tres sobre B y UNO dos tres cuatro sobre A. Aplaude únicamente los golpes fuertes.|112|Cuatro grupos de tres duran lo mismo que tres grupos de cuatro al mismo tempo de negra.
 compuesto|Seis corcheas en 6/8|Una negra con puntillo dura una negra más una corchea. En 6/8 hay seis corcheas que normalmente se sienten en dos apoyos de tres. En 3/4 esas seis corcheas se agrupan de dos en dos. El control BPM de este taller siempre cuenta negras.|H:.5!120 H:.5!50 H:.5!92 H:.5!50 H:.5!92 H:.5!50|H:.5!120 H:.5!50 H:.5!50 H:.5!92 H:.5!50 H:.5!50|Marca tres apoyos con A y dos con B. A 90 negras por minuto, los dos apoyos grandes de B se suceden a 60 por minuto.|90|La duración total puede coincidir. Escucha si los acentos dividen las seis corcheas en 2+2+2 o 3+3.
 ligar|Puntillo, ligadura y nuevo ataque|El puntillo añade la mitad del valor de la figura. Una ligadura de prolongación une dos notas consecutivas de la misma altura sin volver a atacarla. En el editor se representa con un bloque largo.|C C C:2|C:1.5 C:.5 C:2|Descubre cómo prolongar una nota sin repetir el ataque. Compara el segundo pulso de A y B. En la escucha del compás completo, las dos versiones terminan con la misma blanca.|60|Una negra ligada a una corchea dura lo mismo que una negra con puntillo. Ambas tienen un solo ataque.
-base-11|Entrar antes del uno|Una anacrusa prepara un tiempo fuerte con sonidos anteriores. B añade un ataque justo antes del golpe fuerte que comienza el segundo compás.|r:4 C!110 C C C|r:3.5 C:.5 C!110 C C C|Cuenta los cuatro primeros pulsos. Entra en la segunda mitad del cuarto y apoya el siguiente uno.||Una anacrusa comienza antes del apoyo. Cuenta hasta el apoyo para ubicarla.
+base-11|Entrar antes del uno|Una anacrusa prepara un tiempo fuerte con sonidos anteriores. B añade un ataque justo antes del golpe fuerte que comienza el segundo compás.|r:4 C!110 C C C|r:3.5 C:.5 C!110 C C C|Cuenta los cuatro primeros pulsos. Entra en la segunda mitad del cuarto y apoya el siguiente uno.|60|Una anacrusa comienza antes del apoyo. Cuenta hasta el apoyo para ubicarla.
 base-12|Piano Roll y las 12 notas|En el piano roll el tiempo avanza a la derecha y cuanto más arriba está una nota, más aguda suena. El número junto a la letra indica su registro. El signo # señala aquí la tecla negra siguiente. Las notas naturales son Do Re Mi Fa Sol La Si, escritas C D E F G A B. Entre algunas hay teclas negras. En total hay doce alturas antes de repetir el nombre.|C D E F G A B C5|C:.5 C#:.5 D:.5 D#:.5 E:.5 F:.5 F#:.5 G:.5 G#:.5 A:.5 A#:.5 B:.5 C5:2|Localiza los dos Do. Observa dónde no cabe una tecla negra entre dos blancas.||A la derecha avanza el tiempo. Hacia arriba sube la altura. Tras doce pasos vuelve el mismo nombre.
 base-13|Sostenidos y bemoles|Un sostenido sube una tecla incluyendo las negras. Un bemol baja una. En este teclado Do sostenido y Re bemol son la misma tecla, escrita desde lugares distintos.|C D C D|C C# Db D|Compara los dos sonidos centrales. Toca la tecla negra situada entre C y D.||Una tecla negra puede tener dos nombres. Do sostenido y Re bemol comparten altura en este teclado.
 sol|Leer en clave de Sol|El pentagrama tiene cinco líneas y cuatro espacios. Se cuentan desde abajo. La clave de Sol coloca Sol4 en la segunda línea. Los números distinguen registros, 4 es el del Do central. Al ir de una línea al espacio siguiente avanzas un nombre de nota. Do4, el Do central de este taller, necesita una pequeña línea debajo.|E4 F4 G4 A4|C4 D4 E4 F4 G4 A4 B4 C5|Localiza Sol4 y canta las notas que quedan a su lado. Pulsa cada nota del pentagrama y compara con el teclado.|86|Las líneas de abajo arriba son Mi, Sol, Si, Re y Fa. Los espacios son Fa, La, Do y Mi.
 fa|Leer en clave de Fa|Una clave cambia las alturas que corresponden a las líneas. En clave de Fa la cuarta línea es Fa3. Es útil para leer bajos. Do4 se escribe sobre la primera línea adicional superior.|G2 B2 D3 F3|C3 D3 E3 F3 G3 A3 B3 C4|Identifica Fa3 antes de tocarlo y sube hasta el Do central. Usa auriculares si los graves apenas se oyen.|84|En clave de Fa las líneas son Sol, Si, Re, Fa y La. El Do central une los dos registros.
-becuadro|El becuadro y el alcance de una alteración|Un sostenido o bemol escrito ante una nota modifica también sus repeticiones en esa octava hasta el fin del compás, salvo que otro signo lo cambie. El becuadro ♮ cancela la alteración. En B vuelve a sonar Fa natural dentro del mismo compás.|F#4 F#4 F#4 G4|F#4 F#4 F4 G4|Localiza el signo que cambia la tercera nota en B. Canta el descenso y la llegada a Sol.|80|El becuadro restaura la nota natural. En el editor escribe F4 para Fa natural.
+becuadro|El becuadro y el alcance de una alteración|Un sostenido o bemol escrito ante una nota modifica también sus repeticiones en esa octava hasta el fin del compás, salvo que otro signo lo cambie. El becuadro ♮ cancela la alteración. En B vuelve a sonar Fa natural dentro del mismo compás.|F#4 G4 F#4 G4|F#4 G4 F4 G4|Localiza el signo que cambia la tercera nota en B. Canta el descenso y la llegada a Sol.|80|El becuadro restaura la nota natural. En el editor escribe F4 para Fa natural.
 base-14|Octavas y frecuencia|Una octava conserva el nombre de la nota y duplica su frecuencia al subir. La frecuencia mide vibraciones por segundo en hercios. La3 tiene 220 Hz y La4 tiene 440 Hz con nuestra afinación.|A3 A3 A3 A3|A3 A4 A3 A4|Repite con Do. El cambio de registro puede conservar el dibujo de una melodía.||Subir una octava duplica las vibraciones por segundo. Bajarla las reduce a la mitad.
 base-15|Tonos y semitonos|Un semitono es el paso entre dos teclas consecutivas. Un tono suma dos pasos. Entre Mi y Fa ya hay un semitono, aunque ambas teclas sean blancas.|E F E F|C D C D|Cuenta desplazamientos y no teclas. Desde C da dos pasos para llegar a D.||Dos semitonos forman un tono. Cuenta también cada tecla negra del recorrido.
 base-16|Intervalos|Un intervalo mide la distancia entre dos notas. Desde Do, Mi bemol está a tres semitonos y Mi a cuatro. Son la tercera menor y mayor. Sol está a siete, una quinta justa.|C Eb C G|C E C G|Canta ambas terceras sobre el mismo Do. Localiza la única nota que cambia.||Desde Do, tres pasos dan Mi bemol, cuatro dan Mi y siete dan Sol.
@@ -798,6 +1649,7 @@ function clearSim(){
  $('kitGrid').querySelectorAll('.lit').forEach(el=>el.classList.remove('lit'));
  $('beatRoll').querySelector('.lit')?.classList.remove('lit');$('miniRoll').querySelector('.lit')?.classList.remove('lit')}
 function stop(){
+ visualCourse.clear();
  velocityBus?.close();velocityBus=null;$('tieStatus').textContent=$('pulseStatus').textContent=$('kitStatus').textContent=$('velStatus').textContent='';
  clearSim();$('beatStatus').textContent=$('simStatus').textContent='';
  generation++;cancelRender();cancelAnimationFrame(frame);
@@ -840,7 +1692,7 @@ async function play(tracks,kind,practiceBpm,demo=null){
    velocityBus?.close();velocityBus=null;node.disconnect();player=null;cancelAnimationFrame(frame);$('head').hidden=true;clearKeys();
    if(track<0&&['a','b'].includes(kind))seen.add(kind);
    if(blind)revealed=true;
-   updateEar();clearSim();status.textContent=blind?'Elige A o B.':'Fin de la escucha';
+   updateEar();clearSim();visualCourse.clear();status.textContent=blind?'Elige A o B.':'Fin de la escucha';
   };
   const begin=velocityBus?.start??ctx.currentTime;node.start(begin);
   if(!blind){
@@ -1626,9 +2478,483 @@ function setupFigures(){
  }
  update()
 }
+// Visual companions to the existing lessons. One score feeds preview, diagram, MIDI and arrangement.
+const visualCourse=(()=>{
+ const root=$('visualCourse'), chapters=JSON.parse($('visualCopy').textContent);
+ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14'];
+ const examples=[
+ [
+ ['Uno directo','Cuenta un compás vacío y apoya el primer pulso del segundo.','r:4 C4!110'],
+ ['El último +','Sol entra en el + de cuatro. Do recibe el peso.','r:3.5 G3:.5!58 C4!110'],
+ ['Dos intensidades','Repite la altura y distingue el impulso de la llegada por su intensidad.','r:3.5 C4:.5!52 C4:2!114'],
+ ['Dos pasos','Reparte el cuarto pulso entre dos corcheas que preparan el uno.','r:3 E4:.5!55 G4:.5!78 C5:2!112'],
+ ['Un cuarto de pulso','Espera tres semicorcheas del cuarto tiempo y entra en la última.','r:3.75 B3:.25!65 C4:1.5!104'],
+ ['Impulso creciente','Haz crecer tres semicorcheas sin adelantar el siguiente uno.','r:3.25 D4:.25!46 F4:.25!65 G4:.25!84 C5:1.5!106'],
+ ['Frase y respuesta','Contrasta una anacrusa de corchea con otra de dos semicorcheas.','r:3.5 G3:.5!63 C4!112 r:2.5 A3:.25!52 B3:.25!72 C4:2!106']
+ ],[
+ ['Tiempo horizontal','Busca la misma fila con entradas y duraciones distintas.','C4:.5 r:.5 C4 C4:2'],
+ ['Altura vertical','Sigue el ascenso de cuatro filas naturales.','C4 D4 E4 F4'],
+ ['Una columna','Compara las tres notas separadas con el acorde simultáneo.','C4 E4 G4 C4+E4+G4'],
+ ['Sin tecla negra','Encuentra los semitonos entre Mi y Fa y entre Si y Do.','E4 F4 B4 C5'],
+ ['Trece teclas','Sube doce semitonos hasta el segundo Do.','C4:.5 C#4:.5 D4:.5 D#4:.5 E4:.5 F4:.5 F#4:.5 G4:.5 G#4:.5 A4:.5 A#4:.5 B4:.5 C5:2'],
+ ['Un paso arriba','El segundo compás conserva la forma del primero un semitono más arriba.','C4 E4 G4 E4 C#4 F4 G#4 F4'],
+ ['Dos planos','Mantén el bajo mientras cambia la voz superior. Compara las longitudes.','C3:4 G2:4/E4 G4 C5:2 D4 F4 B4:2']
+ ],[
+ ['Subir desde Do','Escucha la tecla inmediatamente superior.','C4 C#4'],
+ ['Bajar desde Re','Llega a la misma tecla por descenso.','D4 Db4'],
+ ['Dos nombres','Las dos notas centrales comparten MIDI 61.','C4 C#4 Db4 D4'],
+ ['Alteraciones blancas','Mi sostenido y Fa coinciden. Si sostenido llega al Do siguiente.','E#4 F4 B#4 C5'],
+ ['Cruzar el límite','Fa bemol llega a Mi. Do bemol desciende al registro anterior.','Fb4 E4 Cb4 B3'],
+ ['Re mayor','Reconoce Fa sostenido y el ascenso final de Do sostenido a Re.','D4 E4 F#4 G4 A4 B4 C#5 D5'],
+ ['Re bemol mayor','Aquí Re bemol es la tónica. Compárala con Do sostenido de Re mayor.','Db4 Eb4 F4 Gb4 Ab4 Bb4 C5 Db5']
+ ],[
+ ['Segunda línea','Localiza Sol4 entre dos silencios.','r G4:2 r'],
+ ['Notas vecinas','Canta el espacio inferior, la referencia y el espacio superior.','F4 G4 A4 G4'],
+ ['Do central','Sube desde la primera línea adicional hasta Sol.','C4 D4 E4 F4 G4:2'],
+ ['Espacios FACE','Lee de abajo arriba los cuatro espacios.','F4 A4 C5 E5'],
+ ['Cinco líneas','Salta un espacio en cada paso.','E4 G4 B4 D5 F5:2'],
+ ['Cambio de registro','Observa el paso Si4–Do5 en ambas direcciones.','G4:.5 A4:.5 B4 C5 D5 C5 B4 A4 G4'],
+ ['Líneas adicionales','Pasa del Do central al La5 y vuelve a una línea interior.','C4 E4 G4 B4 D5 F5 A5 D5']
+ ],[
+ ['Cuarta línea','Encuentra Fa3 entre los dos puntos de la clave.','r F3:2 r'],
+ ['Vecinas de Fa','Compara dos espacios alrededor de la cuarta línea.','E3 F3 G3 F3'],
+ ['Retorno del bajo','Parte de Do3, toca Fa y Sol y vuelve a Do3.','C3:.5 F3:.5 G3:.5 C3:.5'],
+ ['Hasta el Do central','Pasa la quinta línea y alcanza la adicional superior.','F3 G3 A3 B3 C4:2'],
+ ['Espacios ACEG','Lee los cuatro espacios del grave al agudo.','A2 C3 E3 G3'],
+ ['Saltos y grados','Sube por las líneas y desciende por grados conjuntos.','G2 B2 D3 F3 A3 G3 F3 E3'],
+ ['Movimiento contrario','El bajo sube mientras la segunda voz desciende.','C3 D3 E3 F3/C4 B3 A3 G3']
+ ],[
+ ['Alteración vigente','En el mismo compás vuelve a sonar Fa sostenido.','F#4 G4 F#4 G4'],
+ ['Becuadro en el tres','Compara el tercer sonido con el del ejemplo anterior.','F#4 G4 F4 G4'],
+ ['Cancelar un bemol','Si natural está un semitono por encima de Si bemol.','Bb4 Bb4 B4 C5'],
+ ['Barra de compás','Al llegar al segundo compás se recupera Fa natural sin armadura.','F#4 F#4 G4 F#4 F4:2'],
+ ['Dos octavas','El sostenido de Fa4 no afecta a Fa5.','F#4 F5 F#4 F5'],
+ ['Sustituir el signo','Cambia de sostenido a bemol, repite y vuelve al natural.','F#4 Fb4 Fb4 F4'],
+ ['Con armadura','Imagina Fa sostenido de armadura. El becuadro solo actúa en el primer compás.','F#4 G4 F4 F4 F#4 G4 F#4 G4']
+ ],[
+ ['La doble','Compara 220 Hz y 440 Hz con la misma intensidad.','A3:2 A4:2'],
+ ['Do descendente','Cada descenso divide la frecuencia por dos.','C5 C4 C3:2'],
+ ['Mismo registro','Usa la repetición como contraste con el salto de octava.','G3 G3 G3 G4'],
+ ['Montaña','Repite el mismo contorno doce semitonos más arriba.','C4:.5 E4:.5 G4 E4 C4 C5:.5 E5:.5 G5 E5 C5'],
+ ['Bajar doce','La segunda frase alterna las mismas clases en un registro inferior.','C4 G4 C4 G4 C3 G3 C3 G3'],
+ ['Refuerzo','Escucha la línea superior y su doble grave simultáneo.','C3+C4 D3+D4 E3+E4 F3+F4 G3+G4:2'],
+ ['Tres registros','Compara tres copias sucesivas del mismo contorno y ritmo.','G3 E3 D3 C3 G4 E4 D4 C4 G5 E5 D5 C5']
+ ]];
+ const range=(n,from=0)=>Array.from({length:n},(_,i)=>i+from);
+ const hz=p=>440*2**((p-69)/12),abc='CDEFGAB',sol=['Do','Re','Mi','Fa','Sol','La','Si'];
+ const pitch=(p,flat=false)=>(flat?'C Db D Eb E F Gb G Ab A Bb B'.split(' '):noteNames)[p%12]+(Math.floor(p/12)-1);
+ const pretty=s=>s.replaceAll('#','♯').replaceAll('b','♭');
+ const latin=s=>sol[abc.indexOf(s[0])]+pretty(s.slice(1));
+ const names=(p,f=false)=>latin(pitch(p,f))+' · '+pretty(pitch(p,f));
+ const natural=k=>abc[k%7]+Math.floor(k/7), degree=s=>7*Number(s.at(-1))+abc.indexOf(s[0]);
+ const options=(labels,index)=>labels.map((x,i)=>'<option value="'+i+'" '+(i===index?'selected':'')+'>'+x+'</option>').join('');
+ const row=html=>'<div class="row">'+html+'</div>';
+ const button=(action,text,attr='')=>'<button type="button" data-tv="'+action+'" '+attr+'>'+text+'</button>';
+ const selected=on=>'aria-pressed="'+!!on+'"';
+ const panel=(heading,html)=>'<div class="tvPanel"><strong>'+heading+'</strong>'+html+'</div>';
+ const levels=['Básico','Intermedio','Avanzado · Senior'];
+ const level=i=>i<3?0:i<5?1:2;
+ let index,chapter,tab,step,bpm,example,playingScore,view,anim,questions,progress,active,round;
+ const state=()=>record().visual??={};
+ function flatNotes(tracks){
+  const notes=[];
+  eachNote(tracks,(e,t)=>keys(e.p).forEach(p=>notes.push({p,s:t*4,d:e.d*4,v:e.v})));
+  return notes.sort((a,b)=>a.s-b.s||a.p-b.p)
+ }
+ function preview(score){
+  const notes=flatNotes(score),ps=notes.map(n=>n.p),lo=Math.min(...ps),hi=Math.max(...ps);
+  const bars=Math.max(1,Math.ceil(duration(score)/4)),h=92,dy=Math.min(14,76/(hi-lo+1));
+  return '<svg class="tvPreview" viewBox="0 0 288 92" aria-label="Notas del ejemplo en el Piano Roll" role="img">'+
+   range(bars*4).map(i=>'<path d="M'+(i*288/(bars*4))+' 0v92" stroke="'+(i%4?'#243246':'#547291')+'"/>').join('')+
+   notes.map(n=>'<rect data-on="'+n.s/4+'" data-off="'+(n.s+n.d)/4+'" x="'+n.s*18/bars+'" y="'+(h/2+(hi+lo-2*n.p-1)*dy/2)+'" width="'+Math.max(2,n.d*18/bars-1)+'" height="'+Math.max(2,dy-1)+'" rx="1.5" fill="'+(n.p===lo?'#8cc6ff':'#80efc6')+'"/>').join('')+
+   '<path class="tvHead" data-length="'+bars*4+'" d="M0 0V92" stroke="#ffcc77" stroke-width="2" visibility="hidden"/></svg>'
+ }
+ function actions(score,title){
+  playingScore=score;active=title;
+  const available=!!flatNotes(score).length;
+  const disabled=available?'':'disabled';
+  return row(button('hear','▶ Escuchar',disabled)+button('midi','MIDI ↓',disabled))+
+   (inStudio?row(button('place','＋ Insertar y ver',disabled)+button('drag','⠿ Arrastrar al arreglo',disabled+' draggable="'+available+'"'))+
+    '<small>Arrastra al compás elegido o pulsa Insertar para crear una pista Synth desde el compás 1. Se abre el Piano Roll con el tempo del proyecto en 4/4.</small>':'<small>Abre el tutorial dentro del DAW para arrastrar las notas al arreglo.</small>')
+ }
+ function payload(){
+  return {title:'Clase '+item.num+' · '+active,notes:flatNotes(playingScore),bars:Math.ceil(duration(playingScore)/4)}
+ }
+ const mime='application/x-vigilio-lesson';
+ root.ondragstart=e=>{
+  if(e.target.dataset.tv!=='drag'||!inStudio||!playingScore)return;
+  stop();const token=crypto.randomUUID?.()||String(Date.now()+Math.random());
+  e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData(mime,token);
+  notifyStudio({dragScore:payload(),token})
+ };
+ root.ondragend=()=>{if(inStudio)notifyStudio({dragEnd:true})};
+ function message(t){if($('tvMessage'))$('tvMessage').textContent=t}
+ function clear(){
+  cancelAnimationFrame(anim);
+  root.querySelectorAll('.tvPlaying').forEach(x=>x.classList.remove('tvPlaying'));
+  root.querySelectorAll('.tvHead').forEach(x=>x.setAttribute('visibility','hidden'));
+  message('')
+ }
+ async function hear(score,title='Ejercicio',tempo=bpm){
+  const run=play(score,title,tempo),token=generation;
+  message('Preparando audio…');await run;
+  if(token!==generation)return;
+  if(!player){message($('simStatus').textContent||'No se pudo iniciar el audio.');return}
+  message(title+' · '+tempo+' BPM');
+  const begin=ctx.currentTime,events=flatNotes(score),els=[...root.querySelectorAll('[data-on]')],heads=root.querySelectorAll('.tvHead');
+  const tick=()=>{
+   const t=(ctx.currentTime-begin)*tempo/60;
+   for(const el of els){
+    const match=el.dataset.tv?.match(/^key(\d+)$/);
+    const lit=match?events.some(n=>n.p===+match[1]&&n.s<=t*4&&t*4<n.s+n.d):t>=+el.dataset.on&&t<+el.dataset.off;
+    el.classList.toggle('tvPlaying',lit)
+   }
+   for(const el of heads){el.setAttribute('visibility','visible');el.setAttribute('transform','translate('+288*t/el.dataset.length+' 0)')}
+   anim=requestAnimationFrame(tick)
+  };tick()
+ }
+ function showExamples(){
+  const [title,desc,s]=examples[index][example],score=parse(s);
+  return '<div class="tvChips">'+levels.map((l,i)=>button('level'+i,l+' · '+[3,2,2][i],selected(level(example)===i))).join('')+'</div>'+
+   '<div class="tvList">'+examples[index].map(([n],i)=>level(i)===level(example)?button('example'+i,(i+1)+' · '+n,selected(example===i)):'').join('')+'</div>'+
+   panel(title,'<p>'+desc+'</p>'+preview(score)+(index===0?'<small>La cuenta de cuatro solo se oye en la preescucha.</small>':'')+'<p class="tvSequence">'+score.map(r=>r.map(e=>e.p==='r'?'·':pretty(e.p)).join('  ')).join(' / ')+'</p>'+actions(score,title))
+ }
+ const playBtn=(text,score)=>button('play',text,'data-score="'+score+'"');
+ const keysFor=(from,to,white=false)=>range(to-from+1,from).filter(p=>!white||!pitch(p).includes('#'));
+ function keyboard(from,to,white=false){
+  const list=keysFor(from,to,white),w=100/keysFor(from,to,true).length;
+  let i=0;
+  return '<div class="tvKeys">'+list.map(p=>{
+   const black=pitch(p).includes('#'),label=pretty(pitch(p,view.flat));
+   const left=(i-(black ? .33 : 0))*w;
+   if(!black)i++;
+   return button('key'+p,view.hide?'':label,'aria-label="'+(view.hide?'Tecla '+(p-from+1):label)+'" class="'+(black?'tvBlack':'')+'" style="left:'+left+'%;width:'+((black ? .66 : 1)*w)+'%" data-on="0" '+selected(p===view.p))
+  }).join('')+'</div>'
+ }
+ const clefs={sol:['Sol',30,32],fa:['Fa',18,24],alto:['Do · Alto',24,28],tenor:['Do · Tenor',22,28]};
+ function staff(key,notes,labels=true,interactive=false,marks=[]){
+  const [,base,ref]=clefs[key],dy=k=>94-6.5*(k-base);
+  const y=dy(ref);
+  const icon=key==='sol'?'<path fill="none" stroke="currentColor" stroke-width="3" d="M22 87 C11 79 23 66 33 71 C48 79 35 98 20 92 C6 86 7 69 22 57 C34 47 39 34 29 20 Q19 26 21 45 L33 103 C35 118 14 115 20 106"/><circle cx="21" cy="107" r="4"/>':
+   key==='fa'?'<circle cx="16" cy="55" r="4"/><path d="M12 55 C12 39 39 34 39 55 Q39 76 9 87 C27 76 32 64 31 53 C30 39 16 43 12 55"/><circle cx="45" cy="48.5" r="2.4"/><circle cx="45" cy="61.5" r="2.4"/>':
+   '<g transform="translate(10 '+y+')"><path d="M0 -26h5v52H0zM8 -26h2v52H8z"/>'+[1,-1].map(sign=>'<path transform="scale(1 '+sign+')" d="M10 0L16 10Q21 1 25 9C34 23 17 30 17 19C4 19 19 33 30 23C41 12 29 -5 18 5L15 0Z"/>').join('')+'</g>';
+  const width=Math.max(286,56+notes.length*38),dx=(width-56)/notes.length;
+  return '<div class="tvStaff"><svg viewBox="0 0 '+width+' 140" style="min-width:'+(interactive?notes.length*31+46:0)+'px">'+range(5).map(j=>'<path d="M4 '+dy(base+j*2)+'H'+width+'" stroke="#8195b2"/>').join('')+'<g fill="currentColor" color="#8cc6ff">'+icon+'</g>'+
+   notes.map((note,i)=>{
+    const k=degree(note),p=keys(note)[0],x=54+dx*(i+.5),v=dy(k),ledgers=[];
+    for(let j=base-2;j>=k;j-=2)ledgers.push(j);
+    for(let j=base+10;j<=k;j+=2)ledgers.push(j);
+    return '<g transform="translate('+x+' 0)" '+(interactive?'data-tv="key'+p+'" role="button" tabindex="0" aria-label="'+(labels?latin(note):'Posición '+(i+1))+'"':'')+' fill="'+(view.p===p?'#ffbf69':'#80efc6')+'" data-on="'+i+'" data-off="'+(i+1)+'">'+
+     '<rect x="'+(-dx/2)+'" width="'+dx+'" height="136" fill="transparent"/>'+ledgers.map(j=>'<path stroke="#d7e5fa" d="M-14 '+dy(j)+'h28"/>').join('')+
+     (marks[i]?'<text x="-20" y="'+(v+6)+'" font-size="20">'+marks[i]+'</text>':'')+
+     '<ellipse cy="'+v+'" rx="8" ry="5.5" transform="rotate(-15 0 '+v+')"/>'+
+     (labels?'<text y="135" font-size="13" text-anchor="middle">'+pretty(note)+'</text>':'')+'</g>'
+   }).join('')+'</svg></div>'
+ }
+ const position=n=>n<0||n>8?(Math.abs(n)%2?'Espacio':'Línea adicional')+(n<0?' inferior':' superior'):(n%2?'Espacio ':'Línea ')+(1+Math.floor(n/2));
+ function staffLab(key){
+  const [,base,ref]=clefs[key],min=key==='sol'?28:base,max=key==='sol'?40:28;
+  const notes=range(max-min+1,min).map(natural);
+  return panel('Clave de '+clefs[key][0],staff(key,notes,!view.hide,true)+keyboard(keys(notes[0])[0],keys(notes.at(-1))[0],true)+
+   row(button('down','− Bajar')+button('up','+ Subir')+button('hide',view.hide?'Ver nombres':'Ocultar nombres'))+
+   (view.hide?'':stats(view.p)+'<p>'+position(degree(pitch(view.p))-base)+' · '+(view.p-60)+' semitonos desde Do4</p>')+
+   row(button('key'+keys(natural(ref))[0],'Volver a '+latin(natural(ref)))+playBtn('▶ Vecinas',key==='sol'?'F4 G4 A4':'E3 F3 G3')+
+    playBtn(key==='sol'?'▶ Escala':'▶ Fa3 hasta Do4',key==='sol'?'C4 D4 E4 F4 G4 A4 B4 C5':'F3 G3 A3 B3 C4'))+
+    '<small>Desliza para recorrer las notas naturales. Las alteraciones se practican en la clase 16.</small>')
+ }
+ function staffCompare(){
+  const same=view.pos;
+  return panel('Misma posición · '+position(same),['sol','fa'].map(k=>{
+   const n=natural(clefs[k][1]+same);
+   return playBtn('▶ '+clefs[k][0]+' · '+latin(n)+' · '+hz(keys(n)[0]).toFixed(2)+' Hz',n)+staff(k,[n])
+  }).join('')+'<p>'+ (keys(natural(30+same))[0]-keys(natural(18+same))[0])+' semitonos de diferencia</p>'+row(button('pos-1','Bajar')+button('pos1','Subir')+button('resetPos','Línea 4')))
+ }
+ function references(){
+  const k=view.clef,ref=clefs[k][2],note=pitch(view.p);
+  return panel('Tres referencias · cuatro claves','<p>En Sol, ubica Sol4 en la segunda línea. En Fa, encuentra Fa3 entre los dos puntos. En Do, el centro del símbolo señala Do4. Alterna líneas y espacios para deducir las demás notas.</p>'+
+   row(Object.keys(clefs).map(c=>button('clef'+c,clefs[c][0],selected(c===k))).join(''))+
+   staff(k,[note])+stats(view.p)+position(degree(note)-clefs[k][1])+row(button('down','Bajar')+playBtn('▶ '+latin(note),note)+button('up','Subir'))+row(button('key60','Volver al Do central')+button('key'+keys(natural(ref))[0],'Referencia')))+
+   panel('Do4 · 261,63 Hz', '<p>La altura se conserva. Cambia su posición escrita.</p><div class="tvFour">'+Object.keys(clefs).map(c=>'<div>'+clefs[c][0]+staff(c,['C4'],false)+'</div>').join('')+'</div>'+playBtn('▶ Do central','C4:2'))+
+   '<p>Sol se usa en violín, flauta y trompeta. La clave de Do facilita la lectura intermedia sin tantas líneas adicionales. En tercera línea (alto) es habitual en viola y en cuarta (tenor) se usa en violonchelo, fagot y trombón. Fa facilita la lectura grave en bajo, contrabajo y tuba. Un violonchelista puede pasar de Fa a tenor al ascender.</p><p>Las claves orientan la lectura y admiten cualquier registro. Para empezar en un DAW, domina primero Sol y Fa. Para leer una partitura, combina la clave y posición con figuras de duración, alteraciones de altura, silencios, compás, velocidad e intensidad.</p>'
+ }
+ const stats=p=>'<div class="tvStats"><b>'+names(p,view.flat)+'</b><span>'+hz(p).toFixed(2)+' Hz</span><span>MIDI '+p+'</span></div>';
+ function wave(p){
+  const f=hz(p),ms=1000/hz(p%12+60)*2;
+  const path=range(481).map(i=>(i?'L':'M')+i*.6+' '+(26-20*Math.sin(i/480*2*Math.PI*f*ms/1000)).toFixed(2)).join('');
+  return '<svg viewBox="0 0 288 52" aria-label="'+ms.toFixed(2)+' milisegundos"><path stroke="#435166" d="M0 26H288"/><path fill="none" stroke="#80efc6" stroke-width="2" d="'+path+'"/></svg>'
+ }
+ function register(){
+  const p=view.p,o=Math.floor(p/12)-1;
+  return panel('Explorador de registros',row('<label>Nota <select data-change="pc">'+options(noteNames.map((_,i)=>names(i+60).replaceAll('4','')),p%12)+'</select></label><label>Octava <select data-change="oct">'+options(range(7,1),o-1)+'</select></label>')+stats(p)+wave(p)+
+   '<p>Periodo '+(1000/hz(p)).toFixed(3)+' ms · '+(343/hz(p)).toFixed(3)+' m en aire a 343 m/s · ×'+(2**(o-4))+' respecto a la octava 4</p>'+
+   row(button('oct-1','−1 octava')+playBtn('▶ Oír',pitch(p))+button('oct1','+1 octava'))+row(button('key60','Volver al Do central')+playBtn('▶ Descenso',range(5,2).reverse().map(j=>pitch((j+1)*12+p%12)).join(' ')))+
+   row(range(5,2).map(j=>{const q=(j+1)*12+p%12;return button('key'+q,pretty(pitch(q))+' · '+hz(q).toFixed(1)+' Hz',selected(p===q))}).join('')))
+ }
+ function piano(){
+  return panel('Do4 → Do5',keyboard(60,72)+stats(view.p)+row(button('key'+(view.p-1),'− Bajar semitono')+button('key'+(view.p+1),'+ Subir semitono'))+
+   row(button('flat0','♯ Sostenidos',selected(!view.flat))+button('flat1','♭ Bemoles',selected(view.flat)))+
+   (index===1?'<div class="tvClock">'+range(12).map(i=>button('key'+(60+i),pretty(noteNames[i]),'style="left:'+(50+40*Math.sin(i*Math.PI/6))+'%;top:'+(50-40*Math.cos(i*Math.PI/6))+'%" '+selected(view.p%12===i))).join('')+'<b>12 pasos</b></div>':''))
+ }
+ function alterations(){
+  const n=abc[view.base]+'4',s=n[0]+['♭','♮','♯'][view.delta+1]+'4',p=keys(n)[0]+view.delta;
+  return panel('Alteración y tecla resultante',row('<label>Nota <select data-change="base">'+options(sol,view.base)+'</select></label>'+['♭','♮','♯'].map((m,i)=>button('delta'+(i-1),m,selected(view.delta===i-1))).join(''))+
+    '<p>Escrito '+s+' · MIDI '+keys(n)[0]+' '+['− 1','+ 0','+ 1'][view.delta+1]+'</p>'+stats(p)+row(playBtn('▶ Antes y después',n+' '+pitch(p))+playBtn('▶ Cancelar',pitch(p)+' '+n)))
+ }
+ function pulse(){
+  return panel('4/4 · impulso y llegada','<div class="tvPulse">'+['1','+','2','+','3','+','4','+','1'].map((n,i)=>'<b data-on="'+i/2+'" data-off="'+(i+1)/2+'">'+n+'</b>').join('')+'</div>'+
+   row(playBtn('▶ A · TA','H!70 H!60 H!60 H!60 r/r:4 C4!110')+playBtn('▶ B · ta-TÁ','H!70 H!60 H!60 H!60 r/r:3.5 G3:.5!58 C4!110'))+
+   '<div class="tvStats"><span>Pulso<br>'+Math.round(60000/bpm)+' ms</span><b>Anticipación<br>'+Math.round(30000/bpm)+' ms</b></div>'+
+   row([60,90,120].map((n,i)=>button('bpm'+n,['Lento','Medio','Rápido'][i],selected(bpm===n))).join('')))
+ }
+ function memory(){
+  let sign;
+  const notes=view.signs.map((m,i)=>{
+   if(i%4===0)sign=view.signature?1:0;
+   if(m!==null)sign=m;
+   return ['Fb4','F4','F#4'][sign+1]
+  });
+  return panel('Memoria del compás',button('signature','Armadura de Fa♯',selected(view.signature))+
+   [0,1].map(k=>'<p>Compás '+(k+1)+'</p><div class="tvMemory">'+range(4,k*4).map(i=>'<label data-on="'+i+'" data-off="'+(i+1)+'">'+(i%4+1)+'<select data-sign="'+i+'" aria-label="Pulso '+(i+1)+'">'+options(['—','♭','♮','♯'],view.signs[i]===null?0:view.signs[i]+2)+'</select>'+latin(notes[i])+'</label>').join('')+'</div>').join('')+
+   row(playBtn('▶ Escuchar',notes.join(' '))+button('resetSigns','Restaurar ejemplo'))+'<small>— mantiene el estado. ♮ restaura Fa. Sin ligaduras entre compases.</small>')
+ }
+ const motifs={1:[[60,62,64,67,null,67,64,60]],4:[[48,53,55,48],[53,55,57,60],[60,57,55,53]],6:[[60,64,67,64,60],[60,62,64,65,67],[67,65,64,62,60],[60,67,60,67,60]]};
+ function resetGrid(i=0){view.grid=motifs[index][i].map(p=>p?[p]:[]);view.offset=0}
+ function grid(){
+  const multi=index===1,base=index===4?43:60,n=view.grid.length;
+  const pitches=keysFor(base,index===4?60:72,!multi).reverse();
+  const score=parse(view.grid.map(col=>(col.length?col.map(p=>pitch(p+view.offset)).join('+'):'r')+':.5').join(' '));
+  return panel('Piano Roll · corcheas',row(motifs[index].map((_,i)=>button('motif'+i,'Motivo '+'ABCD'[i])).join('')+button('empty','Borrar'))+
+   '<div class="tvCells"><div style="grid-template-columns:44px repeat('+n+',minmax(28px,1fr))">'+pitches.map(p=>'<span>'+pretty(pitch(p+view.offset))+'</span>'+view.grid.map((col,i)=>button('cell'+p+'-'+i,'','aria-label="'+pretty(pitch(p+view.offset))+', columna '+(i+1)+'" data-on="'+i/2+'" data-off="'+(i+1)/2+'" '+selected(col.includes(p)))).join('')).join('')+'</div></div>'+
+   row(button('shift-1','Bajar −'+(multi?1:12))+button('shift1','Subir +'+(multi?1:12))+button('shift0','Restablecer registro'))+
+   '<p>'+(multi?'Combina varias alturas por columna.':'Elige una nota por columna.')+' Transporte '+view.offset+' st.</p>'+actions(score,'Mi motivo'))
+ }
+ function nextRound(){
+  const pick=n=>Math.floor(Math.random()*n);
+  const reading=index===3||index===4;
+  const choices=reading?range(11,index===3?28:18).map(natural):index===5?['Fa–Sol','Fa♯–Sol']:index===2?['Iguales','Sube','Baja']:['Iguales','Sube una octava','Baja una octava'];
+  const correct=pick(choices.length),p=60+pick(12);
+  round={choices,correct,reading,played:false,score:reading?choices[correct]:index===5?['F4 G4','F#4 G4'][correct]:pitch(p)+' '+pitch(p+[0,1,-1][correct]*(index===2?1:12))}
+ }
+ function training(){
+  if(!round)nextRound();
+  const {choices,correct,reading,score,played,choice}=round,answered=choice!==undefined;
+  const count=Math.min(10,Number(state().streak)||0);
+  return panel('Entrenamiento · '+count+' / 10 seguidas',
+   (reading?staff(index===3?'sol':'fa',[score],false):button('listenRound',played?'▶ Repetir':'▶ Escuchar pareja'))+
+   '<p>'+(reading?'¿Qué nota ves?':'¿Qué escuchas?')+'</p>'+row(choices.map((c,i)=>button('guess'+i,reading?latin(c):c,(answered||!reading&&!played?'disabled ':'')+selected(i===choice))).join(''))+
+   (answered?'<p role="status">'+(choice===correct?'✓ Correcto. ':'Repasa la respuesta. ')+(reading?latin(score)+' · '+position(degree(score)-clefs[index===3?'sol':'fa'][1]):choices[correct]+' · '+pretty(score))+'</p>'+row(playBtn('▶ Comprobar',score)+button('another',count===10?'Nueva serie':'Siguiente')):''))
+ }
+ const mini=(text,s)=>panel(text,preview(parse(s))+row(playBtn('▶ Escuchar',s)+'<span>'+pretty(s)+'</span>'));
+ function widget(){
+  const i=step+1,k=index===3?'sol':'fa';
+  if(index===0)return pulse();
+  if(index===1){
+   if(i===1)return mini('Tiempo → · Altura ↑','C4 E4 G4 C5:2');
+   if(i===6)return grid();
+   if(i>=7)return panel('Afinación temperada','<p>r = 2<sup>1/12</sup> ≈ 1,05946 · r<sup>12</sup> = 2</p>')+register();
+   return piano()+panel('Siete naturales',row(range(7).map(j=>playBtn(abc[j]+' · '+sol[j],abc[j]+'4')).join('')))
+  }
+  if(index===2){
+   if(i===10)return training();
+   if(i===9)return mini('Re mayor','D4 E4 F#4 G4 A4 B4 C#5 D5')+mini('Re bemol mayor','Db4 Eb4 F4 Gb4 Ab4 Bb4 C5 Db5');
+   if(i===6||i===7)return alterations()+row(['E#4 F4','B#4 C5','Fb4 E4','Cb4 B3'].map(s=>playBtn(pretty(s),s)).join(''));
+   if(i===5)return panel('Cinco pares enarmónicos',row([61,63,66,68,70].map(p=>playBtn(pretty(pitch(p)+' = '+pitch(p,true)),pitch(p)+' '+pitch(p,true))).join('')));
+   return (i===3||i===8?mini('Dos nombres · MIDI 61','C4 C#4 Db4 D4'):'')+piano()
+  }
+  if(index===3||index===4){
+   if(i===(index===3?9:12))return training();
+   if(i===6){
+    const lower=clefs[k][1],lines=range(5).map(n=>natural(lower+2*n)),spaces=range(4).map(n=>natural(lower+2*n+1));
+    return panel('Líneas',staff(k,lines)+playBtn(index===3?'▶ E G B D F':'▶ Grandes Barcos De Fuego Azul',lines.join(' ')))+
+     panel('Espacios',staff(k,spaces)+playBtn(index===3?'▶ FACE':'▶ Ana Come Ensalada Griega',spaces.join(' ')))
+   }
+   if(index===4){
+    if(i===7)return staffCompare();
+    if(i===8)return grand()+references();
+    if(i===9)return register();
+    if(i===11)return grid();
+    if(i===13)return mini('Voces en movimiento contrario','C3 D3 E3 F3/C4 B3 A3 G3')
+   }
+   if(index===3&&i===8)return staff(k,['E4','F4','G4'])+mini('Mi–Fa · 1 semitono / Fa–Sol · 2','E4 F4 G4');
+   return staffLab(k)
+  }
+  if(index===5){
+   if(i===10)return training();
+   if([3,6,8].includes(i))return (i===3?staff('sol',['F#4','F#4','G4','F#4'],true,false,['♯'])+playBtn('▶ Cruzar la barra','F#4 F#4 G4 F#4 F4'):'')+memory();
+   if(i===4||i===5)return [false,true].map(b=>panel(b?'B · Con becuadro':'A · Sin becuadro',staff('sol',['F#4','G4',b?'F4':'F#4','G4'],true,false,['♯','',b?'♮':''])+playBtn('▶ '+(b?'B':'A'),b?'F#4 G4 F4 G4':'F#4 G4 F#4 G4'))).join('');
+   if(i===7)return staff('sol',['F#4','F5','F#4','F5'],true,false,['♯'])+playBtn('▶ Fa4 y Fa5','F#4 F5 F#4 F5');
+   return panel('Altura MIDI = natural + estado','<p>♭ −1 &nbsp; ♮ 0 &nbsp; ♯ +1</p>')+alterations()
+  }
+  if(i===12)return training();
+  if(i===8)return grid();
+  if(i===6)return grand();
+  if(i===7)return mini('Original','C4 E4 G4 E4 C4')+mini('Una octava arriba','C5 E5 G5 E5 C5');
+  if(i===9)return mini('Tres registros','C3 E3 G3 C4 E4 G4 C5 E5 G5');
+  if(i===11)return [220,440].map(f=>panel(f+' Hz · armónicos',row(range(f===220?12:6,1).map(j=>'<span style="color:var(--'+(f*j%440?'muted':'mint')+')">'+f*j+'</span>').join('')))).join('')+'<p>En verde, los múltiplos de 440 Hz.</p>';
+  if(i===1||i===2)return panel('La3 · 220 Hz'+ ' / La4 · 440 Hz',wave(57)+wave(69)+row([1,2,3,4,5,6].map(j=>playBtn('La'+j+' · '+(55*2**(j-1))+' Hz','A'+j)).join(''))+playBtn('▶ Comparar','A3 A4'));
+  return (i===10?panel('Periodo y longitud de onda','<p>T = 1 / f · λ = 343 / f · r = 2<sup>1/12</sup></p>'):'')+register()
+ }
+ function grand(){
+  return panel('Gran pentagrama · Do central','<svg viewBox="0 0 288 175"><path d="M12 22Q3 22 6 70Q8 82 1 87Q8 92 6 104Q3 151 12 151" fill="none" stroke="#8cc6ff" stroke-width="2"/>'+
+  range(2).map(i=>range(5).map(j=>'<path d="M16 '+(22+i*78+j*13)+'H284" stroke="#8195b2"/>').join('')).join('')+
+  '<text x="20" y="53" fill="currentColor">Sol</text><text x="20" y="130" fill="currentColor">Fa</text><path d="M129 87h30" stroke="white"/>'+
+  [132.5,87,41.5].map((y,i)=>'<ellipse cx="'+(76+i*68)+'" cy="'+y+'" rx="8" ry="5" fill="#80efc6"/>').join('')+'</svg>'+row(['C3','C4','C5'].map(n=>playBtn('▶ '+latin(n),n)).join('')))
+ }
+ function evaluateQuiz(){
+  const n=questions.findIndex((_,i)=>progress[i]==null),correct=questions.filter((q,i)=>q[2]===progress[i]).length;
+  return panel(correct+' de '+questions.length+' correctas','<progress max="'+questions.length+'" value="'+correct+'"></progress>'+
+   questions.map(([q,opts,key,msg],i)=>i>n&&n>=0?'':'<fieldset><legend>'+(i+1)+'. '+q+'</legend>'+opts.map((o,j)=>button('answer'+i+'-'+j,o,(progress[i]!=null?'disabled ':'')+selected(progress[i]===j))).join('')+
+    (progress[i]!=null?'<p role="status">'+(progress[i]===key?'✓ Correcto. ':'Revisa tu respuesta. ')+(msg||'Respuesta correcta · '+opts[key])+'</p>':'')+'</fieldset>').join('')+
+   (n<0?'<p>Resultado · '+Math.round(100*correct/questions.length)+' %</p>':'')+button('retry','Repetir evaluación'))
+ }
+ function goals(){
+  const checked=state().checks||[],pct=Math.round(100*chapter.goals.filter((_,i)=>checked[i]).length/chapter.goals.length);
+  return panel('Mi progreso · '+pct+' %','<progress value="'+pct+'" max="100"></progress>'+chapter.goals.map((g,i)=>'<label class="tvGoal"><input type="checkbox" data-goal="'+i+'" '+(checked[i]?'checked':'')+'>'+g+'</label>').join('')+
+   (pct===100?'<p>✓ Reto completado</p>':'')+'<small>Autoevaluación personal. La ruta sigue acreditando las pruebas de oído y edición.</small>')+panel('Idea clave','<p>'+chapter.idea+'</p>')
+ }
+ function draw(){
+  const focus=root.contains(document.activeElement)?document.activeElement.dataset.tv:null;
+  playingScore=null;
+  const [heading,body]=chapter.steps[step],tabs=['Guía','7 ejemplos','Prueba','Reto'];
+  if(index===3||index===4)tabs.push('Claves');
+  const controls='<div class="tvChips">'+tabs.map((name,i)=>button('tab'+i,name,selected(i===tab))).join('')+'</div>';
+  const nav=row(button('prev','←','aria-label="Paso anterior" '+(step?'':'disabled'))+'<select aria-label="Paso" data-change="step">'+options(chapter.steps.map(([h],i)=>(i+1)+' · '+h),step)+'</select>'+button('next','→','aria-label="Paso siguiente"'));
+  const tempo=row('<label>Tempo <input data-change="tempo" type="number" min="40" max="220" value="'+bpm+'"> BPM</label>'+button('stop','■ Parar'));
+  root.innerHTML='<div class="tag">Senior Visual · '+item.num+' / 40</div>'+controls+(tab<2||tab===4?tempo:'')+'<output id="tvMessage" role="status"></output>'+
+    (tab===0?nav+widget()+'<div class="tvLesson"><h3>'+heading+'</h3>'+body+'</div>'+button('next',step===chapter.steps.length-1?'Ver los ejemplos →':'Siguiente paso →'):
+     tab===1?showExamples():tab===2?evaluateQuiz():tab===3?goals():references());
+  if(focus)root.querySelector('[data-tv="'+focus+'"]')?.focus({preventScroll:true})
+ }
+ const initialSigns=()=>[1,null,0,null,null,null,null,null];
+ function loadStep(){
+  const p=[60,60,60,67,53,65,69][index];
+  view={p,clef:index===4?'fa':'sol',flat:false,pos:6,base:index===5?3:0,delta:1,signs:initialSigns(),hide:false};
+  if(motifs[index]){
+   resetGrid();
+   const prior=state().grid;
+   if(Array.isArray(prior)&&prior.length===view.grid.length&&prior.every(col=>Array.isArray(col)&&col.length<=(index===1?13:1)&&col.every(p=>Number.isInteger(p)&&(index===4?p>=43&&p<=60:p>=60&&p<=72)))){
+    view.grid=clone(prior);
+    if(Number.isInteger(state().offset)&&Math.abs(state().offset)<=12)view.offset=state().offset
+   }
+  }
+  if(index===6&&step===4)view.p=60;
+  if(index===1&&step===6)view.p=44;
+  if(index===2&&step===6)view.base=5;
+  round=null
+ }
+ function open(){
+  index=ids.indexOf(item.id);root.hidden=index<0;root.replaceChildren();
+  if(root.hidden)return;
+  chapter=chapters[index];questions=chapter.quiz;progress=state().answers??=[];
+  tab=0;step=chapter.steps[state().step]?state().step:0;example=0;bpm=item.bpm;
+  loadStep();draw()
+ }
+ function navigate(to){
+  stop();
+  if(to>=chapter.steps.length)tab=1;
+  else step=Math.max(0,to);
+  state().step=step;save();loadStep();draw();root.scrollIntoView({block:'start'})
+ }
+ root.onchange=e=>{
+  const el=e.target,{change,sign,goal}=el.dataset,x=Number(el.value);
+  if(change==='step')return navigate(x);
+  stop();
+  if(change==='tempo'){
+   bpm=Math.max(40,Math.min(220,Math.round(x||item.bpm)));el.value=bpm;
+   if(index===0&&tab===0)root.querySelector('.tvPanel').outerHTML=pulse();
+   return
+  }
+  if(sign!=null)view.signs[+sign]=x?x-2:null;
+  if(goal!=null){
+   (state().checks??=[])[+goal]=el.checked;save();
+   draw();root.querySelectorAll('[data-goal]')[+goal].focus({preventScroll:true});return
+  }
+  if(change==='base')view.base=x;
+  if(change==='pc')view.p=view.p-view.p%12+x;
+  if(change==='oct')view.p=(x+2)*12+view.p%12;
+  draw();
+  if(['base','pc','oct'].includes(change))hear(parse(change==='base'?pitch(keys(abc[x]+'4')[0]+view.delta):pitch(view.p)),'Registro')
+ };
+ root.onkeydown=e=>{
+  if(e.target.matches('g[data-tv]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+ };
+ root.onclick=async e=>{
+  const el=e.target.closest('[data-tv]');if(!el||el.disabled)return;
+  const action=el.dataset.tv,[,cmd,suffix]=/^([a-zA-Z]+)(.*)$/.exec(action),n=Number(suffix);
+  if(cmd==='play')return hear(parse(el.dataset.score),el.textContent.replace('▶ ',''));
+  if(cmd==='hear'){
+   // Count in through the empty first bar, without writing clicks into the MIDI clip.
+   const score=index===0?[...playingScore,parse('H!58 H!44 H!44 H!44')[0]]:playingScore;
+   return hear(score,active)
+  }
+  if(cmd==='stop')return stop();
+  if(cmd==='drag')return message('Arrastra este botón a la línea de tiempo o pulsa Insertar y ver.');
+  if(cmd==='place'&&inStudio){stop();notifyStudio({insertScore:payload()});return}
+  if(cmd==='midi'){
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([makeMidi(playingScore,bpm)],{type:'audio/midi'}));
+   a.download='Vigilio '+item.num+' · '+active+'.mid';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);return
+  }
+  if(cmd==='listenRound'){
+   const which=round;await hear(parse(which.score),'Escucha');
+   const current=generation;
+   if(round===which&&player&&round.choice===undefined)player.addEventListener('ended',()=>{
+    if(current!==generation||round!==which||round.choice!==undefined||!root.querySelector('[data-tv="listenRound"]')||player)return;
+    round.played=true;root.querySelectorAll('[data-tv^="guess"]').forEach(b=>b.disabled=false);message('Elige tu respuesta.')
+   },{once:true});return
+  }
+  if(cmd==='prev'||cmd==='next')return navigate(step+(cmd==='prev'?-1:1));
+  stop();let sound;
+  if(cmd==='tab'){tab=n;loadStep()}
+  if(cmd==='level')example=[0,3,5][n];
+  if(cmd==='example')example=n;
+  if(cmd==='bpm')bpm=n;
+  if(cmd==='flat')view.flat=!!n;
+  if(cmd==='key'||cmd==='oct'){
+   const keyboardMode=tab===0&&(index===1&&step<5||index===2);
+   if(cmd==='oct')view.p=Math.max(24+view.p%12,Math.min(96+view.p%12,view.p+12*n));
+   else view.p=keyboardMode?Math.max(60,Math.min(72,n)):n;
+   sound=view.p
+  }
+  if(cmd.startsWith('clef')&&Object.hasOwn(clefs,cmd.slice(4))){
+   view.clef=cmd.slice(4);
+   view.p=keys(natural(clefs[view.clef][2]))[0];sound=view.p
+  }
+  if(cmd==='up'||cmd==='down'){
+   const base=clefs[view.clef][1],lo=tab===4?base-2:index===3?28:18,hi=tab===4?base+10:index===3?40:28;
+   view.p=keys(natural(Math.max(lo,Math.min(hi,degree(pitch(view.p))+(cmd==='up'?1:-1)))))[0];sound=view.p
+  }
+  if(cmd==='pos')view.pos=Math.max(0,Math.min(8,view.pos+n));
+  if(cmd==='resetPos')view.pos=6;
+  if(cmd==='hide')view.hide=!view.hide;
+  if(cmd==='delta'){view.delta=n;sound=keys(abc[view.base]+'4')[0]+n}
+  if(cmd==='signature')view.signature=!view.signature;
+  if(cmd==='resetSigns'){view.signs=initialSigns();view.signature=false}
+  if(cmd==='motif')resetGrid(n);
+  if(cmd==='empty')view.grid=view.grid.map(()=>[]);
+  if(cmd==='cell'){
+   const [p,j]=suffix.split('-').map(Number),col=view.grid[j];
+   if(col.includes(p))col.splice(col.indexOf(p),1);
+   else{if(index!==1)col.length=0;col.push(p);sound=p+view.offset}
+  }
+  if(cmd==='shift')view.offset=n?Math.max(-12,Math.min(12,view.offset+n*(index===1?1:12))):0;
+  if(['cell','shift','empty','motif'].includes(cmd)){state().grid=clone(view.grid);state().offset=view.offset;save()}
+  if(cmd==='guess'&&round.choice===undefined&&(round.reading||round.played)){
+   round.choice=n;state().streak=n===round.correct?Math.min(10,(state().streak||0)+1):0;save()
+  }
+  if(cmd==='another'){if(state().streak===10){state().streak=0;save()}nextRound()}
+  if(cmd==='answer'){const [i,j]=suffix.split('-').map(Number);progress[i]=j;save()}
+  if(cmd==='retry'){progress=state().answers=[];save()}
+  const scroll=root.querySelector('.tvCells,.tvStaff')?.scrollLeft;
+  draw();if(scroll&&root.querySelector('.tvCells,.tvStaff'))root.querySelector('.tvCells,.tvStaff').scrollLeft=scroll;
+  if(cmd==='answer')root.querySelector('fieldset:last-of-type')?.scrollIntoView({block:'nearest'});
+  if(cmd==='retry')root.scrollIntoView({block:'start'});
+  if(sound)hear(parse(pitch(sound)),view.hide?'Escucha':names(sound,view.flat))
+ };
+ return {open,clear,message}
+})();
 function openLesson(id){
  stop();item=lessons.find(l=>l.id===(typeof id==='string'?id:location.hash.slice(1)))||lessons[0];
- setupDownbeat();setupAccents();setupKit();setupPulseLab();setupTieLab();setupFigures();
+ visualCourse.open();setupDownbeat();setupAccents();setupKit();setupPulseLab();setupTieLab();setupFigures();
  const group=item.group;
  $('levels').replaceChildren(...levels.map(g=>{
   const b=document.createElement('button');b.textContent=g.title+' · '+g.rows.length;b.setAttribute('aria-pressed',g===group);
@@ -1668,6 +2994,7 @@ if(inStudio){
   if(e.source!==parent||e.origin!==(location.protocol==='file:'?'null':location.origin)||e.data?.type!=='vdTheory')return;
   const {action,value}=e.data;
   if(action==='stop')stop();
+  if(action==='feedback')visualCourse.message(value);
   if(action==='lesson')go(lessons.find(l=>l.id===value));
   if(action==='move'&&Math.abs(value)===1)go(lessons[lessons.indexOf(item)+value]);
   if(action==='level'){

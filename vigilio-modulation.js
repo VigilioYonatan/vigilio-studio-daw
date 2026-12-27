@@ -1,4 +1,4 @@
-/* Vigilio Modulation v286 */
+/* Vigilio Modulation v287 */
 window.VigilioMod=(()=>{
  'use strict';
  const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));

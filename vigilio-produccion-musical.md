@@ -3788,6 +3788,14 @@ Vigilio decodifica únicamente las muestras elegidas en el navegador. Las que in
 - **BODE.** MONO IN centra la entrada procesada y conserva la rama directa. Delay y Blur aceptan cero. Para una entrada inmediata deja también Feed a cero. Con SSB en mezcla parcial prueba `bodeAlignSsb: 1` para compensar las 255 muestras de la transformación.
 - **Ritmo.** En Arp, Rand baraja las notas por ciclos de forma repetible. Cambia la posición de la nota de entrada para probar otra secuencia. En Shaper 3B, una división 1/4 sigue la negra del mapa de tempo. A 120 BPM ocupa 500 ms y a 60 BPM ocupa un segundo. Usa el modo ms si quieres una duración fija.
 
+## Academy 01 · Teoría musical interactiva
+
+En Tutorial (Alt+U) abre la ruta de Teoría musical, nivel Básico, clases 14 a 20. La guía recuerda el paso. Prueba los controles y resuelve la evaluación sin tocar el proyecto. En las clases 17 y 18 abre Claves para situar Do4 en Sol, Fa, alto y tenor. El reto personal se guarda aparte de las pruebas de oído y edición de la ruta.
+
+En 7 ejemplos elige entre tres básicos, dos intermedios y dos avanzados. Escucha el motivo, descarga MIDI o arrastra el botón al compás de destino en el arreglo. En una pantalla táctil usa Insertar y ver. Con el transporte detenido y en 4/4 se crea una pista Synth independiente y se abre el Piano Roll. La inserción por botón empieza en el compás 1. El proyecto conserva su tempo y usa el timbre de la pista nueva. Deshacer retira la copia. Los laboratorios de las clases 15, 18 y 20 también permiten llevar tus motivos al arreglo.
+
+En la clase 14 compara la entrada directa con El último + a 60 BPM. La cuenta de cuatro guía la preescucha. El clip contiene solo el motivo. Comprueba que Sol3 entra en la última corchea y Do4 cae en el siguiente uno.
+
 ## Academy 04 · Producción avanzada
 
 En Tutorial → 04 → Production Lab, academyProduction aparece en get_project_summary únicamente al compartir con MCP. Lee id, slot (G0–G5), chain, objective y latest. La medición es de la última escucha, no de la canción abierta. Propón una comparación reversible con una sola variable y un criterio auditivo. Las tomas se pierden al cambiar de clase o de fuente. Recomienda guardar el WAV antes de salir. La receta JSON conserva la cadena y el motivo de G0.
