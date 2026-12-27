@@ -1,4 +1,4 @@
-/* Academy v290 */
+/* Academy v291 */
 // Shared level recap. The lessons, goals and checks come from the active catalogue.
 window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop}){
  const key='vigilio.review.1.'+id;
@@ -15,6 +15,7 @@ window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop}){
  :host{display:block;min-width:0;overflow-wrap:anywhere;color:inherit;font:inherit}
  section{padding:12px;margin:8px 0;border-radius:10px;border:1px solid #516278;background:#111e2e;color:#edf4ff;line-height:1.5}
  summary{cursor:pointer;font-weight:600;color:#89edcf;padding:9px 0}
+ .memory{display:block;margin:3px 0 0 1em;color:#edf4ff;font-weight:400;line-height:1.45}
  h3,p{margin:6px 0}h3{color:#8ae8d2;font-size:1.1em}
  button,textarea{font:inherit;background:#1c3046;color:inherit;border:1px solid #506883;padding:7px;border-radius:6px;margin:3px 3px 3px 0;max-width:100%;cursor:pointer}
  button:hover,button:focus-visible{border-color:#91ffd8}
@@ -44,8 +45,9 @@ window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop}){
  node('h3','Repaso y evaluación',page);
  items.forEach((r,i)=>{
   const d=node('details','',page),summary=node('summary','',d);
-  const label=()=>summary.textContent=(state['ok'+i]?'✓ ':'')+(i+1)+' · '+r.title;label();
-  node('p',r.goal,d);
+  const heading=node('span','',summary);
+  node('span',r.goal,summary).className='memory';
+  const label=()=>heading.textContent=(state['ok'+i]?'✓ ':'')+(i+1)+' · '+r.title;label();
   if(r.example)node('p',r.example,d);
   if(r.task&&r.task!==r.goal)node('small',r.task,d);
   const [question,choices,reason]=r.quiz||['¿Qué idea corresponde a esta clase?',Array.from({length:Math.min(3,items.length)},(_,j)=>items[(i+j)%items.length].goal),r.example||r.goal];

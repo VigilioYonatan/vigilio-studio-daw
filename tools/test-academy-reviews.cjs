@@ -15,7 +15,16 @@ const assert=require('node:assert/strict');
   let ex=0,links=0;
   for(const id of ['base-28',...levels.map(g=>'resumen-'+g.id)]){
    openLesson(id);
-   if(id!=='base-28')links+=box.querySelectorAll('[data-tv^=returnLesson]').length;
+   if(id!=='base-28'){
+    const cards=Array.from(box.querySelectorAll('summary .tvTakeaway'));
+    if(cards.length!==item.group.rows.length-1)throw Error('Faltan ideas en '+id);
+    cards[0].closest('details').parentElement.open=true;
+    cards.forEach((c,i)=>{
+     if(!c.offsetHeight||c.closest('details').open||!c.textContent.trim()||c.textContent!==item.group.rows[i].recap)
+      throw Error('Resumen oculto o incorrecto '+id+' '+i);
+    });
+    links+=box.querySelectorAll('[data-tv^=returnLesson]').length
+   }
    for(const bars of [4,8,16]){
     click('span'+bars);
     if(box.querySelector('.tvHead')?.dataset.length!=bars*4)throw Error(id+' duration');
@@ -58,6 +67,9 @@ const assert=require('node:assert/strict');
    const t=await r.locator('h3').first().textContent();assert.ok(t.includes('Resumen'),t);
    assert.ok(!/undefined|NaN|\[object Object\]/.test(await r.innerText()),t);
    assert.ok(await r.locator('details').count()>=2);
+   const memories=r.locator('summary .memory');
+   assert.equal(await memories.count(),await r.locator('details').count());
+   assert.ok(await memories.evaluateAll(nodes=>nodes.every(n=>n.textContent.trim().length>0)),t);
    await r.locator('details button').first().evaluate(b=>b.click())
   }
  };
