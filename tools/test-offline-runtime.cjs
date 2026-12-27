@@ -2,7 +2,7 @@
 const {chromium}=require('./studio-test-page.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const root=path.resolve(__dirname,'..');
-const mime={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.md':'text/plain;charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json','.svg':'image/svg+xml'};
+const mime={'.wasm':'application/wasm','.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.md':'text/plain;charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json','.svg':'image/svg+xml'};
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://127.0.0.1');
  const name=url.pathname.slice('/studio/'.length)||'index.html',file=path.resolve(root,name);
@@ -28,6 +28,19 @@ const server=http.createServer((req,res)=>{
    return [!!navigator.serviceWorker.controller,!!window.vdProductionGuide,!!window.VigilioCapture,!!window.vdWavExport];
   });
   assert.deepEqual(available,[true,true,true,true]);
+  for(const format of ['mp3','flac']){
+   const bytes=await page.evaluate(format=>new Promise((resolve,reject)=>{
+    const worker=new Worker('./vigilio-codecs.js');
+    worker.onerror=e=>reject(Error(e.message));
+    worker.onmessage=({data})=>{
+     if(data.error){worker.terminate();reject(Error(data.error))}
+     else if(data.blob){worker.terminate();resolve(data.blob.size)}
+     else worker.postMessage(new ArrayBuffer(4096*4));
+    };
+    worker.postMessage({format,sr:48000,bits:16,kbps:192,total:4096});
+   }),format);
+   assert.ok(bytes>42);
+  }
   assert.deepEqual(errors,[]);
   console.log('Offline start, guide, recorder and WAV module OK');
  }finally{

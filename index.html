@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v266">
+<meta name="vigilio-release" content="v268">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -8307,10 +8307,13 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
    <div class="vd-exp-grid">
     <label><span data-i18n="expM.range">Rango a Renderizar</span><select id="vdExpRange"><option value="all" data-i18n="expM.rAll">Proyecto Completo</option><option value="loop" data-i18n="expM.rLoop">Región de Loop Activa</option><option value="selection">Selección de Arrangement</option></select></label>
     <label><span data-i18n="expM.mode">Modo de Salida</span><select id="vdExpMode"><option value="master" data-i18n="expM.mMaster">Master Final (Con Limitador)</option><option value="premaster" data-i18n="expM.mPre">Premaster (Sin Limitador)</option><option value="stems" data-i18n="expM.mStems">Stems Individuales (Todas las Pistas)</option><option value="track" data-i18n="expM.mTrack">Pista seleccionada (Solo Pista)</option><option value="bus" data-i18n="expM.mBus">Grupo / Bus seleccionado (Aux Stem)</option></select></label>
+    <label><span>Archivo · stems en WAV</span><select id="vdExpFormat"><option value="wav">WAV</option><option value="flac">FLAC · sin pérdida</option><option value="mp3">MP3 · 16 bits de entrada</option></select></label>
+    <label style="display:none"><span>MP3 · kbps</span><select id="vdExpKbps"><option>128</option><option>192</option><option>256</option><option selected>320</option></select></label>
     <label><span data-i18n="expM.bits">Profundidad / Formato</span><select id="vdExpBits"><option value="16">16-bit PCM</option><option value="24" selected>24-bit PCM</option><option value="32">32-bit Float IEEE</option></select></label>
     <label><span data-i18n="expM.sr">Frecuencia de Muestreo</span><select id="vdExpSr"><option value="44100">44.1 kHz</option><option value="48000" selected>48.0 kHz</option><option value="96000">96.0 kHz</option></select></label>
     <label><span data-i18n="expM.tail">Cola de Efectos (Reverb/Delay)</span><select id="vdExpTail"><option value="0" data-i18n="expM.t0">0 seg (Exacto)</option><option value="1">1 seg</option><option value="2" selected>2 seg</option><option value="4">4 seg</option></select></label>
     <div style="display:grid;gap:4px;align-content:center">
+     <label class="row" style="display:none" title="Decodifica el archivo en memoria para verificar la sonoridad y los picos"><input id="vdExpVerify" type="checkbox" checked> Medir archivo codificado</label>
      <label class="row"><input id="vdExpDither" type="checkbox" role="switch" checked> <span data-i18n="expM.dither">Dither TPDF (en 16/24-bit)</span></label>
      <label class="row"><input id="vdExpNorm" type="checkbox" role="switch"> <span data-i18n="expM.norm">Normalizar pico al techo Master</span></label>
      <label class="row"><input id="vdExpZipStems" type="checkbox" role="switch" checked> <span>Stems en un ZIP</span></label>
@@ -44574,23 +44577,38 @@ async function exportMasterWavInternal(bits=16,targetSr=SR,opts={}){
 
 async function downloadRenderedMaster(rendered,bits,targetSr,opts={}){
  const {chans}=rendered;
- const report={...rendered.report,bits,dither:bits!==32&&opts.dither!==false};
+ const format=opts.format||'wav';
+ if(format==='mp3')bits=16;
+ const report={...rendered.report,bits,format,dither:bits!==32&&opts.dither!==false};
+ if(format==='mp3')report.kbps=opts.kbps||320;
  window.__vdLastExportReport=report;
  if(bits!==32&&!report.limiterEnabled&&report.truePeakDb>0){
   if(!opts.onStage)toast('La salida supera 0 dBTP. Usa 32-bit float o baja el nivel antes de exportar a PCM entero.',{kind:'warn'});
   return {...report,blocked:true};
  }
  const slug=s=>String(s||'pista').toLowerCase().replace(/[^a-z0-9]+/g,'-');
- const suffix=report.mode==='track'?('track-'+slug(report.targetLabel)):report.mode==='bus'?('bus-'+slug(report.targetLabel)):(report.premaster?'premaster':('master-'+bits+'bit-'+(targetSr/1000+'k')));
- const filename=`${(opts.projectName||'vigilio-daw').toLowerCase().replace(/\s+/g,'-')}-${suffix}.wav`;
+ const suffix=report.mode==='track'?('track-'+slug(report.targetLabel)):report.mode==='bus'?('bus-'+slug(report.targetLabel)):(report.premaster?'premaster':('master-'+(format==='mp3'?report.kbps+'kbps':bits+'bit')+'-'+(targetSr/1000+'k')));
+ const filename=`${(opts.projectName||'vigilio-daw').toLowerCase().replace(/\s+/g,'-')}-${suffix}.${format}`;
  if(opts.onStage){opts.onStage('encode');await vdYieldSlice();}
- const wav=await encodeExportWav(chans,targetSr,bits,{dither:report.dither,renderSeed:report.renderSeed,checkCurrent:opts.checkCurrent},opts.onStage?(percent=>opts.onStage('encode',percent)):null);
+ let wav;
+ if(format!=='wav'){
+  await VigilioRuntime.load('export');
+  wav=await window.vdEncodeDelivery(chans,targetSr,bits,{...opts,dither:report.dither,renderSeed:report.renderSeed},{_detRand,encodeWavChannels});
+  if(opts.verify!==false){
+   opts.onStage?.('measure');
+   report.encoded=await window.vdCheckDelivery(wav,targetSr,opts.signal);
+   report.overCeiling=report.encoded.truePeakDb>(report.ceilDb??0)+.01;
+  }
+ }else wav=await encodeExportWav(chans,targetSr,bits,{dither:report.dither,renderSeed:report.renderSeed,checkCurrent:opts.checkCurrent},opts.onStage?(percent=>opts.onStage('encode',percent)):null);
  opts.checkCurrent?.();
+ opts.signal?.throwIfAborted();
  downloadBlob(wav,filename);
+ if(report.overCeiling)toast('El archivo codificado supera el techo. Revisa el True Peak.',{kind:'warn'});
  window.vdInteractionEvent?.('export');
  const grStr=report.gainReductionDb>0.05?` · GR -${report.gainReductionDb.toFixed(1)}dB`:'';
- const tpStr=` · TP ${report.truePeakDb.toFixed(1)} dB${grStr} · LUFS ${report.lufsI.toFixed(1)} · ${report.clippedSamples} clips`;
- toast(`${report.targetLabel} (${bits}-bit · ${Math.round(targetSr/1000)} kHz)${tpStr}`,{silent:true});
+ const measured=report.encoded||report;
+ const tpStr=` · ${measured.truePeakDb.toFixed(1)} dBTP${grStr} · LUFS ${measured.lufsI.toFixed(1)} · ${measured.clippedSamples} clips`;
+ toast(`${report.targetLabel} (${format==='mp3'?report.kbps+' kbps':bits+'-bit'} · ${targetSr/1000} kHz)${tpStr}`,{silent:true});
  return opts.onStage?{...report,filename}:report;
 }
 
@@ -44724,10 +44742,12 @@ async function exportSelectedEditedClipWavInternal(bits=24,targetSr=SR,editor=fa
 }
 
 function readExportModalCfg(){
+ const format=$('vdExpMode')?.value==='stems'?'wav':$('vdExpFormat')?.value||'wav';
  return {
+  format,kbps:Number($('vdExpKbps')?.value||320),verify:$('vdExpVerify')?.checked!==false,
   range:$('vdExpRange')?.value||'all',
   mode:$('vdExpMode')?.value||'master',
-  bits:parseInt($('vdExpBits')?.value||'24',10),
+  bits:format==='mp3'?16:parseInt($('vdExpBits')?.value||'24',10),
   sr:parseInt($('vdExpSr')?.value||'48000',10),
   tailSec:parseFloat($('vdExpTail')?.value||'2'),
   dither:!!$('vdExpDither')?.checked,
@@ -44741,7 +44761,18 @@ function readExportModalCfg(){
  };
 }
 
+function syncExportFormat(){
+ const format=$('vdExpFormat');
+ if(!format)return;
+ const cfg=readExportModalCfg(),mp3=cfg.format==='mp3';
+ format.disabled=!!proExportJob||cfg.mode==='stems';
+ $('vdExpVerify').parentElement.style.display=cfg.format==='wav'?'none':'';
+ $('vdExpKbps').parentElement.style.display=mp3?'':'none';
+ $('vdExpBits').parentElement.style.display=mp3?'none':'';
+ $('vdExpDownloadBtn').querySelector('span').textContent='Descargar '+cfg.format.toUpperCase();
+}
 function updateExportChainSummary(){
+ syncExportFormat();
  const el=$('vdExpChainSummary'); if(!el)return;
  const cfg=readExportModalCfg();
  el.textContent='Cadena: '+describeExportProcessing(cfg.mode,cfg.includeReturns)+(cfg.range==='selection'?' · Selección de Arrangement':cfg.range==='loop'?' · Solo rango Loop':' · Proyecto completo');
@@ -44778,7 +44809,7 @@ function proExportStatus(key='',detail='',progress=null,eta=null){
   error:['expM.failed','Error al exportar']
  };
  const label=strings[key];
- const caption=label?(window.vdT?.(...label)||label[1]):'';
+ const caption=key==='encode'&&readExportModalCfg().format!=='wav'?'Codificando '+readExportModalCfg().format.toUpperCase()+'…':label?(window.vdT?.(...label)||label[1]):'';
  const text=detail===''?caption:caption+' · '+detail;
  if(node.textContent!==text)node.textContent=text;
  panel.classList.toggle('hidden',!caption);
@@ -44806,6 +44837,7 @@ function updateProExportControls(){
  const modal=$('vdExportModal'), busy=!!proExportJob;
  if(!modal)return;
  modal.querySelectorAll('.vd-exp-grid input,.vd-exp-grid select').forEach(el=>{el.disabled=busy;});
+ syncExportFormat();
  $('vdExpAnalyzeBtn').disabled=busy;
  $('vdExpDownloadBtn').disabled=!!(proExportJob?.download||proExportJob?.controller.signal.aborted);
  const cancel=$('vdExpCancelBtn');
@@ -44863,6 +44895,8 @@ async function runProAudioExport(download){
   return;
  }
  const cfg=readExportModalCfg(), key=proExportRenderKey(cfg), project=P;
+ if(cfg.format==='flac'&&cfg.bits===32)return proExportStatus('error','FLAC admite 16 o 24 bits. Para 32 float usa WAV.');
+ if(cfg.format==='mp3'&&cfg.sr>48000)return proExportStatus('error','MP3 admite 44,1 o 48 kHz.');
  const job={download,percent:0,eta:null,controller:new AbortController()};
  proExportJob=job;
  updateProExportControls();
@@ -44928,7 +44962,10 @@ async function runProAudioExport(download){
   }else{
    const result=await downloadRenderedMaster(rendered,cfg.bits,cfg.sr,opts);
    if(result.blocked)proExportStatus('clip');
-   else proExportStatus('download',result.filename,100);
+   else{
+    const a=result.encoded;
+    proExportStatus('download',result.filename+(a?' · '+a.lufsI.toFixed(1)+' LUFS-I · '+a.truePeakDb.toFixed(2)+' dBTP'+(result.overCeiling?' · Supera el techo':''):''),100);
+   }
   }
  }catch(error){
   if(P!==project||proExportRenderKey(cfg)!==key)proExportRender=null;
@@ -59449,6 +59486,7 @@ function openMasterDspLab(){return openFxEngineLab('Master DSP Lab',measureMaste
 function openMasteringLab(){
  window.VigilioMastering.open({
   panel:studioPanel,project:()=>P,render:renderMasterAudioBuffer,download:downloadRenderedMaster,
+  saveReport:report=>downloadBlob(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),'vigilio-master.json'),
   reference:()=>$('vdReferenceLab')?.click(),chain:()=>window.__vdOpenMasterDevices(),
   audit:openMasterDspLab,playing:()=>playbackState.playing||playbackState.recording,
   update:values=>{
@@ -74005,11 +74043,84 @@ function vdGrooved(c,spec=c.grooveSpec){
   return {...n,s,d:Math.max(.01,d),v:clamp(v,1,127)};
  });
 }
+// Local, deterministic accompaniment. Keep user notes and expression untouched in melody mode.
+function vdCompose(notes,span,bar,opt,scale,rand,put){
+ const {root,op,grid,velocity}=opt,auto=op==='harmonize',pulsed=op==='chordBass'||op==='chordArp';
+ const period=bar*Number(opt.period||1),count=Math.ceil(span/period);
+ if(!Number.isFinite(count)||count<1||count>2048||(pulsed&&(!(grid>0)||span/grid>8192)))throw Error('Reduce la duración o aumenta la rejilla.');
+ if(auto&&!notes.length)throw Error('Añade una melodía al clip para armonizar.');
+ const prog=String(opt.degrees??'1 4 5 1').trim().split(/[ ,;]+/).map(Number);
+ if(opt.seventh&&scale.length<7&&op!=='chordBass')throw Error('Usa una escala de siete notas para construir séptimas.');
+ if(!auto&&(!prog.length||prog.length>64||prog.some(x=>!Number.isInteger(x)||x<1||x>scale.length)))
+  throw Error('Usa de 1 a 64 grados entre 1 y '+scale.length+'.');
+ const pitch=d=>root+scale[d%scale.length]+12*Math.floor(d/scale.length);
+ const chords=scale.map((_,i)=>[0,2,4,...(opt.seventh&&op!=='chordBass'?[6]:[])].map(d=>pitch(d+i)));
+ const melody=Array.from({length:count},()=>[]);
+ if(auto){
+  let events=0;
+  for(const n of notes){
+   for(let i=Math.max(0,Math.floor(n.s/period));i<count&&i*period<n.s+n.d;i++){
+    if(++events>200000)throw Error('Selecciona una frase más corta.');
+    melody[i].push(n);
+   }
+  }
+ }
+ let last=[],prev=-1;
+ const labels=[];
+ const accents=()=>Math.round((rand()*2-1)*(opt.variation||0));
+ for(let i=0;i<count;i++){
+  const start=i*period,end=Math.min(span,start+period),active=melody[i];
+  let degree=prog[i%prog.length]-1;
+  if(auto){
+   let best=-Infinity;
+   for(let k=0;k<chords.length;k++){
+    let score=k===0 ? .13:0;
+    if(k===prev)score+=.06;
+    for(const n of active){
+     const weight=(Math.min(end,n.s+n.d)-Math.max(start,n.s))/period*(n.v||90)/100;
+     const j=chords[k].findIndex(p=>(p-n.p)%12===0);
+     score+=weight*(j===0?1.3:j>=0?1:-.5);
+    }
+    if(score>best){best=score;degree=k}
+   }
+  }
+  prev=degree;
+  const chord=chords[degree],bass=chord[0]-12;
+  const top=auto?active.reduce((m,n)=>Math.min(m,n.p-1),127):127;
+  let voicing=null,cost=Infinity;
+  for(let inv=0;inv<(opt.leading?chord.length:1);inv++){
+   const base=chord.map((_,j)=>chord[(j+inv)%chord.length]+(j+inv>=chord.length?12:0));
+   for(let oct=-11;oct<=10;oct++){
+    const low=base[0]+12*oct;
+    if(low<0||base.at(-1)+12*oct>top)continue;
+    const dist=last.length&&opt.leading?base.reduce((s,p,k)=>s+Math.abs(p+12*oct-last[k]),0):0;
+    const weight=last.length&&opt.leading ? .16:1;
+    const rank=dist+Math.abs(low-(auto?root-12:chord[0]))*weight+inv*.3;
+    if(rank<cost){cost=rank;voicing=base.map(p=>p+12*oct)}
+   }
+  }
+  if(!voicing)throw Error('No hay registro MIDI libre debajo de la melodía.');
+  last=voicing;
+  if(i<12)labels.push(detectChordName(chord.map(p=>({p}))));
+  const seq=opt.pattern||'up';
+  const order=seq==='down'?[...voicing].reverse():seq==='bounce'?voicing.concat(voicing.slice(1,-1).reverse()):voicing;
+  const step=pulsed?grid:period;
+  for(let j=0;start+j*step<end;j++){
+   const s=start+j*step+(j%2?step*(opt.swing||0)/100:0);
+   if(s>=end)break;
+   const ps=op==='chordBass'?[bass+(j%2&&opt.fifth?chord[2]-chord[0]:0)]:
+    op==='chordArp'?[order[seq==='random'?Math.floor(rand()*order.length):j%order.length]]:voicing;
+   const duration=Math.min(end-s,start+(j+1)*step-s,step*(opt.gate||90)/100);
+   for(const p of ps)put({p,s,d:duration,v:velocity+accents()-(j?8:0),prob:100});
+  }
+ }
+ return labels.join(' → ')+(count>12?' …':'');
+}
 function vdMidiDraft(c,opt){
  const {op,amount,grid,seed,root,scale,steps,pulses,rotation,velocity}=opt;
  const rand=vdSeed(seed),span=c.len*getClipTimeSigMetrics(c,P).stepsPerBar;
  const notes=c.notes.map(n=>({...n})).sort((a,b)=>a.s-b.s||a.p-b.p);
- const intervals={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],dorian:[0,2,3,5,7,9,10],pent:[0,3,5,7,10]}[scale];
+ const intervals={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],dorian:[0,2,3,5,7,9,10],harmonic:[0,2,3,5,7,8,11],mixolydian:[0,2,4,5,7,9,10],pent:[0,3,5,7,10]}[scale];
  const pitch=i=>root+intervals[i%intervals.length]+Math.floor(i/intervals.length)*12;
  const out=[],seen=new Set();
  function put(n){
@@ -74018,7 +74129,11 @@ function vdMidiDraft(c,opt){
   const s=clamp(n.s,0,Math.max(0,span-.01));
   out.push({...n,s,d:Math.min(span-s,Math.max(.01,n.d)),v:clamp(Math.round(n.v),1,127)});
  }
- if(['euclid','motif','chords','arp'].includes(op)){
+ if(['progression','harmonize','chordBass','chordArp'].includes(op)){
+  const summary=vdCompose(notes,span,getClipTimeSigMetrics(c,P).stepsPerBar,opt,intervals,rand,put);
+  if(op==='harmonize')for(const n of notes)out.push(n);
+  opt.describe?.(summary);
+ }else if(['euclid','motif','chords','arp'].includes(op)){
   const pattern=Array.from({length:steps},()=>Math.floor(rand()*intervals.length));
   if(span/grid>8192)throw Error('Usa un intervalo más corto o un Grid mayor.');
   for(let i=0;i*grid<span;i++){
@@ -74902,7 +75017,7 @@ function vdProduction(tab='groove',focus=getPrimarySelectedClip()){
   }
   const multi=tab==='edit',clips=multi?[c,...P.clips.filter(x=>x!==c&&selected.has(x.id)&&x.kind==='midi')]:[c];
   text(multi?'Selecciona varios clips en el arreglo. El primero aparece en verde. Desmarca para proteger una capa.':'La propuesta sustituirá las notas del clip. Usa la semilla para recuperar un motivo.');
-  const op=choice('op',multi?'Transformar':'Generar',multi?{transpose:'Transponer',velocity:'Velocity',quantize:'Cuantizar',human:'Humanizar',strum:'Rasgueo',ratchet:'Repeticiones',reverse:'Reversa',legato:'Legato',invert:'Inversión',clean:'Retirar duplicados'}:{euclid:'Ritmo euclidiano',motif:'Motivo',chords:'Acordes',arp:'Arpegio'});
+  const op=choice('op',multi?'Transformar':'Generar',multi?{transpose:'Transponer',velocity:'Velocity',quantize:'Cuantizar',human:'Humanizar',strum:'Rasgueo',ratchet:'Repeticiones',reverse:'Reversa',legato:'Legato',invert:'Inversión',clean:'Retirar duplicados'}:{euclid:'Ritmo euclidiano',motif:'Motivo',chords:'Acordes',arp:'Arpegio',progression:'Progresión por grados',harmonize:'Armonizar melodía',chordBass:'Bajo armónico',chordArp:'Arpegio armónico'});
   grid();seed();num('root','Nota raíz MIDI',60,0,127);
   if(multi){
    const amt=num('amount','Cantidad',1,-48,48);
@@ -74917,24 +75032,47 @@ function vdProduction(tab='groove',focus=getPrimarySelectedClip()){
     b.disabled=!!P.tracks[x.track].frozen;b.onchange=()=>b.checked?locked.delete(x.id):locked.add(x.id);
    });
   }else{
-   choice('scale','Escala',{minor:'Menor natural',major:'Mayor',dorian:'Dórico',pent:'Pentatónica menor'});
+   choice('scale','Escala',{minor:'Menor natural',major:'Mayor',dorian:'Dórico',harmonic:'Menor armónica',mixolydian:'Mixolidio',pent:'Pentatónica menor'});
    num('velocity','Velocity',105,10,127);num('steps','Pasos',16,1,64);num('pulses','Pulsos activos',7,1,64);num('rotation','Rotación',0,0,63);
   }
+  if(!multi){
+   field('degrees','Grados',Object.assign(document.createElement('input'),{value:'1 4 5 1',maxLength:192}));
+   choice('period','Compases por acorde',[['0.25','¼'],['0.5','½'],['1','1'],['2','2'],['4','4']],'1');
+   bool('seventh','Séptimas');bool('leading','Conducir voces',true);
+   choice('pattern','Dirección',{up:'Ascendente',down:'Descendente',bounce:'Ida y vuelta',random:'Aleatoria'});
+   bool('fifth','Alternar quinta');num('swing','Swing %',0,0,45);
+   num('gate','Duración %',90,5,100);num('variation','Variación de intensidad',4,0,32);
+   const adapt=()=>{
+    const mode=op.value,bass=mode==='chordBass',arp=mode==='chordArp',auto=mode==='harmonize',smart=bass||arp||auto||mode==='progression';
+    const visibility={steps:!smart,pulses:!smart,rotation:!smart,grid:!smart||bass||arp,degrees:smart&&!auto,
+     period:smart,seventh:smart&&!bass,leading:smart&&!bass,pattern:arp,fifth:bass,swing:bass||arp,gate:smart,variation:smart};
+    for(const [name,visible] of Object.entries(visibility)){
+     const el=q('#vp-'+name);el.disabled=!visible;el.parentElement.style.display=visible?'':'none';
+    }
+    text(auto?'Conserva la melodía y añade acordes debajo según duración e intensidad. Aplica una sola vez al original.':
+     smart?'Escribe grados separados por espacios. La progresión se repite hasta el final y sustituye el contenido del clip.':
+     'La propuesta sustituirá las notas del clip. Usa la semilla para recuperar un motivo.');
+   };
+   op.onchange=()=>{adapt();fields.oninput?.()};adapt();
+  }
+  let harmony='';
   const drafts=v=>clips.map((x,i)=>{
    if(multi&&!v['layer'+i])return x.notes;
    if(x.midiLink)throw Error('Usa Hacer único en '+x.name+' para no alterar copias vinculadas.');
    if(x.loopClip||x.offset)throw Error('Consolida el loop o recorte antes de editar el contenido completo.');
-   const notes=vdMidiDraft(x,{...v,grid:+v.grid});
+   const notes=vdMidiDraft(x,{...v,grid:+v.grid,describe:s=>harmony=s});
    if(!notes.length&&x.notes.length)throw Error('La operación eliminaría todas las notas de '+x.name);
    return notes;
   });
   refresh(v=>{
+   harmony='';
    const a=v.view==='arr'?Math.min(...clips.map(x=>x.start)):0;
    const offset=x=>v.view==='arr'?x.start-a:0;
    roll(drafts(v).map((ns,i)=>ns.map(n=>{
     const k=getClipTimeSigMetrics(clips[i],P).stepsPerBar;
     return {...n,s:n.s/k+offset(clips[i]),d:n.d/k};
    })),Math.max(...clips.map(x=>offset(x)+x.len)));
+   if(harmony)status.textContent+=' · '+harmony;
   });
   listen(v=>({...c,notes:drafts(v)[0]}));
   button(multi?'Aplicar selección':'Insertar MIDI',v=>{

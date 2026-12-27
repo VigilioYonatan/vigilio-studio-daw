@@ -692,6 +692,18 @@ Con el transporte detenido, abre **Remix Lab** desde el editor o el menú de un 
 - **Edición**. Prueba una curva de afinación de 0 a −2 semitonos con preservación de formantes, o atenúa una franja espectral dentro de la región. El cruce de loop superpone los extremos y acorta el resultado. Preescucha antes de consolidar. Se conserva el original. Una región parcial genera una pista silenciada, mientras que procesar el clip completo silencia el original.
 - **Fuentes**. Inicia el motor local para Demucs. Dos, cuatro o seis fuentes dependen del modelo. El desglose opcional extrae señal vocal lateral, percusión aguda y ambiente lateral cuando existe la fuente correspondiente. Son estimaciones por estéreo y dinámica. Una segunda voz centrada puede quedar en la voz principal. Comprueba el residual de suma, el ataque y la pareja más correlacionada antes de insertar. Que la suma coincida no demuestra que los stems estén aislados.
 
+### Composición asistida · v267
+
+En **Producción → Generar MIDI**, usa un clip de cuatro compases y prueba **Progresión por grados** con raíz MIDI 60, escala mayor, grados 1 4 5 1 y un compás por acorde. Activa Conducir voces y escucha la propuesta antes de insertarla. Usa los mismos grados en otro clip para crear Bajo armónico o Arpegio armónico. La semilla conserva las variaciones de intensidad y dirección aleatoria.
+
+**Armonizar melodía** conserva las notas y busca acordes por registro, duración e intensidad dentro de la escala seleccionada. Trabaja sobre una copia si quieres probar varias versiones. Volver a armonizar el mismo resultado incluiría las voces añadidas en el análisis. Los demás generadores sustituyen las notas.
+
+### Entrega de audio · v268
+
+**Exportar** permite descargar WAV, FLAC de 16 o 24 bits y MP3 a 44,1 o 48 kHz. Para conservar un premáster flotante usa WAV de 32 bits. Los stems continúan en WAV. El análisis posterior de FLAC y MP3 mide el archivo decodificado localmente. Si el MP3 supera el techo previsto, deja más margen y vuelve a medir.
+
+En **Mastering Lab**, analiza un rango, elige un objetivo de sonoridad para consultar el ajuste estimado y compara el resultado con el margen de pico disponible. La sugerencia no modifica la ganancia. Exporta la misma prueba en distintos formatos y descarga Informe JSON para conservar las mediciones de la última entrega.
+
 ### Mastering Lab · v236
 
 Con el transporte detenido, abre **Mastering Lab** y selecciona proyecto, loop o selección. Ajusta la frecuencia, la resolución y la cola. **Analizar sin guardar** procesa el máster sin crear un archivo. **Exportar prueba WAV** guarda esa misma toma. Las mediciones corresponden al audio previo al dither. Vuelve a medir el archivo final en **Códec** para verificar los picos después de cuantizar o de codificar en otra aplicación. Usa el mismo rango y la misma cola para comparar.
@@ -2021,7 +2033,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1246 parámetros de 50 familias en v266. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1246 parámetros de 50 familias en v268. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 

@@ -152,6 +152,16 @@ function ffmpeg(args,pcm){
  const file=await download;
  const wav=fs.readFileSync(await file.path());
  assert.equal(wav.toString('ascii',0,4),'RIFF');
+ await lab.getByLabel('Archivo',{exact:true}).selectOption('mp3');
+ const mp3=page.waitForEvent('download',{timeout:12000});
+ await button('Exportar prueba MP3').click();
+ assert.match((await mp3).suggestedFilename(),/\.mp3$/);
+ const json=page.waitForEvent('download',{timeout:5000});
+ await button('Informe JSON').click();
+ const delivery=JSON.parse(fs.readFileSync(await (await json).path(),'utf8'));
+ assert.equal(delivery.delivery.format,'mp3');
+ assert.ok(Number.isFinite(delivery.delivery.encoded.truePeakDb));
+ await lab.getByLabel('Archivo',{exact:true}).selectOption('wav');
  await button('Códec').click();
  await lab.locator('input[type=file]').setInputFiles({name:'master.wav',mimeType:'audio/wav',buffer:wav});
  await lab.getByText(/master.wav ·/).waitFor();

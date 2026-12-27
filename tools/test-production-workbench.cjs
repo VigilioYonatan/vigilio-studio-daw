@@ -32,6 +32,16 @@ async function run(){
    check(mpe.notes[1].channel===1&&mpe.midiExpression.length===9&&mpe.midiExpression.at(-1).data[1]===64,'MPE');
    const draft=test.vdMidiDraft(c,{op:'euclid',grid:1,steps:16,pulses:5,root:60,scale:'minor',seed:4,rotation:0,velocity:99});
    check(draft.length===5,'euclidean count');
+   const spec={op:'progression',grid:2,period:1,degrees:'1 4 5 1',leading:true,root:60,scale:'major',seed:7,velocity:90,variation:8};
+   const song={...c,len:4,notes:[{p:76,s:0,d:16,v:85,art:'legato'}]};
+   const harmony=test.vdMidiDraft(song,spec);
+   check(harmony.length===12&&harmony[0].p===60&&harmony[3].p===60,'voice leading');
+   const auto=test.vdMidiDraft(song,{...spec,op:'harmonize'});
+   check(auto.some(n=>n.p===76&&n.art==='legato')&&auto.every(n=>n.p<=76)&&song.notes.length===1,'preserve melody');
+   const ar={...spec,op:'chordArp',pattern:'random',swing:25};
+   const arp=test.vdMidiDraft(song,ar);
+   check(arp[1].s===2.5&&arp.every((n,i)=>!i||arp[i-1].s+arp[i-1].d<=n.s)&&JSON.stringify(arp)===JSON.stringify(test.vdMidiDraft(song,ar)),'reproducible swing');
+   check(test.vdMidiDraft(song,{...spec,op:'chordBass',fifth:true})[1].p===55,'bass fifth');
    const chord={...c,notes:notes.map(n=>({...n,s:1}))};
    const strum=test.vdMidiDraft(chord,{op:'strum',amount:10,grid:1,seed:1});
    check(strum.map(n=>n.s).join(',')==='1,1.1,1.2','strum across a chord');
@@ -80,6 +90,13 @@ async function run(){
   const dlg=p.locator('.vd-production');
   for(const tab of ['groove','takes','pitch','stems','mpe','follow','lanes','capture','write','print','freeze','edit']){
    await dlg.locator('[data-tab="'+tab+'"]').click();
+   if(tab==='write'){
+    await dlg.locator('#vp-op').selectOption('progression');
+    assert.match(await dlg.locator('[role=status]').innerText(),/notas/);
+    await dlg.locator('#vp-degrees').fill('9');
+    assert.equal(await dlg.locator('.vp-error').count(),1);
+    await dlg.locator('#vp-degrees').fill('1 4 5');
+   }
    assert.ok(await dlg.locator('h2').innerText());
    assert.equal(await dlg.locator('.vp-error').count(),0,tab);
   }

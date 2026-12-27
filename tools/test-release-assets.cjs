@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const assert=require('node:assert/strict');
 const root=path.join(__dirname,'..');
 const scope='https://example.test/vigilio-studio-daw/';
-const ctx={URL,self:{registration:{scope},addEventListener(){}}};
+const ctx={URL,crypto:require('node:crypto').webcrypto,self:{registration:{scope},addEventListener(){}}};
 const script=fs.readFileSync(path.join(root,'sw.js'),'utf8');
 const release=vm.runInNewContext(script+'\n;({verifyAsset,CORE_ASSETS,LESSONS,VERSION})',ctx);
 (async()=>{

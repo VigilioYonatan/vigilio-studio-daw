@@ -1,4 +1,4 @@
-/* Vigilio Remix v266 */
+/* Vigilio Remix v268 */
 window.VigilioRemix=(()=>{
  'use strict';
  // Pure worker tasks. Only disposable PCM copies are transferred.

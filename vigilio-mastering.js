@@ -1,4 +1,4 @@
-/* Vigilio Mastering v266 */
+/* Vigilio Mastering v268 */
 // This class is also serialized into the live processor and the export worker.
 // All buffers and filter coefficients are built on configuration, never per frame.
 window.VigilioMasterBands=class VigilioMasterBands{
@@ -399,9 +399,9 @@ window.VigilioMastering=(()=>{
     limRelease:p.limRelease??55,limLook:p.limLook??4,limAuto:p.limAuto??0,limGuard:p.limGuard??.12};
    bands=T.config(p.masterBands);dirty=false;
   }
-  function mark(){dirty=true;output.disabled=true;message('Ajustes pendientes. Aplica los cambios para escucharlos o analizarlos.',true)}
+  function mark(){dirty=true;output.disabled=json.disabled=true;message('Ajustes pendientes. Aplica los cambios para escucharlos o analizarlos.',true)}
   function clearAnalysis(){
-   data=null;output.disabled=true;
+   data=null;output.disabled=json.disabled=true;advice();
    cells.forEach(c=>{c.textContent='—';c.classList.remove('warn')});
    hist.setAttribute('aria-valuenow','50');hist.setAttribute('aria-valuetext','Sin análisis');events.replaceChildren();
    map.textContent=location.textContent=more.textContent='';
@@ -416,7 +416,7 @@ window.VigilioMastering=(()=>{
   }
   function actions(host){
    const buttons=bar(host);btn(buttons,'Aplicar al máster',save,true);
-   btn(buttons,'Descartar cambios',()=>{load();limitUI();bandsUI();output.disabled=busy||!data;message('Ajustes recuperados del proyecto.')});
+   btn(buttons,'Descartar cambios',()=>{load();limitUI();bandsUI();output.disabled=json.disabled=busy||!data;message('Ajustes recuperados del proyecto.')});
   }
   function limitUI(){
    lim.replaceChildren();lim.classList.add('hw-limiter');const controls=bar(lim);
@@ -540,32 +540,69 @@ window.VigilioMastering=(()=>{
     const res=await api.render(+bits.value,+rate.value,{range:range.value,tailSec:opts.tail,mode:'master',inspect:true,signal,checkCurrent:()=>signal.throwIfAborted(),
      onStage:(name,n)=>message(({prepare:'Preparando',render:'Procesando',measure:'Midiendo'})[name]+(n!=null?' · '+Math.round(n)+' %':''))});
     if(signal.aborted||!d.open)return;
-    data=res;comparison.textContent='';display();show(0);
+    data=res;comparison.textContent='';display();advice();show(0);
     message('Prueba terminada sin guardar. Exportar prueba utiliza este audio medido antes del dither.');
    }finally{abort=null;setBusy(false)}
   },true);
   const cancel=btn(tools,'Cancelar',()=>abort?.abort());cancel.hidden=true;
+  const delivery=bar(body);
+  tools.after(delivery);
+  const format=pick(delivery,'Archivo',{wav:'WAV',flac:'FLAC',mp3:'MP3'},'wav',()=>{
+   bitrate.parentElement.style.display=format.value==='mp3'?'':'none';
+   output.textContent='Exportar prueba '+format.value.toUpperCase();
+   comparison.textContent='';
+  });
+  format.setAttribute('aria-label','Archivo');
+  const bitrate=pick(delivery,'kbps',{128:'128',192:'192',256:'256',320:'320'},320);
+  bitrate.parentElement.style.display='none';
+  const target=pick(delivery,'Objetivo LUFS-I',{'-9':'−9','-12':'−12','-14':'−14','-16':'−16','-18':'−18','-23':'−23'},-14,advice);
+  const guide=add(delivery,'span');
+  function advice(){
+   if(!data){guide.textContent='';return}
+   const r=data.report,delta=+target.value-r.lufsI,room=r.ceilDb-r.truePeakDb;
+   guide.textContent=r.truePeakDb<=-80?'Sin señal suficiente.':'Ajuste estimado '+fmt(delta)+' dB · margen '+fmt(room)+' dBTP'+(delta>room+.01?' · excedería el techo':'');
+   guide.title='Orientativo. No cambia el nivel de la mezcla.';
+  }
+  const json=btn(delivery,'Informe JSON',()=>{
+   if(!data||dirty||busy)return;
+   api.saveReport({analysis:data.report,targetLufs:+target.value,delivery:data.delivery||null});
+  });
+  json.disabled=true;
+  const live=add(delivery,'span');
+  const watch=setInterval(()=>{
+   if(document.hidden||!d.open)return;
+   const m=api.playing()&&window.__s3uMeters;
+   live.textContent=m?'En vivo · pico '+fmt(m.peakDb)+' dB · '+fmt(m.lufs)+' LUFS aprox. · correlación '+fmt(m.corr):'';
+  },160);
+  d.addEventListener('close',()=>clearInterval(watch),{once:true});
   const output=btn(tools,'Exportar prueba WAV',async()=>{
    if(!data||busy||dirty)throw Error('Analiza la mezcla actual antes de guardar.');
    if(api.project()!==project)throw Error('El proyecto ha cambiado.');
-   setBusy(true);
+   abort=new AbortController();setBusy(true);
    try{
-    const result=await api.download(data,data.report.bits,data.report.sr,{projectName:project.name,dither:data.report.dither});
+    const result=await api.download(data,data.report.bits,data.report.sr,{format:format.value,kbps:+bitrate.value,projectName:project.name,dither:data.report.dither,signal:abort.signal});
+    if(!d.open||!data)return;
+    if(!result.blocked)data.delivery=result;
+    if(result.encoded){
+     const m=result.encoded;
+     message(format.value.toUpperCase()+' descargado · '+fmt(m.lufsI)+' LUFS-I · '+fmt(m.truePeakDb)+' dBTP · Δ '+fmt(m.truePeakDb-data.report.truePeakDb)+' dBTP'+(result.overCeiling?' · Supera el techo':''),result.overCeiling);
+     return;
+    }
     message(result?.blocked?'Archivo bloqueado por exceso de nivel.':'Se descargó el audio de la prueba.',!!result?.blocked);
-   }finally{setBusy(false)}
+   }finally{abort=null;setBusy(false)}
   });
   output.disabled=true;
   function setBusy(value){
    busy=value;
-   for(const x of [range,rate,bits,tail,draw,upload])x.disabled=value;
-   output.disabled=value||dirty||!data;cancel.hidden=!value||!abort;
+   for(const x of [range,rate,bits,tail,draw,upload,format,bitrate,target])x.disabled=value;
+   output.disabled=json.disabled=value||dirty||!data;cancel.hidden=!value||!abort;
   }
   for(const input of [range,rate,bits,tail])input.addEventListener('change',()=>{
    if(data){clearAnalysis();message('Rango o formato modificado. Vuelve a analizar.',true)}
   });
   add(codec,'b','Comprobar archivo codificado');
-  note(codec,'Selecciona un archivo local AAC, M4A, MP3 o WAV de la misma prueba. Se decodifica en este navegador y se vuelve a medir sin modificar el archivo.');
-  const upload=add(codec,'input');upload.type='file';upload.accept='.m4a,.mp3,.aac,.wav,audio/*';
+  note(codec,'Selecciona un archivo local AAC, M4A, MP3, FLAC o WAV de la misma prueba. Se decodifica en este navegador y se vuelve a medir sin modificar el archivo.');
+  const upload=add(codec,'input');upload.type='file';upload.accept='.m4a,.mp3,.aac,.wav,.flac,audio/*';
   const comparison=add(codec,'output');
   upload.onchange=async()=>{
    const f=upload.files[0];if(!f)return;
