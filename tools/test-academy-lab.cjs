@@ -21,12 +21,12 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
  assert.match(await q('#status').innerText(),/82/);
  await q('#before').click();
  await p.waitForFunction(()=>document.querySelector('#vdPractice').shadowRoot.querySelector('#metrics').textContent.includes('LUFS'));
- await q('input[type=range]').press('Home');
+ await q('#controls input[type=range]').press('Home');
  const dial=await q('.dial').boundingBox();
  await p.mouse.move(dial.x+20,dial.y+20);await p.mouse.down();await p.mouse.move(dial.x+20,dial.y-30);await p.mouse.up();
- assert(+await q('input[type=range]').inputValue()>0);
+ assert(+await q('#controls input[type=range]').inputValue()>0);
  await q('[type=number]').fill('82');await q('[type=number]').press('Enter');
- assert.equal(await q('input[type=range]').inputValue(),'82');
+ assert.equal(await q('#controls input[type=range]').inputValue(),'82');
  await q('#check').click();assert.match(await q('#status').innerText(),/ambas/);
  await q('#after').click();
  await p.waitForFunction(()=>document.querySelector('#vdPractice').shadowRoot.querySelector('#status').textContent.includes('evaluar'));
@@ -37,7 +37,7 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
  await q('#next').click();await q('#close').click();await lab.waitFor({state:'detached'});
  assert.equal((await snapshot())===initial,true,'practice changed project or live synth');
  await learn.click();assert.equal(await q('#unit').inputValue(),'sources');assert.equal(await q('#score').innerText(),'1 / 23');
- await q('#unit').selectOption('path');assert.equal(await q('input[type=range]').inputValue(),'82');
+ await q('#unit').selectOption('path');assert.equal(await q('#controls input[type=range]').inputValue(),'82');
  await q('#read').click();
  await p.locator('#vdLearn #lesson option').first().waitFor({state:'attached'});
  assert.equal(await p.locator('#vdLearn #lesson option').count(),100);
@@ -61,23 +61,25 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
  await touch.close();
  // Inject private test access in this page only, without a public DSP hook.
  const script=require('fs').readFileSync(require('path').join(__dirname,'../academy-lab.js'),'utf8');
- await p.addScriptTag({content:script.replace('window.vdPractice=function','window.labTest={units,render,values,match};window.vdPractice=function')});
+ await p.addScriptTag({content:script.replace('window.vdPractice=function','window.labTest={units,render,values,match,example,measured};window.vdPractice=function')});
  console.log(await p.evaluate(async()=>{
   const {units,values,render,match}=window.labTest;let total=0;
+  if(units.length!==77)throw Error('Expected 23 + 34 + 20 exercises');
   for(const u of units){
    const goal=values(u,true),a=await render(u,goal);
    for(const c of [...u.controls,null]){
-    const z=await render(u,c?{...goal,[c.key]:c.start}:values(u));
+    const z=!c&&u.vocal?labTest.measured(labTest.example()):await render(u,c?{...goal,[c.key]:c.start}:values(u));
     const [x,y]=match([a,z]);let d=0;
     for(const j of [0,1]){
      const X=x.buffer.getChannelData(j),Y=y.buffer.getChannelData(j);
-     for(let i=0;i<X.length;i++)d+=(X[i]*x.gain-Y[i]*y.gain)**2
+     for(let i=0;i<Math.max(X.length,Y.length);i++)d+=((X[i]??0)*x.gain-(Y[i]??0)*y.gain)**2
     }
     if(!(d>1e-7))throw Error('Inert control '+u.id+' / '+c?.key);
     if(!c){
      for(const side of [x,y]){
       const pcm=[0,1].map(j=>side.buffer.getChannelData(j).map(s=>s*side.gain));
-      const m=__vdAnalyzePcm(pcm,side.buffer.sampleRate);
+      const sr=side.buffer.sampleRate;
+      const m=__vdAnalyzePcm(pcm.map(x=>{const a=new Float32Array(Math.max(x.length,Math.ceil(sr*.45)));a.set(x);return a}),sr);
       if(!(Math.abs(m.lufsI-side.target)<.15&&m.truePeakDb< -1.95))throw Error(u.id+' / '+JSON.stringify([m.lufsI,side.target,m.truePeakDb]));
      }
     }else total++

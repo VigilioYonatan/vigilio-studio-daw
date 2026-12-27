@@ -701,6 +701,16 @@ Con el transporte detenido, abre **Remix Lab** desde el editor o el menú de un 
 - **Mezcla.** EQ Eight estéreo estático activa filtros planos al necesitarlos. La compensación de precisión calcula los tiempos en muestras por etapa y ruta. También se activa al usar auxiliares de la matriz. El retardo creativo y la latencia de la interfaz se miden aparte.
 - **Carga.** Para arreglos densos usa Preparar sintes y revisa el presupuesto de memoria. Compara cortes y diferencia entre el reloj de audio y el real. El número total de pistas del arreglo no indica cuántas suenan a la vez.
 
+### Talleres de diseño sonoro y vocal · v282
+
+En Alt+U → Aprender por herramienta → Vigilio Synth, selecciona la ruta de 03.5. Hay 23 ejercicios de fundamentos, 34 diseños de sonido y 20 ejercicios vocales. La evaluación requiere comparar A/B, ajustar los parámetros y responder la pregunta.
+
+- Talleres 31–39. En Construcción desde Init revisa la preparación del patch y las conexiones. Por ejemplo, en Wobble mueve el corte con LFO 1 y prueba 4 Hz a 120 BPM. Después crea una variación a 3 Hz. Usa WAV de B para exportar la escucha igualada a 44,1 kHz y 24 bits. Insertar B crea una pista nueva con el patch y su ejemplo MIDI. Es una acción explícita sobre el proyecto.
+- Proyecto 40. Nombra y guarda una variación de tres familias diferentes. Exporta el banco de Academy y vuelve a importarlo en Mi banco de presets. El JSON guarda controles de las recetas nativas, hasta 128 entradas. No contiene grabaciones.
+- Ruta 41–60. Usa la vocal sintética, abre audio local de hasta 12 MB o pulsa Grabar voz. Se usan hasta 8 segundos. Arrastra sobre la forma de onda para seleccionar. Las tomas se mantienen en memoria y se descartan al cerrar. Solo la inserción explícita del ejercicio 46 copia la muestra al proyecto.
+- En 45 compara el tono y los formantes por separado. En 46 la tecla MIDI 60 es la raíz asignada a la muestra. En 52 elige una vocal estable y exporta un ciclo de 2048 muestras en WAV flotante. En 55 el vocoder usa 16 bandas y Boca aproxima por software el color de un talkbox.
+- En 56 imprime B como nueva fuente. En 59 dibuja el recorrido con los valores inicial y final de formantes. En 60 conserva la generación, ajusta la cadena, escucha A y B y exporta B antes de evaluar. Toma inicial recupera el audio de partida.
+
 ### Laboratorio de diseño sonoro · v280
 
 Abre Academy con Alt+U y elige Aprender por herramienta. También puedes usar el birrete de la cabecera del dispositivo. La biblioteca reúne 920 clases y 150 temas instrumentales. El filtro por herramienta sugiere títulos relacionados. Selecciona Todas las clases para quitarlo.
@@ -2073,7 +2083,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1246 parámetros de 50 familias en v280. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1246 parámetros de 50 familias en v282. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v280">
+<meta name="vigilio-release" content="v282">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -65586,6 +65586,7 @@ window.vdAcademyTools={
  identityArchive:(signal,writable=null)=>new VdawZipStreamWriter({signal,writable}),
  masterSource:()=>limitMasterPcm.toString(),
  masterWav:encodeWavChannels,
+ vocalTransform:(pcm,sr,options,signal)=>VigilioRemix.run('transform',pcm,sr,{reverse:false,xf:0,p1:0,p2:0,form:0,protect:true,db:0,mode:'phase',ratio:1,marks:[],...options},signal,[iteratePhaseStretch,warpRatio,buildWarpTimeMap,stretchChannelsOLA]),
  async masterSelection(signal,first=false){
   if(playbackState.playing||playbackState.recording||playbackState.preparing)throw Error('Detén el transporte primero.');
   const renderState=captureAudioRender(),project=renderState.project;

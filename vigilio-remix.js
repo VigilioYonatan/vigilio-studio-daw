@@ -1,4 +1,4 @@
-/* Vigilio Remix v280 */
+/* Vigilio Remix v282 */
 window.VigilioRemix=(()=>{
  'use strict';
  // Pure worker tasks. Only disposable PCM copies are transferred.
@@ -178,13 +178,17 @@ window.VigilioRemix=(()=>{
   }
   if(mode==='repitch'){
    if(len!==n||marks.length)ch=resample(ch,len,i=>map(i/(len-1))*(n-1));
-  }else if(p1||p2||form||mode==='phase'&&(marks.length||len!==n)){
+  }else if(p1||p2||form||opt.formEnd||mode==='phase'&&(marks.length||len!==n)){
    const a=2**(p1/12),b=2**(p2/12),total=(a+b)/2;
    const frames=Math.max(2,Math.round(len*total));
    const norm=u=>u*(a+(b-a)*u/2)/total;
    const rev=u=>a===b?u:2*u*total/(a+Math.sqrt(a*a+2*(b-a)*u*total));
    // The source map stays in timeline coordinates while pitch varies.
-   const envelope=!p1&&!p2&&!form?1:u=>(protect?a+(b-a)*rev(u):1)/2**(form/12);
+   const endForm=Number.isFinite(opt.formEnd)?opt.formEnd:form;
+   const envelope=!p1&&!p2&&!form&&!endForm?1:u=>{
+    const t=rev(u);
+    return (protect?a+(b-a)*t:1)/2**((form+(endForm-form)*t)/12)
+   };
    const proc=iteratePhaseStretch(ch,frames,[],envelope,sr,u=>map(rev(u)));
    let item=proc.next();while(!item.done)item=proc.next();ch=item.value;
    if(a!==1||b!==1)ch=resample(ch,len,i=>norm(i/len)*frames);
