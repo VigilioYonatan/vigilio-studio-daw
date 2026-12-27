@@ -1,4 +1,4 @@
-/* Academy v282 */
+/* Academy v284 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -57,7 +57,8 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <nav><button id="one">01 · Teoría musical</button><button id="two">02 · Composición</button></nav>
 <nav><button id="arr">03 · Arreglo</button><button id="sound">03.5 · Diseño</button><button id="production">04 · Producción</button></nav>
 <nav><button id="mixing">05 · Mixing</button><button id="mastering">06 · Mastering</button><button id="remixing">07 · Remix</button><button id="identity">08 · Identidad</button></nav>
-<nav><button id="workflow">09 · Workflow y finalización</button><button id="mastery">10 · Dominio musical</button></nav><nav><button id="openLab">Aprender por herramienta · Laboratorio 03.5</button></nav><section id="masteryHost" hidden></section><div id="standardCourse">
+<nav><button id="workflow">09 · Workflow y finalización</button><button id="mastery">10 · Dominio musical</button></nav><nav><button id="openLab">Aprender por herramienta · Laboratorio 03.5</button></nav>
+<nav><button id="mixWorkshop">05 · Talleres de mezcla</button><button id="masterWorkshop">06 · Talleres de mastering</button></nav><section id="masteryHost" hidden></section><div id="standardCourse">
 <nav id="theoryTabs" aria-label="Teoría musical" hidden><button id="routeCourse">Curso · 156</button><button id="routeWorkshops">Talleres · 24</button></nav>
 <div class="row"><select id="level" aria-label="Nivel"></select><select id="mode" aria-label="Modo"><option>Practicar</option><option>Aprender</option><option>Desafío</option><option>Repasar</option><option>Explorar</option></select></div>
 <select id="lesson" aria-label="Clase"></select>
@@ -111,7 +112,7 @@ const prefKey='vigilio.academy.1';
 let prefs={done:{},stars:{},steps:{},last:[0,0],alpha:100};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(prefKey)))}catch{}
 const save=()=>{try{localStorage.setItem(prefKey,JSON.stringify(prefs))}catch{$('score').textContent='Sin guardado local'}};
-const pending=new Set(),courses=[],levels=['Básico','Intermedio','Avanzado','Senior'];
+const pending=new Map(),courses=[],levels=['Básico','Intermedio','Avanzado','Senior'];
 let course=prefs.course||0,index=0,row,key,step=0,variant=0,shift=0,layer=-1,mode=0,clip=null,outlined;
 let missing=-1,ctx,bus,frame,nodes=[],ticket=0;
 const text=(id,v)=>$(id).textContent=v;
@@ -1180,14 +1181,27 @@ function switchCourse(n,legacy=false,entry=''){
  $('level').hidden=false;
  if(courses[n]){list(prefs.last[n]);return}
  $('lesson').replaceChildren(new Option('Cargando…'));$('content').hidden=true;root.querySelector('footer').hidden=true;
- if(pending.has(n))return;pending.add(n);
- const script=document.createElement('script');script.src='./academy-'+codes[n]+'.js';
- script.onerror=()=>{pending.delete(n);if(course===n&&!routeFrame)$('lesson').replaceChildren(new Option('Sin descarga · vuelve a pulsar el curso en línea',''));script.remove()};
- document.head.append(script)
+ requestCourse(n).catch(()=>{if(course===n&&!routeFrame)$('lesson').replaceChildren(new Option('Sin descarga · vuelve a pulsar el curso en línea',''))})
 }
+function requestCourse(n){
+ if(courses[n])return Promise.resolve();
+ if(pending.has(n))return pending.get(n);
+ const script=document.createElement('script');script.src='./academy-'+codes[n]+'.js';
+ const ready=new Promise((resolve,reject)=>{
+  script.onload=script.onerror=()=>{
+   pending.delete(n);script.remove();
+   if(courses[n])resolve();else reject(Error('No se pudo abrir el curso. Comprueba tu conexión e inténtalo de nuevo.'))
+  };
+ });
+ pending.set(n,ready);document.head.append(script);return ready
+}
+window.vdAcademyEngine=async n=>{
+ if(n!==5&&n!==6)throw Error('Curso no válido');
+ await requestCourse(n);
+ return (n===5?window.vdMix:window.vdMastering)({engineOnly:true})
+};
 window.vdCourse=data=>{
  const n=codes.indexOf(document.currentScript.src.match(/academy-([0-9.]+)\.js/)[1]);
- pending.delete(n);
  if(n===0){
   const path='BBBIIIIAAIIAIBBIBIIAIASS';
   data.forEach((r,i)=>r.level=path[i])
@@ -1209,6 +1223,8 @@ function toggle(){
  if(host.hidden){closeRoute();theory?.dispose?.();stop();theory=null;$('theory').replaceChildren();decoded=[];pack=null;ctx?.close().catch(()=>{});ctx=null;clearMark();$('video').open=false;host.classList.remove('through');return}
  size();switchCourse(course,workshops)
 }
+$('mixWorkshop').onclick=()=>window.vdOpenPractice('mixing');
+$('masterWorkshop').onclick=()=>window.vdOpenPractice('mastering');
 $('openLab').onclick=()=>window.vdOpenPractice('synth');
 window.vdPracticePause=()=>{if(!host.hidden)toggle()};
 window.vdPracticeJump=(n,i)=>{

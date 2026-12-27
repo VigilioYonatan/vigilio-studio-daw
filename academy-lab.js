@@ -1,4 +1,4 @@
-/* Academy v282 */
+/* Academy v284 */
 (()=>{
 'use strict';
 const catalog=[[-1,"base-1","Vibración y altura"],[-1,"base-2","Cuatro propiedades del sonido"],[-1,"base-3","Pulso y ritmo"],[-1,"base-4","Tempo y BPM"],[-1,"base-5","Compás y primer tiempo"],[-1,"base-6","Figuras y subdivisión"],[-1,"base-7","Silencios y espacio"],[-1,"base-8","Acentos musicales"],[-1,"base-9","Reconocer la batería"],[-1,"base-10","Binario y ternario"],[-1,"metro","Tres pulsos en 3/4"],[-1,"compuesto","Seis corcheas en 6/8"],[-1,"ligar","Puntillo, ligadura y nuevo ataque"],[-1,"base-11","Entrar antes del uno"],[-1,"base-12","Piano Roll y las 12 notas"],[-1,"base-13","Sostenidos y bemoles"],[-1,"sol","Leer en clave de Sol"],[-1,"fa","Leer en clave de Fa"],[-1,"becuadro","El becuadro y el alcance de una alteración"],[-1,"base-14","Octavas y frecuencia"],[-1,"base-15","Tonos y semitonos"],[-1,"base-16","Intervalos"],[-1,"distancia","Número y calidad de un intervalo"],[-1,"base-17","Escala mayor"],[-1,"armadura","La armadura de una tonalidad"],[-1,"base-18","Menor natural"],[-1,"base-19","Menor armónica"],[-1,"base-20","Menor melódica"],[-1,"base-21","Pentatónicas"],[-1,"base-22","Tonalidad y reposo"],[-1,"relativas","Tonalidades relativas y paralelas"],[-1,"quintas","Círculo de quintas y armaduras"],[-1,"base-23","Grados de la escala"],[-1,"transponer","Transportar sin cambiar la melodía"],[-1,"base-24","Acordes y tríadas"],[-1,"triadas","Cuatro tipos de tríada"],[-1,"base-25","Bajo, fondo y melodía"],[-1,"base-26","Frases de cuatro a dieciséis compases"],[-1,"base-27","Oído sin mirar"],[-1,"base-28","Proyecto · motivo DnB"],[-1,"inter-1","Campo armónico mayor"],[-1,"inter-2","Campo armónico menor"],[-1,"romanos","Cifrado romano en otra tonalidad"],[-1,"inter-3","Funciones y tensión"],[-1,"inter-4","Inversiones de tríadas"],[-1,"inter-5","Conducción de voces"],[-1,"inter-6","Séptimas"],[-1,"septimas","Séptima menor, semidisminuida y disminuida"],[-1,"inter-7","Sus2, sus4 y add9"],[-1,"inter-8","Registro y disposición abierta"],[-1,"inter-9","Cadencias"],[-1,"cadencia","Cadencia plagal y semicadencia"],[-1,"inter-10","Dominante secundaria"],[-1,"inter-11","Tres colores menores"],[-1,"inter-12","Dórico y eólico"],[-1,"inter-13","Frigio"],[-1,"inter-14","Lidio y jónico"],[-1,"inter-15","Mixolidio"],[-1,"inter-16","Locrio"],[-1,"inter-17","Intercambio modal"],[-1,"inter-18","Notas de paso y cromatismo"],[-1,"vecina","Bordadura y nota de paso"],[-1,"inter-19","Motivo y secuencia"],[-1,"inter-20","Pregunta y respuesta"],[-1,"inter-21","Contramelodía y pedal"],[-1,"inter-22","Síncopa"],[-1,"inter-23","Tresillos sobre una base binaria"],[-1,"inter-24","Swing y acentos"],[-1,"inter-25","Microtiming"],[-1,"inter-26","Ghost notes"],[-1,"inter-27","Agrupación 3+3+2"],[-1,"inter-28","Groove Dancefloor, Neuro y Halftime"],[-1,"inter-29","Breakbeat"],[-1,"inter-30","Bajo y armonía"],[-1,"inter-31","Cadena de dominantes"],[-1,"inter-32","Rearmonizar una melodía"],[-1,"inter-33","Inversión de contorno"],[-1,"inter-34","Oído · bajo frente a inversión"],[-1,"inter-35","Fraseo de 4, 8, 16 y 32 compases"],[-1,"inter-36","Proyecto · composición original"],[-1,"avanzado-1","Extensiones 9, 11 y 13"],[-1,"avanzado-2","Tensión y resolución por semitono"],[-1,"avanzado-3","Shell voicings y acordes sin raíz"],[-1,"avanzado-4","Armonía cuartal"],[-1,"avanzado-5","Acordes híbridos"],[-1,"avanzado-6","Dominante alterada"],[-1,"avanzado-7","Sustitución por tritono"],[-1,"avanzado-8","Disminuido de paso"],[-1,"avanzado-9","Napolitano en primera inversión"],[-1,"avanzado-10","Sexta aumentada italiana"],[-1,"avanzado-11","Mediantes cromáticas"],[-1,"avanzado-12","Modulación por acorde pivote"],[-1,"avanzado-13","Modulación directa"],[-1,"avanzado-14","Mezcla modal en mayor"],[-1,"avanzado-15","Frigio dominante"],[-1,"avanzado-16","Octatónica disminuida"],[-1,"avanzado-17","Tonos enteros"],[-1,"avanzado-18","Contrapunto y movimiento contrario"],[-1,"avanzado-19","Suspensión preparada 4–3"],[-1,"avanzado-20","Inversión y retrogradación"],[-1,"avanzado-21","Polimetría · tres contra cuatro"],[-1,"avanzado-22","Polirritmia 3 contra 4"],[-1,"avanzado-23","Ritmo armónico"],[-1,"avanzado-24","Proyecto · identidad DnB"],[-1,"senior-1","Rearmonizar por destino"],[-1,"senior-2","Dominantes con extensiones"],[-1,"senior-3","Sustituciones encadenadas"],[-1,"senior-4","Préstamos modales enlazados"],[-1,"senior-5","Reflexión cromática"],[-1,"senior-6","Bajo independiente"],[-1,"senior-7","Policordes por registro"],[-1,"senior-8","Una nota como ancla"],[-1,"senior-9","Movimiento paralelo"],[-1,"senior-10","Centro ambiguo"],[-1,"senior-11","Desarrollo temático"],[-1,"senior-12","Economía motívica"],[-1,"senior-13","Inversión y retrogradación combinadas"],[-1,"senior-14","Aumentación y disminución"],[-1,"senior-15","Dos voces con intención"],[-1,"senior-16","Tercera voz y espacio"],[-1,"senior-17","Melodía contra bajo"],[-1,"senior-18","Resolución diferida"],[-1,"senior-19","Melodía sobre fondo estático"],[-1,"senior-20","Identidad melódica"],[-1,"senior-21","Desplazamiento métrico"],[-1,"senior-22","Modulación métrica"],[-1,"senior-23","Relaciones 3 a 2, 4 a 3 y 5 a 4"],[-1,"senior-24","Polimetría aplicada"],[-1,"senior-25","Distribución euclidiana"],[-1,"senior-26","Compás asimétrico"],[-1,"senior-27","Microtiempo controlado"],[-1,"senior-28","Breakbeat y golpes fantasma"],[-1,"senior-29","Mitad y doble de sensación"],[-1,"senior-30","Percepción del primer pulso"],[-1,"senior-31","Mapa de una canción"],[-1,"senior-32","Transcribir una melodía"],[-1,"senior-33","Transcribir acordes"],[-1,"senior-34","Reconstruir un bajo"],[-1,"senior-35","Analizar capas"],[-1,"senior-36","Componer con límites"],[-1,"senior-37","Una idea en dos contextos"],[-1,"senior-38","Construir una firma"],[-1,"senior-39","Componer de oído"],[-1,"senior-40","Proyecto · una pieza con intención"],[-1,"trucos-1","Anacrusa de una corchea"],[-1,"trucos-2","Pregunta EDM de cuatro compases"],[-1,"trucos-3","Nota pivote en el hook"],[-1,"trucos-4","Hueco antes del drop"],[-1,"trucos-5","Bajo que esquiva el Kick"],[-1,"trucos-6","Snare de arrastre DnB"],[-1,"trucos-7","Respuesta de bajo Neuro"],[-1,"trucos-8","Acordes abiertos Liquid"],[-1,"trucos-9","Falso doble tiempo"],[-1,"trucos-10","Cambio de tercera tardío"],[-1,"trucos-11","Melodía escondida en acordes"],[-1,"trucos-12","Última vuelta con aire"],[0,0,"Campo armónico menor y mayor"],[0,1,"Funciones y tensión / reposo"],[0,2,"Inversiones de tríadas"],[0,3,"Voice leading · conducción de voces"],[0,4,"Séptimas y extensiones"],[0,5,"Sus2, sus4 y add9"],[0,6,"Voicings abiertos y registro"],[0,7,"Cadencias y dominante secundaria"],[0,8,"Menor natural, armónica y melódica"],[0,9,"Dórico vs eólico"],[0,10,"Frigio y tensión de semitono"],[0,11,"Intercambio modal"],[0,12,"Notas de paso y cromatismo"],[0,13,"Motivo, variación y secuencia"],[0,14,"Pregunta y respuesta"],[0,15,"Contramelodía y pedal"],[0,16,"Síncopa y desplazamiento"],[0,17,"Tresillos y subdivisiones"],[0,18,"Swing y acentos"],[0,19,"Agrupación 3+3+2 y polirritmia"],[0,20,"Groove Dancefloor / Neuro / Halftime"],[0,21,"Bajo y armonía: sub, riff y acordes"],[0,22,"Fraseo de 4, 8, 16 y 32 compases"],[0,23,"Proyecto final · composición original"],[1,0,"Brief musical y referencia"],[1,1,"Pulso, rejilla y frase"],[1,2,"Comenzar con una nota"],[1,3,"Motivo de 2 a 4 notas"],[1,4,"Tarareo a MIDI"],[1,5,"La célula rítmica"],[1,6,"Ritmo melódico y silencio"],[1,7,"Repetición con propósito"],[1,8,"Contorno y registro"],[1,9,"Saltos y pasos"],[1,10,"Registro y octavas"],[1,11,"Notas ancla y notas de paso"],[1,12,"Progresión desde el oído"],[1,13,"Melodía con dos acordes"],[1,14,"Melodía primero o acordes primero"],[1,15,"Bajo, sub y raíz"],[1,16,"Comenzar desde el bajo"],[1,17,"Arpegios y capas"],[1,18,"Pregunta y respuesta"],[1,19,"Frases de 2, 4, 8 y 16 compases"],[1,20,"Hook y acompañamiento"],[1,21,"Crear una idea sin preset musical"],[1,22,"Bloqueo creativo y restricciones"],[1,23,"Proyecto básico: loop de 8 compases"],[1,24,"Variación: conserva la identidad"],[1,25,"Secuencia melódica diatónica"],[1,26,"Desarrollo motívico: fragmentación"],[1,27,"Aumentación y disminución"],[1,28,"Composición horizontal y vertical"],[1,29,"Voice leading al servicio del hook"],[1,30,"Color: m7, maj7, sus y add9"],[1,31,"Tensión, resolución y nota objetivo"],[1,32,"Cambio de color modal práctico"],[1,33,"Contramelodía y pedal"],[1,34,"Hook secundario y relevo"],[1,35,"Síncopa, desplazamiento y microvariación"],[1,36,"Articulación y velocity"],[1,37,"Humanización controlada"],[1,38,"Ritmo armónico, densidad y registro"],[1,39,"Vocal chops como motivo"],[1,40,"Resampling como composición"],[1,41,"Tensión rítmica y silencio antes de llegada"],[1,42,"Dancefloor: hook y contraste"],[1,43,"Dancefloor: supersaws y melodía superior"],[1,44,"Neurofunk: riff, articulación y diálogo"],[1,45,"Llamada, respuesta y fill de bajo"],[1,46,"Neurofunk: riff de un tono y ritmo tonal"],[1,47,"Halftime: espacio y pulso percibido"],[1,48,"Halftime: espacio, pedal y respuesta"],[1,49,"Del loop a frases A/B y mini arreglo"],[1,50,"Variación de segundo drop"],[1,51,"Proyecto intermedio: identidad de drop"],[1,52,"Rearmonización · mismo hook, otro fondo"],[1,53,"Contrapunto · movimiento contrario"],[1,54,"Agrupación 3+3+2 sobre 4/4"],[1,55,"Modulación preparada · nuevo centro tonal"],[1,56,"Dominantes secundarias"],[1,57,"Intercambio modal · acorde prestado"],[1,58,"Cadencia deceptiva · desviar el reposo"],[1,59,"Aproximaciones cromáticas"],[1,60,"Pedal armónico · armonía móvil"],[1,61,"Guide tones · terceras y séptimas"],[1,62,"Inversión melódica de un motivo"],[1,63,"Retrogradación"],[1,64,"Desplazamiento métrico"],[1,65,"Expansión interválica"],[1,66,"Imitación canónica"],[1,67,"Contrapunto oblicuo"],[1,68,"Retardo preparado 4–3"],[1,69,"Voicing abierto y registro"],[1,70,"Polirritmia 3 contra 2"],[1,71,"Ostinato sobre frase variable"],[1,72,"Neurofunk · interlocking de riffs"],[1,73,"Dancefloor · contrahook por ventanas"],[1,74,"Halftime · frase desplazada"],[1,75,"Proyecto avanzado · desarrollo de un tema"],[1,76,"Firma musical · rasgo invariante"],[1,77,"Low-end como decisión compositiva"],[1,78,"Arco de energía · contraste por densidad"],[1,79,"Crítica asistida por IA · hipótesis y prueba"],[1,80,"Economía de notas · prueba de eliminación"],[1,81,"Composición por restricciones"],[1,82,"Dirección emocional · elección de tercera"],[1,83,"Análisis de referencias por función"],[1,84,"Memorabilidad · recuperación del motivo"],[1,85,"Jerarquía perceptiva · protagonista y fondo"],[1,86,"Contraste por registro entre secciones"],[1,87,"Arquitectura de frases · expectativa a largo plazo"],[1,88,"Espacio negativo · contraste de silencios"],[1,89,"Microvariación programada"],[1,90,"Segundo drop · variación del ancla"],[1,91,"Dancefloor Senior · llegada del hook"],[1,92,"Neurofunk Senior · puntuación del riff"],[1,93,"Halftime Senior · profundidad por respuesta"],[1,94,"Vocal chops · motivo reconocible"],[1,95,"Resampling como decisión de edición"],[1,96,"Protocolo A/B · una hipótesis a la vez"],[1,97,"Criterio editorial · decidir qué no entra"],[1,98,"Coautoría humano + IA · control de versiones"],[1,99,"Proyecto Senior · composición propia y entrega"],[2,0,"Composición vs. arreglo"],[2,1,"Arrangement View y línea de tiempo"],[2,2,"Compases, frases y bloques"],[2,3,"Anatomía de una canción DnB"],[2,4,"Intro"],[2,5,"Buildup"],[2,6,"Drop"],[2,7,"Breakdown"],[2,8,"Segundo drop y outro"],[2,9,"Entradas y salidas"],[2,10,"Densidad y espacio"],[2,11,"Del loop al primer arreglo"],[2,12,"Curva de energía"],[2,13,"Tensión y liberación"],[2,14,"Contraste entre secciones"],[2,15,"Jerarquía instrumental"],[2,16,"Automatizaciones de arreglo"],[2,17,"Transiciones y continuidad"],[2,18,"Fills y variaciones de batería"],[2,19,"Risers, impacts y downlifters"],[2,20,"Pre-drop y silencio estratégico"],[2,21,"Microvariaciones cada 4, 8 y 16"],[2,22,"Call and response entre capas"],[2,23,"Desarrollo del segundo drop"],[2,24,"Análisis y reconstrucción de referencias"],[2,25,"Proyecto completo DnB"],[2,26,"Arquitectura de frases de 16 y 32"],[2,27,"Desarrollo de un motivo a través de secciones"],[2,28,"Anticipaciones y pickups"],[2,29,"Falsos drops y expectativa"],[2,30,"Switch-up de groove"],[2,31,"Roll-out y salida del drop"],[2,32,"Capas de larga duración y continuidad"],[2,33,"Automatización por etapas"],[2,34,"Transición con material reciclado"],[2,35,"Contraste de registro entre secciones"],[2,36,"Capas de respuesta tímbrica"],[2,37,"Arreglo de 32 compases con restricciones"],[2,38,"Intro y outro para DJ"],[2,39,"Edición corta vs. versión club"],[2,40,"Arreglo Dancefloor: hook protagonista"],[2,41,"Arreglo Neurofunk: conversación de bajos"],[2,42,"Arreglo Halftime: espacio y peso"],[2,43,"Diagnóstico: drop sin impacto"],[2,44,"Diagnóstico: arreglo saturado"],[2,45,"Diagnóstico: arreglo monótono"],[2,46,"Proyecto Senior: Dancefloor"],[2,47,"Proyecto Senior: Neurofunk"],[2,48,"Proyecto Senior: Halftime"],[2,49,"Examen final: arreglo de 128 compases"],[3,0,"Flujo de señal"],[3,1,"Seno, triángulo, saw y square"],[3,2,"Frecuencia y pitch"],[3,3,"Semitonos"],[3,4,"Fine y cents"],[3,5,"Nivel y headroom"],[3,6,"Fase"],[3,7,"Random phase"],[3,8,"WT POS"],[3,9,"Unison"],[3,10,"Detune"],[3,11,"Blend y panorama"],[3,12,"Filtro low-pass"],[3,13,"Resonancia"],[3,14,"High-pass y band-pass"],[3,15,"Attack"],[3,16,"Decay"],[3,17,"Sustain"],[3,18,"Release"],[3,19,"Sub independiente"],[3,20,"Noise"],[3,21,"LFO básico"],[3,22,"Pluck inicial"],[3,23,"Sub inicial"],[3,24,"Wavetable morph"],[3,25,"Warp: bend"],[3,26,"Warp: FM"],[3,27,"Warp: AM"],[3,28,"Warp: RM"],[3,29,"Tres osciladores"],[3,30,"Routing de filtros"],[3,31,"Drive del filtro"],[3,32,"ENV 2 al filtro"],[3,33,"LFO rate"],[3,34,"LFO shape"],[3,35,"Matriz de modulación"],[3,36,"Macros"],[3,37,"Velocity"],[3,38,"Mono y portamento"],[3,39,"Distorsión"],[3,40,"Chorus"],[3,41,"Delay"],[3,42,"Reverb"],[3,43,"EQ del patch"],[3,44,"Compresión"],[3,45,"Reese bass"],[3,46,"Wobble bass"],[3,47,"Growl didáctico"],[3,48,"Supersaw lead"],[3,49,"Pad atmosférico"],[3,50,"Pluck con movimiento"],[3,51,"Patch completo A/B"],[3,52,"FM: índice y sidebands"],[3,53,"FM con envolvente"],[3,54,"Morph bipolar"],[3,55,"Modulación inversa"],[3,56,"Modulación combinada"],[3,57,"Filtros paralelos"],[3,58,"Notch móvil"],[3,59,"Resonancia modulada"],[3,60,"Estéreo modulado"],[3,61,"Unison por capas"],[3,62,"Ruido filtrado"],[3,63,"Transiente sintético"],[3,64,"Sub y armónicos audibles"],[3,65,"Saturación controlada"],[3,66,"Feedback de delay"],[3,67,"Delay a tempo"],[3,68,"Espacio y release"],[3,69,"Macro de transformación"],[3,70,"Resampling: captura"],[3,71,"Sample: reproducción externa"],[3,72,"Granular: práctica externa"],[3,73,"Spectral: práctica externa"],[3,74,"Multisample: práctica externa"],[3,75,"Patch avanzado integrado"],[3,76,"Diseño por referencia"],[3,77,"Reese oscuro"],[3,78,"Reese agresivo"],[3,79,"Growl vocal aproximado"],[3,80,"Bass metálico"],[3,81,"Bass staccato"],[3,82,"Wobble a 174 BPM"],[3,83,"Sub limpio de drop"],[3,84,"Supersaw con centro"],[3,85,"Lead expresivo"],[3,86,"Lead con glide"],[3,87,"Pluck brillante"],[3,88,"Pad de fondo"],[3,89,"Drone evolutivo"],[3,90,"Riser sintético"],[3,91,"Impact sintético"],[3,92,"Familia de presets"],[3,93,"Call and response tímbrico"],[3,94,"Control de densidad"],[3,95,"Diagnóstico de fase"],[3,96,"Diagnóstico de brillo"],[3,97,"Proyecto Dancefloor"],[3,98,"Proyecto Neurofunk"],[3,99,"Proyecto Halftime y examen final"],[4,0,"Flujo de señal y bypass"],[4,1,"Orden de efectos"],[4,2,"Gain staging creativo"],[4,3,"Layering por función"],[4,4,"Sub separado del midbass"],[4,5,"Paralelo y Dry/Wet"],[4,6,"Transiente y cuerpo"],[4,7,"Sampling: recortar y afinar"],[4,8,"Reverse y fades"],[4,9,"Slicing y reordenamiento"],[4,10,"Rack: macros y cadenas"],[4,11,"Resampling: primera generación"],[4,12,"Roar y saturación por etapas"],[4,13,"Saturn 2: saturación multibanda"],[4,14,"Multipass: separación por bandas"],[4,15,"Disperser: rotación de fase"],[4,16,"Notch móvil y vocalidad"],[4,17,"Flanger y comb"],[4,18,"Chorus y estéreo selectivo"],[4,19,"Shifter y ring modulation"],[4,20,"Corpus y resonancias metálicas"],[4,21,"OTT y compresión ascendente"],[4,22,"ShaperBox: ducking y formas"],[4,23,"Infiltrator: efectos secuenciados"],[4,24,"Delay como material rítmico"],[4,25,"Reverb y resampling atmosférico"],[4,26,"Redux y textura digital"],[4,27,"Granos y microslices"],[4,28,"Resampling multigeneración"],[4,29,"Neurofunk: banco de sílabas"],[4,30,"Dancefloor: capas de lead"],[4,31,"Halftime: espacio y movimiento"],[4,32,"Superslicer y edición creativa"],[4,33,"Procesamiento paralelo de drums"],[4,34,"Diagnóstico: bass embarrado"],[4,35,"Diagnóstico: falta de impacto"],[4,36,"Diseño por referencia y recreación"],[4,37,"IA como asistente de producción"],[4,38,"Proyecto PRO: cadena y resampling"],[4,39,"Examen Senior: producir y entregar"],[5,0,"Qué es Mixing y flujo de señal"],[5,1,"Gain staging y headroom"],[5,2,"Balance estático"],[5,3,"Panorama y espacio estéreo"],[5,4,"Frecuencias y espectro"],[5,5,"EQ: frecuencia, gain y Q"],[5,6,"Filtros HP, LP, shelf y bell"],[5,7,"Enmascaramiento"],[5,8,"Compresión: threshold y ratio"],[5,9,"Compresión: attack y release"],[5,10,"Saturación y armónicos"],[5,11,"Primera mezcla DnB"],[5,12,"Sidechain y ducking"],[5,13,"Fase, polaridad y cancelación"],[5,14,"Mezcla de kick y sub bass"],[5,15,"Mezcla de snare y transientes"],[5,16,"Mezcla de midbass y Reese"],[5,17,"Mezcla de leads y supersaws"],[5,18,"EQ dinámica"],[5,19,"Compresión multibanda"],[5,20,"Procesamiento paralelo"],[5,21,"Reverb y profundidad"],[5,22,"Delay y espacio rítmico"],[5,23,"Mid/Side y compatibilidad mono"],[5,24,"Grupos, buses y sends"],[5,25,"Proyecto de mezcla intermedia"],[5,26,"Control selectivo de resonancias"],[5,27,"Sidechain por bandas y Trackspacer"],[5,28,"Clipping controlado de drums"],[5,29,"Separación sub/midbass"],[5,30,"Compresión serial y de buses"],[5,31,"Gate y expansión"],[5,32,"Saturación multibanda"],[5,33,"Estéreo selectivo y centro sólido"],[5,34,"Automatización de volumen"],[5,35,"Automatización de espacio y FX"],[5,36,"Layering y alineación temporal"],[5,37,"Profundidad avanzada y retornos"],[5,38,"Traducción: altavoces pequeños"],[5,39,"Loudness, crest factor y margen"],[5,40,"Diagnóstico por prioridades"],[5,41,"Mixing Dancefloor: foco melódico"],[5,42,"Mixing Neurofunk: control y textura"],[5,43,"Mixing Halftime: peso y contraste"],[5,44,"Referencias y comparación nivelada"],[5,45,"Mixing asistido por IA"],[5,46,"Auditoría de fase y mono"],[5,47,"Premaster, exportación y stems"],[5,48,"Revisión profesional y revisiones del cliente"],[5,49,"Proyecto final Senior: mezcla completa"],[6,0,"Mastering: qué cambia y qué no"],[6,1,"Premáster, ganancia y headroom"],[6,2,"Pico, RMS y crest factor"],[6,3,"LUFS: integrado, momentáneo y corto plazo"],[6,4,"Comparación de referencias A/B"],[6,5,"EQ tonal: shelves y bell"],[6,6,"Filtros, subgrave y DC"],[6,7,"Compresión de bus: umbral y ratio"],[6,8,"Ataque y release"],[6,9,"Clipping: recortar picos"],[6,10,"Limiter: techo y reducción"],[6,11,"Proyecto básico: primer máster"],[6,12,"Orden de la cadena y no linealidad"],[6,13,"Saturación y armónicos"],[6,14,"Oversampling y aliasing"],[6,15,"True peak y picos entre muestras"],[6,16,"Estéreo y Mid/Side"],[6,17,"EQ dinámica: control selectivo"],[6,18,"Compresión multibanda"],[6,19,"Procesamiento paralelo y delta"],[6,20,"Clipping + limiting en serie"],[6,21,"Contraste, automatización y secciones"],[6,22,"Streaming y normalización"],[6,23,"Traducción y sistemas de escucha"],[6,24,"Exportación, bits y dither"],[6,25,"Proyecto intermedio: mastering DnB"],[6,26,"Limitación avanzada: detector y recuperación"],[6,27,"Clipping distribuido y control de picos"],[6,28,"EQ de fase lineal y fase mínima"],[6,29,"EQ Mid/Side por bandas"],[6,30,"Control espectral de resonancias"],[6,31,"Multibanda: cruces y recombinación"],[6,32,"Densidad, LUFS y fatiga auditiva"],[6,33,"Codec Lab: compresión con pérdida"],[6,34,"Resampling, reconstrucción y entrega"],[6,35,"Mastering de álbum y EP"],[6,36,"Automatización avanzada del master"],[6,37,"Traducción avanzada: mono y sistemas"],[6,38,"Control de calidad: extremos, silencios y archivos"],[6,39,"Proyecto avanzado: tres masters comparables"],[6,40,"Senior Dancefloor: impacto y apertura"],[6,41,"Senior Neurofunk: presión sin aspereza"],[6,42,"Senior Halftime: sub, espacio y contraste"],[6,43,"Masters para club y streaming"],[6,44,"Flujo profesional: revisiones de cliente"],[6,45,"Mastering asistido por IA con criterio"],[6,46,"Mastering de stems y límite con Mixing"],[6,47,"Senior Ear Training: diferencias sutiles"],[6,48,"Entrega profesional y archivo de proyecto"],[6,49,"Proyecto final Senior: portfolio de mastering"],[7,0,"Qué es Remixing"],[7,1,"Anatomía de una canción"],[7,2,"BPM y tempo"],[7,3,"Tonalidad y escala"],[7,4,"Fraseo musical"],[7,5,"Stems y acapellas"],[7,6,"Warping básico"],[7,7,"Pitch y transposición"],[7,8,"Sampling y slicing"],[7,9,"Reconstrucción de drums"],[7,10,"Reconstrucción de bajos"],[7,11,"Primer remix Dancefloor"],[7,12,"Limpieza de vocales"],[7,13,"Vocal chops"],[7,14,"Timing vocal avanzado"],[7,15,"Vocal layering"],[7,16,"Reharmonization"],[7,17,"Transformación del hook"],[7,18,"Pop a Dancefloor"],[7,19,"House a DnB"],[7,20,"Dubstep a Neurofunk"],[7,21,"Hip Hop a Halftime"],[7,22,"Drops alternativos"],[7,23,"Builds y transiciones"],[7,24,"Mashups y harmonic mixing"],[7,25,"Proyecto de remix intermedio"],[7,26,"Warping avanzado"],[7,27,"Formantes y textura vocal"],[7,28,"Resampling vocal"],[7,29,"Granular synthesis"],[7,30,"Spectral processing"],[7,31,"Sample to Bass"],[7,32,"Neurofunk resampling"],[7,33,"Rhythmic reconstruction"],[7,34,"Glitch y microediting"],[7,35,"Call & Response"],[7,36,"Rearmonización avanzada"],[7,37,"Segundo drop y variaciones"],[7,38,"Mixing especializado en remixes"],[7,39,"Proyecto avanzado"],[7,40,"Remix Dancefloor profesional"],[7,41,"Remix Neurofunk profesional"],[7,42,"Remix Halftime profesional"],[7,43,"VIP y versiones de DJ"],[7,44,"Remix sin stems"],[7,45,"Remixing asistido por IA"],[7,46,"Identidad sonora en remixes"],[7,47,"Workflow y remix bajo presión"],[7,48,"Permisos y entrega profesional"],[7,49,"Portfolio Senior"],[8,0,"Identidad sonora: reconocer tu firma"],[8,1,"Escucha de referencias sin copiar"],[8,2,"Mapa de ADN musical"],[8,3,"Emoción y contorno melódico"],[8,4,"Motivos y repetición con variación"],[8,5,"Restricciones creativas"],[8,6,"Paleta sonora y roles"],[8,7,"Groove personal y microtiming"],[8,8,"Silencio y espacio negativo"],[8,9,"Contraste y energía"],[8,10,"Color armónico propio"],[8,11,"Primer manifiesto sonoro"],[8,12,"Signature bass: movimiento y fundamento"],[8,13,"Signature lead: articulación y unison"],[8,14,"Drum signature y dinámica"],[8,15,"Texturas y capas ambientales"],[8,16,"Resampling como instrumento"],[8,17,"Modulación expresiva"],[8,18,"Procesamiento creativo y orden FX"],[8,19,"Mutaciones controladas y semillas"],[8,20,"Fusión de géneros sin perder identidad"],[8,21,"Call & response y conversación"],[8,22,"Diseño por escenas y transiciones"],[8,23,"Biblioteca personal y selección"],[8,24,"Bloqueo creativo: explorar y decidir"],[8,25,"Proyecto intermedio: una firma en tres estilos"],[8,26,"Ciclos de 5 y 16 pasos frente a polirritmia"],[8,27,"Microtiming expresivo"],[8,28,"Armonía modal y cromática"],[8,29,"Contrapunto y jerarquía"],[8,30,"Transformación motívica profunda"],[8,31,"Diseño de gestos y morphing"],[8,32,"Textura granular de firma"],[8,33,"Capas y contraste de materiales"],[8,34,"Distorsión como color de autor"],[8,35,"Diseño de silencio y espacio negativo"],[8,36,"Fusión: ritmo ajeno, identidad propia"],[8,37,"Arquitectura de tensión y sorpresa"],[8,38,"Diseño de variaciones del segundo drop"],[8,39,"Proyecto avanzado: sistema de variación"],[8,40,"Firma Dancefloor: emoción y energía"],[8,41,"Firma Neurofunk: gesto tímbrico"],[8,42,"Firma Halftime: groove y profundidad"],[8,43,"Coherencia entre géneros"],[8,44,"Análisis de referentes y distancia creativa"],[8,45,"Colaboración y restricciones compartidas"],[8,46,"IA como compañero de experimentación"],[8,47,"Sistema de biblioteca y firma sonora"],[8,48,"Dirección artística del mini-EP"],[8,49,"Portfolio Senior: identidad demostrable"],[9,0,"Mentalidad y workflow profesional"],[9,1,"Organización del estudio digital"],[9,2,"Configuración de audio · bloque y latencia"],[9,3,"Creación de templates profesionales"],[9,4,"Organización de samples y presets"],[9,5,"Captura rápida de ideas musicales"],[9,6,"Selección de ideas con potencial"],[9,7,"Objetivos y planificación musical"],[9,8,"Gestión del tiempo y concentración"],[9,9,"Workflow especializado para TDAH"],[9,10,"Superar bloqueos creativos"],[9,11,"Construcción de tu rutina de producción"],[9,12,"Del loop de cuatro compases a una canción"],[9,13,"Speed Composition"],[9,14,"Speed Arrangement"],[9,15,"Speed Sound Design"],[9,16,"Speed Mixing"],[9,17,"Producción mediante restricciones"],[9,18,"Toma rápida de decisiones musicales"],[9,19,"Separación de etapas creativas y técnicas"],[9,20,"Resampling para acelerar la producción"],[9,21,"Racks, macros y cadenas reutilizables"],[9,22,"Gestión de versiones A/B/C"],[9,23,"Uso eficiente de referencias musicales"],[9,24,"Diagnóstico de proyectos estancados"],[9,25,"Finalización de una primera producción"],[9,26,"Workflow profesional Dancefloor"],[9,27,"Workflow profesional Neurofunk"],[9,28,"Workflow profesional Halftime"],[9,29,"Producción de múltiples canciones"],[9,30,"Optimización de CPU, RAM y latencia"],[9,31,"Freeze, Flatten, Bounce y Commit"],[9,32,"Automatización de tareas repetitivas"],[9,33,"Inteligencia artificial aplicada al workflow"],[9,34,"Diagnóstico musical avanzado"],[9,35,"Feedback y revisiones eficientes"],[9,36,"Colaboraciones profesionales"],[9,37,"Recuperación de proyectos abandonados"],[9,38,"Control del perfeccionismo"],[9,39,"Finalización bajo fechas límite"],[9,40,"Construcción de tu sistema profesional"],[9,41,"Workflow de productores de alto nivel"],[9,42,"Producción por lotes y bibliotecas personales"],[9,43,"Sistema de decisiones artísticas"],[9,44,"Finalización de tracks complejos"],[9,45,"Revisión crítica y control de calidad"],[9,46,"Sistema de entrega de masters y stems"],[9,47,"Producción sostenible y prevención del agotamiento"],[9,48,"Desarrollo de un EP completo"],[9,49,"Proyecto final Senior: de la idea a la entrega"],[10,0,"Escucha activa"],[10,1,"Pulso interno"],[10,2,"Altura sonora"],[10,3,"Igualar una nota"],[10,4,"Octavas"],[10,5,"Semitono y tono"],[10,6,"Intervalos iniciales"],[10,7,"Oído relativo"],[10,8,"Memoria inmediata"],[10,9,"Escucha de contorno"],[10,10,"Tónica"],[10,11,"Escala mayor"],[10,12,"Menor natural"],[10,13,"Grados"],[10,14,"Pentatónica"],[10,15,"BPM"],[10,16,"Compás"],[10,17,"Subdivisión"],[10,18,"Silencios"],[10,19,"Acento"],[10,20,"Ritmo de oído"],[10,21,"Bajo primero"],[10,22,"Tríadas"],[10,23,"Cambio de acordes"],[10,24,"Timbre"],[10,25,"Ataque y duración"],[10,26,"Dinámica"],[10,27,"Articulación básica"],[10,28,"Postura y comodidad"],[10,29,"Coordinación ojo oído mano"],[10,30,"Instrumento de cuerda"],[10,31,"Instrumento de viento"],[10,32,"Instrumento de percusión"],[10,33,"Teclados"],[10,34,"Voz como instrumento"],[10,35,"Afinación básica"],[10,36,"Digitación"],[10,37,"Lectura por grados"],[10,38,"Partitura y tablatura"],[10,39,"Práctica lenta"],[10,40,"Micro-loop"],[10,41,"Preguntas y respuestas"],[10,42,"Acompañamiento básico"],[10,43,"Cantar antes de tocar"],[10,44,"Copiar melodía sencilla"],[10,45,"Reconocer patrón de batería"],[10,46,"Ensamble inicial"],[10,47,"Registro de práctica"],[10,48,"Autoexamen básico"],[10,49,"Proyecto básico"],[10,50,"Transcripción por frases"],[10,51,"Intervalos descendentes"],[10,52,"Tríada disminuida y aumentada"],[10,53,"Inversiones"],[10,54,"Séptimas"],[10,55,"Progresiones funcionales"],[10,56,"Cadencias"],[10,57,"Voicings"],[10,58,"Arpegios"],[10,59,"Notas de paso"],[10,60,"Bajo melódico"],[10,61,"Swing"],[10,62,"Shuffle"],[10,63,"Síncopa"],[10,64,"Contratiempo"],[10,65,"Microtiming"],[10,66,"Ghost notes"],[10,67,"Escucha polifónica"],[10,68,"Contramelodía"],[10,69,"Armonización vocal"],[10,70,"Capas y unísono"],[10,71,"Vibrato"],[10,72,"Legato y staccato"],[10,73,"Portamento y bend"],[10,74,"Fraseo"],[10,75,"Transposición"],[10,76,"Registro instrumental"],[10,77,"Digitaciones alternativas"],[10,78,"Economía de movimiento"],[10,79,"Independencia de manos"],[10,80,"Respiración de frase"],[10,81,"Afinación contextual"],[10,82,"Metrónomo reducido"],[10,83,"Improvisar con restricciones"],[10,84,"Notas guía"],[10,85,"Acompañamiento por estilo"],[10,86,"Técnica de púa"],[10,87,"Arpegio de mano derecha"],[10,88,"Rasgueo y mute"],[10,89,"Quena y flauta: registro"],[10,90,"Zampoña: precisión"],[10,91,"Rudimentos"],[10,92,"Fills"],[10,93,"Lectura rítmica"],[10,94,"Entrenamiento intercalado"],[10,95,"Práctica inversa"],[10,96,"Ensayo mental"],[10,97,"Diagnóstico de error"],[10,98,"Transcripción con referencia lenta"],[10,99,"Proyecto intermedio"],[10,100,"Ingeniería inversa"],[10,101,"Mapa de energía"],[10,102,"Acordes densos"],[10,103,"Reducción armónica"],[10,104,"Novena y oncena"],[10,105,"Trecena y alteraciones"],[10,106,"Modos"],[10,107,"Intercambio modal"],[10,108,"Dominante secundaria"],[10,109,"Modulación"],[10,110,"Cromatismo"],[10,111,"Conducción de voces"],[10,112,"Contrapunto"],[10,113,"Polirritmia 3:2"],[10,114,"Polimetría"],[10,115,"Métricas aditivas"],[10,116,"Desplazamiento métrico"],[10,117,"Groove por capas"],[10,118,"Transcribir solos rápidos"],[10,119,"Velocidad por ráfagas"],[10,120,"Cruce de cuerdas"],[10,121,"Legato de guitarra"],[10,122,"Sweep y economy"],[10,123,"Tapping"],[10,124,"Fingerstyle polifónico"],[10,125,"Trémolo"],[10,126,"Embocadura avanzada"],[10,127,"Ornamentos andinos"],[10,128,"Ira y arka"],[10,129,"Saltos de zampoña"],[10,130,"Doble pedal"],[10,131,"Independencia cuatro extremidades"],[10,132,"Rudimentos orquestados"],[10,133,"Dinámica de conjunto"],[10,134,"Microtonalidad"],[10,135,"Timbre instrumental"],[10,136,"Osciladores"],[10,137,"Filtros"],[10,138,"Envolventes"],[10,139,"Modulación"],[10,140,"Saturación"],[10,141,"Compresión"],[10,142,"Reverb y delay"],[10,143,"Estéreo y mono"],[10,144,"Automatización"],[10,145,"Transiciones"],[10,146,"Comparación nivelada"],[10,147,"Prueba ABX"],[10,148,"Revisión de técnica"],[10,149,"Proyecto avanzado"],[10,150,"Audiación"],[10,151,"Memoria estructural"],[10,152,"Memoria de largo plazo"],[10,153,"Reconstrucción silenciosa"],[10,154,"Escucha simultánea"],[10,155,"Anticipación tonal"],[10,156,"Patrones de lenguaje"],[10,157,"Transcripción en tiempo real"],[10,158,"Reconstrucción de memoria"],[10,159,"Oído relativo sin tónica"],[10,160,"Análisis modal avanzado"],[10,161,"Armonía no funcional"],[10,162,"Voicings por registro"],[10,163,"Rearmonización"],[10,164,"Improvisación motivica"],[10,165,"Improvisación sobre cambios"],[10,166,"Improvisación rítmica"],[10,167,"Contrafraseo"],[10,168,"Interpretación expresiva"],[10,169,"Rubato"],[10,170,"Diagnóstico de intérprete"],[10,171,"Transferencia instrumental"],[10,172,"Instrumento desconocido"],[10,173,"Diseño de digitación"],[10,174,"Autonomía técnica"],[10,175,"Transferencia de ritmo"],[10,176,"Aprender de intérpretes"],[10,177,"Lenguaje andino"],[10,178,"Lenguaje afroperuano"],[10,179,"Lenguaje flamenco"],[10,180,"Jazz y blues"],[10,181,"Rock y metal"],[10,182,"Música electrónica"],[10,183,"Música orquestal"],[10,184,"Música cinematográfica"],[10,185,"Fusión cultural"],[10,186,"Diseño de timbre por oído"],[10,187,"Detección de capas ocultas"],[10,188,"Alineación temporal"],[10,189,"Escucha crítica sin sesgo"],[10,190,"Análisis de errores de transcripción"],[10,191,"Interpretación bajo presión"],[10,192,"Rutina personal"],[10,193,"Velocidad de aprendizaje"],[10,194,"Biblioteca mental"],[10,195,"Transformar referencias"],[10,196,"Evaluación de oído"],[10,197,"Evaluación física"],[10,198,"Proyecto de instrumento nuevo"],[10,199,"Examen Senior"],[11,"0-0","Guitarra eléctrica · Afinación y notas"],[11,"0-1","Guitarra eléctrica · Ataque de púa"],[11,"0-2","Guitarra eléctrica · Muting"],[11,"0-3","Guitarra eléctrica · Diapasón"],[11,"0-4","Guitarra eléctrica · Bends"],[11,"0-5","Guitarra eléctrica · Vibrato"],[11,"0-6","Guitarra eléctrica · Legato"],[11,"0-7","Guitarra eléctrica · Arpegios y sweep"],[11,"0-8","Guitarra eléctrica · Tapping"],[11,"0-9","Guitarra eléctrica · Riffs y solos"],[11,"1-0","Guitarra española / clásica · Postura y pulsación"],[11,"1-1","Guitarra española / clásica · Diapasón y lectura"],[11,"1-2","Guitarra española / clásica · Arpegios"],[11,"1-3","Guitarra española / clásica · Acordes y cejilla"],[11,"1-4","Guitarra española / clásica · Rasgueos"],[11,"1-5","Guitarra española / clásica · Melodía y bajo"],[11,"1-6","Guitarra española / clásica · Trémolo"],[11,"1-7","Guitarra española / clásica · Ligados y ornamentos"],[11,"1-8","Guitarra española / clásica · Contrapunto"],[11,"1-9","Guitarra española / clásica · Interpretación"],[11,"2-0","Guitarra acústica de acero · Sonido y afinación"],[11,"2-1","Guitarra acústica de acero · Acordes abiertos"],[11,"2-2","Guitarra acústica de acero · Strumming"],[11,"2-3","Guitarra acústica de acero · Fingerpicking"],[11,"2-4","Guitarra acústica de acero · Capo y transposición"],[11,"2-5","Guitarra acústica de acero · Cejilla y cambios"],[11,"2-6","Guitarra acústica de acero · Afinaciones alternativas"],[11,"2-7","Guitarra acústica de acero · Percusión y apagados"],[11,"2-8","Guitarra acústica de acero · Arreglo solista"],[11,"2-9","Guitarra acústica de acero · Grabación y directo"],[11,"3-0","Quena · Producción del sonido"],[11,"3-1","Quena · Digitación real"],[11,"3-2","Quena · Respiración"],[11,"3-3","Quena · Afinación"],[11,"3-4","Quena · Articulación"],[11,"3-5","Quena · Registros"],[11,"3-6","Quena · Saltos"],[11,"3-7","Quena · Vibrato y adornos"],[11,"3-8","Quena · Lenguaje andino"],[11,"3-9","Quena · Interpretación autónoma"],[11,"4-0","Flauta dulce / travesera · Modelo y montaje"],[11,"4-1","Flauta dulce / travesera · Sonido"],[11,"4-2","Flauta dulce / travesera · Digitación"],[11,"4-3","Flauta dulce / travesera · Afinación"],[11,"4-4","Flauta dulce / travesera · Respiración"],[11,"4-5","Flauta dulce / travesera · Lengua"],[11,"4-6","Flauta dulce / travesera · Registro"],[11,"4-7","Flauta dulce / travesera · Trinos y adornos"],[11,"4-8","Flauta dulce / travesera · Fraseo"],[11,"4-9","Flauta dulce / travesera · Repertorio"],[11,"5-0","Zampoña, siku y antara · Identificar tubos"],[11,"5-1","Zampoña, siku y antara · Ataque y soplo"],[11,"5-2","Zampoña, siku y antara · Desplazamiento"],[11,"5-3","Zampoña, siku y antara · Afinación"],[11,"5-4","Zampoña, siku y antara · Respiración"],[11,"5-5","Zampoña, siku y antara · Ritmo"],[11,"5-6","Zampoña, siku y antara · Alternancia ira–arka"],[11,"5-7","Zampoña, siku y antara · Saltos"],[11,"5-8","Zampoña, siku y antara · Fraseo y tradición"],[11,"5-9","Zampoña, siku y antara · Adaptación"],[11,"6-0","Batería · Agarre y rebote"],[11,"6-1","Batería · Pulso y subdivisión"],[11,"6-2","Batería · Groove básico"],[11,"6-3","Batería · Rudimentos"],[11,"6-4","Batería · Ghost notes"],[11,"6-5","Batería · Fills y orquestación"],[11,"6-6","Batería · Independencia"],[11,"6-7","Batería · Doble pedal"],[11,"6-8","Batería · Métrica y polirritmo"],[11,"6-9","Batería · Interpretación"],[11,"7-0","Piano y teclados · Teclado y postura"],[11,"7-1","Piano y teclados · Independencia"],[11,"7-2","Piano y teclados · Escalas"],[11,"7-3","Piano y teclados · Acordes"],[11,"7-4","Piano y teclados · Arpegios"],[11,"7-5","Piano y teclados · Articulación"],[11,"7-6","Piano y teclados · Pedal"],[11,"7-7","Piano y teclados · Voicing"],[11,"7-8","Piano y teclados · Improvisación"],[11,"7-9","Piano y teclados · Interpretación"],[11,"8-0","Bajo eléctrico / acústico · Afinación y mapa"],[11,"8-1","Bajo eléctrico / acústico · Ataque"],[11,"8-2","Bajo eléctrico / acústico · Muting"],[11,"8-3","Bajo eléctrico / acústico · Pulso y pocket"],[11,"8-4","Bajo eléctrico / acústico · Armonía"],[11,"8-5","Bajo eléctrico / acústico · Walking"],[11,"8-6","Bajo eléctrico / acústico · Slap y pop"],[11,"8-7","Bajo eléctrico / acústico · Articulaciones"],[11,"8-8","Bajo eléctrico / acústico · Registro y acordes"],[11,"8-9","Bajo eléctrico / acústico · Transcripción"],[11,"9-0","Cajón y percusión · Postura y timbres"],[11,"9-1","Cajón y percusión · Pulso"],[11,"9-2","Cajón y percusión · Grave y agudo"],[11,"9-3","Cajón y percusión · Manos"],[11,"9-4","Cajón y percusión · Festejo"],[11,"9-5","Cajón y percusión · Landó"],[11,"9-6","Cajón y percusión · Otros instrumentos"],[11,"9-7","Cajón y percusión · Polirritmo"],[11,"9-8","Cajón y percusión · Dinámica"],[11,"9-9","Cajón y percusión · Ensamble"],[11,"10-0","Violín, viola y violonchelo · Postura y afinación"],[11,"10-1","Violín, viola y violonchelo · Arco"],[11,"10-2","Violín, viola y violonchelo · Mano izquierda"],[11,"10-3","Violín, viola y violonchelo · Cambio de cuerda"],[11,"10-4","Violín, viola y violonchelo · Ligado"],[11,"10-5","Violín, viola y violonchelo · Posiciones"],[11,"10-6","Violín, viola y violonchelo · Vibrato"],[11,"10-7","Violín, viola y violonchelo · Dobles cuerdas"],[11,"10-8","Violín, viola y violonchelo · Articulaciones"],[11,"10-9","Violín, viola y violonchelo · Interpretación"],[11,"11-0","Saxofón, trompeta y otros vientos · Modelo y transposición"],[11,"11-1","Saxofón, trompeta y otros vientos · Sonido inicial"],[11,"11-2","Saxofón, trompeta y otros vientos · Respiración"],[11,"11-3","Saxofón, trompeta y otros vientos · Digitación"],[11,"11-4","Saxofón, trompeta y otros vientos · Afinación"],[11,"11-5","Saxofón, trompeta y otros vientos · Articulación"],[11,"11-6","Saxofón, trompeta y otros vientos · Registro"],[11,"11-7","Saxofón, trompeta y otros vientos · Fraseo"],[11,"11-8","Saxofón, trompeta y otros vientos · Improvisación"],[11,"11-9","Saxofón, trompeta y otros vientos · Ensamble"],[11,"12-0","Voz y canto · Registro cómodo"],[11,"12-1","Voz y canto · Respiración"],[11,"12-2","Voz y canto · Afinación"],[11,"12-3","Voz y canto · Resonancia"],[11,"12-4","Voz y canto · Dicción"],[11,"12-5","Voz y canto · Articulación"],[11,"12-6","Voz y canto · Dinámica"],[11,"12-7","Voz y canto · Armonías"],[11,"12-8","Voz y canto · Improvisación"],[11,"12-9","Voz y canto · Interpretación"],[11,"13-0","Charango y cuerdas tradicionales · Afinación y órdenes"],[11,"13-1","Charango y cuerdas tradicionales · Ataque"],[11,"13-2","Charango y cuerdas tradicionales · Mapa de notas"],[11,"13-3","Charango y cuerdas tradicionales · Rasgueo"],[11,"13-4","Charango y cuerdas tradicionales · Acordes"],[11,"13-5","Charango y cuerdas tradicionales · Melodía"],[11,"13-6","Charango y cuerdas tradicionales · Trémolo"],[11,"13-7","Charango y cuerdas tradicionales · Apagados"],[11,"13-8","Charango y cuerdas tradicionales · Lenguaje tradicional"],[11,"13-9","Charango y cuerdas tradicionales · Arreglo"],[11,"14-0","Sintetizadores / instrumentos electrónicos · Señal y teclado"],[11,"14-1","Sintetizadores / instrumentos electrónicos · Envolvente"],[11,"14-2","Sintetizadores / instrumentos electrónicos · Filtro"],[11,"14-3","Sintetizadores / instrumentos electrónicos · Afinación y polifonía"],[11,"14-4","Sintetizadores / instrumentos electrónicos · Modulación"],[11,"14-5","Sintetizadores / instrumentos electrónicos · Interpretación MIDI"],[11,"14-6","Sintetizadores / instrumentos electrónicos · FM y wavetable"],[11,"14-7","Sintetizadores / instrumentos electrónicos · Efectos"],[11,"14-8","Sintetizadores / instrumentos electrónicos · Secuencias"],[11,"14-9","Sintetizadores / instrumentos electrónicos · Diseño y directo"]];
@@ -287,6 +287,104 @@ async function vocalAudio(n,v,b,signal){
 }
 
 
+// Multicontrol assignments. In mixing each key carries its channel index.
+const engineering={mixing:50,mastering:60};
+const mixChannels=['Kick','Caja','Hats','Sub','Reese','Lead','Pad','FX','Bus drums','Bus bass','Bus musical','Reverb','Delay','Premáster'];
+function assignment(course,lesson,title,tip,params,quiz,answer,other,setup={}){
+ const group=course*10,id='lab'+course+'-'+lesson;
+ const controls=params.map(([key,name,a,b,min,max,suffix=' dB'])=>{
+  const prefix=course===5?mixChannels[key.split('.')[0]]+' · ':'';
+  return k(key,prefix+name,a,b,min,max,suffix)
+ });
+ unit(id,title,lesson,tip,controls);
+ Object.assign(units.at(-1),{group,course,setup});
+ questions[id]=[quiz,answer,other]
+}
+const mix=(...args)=>assignment(5,...args),master=(...args)=>assignment(6,...args);
+mix(2,'Ganancia antes del fader','Baja la entrada al saturador del bombo y recupera nivel con el fader. Compara el ataque a sonoridad igualada y mira los picos sin compensación.',[
+ ['0.trim','Entrada',16,-3,-20,20],['0.vol','Fader',-9,1,-18,6]],'¿Qué modifica cuánto satura el bombo?','Entrada','Fader posterior',{'0.drive':8});
+mix(3,'Balance y planos','Reduce el protagonismo de la melodía y deja sitio para el golpe de caja. Pasa a mono para comprobar que la caja sigue presente.',[
+ ['5.vol','Fader',9,-4,-18,12],['1.vol','Fader',-10,0,-18,6]],'¿Qué conviene probar primero si todo compite por nivel?','Balance de faders','Limitar el máster');
+mix(4,'Panorama y centro','Reparte platos y acompañamiento entre los dos lados. Mantén graves y bombo centrados y revisa la suma mono.',[
+ ['2.pan','Pan',0,36,-100,100,'%'],['6.pan','Pan',0,-28,-100,100,'%']],'¿Qué permanece centrado aquí?','Bombo y sub','Platos y pad');
+mix(8,'Espacio para el bajo','Retira graves del pad y reduce la zona turbia del Reese. Alterna B y la diferencia para identificar qué estás quitando.',[
+ ['6.hp','Paso alto',20,190,20,500,' Hz'],['4.eq','Campana',6,-4,-12,12]],'¿Qué identifica la diferencia B − A?','El cambio de señal','La mezcla sin cambios',{'4.freq':240,'4.q':1.2});
+mix(10,'Ataque y recuperación','El bus de batería empieza con compresión rápida. Deja pasar más ataque y evita que la reducción dure hasta el siguiente golpe.',[
+ ['8.threshold','Umbral',-34,-21,-48,-6],['8.attack','Ataque',1,24,1,80,' ms'],['8.release','Release',420,95,25,500,' ms']],'¿Qué deja pasar más transitorio?','Ataque más lento','Ataque más rápido',{'8.ratio':5});
+mix(13,'Sidechain de bombo','Abre un hueco breve en el sub y otro en la banda grave del Reese. Escucha el efecto en contexto, sin silenciar el detector.',[
+ ['3.duck','Ducking',0,7,0,18],['4.bandDuck','Duck grave',0,5,0,16],['3.release','Retorno',440,110,30,500,' ms']],'¿Qué dispara los dos detectores?','Bombo','Salida master',{'3.key':0,'4.key':0});
+mix(14,'Polaridad y desfase','Corrige primero la inversión derecha del sub y después el retardo derecho de la caja. Compara la correlación y escucha la suma mono.',[
+ ['3.invert','Invertir R',1,0,0,1,''],['1.lag','Retardo R',8,0,0,20,' ms']],'¿Qué puede desaparecer al sumar dos copias opuestas?','La señal común','Solo el ruido');
+mix(16,'Caja y compresión paralela','Recupera el ataque y mezcla parte de la caja sin comprimir. Evita que el cuerpo tape la siguiente nota.',[
+ ['1.snap','Ataque',-5,5,-12,12],['1.parallel','Procesado',100,58,0,100,'%']],'¿Qué se combina en paralelo?','Señal seca y procesada','Dos pistas necesariamente idénticas',{'1.threshold':-30,'1.ratio':6});
+mix(19,'Resonancias en movimiento','Reduce la energía del lead alrededor de 1,3 kHz cuando supera el umbral. Comprueba en el medidor de canal que el detector trabaja.',[
+ ['5.dyn','Reducción',1,8,0,16],['5.threshold','Umbral',-8,-35,-56,0]],'¿Qué determina cuándo actúa la EQ dinámica?','Nivel detectado en la banda','Panorama',{'5.freq':1300,'5.q':2,'5.ratio':1});
+mix(22,'Profundidad y eco','Envía el pad a la sala y el lead al delay. Tres semicorcheas equivalen a una corchea con puntillo. Compara la separación de las respuestas.',[
+ ['6.room','Sala',0,35,0,80,'%'],['5.echo','Eco',4,27,0,65,'%'],['5.division','División',1,3,1,8,' × 1/16']],'¿Cuántas semicorcheas dura una corchea con puntillo?','Tres','Dos');
+mix(24,'Graves en mono','Centra la parte baja del bus de bajos y reduce el exceso de anchura musical. Comprueba si se conserva el carácter del Reese en mono.',[
+ ['9.monoBass','Centrar',0,125,0,320,' Hz'],['10.width','Anchura',195,108,0,200,'%']],'¿Qué parte reduce este centrado de graves?','Componente lateral baja','Centro completo',{'4.pan':30});
+mix(25,'Proyecto · Entregar el premáster','Equilibra los buses, conserva margen de pico y escucha en mono. Envía B a 06. Los niveles son un punto de partida para este ejemplo.',[
+ ['8.vol','Nivel',-12,-5,-18,0],['9.vol','Nivel',2,-7,-18,3],['10.vol','Nivel',0,-8,-18,3],['13.vol','Salida',5,-2,-18,9]],'¿Qué recibe el taller de mastering?','B sin ganancia de escucha','El monitor mono',{final:true});
+master(2,'Entrada y margen','Ajusta el nivel antes de procesar. El margen se mide antes de la compensación A/B. Una bajada posterior no restaura distorsión ya impresa.',[
+ ['gain','Entrada',10,-4,-16,16],['fade','Fundido',0,22,0,100,' ms']],'¿Qué recupera una reducción de entrada?','Margen para procesar','Muestras ya recortadas');
+master(4,'Sonoridad y contraste','Compara LUFS integrados, momentáneos y de corto plazo. Reduce el salto entre secciones y ajusta el nivel general. Los valores de escucha no se imprimen.',[
+ ['contrast','Contraste',12,3,-6,15],['gain','Entrada',3,-5,-16,12]],'¿Qué medida resume el fragmento completo?','LUFS integrados','LUFS momentáneos');
+master(6,'Balance tonal','Atenúa la campana de 320 Hz y recupera aire con un estante alto. Comprueba la diferencia por si estás quitando demasiado cuerpo.',[
+ ['bell','Campana',5,-2,-9,9],['shelf','Aire',-4,2,-9,9]],'¿Qué modifica una región a partir del corte?','Estante','Campana estrecha',{freq:320});
+master(7,'Continua y subgrave','El ejemplo incorpora un desplazamiento de continua. Ajusta el paso alto y recupera margen. Comprueba la media de la señal izquierda.',[
+ ['hp','Paso alto',0,24,0,120,' Hz'],['gain','Entrada',4,-3,-12,12]],'¿Qué debería acercarse a cero al retirar continua?','Media de muestras','Frecuencia de muestreo',{source:'dc'});
+master(9,'Compresión de bus','Escucha cuánto pierde el bombo con el ataque mínimo. Alarga el ataque, suaviza el umbral y controla la recuperación.',[
+ ['threshold','Umbral',-30,-14,-42,-4],['attack','Ataque',1,28,1,80,' ms'],['recover','Retorno',470,120,20,500,' ms']],'¿Dónde se lee la reducción de dinámica?','GR','LUFS de monitor',{ratio:3});
+master(15,'Saturación y sobremuestreo','Reduce la excitación y escucha la saturación con cuatro muestras internas por cada muestra de entrada. La diferencia mezcla cambios de nivel y timbre.',[
+ ['drive','Drive',18,6,0,24],['os','Factor',1,4,1,4,'×']],'¿Qué intenta reducir el sobremuestreo?','Aliasing','Duración del archivo');
+master(17,'Imagen Mid/Side','Retira graves laterales y ajusta la anchura. Escucha en mono antes de juzgar si la apertura beneficia el máster.',[
+ ['width','Ancho',195,105,0,210,'%'],['bassSide','Centrado',0,90,0,100,'%'],['side','Aire lateral',6,1,-8,8]],'¿Qué conserva una suma mono?','La parte común','Solo la señal Side');
+master(18,'Control dinámico selectivo','El ejemplo enfatiza 2800 Hz de forma intermitente. Centra el detector y aumenta su margen de reducción. Escucha lo que retira en la diferencia.',[
+ ['freq','Centro',600,2800,400,5000,' Hz'],['dyn','Reducción',1,7,0,14]],'¿Qué hace que la reducción varíe?','Energía en la banda','Duración del archivo',{source:'res'});
+master(19,'Dinámica multibanda','Mueve el cruce inferior y controla únicamente el grave. Compara la pegada del bombo con el resto del espectro.',[
+ ['cross','Cruce',380,125,60,400,' Hz'],['low','Control grave',1,5,0,12]],'¿Qué define el cruce inferior?','Límite de la banda grave','Nivel de salida',{gain:4});
+master(21,'Clip y limitación en serie','Reparte el trabajo entre un clipper y el limitador. Observa la reducción máxima del limitador y escucha si la caja pierde definición.',[
+ ['gain','Entrada',12,7,0,18],['clip','Clip',0,-2,-9,0,' dBFS'],['ceiling','Techo',-5,-3,-9,-1,' dBTP']],'¿Qué etapa aplana la señal al superar su tope?','Clipper','Panorama');
+master(16,'Picos entre muestras','Un pico reconstruido puede superar el pico de muestra. Ajusta anticipación y techo. Compara ambos indicadores después de procesar.',[
+ ['gain','Entrada',10,6,0,16],['look','Anticipación',1,6,1,10,' ms'],['ceiling','Techo',0,-2,-9,0,' dBTP']],'¿Qué estima máximos entre muestras?','True Peak','RMS');
+master(50,'Proyecto · Verificación WAV','Procesa el premáster recibido o usa el ejemplo. Ajusta el techo, revisa la reducción de ganancia y comprueba la exportación. El objetivo de este taller es ≤ −1 dBTP y cero muestras recortadas.',[
+ ['gain','Entrada',13,9,-12,18],['bell','Cuerpo',3,-1,-6,6],['ceiling','Techo',0,-2,-8,0,' dBTP']],'¿Qué señal valida el informe final?','WAV decodificado','Ganancia del monitor',{final:true,freq:350});
+async function engineeringRender(u,v,file,signal){
+ const t=performance.now(),engine=await window.vdAcademyEngine(u.course);
+ signal.throwIfAborted();
+ const {source='music',final,...fixed}=u.setup;
+ let args;
+ if(u.course===5){
+  const channels=engine.names.map((_,i)=>({...engine.init,vol:i>=8&&i<=12?-6:0}));
+  for(const [key,value] of Object.entries({...fixed,...v})){
+   const [channel,param]=key.split('.');channels[channel][param]=value
+  }
+  args={channels,notes:engine.pattern(0),genre:0,bpm:174,bars:3,sr:48000}
+ }else{
+  const p={...engine.defaults,order:Object.keys(engine.blocks),off:[],curve:[0,0,0,0],...fixed,...v};
+  args={p,source,genre:0,bars:1,sr:48000,file:file?pcm(file):null}
+ }
+ const code=window.__vdPcmAnalyzerSource()+'\n'+(u.course===6?vdAcademyTools.masterSource():'')+'\n'+engine.process.toString()+
+  '\nonmessage=({data})=>{const r='+engine.process.name+'(data);postMessage(r,r.pcm.map(a=>a.buffer))}';
+ const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+ let task,abort;
+ try{
+  task=new Worker(url);
+  const r=await new Promise((resolve,reject)=>{
+   abort=()=>reject(new DOMException('Cancelado','AbortError'));
+   signal.addEventListener('abort',abort,{once:true});
+   task.onerror=e=>reject(Error(e.message));task.onmessage=e=>resolve(e.data);
+   task.postMessage(args)
+  });
+  const buffer=new AudioBuffer({numberOfChannels:2,length:r.pcm[0].length,sampleRate:r.sr});
+  r.pcm.forEach((x,i)=>buffer.copyToChannel(x,i));
+  const {lufsI,truePeakDb}=r.stats;
+  if(!Number.isFinite(lufsI)||!Number.isFinite(truePeakDb)||lufsI< -65)throw Error('Señal insuficiente. Revisa la entrada.');
+  return {buffer,lufsI,truePeakDb,ms:Math.round(performance.now()-t),stats:r.stats,meters:r.meters,stages:r.stages}
+ }finally{signal.removeEventListener('abort',abort);task?.terminate();URL.revokeObjectURL(url)}
+}
+
+
 function values(u,target=false){
  return Object.fromEntries(u.controls.map(c=>[c.key,target?c.end:c.start]))
 }
@@ -302,6 +400,7 @@ function synthState(u,v){
 }
 async function render(u,v,clip,signal=new AbortController().signal){
  const t=performance.now();
+ if(u.course)return engineeringRender(u,v,clip,signal);
  let buffer;
  if(u.vocal)buffer=await vocalAudio(u.vocal,v,clip||example(),signal);
  else{
@@ -334,6 +433,7 @@ const tags={
 const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const entries=catalog.map(([c,i,title])=>({c,i,title,search:norm(title)}));
 function indexFor(id){
+ if(engineering[id])return entries.filter(e=>e.c===engineering[id]/10);
  const related=new RegExp(tags[id]||'mezcla');
  return entries.filter(e=>id==='all'||(id==='synth'&&e.c===3)||related.test(e.search))
 }
@@ -374,12 +474,19 @@ progress{accent-color:var(--a);width:110px;max-width:30vw}
 .bounds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #mic button,#bank button{font-size:13px;padding:6px 8px}#mic p,#status,#bankStatus{overflow-wrap:anywhere}
 #keys{margin-top:8px}#keys button{flex:1}
+#readings{display:grid;grid-template-columns:minmax(0,1fr) auto auto;font-variant-numeric:tabular-nums;font-size:13px;margin:8px 0}
+#readings span{padding:3px 7px;border-bottom:1px solid var(--line);text-align:right}
+#readings span:nth-child(3n+1){text-align:left;overflow-wrap:anywhere}
+#readings span:nth-child(3n){background:var(--tint)}
+#plot{width:100%;height:72px;margin:12px 0 0}#plot[hidden]{display:none}
+#material,.ctrl strong{overflow-wrap:anywhere}
+@media(max-width:460px){#engine .bounds{grid-template-columns:1fr}}
 </style>
 <dialog aria-label="Vigilio Academy">
 <header><strong>Vigilio Academy</strong><progress></progress><small id="score"></small><button id="close">Cerrar</button></header>
 <main><aside><label>Herramienta<select id="tool"></select></label>
 <div id="paths">
-<label>03.5 · Ruta<select id="group"></select></label>
+<label id="groupLabel">03.5 · Ruta<select id="group"></select></label>
 <label id="unitSelect">Ejercicio<select id="unit"></select></label>
 <details id="bank"><summary>Mi banco de presets</summary>
 <label>Nombre<input id="presetName" maxlength="42"></label>
@@ -394,7 +501,7 @@ progress{accent-color:var(--a);width:110px;max-width:30vw}
 <div id="guide"></div>
 <div id="project" hidden><h2>40 · Mi primer banco</h2><p>Construye tres presets de distintas familias en los talleres 31 a 39. Personaliza las perillas, nombra cada variación y guárdala en Mi banco de presets. Carga tus sonidos para comparar y exporta el banco en JSON. Al importar se añaden copias sin reemplazar tus ajustes.</p><strong id="projectStatus"></strong></div>
 <div id="work">
-<small>VIGILIO SYNTH · PRÁCTICA AISLADA</small><h2 id="title"></h2>
+<small id="sectionName"></small><h2 id="title"></h2>
 <p id="tip"></p><button id="read"></button>
 <details id="wiring"><summary>Construcción desde Init</summary><p id="recipe"></p></details>
 <div id="mic">
@@ -407,9 +514,22 @@ progress{accent-color:var(--a);width:110px;max-width:30vw}
 <div class="bar"><button id="print">Usar B como nueva fuente</button><button id="cycle">Exportar ciclo WAV</button></div>
 <div id="keys" class="bar" aria-label="Teclas MIDI"></div>
 </div>
+<div id="engine" hidden>
+<div class="bar"><button id="sendMix">Pasar B a 06</button><button id="sourceFile">Abrir premáster</button><button id="resetFile">Usar ejemplo</button><input hidden type="file" id="premaster" accept="audio/*"></div>
+<p id="material"></p>
+<div class="bounds">
+<label>Escucha<select id="monitor"><option>Estéreo</option><option>Mono</option><option>Diferencia B − A</option></select></label>
+<label>Comparación<select id="levels"><option>Igualar LUFS</option><option>Conservar diferencia de nivel</option></select></label>
+</div>
+<small id="rule"></small>
+</div>
 <div id="controls"></div>
 <div class="bar"><button id="before">▶ A · Inicial</button><button id="after">▶ B · Tu ajuste</button><button id="stop">Detener</button><button id="wave">WAV de B</button><button id="insert">Insertar B en pista nueva</button></div>
-<p id="metrics"></p><div role="status" id="status"></div>
+<div id="meter" hidden>
+<canvas width="800" height="104" id="plot" aria-label="Picos de señal A arriba y B abajo"></canvas>
+<div id="readings"></div>
+<div class="bar"><button id="download" hidden>Descargar WAV</button><button id="report" hidden>Informe JSON</button></div>
+</div><p id="metrics"></p><div role="status" id="status"></div>
 <label><strong id="question"></strong><select id="answer"></select></label>
 <footer><button id="check">Evaluar</button><button id="reset">Reiniciar ajuste</button><button id="next">Siguiente →</button></footer>
 </div><small id="save"></small>
@@ -598,6 +718,7 @@ window.vdPractice=function open(family='synth'){
   $('status').textContent='Generación '+generation+' lista. A reproduce la nueva fuente.'
  };
  $('wave').onclick=()=>{
+  if(u.course)return verifyWav();
   const b=result();if(!b)return;
   download(vdAcademyTools.masterWav(pcm(b),sr,24),'Vigilio-'+u.id+'.wav');exported=true;
   $('status').textContent='WAV de B preparado · 44,1 kHz / 24 bits.'
@@ -620,8 +741,130 @@ window.vdPractice=function open(family='synth'){
   }catch(e){$('status').textContent=e.message}
  };
 
+ const lastByTool={synth:db.last,mixing:db.mixing,mastering:db.mastering};
+ let premaster,material='',checked=null,revision=0,heardMono=false;
+ const format=(v,places=1)=>Number.isFinite(v)?v.toFixed(places):'—';
+ function engineeringView(){
+  const master=u.course===6;
+  $('engine').hidden=$('meter').hidden=!u.course;
+  $('sectionName').textContent=(u.course===5?'05 / MIXING':master?'06 / MASTERING':'VIGILIO SYNTH')+' · PRÁCTICA AISLADA';
+  if(!u.course)return;
+  $('sendMix').hidden=master;
+  $('sourceFile').hidden=!master;
+  $('resetFile').hidden=!master||!premaster;
+  $('material').textContent=master?(premaster?'Fuente local · '+material+' · '+format(premaster.duration,2)+' s. El ejemplo de clase se sustituye mientras uses esta fuente.':'Ejemplo de clase · puedes cargar hasta 12 s de audio local.'):'Mezcla de práctica · 8 pistas, 3 buses y 2 retornos · 174 BPM';
+  $('rule').textContent='Las mediciones y el WAV usan la salida real. El monitor protege los picos de escucha.'+(u.setup.final?' Proyecto final · escucha B en mono y verifica el WAV.':'');
+  $('monitor').selectedIndex=0;$('levels').selectedIndex=0
+ }
+ function report(){
+  const box=$('readings'),plot=$('plot'),ctx=plot.getContext('2d');
+  ctx.clearRect(0,0,plot.width,plot.height);
+  box.replaceChildren();
+  if(!pair||!u.course)return;
+  const [a,b]=pair;
+  const line=(name,first,last)=>{
+   for(const label of [name,first,last]){
+    const cell=document.createElement('span');cell.textContent=label;box.append(cell)
+   }
+  };
+  line('Antes del monitor','A','B');
+  for(const [label,key,digits] of [['LUFS integrados','lufsI'],['LUFS máx. M','lufsM'],['LUFS máx. S','lufsS'],['Pico dBFS','samplePeakDb'],['Pico dBTP','truePeakDb'],['Correlación','corr',2],['Muestras recortadas','clippedSamples',0]]){
+   line(label,format(a.stats[key],digits),format(b.stats[key],digits))
+  }
+  if(u.course===5){
+   for(const i of new Set(u.controls.map(c=>Number(c.key.split('.')[0])))){
+    const peak=x=>format(20*Math.log10(x.meters[i].post));
+    line(mixChannels[i]+' · dBFS',peak(a),peak(b));
+    if(a.meters[i].reduction||b.meters[i].reduction)line('GR · '+mixChannels[i]+' (dB)',format(a.meters[i].reduction),format(b.meters[i].reduction))
+   }
+  }else{
+   line('GR dinámica · dB',format(a.stats.gr),format(b.stats.gr));
+   line('GR limitador · dB',format(a.stats.limiter),format(b.stats.limiter));
+   if(u.lesson===7)line('Media L',format(a.stats.dc,4),format(b.stats.dc,4))
+  }
+  const w=plot.width,h=plot.height/2;
+  pair.forEach((r,j)=>{
+   const [l,right]=pcm(r.buffer);
+   ctx.fillStyle=j?getComputedStyle(dlg).getPropertyValue('--vd-hl').trim()||'#54cef8':getComputedStyle(dlg).color;
+   for(let x=0;x<w;x++){
+    let peak=0;
+    for(let i=Math.floor(x*l.length/w);i<Math.floor((x+1)*l.length/w);i++)peak=Math.max(peak,Math.abs(l[i]),Math.abs(right[i]));
+    const height=Math.max(1,(h-4)*Math.min(1,peak));
+    ctx.fillRect(x,j*h+(h-height)/2,1,height)
+   }
+  })
+ }
+ function monitor(side){
+  const x=pair[side];
+  if(!u.course)return x;
+  const which=$('monitor').selectedIndex;
+  const gain=$('levels').selectedIndex?10**(Math.min(0,-2-Math.max(...pair.map(z=>z.truePeakDb)))/20):x.gain;
+  if(!which)return {...x,gain};
+  const buffer=new AudioBuffer({numberOfChannels:2,length:x.buffer.length,sampleRate:x.buffer.sampleRate});
+  const [left,right]=pcm(x.buffer);
+  for(let j=0;j<2;j++){
+   const out=buffer.getChannelData(j),a=pair[0].buffer.getChannelData(j),b=pair[1].buffer.getChannelData(j);
+   for(let i=0;i<out.length;i++)out[i]=which===1?(left[i]+right[i])*.5:b[i]-a[i]
+  }
+  return {...x,buffer,gain:which===1?gain:.5*10**(Math.min(0,-2-Math.max(...pair.map(z=>z.truePeakDb)))/20)}
+ }
+ $('levels').onchange=()=>{halt();heard=[false,false];heardLevel=null;highlight();prompt()};
+ $('monitor').onchange=()=>{halt();$('before').disabled=pending||$('monitor').selectedIndex===2;$('after').textContent=$('monitor').selectedIndex===2?'▶ Diferencia':'▶ B · Tu ajuste';prompt()};
+ $('resetFile').onclick=()=>{premaster=null;material='';lesson()};
+ $('sourceFile').onclick=()=>$('premaster').click();
+ $('premaster').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  clear(true);const id=revision;
+  try{
+   if(file.size>24*1024*1024)throw Error('Importa una selección de hasta 24 MB.');
+   $('status').textContent='Decodificando localmente…';
+   const audio=await new OfflineAudioContext(2,1,48000).decodeAudioData(await file.arrayBuffer());
+   if(id!==revision||!dlg.open)return;
+   if(audio.duration<.5||audio.numberOfChannels>2)throw Error('Usa un archivo mono o estéreo de al menos medio segundo.');
+   const trimmed=new AudioBuffer({sampleRate:48000,length:Math.min(audio.length,48000*12),numberOfChannels:2});
+   pcm(audio).forEach((ch,j)=>trimmed.copyToChannel(ch.subarray(0,trimmed.length),j));
+   premaster=trimmed;material=file.name+(audio.duration>12?' · primeros 12 s':'');lesson()
+  }catch(err){if(id===revision)$('status').textContent=err.message}
+ };
+ function readyB(){
+  if(pending||!pair||!heard[1]){$('status').textContent='Escucha B con el ajuste actual.';return false}
+  return true
+ }
+ $('sendMix').onclick=()=>{
+  if(!readyB())return;
+  if(pair[1].truePeakDb>=0){$('status').textContent='El premáster llega a 0 dBTP. Deja margen antes de enviarlo.';return}
+  premaster=pair[1].buffer;material='05 · '+u.title;
+  lastByTool.mastering='lab6-50';$('tool').value='mastering';tool();dlg.scrollTop=0
+ };
+ async function verifyWav(){
+  if(!readyB())return;
+  const id=revision,b=pair[1];
+  if(b.truePeakDb>=0||b.stats.clippedSamples){$('status').textContent='Picos sin margen. Baja el nivel de B y vuelve a comprobar.';return}
+  try{
+   $('status').textContent='Comprobando el WAV de 24 bits…';
+   const wav=vdAcademyTools.masterWav(pcm(b.buffer),48000,24);
+   const decoded=await new OfflineAudioContext(2,1,48000).decodeAudioData(await wav.arrayBuffer());
+   if(revision!==id||!dlg.open)return;
+   if(decoded.length!==b.buffer.length||decoded.numberOfChannels!==2)throw Error('La duración o el número de canales cambió.');
+   const stats=window.__vdAnalyzePcm(pcm(decoded),48000);
+   const max=u.setup.final?-1:0;
+   const ok=Number.isFinite(stats.lufsI)&&stats.truePeakDb<=max&&!stats.clippedSamples;
+   $('status').textContent=(ok?'WAV verificado':'Revisa el techo')+' · '+format(stats.lufsI)+' LUFS · '+format(stats.truePeakDb,2)+' dBTP · '+stats.clippedSamples+' muestras recortadas.';
+   if(ok){
+    checked={wav,stats};$('download').hidden=false;$('report').hidden=false
+   }
+  }catch(err){if(id===revision)$('status').textContent=err.message}
+ }
+ $('download').onclick=()=>{if(checked)download(checked.wav,'Academy-'+u.id+'.wav')};
+ $('report').onclick=()=>{
+  if(!checked)return;
+  const report={exercise:u.title,settings:settings[u.id],sampleRate:48000,bits:24,frames:pair[1].buffer.length,A:pair[0].stats,B:pair[1].stats,wav:checked.stats};
+  download(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),'Academy-'+u.id+'.json')
+ };
+
  function save(){
-  try{localStorage.setItem(key,JSON.stringify({last:u.id,settings,attempts,done:[...done]}));$('save').textContent='Guardado en este navegador'}catch{$('save').textContent='Almacenamiento no disponible. Progreso temporal.'}
+  lastByTool[$('tool').value]=u.id;
+  try{localStorage.setItem(key,JSON.stringify({last:lastByTool.synth,mixing:lastByTool.mixing,mastering:lastByTool.mastering,settings,attempts,done:[...done]}));$('save').textContent='Guardado en este navegador'}catch{$('save').textContent='Almacenamiento no disponible. Progreso temporal.'}
  }
  function score(){
   const list=rows(u.group||0);
@@ -636,8 +879,10 @@ window.vdPractice=function open(family='synth'){
   for(const id of ['before','after'])$(id).setAttribute('aria-pressed','false')
  }
  function clear(full){
+  revision++;checked=null;heardMono=false;
+  $('download').hidden=$('report').hidden=$('plot').hidden=true;$('readings').replaceChildren();
   exported=false;halt();pair=null;heard[1]=false;if(full){heard[0]=false;initial=null;heardLevel=null}
-  $('metrics').textContent='A y B con sonoridad integrada igualada · 120 BPM'
+  $('metrics').textContent=u.course?'Escucha A y B para medir ambas salidas.':'A y B con sonoridad integrada igualada · 120 BPM'
  }
  async function listen(side){
   if(pending||capturing)return;
@@ -650,24 +895,31 @@ window.vdPractice=function open(family='synth'){
    if(!pair){
     status.textContent='Preparando comparación…';
     const clip=current.vocal?region():null;
-    const a=initial||(clip?measured(clip):await render(current,values(current)));
+    const file=current.course===6?premaster:null;
+    const a=initial||(clip?measured(clip):await render(current,values(current),file,worker.signal));
     if(token!==epoch)return;
     initial=a;
-    const b=!clip&&current.controls.every(c=>v[c.key]===c.start)?a:await render(current,v,clip,worker.signal);
+    const b=!clip&&current.controls.every(c=>v[c.key]===c.start)?a:await render(current,v,clip||file,worker.signal);
     if(token!==epoch)return;
-    pair=match([a,b]);
-    if(heardLevel!==null&&Math.abs(pair[0].target-heardLevel)>.01)heard[0]=false
+    pair=match([a,b]);if(current.course){$('plot').hidden=false;report()}
+    if(heardLevel!==null&&$('monitor').selectedIndex!==2&&Math.abs(monitor(0).gain-heardLevel)>.00001)heard[0]=false
    }
    if(token!==epoch)return;
-   const x=pair[side],amp=ctx.createGain();amp.gain.value=x.gain;source=ctx.createBufferSource();
+   const x=monitor(side),amp=ctx.createGain();amp.gain.value=x.gain;source=ctx.createBufferSource();
    source.buffer=x.buffer;source.connect(amp).connect(ctx.destination);
    const button=$(side?'after':'before');button.setAttribute('aria-pressed','true');
    source.onended=()=>{button.setAttribute('aria-pressed','false');source?.disconnect();source=null};
-   source.start();heard[side]=true;if(side===0)heardLevel=x.target;
-   $('metrics').textContent='A/B · '+x.target.toFixed(1)+' LUFS · Render '+pair.map(t=>t.ms+' ms').join(' / ');
+   source.start();
+   if(u.course&&$('monitor').selectedIndex===2){
+    status.textContent='Diferencia sin igualar · B menos A. Los cambios de nivel también se oyen.';
+    $('metrics').textContent='Monitor de diferencia';return
+   }
+   if(u.course&&side&&$('monitor').selectedIndex===1)heardMono=true;
+   heard[side]=true;if(side===0)heardLevel=x.gain;
+   $('metrics').textContent=(u.course&&$('levels').selectedIndex?'Nivel relativo conservado':'A/B · '+x.target.toFixed(1)+' LUFS')+' · Render '+pair.map(t=>t.ms+' ms').join(' / ');
    status.textContent=heard.every(Boolean)?'Ya puedes evaluar tu ajuste.':'Escucha también '+(side?'A':'B')+' para comparar.'
   }catch(e){if(token===epoch)status.textContent='Audio no disponible. '+e.message}
-  finally{pending=false;$('before').disabled=$('after').disabled=false}
+  finally{pending=false;$('before').disabled=!!u.course&&$('monitor').selectedIndex===2;$('after').disabled=false}
  }
 
  function jump(c,i){if(base&&takeName!=='Vocal sintética'&&!confirm('Al salir se descarta la toma del laboratorio. ¿Abrir la clase?'))return;dlg.close();window.vdPracticeJump(c,i)}
@@ -693,12 +945,17 @@ window.vdPractice=function open(family='synth'){
   $('status').textContent=c?'Ajusta '+c.name+' a '+c.end+c.unit+'. Usa las flechas para afinar el valor.':'Objetivo alcanzado. Escucha A y B y pulsa Evaluar.'
  }
  function lesson(){
-  groupView(u.group||0);clear(true);score();
+  groupView(u.group||0);clear(true);score();engineeringView();
+  $('next').textContent=u.course===5&&u.setup.final?'Ir a 06 con B →':u.course===6&&u.setup.final?'Volver al inicio':'Siguiente →';
+  $('groupLabel').hidden=!!u.course;
+  $('bank').hidden=!!u.course||u.group===41||!u.group;
+  $('before').disabled=pending;$('after').textContent='▶ B · Tu ajuste';
+  $('wave').textContent=u.course?'Verificar WAV de B':'WAV de B';
   $('mic').hidden=!u.vocal;$('keys').hidden=u.vocal!==46;$('cycle').hidden=u.vocal!==52;
-  $('insert').hidden=!u.group||!!u.vocal&&u.vocal!==46;
+  $('insert').hidden=!!u.course||!u.group||!!u.vocal&&u.vocal!==46;
   $('before').textContent=u.vocal?'▶ A · Fuente':'▶ A · Inicial';
   $('presetName').value=u.title;
-  $('wiring').hidden=!u.group||!!u.vocal;
+  $('wiring').hidden=!!u.course||!u.group||!!u.vocal;
   if(!$('wiring').hidden){
    const config=synthState(u,values(u,true)).st,init=s3SerumApi.initialSynthState().patch;
    const setup=Object.entries(config.patch).filter(([key,v])=>s3SerumApi.D[key]&&init[key]!==v&&!u.controls.some(c=>c.key===key));
@@ -713,7 +970,7 @@ window.vdPractice=function open(family='synth'){
   }
   if(u.vocal){if(!take)useTake(example(),'Vocal sintética',true);else draw()}
   $('title').textContent=u.title;$('tip').textContent=u.tip;
-  const link=entries.find(e=>e.c===3&&e.i===u.lesson-1);
+  const link=entries.find(e=>e.c===(u.course||3)&&e.i===u.lesson-1);
   $('read').textContent='Clase relacionada · '+u.lesson+' · '+link.title;$('read').onclick=()=>jump(link.c,link.i);
   const state=settings[u.id];
   $('controls').replaceChildren(...u.controls.map(c=>{
@@ -757,10 +1014,13 @@ window.vdPractice=function open(family='synth'){
   highlight();prompt();save()
  }
  function tool(){
-  const id=$('tool').value,isSynth=id==='synth';
+  const id=$('tool').value,isSynth=id==='synth'||!!engineering[id];
   endRecording();$('project').hidden=true;$('work').hidden=$('paths').hidden=!isSynth;$('library').open=!isSynth;
   $('query').value='';$('guide').replaceChildren();clear(true);
-  if(isSynth)lesson();
+  if(isSynth){
+   const eligible=units.filter(x=>engineering[id]?x.group===engineering[id]:!x.course);
+   u=eligible.find(x=>x.id===lastByTool[id])||eligible[0];lesson()
+  }
   else{
    const d=devices.find(x=>x.id===id),help=window.VigilioHelp?.module(id,'es');
    const h=document.createElement('h2'),p=document.createElement('p');
@@ -770,7 +1030,7 @@ window.vdPractice=function open(family='synth'){
   }
   if($('library').open)search()
  }
- const devices=[...vdAcademyTools.devices(),{id:'all',name:'Todas las clases'}];
+ const devices=[{id:'mixing',name:'05 · Mixing'},{id:'mastering',name:'06 · Mastering'},...vdAcademyTools.devices(),{id:'all',name:'Todas las clases'}];
  if(family&&!devices.some(x=>x.id===family))devices.push({id:family,name:window.VigilioHelp?.module(family,'es')?.title||family});
  for(const d of devices)$('tool').add(new Option(d.name,d.id));
  $('tool').value=family||'synth';$('tool').onchange=tool;
@@ -790,18 +1050,24 @@ window.vdPractice=function open(family='synth'){
    $('status').textContent=$('answer').value?'Revisa la explicación y vuelve a comparar.':'Elige una respuesta antes de evaluar.';
    $('answer').focus();return
   }
+  if(u.course&&(u.setup.final||[14,17,24].includes(u.lesson))&&!heardMono){$('status').textContent='Escucha B en mono para comprobar compatibilidad.';return}
+  if(u.course&&u.setup.final&&!checked){$('status').textContent='Verifica el WAV de B. El proyecto exige un máximo de −1 dBTP y cero muestras recortadas.';return}
   if((u.vocal===56||u.vocal===60)&&!generation){$('status').textContent='Usa B como nueva fuente y compara otra generación.';return}
   if(u.vocal===60&&!exported){$('status').textContent='Exporta WAV de B antes de finalizar.';return}
   done.add(u.id);score();save();$('status').textContent='Aprobado · '+u.title+' · Intentos acumulados '+attempts[u.id]
  };
  $('next').onclick=()=>{
-  if(u.group===39&&u===rows(39).at(-1))groupView(40);
+  if(u.course){
+   const list=rows(u.group);
+   if(u.course===5&&u.setup.final){$('sendMix').click();return}
+   u=list[(list.indexOf(u)+1)%list.length];lesson()
+  }else if(u.group===39&&u===rows(39).at(-1))groupView(40);
   else{u=units[(units.indexOf(u)+1)%units.length];lesson()}
   dlg.scrollTop=0
  };
  $('close').onclick=()=>dlg.close();
  dlg.addEventListener('cancel',halt);
- dlg.onclose=()=>{endRecording();base=take=null;clear(true);ctx?.close().catch(()=>{});host.remove()};
+ dlg.onclose=()=>{endRecording();premaster=base=take=null;clear(true);ctx?.close().catch(()=>{});host.remove()};
  root.addEventListener('keydown',e=>e.stopPropagation());
  window.vdPracticePause();document.body.append(host);tool();dlg.showModal()
 };

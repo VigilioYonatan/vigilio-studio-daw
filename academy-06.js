@@ -1,5 +1,5 @@
-/* Academy v282 */
-window.vdMastering=function({box,row,index,prefs,tools,stop,context,save,finish,special,verifyPractice}){
+/* Academy v284 */
+window.vdMastering=function({engineOnly=false,box,row,index,prefs,tools,stop,context,save,finish,special,verifyPractice}){
  const genres=['DnB','Dancefloor','Neurofunk','Neurofunk extremo','Liquid','Halftime','Dubstep','Riddim','Colour Bass','Reguetón','Chicha y cumbia','Andina'];
  // Focus, A, B, C, companion controls. Never infer the taught technique from a title.
  const lessons=`bell 0 -2 -10 freq=320 gain=2|Decide si la turbidez afecta a todo el tema o a una pista. Escucha la corrección global preparada y comprueba qué más cambia.
@@ -80,6 +80,7 @@ threshold -30 -12 -44 ratio=2|Mantén el soplo y la dinámica de las cuerdas. Co
  };
  const blocks={input:['Entrada','gain','contrast','fade'],eq:['EQ','bell','freq','shelf','hp'],phase:['Fase','linear'],dynamic:['EQ dinámica','dyn'],multi:['Tres bandas','low','cross'],comp:['Compresor','threshold','ratio','attack','recover','wet'],sat:['Saturador','drive','os'],clipper:['Clipper','clip'],stereo:['Mid / Side','width','side','bassSide'],limit:['True Peak','ceiling','release','look'],digital:['Resolución','bits','dither','rate']};
  const defaults=Object.fromEntries(Object.entries(controls).map(([k,a])=>[k,a[3]]));
+ if(engineOnly)return {process:processMaster,defaults,blocks};
  function processMaster({p,source,genre,bars=1,file,sr=48000,until,delta,measure}){
   const tau=2*Math.PI,g=db=>10**(db/20),db=x=>20*Math.log10(Math.max(x,1e-10)),coef=f=>1-Math.exp(-tau*f/sr);
   const bpm=genre===9?96:genre===10?105:genre===11?112:genre>=6?142:174,beat=sr*60/bpm;
@@ -238,7 +239,7 @@ threshold -30 -12 -44 ratio=2|Mantén el soplo y la dinámica de las cuerdas. Co
  :host-context([data-theme=light]) #ma{background:#eff6ff;color:#152638}
  :host-context([data-theme=light]) #ma :is(b,summary,small,#ma-step,#ma-msg){color:#145469}
  </style><section id="ma">
- <b>06　/　Mastering Lab</b>
+ <b>06　/　Mastering Lab</b> <button type="button" id="ma-guided">Talleres guiados</button>
  <nav><select id="ma-class" aria-label="Clase o taller"></select></nav>
  <p id="ma-tip"></p><small id="ma-why"></small>
  <nav><button id="ma-pre">▶ Premaster</button><button id="ma-a">A · Inicio</button><button id="ma-b">B · Guía</button><button id="ma-c">C · Contraste</button><button id="ma-d">D · Contexto</button></nav>
@@ -298,6 +299,7 @@ threshold -30 -12 -44 ratio=2|Mantén el soplo y la dinámica de las cuerdas. Co
  const base=index+1,progress=prefs.mastering??={},scores=prefs.masterEar??={},clone=structuredClone;
  const categories=['Volumen','EQ tonal','Shelf','Resonancia','Compresión','Ataque','Release','Saturación','Clipping','Limitación','Aliasing','Anchura','Graves laterales','Dither','Códec importado','Transientes'];
  const cases=['Aplastado','Bajo sin armónicos','Sub inestable','Kick sin ataque','Caja áspera','Reese distorsionado','Agudos fatigantes','Mezcla apagada','Estéreo estrecho','Bombeo','Pico tras códec','Diferencia de ganancia'];
+ $('guided').onclick=()=>window.vdOpenPractice('mastering');
  options($('class'),['Clase '+base+' · '+row.title,...genres.map((g,i)=>(51+i)+' · '+g)]);
  options($('view'),['Onda · L/R','Pico · muestras','Espectro · L','Fase L/R','Reducción · compresor y bandas','Envolvente · picos en el tiempo','Espectrograma · L','Picos por etapa','LUFS · 400 ms y 3 s']);
  options($('source'),['Ejemplo de clase','Drop · 4 compases','Proyecto · 16 compases','Seno · 1 kHz','Pico entre muestras','Impulso','Premaster local']);

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v282">
+<meta name="vigilio-release" content="v284">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -76046,16 +76046,19 @@ $('vdAreaClearBtn').addEventListener('click',()=>{vdAreaDialog.selection=null;to
 })();
 </script>
 <style>
-#vdDiskListen{width:min(480px,calc(100vw - 24px));margin:auto;padding:16px;color:var(--vd-text)}
-#vdDiskListen:not([open]){display:none}
-#vdDiskListen::backdrop{background:rgb(0 0 0 / 58%)}
+/* A closed native dialog must not inherit the generic modal flex layout. */
+dialog.vd-modal:not([open]){display:none}
+:is(#vdDiskListen,#vdMixListen){width:min(480px,calc(100vw - 24px));margin:auto;padding:16px;color:var(--vd-text);overflow:auto;max-height:calc(100dvh - 24px)}
+:is(#vdDiskListen,#vdMixListen)>*{flex-shrink:0}
+:is(#vdDiskListen,#vdMixListen)::backdrop{background:rgb(0 0 0 / 58%)}
+#vdMixListenSeek{margin-inline:0}
 #vdDiskListen h3{margin:0}
 #vdDiskListen p{margin:10px 0 0}
 </style>
-<dialog id="vdMixListen" class="vd-modal" aria-labelledby="vdMixListenTitle" style="width:min(480px,calc(100vw - 24px));margin:auto;padding:16px;color:var(--vd-text)">
+<dialog id="vdMixListen" class="vd-modal" aria-labelledby="vdMixListenTitle">
  <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
   <strong id="vdMixListenTitle">Mezcla preparada</strong>
-  <button type="button" id="vdMixListenClose">Volver a edición</button>
+  <button type="button" id="vdMixListenClose" title="Cerrar y volver a edición (Esc)" aria-keyshortcuts="Escape">Volver a edición</button>
  </div>
  <p class="vd-resource-note">Escucha el máster a 32 bits flotantes con efectos, automatización y retornos. Al cerrar se libera el audio temporal.</p>
  <div class="row" style="gap:8px;flex-wrap:wrap">

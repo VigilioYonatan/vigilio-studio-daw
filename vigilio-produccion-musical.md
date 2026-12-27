@@ -701,6 +701,17 @@ Con el transporte detenido, abre **Remix Lab** desde el editor o el menú de un 
 - **Mezcla.** EQ Eight estéreo estático activa filtros planos al necesitarlos. La compensación de precisión calcula los tiempos en muestras por etapa y ruta. También se activa al usar auxiliares de la matriz. El retardo creativo y la latencia de la interfaz se miden aparte.
 - **Carga.** Para arreglos densos usa Preparar sintes y revisa el presupuesto de memoria. Compara cortes y diferencia entre el reloj de audio y el real. El número total de pistas del arreglo no indica cuántas suenan a la vez.
 
+### Talleres 05 Mixing y 06 Mastering · v284
+
+Abre Academy con Alt+U. Puedes entrar por los accesos a talleres de mezcla o mastering, o desde Talleres guiados en cada laboratorio. Cada ruta tiene doce prácticas con progreso independiente de las cincuenta clases del curso. Las metas son ejemplos para el ejercicio y pueden resultar inadecuadas para otros archivos.
+
+1. En 05 ajusta el balance sobre ocho pistas de ejemplo, tres buses y dos retornos. Compara el ataque, corrige polaridad y prueba el detector de bombo. En una práctica de ganancia elige Conservar diferencia de nivel para oír cuánto cambia el volumen. Igualar LUFS facilita comparar timbre. Diferencia reproduce B menos A con protección de escucha.
+2. Pasa al proyecto de premáster y compara B en mono. Verifica el WAV y responde la pregunta. Pasar B a 06 transfiere la salida estéreo sin ganancia de monitor, sin crear pistas. El audio temporal se descarta al cerrar. Descarga una copia si quieres recuperarlo.
+3. En 06 usa los ejemplos o abre audio local mono o estéreo de hasta 24 MB. Se procesan los primeros doce segundos. Usar ejemplo quita la referencia local. Comprueba LUFS, picos, correlación y reducción de ganancia. La dinámica y la limitación se miden por separado.
+4. En el proyecto final pulsa Verificar WAV de B. Se decodifica el archivo PCM de 48 kHz y 24 bits antes de ofrecer la descarga y el informe JSON. Los dos proyectos finales requieren un máximo de −1 dBTP y cero muestras recortadas. Cualquier edición invalida la verificación anterior.
+
+La ventana Mezcla preparada se cierra con Volver a edición o con Esc. El cierre interrumpe la preparación y libera la escucha temporal.
+
 ### Talleres de diseño sonoro y vocal · v282
 
 En Alt+U → Aprender por herramienta → Vigilio Synth, selecciona la ruta de 03.5. Hay 23 ejercicios de fundamentos, 34 diseños de sonido y 20 ejercicios vocales. La evaluación requiere comparar A/B, ajustar los parámetros y responder la pregunta.
@@ -2083,7 +2094,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1246 parámetros de 50 familias en v282. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1246 parámetros de 50 familias en v284. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 

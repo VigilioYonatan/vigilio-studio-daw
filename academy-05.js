@@ -1,5 +1,5 @@
-/* Academy v282 */
-window.vdMix=function({box,row,index,prefs,tools,stop,context,save,finish,special}){
+/* Academy v284 */
+window.vdMix=function({engineOnly=false,box,row,index,prefs,tools,stop,context,save,finish,special}){
  const names=['Kick','Snare','Hats','Sub','Reese','Lead','Pad','FX','Drum bus','Bass bus','Music bus','Reverb A','Delay B','Premaster'];
  const groups=[8,8,8,9,9,10,10,10];
  const genres=['DnB · breaks','Dancefloor','Neurofunk · Reese','Neurofunk · drums','Liquid','Halftime','Dubstep','Riddim','Colour Bass','Reguetón','Chicha y cumbia','Andina'];
@@ -207,6 +207,7 @@ window.vdMix=function({box,row,index,prefs,tools,stop,context,save,finish,specia
   return {pcm,stats,meters,sr}
  }
 
+ if(engineOnly)return {process:processMix,pattern,init,names};
  const root=box.getRootNode(),$=k=>box.querySelector('#mx-'+k),text=(k,v)=>$(k).textContent=v;
  const option=(el,list)=>el.replaceChildren(...list.map((s,i)=>new Option(s,i)));
  const btn=(el,title,action)=>{const b=document.createElement('button');b.textContent=title;b.onclick=action;el.append(b);return b};
@@ -243,7 +244,7 @@ window.vdMix=function({box,row,index,prefs,tools,stop,context,save,finish,specia
  :host-context([data-theme=light]) #mx-panel{background:#f1f6fc;color:#15243a}
  :host-context([data-theme=light]) #mx-panel :is(summary,b,small,output,#mx-msg,#mx-steps){color:#14556a}
  </style><section id="mx-panel">
- <b>05　/　Mixing Lab</b>
+ <b>05　/　Mixing Lab</b> <button type="button" id="mx-guided">Talleres guiados</button>
  <select id="mx-class" aria-label="Clase o taller"></select>
  <p id="mx-tip"></p><details><summary>Cómo practicar</summary>1 · Escucha el problema A y la propuesta B completos. C exagera el ajuste. D permite comprobar la propuesta con todo el grupo.<br>2 · Usa «Mostrar dónde» y mueve el control hasta el valor indicado. Escucha «Mi mezcla».<br>3 · Cambia algo más, vuelve a escuchar en mono y escribe tu decisión en la bitácora. Al terminar, completa el cuestionario de la clase debajo del taller.</details><div id="mx-why"></div><small id="mx-studio"></small><small>Consola didáctica · síntesis local · proyecto abierto intacto</small>
  <nav><button id="mx-a">▶ A · Problema</button><button id="mx-b">▶ B · Guía</button><button id="mx-c">▶ C · Extremo</button><button id="mx-d">▶ D · Contexto</button></nav>
@@ -284,6 +285,7 @@ window.vdMix=function({box,row,index,prefs,tools,stop,context,save,finish,specia
  <details><summary>Para recordar</summary><div id="mx-recap" style="white-space:pre-line"></div></details>
  </section>`;
  const elem=$('panel');
+ $('guided').onclick=()=>window.vdOpenPractice('mixing');
  option($('class'),['Clase '+base+' · '+row.title,...genres.map((v,i)=>(51+i)+' · '+v)]);
  option($('genre'),genres);option($('category'),categories);
  option($('graph'),['Onda L/R','Espectro · FFT','Fase L/R','EQ · respuesta','Dinámica · reducción','Automatización','Ataque · 80 ms']);
