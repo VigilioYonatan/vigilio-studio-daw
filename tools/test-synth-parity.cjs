@@ -9,7 +9,7 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
  try{
   const page=await openStudio(browser,1366,768,false);
   const html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.VigilioDAW={',
-   'window.qa={scheduleClipIntoStrip,synthLatencyFrames,renderInstrumentClipInto,startOfflineRender};window.VigilioDAW={');
+   'window.qa={prepareProductionFx,scheduleClipIntoStrip,synthLatencyFrames,renderInstrumentClipInto,startOfflineRender};window.VigilioDAW={');
   await page.route('http://127.0.0.1/',r=>r.fulfill({body:html,contentType:'text/html;charset=utf-8'}));
   await page.reload();await page.waitForFunction(()=>window.__vdIdbRestored&&window.qa);
   console.log(await page.evaluate(async()=>{
@@ -30,6 +30,7 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
    const render=(ctx,dest,at,offline)=>scheduleClipIntoStrip(ctx,project,clip,tr,{inN:dest},0,1,at,2,16,0,offline,[]);
    async function offline(freeze=false){
     const c=new OfflineAudioContext(2,length,sr);
+    if(project.voiceEngine==='accelerated')await qa.prepareProductionFx(c,project,true);
     if(freeze)renderInstrumentClipInto(c,project,clip,tr,0,1,c.destination);
     else render(c,c.destination,0,true);
     const out=await startOfflineRender(c);
@@ -50,6 +51,7 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
     const c=new AudioContext({sampleRate:sr}),url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
     try{
      await c.audioWorklet.addModule(url);await c.resume();
+     if(project.voiceEngine==='accelerated')await qa.prepareProductionFx(c,project,false);
      const at=(Math.ceil(c.currentTime*sr/128)+110)*128;
      const tap=new AudioWorkletNode(c,'probe',{processorOptions:{at},channelCount:2,channelCountMode:'explicit'});
      tap.connect(c.destination);
@@ -72,6 +74,24 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
    }
    const results={};
    const dry=await offline();
+   const before=VigilioVoices.stats.tonal;
+   project.voiceEngine='accelerated';
+   const original={...p};
+   Object.assign(p,{Auni:7,Adet:13,Bon:1,Buni:3,Blevel:28,Con:1,Cuni:2,Clevel:18});
+   state.routes=[['LFO1','Alevel',15]];
+   const bank=await offline();
+   results.bankFreeze=compare(bank,await offline(true),'unison freeze');
+   results.bankLive=compare(bank,await live(),'unison live');
+   check(VigilioVoices.stats.tonal-before===9,'A/B/C did not reach block DSP '+JSON.stringify(VigilioVoices.stats));
+   state.routes=[];
+   const flat=await offline();
+   check(flat[0].some((v,i)=>Math.abs(v-bank[0][i])>.001),'block level automation was ignored');
+   state.routes=[['LFO1','Apitch',11]];
+   const count=VigilioVoices.stats.tonal;
+   const pitched=await offline();
+   check(VigilioVoices.stats.tonal-count===2,'pitch-modulated A must remain native');
+   check(pitched[0].some((v,i)=>Math.abs(v-flat[0][i])>.001),'pitch modulation was ignored');
+   Object.assign(p,original);state.routes=[];delete project.voiceEngine;
    state.fxChain=['BODE'];
    check(synthLatencyFrames(state,sr)===255,'BODE compensation');
    const aligned=await offline();

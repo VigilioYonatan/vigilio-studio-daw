@@ -10,13 +10,14 @@ const fs=require('node:fs');
  const browser=await chromium.launch({args:['--enable-precise-memory-info','--autoplay-policy=no-user-gesture-required']});
  try{
   const p=await openStudio(browser,1440,900,false);
+  p.on('console',m=>{if(m.text().startsWith('VD_CHECKPOINT '))console.log(m.text())});
   const html=fs.readFileSync(process.env.VD_BENCH_HTML||__dirname+'/../index.html','utf8').replace('window.VigilioDAW={',
-   'window.measureDAW={get P(){return P},mixers:()=>typeof liveMixerPasses==="undefined"?[]:[...liveMixerPasses],prepareRehearsal,rehearsalBuffers,playbackState,clearRehearsal,trackYOffsets,getIndexedProjectClipsByTrack,drawMiniMap,drawArr,renderMasterAudioBuffer,profiles:typeof visibleTrackProfiles==="function"?visibleTrackProfiles:null,_getCachedTrackMidiProfile,collectRequiredAudioJobsForWindow};window.VigilioDAW={');
+   'window.measureDAW={makeDefaultDevice,get P(){return P},mixers:()=>typeof liveMixerPasses==="undefined"?[]:[...liveMixerPasses],prepareRehearsal,rehearsalBuffers,playbackState,clearRehearsal,trackYOffsets,getIndexedProjectClipsByTrack,drawMiniMap,drawArr,renderMasterAudioBuffer,profiles:typeof visibleTrackProfiles==="function"?visibleTrackProfiles:null,_getCachedTrackMidiProfile,collectRequiredAudioJobsForWindow};window.VigilioDAW={');
   await p.route('http://127.0.0.1/',r=>r.fulfill({contentType:'text/html;charset=utf-8',body:html}));
   await p.reload();
   await p.waitForFunction(()=>window.__vdIdbRestored&&window.measureDAW);
   await p.waitForTimeout(400);
-  const stats=await p.evaluate(async ({processOverride,live,seconds,active,raw,profile,flat,dense,controlSeconds})=>{
+  const stats=await p.evaluate(async ({processOverride,live,seconds,active,raw,profile,flat,dense,controlSeconds,independent,inserts,backend})=>{
    const a=measureDAW,P=a.P;
    const check=(v,m)=>{if(!v)throw Error(m);};
    if(dense)check(!raw&&active>=16,'VD_DENSE needs at least 16 active tracks with preparation enabled');
@@ -65,6 +66,9 @@ const fs=require('node:fs');
    }
    if(live){
     const app=VigilioDAW;
+    P.voiceEngine=backend;
+    stats.backend=backend;stats.independent=independent;stats.inserts=inserts;
+    const beforeVoices=window.VigilioVoices?.stats.tonal||0;
     P.clips=P.clips.slice(0,128);P.bpm=120;P.bars=12;P.tempoMap=[];
     P.loopOn=true;P.loopStart=0;P.loopEnd=2;a.playbackState.posBar=0;
     for(const [i,tr] of P.tracks.entries()){
@@ -72,6 +76,15 @@ const fs=require('node:fs');
      const state=s3SerumApi.initialSynthState();
      Object.assign(state.patch,{Alevel:55,Auni:3,Arand:0,F1on:1,Aroute:1,F1drive:12,F1cut:58,F1res:8,lfoRate:7,lfoDepth:95,matrixDetail:1});
      if(dense)state.patch.Afine=i%41-20;
+     if(independent){
+      state.patch.Afine=(i*17)%81-40;
+      state.patch.Aphase=(i*43)%360;
+      state.patch.engineSeed=1000+i;
+     }
+     if(inserts){
+      tr.devices=['eq8','comp','sat'].map(type=>measureDAW.makeDefaultDevice(type));
+      tr.devices[0].params.bands[2].g=1.5;
+     }
      state.routes=[['LFO1','F1cut',20],['LFO1','Alevel',18]];
      P.serumStates[tr.id]=state;
      Object.assign(P.clips[i],{start:i<active?0:4+i%3*2,len:2,notes:[{s:0,d:30,p:42+i%24,v:95}]});
@@ -124,13 +137,24 @@ const fs=require('node:fs');
     stats.maxParked=0;
     const until=performance.now()+seconds*1000;
     stats.heapMiB=[];
-    let nextSample=wall;
+    let nextSample=wall,checkpoint=0;
+    const marks=[900,1800,3600].filter(t=>t<=seconds);
+    const sampleCheckpoint=()=>{
+     if(checkpoint>=marks.length||performance.now()-wall<marks[checkpoint]*1000)return;
+     const elapsed=performance.now()-wall;
+     console.log('VD_CHECKPOINT '+JSON.stringify({seconds:marks[checkpoint++],elapsed,
+      clockDeltaMs:elapsed-1000*(ctx.currentTime-at),
+      cutsMs:Number.isFinite(old)?1000*(ctx.playbackStats.underrunDuration-old):null,
+      heapMiB:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null,
+      active:VigilioVoices.stats.active,banks:VigilioVoices.stats.banks,reused:VigilioVoices.stats.reused}));
+    };
     do{
      await new Promise(done=>setTimeout(done,Math.max(10,Math.min(200,until-performance.now()))));
      if(performance.now()>=nextSample&&performance.memory){
       stats.heapMiB.push(Math.round(performance.memory.usedJSHeapSize/1048576));
       nextSample+=10000;
      }
+     sampleCheckpoint();
      const mixers=a.mixers();
      const passes=a.playbackState.arrangementActivePasses;
      const pass=passes?.at(-1);
@@ -144,15 +168,26 @@ const fs=require('node:fs');
      stats.maxParked=Math.max(stats.maxParked,...mixers.map(m=>m.strips.filter(s=>s?.parked).length));
      check(a.playbackState.playing,'stopped before the end of the measurement');
     }while(performance.now()<until);
+    sampleCheckpoint();
     stats.reused=window.__vdPerfStats.mixerReuses||0;
     stats.late=window.__vdPerfStats.lateAudioEvents||0;
     stats.wallMs=Math.round(performance.now()-wall);
     stats.audioMs=Math.round((ctx.currentTime-at)*1000);
     stats.clockDeltaMs=stats.wallMs-stats.audioMs;
+    stats.tonal=(window.VigilioVoices?.stats.tonal||0)-beforeVoices;
+    stats.nativeFallback=window.VigilioVoices?.stats.legacy||0;
     stats.underrunMs=Number.isFinite(old)?Math.round((ctx.playbackStats.underrunDuration-old)*1000):null;
     const started=stats.reused+Number(ctx.currentTime>=lastPass?.when);
     stats.hits=(window.__vdPerfStats.rehearsalHits||0)-before;
+    if(inserts&&active<128&&!processOverride){
+     const strip=a.playbackState.activeTrackNodes[active];
+     check(strip.parked&&strip.devMap.size===0,'idle inserts built');
+     const port=strip.inN;
+     check(!strip.parked&&port===strip.inN&&P.tracks[active].devices.every(d=>strip.devMap.has(d.id)),'incomplete wake');
+     stats.wakeDevices=strip.devMap.size;
+    }
     app.stopPlayback();a.clearRehearsal();
+    if((backend==='accelerated'||backend==='zdf')&&raw&&!processOverride)check(stats.tonal>0,'accelerated path never reached');
     if(!processOverride){
      check(raw?stats.hits===0:stats.prepared===active&&stats.hits>=active,'cache mismatch '+JSON.stringify(stats));
      check(stats.maxMixers===1,'unexpected mixer overlap '+JSON.stringify(stats));
@@ -167,10 +202,14 @@ const fs=require('node:fs');
    }
    return stats;
   },{processOverride:!!process.env.VD_BENCH_HTML,live:process.env.VD_LARGE==='1',
+   backend:process.env.VD_ENGINE||'auto',independent:process.env.VD_UNIQUE==='1',inserts:process.env.VD_INSERTS==='1',
    controlSeconds:Math.max(0,Number(process.env.VD_CONTROL_SECONDS)||0),
    seconds:Math.max(1,Number(process.env.VD_SECONDS)||2.5),active:Math.min(128,Math.max(1,Number(process.env.VD_ACTIVE)||128)),
    flat:process.env.VD_FLAT_EQ==='1',profile:process.env.VD_PROFILE||'',dense:process.env.VD_DENSE==='1',raw:process.env.VD_LIVE_SYNTH==='1'});
   console.log(stats);
+  if(process.env.VD_SECONDS>=900&&process.env.VD_LARGE==='1'){
+   if(stats.wallMs+1<Number(process.env.VD_SECONDS)*1000)throw Error('Incomplete soak run');
+  }
   if(process.env.VD_MAX_CLOCK_DELTA_MS!==undefined){
    if(!(Math.abs(stats.clockDeltaMs)<=Number(process.env.VD_MAX_CLOCK_DELTA_MS)))throw Error('Audio clock target not met');
   }

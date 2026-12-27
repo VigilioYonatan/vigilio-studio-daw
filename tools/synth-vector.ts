@@ -111,3 +111,68 @@ export function partialBlock(base:usize, count:i32, frames:i32):void {
   v128.store(p,phase)
  }
 }
+
+// v263. Each user of these kernels owns a separate fixed-size memory instance.
+// Complex pairs use two f64 lanes. Round at every butterfly on float plans,
+// exactly where the reference implementation stores into Float32Array.
+@inline function roundPair(v:v128, single:bool):v128{
+ return single?f64x2.promote_low_f32x4(f32x4.demote_f64x2_zero(v)):v
+}
+export function transform(n:i32, inverse:bool, single:bool):void{
+ for(let i=0;i<n;i++){
+  const j=<i32>load<u16>(131072+2*i)
+  if(j<=i)continue
+  const a=v128.load(16*i)
+  v128.store(16*i,v128.load(16*j))
+  v128.store(16*j,a)
+ }
+ const sign=f64x2.replace_lane(splat(inverse?1.0:-1.0),0,inverse?-1.0:1.0)
+ for(let span=1;span<n;span*=2){
+  const stride=n/(span*2)
+  for(let base=0;base<n;base+=span*2){
+   for(let k=0;k<span;k++){
+    const a=16*(base+k), b=a+span*16, j=65536+k*stride*16
+    const x=v128.load(a), y=v128.load(b)
+    const z=add(mul(y,splat(load<f64>(j))),mul(i64x2.shuffle(y,y,1,0),mul(sign,splat(load<f64>(j+8)))))
+    v128.store(a,roundPair(add(x,z),single))
+    v128.store(b,roundPair(f64x2.sub(x,z),single))
+   }
+  }
+ }
+}
+// Cubic interpolation of a band-limited table. One stereo lane pair per
+// detuned oscillator, phases in table cells. Output occupies bytes 0..8191.
+export function unisonBlock(slot:i32,count:i32,frames:i32):void{
+ const table=16384+slot*16384
+ for(let j=0;j<frames;j++)v128.store(16*j,splat(0))
+ for(let i=0;i<count;i++){
+  const base=8192+slot*1024+i*32
+  let phase=load<f64>(base)
+  const step=load<f64>(base+8),pan=v128.load(base+16)
+  for(let j=0;j<frames;j++){
+   const k=<i32>phase,t=phase-k
+   const a=<f64>load<f32>(table+((k-1)&4095)*4),b=<f64>load<f32>(table+k*4)
+   const c=<f64>load<f32>(table+((k+1)&4095)*4),d=<f64>load<f32>(table+((k+2)&4095)*4)
+   const y=b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)))
+   v128.store(j*16,add(v128.load(j*16),mul(pan,splat(y))))
+   phase+=step
+   if(phase>=4096)phase-=4096
+  }
+  store<f64>(base,phase)
+ }
+}
+// Interleaved L/R FIR. Keep the scalar accumulation order in both lanes.
+export function peakBlock(count:i32,rows:i32,width:i32,peak:f64):f64{
+ let index=-1
+ for(let i=0;i<count;i++){
+  for(let r=0;r<rows;r++){
+   let acc=splat(0)
+   for(let j=0;j<width;j++)
+    acc=add(acc,mul(v128.load(16*(i+j)),splat(load<f64>(8192+8*(r*width+j)))))
+   const u=f64x2.abs(acc),v=Math.max(f64x2.extract_lane(u,0),f64x2.extract_lane(u,1))
+   if(v>peak){peak=v;index=i}
+  }
+ }
+ store<i32>(16384,index)
+ return peak
+}

@@ -5,6 +5,12 @@ description: Produce música original y proyectos editables en Vigilio DAW. Úsa
 
 # Producción musical en Vigilio DAW
 
+## Motor Synth desde v263
+
+Con el transporte detenido abre Rendimiento → Motor Synth · proyecto. El ajuste se guarda con la sesión. Auto mantiene la síntesis nativa. Legacy omite los bancos opcionales del transporte. Accelerated agrupa osciladores A/B/C compatibles de notas programadas y admite unison, modulación de nivel y envolventes. Accelerated + filtros ZDF también cambia la respuesta del filtro. Compara ataques y fase antes de adoptarlo en una mezcla existente.
+
+Prueba un loop de dos compases con tres voces de unison y LFO al nivel de A. Compara Auto con Accelerated a igual volumen y revisa los contadores A/B/C y los cortes. Las notas expresivas, el teclado y las modulaciones incompatibles conservan el motor nativo. Si la sesión excede la capacidad de audio, usa el perfil Studio y prepara los sintes. Al cambiar de motor vuelve a preparar la caché.
+
 Para recrear un tramo, empieza por **Taller de recreación y producción · edición 236**. Sus trece fichas incluyen diseño de sonido, redes modulares, biblioteca FX, comparación A/B, revisión de capas, expresión, rutas de modulación, medición de efectos y sincronía en proyectos grandes. Para diseñar un patch consulta también **Escucha crítica · controles y límites de sonido** y el catálogo de parámetros. El selector de la Skill musical permite copiar una ficha sin copiar todo el catálogo.
 
 **MCP con poco contexto.** Consulta una ficha con query_production y name help.lookup: args {"id":"vguitar"}. Para un parámetro usa args {"family":"synth","id":"F1cut"}. Devuelve una ficha o un solo parámetro, con descripción cuando está disponible. Para descubrir IDs usa args {"query":"piano"} o search_parameters con familia y limit 3. Lee knowledge.search con limit 2 para recetas y consulta solo la pista o dispositivo que vas a editar. Reutiliza IDs durante la sesión y refresca la revisión antes de aplicar un lote si cambió el proyecto.
