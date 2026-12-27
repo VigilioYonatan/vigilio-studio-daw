@@ -55,3 +55,21 @@ node tools/test-large-session.cjs
 Repetir con auto y live para contrastar motor y perfil por separado. La prueba de una hora imprime controles a los 15, 30 y 60 minutos. El heap de JavaScript excluye parte de la memoria de audio. Definir VD_MAX_CUT_MS y VD_MAX_CLOCK_DELTA_MS para exigir umbrales en un equipo dedicado.
 
 La prueba de DSP compara FFT y True Peak contra JavaScript y los bancos con y sin SIMD a 44,1, 48 y 96 kHz. La de paridad compara reproducción, render y congelación con el mismo motor y exige que la modulación afecte al audio. Una prueba de compatibilidad con ocho compases, semilla fija y 26 pistas frente a 930ddb8 dio error máximo cero en el máster con entrada idéntica y 0,00000215 RMS en el proyecto completo. Es una muestra de compatibilidad limitada.
+
+## Resultado prolongado en b66c982
+
+La sesión de una hora **falló**. Perfil Studio con búfer de 40 ms, 16 pistas activas de 128, Accelerated, unison de tres voces y EQ Eight, compresor y saturador por pista. Cifras acumuladas desde el inicio de la medición.
+
+| Minuto | Cortes según Chromium | Desfase del reloj | Heap JS | Bancos activos o pendientes |
+|---|---|---|---|---|
+| 15 | 0 s | 0,064 s | 33 MiB | 4 |
+| 30 | 129,4 s | 75,264 s | 15 MiB | 2 |
+| 60 | 1297,2 s | 742,227 s | 23 MiB | 2 |
+
+Se procesaron 2857,792 segundos de audio en 3600,020 segundos reales. Los indicadores de cortes y desfase miden fenómenos diferentes y no se suman. El mezclador se reutilizó 715 veces. El contador de reutilización de ranuras de voces permaneció en cero durante este loop. En una verificación separada de diez notas cortas sucesivas se reutilizaron nueve ranuras y al finalizar se liberó el banco.
+
+Al repetir en un navegador nuevo, el control en silencio de diez segundos tuvo cero cortes. Con los tres efectos activos, Accelerated registró 13,2 s de cortes en 30 s y Auto 6,36 s en 10 s. Accelerated sin inserts registró cero en 10 s. Auto con los sintes preparados y los tres inserts registró cero cortes pero 1,181 s de desfase en 10 s. El equipo compartía carga con otras aplicaciones. No se aisló una causa única.
+
+A partir de esta medición las ejecuciones de 15 minutos o más fallan por defecto si hay cortes, faltan estadísticas o el desfase absoluto supera el mayor entre 200 ms y 0,5 ms por segundo solicitado. Los umbrales se pueden ajustar mediante las variables anteriores. Para contrastar cada inserto se admite VD_CHAIN con eq8, comp, sat o una lista separada por comas.
+
+En cuatro ejecuciones de ocho segundos con Accelerated se midieron cero cortes con cada inserto por separado y 1,52 s con los tres encadenados. Esto señala un límite de carga conjunta. No permite atribuirlo a un efecto individual.

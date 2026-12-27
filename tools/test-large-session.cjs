@@ -82,8 +82,8 @@ const fs=require('node:fs');
       state.patch.engineSeed=1000+i;
      }
      if(inserts){
-      tr.devices=['eq8','comp','sat'].map(type=>measureDAW.makeDefaultDevice(type));
-      tr.devices[0].params.bands[2].g=1.5;
+      tr.devices=(Array.isArray(inserts)?inserts:['eq8','comp','sat']).map(type=>measureDAW.makeDefaultDevice(type));
+      const eq=tr.devices.find(d=>d.type==='eq8');if(eq)eq.params.bands[2].g=1.5;
      }
      state.routes=[['LFO1','F1cut',20],['LFO1','Alevel',18]];
      P.serumStates[tr.id]=state;
@@ -136,17 +136,19 @@ const fs=require('node:fs');
     stats.maxMixers=0;
     stats.maxParked=0;
     const until=performance.now()+seconds*1000;
-    stats.heapMiB=[];
+    stats.heapMiB=[];stats.checkpoints=[];
     let nextSample=wall,checkpoint=0;
     const marks=[900,1800,3600].filter(t=>t<=seconds);
     const sampleCheckpoint=()=>{
      if(checkpoint>=marks.length||performance.now()-wall<marks[checkpoint]*1000)return;
      const elapsed=performance.now()-wall;
-     console.log('VD_CHECKPOINT '+JSON.stringify({seconds:marks[checkpoint++],elapsed,
+     const point={seconds:marks[checkpoint++],elapsed,
       clockDeltaMs:elapsed-1000*(ctx.currentTime-at),
       cutsMs:Number.isFinite(old)?1000*(ctx.playbackStats.underrunDuration-old):null,
       heapMiB:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null,
-      active:VigilioVoices.stats.active,banks:VigilioVoices.stats.banks,reused:VigilioVoices.stats.reused}));
+      active:VigilioVoices.stats.active,banks:VigilioVoices.stats.banks,reused:VigilioVoices.stats.reused};
+     stats.checkpoints.push(point);
+     console.log('VD_CHECKPOINT '+JSON.stringify(point));
     };
     do{
      await new Promise(done=>setTimeout(done,Math.max(10,Math.min(200,until-performance.now()))));
@@ -202,13 +204,22 @@ const fs=require('node:fs');
    }
    return stats;
   },{processOverride:!!process.env.VD_BENCH_HTML,live:process.env.VD_LARGE==='1',
-   backend:process.env.VD_ENGINE||'auto',independent:process.env.VD_UNIQUE==='1',inserts:process.env.VD_INSERTS==='1',
+   backend:process.env.VD_ENGINE||'auto',independent:process.env.VD_UNIQUE==='1',inserts:process.env.VD_CHAIN?process.env.VD_CHAIN.split(','):process.env.VD_INSERTS==='1',
    controlSeconds:Math.max(0,Number(process.env.VD_CONTROL_SECONDS)||0),
    seconds:Math.max(1,Number(process.env.VD_SECONDS)||2.5),active:Math.min(128,Math.max(1,Number(process.env.VD_ACTIVE)||128)),
    flat:process.env.VD_FLAT_EQ==='1',profile:process.env.VD_PROFILE||'',dense:process.env.VD_DENSE==='1',raw:process.env.VD_LIVE_SYNTH==='1'});
   console.log(stats);
   if(process.env.VD_SECONDS>=900&&process.env.VD_LARGE==='1'){
-   if(stats.wallMs+1<Number(process.env.VD_SECONDS)*1000)throw Error('Incomplete soak run');
+   const requested=Number(process.env.VD_SECONDS);
+   if(stats.wallMs+1<requested*1000||stats.checkpoints.length!==[900,1800,3600].filter(t=>t<=requested).length)
+    throw Error('Incomplete soak run');
+   // A running transport can advance much slower than wall time. Long runs
+   // have explicit default gates, even on hosts without playbackStats.
+   const clockLimit=Number(process.env.VD_MAX_CLOCK_DELTA_MS??Math.max(200,requested*.5));
+   const cutLimit=Number(process.env.VD_MAX_CUT_MS??0);
+   if(stats.checkpoints.some(p=>!(Math.abs(p.clockDeltaMs)<=clockLimit)))throw Error('Soak audio clock target not met');
+   if(!Number.isFinite(stats.startupCutsMs)||stats.checkpoints.some(p=>p.cutsMs==null||!(p.cutsMs+stats.startupCutsMs<=cutLimit)))
+    throw Error('Soak underrun target unavailable or exceeded');
   }
   if(process.env.VD_MAX_CLOCK_DELTA_MS!==undefined){
    if(!(Math.abs(stats.clockDeltaMs)<=Number(process.env.VD_MAX_CLOCK_DELTA_MS)))throw Error('Audio clock target not met');
