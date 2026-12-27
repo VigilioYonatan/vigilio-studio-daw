@@ -1,4 +1,4 @@
-/* Vigilio codecs v277 */
+/* Vigilio codecs v278 */
 'use strict';
 // One isolated worker per file. Only a single PCM block is outstanding.
 let encoder,flac,meta,frames=0,total,bits,format;

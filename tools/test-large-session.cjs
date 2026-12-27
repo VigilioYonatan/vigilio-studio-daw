@@ -25,7 +25,7 @@ const fs=require('node:fs');
   await p.reload();
   await p.waitForFunction(()=>window.__vdIdbRestored&&window.measureDAW);
   await p.waitForTimeout(400);
-  const stats=await p.evaluate(async ({processOverride,live,seconds,active,raw,profile,flat,dense,controlSeconds,independent,inserts,backend})=>{
+  const stats=await p.evaluate(async ({processOverride,live,seconds,active,raw,profile,flat,dense,monitorMix,controlSeconds,independent,inserts,backend})=>{
    const a=measureDAW,P=a.P;
    const check=(v,m)=>{if(!v)throw Error(m);};
    if(dense)check(!raw&&active>=16,'VD_DENSE needs at least 16 active tracks with preparation enabled');
@@ -123,6 +123,37 @@ const fs=require('node:fs');
     stats.sampleRate=ctx.sampleRate;
     stats.bufferMs=1000*ctx.baseLatency;
     const t=performance.now();
+    if(monitorMix){
+     const el=k=>document.querySelector('#vdMixListen'+k);
+     const wait=ms=>new Promise(done=>setTimeout(done,ms));
+     el('Open').click();
+     check(el('').open,'dialog');
+     el('Range').value='loop';el('Tail').value='2';
+     el('Build').click();
+     while(el('Range').disabled&&performance.now()-t<180000)await wait(100);
+     check(!el('Play').disabled,el('Info').textContent);
+     stats.prepareMs=Math.round(performance.now()-t);
+     stats.monitor=el('Info').textContent;
+     stats.active=active;
+     el('Repeat').click();el('Play').click();await wait(400);
+     check(el('Play').textContent==='Pausar','not running');
+     const an=__vdUtilApi.ensureChain(ctx).anL,pcm=new Float32Array(an.fftSize);
+     const wall=performance.now(),initial=ctx.currentTime,base=ctx.playbackStats?.underrunDuration;
+     let peak=0;
+     stats.startupCutsMs=Math.round((base-cutsBefore)*1000);
+     while(performance.now()-wall<seconds*1000){
+      await wait(100);an.getFloatTimeDomainData(pcm);
+      for(const x of pcm)peak=Math.max(peak,Math.abs(x));
+     }
+     stats.peak=peak;stats.wallMs=Math.round(performance.now()-wall);stats.audioMs=Math.round((ctx.currentTime-initial)*1000);
+     stats.clockDeltaMs=stats.wallMs-stats.audioMs;stats.underrunMs=Math.round((ctx.playbackStats?.underrunDuration-base)*1000);
+     check(peak>0&&Number.isFinite(peak)&&el('Play').textContent==='Pausar','silent monitor');
+     el('Play').click();el('Seek').value=1;el('Seek').dispatchEvent(new Event('input'));
+     check(el('Time').textContent.startsWith('0:01'),'seek');
+     el('Play').click();await wait(150);el('Close').click();await wait(100);
+     check(!el('').open&&el('Play').disabled&&!a.playbackState.playing,'monitor cleanup');
+     return stats;
+    }
     if(dense){
      document.querySelector('#vdDenseCache').checked=true;
      await app.startPlayback(0);
@@ -232,7 +263,7 @@ const fs=require('node:fs');
    }
    return stats;
   },{processOverride:!!process.env.VD_BENCH_HTML,live:process.env.VD_LARGE==='1',
-   backend:process.env.VD_ENGINE||'auto',independent:process.env.VD_UNIQUE==='1',inserts:process.env.VD_CHAIN?process.env.VD_CHAIN.split(','):process.env.VD_INSERTS==='1',
+   monitorMix:process.env.VD_MONITOR_MIX==='1',backend:process.env.VD_ENGINE||'auto',independent:process.env.VD_UNIQUE==='1',inserts:process.env.VD_CHAIN?process.env.VD_CHAIN.split(','):process.env.VD_INSERTS==='1',
    controlSeconds:Math.max(0,Number(process.env.VD_CONTROL_SECONDS)||0),
    seconds:Math.max(1,Number(process.env.VD_SECONDS)||2.5),active:Math.min(128,Math.max(1,Number(process.env.VD_ACTIVE)||128)),
    flat:process.env.VD_FLAT_EQ==='1',profile:process.env.VD_PROFILE||'',dense:process.env.VD_DENSE==='1',raw:process.env.VD_LIVE_SYNTH==='1'});
