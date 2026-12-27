@@ -1,4 +1,4 @@
-/* Vigilio Wind Engine v268 */
+/* Vigilio Wind Engine v273 */
 window.VigilioWindEngine=(()=>{
 'use strict';
 const sharedControls={
@@ -243,12 +243,24 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  const channels=state[key]??=[],ch=(opts.channel??0)&15;
  let group=channels[ch];
  if(!group||Math.abs(group.start-start)>.001)group=channels[ch]={start,notes:[],prior:group?.notes};
- const prev=group.prior?.[group.notes.length];
+ let prev=group.prior?.[group.notes.length];
+ // Do not bind two new notes to the same releasing voice.
+ if(linked&&natural&&p.windMotion&&p.acousticDetail&&group.prior&&!elapsed){
+  let distance=Infinity;
+  prev=null;
+  for(const voice of group.prior){
+   if(voice.claimed||voice.model!==p.model||start<=voice.start+.001||
+     (voice.end!==Infinity&&Math.abs(start-voice.end)>=.075))continue;
+   const delta=Math.abs(voice.midi-midi);
+   if(delta<distance){prev=voice;distance=delta;}
+  }
+ }
+
  if(!opts.held){meta.gateEnd=end;meta.stop=stop;}
  const join=linked&&prev&&prev.model===p.model&&start>prev.start+.001&&(Math.abs(start-prev.end)<.075||prev.end===Infinity)&&elapsed===0;
  const current={start,end:sustained?Infinity:end,midi,model:p.model};
  const bind=(natural||p.joinMs>0)&&join;
- if(join)meta.linkedFrom=prev.midi;
+ if(join){prev.claimed=true;meta.linkedFrom=prev.midi;}
  const kind=p.windMotion&&p.acousticDetail?mechanism(m,p.model):null;
  const change=kind&&join?crossing(p.model,prev.midi,midi):0;
  const attackMode=kind?(p.attackMode==='auto'||!['soft','normal','hard'].includes(p.attackMode)?
@@ -287,6 +299,10 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  // its upper neighbour. Start at the lower note, including after a seek.
  const trill=art==='trillHalf'?50:art==='trillWhole'?100:0;
  const pitch=[[0,cents],[Math.min(finish?(len-gesture)*.85:len*.91,art==='rip'||art==='scoop'?gesture:bind?transition:join?.039:attack*1.64),0]];
+ if(kind&&natural&&bind&&cents&&pitch[1][0]>.008){
+  const t=pitch[1][0]/3;
+  pitch.splice(1,0,[t,cents*20/27],[2*t,cents*7/27]);
+ }
  if(finish&&!sustained)pitch.push([len-gesture,0],[len,endPitch()]);
  if(sax&&!join&&!finish&&art!=='scoop'){
   // Lip tension settles from slightly below the note with a soft overshoot.
@@ -356,12 +372,14 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
  air.connect(band).connect(hiss).connect(puff).connect(gateAmp);
  flow.connect(exp).connect(master).connect(out);
  let inlet=flow,swell;
- if(p.swell||sustained){
+ const movingSwell=!sustained&&opts.continuousKeys?.has('swell');
+ const movingRise=!sustained&&art!=='shake'&&opts.continuousKeys?.has('vibRise');
+ if(p.swell||sustained||movingSwell){
   // Independent gesture envelope, so pressure zero and CC11 still silence the note.
   swell=ctx.createGain();
   const amount=.0075*Math.abs(p.swell);
   const top=sustained?1.25:len*.9;
-  ramp(swell.gain,[[0,p.swell>0?1-amount:1],[top,p.swell<0?1-amount:1]],start,elapsed);
+  if(!movingSwell)ramp(swell.gain,[[0,p.swell>0?1-amount:1],[top,p.swell<0?1-amount:1]],start,elapsed);
   swell.connect(flow);inlet=swell;
  }
  if(!natural&&!p.joinMs)gateAmp.connect(inlet);
@@ -417,7 +435,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   ramp(filter.Q,[[0,-2-5*change],[span,-2]],start,elapsed);
  }
  const wait=art==='shake'?0:p.delay/1000*(1+.14*strike)*(detail&&sax?1.19:1);
- ramp(onset.gain,[[0,0],[wait,0],[wait+(art==='shake'?.03:p.vibRise*.001),1]],start,elapsed);
+ if(!movingRise)ramp(onset.gain,[[0,0],[wait,0],[wait+(art==='shake'?.03:p.vibRise*.001),1]],start,elapsed);
  if(natural){
   // Low-level turbulence breathes through the bore and softly varies the
   // vibrato rate. Reuse the existing low-passed noise, without another LFO.
@@ -485,6 +503,19 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   const set=(param,value)=>initial?param.setValueAtTime(value,time):param.setTargetAtTime(value,time,.006);
   const force=p.pressure*.01;
   const changed=key=>initial||key in values;
+  // Arrangement envelopes are evaluated on the note clock, including seek.
+  if(movingSwell&&'swell' in values){
+   const phase=clamp((time-start+elapsed)/(.9*len),0,1);
+   const amount=.0075*clamp(p.swell,-100,100);
+   const gain=1-Math.abs(amount)*(amount>0?1-phase:phase);
+   if(initial)swell.gain.setValueAtTime(gain,time);
+   else swell.gain.linearRampToValueAtTime(gain,time);
+  }
+  if(movingRise&&'vibRise' in values){
+   const gain=clamp((time-start+elapsed-wait)/(.001*p.vibRise),0,1);
+   if(initial)onset.gain.setValueAtTime(gain,time);
+   else onset.gain.linearRampToValueAtTime(gain,time);
+  }
   if(!initial&&sustained){
    if('swell' in values){
     const end=start+1.25,amount=.0075*clamp(p.swell,-100,100);
@@ -513,6 +544,11 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   if(changed('growl')||changed('gain'))roughUpdate?.(set);
  }
  update(opts.input||{},start,true);
+ if(movingSwell||movingRise){
+  opts.gestureTimes=[];
+  if(movingSwell)opts.gestureTimes.push(len*.9-elapsed);
+  if(movingRise)opts.gestureTimes.push(wait-elapsed,wait+p.vibRise*.001-elapsed);
+ }
  opts.followAutomation?.(update,start,maps);
  const editable=opts.liveSources&&!opts.held;
  let firstPoint,filterEvents;

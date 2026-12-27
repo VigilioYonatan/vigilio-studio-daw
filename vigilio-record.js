@@ -1,4 +1,4 @@
-/* Vigilio record v268 */
+/* Vigilio record v273 */
 'use strict';
 window.VigilioCapture=(()=>{
  const modules=new WeakMap();
@@ -190,6 +190,8 @@ window.vdRecorderFactory=api=>{
  <header><strong id="vdInputTitle">Audio · Entradas y grabación</strong><button id="ioClose" aria-label="Cerrar">✕</button></header>
  <section>
  <div class="io-grid"><label>Entrada<select id="ioInput"></select></label><label>Salida del motor<select id="ioOutput"></select></label></div>
+ <label><input id="ioLowLatency" type="checkbox" role="switch" aria-describedby="ioLowStatus"> Baja latencia global</label>
+ <small id="ioLowStatus"></small>
  <div class="io-line"><button id="ioListen">Activar entrada</button><button id="ioScan">Actualizar dispositivos</button></div>
  <div class="io-grid"><label>Captura<select id="ioFormat"><option value="stereo">Estéreo 1 + 2</option><option value="left">Mono 1</option><option value="right">Mono 2</option><option value="2">2 pistas mono</option><option value="4">4 pistas mono</option><option value="8">8 pistas mono</option></select></label>
  <label>Monitor<select id="ioMode"><option>OFF</option><option>AUTO</option><option>IN</option></select></label></div>
@@ -249,6 +251,7 @@ window.vdRecorderFactory=api=>{
  function reset(){peak=0;history.fill(0);pen.clearRect(0,0,960,156);el('Peak').textContent='Sin señal';el('Peak').classList.remove('io-clip')}
  function lock(on){
   for(const id of ['Input','Output','Format','Punch','From','To','Scan','Listen','Record','Disconnect','Loop'])el(id).disabled=on;
+  el('LowLatency').disabled=on;
   el('Output').disabled=on||!('setSinkId' in AudioContext.prototype);
   el('Calibrate').disabled=on||!el('Loop').checked;
  }
@@ -277,13 +280,14 @@ window.vdRecorderFactory=api=>{
   const tr=track();
   const mode=ui.recMonitor;
   const active=mode==='IN'||mode==='AUTO'&&(input?.busy||tr?.arm&&!state.playing);
-  const key=active&&source&&!calibrating?[mode,tr?.id,el('Fx').checked,el('Format').value].join('/'):'';
+  const fx=el('Fx').checked&&!api.latencyMode().active;
+  const key=active&&source&&!calibrating?[mode,tr?.id,fx,el('Format').value].join('/'):'';
   if(mapping===key)return;
   mute();if(!key)return;
   const token=monitorRev,c=ctx();
   mapping=key;
   void (async()=>{
-   if(el('Fx').checked){
+   if(fx){
     if(!tr)throw Error('Selecciona una pista de audio para escuchar los efectos.');
     await api.prepare(c,tr);
    }
@@ -297,7 +301,7 @@ window.vdRecorderFactory=api=>{
     }
     if(Number.isFinite(gateEnd))channel.gain.setValueAtTime(0,Math.max(now,gateEnd));
    }
-   const feed=el('Fx').checked?c.createGain():null;
+   const feed=fx?c.createGain():null;
    gain=c.createGain();gain.gain.setValueAtTime(0,c.currentTime);
    gain.gain.linearRampToValueAtTime(10**(+el('Gain').value/20),c.currentTime+.05);
    if(['left','right'].includes(el('Format').value)){
@@ -333,6 +337,9 @@ window.vdRecorderFactory=api=>{
   try{return await opening}finally{opening=null}
  }
  function sync(){
+  const {active,msg}=api.latencyMode();
+  el('LowLatency').checked=active;el('Fx').disabled=active;
+  if(el('LowStatus').textContent!==msg)el('LowStatus').textContent=msg;
   if(dialog.open)lock(!!input?.busy||calibrating||state.recording||!!state.mediaRec);
   decide();
  }
@@ -383,6 +390,10 @@ window.vdRecorderFactory=api=>{
   mode(el('Mode').value);
   if(ui.recMonitor!=='OFF')try{await activate()}catch(e){mode('OFF');throw e}
  });
+ el('LowLatency').onchange=()=>{
+  if(!input?.busy&&!calibrating&&!state.recording&&!state.mediaRec)api.latencyMode(el('LowLatency').checked);
+  sync();
+ };
  el('Fx').onchange=decide;
  el('Output').onchange=info(async()=>{
   const c=ctx();mute();

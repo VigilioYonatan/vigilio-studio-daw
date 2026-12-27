@@ -692,6 +692,22 @@ Con el transporte detenido, abre **Remix Lab** desde el editor o el menú de un 
 - **Edición**. Prueba una curva de afinación de 0 a −2 semitonos con preservación de formantes, o atenúa una franja espectral dentro de la región. El cruce de loop superpone los extremos y acorta el resultado. Preescucha antes de consolidar. Se conserva el original. Una región parcial genera una pista silenciada, mientras que procesar el clip completo silencia el original.
 - **Fuentes**. Inicia el motor local para Demucs. Dos, cuatro o seis fuentes dependen del modelo. El desglose opcional extrae señal vocal lateral, percusión aguda y ambiente lateral cuando existe la fuente correspondiente. Son estimaciones por estéreo y dinámica. Una segunda voz centrada puede quedar en la voz principal. Comprueba el residual de suma, el ataque y la pareja más correlacionada antes de insertar. Que la suma coincida no demuestra que los stems estén aislados.
 
+### Interpretación, grabación y mezcla · v269–273
+
+- **Grabación.** Antes de abrir el audio, activa Baja latencia global en la entrada o en Recursos. Se solicita un búfer interactivo y se escucha la entrada sin insertos. AUTO, IN y OFF siguen decidiendo si se escucha. La selección de efectos se recupera al desactivar el modo. La preferencia dura en la pestaña. Si el contexto ya usaba otro búfer, guarda y vuelve a abrir en la misma pestaña. La latencia física requiere medir con cable.
+- **Interpretación.** Elige Al iniciar la nota, Continua (128 Hz) o Continua HQ (512 Hz). HQ aumenta el trabajo de programación. Reserva esa opción para gestos rápidos. Se incluyen los puntos de la curva y se respeta la prioridad MIDI. Prueba Calidez y Mordida con arco avanzado en una nota sostenida. En metales y maderas prueba Crecimiento y Entrada vib. con vibrato audible. Shake conserva su entrada propia.
+- **Vientos.** Con movimiento, detalle acústico e interpretación natural, el legato busca la voz libre más cercana del acorde anterior en su canal. El orden de llegada decide los empates.
+- **Vigilio Synth.** Espectro · detalle fino suaviza el límite superior de las tablas de alta fidelidad y admite pasos más finos de FM/PM HD. ZDF · resonancia suave usa amortiguación dependiente del nivel en el motor ZDF compatible. Ambas opciones son voluntarias. Compara a igual nivel y verifica el registro alto.
+- **Mezcla.** EQ Eight estéreo estático activa filtros planos al necesitarlos. La compensación de precisión calcula los tiempos en muestras por etapa y ruta. También se activa al usar auxiliares de la matriz. El retardo creativo y la latencia de la interfaz se miden aparte.
+- **Carga.** Para arreglos densos usa Preparar sintes y revisa el presupuesto de memoria. Compara cortes y diferencia entre el reloj de audio y el real. El número total de pistas del arreglo no indica cuántas suenan a la vez.
+
+### Armonía, muestras y escucha · v273
+
+- **Pista de acordes.** Busca «Chord Track» en comandos. Escribe un cambio por línea, por ejemplo `1 Cm7` y en la línea siguiente `2.5 F`. El acorde se mantiene hasta el siguiente cambio. En el generador MIDI elige progresión, bajo o arpegio y activa Usar pista global. La raíz fija la octava. Al aplicar se imprimen las notas en el clip. Para reflejar cambios posteriores, vuelve a generar el clip.
+- **V-Sampler.** En Mapa de un sampler vacío crea Concert o Finger. Cada banco usa 72 muestras estéreo sintéticas de dos segundos a 48 kHz, unos 53 MiB de PCM. Las dos variantes por capa usan velocidades distintas. Para grabaciones propias usa nombres como `Piano_C4_staccato_v64-95_rr2.wav`. Admite las articulaciones del sampler y RR de 1 a 16. Revisa la convención de octava y los límites de velocidad antes de tocar.
+- **V-Convolver.** Importa un WAV de hasta 12 segundos y 32 MiB. En cuatro canales usa LL, LR, RL, RR (entrada → salida). Guarda el paquete con las dos mitades estéreo. Los controles de recorte, inversión, fundido y normalización se aplican a la matriz completa.
+- **Mastering Lab.** Con la reproducción activa, selecciona Escucha en vivo para probar un ajuste de techo, margen, release o multibanda. Aplicar al máster guarda la edición. Descartar o cerrar revierte la escucha pendiente. Detén el transporte para cambiar la anticipación, el perfil, el encendido del limitador y la latencia de multibanda. El análisis requiere detener el transporte.
+
 ### Composición asistida · v267
 
 En **Producción → Generar MIDI**, usa un clip de cuatro compases y prueba **Progresión por grados** con raíz MIDI 60, escala mayor, grados 1 4 5 1 y un compás por acorde. Activa Conducir voces y escucha la propuesta antes de insertarla. Usa los mismos grados en otro clip para crear Bajo armónico o Arpegio armónico. La semilla conserva las variaciones de intensidad y dirección aleatoria.
@@ -2033,7 +2049,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1246 parámetros de 50 familias en v268. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1246 parámetros de 50 familias en v273. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 

@@ -50,5 +50,39 @@ await p.evaluate(async()=>{
 await p.evaluate(()=>qa.startPlayback(0));
 await p.waitForFunction(()=>qa._liveDevNodes.get(qa.P.tracks[0].devices[0].id)?.conv?.buffer,null,{timeout:5000});
 await p.evaluate(()=>qa.stopPlayback());
+// Four isolated impulse positions expose swaps or dropped crossfeeds.
+const quad=Buffer.alloc(44+4800*8);
+buffer.copy(quad,0,0,44);
+quad.writeUInt32LE(quad.length-8,4);quad.writeUInt16LE(4,22);quad.writeUInt32LE(384000,28);
+quad.writeUInt16LE(8,32);quad.writeUInt32LE(quad.length-44,40);
+for(let ch=0;ch<4;ch++)quad.writeInt16LE(8192,44+8*(16+ch*100)+2*ch);
+await el.first().locator('input[type=file]').setInputFiles({name:'quad.wav',mimeType:'audio/wav',buffer:quad});
+await p.waitForFunction(()=>qa.P.tracks[0].devices[0].params.irRightId,null,{timeout:5000});
+await p.evaluate(async()=>{
+ const params=qa.P.tracks[0].devices[0].params;
+ const check=async()=>{
+  const par=qa.P.tracks[0].devices[0].params;
+  for(const input of [0,1]){
+   const ctx=new OfflineAudioContext(2,2048,48000);
+   const src=ctx.createBufferSource();src.buffer=ctx.createBuffer(2,128,48000);
+   src.buffer.getChannelData(input)[0]=1;
+   const node=qa.irInsert(ctx,src,{...par,normalize:false,wet:100,pre:0,low:0,high:24000});
+   if(node.conv.buffer.numberOfChannels!==4)throw Error('Quad downmix');
+   node.conv.connect(ctx.destination);src.start();
+   const rendered=await ctx.startRendering();
+   for(const ch of [0,1]){
+    const pcm=rendered.getChannelData(ch);
+    if(pcm.findIndex(v=>Math.abs(v)>.1)!==16+100*(2*input+ch))throw Error('IR matrix '+[input,ch,pcm.findIndex(v=>Math.abs(v)>.1)]);
+   }
+  }
+ };
+ await check();
+ if(!qa.collectUsedMediaAssetIds().has(params.irRightId))throw Error('Missing right IR');
+ const pack=await qa.exportProjectPackageInternal({forceBlobDownload:true,autoDownload:false,quiet:true,incompletePolicy:'abort'});
+ if(!pack.ok)throw Error(JSON.stringify(pack));
+ const loaded=await VigilioDAW.loadProjectPackage(new File([pack.blob],'ir.vdawpack'),{quiet:true});
+ if(!loaded.ok)throw Error(loaded.error);
+ await check();
+});
 assert.deepEqual(errors,[]);
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

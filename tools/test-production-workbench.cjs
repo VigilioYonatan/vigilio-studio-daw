@@ -35,6 +35,11 @@ async function run(){
    const spec={op:'progression',grid:2,period:1,degrees:'1 4 5 1',leading:true,root:60,scale:'major',seed:7,velocity:90,variation:8};
    const song={...c,len:4,notes:[{p:76,s:0,d:16,v:85,art:'legato'}]};
    const harmony=test.vdMidiDraft(song,spec);
+   const project=test.P(),saved=project.chordTrack;
+   project.chordTrack=[{bar:0,root:0,kind:'maj7',name:'Cmaj7'},{bar:1.5,root:2,kind:'m',name:'Dm'}];
+   const global=test.vdMidiDraft({...song,start:1,len:1},{...spec,globalChords:true,leading:false});
+   if(global.length!==7||global[0].p!==60||global[4].p!==62||global[4].s<=0)throw Error('Global harmony '+JSON.stringify(global));
+   project.chordTrack=saved;
    check(harmony.length===12&&harmony[0].p===60&&harmony[3].p===60,'voice leading');
    const auto=test.vdMidiDraft(song,{...spec,op:'harmonize'});
    check(auto.some(n=>n.p===76&&n.art==='legato')&&auto.every(n=>n.p<=76)&&song.notes.length===1,'preserve melody');

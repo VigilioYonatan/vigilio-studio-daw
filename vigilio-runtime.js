@@ -1,4 +1,4 @@
-/* Vigilio Runtime v268 */
+/* Vigilio Runtime v273 */
 'use strict';
 window.VigilioRuntime=(()=>{
  const imports=new Map(),queued=new Map(),costs=new Map();
@@ -100,7 +100,7 @@ function scalarUnison(h,table,slot,count,frames){
      s.start=m.start;s.end=m.end;s.id=m.id;s.count=m.parts.length;
      s.tonal=!!m.table;
      if(s.tonal){
-      this.waves.set(m.table,4096+m.slot*4096);
+      if(m.table!==true)this.waves.set(m.table,4096+m.slot*4096);
       for(let i=0;i<s.count;i++){
        const [freq,phase,l,r]=m.parts[i],k=1024+m.slot*128+i*4,step=freq*4096/sampleRate;
        this.heap[k]=(phase*4096+step*m.fraction)%4096;this.heap[k+1]=step;
@@ -175,20 +175,25 @@ function scalarUnison(h,table,slot,count,frames){
     super();this.kind=o.processorOptions.kind;
     this.a=new Float64Array(2);this.b=new Float64Array(2);
     this.last=-1;this.res=-1;
+    this.saturate=o.processorOptions.saturate||0;
    }
    process(inputs,outputs,p){
     const out=outputs[0],src=inputs[0],mode=this.kind;
     for(let j=0;j<out[0].length;j++){
      const cut=p.cut.length===1?p.cut[0]:p.cut[j],res=p.res.length===1?p.res[0]:p.res[j];
      if(cut!==this.last||res!==this.res){
-      this.last=cut;this.res=res;
+      this.last=cut;
       const g=Math.tan(Math.PI*Math.min(.49,cut/sampleRate));
-      this.k=mode<2?Math.pow(10,-res/20):1/Math.max(.1,res);
-      this.g=g;this.h=1/(1+g*(g+this.k));
+      if(res!==this.res||this.k===undefined)this.k=mode<2?Math.pow(10,-res/20):1/Math.max(.1,res);
+      this.res=res;this.g=g;this.h=1/(1+g*(g+this.k));
      }
      for(let ch=0;ch<2;ch++){
       const input=src[ch]||src[0],x=input?input[j]:0;
-      const hp=(x-(this.g+this.k)*this.a[ch]-this.b[ch])*this.h;
+      // Bounded drive in the resonant path. Zero retains the linear SVF.
+      const state=this.a[ch];
+      const damping=this.saturate?this.k+this.saturate*state*state/(1+state*state):this.k;
+      const h=this.saturate?1/(1+this.g*(this.g+damping)):this.h;
+      const hp=(x-(this.g+damping)*state-this.b[ch])*h;
       const bp=this.g*hp+this.a[ch],lp=this.g*bp+this.b[ch];
       this.a[ch]=2*bp-this.a[ch];this.b[ch]=2*lp-this.b[ch];
       out[ch][j]=mode===0?lp:mode===1?hp:mode===2?bp*this.k:hp+lp;
@@ -230,7 +235,8 @@ function scalarUnison(h,table,slot,count,frames){
    lru.delete(hit);lru.set(hit,owner);
    return hit;
   }
-  const re=new Float64Array(4096),im=new Float64Array(4096);
+  const re=cache.re??=new Float64Array(4096),im=cache.im??=new Float64Array(4096);
+  re.fill(0);im.fill(0);
   for(let j=1;j<=limit;j++){
    re[j]=re[4096-j]=r[j]*2048;im[j]=-q[j]*2048;im[4096-j]=-im[j];
   }
@@ -267,7 +273,16 @@ function scalarUnison(h,table,slot,count,frames){
   const state=contexts.get(c);
   if(!state?.enabled||!Number.isFinite(endTime))return null;
   if(!table&&(!parts.length||parts.length>16||t-c.currentTime<.012||!document.getElementById('vdPolyWorklet')?.checked))return null;
-  let bank=state.banks.find(b=>b.width===width&&b.tonal===!!table&&!b.bad&&b.slots.includes(null));
+  let bank,index=-1;
+  for(const candidate of state.banks){
+   if(candidate.width!==width||candidate.tonal!==!!table||candidate.bad)continue;
+   const empty=candidate.slots.indexOf(null);
+   if(empty===-1)continue;
+   if(!bank){bank=candidate;index=empty;}
+   if(!table)break;
+   const hit=candidate.tables.indexOf(table);
+   if(hit>=0&&!candidate.slots[hit]){bank=candidate;index=hit;break;}
+  }
   if(!bank){
    if(state.banks.length>=(table&&c.startRendering?256:32)){
     stats.fallback++;
@@ -278,7 +293,7 @@ function scalarUnison(h,table,slot,count,frames){
    try{node=new AudioWorkletNode(c,'vigilio-partials',{numberOfInputs:0,numberOfOutputs:8,
     outputChannelCount:Array(8).fill(width),processorOptions:{module:state.module}})}
    catch{state.enabled=false;stats.fallback++;return null}
-   bank={width,node,tonal:!!table,slots:Array(8).fill(null),used:0};state.banks.push(bank);stats.banks++;
+   bank={width,node,tonal:!!table,tables:Array(8).fill(null),slots:Array(8).fill(null),used:0};state.banks.push(bank);stats.banks++;
    node.port.onmessage=({data})=>{
     if(data.blocks){
      stats.blocks+=data.blocks;
@@ -289,8 +304,9 @@ function scalarUnison(h,table,slot,count,frames){
    };
    node.onprocessorerror=()=>{bank.bad=true;state.enabled=false;stats.fallback++;for(const done of bank.sync||[])done();for(const s of bank.slots)s?.disconnect()};
   }
-  clearTimeout(bank.timer);
-  const index=bank.slots.indexOf(null),id=++sequence,start=Math.ceil(t*c.sampleRate-1e-7);
+  clearTimeout(bank.timer);bank.warm=false;
+  if(index<0)index=0;
+  const id=++sequence,start=Math.ceil(t*c.sampleRate-1e-7);
   const h={id,stop(at=c.currentTime){
    if(bank.slots[index]===h&&at<endTime)bank.node.port.postMessage({slot:index,id,end:Math.ceil(at*c.sampleRate-1e-7)});
   },disconnect(){
@@ -298,23 +314,34 @@ function scalarUnison(h,table,slot,count,frames){
    if(c.currentTime<endTime)bank.node.port.postMessage({slot:index,id,end:0});
    try{bank.node.disconnect(dest,index,0)}catch{}
    bank.slots[index]=null;stats.active--;
-   if(bank.slots.every(x=>!x))bank.timer=setTimeout(()=>{
+   if(bank.slots.some(Boolean))return;
+   // Two empty banks can bridge a four-second loop if other voices are
+   // still playing. Bound idle memory and never extend offline contexts.
+   const warm=bank.tonal&&!c.startRendering&&!bank.bad&&
+    state.banks.some(b=>b!==bank&&b.slots.some(Boolean))&&
+    state.banks.filter(b=>b!==bank&&b.warm).length<2;
+   bank.warm=warm;
+   bank.timer=setTimeout(()=>{
     if(!bank.slots.every(x=>!x))return;
     bank.node.port.postMessage({close:true});bank.node.port.close();bank.node.disconnect();
     state.banks.splice(state.banks.indexOf(bank),1);stats.banks--;
-   },850);
+   },warm?5000:850);
   }};
   bank.slots[index]=h;stats.started++;stats.active++;
   if(bank.used&(1<<index))stats.reused++;
   bank.used|=1<<index;
-  bank.node.port.postMessage({slot:index,id,start,fraction:start-t*c.sampleRate,end:Math.ceil(endTime*c.sampleRate-1e-7),parts,table});
+  // Worklet memory is retained per output until the bank closes. Only
+  // omit a table when the very same immutable buffer is still in that slot.
+  const reuse=table&&bank.tables[index]===table;
+  bank.node.port.postMessage({slot:index,id,start,fraction:start-t*c.sampleRate,end:Math.ceil(endTime*c.sampleRate-1e-7),parts,table:reuse?true:table});
+  bank.tables[index]=table;
   bank.node.connect(dest,index,0);
   return h;
  }
- function stateFilter(ctx,kind,nodes){
+ function stateFilter(ctx,kind,nodes,saturate=0){
   if(!contexts.get(ctx)?.enabled||!Number.isInteger(kind)||kind<0||kind>3)return null;
   try{
-   const node=new AudioWorkletNode(ctx,'vigilio-zdf',{outputChannelCount:[2],processorOptions:{kind}});
+   const node=new AudioWorkletNode(ctx,'vigilio-zdf',{outputChannelCount:[2],processorOptions:{kind,saturate}});
    nodes.push(node);stats.filters++;
    const cut=node.parameters.get('cut'),res=node.parameters.get('res');
    return {input:node,output:node,parameters:(hz,q)=>[[cut,hz,'cut'],[res,q,'q']]};

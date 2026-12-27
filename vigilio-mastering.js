@@ -1,4 +1,4 @@
-/* Vigilio Mastering v268 */
+/* Vigilio Mastering v273 */
 // This class is also serialized into the live processor and the export worker.
 // All buffers and filter coefficients are built on configuration, never per frame.
 window.VigilioMasterBands=class VigilioMasterBands{
@@ -399,7 +399,27 @@ window.VigilioMastering=(()=>{
     limRelease:p.limRelease??55,limLook:p.limLook??4,limAuto:p.limAuto??0,limGuard:p.limGuard??.12};
    bands=T.config(p.masterBands);dirty=false;
   }
-  function mark(){dirty=true;output.disabled=json.disabled=true;message('Ajustes pendientes. Aplica los cambios para escucharlos o analizarlos.',true)}
+  let audition=false,previewing=false,previewTimer;
+  function restore(){
+   clearTimeout(previewTimer);
+   if(previewing&&api.project()===project){
+    try{api.preview(null)}catch(e){message(e.message,true)}
+   }
+   previewing=false;
+  }
+  function mark(){
+   dirty=true;output.disabled=json.disabled=true;
+   message('Ajustes pendientes. Aplica los cambios para guardarlos.',true);
+   clearTimeout(previewTimer);
+   if(audition&&!busy&&api.playing())previewTimer=setTimeout(()=>{
+    if(!d.open||!dirty||busy||api.project()!==project||!api.playing())return;
+    try{
+     api.preview({...master,masterBands:T.config(bands)});previewing=true;
+     message('Escucha en vivo · aplica para guardar o cierra para revertir.');
+    }catch(e){restore();message(e.message,true)}
+   },65);
+  }
+  d.addEventListener('close',restore,{once:true});
   function clearAnalysis(){
    data=null;output.disabled=json.disabled=true;advice();
    cells.forEach(c=>{c.textContent='—';c.classList.remove('warn')});
@@ -408,15 +428,25 @@ window.VigilioMastering=(()=>{
    emptyScopes();comparison.textContent='';
   }
   function save(){
-   if(busy||api.playing())throw Error('Detén el transporte y espera a que termine el análisis para cambiar el DSP.');
+   if(busy)throw Error('Espera a que termine el análisis.');
    if(api.project()!==project)throw Error('El proyecto ha cambiado.');
    const config={...master,masterBands:T.config(bands)};
-   api.update(config);dirty=false;clearAnalysis();
+   clearTimeout(previewTimer);
+   if(api.playing())api.preview(config);
+   else restore();
+   api.update(config);previewing=false;dirty=false;clearAnalysis();
    message('Ajustes aplicados. Ejecuta una prueba para medir la nueva salida.');
   }
   function actions(host){
    const buttons=bar(host);btn(buttons,'Aplicar al máster',save,true);
-   btn(buttons,'Descartar cambios',()=>{load();limitUI();bandsUI();output.disabled=json.disabled=busy||!data;message('Ajustes recuperados del proyecto.')});
+   const live=add(add(buttons,'label','Escucha en vivo '),'input');
+   live.type='checkbox';live.checked=audition;live.dataset.masterLive='';
+   live.onchange=()=>{
+    audition=live.checked;
+    for(const box of d.querySelectorAll('[data-master-live]'))box.checked=audition;
+    if(!audition)restore();else if(dirty)mark();
+   };
+   btn(buttons,'Descartar cambios',()=>{restore();load();limitUI();bandsUI();output.disabled=json.disabled=busy||!data;message('Ajustes recuperados del proyecto.')});
   }
   function limitUI(){
    lim.replaceChildren();lim.classList.add('hw-limiter');const controls=bar(lim);

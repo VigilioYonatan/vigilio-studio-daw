@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
   const p=await openStudio(browser,1366,768,false);
   if(process.env.VD_NO_SIMD==='1')await p.addInitScript(()=>{window.WebAssembly=undefined});
   const html=require('node:fs').readFileSync(__dirname+'/../index.html','utf8')
-   .replace('window.s3SerumApi={','window.vdTestHeld=()=>[Array.from(voices.keys()),activeVoices.size];window.s3SerumApi={');
+   .replace('window.s3SerumApi={','window.vdTestTable=hiFiTable;window.vdTestHeld=()=>[Array.from(voices.keys()),activeVoices.size];window.s3SerumApi={');
   await p.route('http://127.0.0.1/',r=>r.fulfill({contentType:'text/html;charset=utf-8',body:html}));
   await p.reload();await p.waitForFunction(()=>window.__vdIdbRestored);
   await p.locator('dialog.vd-ps-dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
@@ -54,6 +54,35 @@ const assert=require('node:assert/strict');
     return x;
    }
    const x=await render({});
+   const fine={lab:{studio:{fineMotion:true}}};
+   for(const sampleRate of [44100,48000,96000]){
+    const context={sampleRate,createPeriodicWave:(r,q)=>r.map((x,i)=>Math.hypot(x,q[i]))};
+    const patch={...base,Aoct:0,Asemi:0,Afine:0,Apitch:0,Adet:90,Auni:7,AratioHD:9,Aamount:90};
+    const dry=vdTestTable(context,patch,'A',0,81,null);
+    const detail=vdTestTable(context,{...patch,...fine},'A',0,81,null);
+    const edge=.45*sampleRate/(880*2**(90*.65/1200));
+    check(detail.every((v,k)=>Number.isFinite(v)&&(k<edge||v===0)),'upper limit '+sampleRate);
+    check(detail.some((v,k)=>k>=edge*.90&&v<dry[k]),'no taper '+sampleRate);
+    check(detail.every((v,k)=>k>edge*.85||Math.abs(v-dry[k])<1e-6),'changed lower partials');
+   }
+   if(!globalThis.WebAssembly)check(!d.simd(),'fallback');
+   const zdf=async saturation=>{
+    const ctx=new OfflineAudioContext(2,8192,48000);
+    check(await VigilioVoices.prepare(ctx),'worklet unavailable');
+    const filter=VigilioVoices.stateFilter(ctx,0,[],saturation);
+    for(const [param,v] of filter.parameters(1100,16))param.value=v;
+    const src=ctx.createOscillator();src.frequency.value=1100;
+    src.connect(filter.input);filter.output.connect(ctx.destination);src.start();
+    const y=(await ctx.startRendering()).getChannelData(0);
+    check(y.every(Number.isFinite)&&y.some(v=>Math.abs(v)>.1),'ZDF invalid');
+    return Math.max(...y.map(Math.abs));
+   };
+   check(await zdf(.6)<await zdf(0),'peak damping');
+   const aFine=await render(fine),bFine=await render({...fine,Aamount:62.25});
+   check(aFine.some((v,i)=>Math.abs(v-bFine[i])>1e-6),'sub-unit FM changes');
+   const legacy=await render({Aamount:62.25});
+   const legacyPeak=x.reduce((m,v,i)=>Math.max(m,Math.abs(v-legacy[i])),0);
+   check(legacyPeak<1e-6,'legacy FM rounding '+legacyPeak);
    for(const update of [{},{Amode:7},{AmorphMode:6},{AratioHD:4},{AspreadMode:2}]){
     const y=await render(update);
     check(x.some((z,i)=>Math.abs(z-y[i])>1e-6)===!!Object.keys(update).length,'render '+JSON.stringify(update));

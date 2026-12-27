@@ -20,17 +20,22 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
     let sum=0;for(let i=lo;i<hi;i++)sum+=(a[i]-b[i])**2;
     return Math.sqrt(sum/(hi-lo));
    };
-   const lanes={vguitar:'tone vibrato vibSpeed',vguitarpro:'tone vibrato speed width',vpiano:'bright body lid width balance registerBalance'};
+   const lanes={vorchestra:'warmth grip',vbrass:'swell vibRise',vwoodwinds:'swell vibRise',vguitar:'tone vibrato vibSpeed',vguitarpro:'tone vibrato speed width',vpiano:'bright body lid width balance registerBalance'};
    for(const [pid,list] of Object.entries(lanes))for(const key of list.split(' ')){
     const id='inst:'+pid+':'+key;
     check(noteTargets(pid).some(d=>d.id===id&&sustainedLane(d.id)),'schema '+id);
     async function render(mode){
-     const ctx=new OfflineAudioContext(2,sr,sr),tr=track(pid);
+     const ctx=new OfflineAudioContext(2,sr,sr),tr=track(pid,pid==='vorchestra'?{advanced:true}:{vibRise:600,vibrato:70});
      tr.automation={[id]:[{bar:0,v:.1},{bar:.12,v:.1},{bar:.23,v:mode==='flat'?.1:.95}]};
-     tr.autoSettings={[id]:{continuous:mode!=='onset'}};
+     tr.autoSettings={[id]:{continuous:mode!=='onset',hq:true}};
      const get=noteAutomation(tr,{...P,bpm:120,tempoMap:[],tracks:[tr],clips:[],tsNum:4,tsDen:4});
      const opts={offline:true,position:0,noteParams:get(0)};
      get.follow?.(opts,0,.45);
+     if(mode==='follow'&&key==='warmth'){
+      let events=0;
+      opts.followAutomation(()=>events++,0);
+      check(events>=100,'HQ control grid '+events);
+     }
      note(ctx,tr,72,105,0,.9,ctx.destination,opts);
      return (await ctx.startRendering()).getChannelData(0);
     }
@@ -118,7 +123,7 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
     tr.autoSettings={};
     for(const field of fields.split(' ')){
      const k='inst:'+pid+':'+field;
-     tr.autoSettings[k]={continuous:true};
+     tr.autoSettings[k]={continuous:true,hq:true};
      (tr.automation??={})[k]=[{bar:0,v:.1},{bar:1,v:.9}];
     }
     if(pid==='vguitar')tr.pluginParams.linkMs=126;
@@ -133,9 +138,9 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
     const tr=daw.getProject().tracks.find(t=>t.pluginId===pid),p=tr.pluginParams;
     for(const field of fields.split(' ')){
      const k='inst:'+pid+':'+field;
-     check(tr.autoSettings?.[k]?.continuous&&tr.automation[k]?.length===2,'restore '+k);
+     check(tr.autoSettings?.[k]?.continuous&&tr.autoSettings[k].hq&&tr.automation[k]?.length===2,'restore '+k);
     }
-    check(pid==='vguitar'?p.linkMs===126&&p.phrasePick:pid==='vguitarpro'?p.layerFade===7&&p.anticipate:p.coupling===57,'restore '+pid);
+    check(pid==='vguitar'?p.linkMs===126&&p.phrasePick:pid==='vguitarpro'?p.layerFade===7&&p.anticipate:pid==='vpiano'?p.coupling===57:!!p.model,'restore '+pid);
    }
    return report;
   }));

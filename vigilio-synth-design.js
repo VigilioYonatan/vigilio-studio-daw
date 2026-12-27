@@ -1,4 +1,4 @@
-/* Vigilio Synth Design v268 */
+/* Vigilio Synth Design v273 */
 window.VigilioDesign=(()=>{
 'use strict';
 const osc=['A','B','C'],clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -57,6 +57,8 @@ function modal(x){
 }
 function clean(raw){
  const d={};if(raw?.precision===true)d.precision=true;
+ if(raw?.fineMotion===true)d.fineMotion=true;
+ if(raw?.softZdf===true)d.softZdf=true;
  if(raw?.unison)d.unison=unison(raw.unison);
  if(raw?.modal)d.modal=modal(raw.modal);
  for(const o of osc){
@@ -366,6 +368,10 @@ function explore(ui){
  }
  if(page===6){
   const active=state.studio.precision;
+  for(const [key,name] of [['fineMotion','Espectro · detalle fino'],['softZdf','ZDF · resonancia suave']]){
+   row(button(name,()=>{state.studio[key]=!state.studio[key];save()},!!state.studio[key]));
+  }
+  info('Detalle fino mejora la resolución de FM HD, PM HD y posición espectral, y suaviza el límite de armónicos. ZDF ajusta la resonancia según la señal al usar Accelerated + ZDF.');
   row(button('FM / PM · precisión extra',()=>{state.studio.precision=!active;save()},!!active));
   info('HD · 16 384 muestras por ciclo antes del límite armónico. Mayor coste al construir tablas. Saturación modular 4× con compensación.');
   if(p.modPatch?.on&&p.modPatch.mix){

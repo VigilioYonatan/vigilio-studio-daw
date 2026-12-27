@@ -118,6 +118,14 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
   await page.evaluate(async()=>{qa.P.tracks[qa.UI.selTrack].arm=true;(await qa.studioInput()).sync()});
   assert.equal(await page.evaluate(async()=>(await qa.studioInput()).monitoring),true,'AUTO armed');
   await page.locator('#ioFx').check();
+  for(const active of [true,false]){
+   await page.locator('#ioLowLatency').setChecked(active);
+   assert.equal(await page.locator('#vdLowLatency').isChecked(),active);
+   assert.equal(await page.locator('#vdPlaybackProfile').isDisabled(),active);
+   assert.equal(await page.locator('#ioFx').isDisabled(),active);
+   assert.equal(await page.locator('#ioFx').isChecked(),true);
+   assert.equal(await page.evaluate(async()=>(await qa.studioInput()).monitoring),true);
+  }
   await page.locator('#ioRecord').click();
   await page.waitForFunction(async()=>qa.playbackState.recording&&(await qa.studioInput()).monitoring,null,{timeout:5000});
   if(process.env.VD_SCREEN){

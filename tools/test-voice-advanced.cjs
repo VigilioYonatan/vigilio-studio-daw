@@ -98,7 +98,8 @@ async function audioCases(legacyOnly){
 // Offline rendering may finish before a MessagePort task is dispatched.
 // Exercise the actual processor and its message handler at fixed block boundaries.
 function auditionNull(html){
- const source=html.slice(html.indexOf(' const voiceFields='),html.indexOf(' function registerVigilioSpectral('));
+ const source=html.slice(html.indexOf(' const voiceFields='),html.indexOf('const stripStages='))+
+  html.slice(html.indexOf(' function registerVoiceDynamics('),html.indexOf(' function registerVigilioSpectral('));
  const processors={};
  require('node:vm').runInNewContext(source+'\nregisterVoiceDynamics(voiceFields)',{
   AudioWorkletProcessor:class{constructor(){this.port={};}},sampleRate:48000,

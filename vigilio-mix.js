@@ -1,4 +1,4 @@
-/* Vigilio Mix v268 */
+/* Vigilio Mix v273 */
 window.VigilioMix=(()=>{
  'use strict';
  const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
@@ -45,15 +45,29 @@ window.VigilioMix=(()=>{
  // A graph-wide deadline at the output, in integer frames. The longest
  // downstream route determines when each bus must receive its first sample.
  function plan(p,sr,sourceFrames,insertFrames,floor=0,stop=null){
-  const g=routes(p),slots=new Map(),front=Math.max(0,...p.tracks.map(sourceFrames));
+  const g=routes(p),slots=new Map(),sources=new Map();
+  function frames(value){
+   if(!Number.isSafeInteger(value)||value<0)throw RangeError('Latencia inválida en muestras');
+   return value;
+  }
+  let front=0;
+  for(const t of p.tracks){
+   const count=frames(sourceFrames(t));
+   sources.set(t.id,count);front=Math.max(front,count);
+  }
   function visit(id){
    if(slots.has(id))return slots.get(id);
    const t=g.map.get(id);
    if(!t)return {need:0};
    const next=id===stop?[]:g.edges.get(id);
    const tail=Math.max(0,...next.map(dest=>visit(dest).need));
-   const own=(t.devices||[]).reduce((n,d)=>n+insertFrames(d,t),0);
-   const row={tail,own,need:tail+own,source:sourceFrames(t),bus:g.fed.has(id)&&(t.kind==='bus'||t.kind==='drum')};
+   let own=0;
+   const stages=new Map();
+   for(const d of t.devices||[]){
+    stages.set(d.id,own);
+    own+=frames(insertFrames(d,t));
+   }
+   const row={tail,own,need:tail+own,source:sources.get(id),stages,bus:g.fed.has(id)&&(t.kind==='bus'||t.kind==='drum')};
    slots.set(id,row);return row;
   }
   const total=Math.max(floor,...p.tracks.map(t=>front+visit(t.id).need));
@@ -62,9 +76,7 @@ window.VigilioMix=(()=>{
    s.post=total-s.tail;
    s.input=s.bus?total-s.need:front;
    s.pad=s.post-s.own-s.input;
-   s.stages=new Map();
-   let at=s.input;
-   for(const d of t.devices||[]){s.stages.set(d.id,at);at+=insertFrames(d,t);}
+   for(const [id,offset] of s.stages)s.stages.set(id,s.input+offset);
   }
   const arrival=id=>slots.get(id)?.input??total;
   return {...g,slots,total,sr,arrival};

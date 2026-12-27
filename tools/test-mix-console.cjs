@@ -7,13 +7,29 @@ const {chromium,openStudio}=require('./studio-test-page.cjs');
   const p=await openStudio(browser,1366,768,false),issues=[];
   p.on('pageerror',e=>{issues.push(e.message);console.error(e.stack)});
   const body=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.VigilioDAW={',
-   'window.q={renderMixer,updateMixerMeters,prepareProductionFx,captureProjectSnapshot,openMixDesk,addedRenderLatencyFrames,consolePlan,buildGraph,makeDefaultDevice,playbackState};window.VigilioDAW={');
+   'window.q={staticEqStages,setEqBandFilter,eqAutoBinding,renderMixer,updateMixerMeters,prepareProductionFx,captureProjectSnapshot,openMixDesk,addedRenderLatencyFrames,consolePlan,buildGraph,makeDefaultDevice,playbackState};window.VigilioDAW={');
   await p.route('http://127.0.0.1/',r=>r.fulfill({contentType:'text/html;charset=utf-8',body}));
   await p.reload();await p.waitForFunction(()=>window.__vdIdbRestored&&window.q,null,{timeout:10000});
   await p.waitForTimeout(450);await p.locator('dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
   console.log(await p.evaluate(async()=>{
    const M=VigilioMix,results=[];
    for(const sr of [44100,48000,96000]){
+    // Two equivalent graphs fed by the same impulse, including shelf automation.
+    const ctx=new OfflineAudioContext(1,4096,sr),imp=ctx.createBufferSource();
+    imp.buffer=ctx.createBuffer(1,4096,sr);imp.buffer.getChannelData(0)[16]=.25;
+    const bands=['lowshelf','peaking','highshelf'].map((t,i)=>({on:true,t,f:[240,890,2900][i],g:i===1?2:0,q:1}));
+    const dense=bands.map(b=>{const node=ctx.createBiquadFilter();q.setEqBandFilter(node,b);return node});
+    dense.reduce((prev,node)=>prev.connect(node),imp).connect(ctx.destination);
+    const inverted=ctx.createGain();inverted.gain.value=-1;inverted.connect(ctx.destination);
+    const nodes=q.staticEqStages(ctx,imp,inverted,bands);
+    if(nodes.filter(e=>e.bf).length!==1)throw Error('Neutral EQ stages not deferred');
+    for(const i of [2,0]){
+     const [[gain]]=q.eqAutoBinding(i,'gain')({nodes},{bands});
+     for(const p of [gain,dense[i].gain])p.setValueAtTime(i?6:-3,0);
+    }
+    imp.start();
+    const nullSignal=(await ctx.startRendering()).getChannelData(0);
+    if(!nullSignal.every(v=>Math.abs(v)<1e-6))throw Error('Sparse shelf mismatch '+sr);
     const make=(id,busId,comp=false)=>{
      const d=q.makeDefaultDevice('comp');d.params.mix=0;
      return {id,name:id,busId,kind:id.length>1?'bus':'audio',vol:1,pan:0,devices:comp?[d]:[],automation:{}};
@@ -56,6 +72,17 @@ const {chromium,openStudio}=require('./studio-test-page.cjs');
     const rack=q.makeDefaultDevice('rack');rack.params.chains=[{compress:true,devices:[]},{compress:true,devices:[]}];rack.params.mix=0;
     c.devices.push(rack);
     if(await test({},true)>1e-6)throw Error('Stacked rack timing');
+    project.mixDesk.precision=false;
+    a.mixAux=[{to:'dry',tap:'post',level:1,invert:true}];
+    if(await test()>1e-6)throw Error('Aux precision with rack '+sr);
+    a.mixAux=[];project.mixDesk.precision=true;
+    let sources=0,inserts=0;
+    const plan=M.plan(project,sr,()=>++sources,()=>++inserts);
+    if(sources!==4||inserts!==2)throw Error('Repeated delay queries');
+    for(const [id,s] of plan.slots){
+     if(s.input+s.own+s.pad!==s.post||s.pad<0||s.post+s.tail!==plan.total)throw Error('Budget '+id);
+     for(const dest of plan.edges.get(id))if(plan.arrival(dest)<s.post)throw Error('Negative route '+id);
+    }
     c.devices.pop();a.mixVca='g';project.mixDesk.groups=[{id:'g',db:-6}];
     if(Math.abs(await test()/peak-M.lin(-6))>1e-5)throw Error('VCA');
     c.devices[0].mixTrimDb=6;

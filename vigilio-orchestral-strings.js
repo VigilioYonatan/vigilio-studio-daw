@@ -1,4 +1,4 @@
-/* Vigilio Orchestral Strings v268 */
+/* Vigilio Orchestral Strings v273 */
 Object.defineProperty(window,'VigilioOrchestralStrings',{configurable:true,get(){
  const api=(()=>{
 'use strict';
@@ -612,7 +612,8 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise,media,buff
  }
  // Each independent CC owns one stage. Updating a knob never overwrites
  // automation of a different control. Keep pressure zero completely silent.
- const gesture={pressure:p.pressure,speed:p.speed,contact:p.contact};
+ const gesture={pressure:p.pressure,speed:p.speed,contact:p.contact,grip:p.grip,warmth:p.warmth};
+ let friction=p.friction;
  function adjust(values,at,initial=false){
   const set=(param,x)=>initial?param.setValueAtTime(x,at):param.setTargetAtTime(x,at,.007);
   for(const [k,x] of Object.entries(values)){
@@ -623,10 +624,10 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise,media,buff
      if(contact){
       const speed=gesture.speed*.01,force=gesture.pressure*.01;
       set(contact.velocity,.33+.85*speed+gesture.contact*.002);
-      set(contact.load,(.025+.19*force**1.4)*(.35+p.grip*.012));
+      set(contact.load,(.025+.19*force**1.4)*(.35+gesture.grip*.012));
       if(k==='speed')for(const seat of strokes)set(seat.stroke.playbackRate,seat.ratio*(.16+.42*speed));
      }
-     set(shelf.gain,(gesture.speed-60)*.057+(gesture.pressure-58)*.065+(50-p.warmth)*.105+(now.up?-.5:.5));
+     set(shelf.gain,(gesture.speed-60)*.057+(gesture.pressure-58)*.065+(50-gesture.warmth)*.105+(now.up?-.5:.5));
      if(k==='contact')set(notch.frequency,limit(freq*(3+x*.105)));
     }
     if(k==='rate')for(const seat of players)set(seat.vib.frequency,x*seat.ratio);
@@ -639,7 +640,10 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise,media,buff
     case 'body':set(body.gain,(x-37)*.091);if(contact)set(contact.body,x*.0026);break;
     case 'contact':set(cut.frequency,limit(freq*1.4+a.bridge*(.26+.027*x)*(art==='tasto'?.45:art==='ponticello'?1.57:1)*(pluck?.68:1)*(.67+.43*v)));break;
     case 'bright':set(cut.detune,(x-50)*21);break;
-    case 'friction':set(grain.gain,x*(motion?2.22:detail?1.45:1)*(advanced?.65+p.grip*.009:1)*(stick?.0083:pluck?.0038:harmonic?.0011:resonant?.0064:.0034));break;
+    case 'grip':case 'friction':
+     if(k==='friction')friction=x;
+     else if(!advanced)break;
+     set(grain.gain,friction*(motion?2.22:detail?1.45:1)*(advanced?.65+gesture.grip*.009:1)*(stick?.0083:pluck?.0038:harmonic?.0011:resonant?.0064:.0034));break;
     case 'tremRate':if(repeat)set(repeat.frequency,x);break;
     case 'vibrato':if(depth)set(depth.gain,x*(harmonic?.18:resonant?(detail?.58:.73):.66));break;
     case 'rate':if(lfo)set(lfo.frequency,x*(1+.038*variation));break;

@@ -10,6 +10,14 @@ const fs=require('node:fs');
  const browser=await chromium.launch({args:['--enable-precise-memory-info','--autoplay-policy=no-user-gesture-required']});
  try{
   const p=await openStudio(browser,1440,900,false);
+  // Optional Chromium process CPU totals. Exclude fixture setup, compilation and warmup.
+  if(process.env.VD_CPU==='1'){
+   const session=await browser.newBrowserCDPSession();
+   await p.exposeFunction('vdTestCpu',async()=>{
+    const {processInfo}=await session.send('SystemInfo.getProcessInfo');
+    return processInfo.map(({id,type,cpuTime})=>({id,type,cpuTime}));
+   });
+  }
   p.on('console',m=>{if(m.text().startsWith('VD_CHECKPOINT '))console.log(m.text())});
   const html=fs.readFileSync(process.env.VD_BENCH_HTML||__dirname+'/../index.html','utf8').replace('window.VigilioDAW={',
    'window.measureDAW={makeDefaultDevice,get P(){return P},mixers:()=>typeof liveMixerPasses==="undefined"?[]:[...liveMixerPasses],prepareRehearsal,rehearsalBuffers,playbackState,clearRehearsal,trackYOffsets,getIndexedProjectClipsByTrack,drawMiniMap,drawArr,renderMasterAudioBuffer,profiles:typeof visibleTrackProfiles==="function"?visibleTrackProfiles:null,_getCachedTrackMidiProfile,collectRequiredAudioJobsForWindow};window.VigilioDAW={');
@@ -125,6 +133,7 @@ const fs=require('node:fs');
     check(stats.pcmMiB<=256,'cache budget');
     if(!dense)await app.startPlayback(0);
     await new Promise(done=>setTimeout(done,400));
+    const cpuBefore=await window.vdTestCpu?.();
     const old=ctx.playbackStats?.underrunDuration,wall=performance.now(),at=ctx.currentTime;
     stats.startupCutsMs=Number.isFinite(old)?Math.round((old-cutsBefore)*1000):null;
     stats.active=active;
@@ -180,6 +189,15 @@ const fs=require('node:fs');
     stats.nativeFallback=window.VigilioVoices?.stats.legacy||0;
     stats.underrunMs=Number.isFinite(old)?Math.round((ctx.playbackStats.underrunDuration-old)*1000):null;
     const started=stats.reused+Number(ctx.currentTime>=lastPass?.when);
+    if(cpuBefore){
+     const after=await window.vdTestCpu();
+     const deltas=cpuBefore.map(a=>{
+      const b=after.find(x=>x.id===a.id&&x.type===a.type);
+      return b&&Number.isFinite(b.cpuTime-a.cpuTime)?b.cpuTime-a.cpuTime:null;
+     });
+     const valid=after.length===cpuBefore.length&&deltas.every(x=>x!==null&&x>=0);
+     stats.browserCoreEquivalents=valid?+(1000*deltas.reduce((a,b)=>a+b,0)/stats.wallMs).toFixed(3):null;
+    }
     stats.hits=(window.__vdPerfStats.rehearsalHits||0)-before;
     if(inserts&&active<128&&!processOverride){
      const strip=a.playbackState.activeTrackNodes[active];

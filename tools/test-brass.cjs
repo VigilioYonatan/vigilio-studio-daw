@@ -55,6 +55,15 @@ async function testWind(wood=false){
     check(pcm.every(x=>Number.isFinite(x)&&Math.abs(x)<1),'invalid gesture audio');
     return pcm;
    };
+   {
+    const ctx=new OfflineAudioContext(1,24000,48000);
+    const tr={id:'cross',kind:'vinst',pluginId:pid,pluginParams:{natural:true,windMotion:true,acousticDetail:true}};
+    const hit=(n,t)=>d.triggerVInstNote(ctx,tr,n,96,t,.25,ctx.destination,{offline:true,art:'legato'});
+    hit(60,0);hit(71,0);
+    check(hit(70,.25).linkedFrom===71&&hit(69,.25).linkedFrom===60,'nearest distinct voices');
+    check(!hit(62,.25).linkedFrom,'reused legato voice');
+    check((await ctx.startRendering()).getChannelData(0).every(Number.isFinite),'crossing');
+   }
    const ref=await phrase({});
    for(const params of [{swell:80},{swell:-70},{chiff:0},{joinMs:85},{vibRise:25},{fallDepth:40}]){
     const pcm=await phrase(params);
