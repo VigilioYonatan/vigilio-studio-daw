@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v289">
+<meta name="vigilio-release" content="v290">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -65580,25 +65580,32 @@ function wireSoundLibrary(){
 window.vdAcademyTools={
  insertTheory(score,start=0){
   if(playbackState.playing||playbackState.recording||playbackState.preparing)throw Error('Detén el transporte antes de insertar.');
-  const {notes,bars,title}=score;
-  if(!Number.isFinite(start)||start<0||!Number.isInteger(bars)||bars<1||bars>16||
-     !Array.isArray(notes)||!notes.length||notes.length>128||
-     notes.some(({p,s,d,v})=>![p,s,d,v].every(Number.isInteger)||p<24||p>96||s<0||d<1||s+d>bars*16||v<1||v>127)||
-     typeof title!=='string'||title.length>96||/[<>&"']/.test(title))throw Error('Revisa las notas y el registro antes de insertar.');
+  const {bars,title}=score;
+  const parts=score.tracks??[{kind:'serum',name:title,notes:score.notes}];
+  const validName=x=>typeof x==='string'&&x.length>0&&x.length<=96&&!/[<>&"']/.test(x);
+  if(!Number.isFinite(start)||start<0||!Number.isInteger(bars)||bars<1||bars>16||!validName(title)||
+     !Array.isArray(parts)||!parts.length||parts.length>4||parts.some(({kind,name,notes})=>
+      !['serum','drum'].includes(kind)||!validName(name)||!Array.isArray(notes)||!notes.length||notes.length>128||
+      notes.some(({p,s,d,v})=>![p,s,d,v].every(Number.isInteger)||p<24||p>96||s<0||d<1||s+d>bars*16||v<1||v>127)))
+   throw Error('Revisa las notas y el registro antes de insertar.');
   for(let bar=Math.floor(start);bar<start+bars;bar++){
    const m=getTimeSigMetrics(P,bar);
    if(m.tsNum!==4||m.tsDen!==4)throw Error('Elige una sección en 4/4 para conservar el ritmo del ejemplo.');
   }
-  addTrack('serum',{batch:true,skipClip:true});
-  const track=P.tracks.length-1;
-  Object.assign(P.tracks[track],{arm:false,name:title});
-  const c={id:uid(),name:title,kind:'midi',track,start,len:bars,notes:notes.map(({p,s,d,v})=>({id:uid(),p,s,d,v}))};
-  P.clips.push(c);P.bars=Math.max(P.bars,Math.ceil(start+bars));
-  setCenterView('arr');scrollToTrackAndLane(track);openClipInDetailView(c);
+  let c;
+  parts.forEach(({name,kind,notes},i)=>{
+   addTrack(kind,{batch:true,skipClip:true,skipHistory:i>0});
+   const track=P.tracks.length-1;
+   Object.assign(P.tracks[track],{arm:false,name});
+   c={id:uid(),name:score.tracks?title+' · '+name:title,kind:'midi',track,start,len:bars,notes:notes.map(({p,s,d,v})=>({id:uid(),p,s,d,v}))};
+   P.clips.push(c)
+  });
+  P.bars=Math.max(P.bars,Math.ceil(start+bars));
+  setCenterView('arr');scrollToTrackAndLane(c.track);openClipInDetailView(c);
   scrollPianoRollToClipNotes(c,{revealTime:true});
   const ts=$('vdTimelineScroll'),x=WorkspaceGeometry.timelineX(start);
   if(x<ts.scrollLeft||x>ts.scrollLeft+ts.clientWidth-32)ts.scrollLeft=Math.max(0,x-32);
-  syncProjectQuickLocal();toast('Ejemplo MIDI · '+title+' · pista nueva en el compás '+(start+1));
+  syncProjectQuickLocal();toast('Ejemplo MIDI · '+title+' · '+parts.length+' pista(s) en el compás '+(start+1));
   return c.id
  },
  async practiceEffects(b,chain,guide){

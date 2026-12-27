@@ -1,4 +1,4 @@
-/* Academy v289 */
+/* Academy v290 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -59,11 +59,11 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <nav><button id="mixing">05 · Mixing</button><button id="mastering">06 · Mastering</button><button id="remixing">07 · Remix</button><button id="identity">08 · Identidad</button></nav>
 <nav><button id="workflow">09 · Workflow y finalización</button><button id="mastery">10 · Dominio musical</button></nav><nav><button id="openLab">Aprender por herramienta · Laboratorio 03.5</button></nav>
 <nav><button id="mixWorkshop">05 · Talleres de mezcla</button><button id="masterWorkshop">06 · Talleres de mastering</button></nav><nav style="flex-wrap:wrap"><button id="instWorkshop">11 · Instrumentos virtuales</button><button id="modWorkshop">12 · Automatización y modulación</button><button id="remixWorkshop">13 · Producción y remixing</button></nav><nav><button id="scienceWorkshop">14 · Ingeniería de audio y producción vocal</button></nav><section id="masteryHost" hidden></section><div id="standardCourse">
-<nav id="theoryTabs" aria-label="Teoría musical" hidden><button id="routeCourse">Curso · 156</button><button id="routeWorkshops">Talleres · 24</button></nav>
+<nav id="theoryTabs" aria-label="Teoría musical" hidden><button id="routeCourse">Curso · 161</button><button id="routeWorkshops">Talleres · 24</button></nav>
 <div class="row"><select id="level" aria-label="Nivel"></select><select id="mode" aria-label="Modo"><option>Practicar</option><option>Aprender</option><option>Desafío</option><option>Repasar</option><option>Explorar</option></select></div>
 <select id="lesson" aria-label="Clase"></select>
 <div class="row"><progress class="fill" id="progress"></progress><small id="score"></small></div>
-<div id="routeHost"></div>
+<div id="reviews"></div><div id="routeHost"></div>
 <div id="routeStatus" role="status" hidden>No se pudo cargar el curso. Comprueba la conexión o actualiza la aplicación.<button id="routeRetry">Reintentar</button></div>
 <section id="content">
 <small id="duration" hidden></small><h2 id="title"></h2>
@@ -1004,7 +1004,61 @@ function special(label,topic,target,styleLesson){
  if(theory&&course>=3&&course<=9)revealLesson($('title'));
  root.querySelector('footer').hidden=!!label;
 }
-function choose(i){
+let reviewLoad;
+window.vdReviewAccess=(container,entries,stopAudio)=>{
+ container.replaceChildren();
+ const box=document.createElement('div');
+ for(const entry of entries){
+  const b=document.createElement('button');
+  b.textContent=entry.title;b.className='reviewLesson';b.type='button';
+  b.onclick=async()=>{
+   stopAudio();
+   if(box.dataset.open===entry.id){box.replaceChildren();delete box.dataset.open;return}
+   box.dataset.open=entry.id;box.textContent='Abriendo resumen…';
+   try{
+    if(!window.vdLevelReview)await (reviewLoad??=new Promise((resolve,reject)=>{
+     const script=document.createElement('script');script.src='./academy10/recap.js';
+     script.onload=resolve;script.onerror=reject;document.head.append(script)
+    }));
+    if(!box.isConnected||box.dataset.open!==entry.id)return;
+    window.vdLevelReview(box,entry);box.scrollIntoView({block:'nearest'})
+   }catch{reviewLoad=null;delete box.dataset.open;box.textContent='No se pudo abrir el resumen. Vuelve a intentarlo.'}
+  };
+  container.append(b)
+ }
+ container.append(box)
+};
+const finalTasks=[
+ 'Construye una frase y justifica su ritmo, su centro tonal y el cierre.',
+ 'Compón dos frases con el mismo motivo. Cambia una decisión armónica y compara los finales.',
+ 'Organiza una introducción, desarrollo y regreso. Retira una capa y comprueba si el cambio de sección se entiende.',
+ 'Diseña un timbre desde Init. Define la fuente, moldea el ataque, asigna movimiento y compara a igual volumen.',
+ 'Produce ocho compases. Revisa el recorrido de señal y guarda una versión antes de cada proceso.',
+ 'Mezcla bajo, batería y melodía. Ajusta niveles y dinámica, compara en mono y decide qué procesamiento conservar.',
+ 'Parte de un premáster. Compara el balance y los transitorios a igual volumen, mide los picos y verifica el archivo exportado.',
+ 'Transforma un motivo propio. Conserva una referencia reconocible, cambia el ritmo y comprueba las entradas.',
+ 'Crea dos versiones de una idea con timbres distintos. Señala qué rasgo permite reconocer tu firma.',
+ 'Termina una pieza breve. Guarda versiones, compara la mezcla, revisa el final y vuelve a abrir la entrega.'
+];
+function levelReviews(){
+ const rows=courses[course],entries=[];
+ if(mode!==3)for(const [i,l] of [...'BIAS'].entries()){
+  if($('level').value&&$('level').value!==l)continue;
+  const part=rows.map((r,j)=>({r,j})).filter(x=>x.r.level===l);
+  if(!part.length)continue;
+  entries.push({id:codes[course]+'.'+l,title:'Resumen integral · '+levels[i]+' · '+part.length+' clases',
+   project:finalTasks[course]+' '+['Describe un cambio audible.','Compara dos variantes y explica cuál eliges.','Resuelve un problema y comprueba el resultado en contexto.','Entrega una versión final y documenta los compromisos.'][i],
+   items:part.map(({r})=>({title:r.title,goal:r.goal,example:r.listen||r.why,task:r.task||r.challenge,quiz:r.quiz?.[0]})),
+   open:k=>choose(part[k].j),stop,
+   play:(k,b)=>{
+    if(index!==part[k].j)choose(part[k].j,true);
+    return play(Number(b))
+   }})
+ }
+ window.vdReviewAccess($('reviews'),entries,stop)
+}
+function choose(i,preview=false){
+ if(!preview)levelReviews();
  specialRefs=null;$('video').hidden=false;
  $('classPath').hidden=false;$('why').hidden=false;root.querySelector('footer').hidden=false;
  theory?.dispose?.();stop();theory=null;$('theory').hidden=true;$('theory').replaceChildren();
@@ -1014,7 +1068,7 @@ function choose(i){
  $('lesson').value=index;const pos=$('lesson').selectedIndex;
  $('prev').disabled=pos===0;$('next').disabled=pos===$('lesson').length-1;
  for(const d of root.querySelectorAll('details'))d.open=false;
- root.querySelector('main').scrollTop=0;clearMark();text('check','');
+ if(!preview)root.querySelector('main').scrollTop=0;clearMark();text('check','');
  setupLab();
  if(course<2){
  const [a,b]=row.pair;
@@ -1061,6 +1115,7 @@ function choose(i){
  }
 }
 function list(preferred){
+ $('reviews').replaceChildren();
  theory?.dispose?.();stop();theory=null;$('theory').hidden=true;$('theory').replaceChildren();
  const menu=$('lesson');menu.replaceChildren();
  courses[course].forEach((r,i)=>{
@@ -1172,6 +1227,7 @@ $('routeCourse').onclick=()=>{if(!routeFrame||$('lesson').disabled)switchCourse(
 $('routeWorkshops').onclick=()=>{if(!workshops||!courses[0])switchCourse(0,true)};
 $('routeRetry').onclick=()=>switchCourse(0);
 function switchCourse(n,legacy=false,entry=''){
+ $('reviews').replaceChildren();
  closeRoute();
  workshops=n===0&&legacy;
  const route=n===0&&!workshops;

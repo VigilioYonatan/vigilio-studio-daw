@@ -3790,7 +3790,11 @@ Vigilio decodifica únicamente las muestras elegidas en el navegador. Las que in
 
 ## Academy 01 · Teoría musical interactiva
 
-En Tutorial (Alt+U) abre la ruta de Teoría musical, nivel Básico, clases 14 a 39. La guía recuerda el paso. Prueba los controles y resuelve la evaluación sin tocar el proyecto. En las clases 17 y 18 abre Claves para situar Do4 en Sol, Fa, alto y tenor. El reto personal se guarda aparte de las pruebas de oído y edición de la ruta.
+En Tutorial (Alt+U) abre la ruta de Teoría musical, nivel Básico, clases 14 a 41. La guía recuerda el paso. Prueba los controles y resuelve la evaluación sin tocar el proyecto. En las clases 17 y 18 abre Claves para situar Do4 en Sol, Fa, alto y tenor. El reto personal se guarda aparte de las pruebas de oído y edición de la ruta.
+
+En la clase 40 construye un motivo DnB y en la 41 integra las 40 clases. Escucha primero A y después B con melodía. Cambia la tónica, compara mayor y menor y prueba el final abierto o resuelto. Aísla cada capa y revisa los compases antes de insertar. El estudio completo puede crear hasta cuatro pistas en una operación. La batería utiliza Drum Rack. El bajo, el fondo y la melodía utilizan Vigilio Synth. La preescucha es orientativa.
+
+Cada nivel termina con su propio resumen. En el resto de cursos busca Resumen integral o el repaso de la ruta. Practica el proyecto, vuelve a los talleres que necesites y registra qué decisión audible tomaste. Los resúmenes complementan las evaluaciones de cada clase. Al preparar ejemplos, elige la vista que explica la tarea. Usa la cuenta para ritmo, un pentagrama para lectura, el círculo para quintas y escucha a ciegas para dictado. Deja el Piano Roll disponible para inspeccionar notas.
 
 En 7 ejemplos elige entre tres básicos, dos intermedios y dos avanzados. Escucha el motivo, descarga MIDI o arrastra el botón al compás de destino en el arreglo o sobre el Piano Roll abierto. Al soltar en el Piano Roll se toma como referencia el inicio del clip visible y se conserva el original. En una pantalla táctil usa Insertar y ver. Con el transporte detenido y en 4/4 se crea una pista Synth independiente y se abre el Piano Roll. La inserción por botón empieza en el compás 1. El proyecto conserva su tempo y usa el timbre de la pista nueva. Deshacer retira la copia. Los laboratorios de las clases 15, 18 y 20 también permiten llevar tus motivos al arreglo.
 

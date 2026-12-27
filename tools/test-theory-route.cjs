@@ -9,7 +9,7 @@ const path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('n
   p.setDefaultTimeout(7000);
   await p.goto(pathToFileURL(path.resolve(__dirname,'../theory.html')).href);
   if(process.env.SCREEN)await p.screenshot({path:process.env.SCREEN});
-  assert.deepEqual(await p.evaluate(()=>levels.map(g=>g.rows.length)),[40,40,24,40,12]);
+  assert.deepEqual(await p.evaluate(()=>levels.map(g=>g.rows.length)),[41,41,25,41,13]);
   const failed=await p.evaluate(()=>{
    const failures=[];
    for(const l of lessons){
@@ -31,7 +31,7 @@ const path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('n
    return failures;
   });
   assert.deepEqual(failed,[]);
-  console.log('156 lessons, 312 distinct-within-pair PCM renders, 468 choices, MIDI lengths OK');
+  console.log('161 lessons, 322 distinct-within-pair PCM renders, 483 choices, MIDI lengths OK');
   await p.click('#a');await p.click('#stop');
   assert.equal(await p.evaluate(()=>seen.size),0);
   for(const key of ['a','b','x']){
@@ -53,7 +53,7 @@ const path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('n
   const checks=await p.evaluate(async()=>{
    const open=id=>{history.replaceState(null,'','#'+id);openLesson()};
    const check=(ok,msg)=>{if(!ok)throw Error(msg)};
-   check(new Set(lessons.map(l=>l.id)).size===156,'duplicate id');
+   check(new Set(lessons.map(l=>l.id)).size===161,'duplicate id');
    for(const [id,beats,unit] of [['metro',3,2],['compuesto',6,3],['senior-26',7,3]]){
     open(id);
     const data=makeMidi(item.b,item.bpm);
@@ -121,7 +121,7 @@ const path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('n
   await studio.click('#vdAcademy');
   const ui=studio.locator('#vdLearn'),inline=ui.frameLocator('#routeHost iframe');
   await inline.locator('#title').filter({hasText:'Vibración y altura'}).waitFor();
-  assert.deepEqual(await ui.locator('#level option').allTextContents(),['Básico · 40','Intermedio · 40','Avanzado · 24','Senior · 40','Trucos · 12']);
+  assert.deepEqual(await ui.locator('#level option').allTextContents(),['Básico · 41','Intermedio · 41','Avanzado · 25','Senior · 41','Trucos · 13']);
   assert.equal(studio.context().pages().length,1);
   assert.deepEqual(errors,[]);
   console.log('DAW entry OK');

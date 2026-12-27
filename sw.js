@@ -1,6 +1,6 @@
 /* Offline assets and user-approved updates for Vigilio DAW */
 const CACHE_PREFIX = 'vigilio-studio-';
-const VERSION = 289;
+const VERSION = 290;
 const CACHE_NAME = CACHE_PREFIX + 'v' + VERSION;
 const STATE_CACHE = CACHE_PREFIX + 'installation';
 const STATE_URL = new URL('./.vigilio-installation', self.registration.scope).href;
@@ -31,7 +31,7 @@ const WOODWINDS_URL = new URL('./vigilio-woodwinds.js', APP_URL).href;
 const BRASS_URL = new URL('./vigilio-brass.js', APP_URL).href;
 const NATIVE_BANK_URL = new URL("./vigilio-native-bank.js", self.registration.scope).href;
 // Optional lessons join this release only after the user opens them.
-const LESSONS = new Set(['theory.html','academy.js','academy-lab.js','academy-01.js','academy-02.js','academy-03.js','academy-03.5.js','academy-04.js','academy-05.js','academy-06.js','academy-07.js','academy-08.js','academy-09.js','academy10/course.html','academy10/practice.js','academy10/practice.css'].map(file=>new URL(file,APP_URL).href));
+const LESSONS = new Set(['theory.html','academy.js','academy-lab.js','academy-01.js','academy-02.js','academy-03.js','academy-03.5.js','academy-04.js','academy-05.js','academy-06.js','academy-07.js','academy-08.js','academy-09.js','academy10/course.html','academy10/recap.js','academy10/practice.js','academy10/practice.css'].map(file=>new URL(file,APP_URL).href));
 const EXTRA = new Map(['Runtime','guide','export','record'].map(k=>[new URL('vigilio-'+k.toLowerCase()+'.js',APP_URL).href,k]));
 const CODECS=new Map(Object.entries({
   "assets/codecs/lame-1.2.7.js": "0be202ec162aa3042d5c5c4e6288ad326cff8cec7312c2894a0a91ad2f9aeda1",

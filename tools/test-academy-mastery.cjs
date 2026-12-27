@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),server=require('http').createServer(
  }
  const codec=new URL(req.url,'http://localhost').pathname.match(/^\/assets\/codecs\/(lame-1\.2\.7\.js|libflac\.min\.wasm\.(?:js|wasm))$/);
  if(codec){res.setHeader('Content-Type',codec[1].endsWith('.js')?'application/javascript':'application/wasm');fs.createReadStream('assets/codecs/'+codec[1]).pipe(res);return}
- const sub=new URL(req.url,'http://localhost').pathname.match(/^\/academy10\/(course\.html|practice\.(js|css)|voice\/[\w-]+\.mp3)$/);
+ const sub=new URL(req.url,'http://localhost').pathname.match(/^\/academy10\/(course\.html|recap\.js|practice\.(js|css)|voice\/[\w-]+\.mp3)$/);
  if(sub&&fs.existsSync('academy10/'+sub[1])){res.setHeader('content-type',{'html':'text/html','js':'application/javascript','css':'text/css','mp3':'audio/mpeg'}[sub[1].split('.').pop()]);fs.createReadStream('academy10/'+sub[1]).pipe(res);return}
  const file=path.basename(new URL(req.url,'http://localhost').pathname)||'index.html';
  if(!/^(?:index\.html|theory\.html|sw\.js|manifest\.webmanifest|vigilio-produccion-musical\.md|(?:vigilio-|academy)[a-z0-9.-]*\.js|[a-z0-9.-]+\.png)$/i.test(file)){res.writeHead(404).end();return}
@@ -30,7 +30,7 @@ assert.deepEqual(requests,['/academy.js','/theory.html']);
 await p.context().setOffline(true);
 await p.locator('#one').evaluate(el=>el.click());
 await p.waitForSelector('#routeHost iframe[data-current]',{state:'attached'});
-assert.equal(await p.locator('#vdLearn #lesson option').count(),40);
+assert.equal(await p.locator('#vdLearn #lesson option').count(),41);
 await p.context().setOffline(false);
 await p.locator('#sound').evaluate(b=>b.click());await p.waitForSelector('#sd-style',{state:'attached'});
 assert.deepEqual(requests.slice(2),['/academy-03.5.js']);
@@ -51,6 +51,7 @@ await p.context().setOffline(true);await p.reload();await p.evaluate(()=>documen
 
 await p.frameLocator('#masteryHost iframe').locator('#quick').waitFor();
 const f=frame();
+assert.equal(await f.evaluate(()=>typeof window.vdLevelReview),'function','Offline review module');
 const result=await f.evaluate(async()=>{
  const res=await fetch(__CIN_HD_PACK[0].a,{headers:{Range:'bytes=0-19'}});
  return [res.status,(await res.arrayBuffer()).byteLength,LESSONS.length,ACADEMIES.length,LABS.length,__CIN_HD_PACK.length,new TextDecoder().decode(makeMidi([{name:'Melodía',notes:[]}],120)).includes('Melodia')];

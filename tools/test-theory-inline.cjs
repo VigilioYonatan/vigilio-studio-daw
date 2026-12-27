@@ -182,7 +182,7 @@ const assert=require('node:assert/strict');
    assert.equal(await f.evaluate(()=>player.buffer.duration),.5);
    await f.evaluate(()=>stop());
   }
-  const groups={base:40,inter:40,avanzado:24,senior:40,trucos:12};
+  const groups={base:41,inter:41,avanzado:25,senior:41,trucos:13};
   for(const [id,count] of Object.entries(groups)){
    await panel('level').selectOption(id);await current(id+'-1');
    const options=await panel('lesson').evaluate(el=>Array.from(el.options,o=>[o.value,o.text]));
@@ -196,23 +196,23 @@ const assert=require('node:assert/strict');
    }
   }
   assert.ok(await panel('next').isDisabled());
-  await panel('prev').click();await current('trucos-11');
+  await panel('prev').click();await current('trucos-12');
   await body('notes').fill('Prueba de repaso');
-  await body('continue').click();await current('trucos-12');
-  await panel('prev').click();await current('trucos-11');
+  await body('continue').click();await current('resumen-trucos');
+  await panel('prev').click();await current('trucos-12');
   assert.equal(await body('notes').inputValue(),'Prueba de repaso');
   await body('a').click();await body('listen').filter({hasText:/./}).waitFor();
   await panel('mini').click();await panel('mini').click();
   await page.frames().find(f=>f.name()==='vdTheoryInline').waitForFunction(()=>!player);
-  await panel('close').click();await page.keyboard.press('Alt+u');await current('trucos-11');
+  await panel('close').click();await page.keyboard.press('Alt+u');await current('trucos-12');
   assert.equal(await body('notes').inputValue(),'Prueba de repaso');
   await panel('routeWorkshops').click();await panel('t-go').waitFor({state:'attached'});
   assert.equal(await panel('lesson').locator('option').count(),24);
-  await panel('routeCourse').click();await current('trucos-11');
+  await panel('routeCourse').click();await current('trucos-12');
   await panel('level').selectOption('inter');await current('inter-1');
   await panel('prev').click();
   await page.waitForFunction(()=>document.querySelector('#vdLearn').shadowRoot.getElementById('level').value==='base');
-  assert.equal(await panel('lesson').evaluate(el=>el.selectedIndex),39);
+  assert.equal(await panel('lesson').evaluate(el=>el.selectedIndex),40);
   await panel('next').click();await current('inter-1');
   await panel('two').click();await panel('c-go').waitFor({state:'attached'});
   assert.equal(await panel('routeHost').locator('iframe').count(),0);
@@ -230,6 +230,6 @@ const assert=require('node:assert/strict');
   await local.locator('#vdLearn #level').selectOption('senior');
   await local.waitForSelector('#routeHost iframe[data-current="senior-1"]',{state:'attached'});
   assert.deepEqual(errors,[]);
-  console.log('156 lessons in the DAW, mobile, playback stop, notes, level boundaries, 24 workshops and project isolation OK')
+  console.log('161 lessons in the DAW, mobile, playback stop, notes, level boundaries, 24 workshops and project isolation OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
