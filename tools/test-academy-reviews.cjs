@@ -12,7 +12,7 @@ const assert=require('node:assert/strict');
  const before=await p.evaluate(()=>VigilioDAW.getProject());
  const stats=await frame.evaluate(async()=>{
   const box=$('visualCourse'),click=a=>{const b=box.querySelector('[data-tv="'+a+'"]');if(!b)throw Error(item.id+' '+a+' '+box.innerText.slice(0,185));b.click()};
-  let ex=0,links=0;
+  let ex=0,links=0,projects=0;
   for(const id of ['base-28',...levels.map(g=>'resumen-'+g.id)]){
    openLesson(id);
    if(id!=='base-28'){
@@ -31,8 +31,24 @@ const assert=require('node:assert/strict');
     click('mixA');click('mixB')
    }
    click('tab1');
+   if(id!=='base-28'){
+    if(box.querySelector('[data-tv^=level]'))throw Error('Filtros en resumen');
+    for(let j=0;j<3;j++){
+     click('project'+j);
+     if(box.querySelectorAll('.tvStudy>div').length!==4)throw Error('Capas '+id);
+     for(let k=1;k<=4;k++){
+      click('isolate'+k);
+      if(box.querySelector('.tvHead').dataset.length!=32||box.querySelectorAll('.tvStudy>div').length!==1)throw Error('Solo '+id);
+     }
+     click('isolate0');click('hear');
+     for(let k=0;!player&&k<150;k++)await new Promise(r=>setTimeout(r,10));
+     if(!player?.buffer.getChannelData(0).some(Boolean))throw Error('Proyecto '+id);
+     stop();projects++
+    }
+    click('tab4')
+   }
    for(let j=0;j<7;j++){
-    click('level'+(j<3?0:j<5?1:2));click('example'+j);
+    if(id==='base-28'){click('level'+(j<3?0:j<5?1:2));click('example'+j)}else click('excerpt'+j);
     if(!box.querySelector('.tvBlock')||/undefined|NaN/.test(box.innerText))throw Error(id+' '+j);click('hear');
     for(let k=0;!player&&k<150;k++)await new Promise(r=>setTimeout(r,10));
     if(!player?.buffer.getChannelData(0).some(Boolean))throw Error('Silencio '+id+' '+j);
@@ -44,9 +60,9 @@ const assert=require('node:assert/strict');
   openLesson('resumen-base');click('span16');click('mixB');
   click('tab1');click('tab0');
   if(box.querySelector('.tvHead')?.dataset.length!=64)throw Error('No se conservó la sección completa');
-  return {ex,links}
+  return {ex,links,projects}
  });
- assert.deepEqual(stats,{ex:42,links:156});
+ assert.deepEqual(stats,{ex:42,links:156,projects:15});
  await frame.locator('[data-tv=hear]').click();
  await frame.waitForFunction(()=>player?.buffer.getChannelData(0).some(Boolean));
  await frame.locator('[data-tv=place]').click();
@@ -56,6 +72,18 @@ const assert=require('node:assert/strict');
  assert.ok(after.clips.slice(-4).every(x=>x.len===16&&x.notes.every(y=>y.s+y.d<=256)));
  await p.evaluate(()=>document.querySelector('#vdUndoBtn').click());
  assert.equal(await p.evaluate(()=>VigilioDAW.getProject().tracks.length),before.tracks.length);
+ await frame.evaluate(()=>{openLesson('resumen-base');const hit=a=>$('visualCourse').querySelector('[data-tv="'+a+'"]').click();hit('tab1');hit('project2')});
+ for(const count of [4,1]){
+  if(await root.locator('#mini').innerText()==='+')await root.locator('#mini').click();
+  if(count===1)await frame.locator('[data-tv=isolate2]').click();
+  await frame.locator('[data-tv=place]').click();
+  await p.waitForFunction(n=>VigilioDAW.getProject().clips.length===n,before.clips.length+count);
+  const copy=await p.evaluate(()=>VigilioDAW.getProject());
+  assert.ok(copy.clips.slice(-count).every(c=>c.len===8&&c.notes.length>0));
+  if(count===1)assert.match(copy.tracks.at(-1).name,/Bajo/);
+  await p.evaluate(()=>document.querySelector('#vdUndoBtn').click());
+  assert.equal(await p.evaluate(()=>VigilioDAW.getProject().tracks.length),before.tracks.length);
+ }
  if(await root.locator('#mini').innerText()==='+')await root.locator('#mini').click();
  console.log('Theory',stats,'4 tracks, undo OK');
  const check=async (r,count)=>{
