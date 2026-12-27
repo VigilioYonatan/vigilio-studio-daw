@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v274">
+<meta name="vigilio-release" content="v277">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -21965,6 +21965,21 @@ function computeSatAutoGain(crv){
  const result=clamp(inRms/Math.max(1e-4,outRms),0.16,2.2);
  satLevels.set(crv,result);return result;
 }
+function neutralSatFilters(p){
+ return p.cleanFilters&&!p.fbOn&&!p.bipolar&&(p.mode??0)<5&&(p.preCut??20)<=25&&(p.postCut??20000)>=19500;
+}
+// Materialize once, retaining shaper history, parallel dry delay and wet gains.
+function mountSatFilters(nd){
+ const source=nd.satSource;
+ if(!source)return;
+ const ctx=nd.sh.context;
+ const nodes=Array.from({length:3},()=>ctx.createBiquadFilter());
+ for(const f of nodes)setOptionalFilter(f,'peaking',false);
+ const [pre,dc,post]=nodes;
+ source.disconnect(nd.sh);nd.sh.disconnect(nd.outG);
+ source.connect(pre).connect(nd.sh).connect(dc).connect(post).connect(nd.outG);
+ Object.assign(nd,{satSource:null,preFilt:pre,dcHp:dc,postFilt:post});
+}
 function configureSaturatorFilters(p,pre,post,dc){
  const preHz=clamp(p.preCut??20,20,1200),postHz=clamp(p.postCut??20000,1200,20000);
  const asym=!!(p.bipolar||(p.mode??0)>=5||p.fbOn);
@@ -22579,6 +22594,19 @@ function eqAnalyser(ctx,p,pre){
  an.smoothingTimeConstant=pre?.75:.78;
  return an;
 }
+// Meter taps have no downstream signal path. Allocate each FFT history
+// only when its display requests a frame, including after a live FFT resize.
+function lazyEqMeters(handle,p,input,output){
+ for(const [key,src] of [['preAn',input],['an',output]]){
+  Object.defineProperty(handle,key,{configurable:true,get(){
+   const tap=eqAnalyser(src.context,p,key==='preAn');
+   src.connect(tap);
+   Object.defineProperty(handle,key,{value:tap,writable:true,configurable:true,enumerable:true});
+   return tap;
+  }});
+ }
+ return handle;
+}
 function eqShelf(b){return b.t==='highshelf'||b.t==='lowshelf';}
 function eqHasGain(b){return eqShelf(b)||b.t==='peaking';}
 function eqUsesQ(b){return !eqShelf(b)||b.dynOn;}
@@ -22881,8 +22909,7 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,stageStart=0,au
     core.port.postMessage('dispose');core.port.close();core.disconnect();
    }};
    if(!offline){
-    nd.preAn=eqAnalyser(ctx,p,true);source.connect(nd.preAn);
-    nd.an=eqAnalyser(ctx,p,false);cur.connect(nd.an);
+    lazyEqMeters(nd,p,source,cur);
     if(autoStopSec>0)setTimeout(nd.dispose,Math.ceil((autoStopSec+.1)*1000));
    }
    tracked.push([d.id,nd]);
@@ -22918,18 +22945,12 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,stageStart=0,au
     oL1.gain.value=1; oL2.gain.value=1; oR1.gain.value=1; oR2.gain.value=-1;
     midBus.connect(oL1).connect(mrg,0,0); sideBus.connect(oL2).connect(mrg,0,0);
     midBus.connect(oR1).connect(mrg,0,1); sideBus.connect(oR2).connect(mrg,0,1);
-    let preAn=null;
-    if(!offline){preAn=eqAnalyser(ctx,p,true);cur.connect(preAn);}
     const agG=ctx.createGain(); agG.gain.value=calcEqAutoGainLin(p,ctx.sampleRate);
     mrg.connect(agG); cur=agG;
     if(!offline){
-     const an=eqAnalyser(ctx,p,false);
-     cur.connect(an);
-     tracked.push([d.id,{type:'eq8',nodes:fMap,an,preAn,agG}]);
+     tracked.push([d.id,lazyEqMeters({type:'eq8',nodes:fMap,agG},p,eqInput,cur)]);
     }else if(devMap)tracked.push([d.id,{type:'eq8',nodes:fMap,agG}]);
    }else{
-    let preAn=null;
-    if(!offline&&!embedded){preAn=eqAnalyser(ctx,p,true);cur.connect(preAn);}
     const agG=ctx.createGain(); agG.gain.value=calcEqAutoGainLin(p,ctx.sampleRate);
     const lazy=!allBands.some(b=>b.dynOn);
     const nodes=lazy?staticEqStages(ctx,cur,agG,allBands):[];
@@ -22942,9 +22963,7 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,stageStart=0,au
     if(!lazy)cur.connect(agG);
     cur=agG;
     if(!offline&&!embedded){
-     const an=eqAnalyser(ctx,p,false);
-     cur.connect(an);
-     tracked.push([d.id,{type:'eq8',nodes,an,preAn,agG}]);
+     tracked.push([d.id,lazyEqMeters({type:'eq8',nodes,agG},p,eqInput,cur)]);
     }else if(devMap)tracked.push([d.id,{type:'eq8',nodes,agG}]);
    }
    if(!offline&&!embedded){
@@ -22975,17 +22994,21 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,stageStart=0,au
    if(!offline||devMap)tracked.push([d.id,{type:'comp',comp,mk,dryG,wetG}]);
   }else if(d.type==='sat'){
    const p=d.params||{};
-   const preFilt=ctx.createBiquadFilter();
+   const hasFilterLane=key=>{
+    const field='dev:'+d.id+':'+key;
+    return (offline||!UI.autoOff)&&(tr.automation?.[field]?.length||VigilioMod.mapped(tr,field));
+   };
+   const direct=neutralSatFilters(p)&&!hasFilterLane('preCut')&&!hasFilterLane('postCut');
+   const preFilt=direct?null:ctx.createBiquadFilter();
    const sh=ctx.createWaveShaper();
    sh.oversample=resolveSatOversample(p,offline);
    const satOpts=p.bipolar?{bipolar:true,posMode:p.posMode??p.mode??1,negMode:p.negMode??5,posDrive:p.posDrive??p.drive??6,negDrive:p.negDrive??p.drive??9,bias:p.bias??0}:null;
    const crv=getSatCurve(p.drive??6,p.mode??0,satOpts);
    applySatShape(sh,crv,sh.oversample);
-   const dcHp=ctx.createBiquadFilter(), postFilt=ctx.createBiquadFilter();
+   const dcHp=direct?null:ctx.createBiquadFilter(), postFilt=direct?null:ctx.createBiquadFilter();
    configureSaturatorFilters(p,preFilt,postFilt,dcHp);
    for(const [key,filter,type] of [['preCut',preFilt,'highpass'],['postCut',postFilt,'lowpass']]){
-    const field='dev:'+d.id+':'+key;
-    if((offline||!UI.autoOff)&&(tr.automation?.[field]?.length||VigilioMod.mapped(tr,field)))setOptionalFilter(filter,type,true);
+    if(filter&&hasFilterLane(key))setOptionalFilter(filter,type,true);
    }
    const outG=ctx.createGain();
    const compTrim=p.autoGain?satLevel(crv,p.weightedMatch):1;
@@ -23012,10 +23035,12 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,stageStart=0,au
     fbLim.connect(fbOutG).connect(fbSum);
     fbSum.connect(outG).connect(safeOut).connect(wetG).connect(sum);
    }else{
-    cur.connect(preFilt).connect(sh).connect(dcHp).connect(postFilt).connect(outG).connect(wetG).connect(sum);
+    if(direct)cur.connect(sh).connect(outG).connect(wetG).connect(sum);
+    else cur.connect(preFilt).connect(sh).connect(dcHp).connect(postFilt).connect(outG).connect(wetG).connect(sum);
    }
+   const satSource=direct?cur:null;
    cur=sum;
-   if(!offline||devMap)tracked.push([d.id,{type:'sat',preFilt,sh,dcHp,postFilt,outG,dryG,wetG,fbDly,fbDampLp,fbGain,fbOutG,safeOut}]);
+   if(!offline||devMap)tracked.push([d.id,{type:'sat',satSource,preFilt,sh,dcHp,postFilt,outG,dryG,wetG,fbDly,fbDampLp,fbGain,fbOutG,safeOut}]);
   }else if(d.type==='trans'){
    // True differential Slow-vs-Fast Transient Shaper; dry passes through threshold=0/ratio=1 DynamicsCompressorNode so 6ms lookahead phase-aligns 0deg with all bands!
    const p=d.params||{};
@@ -23549,6 +23574,7 @@ function updateLiveDeviceParam(dev,override=null,changed=null){
    const satOpts=p.bipolar?{bipolar:true,posMode:p.posMode??p.mode??1,negMode:p.negMode??5,posDrive:p.posDrive??p.drive??6,negDrive:p.negDrive??p.drive??9,bias:p.bias??0}:null;
    const crv=getSatCurve(p.drive??6,p.mode??0,satOpts);
    applySatShape(nd.sh,crv,resolveSatOversample(p,false));
+   if(!neutralSatFilters(p))mountSatFilters(nd);
    configureSaturatorFilters(p,nd.preFilt,nd.postFilt,nd.dcHp);
    const cTrim=p.autoGain?satLevel(crv,p.weightedMatch):1;
    smoothLiveParameter(nd.outG.gain,Math.pow(10,clamp(p.outDb??0,-18,12)/20)*cTrim);
@@ -41026,10 +41052,10 @@ function rehearsalCandidates(project,from,end){
 // Approximate PCM, excluding plug-in state and work buffers. For rolling
 // playback report only the initial window. The renderer trims exact digital
 // silence, so its actual retained size depends on each release.
-function estimateRehearsal(project,start,rate,rolling){
- const end=arrangementPassEnd(project,start),first=barToSec(start,project);
+function estimateRehearsal(project,start,rate,rolling,items=rehearsalCandidates(project,start,arrangementPassEnd(project,start))){
+ const first=barToSec(start,project);
  let count=0,minimum=0,reserve=0;
- for(const item of rehearsalCandidates(project,start,end)){
+ for(const item of items){
   if(rolling&&barToSec(item.lo,project)-first>8)break;
   count++;
   minimum+=Math.ceil(item.duration*rate)*8;
@@ -41038,48 +41064,100 @@ function estimateRehearsal(project,start,rate,rolling){
  const mib=x=>Math.ceil(x/1048576);
  return {count,minimum:mib(minimum),reserve:mib(reserve),size:[64,128,256,512].find(n=>reserve<=n*1048576)};
 }
+// Each offline renderer owns a discrete pair per clip. Only the context,
+// voice banks and read-only wavetables are shared. Inserts stay live.
+function renderLanes(live){
+ const cores=navigator.hardwareConcurrency||2;
+ const low=navigator.deviceMemory&&navigator.deviceMemory<=4;
+ return live?(cores>=10&&!low?2:1):Math.min(low?2:4,Math.max(1,Math.floor(cores/3)));
+}
 async function renderRehearsalClip(project,item,rate,remaining){
- const {clip,track,lo,hi,duration}=item;
- const frames=Math.ceil(rate*(duration+4));
- if(frames*8>remaining)return null;
- const tm=getTimeSigMetrics(project);
- const spb=clip.tsNum>0&&clip.tsDen>0?getClipTimeSigMetrics(clip,project).stepsPerBar:tm.stepsPerBar;
- const swing=Number(clip.grooveAmt==null||clip.grooveAmt===''?UI.prSwing||0:clip.grooveAmt)/100*.45;
- // Offline scheduling retains all voices of this clip until rendering ends.
- const noteCount=getCachedClipMidiEvents(track,clip,spb).length;
- if(noteCount>512||noteCount*Math.max(1,item.lanes)>768)return null;
- const oc=new OfflineAudioContext(2,frames,rate),offlineWindow={clips:new Set()};
+ if(Math.ceil(rate*(item.duration+4))*8>remaining)return null;
+ return (await renderStemGroup(project,[item],rate))[0];
+}
+async function renderStemGroup(project,items,rate){
+ const frames=Math.ceil(rate*(items[0].duration+4)),n=items.length;
+ const oc=new OfflineAudioContext(n*2,frames,rate);
+ const merge=n>1?oc.createChannelMerger(n*2):null;
+ if(merge)merge.connect(oc.destination);
+ const windows=[],ready=[],tm=getTimeSigMetrics(project);
  try{
-  if(blockProject(project))await VigilioVoices.prepare(oc);
-  const events=iterateClipAudio(oc,project,clip,track,{inN:oc.destination},lo,hi,0,tm.secPerBar,spb,swing,true,[],{offlineWindow});
-  for(const event of events){void event;}
-  // A long release or feedback tail must never be cropped to fit the cache.
-  const state=offlineWindow.clips.values().next().value;
-  if(!state?.finished||!Number.isFinite(state.disposeAt)||state.disposeAt>frames/rate)return null;
-  const clock=performance.now();
-  const audio=await startOfflineRender(oc);
-  const perf=window.__vdPerfStats;
+  if(blockProject(project)){
+   const enabled=await VigilioVoices.prepare(oc);
+   if(n>1&&!enabled)throw Error('Motor no disponible');
+  }
+  for(const [i,item] of items.entries()){
+   const {clip,track,lo,hi}=item;
+   const spb=clip.tsNum>0&&clip.tsDen>0?getClipTimeSigMetrics(clip,project).stepsPerBar:tm.stepsPerBar;
+   const swing=Number(clip.grooveAmt==null||clip.grooveAmt===''?UI.prSwing||0:clip.grooveAmt)/100*.45;
+   const noteCount=getCachedClipMidiEvents(track,clip,spb).length;
+   if(noteCount>512||noteCount*Math.max(1,item.lanes)>768)continue;
+   let inN=oc.destination;
+   if(merge){
+    inN=oc.createGain();inN.channelCountMode='explicit';inN.channelCount=2;
+    const split=oc.createChannelSplitter(2);
+    inN.connect(split);split.connect(merge,0,i*2);split.connect(merge,1,i*2+1);
+   }
+   const offlineWindow={clips:new Set()};windows.push(offlineWindow);
+   for(const event of iterateClipAudio(oc,project,clip,track,{inN},lo,hi,0,tm.secPerBar,spb,swing,true,[],{offlineWindow})){void event;}
+   const state=offlineWindow.clips.values().next().value;
+   ready[i]=state?.finished&&Number.isFinite(state.disposeAt)&&state.disposeAt<=frames/rate;
+  }
+  if(!ready.some(Boolean))return items.map(()=>null);
+  const clock=performance.now(),audio=await startOfflineRender(oc),perf=window.__vdPerfStats;
   perf.stemRenderMs=(perf.stemRenderMs||0)+(performance.now()-clock);
-  perf.stemFrames=(perf.stemFrames||0)+frames;
-  let last=-1;
-  for(let ch=0;ch<audio.numberOfChannels;ch++){
-   const pcm=audio.getChannelData(ch);
-   for(let base=0;base<pcm.length;base+=4096){
-    let peak=0;
-    const stop=Math.min(base+4096,pcm.length);
-    for(let i=base;i<stop;i++)peak=Math.max(peak,Math.abs(pcm[i]));
-    if(!Number.isFinite(peak))return null;
-    if(peak>0)for(let i=stop-1;i>last;i--)if(pcm[i]!==0){last=i;break;}
+  perf.stemFrames=(perf.stemFrames||0)+frames*n;
+  perf.stemContexts=(perf.stemContexts||0)+1;
+  perf.stemPairs=(perf.stemPairs||0)+n;
+  return items.map(({duration},i)=>{
+   if(!ready[i])return null;
+   let last=-1;
+   for(let ch=0;ch<2;ch++){
+    const pcm=audio.getChannelData(2*i+ch);
+    for(let j=pcm.length-1;j>=0;j--){
+     const v=pcm[j];
+     if(!Number.isFinite(v))return null;
+     if(v!==0&&j>last)last=j;
+    }
+   }
+   if(last<0||last>=frames-128)return null;
+   const keep=Math.max(Math.ceil(duration*rate),last+1);
+   if(n===1&&frames-keep<rate)return audio;
+   const compact=oc.createBuffer(2,keep,rate);
+   for(let ch=0;ch<2;ch++)compact.copyToChannel(audio.getChannelData(i*2+ch).subarray(0,keep),ch);
+   return compact;
+  });
+ }finally{for(const w of windows)sweepSerumClips(w.clips,true);}
+}
+async function renderStemBatch(project,batch,rate,valid,live=false){
+ const results=batch.map(()=>null),groups=[];
+ const limit=blockProject(project)?(live?2:4):1;
+ let group;
+ for(const [i,{item,reserve}] of batch.entries()){
+  const cost=item.clip.notes.length*Math.max(item.lanes,1);
+  if(!group||group.bytes!==reserve||group.ids.length>=limit||group.cost+cost>128||reserve*(group.ids.length+1)>32*1024*1024){
+   group={bytes:reserve,ids:[],cost:0};groups.push(group);
+  }
+  group.cost+=cost;group.ids.push(i);
+ }
+ let next=0;
+ async function lane(){
+  while(valid()&&next<groups.length){
+   const {ids}=groups[next++];
+   try{
+    const pairs=await renderStemGroup(project,ids.map(i=>batch[i].item),rate);
+    ids.forEach((i,k)=>results[i]=pairs[k]);
+   }catch(e){
+    if(ids.length===1)throw e;
+    const stats=window.__vdPerfStats;stats.stemRetries=(stats.stemRetries||0)+1;
+    for(const i of ids)if(valid())results[i]=await renderRehearsalClip(project,batch[i].item,rate,batch[i].reserve);
    }
   }
-  // Reclaim only exact digital silence after the clip. Protect quiet tails.
-  if(last<0||last>=frames-128)return null;
-  const keep=Math.max(Math.ceil(duration*rate),last+1);
-  if(frames-keep<rate)return audio;
-  const compact=oc.createBuffer(2,keep,rate);
-  for(let ch=0;ch<2;ch++)compact.copyToChannel(audio.getChannelData(ch).subarray(0,keep),ch);
-  return compact;
- }finally{ sweepSerumClips(offlineWindow.clips,true); }
+ }
+ const jobs=await Promise.allSettled(Array.from({length:Math.min(groups.length,renderLanes(live))},lane));
+ const failure=jobs.find(j=>j.status==='rejected');
+ if(failure)throw failure.reason;
+ return results;
 }
 // Conservative preflight estimate, never steals a voice or changes a patch.
 // The count describes simultaneous MIDI notes × enabled oscillator copies.
@@ -41106,7 +41184,7 @@ function denseSynthPass(project,start){
  let total=0;
  return events.some(e=>(total+=e[1])>=48);
 }
-// Render one future insert-free instrument stem at a time. Never wait for
+// Render bounded batches of future pre-insert stems. Never wait for
 // this work in the scheduler. A missed deadline uses the normal synth path.
 let aheadJob=null;
 function cancelAhead(){
@@ -41132,7 +41210,7 @@ function warmAhead(project,ctx,start,end,gen){
   const now=barToSec(getCurrentPlaybackBar(ctx),project);
   while(pos<todo.length&&barToSec(todo[pos].lo,project)<now+2)pos++;
   if(pos>=todo.length){cancelAhead();return;}
-  const item=todo[pos],{clip,track,lo,hi,duration}=item;
+  const {lo,duration}=todo[pos];
   // Increase the horizon when rendering runs slowly or many clips start together.
   const horizon=Math.min(45,Math.max(12,10+duration*renderRatio*2+Math.min(16,todo.length-pos)*.5));
   if(barToSec(lo,project)>now+horizon){again(850);return;}
@@ -41144,14 +41222,24 @@ function warmAhead(project,ctx,start,end,gen){
   const reserve=Math.ceil(rate*(duration+4))*8;
   if(reserve>rehearsalBudget()){pos++;again(80);return;}
   if(left<reserve||rehearsalBuffers.size>=512){again(600);return;}
-  pos++;
-  const sig=rehearsalSignature(project,track,clip);
-  if(sig.length<=262144){
+  const batch=[],limit=renderLanes(true)*(blockProject(project)?2:1);
+  while(pos<todo.length&&batch.length<limit&&rehearsalBuffers.size+batch.length<512){
+   const item=todo[pos],bytes=Math.ceil(rate*(item.duration+4))*8;
+   if(bytes>left||barToSec(item.lo,project)>now+horizon)break;
+   pos++;
+   const sig=rehearsalSignature(project,item.track,item.clip);
+   if(sig.length>262144)continue;
+   batch.push({item,reserve:bytes,sig});left-=bytes;
+  }
+  if(batch.length){
    const began=performance.now();
-   const buffer=await VigilioRuntime.enqueue(item,()=>valid()?renderRehearsalClip(project,item,rate,left):null,{priority:3,pause:false,kind:'Síntesis anticipada'});
+   const buffers=await VigilioRuntime.enqueue(batch,()=>valid()?renderStemBatch(project,batch,rate,valid,true):null,{priority:3,pause:false,kind:'Síntesis anticipada'});
+   if(!valid()||!buffers)return;
    renderRatio=.65*renderRatio+.35*(performance.now()-began)/(1000*duration);
-   if(!valid())return;
-   if(buffer&&project.tracks[clip.track]===track&&project.clips.includes(clip)&&sig===rehearsalSignature(project,track,clip)&&barToSec(lo,project)>barToSec(getCurrentPlaybackBar(ctx),project)+.5){
+   const deadline=barToSec(getCurrentPlaybackBar(ctx),project)+.5;
+   for(const [i,buffer] of buffers.entries()){
+    const {item:{clip,track,lo,hi},sig}=batch[i];
+    if(!buffer||project.tracks[clip.track]!==track||!project.clips.includes(clip)||sig!==rehearsalSignature(project,track,clip)||barToSec(lo,project)<=deadline)continue;
     rehearsalBuffers.set(clip,{lo,hi,signature:sig,buffer,rolling:true});
     stats.aheadReady=(stats.aheadReady||0)+1;checkPlaybackCache();
    }
@@ -41199,7 +41287,7 @@ async function prepareRehearsal(refresh,from=playbackState.posBar,onPlay=false,r
  const clipLimit=Math.min(512,budget/(1024*1024)*2);
  const token=rehearsalJob={done:reuse.size,total:candidates.length,onPlay,gen};
  const valid=()=>!token.cancelled&&rehearsalJob===token&&P===project&&gen===_playGen&&!playbackState.playing&&!playbackState.recording&&!recStarting&&!diskListening;
- const lanes=navigator.hardwareConcurrency>=6?2:1;
+ const lanes=renderLanes(false)*(blockProject(project)?4:1);
  window.__vdPerfStats.rehearsalReused=reuse.size;
  const queue=candidates.filter(item=>!reuse.has(item.clip)&&upcoming(item));
  token.total=queue.length+reuse.size;
@@ -41220,12 +41308,10 @@ async function prepareRehearsal(refresh,from=playbackState.posBar,onPlay=false,r
     available-=reserve;
     batch.push({clip,track,lo,hi,signature,item,reserve});
    }
-   const buffers=await Promise.allSettled(batch.map(j=>renderRehearsalClip(project,j.item,rate,j.reserve)));
+   const buffers=await renderStemBatch(project,batch,rate,valid);
    if(!valid())break;
-   for(const [i,result] of buffers.entries()){
+   for(const [i,buffer] of buffers.entries()){
     const {clip,track,lo,hi,signature}=batch[i];
-    if(result.status==='rejected')throw result.reason;
-    const buffer=result.value;
     if(!buffer||project.tracks[clip.track]!==track||!project.clips.includes(clip)||signature!==rehearsalSignature(project,track,clip))continue;
     rehearsalBuffers.set(clip,{lo,hi,signature,buffer,rolling});
     remaining-=audioBufferBytes(buffer);checkPlaybackCache();
@@ -42233,13 +42319,14 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
    sBG=sendPath('sendB',t.sendBPre?preRetGate:retGateG,skipped-dlFrames,b?dL:null);
   }
   if(!bypassDevices&&(t.automation||mod||!offline&&manualLanes.size)&&(offline||!UI.autoOff)){
-   const devices=new Map(trackAutomationDevices(t).map(d=>[d.id,d]));
+   let devices;
    const keys=Object.keys(t.automation||{});
    if(!offline&&!session)for(const h of manualLanes.values())if(h.t.id===t.id&&!keys.includes(h.k))keys.push(h.k);
    if(clipBindings)for(const key of clipBindings.fields)if(!keys.includes(key))keys.push(key);
    for(const field of mod?new Set([...keys,...mod.fields.keys(),...(mod.audio?.keys()||[])]):keys){
     const pts=t.automation?.[field];
     if(!field.startsWith('dev:')||(!pts?.length&&(offline||!manualLanes.has(motionID(t,field)))&&!mod?.fields.has(field)&&!mod?.audio?.has(field)&&!clipBindings?.fields.has(field)))continue;
+    devices??=new Map(trackAutomationDevices(t).map(d=>[d.id,d]));
     const [,deviceId,key]=field.split(':'),device=devices.get(deviceId),nodes=devMap.get(deviceId);
     const definition=device&&DEVICE_AUTOMATION[device.type]?.[key];
     if(!nodes||!definition)continue;
@@ -42938,7 +43025,7 @@ function tickHeadMeters(clock,ms){
  for(const el of visibleHeads){
   const i=+el.dataset.th,m=headMeters.get(i),tr=P.tracks[i],sn=playbackState.activeTrackNodes[i];
   if(!tr||!m||tr.id!==el.dataset.trid)continue;
-  const an=sn?.parked?null:sn?.an;let pk=0;
+  const an=sn?.parked||sn?.userAudible===false?null:sn?.an;let pk=0;
   if(an&&sn.userAudible!==false){
    if(headBuf?.length!==an.fftSize)headBuf=new Float32Array(an.fftSize);
    an.getFloatTimeDomainData(headBuf);
@@ -46293,6 +46380,12 @@ function snapBar(b,disable=false){
 const dbToLinear=db=>10**(db/20);
 const autoParam=(label,min,max,unit,bind,scale='linear')=>({label,min,max,unit,bind,scale});
 const singleParam=(node,key,convert=v=>v)=>n=>[[n[node]?.[key],convert]];
+const satCutParam=(node,type)=>n=>{
+ if(n.satSource)mountSatFilters(n);
+ const filter=n[node];
+ if(filter&&filter.type!==type)setOptionalFilter(filter,type,true);
+ return [[filter?.frequency,v=>v]];
+};
 const gainParam=(node,convert)=>singleParam(node,'gain',convert);
 const wetDry=n=>[[n.wetG?.gain,v=>v/100],[n.dryG?.gain,v=>1-v/100]];
 const compMs=key=>singleParam('comp',key,v=>v/1000);
@@ -46370,8 +46463,8 @@ const DEVICE_AUTOMATION={
   wet:autoParam('Mezcla',0,100,'%',wetDry)
  },
  sat:{
-  preCut:autoParam('Pre HP',20,1200,'Hz',singleParam('preFilt','frequency'),'log'),
-  postCut:autoParam('Post LP',1200,20000,'Hz',singleParam('postFilt','frequency'),'log'),
+  preCut:autoParam('Pre HP',20,1200,'Hz',satCutParam('preFilt','highpass'),'log'),
+  postCut:autoParam('Post LP',1200,20000,'Hz',satCutParam('postFilt','lowpass'),'log'),
   fbDamp:autoParam('Damp',400,16000,'Hz',singleParam('fbDampLp','frequency'),'log'),
   outDb:autoParam('Salida',-18,12,'dB',(n,p)=>{
    const trim=p.autoGain?satLevel(n.sh.curve,p.weightedMatch):1;
@@ -65732,13 +65825,23 @@ function wirePlaybackResources(){
   const dense=$('vdDenseCache').checked;
   const rolling=dense&&!P.loopOn&&navigator.hardwareConcurrency>=4;
   const rate=window.__vdCtx?.sampleRate||48000;
-  const plan=estimateRehearsal(P,start,rate,rolling);
+  const candidates=rehearsalCandidates(P,start,arrangementPassEnd(P,start));
+  const plan=estimateRehearsal(P,start,rate,rolling,candidates);
   adviceBox.hidden=false;
-  if(!plan.count){adviceBox.textContent='Sin clips de sintetizador aptos en este tramo.';return;}
+  if(!candidates.length){adviceBox.textContent='Sin clips de sintetizador aptos en este tramo.';return;}
   const partial=plan.count>512||!plan.size;
-  const recommended=partial?'Puede requerir congelar pistas o acortar el tramo.':'Reserva conservadora de '+plan.size+' MiB.';
+  const recommended=!plan.count?'Los clips empiezan después de la ventana inicial.':partial?'Puede requerir congelar pistas o acortar el tramo.':'Reserva conservadora de '+plan.size+' MiB.';
   adviceBox.textContent=(rolling?'Arranque de 8 s':'Tramo desde el cursor')+' · '+plan.count+' clips · '+rate+' Hz. PCM estimado de '+plan.minimum+' a '+plan.reserve+' MiB con colas. '+recommended+
    (dense&&!denseSynthPass(P,start)?' No se alcanza el umbral de alta carga. Usa la preparación manual.':'');
+  const strips=new Set(candidates.map(item=>item.track));
+  let inserts=0,saturators=0;
+  for(const tr of strips)for(const d of tr.devices||[]){
+   if(!d.on||!deviceDspAvailable(d))continue;
+   inserts++;
+   if(d.type==='sat'&&resolveSatOversample(d.params,false)==='4x')saturators++;
+  }
+  adviceBox.textContent+=' Hasta '+renderLanes(false)+' renderizados en paralelo'+(rolling?' y '+renderLanes(true)+' durante el anticipo':'')+'.';
+  if(inserts)adviceBox.textContent+=' Quedan en vivo '+inserts+' insertos de estas pistas'+(saturators?' ('+saturators+' Saturator a 4×)':'')+'. Si hay cortes, congela las pistas con efectos más exigentes.';
  };
  for(const id of ['vdDenseCache','vdCacheOnPlay','vdRehearsalSize'])$(id).addEventListener('change',()=>{adviceBox.hidden=true;});
  const interval=1500, displayTime=5000;

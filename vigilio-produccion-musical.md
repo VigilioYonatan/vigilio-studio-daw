@@ -701,6 +701,14 @@ Con el transporte detenido, abre **Remix Lab** desde el editor o el menú de un 
 - **Mezcla.** EQ Eight estéreo estático activa filtros planos al necesitarlos. La compensación de precisión calcula los tiempos en muestras por etapa y ruta. También se activa al usar auxiliares de la matriz. El retardo creativo y la latencia de la interfaz se miden aparte.
 - **Carga.** Para arreglos densos usa Preparar sintes y revisa el presupuesto de memoria. Compara cortes y diferencia entre el reloj de audio y el real. El número total de pistas del arreglo no indica cuántas suenan a la vez.
 
+### Polifonía y mezcla · v275–277
+
+- Para arreglos con muchos sintes simultáneos, usa Preparar sintes antes de reproducir. La preparación conserva las colas y guarda audio estéreo antes de los efectos del canal. Los insertos siguen procesando durante la mezcla.
+- Con el motor acelerado o ZDF se pueden preparar hasta cuatro clips compatibles por contexto. Durante la reproducción lineal con preparación anticipada activa, el motor reduce la concurrencia y pausa nuevas tareas cuando detecta presión de audio. Si llega tarde, la pista sigue usando síntesis en vivo.
+- Ejemplo de comprobación. Prepara un bucle, cambia una nota y vuelve a prepararlo. Los clips sin cambios pueden reutilizar su audio. Un cambio en un efecto de canal se aplica después de la preparación.
+- EQ Eight reserva los analizadores cuando se consultan. Saturator omite los filtros neutros compatibles y activa las etapas al necesitarlas. Las rutas antiguas con filtros de fase conservan su comportamiento.
+- La entrada MIDI improvisada depende del rendimiento en vivo. Preparar clips consume memoria y no anticipa las notas que aún no has tocado.
+
 ### Armonía, muestras y escucha · v273–274
 
 - **Pista de acordes.** Busca «Chord Track» en comandos. Escribe un cambio por línea, por ejemplo `1 Cm7` y en la línea siguiente `2.5 F`. El acorde se mantiene hasta el siguiente cambio. En el generador MIDI elige progresión, bajo o arpegio y activa Usar pista global. La raíz fija la octava. Al aplicar se imprimen las notas en el clip. Para reflejar cambios posteriores, vuelve a generar el clip.
@@ -2049,7 +2057,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1246 parámetros de 50 familias en v274. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1246 parámetros de 50 familias en v277. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 

@@ -140,20 +140,41 @@ export function transform(n:i32, inverse:bool, single:bool):void{
   }
  }
 }
+@inline function cubicCell(table:i32,phase:f64):f64{
+   const k=<i32>phase,t=phase-k
+   const a=<f64>load<f32>(table+((k-1)&4095)*4),b=<f64>load<f32>(table+k*4)
+   const c=<f64>load<f32>(table+((k+1)&4095)*4),d=<f64>load<f32>(table+((k+2)&4095)*4)
+   return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)))
+}
 // Cubic interpolation of a band-limited table. One stereo lane pair per
 // detuned oscillator, phases in table cells. Output occupies bytes 0..8191.
 export function unisonBlock(slot:i32,count:i32,frames:i32):void{
  const table=16384+slot*16384
+ // Keep the common three-voice sum and phase cursors in registers.
+ if(count==3){
+  const base=8192+slot*1024
+  let a=load<f64>(base),b=load<f64>(base+32),c=load<f64>(base+64)
+  const da=load<f64>(base+8),db=load<f64>(base+40),dc=load<f64>(base+72)
+  const pa=v128.load(base+16),pb=v128.load(base+48),pc=v128.load(base+80)
+  for(let j=0;j<frames;j++){
+   let lr=add(splat(0),mul(pa,splat(cubicCell(table,a))))
+   lr=add(lr,mul(pb,splat(cubicCell(table,b))))
+   v128.store(j*16,add(lr,mul(pc,splat(cubicCell(table,c)))))
+   a+=da;b+=db;c+=dc
+   if(a>=4096)a-=4096
+   if(b>=4096)b-=4096
+   if(c>=4096)c-=4096
+  }
+  store<f64>(base,a);store<f64>(base+32,b);store<f64>(base+64,c)
+  return
+ }
  for(let j=0;j<frames;j++)v128.store(16*j,splat(0))
  for(let i=0;i<count;i++){
   const base=8192+slot*1024+i*32
   let phase=load<f64>(base)
   const step=load<f64>(base+8),pan=v128.load(base+16)
   for(let j=0;j<frames;j++){
-   const k=<i32>phase,t=phase-k
-   const a=<f64>load<f32>(table+((k-1)&4095)*4),b=<f64>load<f32>(table+k*4)
-   const c=<f64>load<f32>(table+((k+1)&4095)*4),d=<f64>load<f32>(table+((k+2)&4095)*4)
-   const y=b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)))
+   const y=cubicCell(table,phase)
    v128.store(j*16,add(v128.load(j*16),mul(pan,splat(y))))
    phase+=step
    if(phase>=4096)phase-=4096

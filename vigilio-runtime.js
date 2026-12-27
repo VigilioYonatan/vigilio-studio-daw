@@ -1,4 +1,4 @@
-/* Vigilio Runtime v274 */
+/* Vigilio Runtime v277 */
 'use strict';
 window.VigilioRuntime=(()=>{
  const imports=new Map(),queued=new Map(),costs=new Map();
@@ -90,13 +90,14 @@ function scalarUnison(h,table,slot,count,frames){
     this.heap=this.dsp?new Float64Array(this.dsp.memory.buffer):new Float64Array(18432);
     this.waves=new Float32Array(this.heap.buffer);
     this.clock=globalThis.performance?.now?.bind(globalThis.performance);
-    this.blocks=0;this.elapsed=0;
+    this.mask=0;this.blocks=0;this.elapsed=0;
     this.slots=Array.from({length:8},(_,i)=>({offset:1024+i*96,id:0,start:0,end:0,count:0}));
     this.port.onmessage=({data:m})=>{
      if(m.sync){this.port.postMessage('sync');return}
      if(m.close){this.closed=true;return}
      const s=this.slots[m.slot];
      if(!m.parts){if(s.id===m.id)s.end=Math.min(s.end,m.end);return}
+     this.mask|=1<<m.slot;
      s.start=m.start;s.end=m.end;s.id=m.id;s.count=m.parts.length;
      s.tonal=!!m.table;
      if(s.tonal){
@@ -122,10 +123,15 @@ function scalarUnison(h,table,slot,count,frames){
     if(this.closed)return false;
     const h=this.heap;
     let started,stillPlaying=false;
-    for(let i=0;i<8;i++){
-     const s=this.slots[i];if(!s.id)continue;
+    // Retained banks can be idle between loop iterations.
+    let active=this.mask;
+    if(!active)return true;
+    while(active){
+     const bit=active&-active,i=31-Math.clz32(bit);
+     active^=bit;
+     const s=this.slots[i];
      const l=outputs[i][0],r=outputs[i][1];
-     if(!l){s.id=0;continue;}
+     if(!l){this.mask^=bit;s.id=0;continue;}
      const size=l.length;
      const from=Math.max(0,s.start-currentFrame),to=Math.min(size,s.end-currentFrame);
      if(to>from){
@@ -152,7 +158,7 @@ function scalarUnison(h,table,slot,count,frames){
        }
       }
      }
-     if(s.end<=currentFrame+size){this.port.postMessage(s.id);s.id=0}else stillPlaying=true;
+     if(s.end<=currentFrame+size){this.port.postMessage(s.id);this.mask^=bit;s.id=0}else stillPlaying=true;
     }
     if(started!==undefined){
      if(this.clock)this.elapsed+=this.clock()-started;

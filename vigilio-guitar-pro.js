@@ -1,4 +1,4 @@
-/* Vigilio Guitar Pro v274 */
+/* Vigilio Guitar Pro v277 */
 Object.defineProperty(window,'VigilioGuitar',{configurable:true,get(){
  const api=(()=>{
 'use strict';

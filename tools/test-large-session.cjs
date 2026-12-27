@@ -137,6 +137,16 @@ const fs=require('node:fs');
     const old=ctx.playbackStats?.underrunDuration,wall=performance.now(),at=ctx.currentTime;
     stats.startupCutsMs=Number.isFinite(old)?Math.round((old-cutsBefore)*1000):null;
     stats.active=active;
+    stats.renderContexts=window.__vdPerfStats.stemContexts||0;
+    stats.stemPairs=window.__vdPerfStats.stemPairs||0;
+    stats.groupRetries=window.__vdPerfStats.stemRetries||0;
+    stats.deferredSat=stats.deferredSpectra=0;
+    for(const strip of a.playbackState.activeTrackNodes){
+     for(const handle of strip?.devMap?.values()||[]){
+      if(handle.type==='sat'&&handle.satSource)stats.deferredSat++;
+      if(handle.type==='eq8')for(const key of ['an','preAn'])if(Object.getOwnPropertyDescriptor(handle,key)?.get)stats.deferredSpectra++;
+     }
+    }
     stats.deferredEQ=a.playbackState.activeTrackNodes.filter(s=>s.activateEq).length;
     if(!processOverride&&flat)check(stats.deferredEQ===128,'inactive EQ bank created');
     stats.maxLoopSlipMs=0;
