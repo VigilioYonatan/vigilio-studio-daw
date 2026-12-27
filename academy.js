@@ -1,4 +1,4 @@
-/* Academy v295 */
+/* Academy v296 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -834,7 +834,7 @@ const concepts=[
  [/oscilador|seno|frecuencia y pitch|octava|cent[s]?\b|semiton/i,'Hz · ciclos por segundo|Semitono · distancia entre teclas vecinas|Octava · doce semitonos en el teclado'],
  [/export|entrega|archivo|premaster|stems/i,'Fuente · versión de la que partes|Formato · tipo de archivo y resolución|Verificación · vuelve a abrir y escucha el resultado'],
  [/automatiza|macro|matriz|modulación (inversa|combinada|expresiva)/i,'Fuente · quién produce el movimiento|Destino · parámetro que cambia|Cantidad · tamaño y sentido del cambio'],
- [/inversi|voicing|tríada|voice leading|conducción/i,'Bajo · nota más grave que suena|Voz común · nota que permanece|Salto · distancia que recorre una voz'],
+ [/inversi|voicing|tríada|voice leading|conducción/i,'Bass · nota más grave que suena|Voz común · nota que permanece|Salto · distancia que recorre una voz'],
  [/escala|frigio|eólico|dórico|menor natural/i,'Tónica · nota de reposo|Grado · posición dentro de la escala|Semitono · un paso a la tecla vecina'],
  [/compres|umbral|ratio|threshold|limitador|limiter/i,'Umbral · a partir de qué nivel interviene|Reducción · cuánto baja la ganancia en ese instante|Release · cómo vuelve a su nivel al terminar la reducción'],
  [/delay|ecos/i,'Time · distancia entre repeticiones|Feedback · cuánto se vuelve a repetir|Wet · cuánto eco oyes'],
@@ -1034,7 +1034,7 @@ const finalTasks=[
  'Organiza una introducción, desarrollo y regreso. Retira una capa y comprueba si el cambio de sección se entiende.',
  'Diseña un timbre desde Init. Define la fuente, moldea el ataque, asigna movimiento y compara a igual volumen.',
  'Produce ocho compases. Revisa el recorrido de señal y guarda una versión antes de cada proceso.',
- 'Mezcla bajo, batería y melodía. Ajusta niveles y dinámica, compara en mono y decide qué procesamiento conservar.',
+ 'Mezcla Bass, batería y melodía. Ajusta niveles y dinámica, compara en mono y decide qué procesamiento conservar.',
  'Parte de un premáster. Compara el balance y los transitorios a igual volumen, mide los picos y verifica el archivo exportado.',
  'Transforma un motivo propio. Conserva una referencia reconocible, cambia el ritmo y comprueba las entradas.',
  'Crea dos versiones de una idea con timbres distintos. Señala qué rasgo permite reconocer tu firma.',
@@ -1154,7 +1154,36 @@ function routeCommand(action,value){
 }
 // Only accept a drag initiated by the active course frame. No project edits during preview.
 let courseDrag=null;
-let auditionBusy=false;
+function sendRollPalette(palette){
+ if(!routeFrame)return;
+ const colors={};
+ for(const key of ['prBlack','prWhite','ruler','textHi','accent','pianoBarLine','pianoBeatLine','pianoSubLine','note'])colors[key]=palette[key];
+ routeCommand('rollStyle',{colors,pads:tools.kitNames()})
+}
+window.addEventListener('vd:roll-palette',e=>sendRollPalette(e.detail));
+// One active render and only the latest pending selection, including rapid A/B changes.
+let auditionBusy=false,pendingAudition=null;
+async function queueAudition(score,port,frame){
+ if(auditionBusy){
+  pendingAudition?.port.close();
+  pendingAudition={score,port,frame};
+  port.onmessage=()=>{if(pendingAudition?.port===port){port.close();pendingAudition=null}};
+  return
+ }
+ auditionBusy=true;
+ try{
+  const channels=await tools.previewTheory(score);
+  if(frame===routeFrame)port.postMessage({channels},channels.map(c=>c.buffer))
+ }catch(err){port.postMessage({error:err.message})}
+ finally{
+  port.close();auditionBusy=false;
+  const next=pendingAudition;pendingAudition=null;
+  if(next){
+   if(next.frame===routeFrame&&!host.hidden)queueAudition(next.score,next.port,next.frame);
+   else next.port.close()
+  }
+ }
+}
 function insertTheory(score,start){
  try{
   tools.insertTheory(score,start);
@@ -1201,11 +1230,7 @@ window.addEventListener('message',e=>{
   courseDrag={token:data.token,score:data.dragScore,frame:routeFrame};return
  }
  if(data.audition&&e.ports[0]){
-  const port=e.ports[0];
-  if(auditionBusy){port.postMessage({error:'Espera a que termine la preparación anterior.'});port.close();return}
-  auditionBusy=true;
-  tools.previewTheory(data.audition).then(channels=>port.postMessage({channels},channels.map(c=>c.buffer)))
-   .catch(err=>port.postMessage({error:err.message})).finally(()=>{auditionBusy=false;port.close()});
+  queueAudition(data.audition,e.ports[0],routeFrame);
   return
  }
  if(data.newTheory){
@@ -1222,6 +1247,7 @@ window.addEventListener('message',e=>{
  }
  if(!data.id)return;
  const initial=!routeFrame.dataset.current;
+ if(initial)sendRollPalette(window.vdThemePalette());
  const changed=routeFrame.dataset.current!==data.id;
  routeFrame.dataset.current=data.id;
  $('routeStatus').hidden=true;

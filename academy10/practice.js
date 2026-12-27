@@ -1,4 +1,4 @@
-/* Academy v295 */
+/* Academy v296 */
 'use strict';
 (() => {
  const nav=$('nav'),course=$('course'),panel='<section class="panel learn">';
@@ -246,7 +246,7 @@
   const keys=document.createElement('div');keys.className='row';info.append(keys);
   const noteName=v=>['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'][v%12]+(Math.floor(v/12)-1);
   if(n===1||n===22){
-   button('Solo bajo',()=>play(()=>[36,36,41,43].forEach((v,i)=>tone(v,i*.65,.52,'sine',.52))));
+   button('Solo Bass',()=>play(()=>[36,36,41,43].forEach((v,i)=>tone(v,i*.65,.52,'sine',.52))));
    if(n===1){
     button('Solo golpes',()=>play(()=>{for(let i=0;i<4;i++)drum(0,i*.65,.55)}));
     button('Solo melodía',()=>play(()=>[72,76,74,79].forEach((v,i)=>tone(v,i*.65,.3,'triangle',.55))))
@@ -386,7 +386,7 @@ Subdividir es repartir un pulso en partes iguales mientras el latido sigue al mi
 Un silencio ocupa tiempo musical. El pulso continúa mientras esperas para volver a tocar.
 Un acento da relieve a una nota dentro del patrón, por ejemplo al tocarla con más intensidad.
 Sacar un ritmo de oído es reconocer dónde entran los sonidos y qué huecos quedan entre ellos.
-Escuchar el bajo primero permite localizar la base grave sobre la que se apoyan las demás notas.
+Escuchar el Bass primero permite localizar la base grave sobre la que se apoyan las demás notas.
 Una tríada reúne fundamental, tercera y quinta. La tercera ayuda a reconocer si es mayor o menor.
 Un cambio de acorde mueve el fondo armónico aunque la melodía pueda mantener una nota.
 El timbre permite reconocer dos instrumentos que tocan la misma nota con una intensidad parecida.
@@ -418,14 +418,14 @@ Un proyecto básico reúne escucha, pulso y ejecución en una frase que puedes v
 Transcribir por frases divide una grabación en ideas que puedes cantar, escribir y comprobar.
 Un intervalo descendente mide cuánto bajas desde la primera nota hasta la segunda.
 La tríada disminuida apila dos terceras menores y la aumentada dos terceras mayores.
-Una inversión coloca en el bajo una nota del acorde distinta de su fundamental.
+Una inversión coloca en el Bass una nota del acorde distinta de su fundamental.
 Un acorde de séptima añade a la tríada una séptima medida desde la fundamental.
 Una progresión funcional encadena acordes por sus papeles de reposo, preparación y tensión.
 Una cadencia es un gesto armónico o melódico que marca un final o una pausa.
 Voicing es cómo distribuyes las notas de un acorde entre registros y voces.
 Un arpegio presenta las notas de un acorde una tras otra.
 Una nota de paso enlaza dos notas de referencia avanzando por grados vecinos.
-Un bajo melódico apoya los acordes y además dibuja una línea que puedes cantar.
+Un Bass melódico apoya los acordes y además dibuja una línea que puedes cantar.
 Swing modifica la relación temporal entre subdivisiones alternas. Prueba alargar la primera y acortar la segunda.
 Shuffle suele repartir cada pulso como un grupo de tres con ataques en la primera y tercera partes.
 Una síncopa desplaza el énfasis hacia un lugar débil y puede prolongarse sobre el pulso fuerte.
@@ -467,7 +467,7 @@ Una referencia ralentizada permite separar ataques rápidos. Comprueba la altura
 El proyecto intermedio conecta transcripción y variación para demostrar que puedes usar lo escuchado en otra frase.
 La ingeniería inversa musical descompone lo que escuchas en decisiones que puedes probar por separado.
 Un mapa de energía representa dónde sientes impulso o descanso a lo largo de la música.
-Un acorde denso concentra muchas notas o registros cercanos. Separar el bajo facilita reconocer el resto.
+Un acorde denso concentra muchas notas o registros cercanos. Separar el Bass facilita reconocer el resto.
 La reducción armónica elimina adornos para encontrar qué acordes sostienen el pasaje.
 Novena y oncena equivalen a una segunda y una cuarta situadas una octava más arriba.
 La trecena añade una sexta sobre la octava. Una alteración modifica un grado respecto a la forma de referencia.
@@ -489,7 +489,7 @@ Cruzar cuerdas requiere preparar la cuerda nueva mientras controlas cuándo se a
 El legato de guitarra conecta alturas con ligados ascendentes o descendentes sin volver a pulsar cada nota con la púa.
 Sweep recorre cuerdas sucesivas en una dirección. Economy combina direcciones para aprovechar el recorrido al cambiar de cuerda.
 Tapping produce notas golpeando la cuerda contra un traste con un dedo.
-El fingerstyle polifónico reparte bajo y melodía entre los dedos para mantener líneas independientes.
+El fingerstyle polifónico reparte Bass y melodía entre los dedos para mantener líneas independientes.
 En cuerdas, el trémolo repite ataques rápidos para crear sensación de continuidad.
 La embocadura es la forma en que labios y boca interactúan con el instrumento para iniciar y sostener el sonido.
 Los ornamentos andinos son gestos breves que dan expresión a una melodía según el instrumento y la tradición.
@@ -519,7 +519,7 @@ Audiación es escuchar mentalmente música que no está sonando en ese momento.
 La memoria estructural guarda el mapa de secciones que permite retomar desde varios lugares.
 La memoria a largo plazo se pone a prueba al recuperar una idea después de un intervalo sin practicarla.
 Reconstruir en silencio consiste en imaginar la secuencia completa antes de contrastarla con una fuente.
-Escuchar simultáneamente es conservar la atención sobre varias relaciones, como pulso, bajo y melodía.
+Escuchar simultáneamente es conservar la atención sobre varias relaciones, como pulso, Bass y melodía.
 La anticipación tonal consiste en imaginar una posible llegada según lo que acabas de escuchar.
 Un patrón de lenguaje es un giro recurrente que reconoces en frases diferentes.
 Transcribir en tiempo real es registrar lo esencial al ritmo al que transcurre la música.
@@ -566,21 +566,21 @@ Una revisión física de la ejecución observa coordinación y comodidad al repe
 Un proyecto con instrumento nuevo pone a prueba qué conocimientos musicales puedes trasladar a una técnica distinta.
 El examen final reúne escucha, reconstrucción, interpretación y creación para mostrar lo que puedes decidir por tu cuenta.`.split('\n');
  const instrumentMeaning=`Afinar fija la referencia de cada cuerda antes de buscar notas.|La púa inicia la vibración y su ángulo cambia el ataque.|Muting apaga las cuerdas que deben callar.|El diapasón es el mapa de notas entre cuerdas y trastes.|Un bend eleva la nota al tensar la cuerda lateralmente.|El vibrato hace oscilar una nota sostenida.|Los ligados conectan notas sin repetir todos los ataques de púa.|Arpegiar separa las notas del acorde y el barrido enlaza cuerdas.|Tapping usa un dedo para hacer sonar la cuerda contra un traste.|Un riff es una figura recurrente y un solo ocupa el primer plano.
-La pulsación es el gesto que libera la cuerda para iniciar la nota.|La lectura indica qué tocar y el diapasón ofrece varias posiciones posibles.|Un arpegio reparte el acorde en ataques sucesivos.|La cejilla pisa varias cuerdas con un dedo.|Un rasgueo recorre varias cuerdas en un gesto rítmico.|El bajo sostiene la armonía mientras la melodía dibuja otra línea.|El trémolo sostiene la impresión de una nota mediante ataques repetidos.|Un ligado conecta alturas y un adorno añade un giro breve.|En el contrapunto varias líneas conservan movimiento propio.|Interpretar es dar dirección a la frase mediante acentos y duraciones.
-La afinación de las cuerdas al aire es la referencia de los acordes.|Un acorde abierto incluye cuerdas que vibran sin pisar.|Strumming es el patrón de rasgueos ascendentes y descendentes.|Fingerpicking reparte cuerdas y ritmos entre los dedos.|Un capo acorta las cuerdas y eleva la altura de las posiciones habituales.|Una cejilla móvil permite trasladar formas entre trastes.|Cambiar la afinación modifica los intervalos entre cuerdas vecinas.|Los apagados cortan la resonancia y pueden aportar un golpe percusivo.|El arreglo solista reúne bajo, armonía y melodía en un instrumento.|La captura cambia el equilibrio que se oye entre ataque y resonancia.
+La pulsación es el gesto que libera la cuerda para iniciar la nota.|La lectura indica qué tocar y el diapasón ofrece varias posiciones posibles.|Un arpegio reparte el acorde en ataques sucesivos.|La cejilla pisa varias cuerdas con un dedo.|Un rasgueo recorre varias cuerdas en un gesto rítmico.|El Bass sostiene la armonía mientras la melodía dibuja otra línea.|El trémolo sostiene la impresión de una nota mediante ataques repetidos.|Un ligado conecta alturas y un adorno añade un giro breve.|En el contrapunto varias líneas conservan movimiento propio.|Interpretar es dar dirección a la frase mediante acentos y duraciones.
+La afinación de las cuerdas al aire es la referencia de los acordes.|Un acorde abierto incluye cuerdas que vibran sin pisar.|Strumming es el patrón de rasgueos ascendentes y descendentes.|Fingerpicking reparte cuerdas y ritmos entre los dedos.|Un capo acorta las cuerdas y eleva la altura de las posiciones habituales.|Una cejilla móvil permite trasladar formas entre trastes.|Cambiar la afinación modifica los intervalos entre cuerdas vecinas.|Los apagados cortan la resonancia y pueden aportar un golpe percusivo.|El arreglo solista reúne Bass, armonía y melodía en un instrumento.|La captura cambia el equilibrio que se oye entre ataque y resonancia.
 En la quena el aire dirigido hacia el borde inicia la vibración.|La digitación es la combinación de agujeros que cubres para obtener una nota.|La respiración organiza la longitud y las pausas de la frase.|La afinación compara el centro de la nota con una referencia.|La articulación da a cada ataque una forma reconocible.|Un registro agrupa alturas con una respuesta de aire parecida.|Un salto enlaza notas no contiguas sin recorrer las del medio.|El vibrato ondula la nota y los adornos añaden giros breves.|El lenguaje de una tradición se reconoce en sus acentos y adornos concretos.|Interpretar de forma autónoma es decidir dónde respirar y cómo cerrar cada frase.
 El modelo de flauta determina cómo se produce el sonido y qué digitación corresponde.|El aire dirigido hacia el borde hace vibrar la columna interior.|La digitación combina agujeros o llaves según el modelo de flauta.|Afinar exige comparar la altura real de cada nota con otra estable.|Las tomas de aire dividen la melodía en frases sostenibles.|La lengua ayuda a separar o enlazar los ataques de aire.|Cambiar de registro lleva la melodía a otra zona de alturas.|Un trino alterna rápidamente una nota con otra vecina.|Frasear organiza acentos, duración y respiraciones en una idea.|El repertorio reúne piezas en las que aplicas las técnicas aprendidas.
 Cada tubo actúa como un resonador con una altura propia.|El ataque es el instante en que el soplo inicia la vibración del tubo.|Desplazarse es trasladar el soplo de un tubo a otro a tiempo.|La afinación compara la altura del tubo con una referencia.|Las pausas para respirar forman parte del diseño de la frase.|El ritmo depende de la distancia temporal entre los ataques de aire.|En el diálogo ira–arka dos partes se reparten las notas de una línea.|Saltar tubos requiere llegar al destino sin ataques intermedios.|La tradición de la pieza orienta los acentos y el diálogo entre partes.|Adaptar una frase es ajustar el recorrido a los tubos disponibles.
 El rebote es el regreso de la baqueta después del golpe.|Subdividir reparte un pulso en varios ataques iguales.|El groove nace del encaje de bombo, caja y subdivisiones.|Un rudimento es una secuencia básica de golpes y manos.|Las notas fantasma rellenan el patrón a menor intensidad.|Un fill anuncia un cambio y orquestarlo reparte sus golpes por el kit.|La independencia permite que una extremidad cambie mientras otra mantiene el patrón.|El doble pedal reparte golpes de bombo entre los dos pies.|La métrica agrupa pulsos y el polirritmo superpone divisiones diferentes.|Interpretar la batería es acompañar las frases y los contrastes del conjunto.
 Los grupos de teclas negras ayudan a localizar cada octava.|La independencia permite tocar dos funciones distintas con las manos.|Una escala ordena las notas de una tonalidad o modo.|Un acorde combina varias alturas en una función armónica.|En el arpegio oyes las notas del acorde una tras otra.|La articulación cambia cuánto se conectan las notas sucesivas.|El pedal de sustain prolonga notas después de soltar las teclas.|Un voicing distribuye un acorde entre manos y registros.|Improvisar es decidir la frase mientras sigue el pulso.|Una interpretación organiza balance, articulación y dirección entre las manos.
-La afinación al aire determina el mapa de alturas del mástil.|El ataque es la primera parte del sonido que define el golpe.|Apagar las cuerdas libres evita que sus resonancias oculten la nota elegida.|Pocket describe cómo encajan tus ataques con la batería.|El bajo puede cambiar cómo se entiende el acorde que suena encima.|Walking conecta los acordes con una línea grave de pulso continuo.|Slap golpea la cuerda y pop la separa para que vuelva con un ataque marcado.|Articular es decidir cómo arranca y cuánto se sostiene cada nota.|Separar alturas puede aclarar los acordes en el registro grave.|Transcribir el bajo recupera tanto las notas como sus silencios.
+La afinación al aire determina el mapa de alturas del mástil.|El ataque es la primera parte del sonido que define el golpe.|Apagar las cuerdas libres evita que sus resonancias oculten la nota elegida.|Pocket describe cómo encajan tus ataques con la batería.|El Bass puede cambiar cómo se entiende el acorde que suena encima.|Walking conecta los acordes con una línea grave de pulso continuo.|Slap golpea la cuerda y pop la separa para que vuelva con un ataque marcado.|Articular es decidir cómo arranca y cuánto se sostiene cada nota.|Separar alturas puede aclarar los acordes en el registro grave.|Transcribir el Bass recupera tanto las notas como sus silencios.
 En el cajón la zona de contacto cambia el color del golpe.|El pulso es la referencia regular sobre la que colocas los golpes.|Grave y agudo son colores contrastantes para organizar el ritmo.|Alternar manos distribuye el esfuerzo y permite acentuar patrones distintos.|El festejo es una expresión musical y de danza afroperuana. Sigue la relación entre sus acentos.|El landó es un género afroperuano. Identifica el ciclo rítmico de la versión que estudias.|Transferir un patrón conserva su función aunque cambie la superficie que golpeas.|Un polirritmo superpone distintas divisiones de una duración común.|La dinámica reparte la intensidad entre acentos y apoyos.|Tocar en conjunto requiere ajustar tus golpes al espacio de las demás partes.
 En las cuerdas sin trastes la colocación del dedo determina la afinación.|El arco mantiene la cuerda vibrando durante el recorrido.|La mano que pisa cambia la longitud vibrante de la cuerda.|Cambiar de cuerda modifica el plano de contacto del arco.|Un ligado puede reunir varias notas en la misma dirección de arco.|Una posición define la región del diapasón que cubre la mano.|El vibrato mueve ligeramente la altura de una nota sostenida.|Las dobles cuerdas hacen sonar dos alturas a la vez.|Las articulaciones distinguen cómo empiezan y terminan los gestos del arco.|Interpretar coordina el recorrido del arco con el sentido de la frase.
 En instrumentos transpositores la nota escrita puede diferir de la que suena.|El inicio de la vibración depende de la familia del instrumento.|El aire sostiene la frase entre dos respiraciones.|Las llaves o válvulas cambian el recorrido acústico según el instrumento.|Afinar es acercar la altura que suena a una referencia común.|La articulación separa o conecta ataques de aire.|El registro describe una zona de alturas y su forma de responder.|Frasear une ataques, pausas y dirección dinámica.|Improvisar desarrolla una idea durante el acompañamiento.|En conjunto, compara la altura que realmente suena y el inicio de las notas.
 El registro cómodo es la zona donde puedes cantar la frase con facilidad.|La respiración organiza dónde comienza y termina cada línea cantada.|Afinar cantando es ajustar una altura respecto a la referencia que oyes.|Las resonancias de la voz cambian de color con la forma de las vocales.|La dicción permite reconocer las palabras dentro del ritmo.|Articular es elegir cómo enlazas sílabas y separas ataques.|La dinámica vocal reparte la intensidad a lo largo de una frase.|Una armonía vocal añade una línea que forma intervalos con la principal.|Improvisar con la voz permite probar alturas y ritmos en el momento.|Interpretar una canción relaciona el texto con acentos y silencios.
 Un orden agrupa cuerdas que se tocan juntas. Su afinación depende del instrumento.|El ataque determina cómo entran en vibración las cuerdas del orden.|El mapa relaciona cada combinación de orden y traste con una altura.|Rasguear cruza varios órdenes para definir un acento rítmico.|Un acorde organiza varias alturas entre los órdenes disponibles.|La melodía debe distinguirse aunque una pulsación mueva dos cuerdas.|El trémolo repite ataques para sostener el sonido percibido.|Un apagado corta la resonancia en un momento elegido.|El lenguaje de cada tradición se oye en los patrones y acentos de sus intérpretes.|Arreglar para el instrumento reparte melodía, ritmo y soporte entre sus registros.
 El teclado indica cuándo tocar y el motor genera el audio.|Una envolvente cambia un parámetro durante el ataque, el sostenimiento y la salida.|El filtro da más o menos presencia a determinadas frecuencias.|La afinación fija alturas y la polifonía limita las voces simultáneas.|Un LFO es un oscilador de baja frecuencia. Al conectarlo a un control lo mueve de forma repetida. Rate fija la velocidad, Shape la forma y Amount el recorrido.|MIDI comunica notas y gestos de control al instrumento.|FM varía la frecuencia mediante una señal y una wavetable permite recorrer formas de onda.|Los efectos procesan el sonido generado. El orden cambia lo que recibe cada etapa.|Una secuencia organiza notas o valores de control a lo largo del tiempo.|Preparar un sonido para directo implica decidir qué gestos podrás manejar mientras tocas.`.split('\n').map(line=>line.split('|'));
- const musicalExamples=`Una mezcla contiene bombo, bajo y melodía. En la primera escucha destaca la melodía. Al seguir el bajo se descubre una respuesta que antes parecía parte de la batería.
+ const musicalExamples=`Una mezcla contiene bombo, Bass y melodía. En la primera escucha destaca la melodía. Al seguir el Bass se descubre una respuesta que antes parecía parte de la batería.
 Imagina pasos regulares. Si el clic se calla durante cuatro pasos y regresa donde lo esperabas, mantuviste la cuenta por dentro.
 Do y Sol al mismo volumen se diferencian por la altura. Subir el volumen de Do no lo convierte en Sol.
 Dos tonos puros muy cercanos producen una pulsación que se hace más lenta cuando una se acerca a la otra.
@@ -601,7 +601,7 @@ A 120 BPM una negra dura medio segundo. En ese tiempo caben dos corcheas o cuatr
 En una cuenta de cuatro, el golpe del tres puede faltar. El cuatro sigue entrando a tiempo si la pausa conserva su duración.
 Ocho notas iguales sugieren grupos de dos si destaca una de cada dos. Acentuar cada cuarta cambia la agrupación percibida.
 Una figura de dos golpes juntos y otro separado puede reconocerse al palmearla sin recordar qué instrumento la tocó.
-Debajo de una melodía rápida, el bajo puede cambiar solo al empezar cada compás. Esa línea ayuda a ubicar los cambios de la base.
+Debajo de una melodía rápida, el Bass puede cambiar solo al empezar cada compás. Esa línea ayuda a ubicar los cambios de la base.
 Do–Mi–Sol suena distinto de Do–Mi bemol–Sol. El cambio de una sola nota convierte la tríada mayor en menor.
 Sobre una melodía que sostiene Do, el acompañamiento pasa de Do mayor a Fa mayor. Cambia el fondo mientras la voz mantiene su altura.
 Un piano y una flauta pueden tocar el mismo La con nivel parecido. La entrada y el reparto de armónicos permiten reconocerlos.
@@ -622,7 +622,7 @@ Un Mi puede tocarse en más de una cuerda. La tablatura indica una posición con
 A menor velocidad se distingue si el tercer dedo llega antes que la púa. A velocidad completa solo se percibía una nota borrosa.
 De una frase de dos compases, solo falla el salto entre la cuarta y la quinta nota. Un bucle de esas dos notas permite aislarlo.
 La melodía sube al final de dos compases y la respuesta termina bajando. Las pausas dejan claro dónde cambia el turno.
-Un bajo en el primer tiempo y dos acordes suaves después pueden sostener una melodía sin competir con ella.
+Un Bass en el primer tiempo y dos acordes suaves después pueden sostener una melodía sin competir con ella.
 Si la voz ya anticipa que la nota siguiente baja, la búsqueda en el teclado empieza en la dirección adecuada.
 La melodía de una canción puede quedar reconocible con cuatro notas principales aunque falten los adornos del cantante.
 Una base puede tener bombo en 1 y 3, caja en 2 y 4 y hats entre los tiempos. Cada capa da una pista distinta.
@@ -640,14 +640,14 @@ Sol7 seguido de Do mayor suele dar sensación de cierre en Do. Sol7 seguido de L
 Do–Mi–Sol en posición cercana y Do–Sol–Mi con Mi una octava arriba conservan el acorde pero cambian su amplitud.
 La–Do–Mi tocadas de una en una dejan oír el recorrido interno de La menor.
 En Do mayor, Re puede enlazar Do y Mi en una parte débil del pulso sobre un acorde de Do.
-Entre Do y Fa, el bajo puede pasar por Re y Mi. La línea adquiere dirección sin cambiar los acordes de llegada.
+Entre Do y Fa, el Bass puede pasar por Re y Mi. La línea adquiere dirección sin cambiar los acordes de llegada.
 Una pareja de corcheas rectas reparte el pulso por igual. Con swing, la segunda puede entrar algo más tarde.
 Al dividir un pulso en tres partes y atacar la primera y la última, la pareja adquiere una sensación larga y corta.
 Una nota entra justo antes del tiempo fuerte y se sostiene sobre él. Su acento se adelanta al golpe esperado.
 Con el pie en cada pulso, una guitarra que toca solo en los «y» sitúa sus ataques entre las pisadas.
 Una caja que llega 10 ms después del pulso puede sentirse relajada aunque el tempo siga fijo.
 Una caja suave justo antes de la principal puede parecer parte del movimiento del patrón en vez de otro acento.
-En una grabación, la voz sostiene una nota mientras el bajo baja dos grados. Las dos direcciones se oyen al seguir cada capa por separado.
+En una grabación, la voz sostiene una nota mientras el Bass baja dos grados. Las dos direcciones se oyen al seguir cada capa por separado.
 El cantante deja una pausa y una cuerda responde con tres notas. La respuesta complementa la melodía sin esconderla.
 Cuando la voz principal canta Do–Re–Mi y otra canta Mi–Fa–Sol, las dos líneas se desplazan en terceras.
 Dos instrumentos tocan el mismo La al mismo tiempo. Si uno llega un poco más tarde, se perciben dos ataques en lugar de uno.
@@ -667,7 +667,7 @@ Con solo tres alturas, cambiar el lugar de una pausa puede crear una respuesta n
 En Sol7 que resuelve a Do, Si puede subir a Do y Fa bajar a Mi. Esas dos voces dibujan la resolución.
 Los mismos cuatro acordes adquieren otro carácter si pasan de notas largas a ataques cortos entre los pulsos.
 Al cruzar dos cuerdas con púa alternada, un ataque más fuerte al cambiar de cuerda puede sonar como un acento involuntario.
-En una guitarra, el pulgar puede tocar el bajo y los otros dedos completar las notas agudas una a una.
+En una guitarra, el pulgar puede tocar el Bass y los otros dedos completar las notas agudas una a una.
 La mano mantiene el movimiento del rasgueo, pero las cuerdas apagadas producen un golpe breve en vez de un acorde largo.
 Una flauta y una quena pueden responder de manera distinta al pasar de una nota grave a otra aguda, incluso con un contorno melódico similar.
 Si se oye un tubo vecino entre dos notas de la zampoña, el desplazamiento está dejando un ataque intermedio.
@@ -680,7 +680,7 @@ Antes de tocar, imaginar la dirección del salto y el dedo de llegada permite an
 Un fallo siempre en el mismo salto sugiere revisar la posición. Fallos repartidos después de acelerar apuntan a otra causa posible.
 Una grabación ralentizada con altura conservada puede revelar una nota intermedia que parecía un solo deslizamiento.
 Una transcripción de ocho compases puede quedar correcta en alturas y fallar en las pausas. Una segunda interpretación permite comparar ambos aspectos.
-Una base que parecía un solo bajo puede contener un sub sostenido y una capa media recortada. Por separado se entiende qué aporta cada parte.
+Una base que parecía un solo Bass puede contener un sub sostenido y una capa media recortada. Por separado se entiende qué aporta cada parte.
 La intro tiene dos capas, el estribillo cinco y el descanso vuelve a una. El dibujo ayuda a explicar el contraste aunque el volumen apenas cambie.
 Un acorde de seis notas en registro grave puede sonar confuso. Subir dos voces una octava permite distinguirlas mejor.
 Con Re–Fa–La–Do, retira Do. Queda Re–Fa–La, una tríada menor. La séptima añade color a esa base.
@@ -697,14 +697,14 @@ Durante seis subdivisiones iguales una mano toca en 1, 3 y 5. La otra toca en 1 
 Una línea agrupa pulsos de tres en tres y otra de cuatro en cuatro. Sus primeros tiempos vuelven a coincidir tras doce pulsos.
 Un compás de 7/8 puede acentuarse en grupos de 2+2+3 o de 3+2+2. La duración total es la misma.
 Una figura que empezaba en el tiempo 1 pasa a entrar una corchea después. Todas sus distancias internas se conservan.
-Un bajo que entra 10 ms después del bombo deja aparecer el ataque del golpe antes del peso de la nota.
+Un Bass que entra 10 ms después del bombo deja aparecer el ataque del golpe antes del peso de la nota.
 Una ráfaga de guitarra parece una sola línea. Al reducir la velocidad se oye que la tercera nota se repite antes del descenso.
 Una pasada de cuatro notas rápidas seguida de una pausa permite distinguir la entrada y la salida del movimiento.
 Una frase en dos cuerdas puede salir limpia en cada cuerda por separado y tropezar justo al pasar de una a otra.
 En una guitarra, un solo ataque de púa seguido de un ligado ascendente y otro descendente produce tres alturas.
 En un barrido, la púa cruza varias cuerdas en una dirección. La técnica economy aprovecha ese recorrido al cambiar de cuerda dentro de una línea.
 Un dedo de la mano que suele pulsar golpea un traste agudo y se retira para dejar sonar una posición más baja.
-El pulgar mantiene el bajo regular y un dedo agudo toca a contratiempo. Se perciben dos líneas con ritmos distintos.
+El pulgar mantiene el Bass regular y un dedo agudo toca a contratiempo. Se perciben dos líneas con ritmos distintos.
 Una sucesión de ataques rápidos sobre la misma altura puede dar sensación de continuidad aunque cada sonido se apague pronto.
 Una variación pequeña del ángulo del aire puede dar más brillo y también alterar la altura. Una referencia permite separar ambos cambios.
 En dos interpretaciones de una misma frase de quena, una nota breve antes de la llegada puede cambiar el carácter del remate.
@@ -723,24 +723,24 @@ Un LFO a 5 Hz hace cinco ciclos por segundo. Si mueve la altura produce vibrato.
 Una sinusoidal al pasar por una saturación suave adquiere armónicos. Igualar el nivel ayuda a distinguir el color del aumento de volumen.
 Dos golpes separados por 12 dB pueden quedar más próximos si el compresor reduce sobre todo el fuerte. El ataque decide cuánto pasa al principio.
 Tras una palmada, el delay devuelve repeticiones separadas y la reverb puede dejar una cola difusa de sala.
-Un pad muy ancho puede perder fuerza al sumarse a mono si sus lados se cancelan parcialmente. El bajo del centro puede seguir estable.
+Un pad muy ancho puede perder fuerza al sumarse a mono si sus lados se cancelan parcialmente. El Bass del centro puede seguir estable.
 Una curva de ocho compases abre el filtro hasta el estribillo. Al volver a reproducir se repite el recorrido en el mismo punto.
-Un redoble se interrumpe medio pulso antes de entrar el bajo. La pausa ayuda a distinguir el comienzo de la nueva sección.
+Un redoble se interrumpe medio pulso antes de entrar el Bass. La pausa ayuda a distinguir el comienzo de la nueva sección.
 Una toma procesada parece más clara hasta que se reduce su nivel al de la toma original. Entonces se distingue mejor el efecto real.
 A es una nota seca y B tiene eco. X repite una de las dos sin identificarla. Reconocer X comprueba si distingues el cambio.
 Dos grabaciones del mismo fragmento muestran que el ruido aparece al cambiar de cuerda y desaparece al preparar antes el dedo.
-Una reconstrucción puede coincidir con la referencia en pulso y melodía, pero diferir en duración del bajo. Esa diferencia orienta la siguiente revisión.
+Una reconstrucción puede coincidir con la referencia en pulso y melodía, pero diferir en duración del Bass. Esa diferencia orienta la siguiente revisión.
 Al leer Do–Mi–Sol en silencio puedes imaginar el ascenso antes de tocarlo. El teclado confirma si la última nota era la esperada.
 Recordar una forma A–B–A permite anticipar el regreso del tema incluso si se olvidan detalles de la sección central.
 Una frase recordada al día siguiente sin volver a reproducirla ofrece otra prueba de memoria que repetirla diez veces seguidas.
 Después de escuchar una frase una sola vez, sus pausas y acentos se pueden escribir antes de comprobar las alturas con el instrumento.
-Mientras una voz sostiene una nota, la caja cambia de acento y el bajo sube. Son tres sucesos distintos en el mismo instante.
+Mientras una voz sostiene una nota, la caja cambia de acento y el Bass sube. Son tres sucesos distintos en el mismo instante.
 En Do mayor, una pausa después de Sol7 puede hacer que imagines Do antes de que llegue el acorde.
 Una figura de tres notas que aparece en varios solos puede funcionar como inicio de frase o como respuesta según dónde se coloque.
 Mientras suena la segunda frase, una anotación de cuatro pulsos y una flecha ascendente conserva la idea de la primera.
 Al volver a tocar un motivo sin la grabación, el final puede conservar su altura y perder una pausa. La comparación revela qué falta.
 Una línea sube cuatro semitonos y baja dos. Esa descripción funciona incluso si aún desconoces la tonalidad.
-Con la nota Re como pedal en el bajo, una melodía que insiste en Si natural puede sugerir Re dórico frente a Re menor natural.
+Con la nota Re como pedal en el Bass, una melodía que insiste en Si natural puede sugerir Re dórico frente a Re menor natural.
 Una secuencia de acordes mayores paralelos puede sostenerse por un dibujo ascendente sin buscar una resolución dominante–tónica.
 Una segunda cercana en el grave puede enturbiar el acorde. Al trasladarla al registro agudo se distingue otro color con las mismas clases de nota.
 Una nota Mi mantenida por la melodía puede sonar como tercera de Do mayor o quinta de La menor. El acompañamiento cambia su función.
@@ -755,19 +755,19 @@ Una melodía de piano pasa a la quena. El contorno permanece y algunas notas lar
 En un instrumento desconocido, encontrar dos alturas vecinas y un modo de detener el sonido ya permite construir una pregunta breve.
 Dos rutas para el mismo pasaje pueden terminar en posiciones distintas. La segunda facilita el salto que abre la frase siguiente.
 Un músico detecta que el ataque se ensucia al acelerar, aísla dos notas y vuelve a probarlas dentro de la frase.
-El acento de un patrón de cajón puede reaparecer en el bajo aunque cambien las alturas y el timbre.
+El acento de un patrón de cajón puede reaparecer en el Bass aunque cambien las alturas y el timbre.
 Dos intérpretes de una misma obra llegan a la nota final en momentos distintos. Comparar sus pausas revela una decisión de fraseo.
 En una interpretación concreta de huayno, el remate de la quena puede responder al rasgueo. Otra comunidad puede resolver esa frase de otra manera.
 En una versión de festejo, una figura de cajón puede complementarse con las palmas. Escuchar cada parte por separado aclara el diálogo.
 Una soleá y unos tangos flamencos organizan el compás de manera distinta. Una misma entrada de guitarra cambia de función según el palo.
 Sobre un blues, el solista puede repetir una llamada y contestarla al cambiar el acorde. El final de la frase orienta la escucha.
 Un riff con las cuerdas graves apagadas junto al puente deja huecos entre ataques. Abrirlas en el estribillo aumenta el contraste.
-Un patrón de bajo idéntico gana movimiento cuando cambia el filtro cada dos pulsos. La automatización también forma parte de la interpretación.
+Un patrón de Bass idéntico gana movimiento cuando cambia el filtro cada dos pulsos. La automatización también forma parte de la interpretación.
 Un tema pasa de las cuerdas a los vientos. Aunque las notas coincidan, cambia su relieve frente al acompañamiento.
 Una nota sostenida puede crear espera antes de un corte de escena. Resolverla después del corte cambia la relación entre música e imagen.
 Un patrón estudiado con su intérprete puede dialogar con una textura electrónica nueva. Documentar la fuente permite explicar la adaptación.
 Un sonido que parece complejo puede partir de una sierra filtrada con una envolvente rápida. Primero se reconoce el ataque y luego el color.
-Detrás de un bajo distorsionado puede seguir sonando una sinusoidal estable. Al retirar la capa media se descubre qué sostenía el peso.
+Detrás de un Bass distorsionado puede seguir sonando una sinusoidal estable. Al retirar la capa media se descubre qué sostenía el peso.
 Dos tomas del mismo golpe separadas unos milisegundos pueden perder cuerpo al sumarse. Comparar sus ataques ayuda a investigar el desfase.
 Una versión con la etiqueta «final» puede ganar por expectativa. Ocultar los nombres y equilibrar el nivel permite contrastar esa preferencia.
 Una transcripción mantiene todas las alturas pero anticipa la primera nota de cada compás. El error está en el tiempo.
@@ -781,14 +781,14 @@ Una grabación puede mostrar que los movimientos se amplían al subir el tempo j
 Un proyecto inicial de zampoña puede reunir el mapa de tubos, una frase breve y dos tomas que documenten el cambio entre ellas.
 Una referencia nueva se convierte en un mapa, una transcripción y una interpretación propia. Cada resultado permite revisar una habilidad diferente.`.split('\n');
  const instrumentExamples=`En la sexta cuerda estándar, Mi al aire y Mi en el traste 12 están a una octava.|Dos corcheas en la misma cuerda pueden sonar desiguales si la segunda entra con más púa.|Tras tocar La, una cuerda grave que sigue sonando puede enturbiar la pausa.|El Mi de la primera cuerda al aire también aparece en la segunda, traste 5, con otro color.|Un bend de un tono desde Sol busca la altura de La.|Una nota mantenida puede oscilar despacio o deprisa con la misma amplitud.|En la primera cuerda, pasar del traste 5 al 7 con un ligado evita otro golpe de púa.|Un barrido por tres cuerdas deja oír tres notas sucesivas si cada una termina a tiempo.|Un dedo de la mano de la púa puede hacer sonar el traste 12 antes de volver al 7.|Un mismo riff puede contestar al solista durante los huecos de la melodía.
-Una nota pulsada cerca del puente suele sonar más brillante que sobre la boca.|El Sol escrito para la primera cuerda puede localizarse en su tercer traste en afinación estándar.|El pulgar inicia el bajo y tres dedos reparten Mi, Sol y Do en las cuerdas agudas.|Una cejilla parcial puede sostener dos notas mientras otro dedo cambia la melodía.|Un rasgueo ligero entre dos acentos permite escuchar el movimiento sin perder el pulso.|Un bajo en el primer tiempo puede seguir resonando bajo tres notas agudas.|El pulgar cambia de bajo mientras los otros dedos repiten una nota aguda.|Un ligado ascendente breve antes de la nota larga funciona como adorno.|La voz superior asciende mientras el bajo desciende por pasos.|Dos versiones de una frase con el mismo ritmo se distinguen por cómo decae su última nota.
-Dos cuerdas afinadas pueden adquirir colores distintos al cambiar el punto de pulsación.|En Mi menor abierto, las dos cuerdas más agudas pueden resonar sin pisarlas.|El movimiento de la mano continúa en el aire aunque falte un golpe del patrón.|Un pulgar alterna los bajos mientras el índice toca una respuesta a contratiempo.|Una forma de Sol con cejilla móvil en el traste 2 suena en La en afinación estándar.|Mantener un dedo como referencia entre dos posiciones reduce el recorrido del cambio.|En Drop D, la sexta cuerda baja de Mi a Re y cambia la posición de los bajos.|Una pausa con las cuerdas apagadas puede ocupar el lugar de una caja.|Una melodía aguda y un bajo alterno sugieren dos intérpretes con una sola guitarra.|Un micrófono frente a la boca y otro orientado al traste 12 captan balances diferentes.
+Una nota pulsada cerca del puente suele sonar más brillante que sobre la boca.|El Sol escrito para la primera cuerda puede localizarse en su tercer traste en afinación estándar.|El pulgar inicia el Bass y tres dedos reparten Mi, Sol y Do en las cuerdas agudas.|Una cejilla parcial puede sostener dos notas mientras otro dedo cambia la melodía.|Un rasgueo ligero entre dos acentos permite escuchar el movimiento sin perder el pulso.|Un Bass en el primer tiempo puede seguir resonando bajo tres notas agudas.|El pulgar cambia de Bass mientras los otros dedos repiten una nota aguda.|Un ligado ascendente breve antes de la nota larga funciona como adorno.|La voz superior asciende mientras el Bass desciende por pasos.|Dos versiones de una frase con el mismo ritmo se distinguen por cómo decae su última nota.
+Dos cuerdas afinadas pueden adquirir colores distintos al cambiar el punto de pulsación.|En Mi menor abierto, las dos cuerdas más agudas pueden resonar sin pisarlas.|El movimiento de la mano continúa en el aire aunque falte un golpe del patrón.|Un pulgar alterna los bajos mientras el índice toca una respuesta a contratiempo.|Una forma de Sol con cejilla móvil en el traste 2 suena en La en afinación estándar.|Mantener un dedo como referencia entre dos posiciones reduce el recorrido del cambio.|En Drop D, la sexta cuerda baja de Mi a Re y cambia la posición de los bajos.|Una pausa con las cuerdas apagadas puede ocupar el lugar de una caja.|Una melodía aguda y un Bass alterno sugieren dos intérpretes con una sola guitarra.|Un micrófono frente a la boca y otro orientado al traste 12 captan balances diferentes.
 Un pequeño cambio de ángulo puede convertir el soplo sobre la escotadura en una nota clara.|Dos quenas de afinación distinta pueden dar alturas diferentes con los mismos agujeros cubiertos.|Una pausa al acabar la respuesta deja completa la llamada siguiente.|Una nota puede elevarse si aumenta la presión del aire aunque los dedos sigan quietos.|Dos notas con lengua suave tienen inicios más separados que dos notas ligadas.|Una misma posición puede producir un sonido más agudo al cambiar el chorro de aire.|Entre un sonido grave y otro agudo se oye una nota intermedia si los dedos llegan a destiempo.|Una oscilación breve al final de la nota deja su inicio estable.|En una versión de huayno, un giro final puede responder al patrón del acompañamiento.|Dos interpretaciones del mismo motivo revelan qué pausas pertenecen a tu fraseo.
 La flauta dulce guía el aire por un canal y la travesera lo recibe sobre el borde de la embocadura.|Un inicio con demasiado aire puede sonar difuso antes de estabilizarse.|La posición para Fa puede variar entre flautas dulces de sistema alemán y barroco.|Una nota larga permite oír si el final sube o baja respecto a la referencia.|Una frase de cuatro compases puede respirar tras el segundo sin cortar una palabra musical.|Un ataque parecido a «tu» separa más las notas que una emisión ligada.|Un cambio de registro puede requerir otra digitación además de un ajuste del aire.|La alternancia rápida de dos alturas vecinas adorna una nota larga.|Una pequeña bajada de intensidad hace que la respuesta parezca terminar.|En una pieza corta, repetir el mismo final con otra articulación cambia su carácter.
 Un tubo largo suele producir una nota más grave que uno corto de construcción similar.|Un ataque claro deja percibir la altura desde el comienzo del soplo.|Dos tubos vecinos permiten enlazar notas con un recorrido pequeño.|Si dos tubos producen unísonos próximos, se pueden oír pulsaciones lentas al sonar juntos.|Una pausa breve entre dos grupos de notas permite retomar el segundo con claridad.|Tres notas de la misma altura pueden formar un patrón largo, corto, corto.|En una pareja de sikus complementarios, una parte toca la primera nota y la otra completa la frase.|Un salto que omite dos tubos puede delatarse por un soplo accidental en el tubo intermedio.|La misma melodía puede acentuarse de manera distinta según la agrupación que la interpreta.|Si falta una altura en el instrumento disponible, otra disposición de la melodía puede preservar su contorno.
-Tras el primer golpe, el rebote puede iniciar el segundo sin otro movimiento grande.|Con cuatro pulsos de bombo caben ocho corcheas regulares de hi-hat.|Bombo en 1 y 3 y caja en 2 y 4 forman una base sencilla de cuatro tiempos.|En un paradiddle simple, derecha, izquierda, derecha, derecha se invierte en la segunda mitad.|Dos cajas suaves entre golpes fuertes hacen audible la subdivisión sin desplazar el acento.|El mismo final de cuatro golpes puede recorrer caja y toms sin cambiar su ritmo.|La mano mantiene corcheas mientras el pie añade un golpe entre dos de ellas.|Dos pies alternados pueden repartir cuatro semicorcheas de bombo.|Tres golpes equidistantes de una mano se superponen a dos del pie en el mismo tiempo.|Una estrofa con platos suaves deja margen para abrirlos en el estribillo.
+Tras el primer golpe, el rebote puede iniciar el segundo sin otro movimiento grande.|Con cuatro pulsos de bombo caben ocho corcheas regulares de hi-hat.|Kick en 1 y 3 y caja en 2 y 4 forman una base sencilla de cuatro tiempos.|En un paradiddle simple, derecha, izquierda, derecha, derecha se invierte en la segunda mitad.|Dos cajas suaves entre golpes fuertes hacen audible la subdivisión sin desplazar el acento.|El mismo final de cuatro golpes puede recorrer caja y toms sin cambiar su ritmo.|La mano mantiene corcheas mientras el pie añade un golpe entre dos de ellas.|Dos pies alternados pueden repartir cuatro semicorcheas de bombo.|Tres golpes equidistantes de una mano se superponen a dos del pie en el mismo tiempo.|Una estrofa con platos suaves deja margen para abrirlos en el estribillo.
 Do está a la izquierda de cada grupo de dos teclas negras.|La izquierda sostiene Do mientras la derecha toca cuatro notas separadas.|En Do mayor, Mi y Fa son vecinos sin tecla negra entre ambos.|Do, Mi y Sol juntos forman un acorde de Do mayor.|Do, Mi y Sol sucesivos dibujan ese mismo acorde como línea.|Cuatro notas cortas dejan más hueco que esas mismas notas enlazadas.|Si el pedal sigue abajo al cambiar de acorde, se mezclan las dos armonías.|Do–Sol en la izquierda y Mi en la derecha abren el acorde entre registros.|Una pregunta en tres teclas blancas puede recibir una respuesta con las mismas alturas en orden inverso.|El acompañamiento puede mantener el pulso mientras la melodía destaca con un ataque distinto.
-En un bajo estándar de cuatro cuerdas, el quinto traste de Mi da La como la siguiente cuerda al aire.|La misma nota pulsada más cerca del puente suele tener un ataque más definido.|La cuerda grave puede seguir vibrando al pasar a la aguda si nadie la apaga.|Un bajo apenas detrás del bombo produce otra sensación que un ataque coincidente.|Sobre Do mayor, pasar de Do a Mi cambia el bajo sin cambiar las notas del acorde.|Do–Mi–Sol–Fa sostenido puede conducir a Sol en el siguiente compás.|El golpe del pulgar y el tirón de una cuerda aguda generan transientes distintos.|Una llegada a La mediante deslizamiento deja oír el recorrido desde Sol.|Un acorde abierto una octava más arriba permite distinguir mejor sus voces graves.|La duración del último bajo antes del estribillo puede ser tan importante como su altura.
+En un Bass estándar de cuatro cuerdas, el quinto traste de Mi da La como la siguiente cuerda al aire.|La misma nota pulsada más cerca del puente suele tener un ataque más definido.|La cuerda grave puede seguir vibrando al pasar a la aguda si nadie la apaga.|Un Bass apenas detrás del bombo produce otra sensación que un ataque coincidente.|Sobre Do mayor, pasar de Do a Mi cambia el Bass sin cambiar las notas del acorde.|Do–Mi–Sol–Fa sostenido puede conducir a Sol en el siguiente compás.|El golpe del pulgar y el tirón de una cuerda aguda generan transientes distintos.|Una llegada a La mediante deslizamiento deja oír el recorrido desde Sol.|Un acorde abierto una octava más arriba permite distinguir mejor sus voces graves.|La duración del último Bass antes del estribillo puede ser tan importante como su altura.
 Un golpe central y otro cerca del borde de un cajón producen colores distintos.|Un pie mantiene el pulso mientras las manos reparten dos ataques por tiempo.|El grave puede marcar la llegada y el agudo contestar entre pulsos.|Alternar manos en una misma superficie deja oír si una acentúa sin querer.|En una grabación de festejo se puede seguir cómo el patrón del cajón dialoga con las palmas.|En una interpretación de landó, las pausas del cajón dejan oír las entradas de la guitarra.|La misma figura cambia de color al pasar del cajón a la campana.|Tres golpes regulares contra dos vuelven a coincidir al empezar otro ciclo.|Un golpe suave entre dos acentos hace que los fuertes destaquen sin subir todo el patrón.|Si voz y percusión acentúan el mismo final, el conjunto puede cerrar con claridad.
 Un La al aire sirve de referencia para comparar otra posición que produzca ese La.|La misma cuerda responde de forma distinta al variar la velocidad del arco.|Una pequeña variación de la posición del dedo cambia la afinación en un diapasón sin trastes.|Si el arco cambia de cuerda antes que la mano izquierda, puede colarse una nota al aire.|Dos alturas bajo un solo arco pueden oírse como una palabra continua.|Una misma nota puede estar disponible en otra cuerda y en otra posición de la mano.|Una oscilación lenta de altura se percibe diferente de una oscilación más ancha.|Al tocar dos cuerdas a la vez se puede escuchar si el intervalo se mantiene estable.|Un ataque separado y otro ligado cambian cómo se percibe el ritmo escrito.|Un final con menos velocidad de arco puede dar otra sensación de cierre.
 En una trompeta en Si bemol, un Do escrito suena Si bemol de concierto.|Dos inicios parecidos pueden diferir en cuánto aire se oye antes de la altura estable.|Una pausa tras la cuarta nota puede dejar entera la segunda mitad de la frase.|Una trompeta puede dar varias alturas con la misma combinación de válvulas.|Una nota larga contra una referencia deja oír una desviación que pasa inadvertida en una escala rápida.|La misma frase con ataques separados destaca más cada pulso.|Una nota aguda puede necesitar otro ajuste de embocadura aunque conserve la duración de la grave.|Un acento en la tercera nota convierte el principio de la frase en preparación.|Una respuesta de dos notas puede imitar el ritmo del solista y cambiar las alturas.|Un acorde del grupo se aclara cuando cada voz distingue su entrada y su final.
@@ -800,7 +800,7 @@ Una misma tecla MIDI puede disparar una onda de sierra o una sinusoidal según e
   [/afinación|afinar|igualar una nota|altura|entonación|bend|vibrato/i,'Referencia · altura que buscas|Desvío · cuánto te separas hacia arriba o abajo'],
   [/pulso|tempo|bpm|subdivisión|metrónomo|compás|métrica|polirrit|síncopa|ritmo|contratiempo|swing/i,'Pulso · latido de referencia|Subdivisión · partes de cada pulso|Acento · ataque que destaca'],
   [/escala|grado|mayor|menor|pentatónica|modo|tonalidad|tónica/i,'Tónica · nota de reposo|Grado · posición dentro de la escala|Semitono · paso entre dos teclas vecinas'],
-  [/acorde|tríada|armon|voicing|séptima|inversión|cadencia/i,'Fundamental · nota que nombra el acorde|Bajo · nota más grave de las que suenan|Voces · líneas que se mueven al cambiar de acorde'],
+  [/acorde|tríada|armon|voicing|séptima|inversión|cadencia/i,'Fundamental · nota que nombra el acorde|Bass · nota más grave de las que suenan|Voces · líneas que se mueven al cambiar de acorde'],
   [/intervalo|octava|semitono|transposi/i,'Dirección · si la melodía sube o baja|Distancia · cuántos pasos separan las notas'],
   [/memoria|escucha|oído|transcrib|transcrip/i,'Ancla · primer sonido que puedes recordar|Contorno · cómo suben y bajan las notas|Ritmo · cuándo aparecen y cuánto duran'],
   [/batería|rudimento|doble pedal|percusión|ghost|fill/i,'Patrón · figura que se repite|Acento · qué golpe sobresale|Dinámica · relación entre golpes fuertes y suaves'],
@@ -929,7 +929,7 @@ Una misma tecla MIDI puede disparar una onda de sierra o una sinusoidal según e
    '<details><summary>Resultados y errores recientes</summary>'+stats.map(([k,o])=>'<label>'+esc(k)+' · '+o.ok+'/'+o.n+'<progress value="'+o.ok+'" max="'+o.n+'"></progress></label>').join('')+
    recent.slice(0,12).map(x=>'<p>'+(x.ok?'✓':'↻')+' '+esc(x.key)+' · '+new Date(x.at).toLocaleDateString()+'</p>').join('')+
    '</details><details><summary>Proyectos y examen · autoevaluación</summary>'+titles.map((t,i)=>'<p><b>'+checkpoint[i]+' · </b>'+t+'</p>').join('')+
-   '<ol><li>Escucha pulso, tonalidad y capas.</li><li>Transcribe ritmo, bajo, melodía y acordes.</li><li>Reconstruye timbre, movimiento y efectos.</li><li>Graba dos tomas y cambia de instrumento.</li><li>Transforma armonía y groove.</li><li>Entrega WAV, MIDI, .vdawpack, tomas, comparación y plan de mejora.</li></ol><div id="rubric"></div><b id="sum10"></b><p>Valora cada criterio con tus grabaciones. Las pruebas automáticas se muestran aparte.</p><button id="pack10">Descargar proyecto actual</button><p id="packStatus"></p></details></section>');
+   '<ol><li>Escucha pulso, tonalidad y capas.</li><li>Transcribe ritmo, Bass, melodía y acordes.</li><li>Reconstruye timbre, movimiento y efectos.</li><li>Graba dos tomas y cambia de instrumento.</li><li>Transforma armonía y groove.</li><li>Entrega WAV, MIDI, .vdawpack, tomas, comparación y plan de mejora.</li></ol><div id="rubric"></div><b id="sum10"></b><p>Valora cada criterio con tus grabaciones. Las pruebas automáticas se muestran aparte.</p><button id="pack10">Descargar proyecto actual</button><p id="packStatus"></p></details></section>');
   if(location.protocol!=='file:'&&window.caches){
    $('project').firstElementChild.insertAdjacentHTML('beforeend','<details><summary>Narraciones sin conexión</summary><button id="cacheOne">Guardar esta clase</button> <button id="cacheAll">Guardar todas · ≈39 MiB</button> <button id="dropAudio">Borrar audios locales</button><p id="cached10" role="status"></p></details>');
    const key='vigilio-mastery-voices-161';
@@ -1008,7 +1008,7 @@ Una misma tecla MIDI puede disparar una onda de sierra o una sinusoidal según e
   const bars=(a,rows=1)=>$('chart10').innerHTML=a.map(([x,y,w],i)=>'<rect rx="2" x="'+(5+x*265)+'" y="'+(4+y*72/rows)+'" width="'+(w||8)+'" height="'+(68/rows)+'" fill="'+['#70dfbf','#89acff','#ffc378','#bc9dff'][y%4]+'"/>').join('');
   const play=()=>{pausePractice();return audio()};
   if(n===172){
-   const choices=[['Piano',0,.44,'triangle'],['Guitarra',0,.25,'sawtooth'],['Charango',12,.14,'triangle'],['Quena',12,.37,'sine'],['Zampoña',12,.21,'sine'],['Bajo',-24,.32,'triangle'],['Synth',0,.28,'square']];
+   const choices=[['Piano',0,.44,'triangle'],['Guitar',0,.25,'sawtooth'],['Charango',12,.14,'triangle'],['Quena',12,.37,'sine'],['Zampoña',12,.21,'sine'],['Bass',-24,.32,'triangle'],['Synth',0,.28,'square']];
    for(const [name,shift,len,w] of choices)action(name,()=>{
     play();[60,64,67,62].forEach((v,i)=>{tone(v+shift,.03+i*.44,len,w,i===0?.45:.32);if(name==='Charango')tone(v+shift+.08,.048+i*.44,len,w,.21)});
     bars([0,4,7,2].map((v,i)=>[i/4,7-v,len*120]),8);say(name+' · '+shift+' st · '+Math.round(len*1000)+' ms. Modelo sintético de articulación.')
@@ -1090,9 +1090,9 @@ Una misma tecla MIDI puede disparar una onda de sierra o una sinusoidal según e
   }
   if(k==='layers'||k==='poly'||k==='swing'||k==='wind'){
    let muted=new Set();
-   const labels=k==='layers'?['Kick','Caja','Hats','Bajo','Acordes','Melodía']:k==='wind'?['Ira','Arka']:k==='poly'?['Tres','Dos']:['Bombo','Caja','Hat'];
+   const labels=k==='layers'?['Kick','Snare','Hats','Bass','Chords','Melody']:k==='wind'?['Ira','Arka']:k==='poly'?['Tres','Dos']:['Kick','Snare','Hat'];
    const tempo=slider('BPM',50,190,['layers','swing'].includes(k)?174:90);
-   const offsets=k==='swing'?['Kick','Caja','Hat'].map((name,i)=>slider(name+' · ms',-30,30,[-10,15,4][i])):[];
+   const offsets=k==='swing'?['Kick','Snare','Hat'].map((name,i)=>slider(name+' · ms',-30,30,[-10,15,4][i])):[];
    const swing=k==='swing'?slider('Swing %',50,70,56):()=>50,velocity=k==='swing'?slider('Velocity %',20,100,85):()=>70;
    labels.forEach((label,i)=>{const b=action(label,()=>{if(muted.has(i))muted.delete(i);else muted.add(i);b.classList.toggle('on',!muted.has(i));draw()},controls);b.className='on'});
    let patterns=k==='layers'?[[0,10],[4,12],[0,2,4,6,8,10,12,14],[0,6,8,14],[0,8],[0,3,6,10,12]]:k==='poly'?[[0,16/3,32/3],[0,8]]:k==='wind'?[[0,4,8,12],[2,6,10,14]]:[[0,10],[4,12],[0,2,4,6,8,10,12,14]];

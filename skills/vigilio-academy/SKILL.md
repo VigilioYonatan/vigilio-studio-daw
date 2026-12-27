@@ -20,6 +20,17 @@ description: Diseña, implementa y revisa clases interactivas de Vigilio Academy
 - **Comprueba la comprensión.** Plantea una predicción, una prueba de oído y una aplicación según el tema. Da una explicación para el error más probable, un paso para corregirlo y otra oportunidad. Evalúa resultados aceptables alternativos en las tareas creativas.
 - **Para recordar.** Escribe una idea esencial y un ejemplo que la demuestre en dos o tres frases breves. Incluye punto de partida, acción y resultado. Conserva fórmulas indispensables, unidades y excepciones relevantes. Muestra esa misma explicación en el repaso sin obligar a abrir cada ficha.
 
+## Aprender con los dispositivos de Studio
+
+- En cada clase y resumen usa los nombres de producción en inglés que muestra Studio. Para las pistas del proyecto usa Drums, Bass, Pad y Melody. Para los pads usa Kick, Snare y Closed Hi-Hat. Explica su función en español al presentarlos. Respeta los nombres propios de los dispositivos.
+- Usa el mismo nombre y función en la guía, el selector, la escucha, el arrastre, la inserción y el proyecto nuevo. Comprueba que los ejemplos antiguos mantienen su instrumento y que se respetan los nombres del usuario. Evita reemplazos globales en el texto, por ejemplo «paso bajo» y «volumen bajo» conservan su significado.
+
+- Inspecciona todas las superficies de la clase, incluidas Guía, Ejemplos, Escucha y compara, prueba ciega, Mi versión, práctica y resumen. Revisa A y B por separado. Comprueba las clases iniciales incluso cuando el ejemplo de la captura pertenezca al repaso.
+- Usa controles, colores y reglas de dibujo compartidos con el dispositivo del DAW. Mantén el vocabulario y las unidades del editor real. Si se requiere una vista compacta, comparte los cálculos con el dispositivo. Explica qué parte es una representación y qué motor se escucha. Evita montar el DAW completo en la clase.
+- En demostración identifica una señal visual y una diferencia audible. En práctica deja cambiar un parámetro, escuchar y restaurar. En producción ofrece una transferencia editable cuando el formato lo admita. No enseñes controles inactivos ni obligues a ver un Piano Roll para explicar cualquier tema.
+- El reloj de audio dirige cursor, notas, pads y valores activos. Protege la prueba ciega. Conserva el compás, los silencios de entrada y las subdivisiones, incluidos tresillos. Comprueba que las capas aisladas mantienen instrumento y registro. Ante un compás incompatible explica cómo crear una práctica aparte.
+- Inicializa solo la herramienta necesaria. Limita la caché y las peticiones pendientes. Al parar, minimizar o cambiar de clase cancela la reproducción y evita que una respuesta tardía inicie sonido. No edites el proyecto al explorar o preescuchar.
+
 ## Clase final de cada nivel
 
 1. Recorre las clases efectivas del nivel en orden, sin incluir el propio resumen. Vincula cada objetivo con una ficha y una acción de repaso. Identifica omisiones y temas adelantados. En teoría básica la clase 41 integra las 40 previas. Calcula la numeración de las demás rutas a partir de sus datos.

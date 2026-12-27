@@ -1,4 +1,4 @@
-/* Vigilio Performance v295 */
+/* Vigilio Performance v296 */
 window.VigilioPerformance=(()=>{
 'use strict';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -273,5 +273,39 @@ function percussion(b,mode,tempo,hit,enabled=()=>true){
   if(!e.detail)activate(e);
  };
 }
-return {gesture,guitar,keyboard,sweep,sweepKeys,velocity,surface,express,percussion,padMode};
+function drumPadFamily(pad){
+ const name=(pad.name||'').toLowerCase();
+ if(/\b(kick|bombo|sub)\b/.test(name))return 'kick';
+ if(/\b(snare|caja|rim|rimshot|clap)\b/.test(name))return 'snare';
+ if(/\b(hi[ -]?hat|hats?|ride|crash|cymbal|shaker|plato)\b/.test(name))return 'hat';
+ if(/\b(tom|perc|fx|impact|zap|conga|bongo)\b/.test(name))return 'perc';
+ const model=pad.synthModel||pad.type;
+ return model==='sub'?'kick':['kick','snare','hat'].includes(model)?model:'perc';
+}
+// Canvas and accessible SVG share grid hierarchy and pad captions.
+function rollDivisions(stepW,tm,grid,pal,stroke){
+ const px=grid.steps*stepW;
+ // At very low zoom, draw every nth subdivision rather than overlapping pixels.
+ const minor=grid.steps*Math.max(1,Math.ceil(3/Math.max(px,1e-6)));
+ const aligns=(step,division)=>division>0&&Math.abs(step/division-Math.round(step/division))<1e-6;
+ const onBar=step=>aligns(step,tm.stepsPerBar);
+ stroke(minor,pal.pianoSubLine,1,step=>onBar(step)||aligns(step,tm.stepPerBeat));
+ stroke(tm.stepPerBeat,pal.pianoBeatLine,1,step=>onBar(step)||aligns(step,grid.steps),.38);
+ if(grid.steps>0)stroke(tm.stepPerBeat,pal.pianoBeatLine,1,step=>onBar(step)||!aligns(step,grid.steps));
+ stroke(tm.stepsPerBar,pal.pianoBarLine,1.5);
+}
+
+function padCaption(escapedName){
+ return '<b><i class="vd-drum-dot" aria-hidden="true"></i><span class="vd-drum-name">'+escapedName+'</span></b>'
+}
+function clipVelocity(v){return clamp(((v??100)-20)/107,0,1)}
+// Canonical labels for new Academy tracks. Accept older lesson payloads without
+// renaming user tracks or persisted projects.
+const lessonTracks=Object.freeze(['Drums','Bass','Pad','Melody']);
+const oldLessonTracks=['Batería','Bajo','Fondo','Melodía'];
+function lessonRole(name){
+ const index=lessonTracks.indexOf(name);
+ return ['drum','sub','pad','lead'][index<0?oldLessonTracks.indexOf(name):index]
+}
+return {lessonTracks,lessonRole,clipVelocity,rollDivisions,drumPadFamily,padCaption,gesture,guitar,keyboard,sweep,sweepKeys,velocity,surface,express,percussion,padMode};
 })();

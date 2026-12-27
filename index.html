@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v295">
+<meta name="vigilio-release" content="v296">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -16826,6 +16826,7 @@ window.vdThemePalette = function(){
   eqZero: scaleLineHex(base.eqZero, f)
  };
  apCanvasCache={theme,gridContrast,accentPreset,accentCustom,accentForce,appearance,palette};
+ window.dispatchEvent(new CustomEvent('vd:roll-palette',{detail:palette}));
  return palette;
 };
 
@@ -48873,7 +48874,7 @@ function drawMidiClipThumbnail(g, c, tr, prof, cx, cy, cw, ch, zoom, projSpb, se
   const rawW=Math.max(0.8,(effD/maxN)*cw);
   if(nx+rawW<visX0-12||nx>visX1+12)continue;
   const effP=clamp(Math.round((n.p??60)+tp),0,127);
-  const vRaw=clamp(n.v??100,1,127), vn=clamp((vRaw-20)/107,0,1);
+  const vRaw=clamp(n.v??100,1,127), vn=VigilioPerformance.clipVelocity(vRaw);
   let ny=bodyTop, nh=3, laneKey=effP;
   if(prof.mode==='drum-single'){
    laneKey=0;
@@ -50820,11 +50821,7 @@ function setPianoRollGrid(value){
  saveWorkspacePrefs();
 }
 function drawPianoRollGrid(ctx,totalSteps,height,stepW,tm,grid,pal){
- const px=grid.steps*stepW;
- // At very low zoom, draw every nth subdivision rather than overlapping pixels.
- const minor=grid.steps*Math.max(1,Math.ceil(3/Math.max(px,1e-6)));
- const aligns=(step,division)=>division>0&&Math.abs(step/division-Math.round(step/division))<1e-6;
- const stroke=(division,color,width,skip=()=>false,alpha=1)=>{
+ VigilioPerformance.rollDivisions(stepW,tm,grid,pal,(division,color,width,skip=()=>false,alpha=1)=>{
   if(!division)return;
   ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.globalAlpha*=alpha;ctx.beginPath();
   for(let i=0;i*division<=totalSteps+1e-6;i++){
@@ -50833,12 +50830,7 @@ function drawPianoRollGrid(ctx,totalSteps,height,stepW,tm,grid,pal){
    ctx.moveTo(step*stepW,0);ctx.lineTo(step*stepW,height);
   }
   ctx.stroke();ctx.restore();
- };
- const onBar=step=>aligns(step,tm.stepsPerBar);
- stroke(minor,pal.pianoSubLine,1,step=>onBar(step)||aligns(step,tm.stepPerBeat));
- stroke(tm.stepPerBeat,pal.pianoBeatLine,1,step=>onBar(step)||aligns(step,grid.steps),.38);
- if(grid.steps>0)stroke(tm.stepPerBeat,pal.pianoBeatLine,1,step=>onBar(step)||!aligns(step,grid.steps));
- stroke(tm.stepsPerBar,pal.pianoBarLine,1.5);
+ });
 }
 
 // Project overlapping ghost clips onto the open clip's own clock. Never edit their data.
@@ -53457,15 +53449,7 @@ function getPadBankBase(rack){
  const minN=Math.min(...rack.map((p,i)=>p?.note??(36+i)));
  if(minN<36)return 20; if(minN<52)return 36; if(minN<68)return 52; if(minN<84)return 68; return 84;
 }
-function drumPadFamily(pad){
- const name=(pad.name||'').toLowerCase();
- if(/\b(kick|bombo|sub)\b/.test(name))return 'kick';
- if(/\b(snare|caja|rim|rimshot|clap)\b/.test(name))return 'snare';
- if(/\b(hi[ -]?hat|hats?|ride|crash|cymbal|shaker|plato)\b/.test(name))return 'hat';
- if(/\b(tom|perc|fx|impact|zap|conga|bongo)\b/.test(name))return 'perc';
- const model=pad.synthModel||pad.type;
- return model==='sub'?'kick':['kick','snare','hat'].includes(model)?model:'perc';
-}
+const {drumPadFamily}=VigilioPerformance;
 function getDrumEditorTrack(){
  const owner=getSingletonFloatOwner('vdDevDrum');
  const track=owner?P.tracks.find(t=>t.id===owner):P.tracks[UI.selTrack];
@@ -53506,7 +53490,7 @@ function renderDrumPads(){
   if(p.fx?.eqOn||p.fx?.satOn||p.fx?.compOn)subParts.push('FX');
   return `<button type="button" class="vd-pad ${UI.activePad===idx?'active':''} ${p.mute?'is-muted':''} ${p.solo?'is-solo':''}" data-pad="${idx}" data-drum-family="${drumPadFamily(p)}" title="Clic para disparar ${esc(p.name)} (${noteWithMidi(p.note??(36+idx))}) · Arrastra aquí un WAV para cargarlo">
    <span class="vd-pad-mtr" id="vdPadMtr_${idx}"><i></i></span>
-   <b><i class="vd-drum-dot" aria-hidden="true"></i><span class="vd-drum-name">${esc(p.name)}</span></b>
+   ${VigilioPerformance.padCaption(esc(p.name))}
    ${p.mute||p.solo?`<span class="vd-pad-state" aria-label="${p.mute?'Silenciado':''}${p.mute&&p.solo?' · ':''}${p.solo?'Solo':''}">${p.mute?'M':''}${p.solo?'S':''}</span>`:''}
    <small>${subParts.join(' · ')}</small>
   </button>`;
@@ -65641,14 +65625,21 @@ function wireSoundLibrary(){
 })();
 // 14. EXPOSE CLEAN API FOR VERIFICATION & CONSOLE SCRIPTING
 // Academy uses the same native voices and MIDI for audition, drop and a fresh set.
+function academyMeter(score){
+ const tsNum=score.exercise?score.tsNum??4:4,tsDen=score.exercise?score.tsDen??4:4;
+ if(!Number.isInteger(tsNum)||tsNum<2||tsNum>16||![4,8].includes(tsDen))throw Error('Compás de práctica incorrecto.');
+ return {tsNum,tsDen}
+}
 function academyParts(score,start=0){
+  const {tsNum,tsDen}=academyMeter(score),limit=score.bars*tsNum*16/tsDen;
   const {bars,title}=score;
-  const parts=score.tracks??[{kind:'serum',name:title,notes:score.notes}];
+  const parts=score.tracks??[{kind:'serum',name:score.exercise?'Melody':title,notes:score.notes}];
   const validName=x=>typeof x==='string'&&x.length>0&&x.length<=96&&!/[<>&"']/.test(x);
   if(!Number.isFinite(start)||start<0||!Number.isInteger(bars)||bars<1||bars>16||!validName(title)||
      !Array.isArray(parts)||!parts.length||parts.length>4||parts.some(({kind,name,notes})=>
       !['serum','drum'].includes(kind)||!validName(name)||!Array.isArray(notes)||!notes.length||notes.length>128||
-      notes.some(({p,s,d,v})=>![p,s,d,v].every(Number.isInteger)||p<24||p>96||s<0||d<1||s+d>bars*16||v<1||v>127)))
+      notes.some(({p,s,d,v})=>!Number.isInteger(p)||!Number.isInteger(v)||![s,d].every(Number.isFinite)||
+       p<24||p>96||s<0||d<.25||s+d>limit+1e-6||v<1||v>127)))
    throw Error('Revisa las notas y el registro antes de insertar.');
   return parts
 }
@@ -65656,16 +65647,16 @@ function academyStopped(){
  if(playbackState.playing||playbackState.recording||playbackState.preparing)throw Error('Detén el transporte antes de continuar.');
 }
 function academySet(score,parts=academyParts(score)){
- const {title,bars,bpm}=score;
- const voices=new Map([['Batería',['drum',.46]],['Bajo',['sub',.42]],['Fondo',['pad',.18]],['Melodía',['lead',.28]]]);
- if(score.production!==true||bars!==8||!Number.isInteger(bpm)||bpm<40||bpm>220||
-    new Set(parts.map(t=>t.name)).size!==parts.length||
-    parts.some(t=>!voices.has(t.name)||(t.kind==='drum')!==(t.name==='Batería')))throw Error('Proyecto de práctica incorrecto.');
+ const {title,bars,bpm}=score,meter=academyMeter(score);
+ const roles=parts.map(t=>VigilioPerformance.lessonRole(t.name)),volumes={drum:.46,sub:.42,pad:.18,lead:.28};
+ if((score.exercise!==true&&(score.production!==true||bars!==8))||!Number.isInteger(bpm)||bpm<40||bpm>220||
+    new Set(roles).size!==parts.length||
+    parts.some((t,i)=>!roles[i]||(t.kind==='drum')!==(roles[i]==='drum')))throw Error('Proyecto de práctica incorrecto.');
  const set=buildTemplate('empty_master'),templates=buildTemplate('empty').tracks;
- Object.assign(set,{name:title,bars,bpm,allowEmptyTracks:false,loopStart:0,loopEnd:bars,loopOn:true});
- set.tempoMap[0].bpm=bpm;
+ Object.assign(set,{...meter,name:title,bars,bpm,allowEmptyTracks:false,loopStart:0,loopEnd:bars,loopOn:true});
+ Object.assign(set.tempoMap[0],meter,{bpm});
  parts.forEach(({name,kind,notes},track)=>{
-  const [voice,vol]=voices.get(name),id='tr_'+uid(),drum=kind==='drum';
+  const voice=roles[track],vol=volumes[voice],id='tr_'+uid(),drum=kind==='drum';
   const tr={...structuredClone(templates[drum?1:0]),id,name,vol,arm:false,devices:[],sendA:0,sendB:0,color:apNewTrackColor(track)};
   if(drum)set.drumRacks[id]=makeDefaultDrumRack();
   else{
@@ -65697,9 +65688,13 @@ function revealAcademyClip(c,start){
   if(x<ts.scrollLeft||x>ts.scrollLeft+ts.clientWidth-32)ts.scrollLeft=Math.max(0,x-32);
 }
 window.vdAcademyTools={
+ kitNames:()=>DEFAULT_PAD_DEF.filter(p=>[36,38,42].includes(p.note)).map(p=>[p.note,p.name]),
  endTheoryDrag(){cancelLessonHint();hideDropHintPill();},
  async previewTheory(score){
-  const set=academySet(score),oc=new OfflineAudioContext(2,Math.ceil(44100*240*set.bars/set.bpm),44100);
+  const set=academySet(score);
+  const length=set.bars*4*set.tsNum/set.tsDen;
+  const beats=score.exercise&&Number.isFinite(score.beats)?clamp(score.beats,.0625,length):length;
+  const oc=new OfflineAudioContext(2,Math.ceil(44100*60*beats/set.bpm),44100);
   for(const c of set.clips){
    const tr=set.tracks[c.track],gain=oc.createGain();
    gain.gain.value=tr.vol;gain.connect(oc.destination);
@@ -65714,7 +65709,7 @@ window.vdAcademyTools={
   // Local autosave can clear the dirty flag without a portable copy.
   const choice=await window.vdDialog.custom({
    title:'¿Crear un proyecto nuevo?',confirmText:'Crear proyecto',icon:'warn',
-   subtitle:set.name+' · '+set.bpm+' BPM · 4/4 · '+set.bars+' compases · '+set.tracks.map(t=>t.name).join(', '),
+   subtitle:set.name+' · '+set.bpm+' BPM · '+set.tsNum+'/'+set.tsDen+' · '+set.bars+(set.bars===1?' compás · ':' compases · ')+set.tracks.map(t=>t.name).join(', '),
    message:'Se cerrará «'+current.name+'» y se sustituirán la sesión local y su historial. Este cambio no se puede deshacer.',
    fields:[{key:'backup',type:'checkbox',label:'Descargar una copia del proyecto actual (.vdaw.json) antes de continuar',value:!!(current.tracks.length||current.clips.length||isProjectDirty())}]
   });
@@ -65731,18 +65726,18 @@ window.vdAcademyTools={
  },
  insertTheory(score,start=0){
   academyStopped();
-  const {bars,title}=score,parts=academyParts(score,start);
+  const {bars,title}=score,parts=academyParts(score,start),meter=academyMeter(score);
   for(let bar=Math.floor(start);bar<start+bars;bar++){
    const m=getTimeSigMetrics(P,bar);
-   if(m.tsNum!==4||m.tsDen!==4)throw Error('Elige una sección en 4/4 para conservar el ritmo del ejemplo.');
+   if(m.tsNum!==meter.tsNum||m.tsDen!==meter.tsDen)throw Error('Elige una sección en '+meter.tsNum+'/'+meter.tsDen+' para conservar el ritmo del ejemplo.');
   }
   let c;
-  if(score.production){
+  if(score.production||score.exercise){
    const set=academySet(score,parts),offset=P.tracks.length;
    stopPerformanceInputs();pushHistory();
    P.tracks.push(...set.tracks);
    Object.assign(P.serumStates,set.serumStates);Object.assign(P.drumRacks,set.drumRacks);
-   for(const clip of set.clips){clip.track+=offset;clip.start=start;P.clips.push(clip);c=clip}
+   for(const clip of set.clips){clip.track+=offset;clip.start=start;clip.tsNum=meter.tsNum;clip.tsDen=meter.tsDen;P.clips.push(clip);c=clip}
   }else{
    parts.forEach(({name,kind,notes},i)=>{
     addTrack(kind,{batch:true,skipClip:true,skipHistory:i>0});

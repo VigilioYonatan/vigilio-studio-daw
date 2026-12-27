@@ -34,3 +34,9 @@ Prueba un acierto, un fallo, reintento y reapertura. Verifica la primera y la ú
 Para el cierre, coteja cada objetivo con una ficha y una tarea. Prueba una capa y el conjunto, tanto desde el botón como por arrastre cuando estén disponibles. Registra lo que pasó y lo que queda sin verificar.
 
 En los proyectos de Teoría ejecuta también `node tools/test-academy-drag.cjs`. Contrasta el gráfico con el MIDI por altura, inicio, duración y velocidad. Prueba arrastre, inserción, cancelación, copia de la sesión anterior y creación con tempo modificado. Comprueba el mapa de tempo, compás, loop, inicio, timbres y selección aislada. Verifica que la escucha funcione sin modificar el proyecto y que el texto corresponda a los eventos reales, incluidos silencios y cambios de vuelta.
+
+## Vistas de práctica
+
+En Teoría, `chart` representa A/B y Mi versión. `preview` enseña notas de ejemplos y `mapStudy` muestra el arreglo. `vigilio-performance.js` comparte divisiones, familias de batería, rótulos y velocidad con Studio. `lessonScore` adapta las filas a MIDI. `academySet` prepara instrumentos aislados. Revisa también la conexión protegida del iframe en `academy.js`. Evita deducir el timbre de una nota por su número MIDI, ya que C2 puede ser un bombo o una tecla.
+
+Ejecuta `node tools/test-academy-devices.cjs`. Verifica las dos versiones de cada clase básica, alineación, paleta, pads e intensidad, inserción con silencios, tresillos y rechazo de compases incompatibles. Añade una inspección visual a 320 px y escritorio. Mide por separado tiempo de preparación y fluidez durante la escucha.

@@ -5,6 +5,8 @@ Parte de lo que el alumno necesita distinguir. Usa una vista principal, controle
 | Tema | Vista útil | Acción y comprobación |
 | --- | --- | --- |
 | Ritmo y compás | Pulsos, subdivisiones y acentos | Cuenta seis corcheas. Alterna 2 + 2 + 2 y 3 + 3 manteniendo su duración. Identifica dónde vuelve el apoyo. |
+| Batería | Drum Rack con nombres reales, filas por pad, velocidad, regla y pasos | Aísla la caja, quita un hi-hat y comprueba que el ataque desaparece al insertar. Evita representar K, S y H como una melodía. |
+| Arrangement | Clips por pista, compases alineados y vista de notas | Alterna Todo y una pista. Localiza el primer ataque y comprueba el silencio anterior en el clip. |
 | Altura y alteraciones | Teclado con teclas vecinas y flechas | Desde Do sube un semitono a Do♯. Desde Re baja uno a Re♭. Destaca la misma tecla negra en ambos recorridos. Prueba después Mi–Fa. |
 | Lectura y armadura | Pentagrama de cinco líneas con clave y alteraciones colocadas | Mantén la clave de Sol. Cambia de Do mayor a Sol mayor. Señala Fa♯ en la quinta línea y comprueba qué pasa con Fa en otra octava. |
 | Intervalos y tríadas | Teclado, grados o Piano Roll con nombres y rejilla | Mantén Do y Sol. Baja Mi a Mi♭, escucha las notas solas y juntas e identifica qué parte cambió. |

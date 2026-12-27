@@ -26,10 +26,15 @@ assert.ok(Number.isFinite(duration)&&duration>=2000);
   const clips=()=>p.evaluate(()=>VigilioDAW.getProject().clips.map(c=>[c.track,c.start,c.len,c.notes]));
   const score=await clips();
   assert.ok(score.every(([track,start,len,notes],i)=>track===i&&start>=0&&len===4&&notes.length>0));
-  assert.deepEqual(await p.evaluate(()=>VigilioDAW.getProject().tracks.map(t=>t.name)),['Batería','Bajo','Fondo','Melodía']);
+  assert.deepEqual(await p.evaluate(()=>VigilioDAW.getProject().tracks.map(t=>t.name)),['Drums','Bass','Pad','Melody']);
   assert.equal(await p.locator('#vdLearn #mini').innerText(),'+');
   await p.waitForSelector('#vdRollCanvas');
   assert.equal(await p.isVisible('#vdMainInstrument'),false);
+  // The exercise now starts with clean channels. Add a real effect before
+  // testing whether instrument-only mode hides and restores the chain.
+  await p.click('#vdSideTabLib');
+  await p.click('[data-libscope="dev"]');
+  await p.click('#vdLibList [data-devbrow="eq8"] button');
   await p.click('#vdTabDevSerum');
   await p.waitForSelector('#vdMainInstrument');
   await p.click('#vdMainInstrument');

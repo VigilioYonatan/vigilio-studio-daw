@@ -1,4 +1,4 @@
-<!-- Academy v295 -->
+<!-- Academy v296 -->
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
@@ -235,8 +235,11 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 .tvStudy svg{display:block;width:100%;height:26px;margin-top:3px}
 .tvUse{border-left:2px solid var(--mint);padding-left:10px;margin:12px 0;font-size:13px}
 .tvUse small{display:block;margin:3px 0}
-.tvStudy .filled{background:#245166;color:#eeffff}
-.tvStudy>div:nth-child(even) .filled:not(.tvPlaying){background:#3e4167}
+.tvStudy b{border-left:3px solid var(--clip);background:var(--ruler);color:var(--textHi)}
+.tvStudy span{background:var(--prBlack);color:var(--textHi)}
+.tvStudy .filled{background:linear-gradient(var(--clip) 0 17px,color-mix(in srgb,var(--clip) 12%,var(--prBlack)) 17px);color:#101725;padding-top:1px;font-weight:bold}
+.tvStudy .filled svg{color:var(--textHi)}
+.tvStudy .tvPlaying svg{color:inherit}
 .tvPreview{display:grid;grid-template-columns:59px minmax(var(--span),1fr);grid-template-rows:23px auto;isolation:isolate;overflow:auto;max-height:370px;width:100%;min-width:0;border:1px solid #32425a;border-radius:7px;background:#0c111b;font:11px/1.2 monospace;font-variant-numeric:tabular-nums;overscroll-behavior-x:contain}
 .tvCorner,.tvRuler{position:sticky;top:0;background:#111a27;z-index:3;display:flex;align-items:center;color:#9cb1c7}
 .tvCorner{left:0;justify-content:center;color:var(--mint);z-index:4}
@@ -294,6 +297,35 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 .tvGoal{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;border-bottom:1px solid var(--line)}
 .tvGoal input{width:18px;flex:none}
 @media(pointer:coarse){#visualCourse :is(button,select){min-height:40px}#visualCourse .tvCells button{min-height:34px}}
+/* Compact Studio device views */
+:root{--prWhite:#1b2030;--prBlack:#0e1119;--ruler:#101722;--textHi:#e2ebff;--accent:#48bcff;--pianoBarLine:#71839c;--pianoBeatLine:#445267;--pianoSubLine:#2b3545}
+#roll,.tvPreview{background:var(--prBlack);border:1px solid var(--pianoBeatLine);border-radius:6px}
+#roll{isolation:isolate;display:grid;grid-template-columns:max-content;align-items:start}
+#roll[hidden],#strip[hidden]{display:none!important}
+#roll>svg,.rollNames{grid-area:1/1}
+.rollNames{position:sticky;left:0;z-index:2;background:var(--ruler);color:var(--textHi);border-right:1px solid var(--pianoBeatLine);font:600 11px ui-monospace,monospace;pointer-events:none}
+.rollNames span{display:flex;align-items:center;justify-content:space-between;padding-left:5px;border-bottom:1px solid var(--pianoSubLine);box-sizing:border-box;white-space:nowrap}
+.rollNames span.key::after{content:'';width:18px;height:100%;background:#e3e7ed}
+.rollNames span.sharp::after{background:linear-gradient(to right,#10121b 68%,#b2bac8 68%)}
+.rollNames span.lit,.rollNames span.lit:after{background:var(--accent);color:#08111d}
+#roll g:focus rect,#roll g.lit rect:not(:first-child){stroke:var(--textHi);stroke-width:1.5}
+#head,.tvHead{background:var(--textHi)}
+#strip .vd-pad{flex:1;min-width:78px;background:var(--prWhite);color:var(--textHi);border:1px solid var(--pianoBeatLine);border-top:3px solid var(--family);padding:6px 4px;font-size:12px;min-height:44px}
+.vd-pad b,.vd-pad small{display:block;line-height:1.35}
+.vd-pad small{font:10px monospace;margin-top:3px}
+.vd-drum-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;background:var(--family)}
+[data-drum-family=kick]{--family:#55caff}
+[data-drum-family=snare]{--family:#ffb562}
+[data-drum-family=hat]{--family:#70e6bc}
+#strip .vd-pad.lit{background:var(--family);color:#08111d}
+.tvCorner,.tvRuler,.tvPitches,.tvPitch{background:var(--ruler);color:var(--textHi)}
+.tvRuler span,.tvPitch,.tvLane{border-color:var(--pianoSubLine)}
+.tvRuler .bar,.tvPitch.black{color:var(--textHi)}
+.tvLane{background:var(--prWhite)}.tvLane.black{background:var(--prBlack)}
+.tvGrid{background:linear-gradient(90deg,var(--pianoBarLine) 1px,transparent 1px) 0 0/calc(4 * var(--beat)) 100%,linear-gradient(90deg,var(--pianoBeatLine) 1px,transparent 1px) 0 0/var(--beat) 100%,linear-gradient(90deg,var(--pianoSubLine) 1px,transparent 1px) 0 0/calc(var(--beat) / 4) 100%}
+.tvPreview.kit{grid-template-columns:88px minmax(var(--span),1fr)}
+.tvPreview.kit .tvPitch:after{display:none}
+.tvPreview.kit .tvPitch{font:600 11px system-ui}
 </style>
 <main>
 <header><strong><b>V</b> &nbsp; Vigilio Academy &nbsp; / &nbsp; Teoría musical</strong><small id="total"></small></header>
@@ -327,7 +359,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 <p>En la primera, del cuatro al UNO pasa un segundo. En la segunda pasan dos. ¿Cayó tu pie antes del segundo UNO? Esa espera extra rompe el conteo.</p>
 <h2>6 · Prueba con una batería</h2>
 <p>El Kick toca en 1 y 3. El Snare responde en 2 y 4. El hi-hat toca dos veces por pulso, en corcheas constantes.</p>
-<div class="row"><button id="beatKit">▶ Batería</button><button id="kitStop">■ Detener</button></div>
+<div class="row"><button id="beatKit">▶ Drums</button><button id="kitStop">■ Detener</button></div>
 <p>Cuenta «UNO y dos y tres y cuatro y». Cada «y» coincide con el segundo hi-hat del pulso. El Snare destaca el 2 y el 4, algo habitual en pop y rock. El UNO sigue junto al primer Kick.</p>
 <details><summary>Repasar los seis conceptos</summary>
 <p><b>Pulso</b> · Golpe regular que marca el tiempo.<br><b>Compás</b> · Grupo de pulsos que se repite.<br><b>Primer tiempo</b> · Inicio de cada compás.<br><b>Acento</b> · Énfasis en un sonido o tiempo.<br><b>Downbeat</b> · Nombre inglés del primer tiempo.<br><b>BPM</b> · Pulsos por minuto, la velocidad de referencia.</p></details>
@@ -360,9 +392,9 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 <table><thead><tr><th>Parte</th><th>Prueba esto</th></tr></thead><tbody>
 <tr><th>Piano</th><td>Toca más suave el final de una frase.</td></tr>
 <tr><th>Hi-hats</th><td>Alterna golpes fuertes y suaves para dar movimiento.</td></tr>
-<tr><th>Batería</th><td>Destaca el Snare en 2 y 4.</td></tr>
-<tr><th>Bajo</th><td>Marca el UNO y suaviza las respuestas.</td></tr>
-<tr><th>Melodía</th><td>Resalta la nota que quieres que se recuerde.</td></tr>
+<tr><th>Drums</th><td>Destaca el Snare en 2 y 4.</td></tr>
+<tr><th>Bass</th><td>Marca el UNO y suaviza las respuestas.</td></tr>
+<tr><th>Melody</th><td>Resalta la nota que quieres que se recuerde.</td></tr>
 <tr><th>Sintetizador</th><td>Compara si cambia la intensidad, el timbre o ambos según el sonido elegido.</td></tr>
 </tbody></table>
 <p>En el Piano Roll del DAW selecciona los golpes suaves. Abre <b>Humanizar ▾</b>, elige la selección y pulsa <b>Solo Velocity</b> para variar su fuerza sin moverlos en el tiempo. Deja fuera los acentos que quieras conservar.</p>
@@ -388,7 +420,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 <output id="kitTotal"></output>
 <div class="row"><button class="go" id="kitMix">▶ Mezcla</button><button id="kitHalt">■ Detener</button></div>
 <div class="row"><button id="kitReset">Restaurar ejemplo</button><button id="kitClear">Vaciar</button></div>
-<output id="kitStatus"></output>
+<div id="kitTransfer" hidden></div><output id="kitStatus"></output>
 <p><b>Reto de oído</b> · Escucha el Kick solo. Vuelve a la mezcla y di «BUM» con él. Repite con «PA» y «TS» sin perder el pulso.</p>
 <p><b>Reto de creación</b> · Restaura el ejemplo y quita los cuatro Hi-Hats marcados con «y». ¿Cuántos ataques quedan? Compruébalo en el contador y escucha qué espacio queda entre los pulsos.</p>
 <h2>4 · ¿Por qué Grid 1/8?</h2>
@@ -541,7 +573,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 <p id="listen" role="status"></p>
 <div id="hidden" hidden>Escucha sin mirar las notas</div>
 <div id="visual" hidden></div><div id="roll"></div><div id="strip" aria-label="Explorar los sonidos"></div>
-<p id="legend" class="soft"></p>
+<p id="legend" class="soft"></p><div id="rollTransfer" hidden></div>
 <div class="row">
 <label>Tempo <input id="tempo" type="number" min="40" max="220" step="1"> BPM</label>
 <label>Timbre <select id="tone"><option>Seno</option><option selected>Tecla</option><option>Cuerda</option></select></label>
@@ -1003,10 +1035,10 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
    ],
    [
     "¿Para qué se utiliza la clave de Fa?",
-    "<p><b>Piano · </b>Habitualmente se utiliza para escribir las notas graves que toca la mano izquierda, aunque cualquiera de las manos puede tocar notas de ambas claves.</p><p><b>Bajo eléctrico · </b>Permite escribir líneas de bajo que sostienen el ritmo y la armonía de una canción.</p><p><b>Violonchelo · </b>Utiliza habitualmente la clave de Fa para su registro grave y medio.</p><p><b>Contrabajo · </b>Proporciona profundidad y fundamento armónico en conjuntos musicales. Habitualmente suena una octava por debajo de lo escrito.</p><p>La clave de Fa no está limitada a un instrumento específico. Su utilidad consiste en facilitar la escritura y lectura de registros graves.</p>"
+    "<p><b>Piano · </b>Habitualmente se utiliza para escribir las notas graves que toca la mano izquierda, aunque cualquiera de las manos puede tocar notas de ambas claves.</p><p><b>Electric Bass · </b>Permite escribir líneas de Bass que sostienen el ritmo y la armonía de una canción.</p><p><b>Violonchelo · </b>Utiliza habitualmente la clave de Fa para su registro grave y medio.</p><p><b>Contrabajo · </b>Proporciona profundidad y fundamento armónico en conjuntos musicales. Habitualmente suena una octava por debajo de lo escrito.</p><p>La clave de Fa no está limitada a un instrumento específico. Su utilidad consiste en facilitar la escritura y lectura de registros graves.</p>"
    ],
    [
-    "Crea tu primer motivo de bajo",
+    "Crea tu primer motivo de Bass",
     "<p>Vamos a conectar esta lección con lo que aprendiste anteriormente sobre ritmo, altura y Piano Roll.</p><p>Construye una secuencia de cuatro notas graves y escucha cómo funciona como motivo musical.</p><p>Prueba estos tres motivos originales:</p><div class=\"tvTable\"><table><tr><td>Motivo</td><td>Notas</td><td>Sensación posible</td></tr><tr><td>A</td><td>Do3 – Fa3 – Sol3 – Do3</td><td>Estabilidad y retorno</td></tr><tr><td>B</td><td>Fa3 – Sol3 – La3 – Do4</td><td>Ascenso</td></tr><tr><td>C</td><td>Do4 – La3 – Sol3 – Fa3</td><td>Descenso</td></tr></table></div><p>El simulador utiliza corcheas de duración fija y una sola nota por columna para simplificar la composición.</p>"
    ],
    [
@@ -1014,8 +1046,8 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
     "<p>Identifica la nota que aparece en el pentagrama. Utiliza Fa3 como referencia mental.</p><p>Intenta conseguir diez aciertos consecutivos sin consultar las tablas anteriores.</p>"
    ],
    [
-    "Nivel senior: la función musical del bajo",
-    "<p>Hasta ahora hemos estudiado la clave de Fa como sistema de lectura. Pero los sonidos graves también cumplen funciones fundamentales dentro de una composición.</p><p>Una línea de bajo puede proporcionar:</p><p>• <strong>Fundamento armónico:</strong> ayuda a establecer los acordes y centros tonales.</p><p>• <strong>Estabilidad rítmica:</strong> puede reforzar los pulsos importantes.</p><p>• <strong>Dirección musical:</strong> conecta diferentes regiones armónicas.</p><p>• <strong>Contraste de registros:</strong> deja espacio para que destaque la melodía.</p><p>• <strong>Movimiento independiente:</strong> puede formar su propia melodía y no limitarse a acompañar.</p><p>La clave de Fa facilita la lectura de estas líneas, aunque no todas las notas escritas en ella cumplen necesariamente una función de bajo.</p>"
+    "Nivel senior: la función musical del Bass",
+    "<p>Hasta ahora hemos estudiado la clave de Fa como sistema de lectura. Pero los sonidos graves también cumplen funciones fundamentales dentro de una composición.</p><p>Una línea de Bass puede proporcionar:</p><p>• <strong>Fundamento armónico:</strong> ayuda a establecer los acordes y centros tonales.</p><p>• <strong>Estabilidad rítmica:</strong> puede reforzar los pulsos importantes.</p><p>• <strong>Dirección musical:</strong> conecta diferentes regiones armónicas.</p><p>• <strong>Contraste de registros:</strong> deja espacio para que destaque la melodía.</p><p>• <strong>Movimiento independiente:</strong> puede formar su propia melodía y no limitarse a acompañar.</p><p>La clave de Fa facilita la lectura de estas líneas, aunque no todas las notas escritas en ella cumplen necesariamente una función de Bass.</p>"
    ]
   ],
   "quiz": [
@@ -1098,7 +1130,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
    "Reconozco las cuatro notas de los espacios.",
    "Comprendo la conexión entre ambas claves mediante Do4.",
    "Identifico diez notas consecutivas sin ayuda.",
-   "Creo y escucho mi propio motivo de bajo."
+   "Creo y escucho mi propio motivo de Bass."
   ],
   "idea": "La clave de Sol y la clave de Fa no son dos sistemas musicales independientes. Son dos ventanas hacia el mismo universo de alturas. El Do central las conecta y te permite comprender el teclado como un espacio musical continuo, desde los sonidos más graves hasta los más agudos."
  },
@@ -1973,7 +2005,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
    ],
    [
     "Estudio en tres secciones",
-    "<p>Escucha verso, tensión y estribillo por separado. Aísla el bajo y los acordes antes de cantar la melodía. Las tres formas son recursos que puedes alternar en la misma pieza.</p>"
+    "<p>Escucha verso, tensión y estribillo por separado. Aísla el Bass y los acordes antes de cantar la melodía. Las tres formas son recursos que puedes alternar en la misma pieza.</p>"
    ],
    [
     "Reconoce de oído",
@@ -2015,7 +2047,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
     2
    ]
   ],
-  "idea": "Escucha verso, tensión y estribillo por separado. Aísla el bajo y los acordes antes de cantar la melodía. Las tres formas son recursos que puedes alternar en la misma pieza."
+  "idea": "Escucha verso, tensión y estribillo por separado. Aísla el Bass y los acordes antes de cantar la melodía. Las tres formas son recursos que puedes alternar en la misma pieza."
  },
  {
   "steps": [
@@ -2073,7 +2105,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
   "steps": [
    [
     "Dónde descansa la frase",
-    "<p>La tónica es el centro de reposo. No hace falta empezar ni terminar siempre en ella. En Do mayor el Si funciona como sensible. Bajo, acordes, acentos y duración ayudan a establecer qué nota sentimos como centro.</p>"
+    "<p>La tónica es el centro de reposo. No hace falta empezar ni terminar siempre en ella. En Do mayor el Si funciona como sensible. Bass, acordes, acentos y duración ayudan a establecer qué nota sentimos como centro.</p>"
    ],
    [
     "Compara los ejemplos",
@@ -2231,7 +2263,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
    ],
    [
     "Busca los grados 1, 3 y 5",
-    "<p>Prueba 1, 3 y 5 desde Do y desde Fa. Cambian los nombres, permanece 4 + 3. Después lleva I–V–vi–IV de Do a Sol y escucha el bajo.</p>"
+    "<p>Prueba 1, 3 y 5 desde Do y desde Fa. Cambian los nombres, permanece 4 + 3. Después lleva I–V–vi–IV de Do a Sol y escucha el Bass.</p>"
    ],
    [
     "Reconoce de oído",
@@ -2273,7 +2305,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
     0
    ]
   ],
-  "idea": "Prueba 1, 3 y 5 desde Do y desde Fa. Cambian los nombres, permanece 4 + 3. Después lleva I–V–vi–IV de Do a Sol y escucha el bajo."
+  "idea": "Prueba 1, 3 y 5 desde Do y desde Fa. Cambian los nombres, permanece 4 + 3. Después lleva I–V–vi–IV de Do a Sol y escucha el Bass."
  },
  {
   "steps": [
@@ -2283,7 +2315,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
    ],
    [
     "Compara los ejemplos",
-    "<p>Compara A, B y el error C. Adapta el registro a una voz o transporta el bajo junto con la melodía. Si solo mueves una nota cambias los intervalos vecinos.</p>"
+    "<p>Compara A, B y el error C. Adapta el registro a una voz o transporta el Bass junto con la melodía. Si solo mueves una nota cambias los intervalos vecinos.</p>"
    ],
    [
     "Reconoce de oído",
@@ -2294,7 +2326,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
    "Calculo el desplazamiento",
    "Detecto la nota incorrecta",
    "Conservo el ritmo",
-   "Transporto el bajo"
+   "Transporto el Bass"
   ],
   "quiz": [
    [
@@ -2325,7 +2357,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
     1
    ]
   ],
-  "idea": "Compara A, B y el error C. Adapta el registro a una voz o transporta el bajo junto con la melodía. Si solo mueves una nota cambias los intervalos vecinos."
+  "idea": "Compara A, B y el error C. Adapta el registro a una voz o transporta el Bass junto con la melodía. Si solo mueves una nota cambias los intervalos vecinos."
  },
  {
   "steps": [
@@ -2446,40 +2478,40 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
   "steps": [
    [
     "Tres trabajos distintos",
-    "<p>El bajo grave sostiene el ritmo y aquí toca las raíces Do–Sol–La–Fa. El fondo mantiene los acordes C, G, Am y F. La melodía se mueve por encima. Pulsa Solo para aislar una capa y compara las duraciones y registros.</p>"
+    "<p>El Bass grave sostiene el ritmo y aquí toca las raíces Do–Sol–La–Fa. El Pad mantiene los acordes C, G, Am y F. La melodía se mueve por encima. Pulsa Solo para aislar una capa y compara las duraciones y registros.</p>"
    ],
    [
     "¿Qué queda sin la melodía?",
-    "<p>Escucha las tres capas. Silencia la melodía y tararea su inicio Mi–Sol–La–Sol. ¿Reconoces todavía el recorrido de los acordes? Recupera la melodía y luego quita el bajo. Observa qué cambia en el peso de la música.</p>"
+    "<p>Escucha las tres capas. Silencia la melodía y tararea su inicio Mi–Sol–La–Sol. ¿Reconoces todavía el recorrido de los acordes? Recupera la melodía y luego quita el Bass. Observa qué cambia en el peso de la música.</p>"
    ],
    [
     "Del verso al estribillo",
-    "<p>Prueba bajo eléctrico o subgrave en el verso con un fondo de piano, cuerdas o pad. Añade un lead al estribillo. Quita el bajo en el puente y reúne las capas al volver. Para editarlas por separado, inserta cada Solo desde el mismo compás.</p>"
+    "<p>Prueba Electric Bass o subgrave en el verso con un Pad de piano, cuerdas o pad. Añade un lead al estribillo. Quita el Bass en el puente y reúne las capas al volver. Para editarlas por separado, inserta cada Solo desde el mismo compás.</p>"
    ]
   ],
   "goals": [
    "Identifico las raíces graves",
-   "Oigo el fondo sostenido",
+   "Oigo el Pad sostenido",
    "Tarareo la melodía sin escucharla",
    "Construyo contraste retirando una capa"
   ],
-  "idea": "Escucha las tres capas. Silencia la melodía y tararea su inicio Mi–Sol–La–Sol. ¿Reconoces todavía el recorrido de los acordes? Recupera la melodía y luego quita el bajo. Observa qué cambia en el peso de la música.",
+  "idea": "Escucha las tres capas. Silencia la melodía y tararea su inicio Mi–Sol–La–Sol. ¿Reconoces todavía el recorrido de los acordes? Recupera la melodía y luego quita el Bass. Observa qué cambia en el peso de la música.",
   "quiz": [
    [
     "¿Qué capa suele ocupar el registro más grave?",
     [
-     "Melodía",
-     "Bajo",
-     "Fondo"
+     "Melody",
+     "Bass",
+     "Pad"
     ],
     1
    ],
    [
     "¿Qué capa aporta aquí los acordes?",
     [
-     "Fondo",
-     "Bajo",
-     "Melodía"
+     "Pad",
+     "Bass",
+     "Melody"
     ],
     0
    ],
@@ -2487,7 +2519,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
     "¿Qué sigue sonando si retiras la melodía del conjunto?",
     [
      "Solo silencio",
-     "Bajo y armonía",
+     "Bass y armonía",
      "Solo la voz"
     ],
     1
@@ -2631,11 +2663,11 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
   "steps": [
    [
     "Prepara la escucha",
-    "<p>Construye ocho compases en Do menor. Cuenta cuatro pulsos. El bombo anticipado cae entre los pulsos 3 y 4 y la caja marca 2 y 4.</p>"
+    "<p>Construye ocho compases en Do menor. Cuenta cuatro pulsos. El Kick anticipado cae entre los pulsos 3 y 4 y la Snare marca 2 y 4.</p>"
    ],
    [
     "Construye por capas",
-    "<p>Empieza con batería y bajo. Añade Mi♭ para definir el modo menor y deja espacio después del motivo. En la segunda vuelta cambia el contorno.</p>"
+    "<p>Empieza con Drums y Bass. Añade Mi♭ para definir el modo menor y deja espacio después del motivo. En la segunda vuelta cambia el contorno.</p>"
    ],
    [
     "Compara y termina",
@@ -2686,7 +2718,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
   "steps": [
    [
     "Prepara la escucha",
-    "<p>Elige tempo y tónica. Cuenta 4/4 y escucha la batería sola. Compara una nota grave con la misma altura una octava arriba. Usa las filas del piano para medir semitonos y recuerda que la clave indica la altura escrita.</p>"
+    "<p>Elige tempo y tónica. Cuenta 4/4 y escucha la pista Drums sola. Compara una nota grave con la misma altura una octava arriba. Usa las filas del piano para medir semitonos y recuerda que la clave indica la altura escrita.</p>"
    ],
    [
     "Construye por capas",
@@ -2694,7 +2726,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
    ],
    [
     "Compara y termina",
-    "<p>Alterna A y B. Tararea antes de mirar. Cambia entre 4, 8 y 16 compases. Transporta el conjunto a Re, comprueba que la batería no cambia y lleva las capas al arreglo.</p>"
+    "<p>Alterna A y B. Tararea antes de mirar. Cambia entre 4, 8 y 16 compases. Transporta el conjunto a Re, comprueba que la pista Drums no cambia y lleva las capas al arreglo.</p>"
    ]
   ],
   "goals": [
@@ -2703,7 +2735,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
    "Distingo pregunta y respuesta",
    "Comparo dos versiones y justifico el cierre"
   ],
-  "idea": "Alterna A y B. Tararea antes de mirar. Cambia entre 4, 8 y 16 compases. Transporta el conjunto a Re, comprueba que la batería no cambia y lleva las capas al arreglo.",
+  "idea": "Alterna A y B. Tararea antes de mirar. Cambia entre 4, 8 y 16 compases. Transporta el conjunto a Re, comprueba que la pista Drums no cambia y lleva las capas al arreglo.",
   "quiz": [
    [
     "¿Qué dura media negra en 4/4?",
@@ -2729,7 +2761,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
     "¿Qué hace Si natural antes de Do?",
     [
      "Cambia el tempo",
-     "Duplica el bajo",
+     "Duplica el Bass",
      "Funciona como sensible"
     ],
     2,
@@ -2741,7 +2773,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
   "steps": [
    [
     "Prepara la escucha",
-    "<p>Conserva una voz común entre acordes. Aísla el fondo y reconoce las inversiones por la nota inferior.</p>"
+    "<p>Conserva una voz común entre acordes. Aísla el Pad y reconoce las inversiones por la nota inferior.</p>"
    ],
    [
     "Construye por capas",
@@ -2749,7 +2781,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
    ],
    [
     "Compara y termina",
-    "<p>Repite en otra tonalidad y compara el intervalo entre las voces. Revisa el papel del bajo antes de dar por terminada la frase.</p>"
+    "<p>Repite en otra tonalidad y compara el intervalo entre las voces. Revisa el papel del Bass antes de dar por terminada la frase.</p>"
    ]
   ],
   "goals": [
@@ -2758,17 +2790,17 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
    "Distingo pregunta y respuesta",
    "Comparo dos versiones y justifico el cierre"
   ],
-  "idea": "Repite en otra tonalidad y compara el intervalo entre las voces. Revisa el papel del bajo antes de dar por terminada la frase.",
+  "idea": "Repite en otra tonalidad y compara el intervalo entre las voces. Revisa el papel del Bass antes de dar por terminada la frase.",
   "quiz": [
    [
     "¿Qué define la inversión?",
     [
-     "El bajo del acorde",
+     "El Bass del acorde",
      "El tempo",
      "El volumen"
     ],
     0,
-    "Respuesta · El bajo del acorde"
+    "Respuesta · El Bass del acorde"
    ],
    [
     "¿Qué añade Sol7 a Sol mayor?",
@@ -2796,7 +2828,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
   "steps": [
    [
     "Prepara la escucha",
-    "<p>Abre el registro y escucha la novena sobre Fa. Retira el bajo y comprueba qué nota define la raíz.</p>"
+    "<p>Abre el registro y escucha la novena sobre Fa. Retira el Bass y comprueba qué nota define la raíz.</p>"
    ],
    [
     "Construye por capas",
@@ -2855,7 +2887,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
    ],
    [
     "Construye por capas",
-    "<p>Aísla el bajo y reconoce el paso intermedio que conecta Fa y Sol. Después devuelve la melodía y localiza la respuesta desplazada.</p>"
+    "<p>Aísla el Bass y reconoce el paso intermedio que conecta Fa y Sol. Después devuelve la melodía y localiza la respuesta desplazada.</p>"
    ],
    [
     "Compara y termina",
@@ -2959,6 +2991,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
  }
 ]
 </script>
+<script src="./vigilio-performance.js"></script>
 <script id="scores" type="text/plain">
 @base|Básico|Del sonido a tu primer motivo
 base-1|Vibración y altura|Cuando algo vibra más veces por segundo, percibes un sonido más agudo. Compara dos sonidos de igual duración. Moverte hacia arriba en el dibujo sube la altura.|C3 C3 C3 C3|C3 C4 C3 C4|Canta la segunda altura antes de repetirla. Evita subir el volumen para buscar una nota más aguda.||Una vibración por segundo equivale a un hercio (Hz). Toca Do3 y luego Do4. El segundo suena más agudo porque vibra el doble de rápido.
@@ -2969,7 +3002,7 @@ base-5|Compás y primer tiempo|Un compás agrupa pulsos. En el 4/4 que usaremos 
 base-6|Figuras y subdivisión|En 4/4 una negra ocupa un pulso, una blanca dos y una redonda cuatro. Dos corcheas o cuatro semicorcheas caben en un pulso. Observa el ancho de los bloques.|C:2 C:2|C C:.5 C:.5 C:.25 C:.25 C:.25 C:.25 C|Cuenta cuatro pulsos mientras cambia la cantidad de ataques. Prueba la redonda para oír una nota que ocupa el compás entero.||Mantén el pie a la misma velocidad. Entre dos pasos caben una negra, dos corcheas o cuatro semicorcheas. Cada grupo dura un pulso en 4/4.
 base-7|Silencios y espacio|Un silencio dura tiempo medible. Si retiras un ataque, el siguiente puede conservar su posición. En el dibujo el hueco del tercer pulso deja respirar el final.|C C C C|C C r C|Di el tercer pulso en voz baja y vuelve en el cuarto. Evita adelantar el regreso.||Un silencio reserva tiempo. Toca en 1 y 2, cuenta el 3 sin tocar y vuelve en 4. Si omites la cuenta, entrarás un pulso antes.
 base-8|Acentos musicales|Un acento es una nota que destaca frente a las demás. Puedes crearlo tocando esa nota con más fuerza sin cambiar su altura ni alargarla.|C!80 C!80 C!80 C!80 C!80 C!80 C!80 C!80|C!110 C!50 C!50 C!50 C!110 C!50 C!50 C!50|Aprende a reconocer los golpes fuertes y a mover el acento con Velocity sin cambiar el pulso.|90|Acentuar es destacar un golpe. Da cuatro palmadas a la misma velocidad y toca la primera más fuerte. Así se oye dónde comienza el grupo.
-base-9|Reconocer la batería|Un beat es un patrón rítmico. En esta clase vas a construirlo con tres sonidos que pueden tocar por separado o al mismo tiempo.|K S K S|K r K r/r S r S/H:.5 H:.5 H:.5 H:.5 H:.5 H:.5 H:.5 H:.5|Distingue Kick, Snare y Closed Hi-Hat de oído. Aprende a seguir uno mientras suenan los tres.|90|Sigue el golpe grave del bombo en 1 y 3, y el golpe seco de la caja en 2 y 4. El hi-hat metálico toca dos veces por pulso en este patrón.
+base-9|Reconocer la pista Drums|Un beat es un patrón rítmico. En esta clase vas a construirlo con tres sonidos que pueden tocar por separado o al mismo tiempo.|K S K S|K r K r/r S r S/H:.5 H:.5 H:.5 H:.5 H:.5 H:.5 H:.5 H:.5|Distingue Kick, Snare y Closed Hi-Hat de oído. Aprende a seguir uno mientras suenan los tres.|90|Sigue el golpe grave del Kick en 1 y 3, y el golpe seco de la Snare en 2 y 4. El hi-hat metálico toca dos veces por pulso en este patrón.
 base-10|Binario y ternario|Puedes partir un pulso en dos o tres trozos iguales. Un tresillo reparte tres ataques en el tiempo que aquí ocupan dos corcheas. La referencia grave sigue igual.|K K K K/H:.5 H:.5 H:.5 H:.5 H:.5 H:.5 H:.5 H:.5|K K K K/H:t H:t H:t H:t H:t H:t H:t H:t H:t H:t H:t H:t|Di ca-sa sobre A y mú-si-ca sobre B, siempre una palabra por golpe grave.|60|Con un solo paso del pie, di «ta-ta» en dos partes iguales y luego «ta-ta-ta» en tres. Cambias la subdivisión de binaria a ternaria sin acelerar el pulso.
 metro|Tres pulsos en 3/4|El número superior indica cuántas figuras caben en el compás. El 4 inferior representa la negra. En 3/4 caben tres negras. Aquí A y B usan doce golpes idénticamente espaciados. Solo cambia dónde vuelve el apoyo.|K!112 K!54 K!54 K!54 K!112 K!54 K!54 K!54 K!112 K!54 K!54 K!54|K!112 K!54 K!54 K!112 K!54 K!54 K!112 K!54 K!54 K!112 K!54 K!54|Cuenta UNO dos tres sobre B y UNO dos tres cuatro sobre A. Aplaude únicamente los golpes fuertes.|112|En 3/4 caben tres negras por compás. Cuenta UNO, dos, tres y vuelve a marcar el UNO. Cuatro compases suman doce pulsos.
 compuesto|Seis corcheas en 6/8|Una negra con puntillo dura una negra más una corchea. En 6/8 hay seis corcheas que normalmente se sienten en dos apoyos de tres. En 3/4 esas seis corcheas se agrupan de dos en dos. El control BPM de este taller siempre cuenta negras.|H:.5!120 H:.5!50 H:.5!92 H:.5!50 H:.5!92 H:.5!50|H:.5!120 H:.5!50 H:.5!50 H:.5!92 H:.5!50 H:.5!50|Marca tres apoyos con A y dos con B. A 90 negras por minuto, los dos apoyos grandes de B se suceden a 60 por minuto.|90|En 6/8 caben seis corcheas. Agrúpalas de tres en tres y acentúa la primera y la cuarta. Sentirás dos pulsos grandes de negra con puntillo.
@@ -2997,14 +3030,14 @@ base-23|Grados de la escala|Numeramos las notas desde la tónica. En Do mayor, D
 transponer|Transportar sin cambiar la melodía|Transportar mueve todas las alturas el mismo número de semitonos. En B se suben dos semitonos. El salto Mi a Fa ocupa un semitono y se convierte en Fa sostenido a Sol, también de un semitono.|C E F G|D F# G A|Toca la respuesta en Re. Sustituye Fa sostenido por Fa natural y escucha qué distancia has cambiado.|96|Transportar es mover todas las notas la misma distancia y conservar el ritmo. Sube Do–Mi–Fa dos semitonos y obtienes Re–Fa♯–Sol. El último salto sigue siendo de un semitono.
 base-24|Acordes y tríadas|Un acorde reúne varias notas. Una tríada se construye saltando una nota de la escala cada vez. C E G forman Do mayor. Al bajar la tercera un semitono aparece Do menor.|C E G C+E+G|C Eb G C+Eb+G|Oye primero las notas separadas y luego juntas. Conserva Do y Sol al cambiar la tercera.||Una tríada reúne fundamental, tercera y quinta. Toca Do, Mi y Sol juntos. Mantén Do y Sol y baja Mi a Mi♭. Has cambiado Do mayor por Do menor.
 triadas|Cuatro tipos de tríada|Desde Do, cuenta semitonos hasta la tercera y la quinta. Mayor usa 4 y 7. Menor usa 3 y 7. Disminuida baja también la quinta a 6. Aumentada conserva la tercera mayor y sube la quinta a 8.|C+E+G:2 C+Eb+G:2|C+E+G#:2 C+Eb+Gb:2|Compara las notas superiores. Conserva la tercera de cada acorde y vuelve a colocar Sol natural.|84|Con Do como raíz, identifica la tercera y la quinta. Lee los dos saltos en semitonos, primero de Do a la tercera y después hasta la quinta. Do–Mi–Sol da 4 + 3.
-base-25|Bajo, fondo y melodía|El bajo sostiene el registro grave. Un fondo largo puede aportar acordes y una melodía destaca por su movimiento. Las filas separan estas funciones.|C3:4/C+Eb+G:4|C3:4/C+Eb+G:4/G5 Eb5 D5 C5|Aísla la tercera fila. Retírala y comprueba cuánto reconoces todavía del conjunto.||Sigue el Do grave del bajo, el acorde sostenido del fondo y el descenso Sol–Mi♭–Re–Do de la melodía. Al quitar una capa, escucha qué función desaparece.
+base-25|Bass, Pad y Melody|Bass es la pista grave. Pad sostiene los acordes y Melody lleva la melodía principal. Un fondo largo puede aportar acordes y una melodía destaca por su movimiento. Las filas separan estas funciones.|C3:4/C+Eb+G:4|C3:4/C+Eb+G:4/G5 Eb5 D5 C5|Aísla la tercera fila. Retírala y comprueba cuánto reconoces todavía del conjunto.||Sigue el Do grave del Bass, el acorde sostenido del Pad y el descenso Sol–Mi♭–Re–Do de la melodía. Al quitar una capa, escucha qué función desaparece.
 base-26|Frases de cuatro a dieciséis compases|Un motivo es una idea breve. Una frase conecta ideas y suele tener un cierre. Aquí cada compás tiene cuatro pulsos. Escucha tres repeticiones y un final diferente.|C Eb G Eb C Eb G Eb C Eb G Eb C Eb G Eb|C Eb G Eb C Eb G Eb C Eb G Eb G F Eb C|Repite el bloque dos veces para ocho compases y cuatro veces para dieciséis. El cambio final señala el límite.|124|Repite un motivo durante tres compases y cambia el cuarto para cerrar la frase. Duplica esos cuatro para obtener ocho y varía la última respuesta al llegar a dieciséis.
 base-27|Oído sin mirar|Transcribir es reconstruir lo que oyes. Decide primero si la línea sube, baja o repite. Después busca la distancia. Los dos finales salen del mismo Sol.|C E G C5|C E G B|Cierra los ojos para identificar el último salto. Tararea la línea antes de tocarla.||Antes de mirar, tararea el final. Desde Sol4, subir cuatro semitonos lleva a Si4 y subir cinco lleva a Do5. Escucha cuál de los dos saltos oyes.
-base-28|Proyecto · motivo DnB|Drum and Bass combina una batería rápida y un bajo protagonista. Un motivo puede dejar huecos entre golpes. B añade una respuesta breve en Do menor sobre la misma batería.|K S r:.5 K:.5 S K S r:.5 K:.5 S/C3:2 G2:2 C3:2 G2:2|K S r:.5 K:.5 S K S r:.5 K:.5 S/C3:2 G2:2 C3:2 G2:2/C5:.5 Eb5:.5 G5 r:2 r C5:.5 Eb5:.5 G5 C6|Construye ocho compases. Conserva la primera pregunta, varía el último final y deja un silencio antes del regreso. Exporta tu versión.|174|A 174 BPM, coloca la caja en 2 y 4 y el bajo en Do y Sol. Construye ocho compases. Repite el motivo de los cuatro primeros y cambia el final de la respuesta.
-resumen-base|Resumen integral · De cero a tu primera composición|Elige tempo y tónica. Cuenta 4/4 y escucha la batería sola. Compara una nota grave con la misma altura una octava arriba. Usa las filas del piano para medir semitonos y recuerda que la clave indica la altura escrita.|K S H:.5 K:.5 S|G2:4 C3:4/G3+B3+D4+F4:4 C4+Eb4+G4:4/D5 F5 D5 B4 C5:3 r|Alterna A y B. Tararea antes de mirar. Cambia entre 4, 8 y 16 compases. Transporta el conjunto a Re, comprueba que la batería no cambia y lleva las capas al arreglo.|100|En Do menor sigue i–iv–V–i. Mi♭ define la tercera menor, La♭ colorea el iv y Si natural conduce a Do. Compara con mayor. Escucha la anacrusa en la última corchea del cuarto compás al elegir ocho o más.
+base-28|Proyecto · motivo DnB|Drum and Bass combina una batería rápida y un Bass protagonista. Un motivo puede dejar huecos entre golpes. B añade una respuesta breve en Do menor sobre la misma batería.|K S r:.5 K:.5 S K S r:.5 K:.5 S/C3:2 G2:2 C3:2 G2:2|K S r:.5 K:.5 S K S r:.5 K:.5 S/C3:2 G2:2 C3:2 G2:2/C5:.5 Eb5:.5 G5 r:2 r C5:.5 Eb5:.5 G5 C6|Construye ocho compases. Conserva la primera pregunta, varía el último final y deja un silencio antes del regreso. Exporta tu versión.|174|A 174 BPM, coloca la Snare en 2 y 4 y el Bass en Do y Sol. Construye ocho compases. Repite el motivo de los cuatro primeros y cambia el final de la respuesta.
+resumen-base|Resumen integral · De cero a tu primera composición|Elige tempo y tónica. Cuenta 4/4 y escucha la pista Drums sola. Compara una nota grave con la misma altura una octava arriba. Usa las filas del piano para medir semitonos y recuerda que la clave indica la altura escrita.|K S H:.5 K:.5 S|G2:4 C3:4/G3+B3+D4+F4:4 C4+Eb4+G4:4/D5 F5 D5 B4 C5:3 r|Alterna A y B. Tararea antes de mirar. Cambia entre 4, 8 y 16 compases. Transporta el conjunto a Re, comprueba que la pista Drums no cambia y lleva las capas al arreglo.|100|En Do menor sigue i–iv–V–i. Mi♭ define la tercera menor, La♭ colorea el iv y Si natural conduce a Do. Compara con mayor. Escucha la anacrusa en la última corchea del cuarto compás al elegir ocho o más.
 @inter|Intermedio|Armonía, ritmo y diálogo
 inter-1|Campo armónico mayor|Construye una tríada desde cada grado usando solo la escala. En Do mayor salen C, Dm, Em, F, G, Am y B disminuido. La m indica tercera menor y el disminuido reduce también la quinta.|C+E+G D+F#+A E+G+B F+A+C5|C+E+G D+F+A E+G+B F+A+C5|Detecta el Fa sostenido ajeno a Do mayor en A. Extiende B con las tres tríadas restantes.||En una tonalidad mayor las tríadas siguen el orden mayor, menor, menor, mayor, mayor, menor y disminuida.
-inter-2|Campo armónico menor|En Do menor natural las tríadas de los grados 1, 4 y 5 son menores. Los números romanos indican los grados. Usa minúsculas para los acordes menores y mayúsculas para los mayores. Aquí i, VI, III, VII significan 1, 6, 3 y 7.|C+E+G A+C5+E5 F+A+C5 G+B+D5|C+Eb+G Ab+C5+Eb5 Eb+G+Bb Bb+D5+F5|Escucha el bajo que sugieren las primeras notas. Canta cada raíz y cierra en Do.||En menor natural, el quinto grado da un acorde menor. Elevar la séptima de la escala cambia esa tercera.
+inter-2|Campo armónico menor|En Do menor natural las tríadas de los grados 1, 4 y 5 son menores. Los números romanos indican los grados. Usa minúsculas para los acordes menores y mayúsculas para los mayores. Aquí i, VI, III, VII significan 1, 6, 3 y 7.|C+E+G A+C5+E5 F+A+C5 G+B+D5|C+Eb+G Ab+C5+Eb5 Eb+G+Bb Bb+D5+F5|Escucha el Bass que sugieren las primeras notas. Canta cada raíz y cierra en Do.||En menor natural, el quinto grado da un acorde menor. Elevar la séptima de la escala cambia esa tercera.
 romanos|Cifrado romano en otra tonalidad|Los números I a VII representan grados. En este sistema las mayúsculas indican tríadas mayores, las minúsculas menores y ° indica disminuida. En Do mayor I–vi–IV–V equivale a Do, La menor, Fa y Sol.|C+E+G A3+C+E F+A+C5 G+B+D5|G3+B3+D E3+G3+B3 C+E+G D+F#+A|Identifica el centro de B como Sol mayor y canta las raíces Sol, Mi, Do, Re. Los cuatro números permanecen.|86|El cifrado romano permite conservar relaciones al cambiar la tonalidad.
 inter-3|Funciones y tensión|La tónica es reposo. La subdominante ayuda a salir de él y la dominante empuja hacia el regreso. En Do, Fa y Sol cumplen a menudo esas dos últimas funciones.|C+E+G F+A+C5 G+B+D5 G+B+D5|C+E+G F+A+C5 G+B+D5 C+E+G|Pausa justo antes del final. Decide cuál podría continuar sin dar sensación de cierre.||Una progresión puede establecer un centro, alejarse y volver. Escucha dónde se acumula la tensión.
 inter-4|Inversiones de tríadas|La nota más grave determina la inversión. Si la tercera queda debajo hablamos de primera inversión. Si queda la quinta es segunda. Las notas del acorde conservan su función.|C+E+G:2 C+E+G:2|E+G+C5:2 G+C5+E5:2|Escucha la línea inferior Mi–Sol. Identifica dónde aparece Do después de invertir.||La inversión cambia qué nota del acorde suena más grave. La raíz del acorde puede seguir siendo la misma.
@@ -3013,13 +3046,13 @@ inter-6|Séptimas|Añadir una tercera encima de la tríada forma una séptima. C
 septimas|Séptima menor, semidisminuida y disminuida|Do menor séptima lleva Mi bemol, Sol y Si bemol sobre Do. Al bajar Sol a Sol bemol obtienes Do semidisminuido. Al bajar además Si bemol a Si doble bemol, que suena como La, obtienes Do disminuido séptima.|C+Eb+G+Bb:2 C+Eb+Gb+Bb:2|C+Eb+Gb+Bb:2 C+Eb+Gb+A:2|Canta la nota que baja en cada pareja. En la segunda, el teclado usa A para representar Si doble bemol.|78|La tríada disminuida con séptima menor da un semidisminuido. Con séptima disminuida forma el disminuido completo.
 inter-7|Sus2, sus4 y add9|En un acorde suspendido la segunda o cuarta ocupa el lugar de la tercera. Add9 conserva la tercera y añade una segunda una octava más arriba.|C+D+G C+F+G C+E+G C+E+G|C+D+G C+F+G C+E+G C+E+G+D5|Escucha en qué momento se vuelve clara la cualidad mayor. Compara el último Re con el primero.||En sus se reemplaza la tercera. En add9 se conserva y se suma color.
 inter-8|Registro y disposición abierta|La disposición o voicing reparte las notas entre registros. Puedes separar las voces para que la zona grave quede menos ocupada.|C3+E3+G3:2 F3+A3+C4:2|C3+G3+E4:2 F3+C4+A4:2|Sigue las terceras. En B han subido una octava sin cambiar de acorde.||Abrir un acorde distribuye sus notas entre octavas y puede despejar el grave.
-inter-9|Cadencias|Una cadencia marca una llegada. En Do, G7 puede resolver a C o dirigirse a Am y prolongar la frase. Esta segunda salida se llama cadencia rota.|G+B+D5+F5:2 C+E+G:2|G+B+D5+F5:2 A+C5+E5:2|Canta Do como final de A. Prueba qué cambia cuando el bajo cae en La.||La misma dominante permite varios finales. Escucha el contraste entre volver a Do y desviarte a La menor.
+inter-9|Cadencias|Una cadencia marca una llegada. En Do, G7 puede resolver a C o dirigirse a Am y prolongar la frase. Esta segunda salida se llama cadencia rota.|G+B+D5+F5:2 C+E+G:2|G+B+D5+F5:2 A+C5+E5:2|Canta Do como final de A. Prueba qué cambia cuando el Bass cae en La.||La misma dominante permite varios finales. Escucha el contraste entre volver a Do y desviarte a La menor.
 cadencia|Cadencia plagal y semicadencia|Una cadencia plagal vuelve de IV a I. Una semicadencia termina en la dominante y deja la frase abierta. En Do mayor, A acaba en Do y B se queda en Sol.|C+E+G F+A+C5 F+A+C5 C+E+G|C+E+G F+A+C5 D+F+A G+B+D5|Detén la repetición al final de B. Canta la raíz del acorde que esperarías después y compruébala añadiendo Do mayor.|88|Escucha el destino antes de nombrar una cadencia. IV–I aporta un cierre y el final en V deja una pregunta.
 inter-10|Dominante secundaria|Un acorde puede actuar como dominante temporal de otro grado. En Do mayor, D7 empuja hacia Sol mediante Fa sostenido. Después Sol regresa a Do.|C+E+G D+F+A G+B+D5 C+E+G|C+E+G D+F#+A+C5 G+B+D5 C+E+G|Encuentra Fa sostenido y canta su resolución ascendente a Sol.||Busca la nota alterada y sigue su resolución para detectar una dominante secundaria.
 inter-11|Tres colores menores|La sexta y séptima deciden buena parte del recorrido final de una escala menor. Un mismo comienzo puede terminar con menor natural, armónica o melódica.|G Ab Bb C5 G Ab B C5|G Ab B C5 G A B C5|Compara de dos en dos. Describe qué grado se movió en cada mitad.||Compara los últimos cuatro grados. Ahí se distinguen los tres ascensos menores.
-inter-12|Dórico y eólico|Un modo ordena las distancias desde un centro. Eólico equivale a menor natural. Dórico conserva la tercera menor y sube la sexta un semitono.|C3:4/Eb F G Ab|C3:4/Eb F G A|Mantén Do abajo y cambia solo la sexta. Canta La sobre el bajo.||La sexta natural sobre un centro menor es una pista del color dórico.
-inter-13|Frigio|Frigio usa una segunda menor. El regreso Re bemol–Do produce un roce muy cercano sobre un bajo fijo.|C3:4/C D Eb C|C3:4/C Db Eb C|Alterna las dos segundas y conserva Mi bemol para aislar la diferencia.||En frigio el segundo grado queda medio tono por encima de la tónica.
-inter-14|Lidio y jónico|Jónico comparte las distancias de la escala mayor. Lidio sube la cuarta. En Do, Fa sostenido puede llevar hacia Sol sin abandonar el centro de Do.|C3:4/C E F G|C3:4/C E F# G|Mantén Do de fondo y escucha la cuarta. Evita cambiar también el bajo.||Al pasar de jónico a lidio mantén el centro y eleva la cuarta.
+inter-12|Dórico y eólico|Un modo ordena las distancias desde un centro. Eólico equivale a menor natural. Dórico conserva la tercera menor y sube la sexta un semitono.|C3:4/Eb F G Ab|C3:4/Eb F G A|Mantén Do abajo y cambia solo la sexta. Canta La sobre el Bass.||La sexta natural sobre un centro menor es una pista del color dórico.
+inter-13|Frigio|Frigio usa una segunda menor. El regreso Re bemol–Do produce un roce muy cercano sobre un Bass fijo.|C3:4/C D Eb C|C3:4/C Db Eb C|Alterna las dos segundas y conserva Mi bemol para aislar la diferencia.||En frigio el segundo grado queda medio tono por encima de la tónica.
+inter-14|Lidio y jónico|Jónico comparte las distancias de la escala mayor. Lidio sube la cuarta. En Do, Fa sostenido puede llevar hacia Sol sin abandonar el centro de Do.|C3:4/C E F G|C3:4/C E F# G|Mantén Do de fondo y escucha la cuarta. Evita cambiar también el Bass.||Al pasar de jónico a lidio mantén el centro y eleva la cuarta.
 inter-15|Mixolidio|La séptima menor distingue mixolidio de mayor. El Si bemol puede regresar a Do por un tono completo.|C3:4/E G B C5|C3:4/E G Bb C5|Canta la distancia final y compárala con el último paso de Do mayor.||Mixolidio conserva la tercera mayor y baja la séptima respecto a mayor.
 inter-16|Locrio|Locrio tiene segunda menor y quinta disminuida, a seis semitonos de la tónica. En Do la quinta es Sol bemol. Su tríada de tónica resulta disminuida.|C Db Eb G|C Db Eb Gb|Aísla Do y Sol bemol. Comprueba que aquí la quinta se reduce respecto a frigio.||En locrio la quinta disminuida cambia la propia tríada de reposo.
 inter-17|Intercambio modal|Un acorde prestado toma notas del modo paralelo. En Do mayor podemos usar Fa menor de Do menor. El La bemol enlaza por semitono con Sol.|C+E+G F+A+C5 F+A+C5 C+E+G|C+E+G F+A+C5 F+Ab+C5 C+E+G|Sigue La, La bemol y Sol. Evita mover todas las voces a la vez.||El préstamo modal conserva la tónica y toma acordes de otra escala paralela.
@@ -3036,24 +3069,24 @@ inter-26|Ghost notes|Una nota fantasma es un golpe suave que conecta otros más 
 inter-27|Agrupación 3+3+2|Ocho corcheas caben en cuatro pulsos. Acentuar la primera, cuarta y séptima crea grupos de tres, tres y dos sin cambiar de compás.|C:.5!110 C:.5!50 C:.5!110 C:.5!50 C:.5!110 C:.5!50 C:.5!110 C:.5!50|C:.5!110 C:.5!50 C:.5!50 C:.5!110 C:.5!50 C:.5!50 C:.5!110 C:.5!50|Cuenta las distancias entre acentos. Distingue esta agrupación de dos ritmos simultáneos.||En 3+3+2 caben ocho pasos. Los apoyos comienzan en 1, 4 y 7.
 inter-28|Groove Dancefloor, Neuro y Halftime|A coloca el Snare en dos y cuatro. B lo concentra en tres. Es una forma de sentir medio tiempo a igual BPM. Para explorar Neuro, desplaza un Kick sin perder el Snare de referencia.|K S r:.5 K:.5 S|K r:.5 K:.5 S r|Alterna ambos patrones a 174 y cuenta el pulso lento a 87. Son ejemplos de ritmo y no reglas de género.|174|Para cambiar la sensación de velocidad prueba mover el Snare antes de tocar el tempo.
 inter-29|Breakbeat|Una batería entrecortada combina un Snare estable con golpes de Kick fuera de los pulsos fuertes. B varía la segunda mitad y conserva el regreso.|K S K S K S K S|K S r:.5 K:.5 S K:.5 K:.5 S r:.75 K:.25 S|Aísla mentalmente el Snare. Canta dónde reaparece el siguiente primer golpe.|160|Identifica primero el Snare principal y después estudia las variaciones del Kick.
-inter-30|Bajo y armonía|El subgrave sostiene el peso. Un riff es una figura reconocible que se repite. Dejar pausas abajo permite que el acorde siga mientras el riff respira.|C2:2 Ab2:2/C+Eb+G:2 Ab+C5+Eb5:2|C2 r:.5 G2:.5 Ab2 r:.5 Eb3:.5/C+Eb+G:2 Ab+C5+Eb5:2|Escucha solo la fila grave y luego ambas. Conserva las raíces al principio de cada cambio.||Las raíces dan referencias estables. Las notas intermedias pueden crear recorrido.
+inter-30|Bass y armonía|El subgrave sostiene el peso. Un riff es una figura reconocible que se repite. Dejar pausas abajo permite que el acorde siga mientras el riff respira.|C2:2 Ab2:2/C+Eb+G:2 Ab+C5+Eb5:2|C2 r:.5 G2:.5 Ab2 r:.5 Eb3:.5/C+Eb+G:2 Ab+C5+Eb5:2|Escucha solo la fila grave y luego ambas. Conserva las raíces al principio de cada cambio.||Las raíces dan referencias estables. Las notas intermedias pueden crear recorrido.
 inter-31|Cadena de dominantes|Cada dominante puede conducir a la siguiente por una quinta descendente. En la cadena E7, A7, D7, G7 y Do cada tercera mayor apunta a la siguiente raíz.|E+G+B A+C5+E5 D+F+A G+B+D5 C+E+G:4|E+G#+B+D5 A+C#5+E5+G5 D+F#+A+C5 G+B+D5+F5 C+E+G:4|Toca solo las raíces y detecta las notas nuevas. Resuelve al principio del segundo compás.||Sigue cada dominante hasta su acorde de destino, incluso si este inicia otro movimiento.
-inter-32|Rearmonizar una melodía|Rearmonizar conserva la línea superior y cambia el apoyo. Una misma nota puede ser tónica de un acorde y tercera de otro.|C3:2 G2:2/C5 E5 G5 D5|A2:2 B2:2/C5 E5 G5 D5|Aísla la segunda fila y confirma que no cambia. Prueba otro bajo sin mover la melodía.||Una misma melodía admite más de una lectura armónica al cambiar sus apoyos.
+inter-32|Rearmonizar una melodía|Rearmonizar conserva la línea superior y cambia el apoyo. Una misma nota puede ser tónica de un acorde y tercera de otro.|C3:2 G2:2/C5 E5 G5 D5|A2:2 B2:2/C5 E5 G5 D5|Aísla la segunda fila y confirma que no cambia. Prueba otro Bass sin mover la melodía.||Una misma melodía admite más de una lectura armónica al cambiar sus apoyos.
 inter-33|Inversión de contorno|Puedes invertir el sentido de cada intervalo de un motivo manteniendo sus distancias. Desde Sol, subir dos y después tres se convierte en bajar dos y después tres.|G A C5 G|G F D G|Compara las direcciones. Esta inversión melódica es distinta de cambiar la nota grave de una tríada.||Para invertir el contorno conserva el tamaño del salto y cambia su dirección.
-inter-34|Oído · bajo frente a inversión|La nota más grave cambia la lectura de un acorde. Escucha cómo Do mayor mantiene sus tres notas superiores mientras el bajo pasa a Mi.|C3:4/C+E+G:4|E3:4/C+E+G:4|Aísla la voz inferior solo después del intento. Canta la nota más grave.||Identificar la nota más grave es un primer paso. Revisa las demás antes de decidir la raíz.
+inter-34|Oído · Bass frente a inversión|La nota más grave cambia la lectura de un acorde. Escucha cómo Do mayor mantiene sus tres notas superiores mientras el Bass pasa a Mi.|C3:4/C+E+G:4|E3:4/C+E+G:4|Aísla la voz inferior solo después del intento. Canta la nota más grave.||Identificar la nota más grave es un primer paso. Revisa las demás antes de decidir la raíz.
 inter-35|Fraseo de 4, 8, 16 y 32 compases|La longitud de frase depende de dónde percibes un cierre. Un bloque de cuatro compases puede ampliarse con respuestas. B cambia el final del cuarto compás.|C:2 G:2 C:2 G:2 C:2 G:2 C:2 G:2|C:2 G:2 C:2 G:2 C:2 G:2 G F E C|Extiende a 32 compases y cambia el final cada ocho. Evita ocho repeticiones idénticas.|150|Combina bloques de cuatro y señala los límites largos con finales diferentes.
-inter-36|Proyecto · composición original|Una idea puede reconocerse por el ritmo aunque cambie el bajo. A repite un motivo. B conserva sus huecos, responde y cambia la llegada de la segunda mitad.|C5 Eb5 G5 r C5 Eb5 G5 r/C3:4 C3:4|C5 Eb5 G5 r G5 Eb5 D5 C5/C3:4 Ab2:2 C3:2|Crea 16 compases con dos finales, una pausa y un bajo propio. Exporta el MIDI y vuelve a escucharlo en otra sesión.|174|Antes de exportar, verifica que puedas reconocer el motivo incluso cuando cambia el bajo.
-resumen-inter|Resumen integral · Armonía y diálogo|Conserva una voz común entre acordes. Aísla el fondo y reconoce las inversiones por la nota inferior.|C4+Eb4+G4 F3+Ab3+C4|E5 G5 r:2 D5 B4 C5:2/r:2 G3 A3 G3:2 C3:2|Repite en otra tonalidad y compara el intervalo entre las voces. Revisa el papel del bajo antes de dar por terminada la frase.|112|Alterna síncopa y pulso. Escucha cómo la séptima de dominante cambia el regreso. Canta una respuesta que deje respirar a la pregunta.
+inter-36|Proyecto · composición original|Una idea puede reconocerse por el ritmo aunque cambie el Bass. A repite un motivo. B conserva sus huecos, responde y cambia la llegada de la segunda mitad.|C5 Eb5 G5 r C5 Eb5 G5 r/C3:4 C3:4|C5 Eb5 G5 r G5 Eb5 D5 C5/C3:4 Ab2:2 C3:2|Crea 16 compases con dos finales, una pausa y un Bass propio. Exporta el MIDI y vuelve a escucharlo en otra sesión.|174|Antes de exportar, verifica que puedas reconocer el motivo incluso cuando cambia el Bass.
+resumen-inter|Resumen integral · Armonía y diálogo|Conserva una voz común entre acordes. Aísla el Pad y reconoce las inversiones por la nota inferior.|C4+Eb4+G4 F3+Ab3+C4|E5 G5 r:2 D5 B4 C5:2/r:2 G3 A3 G3:2 C3:2|Repite en otra tonalidad y compara el intervalo entre las voces. Revisa el papel del Bass antes de dar por terminada la frase.|112|Alterna síncopa y pulso. Escucha cómo la séptima de dominante cambia el regreso. Canta una respuesta que deje respirar a la pregunta.
 @avanzado|Avanzado|Color, contrapunto y desarrollo
 avanzado-1|Extensiones 9, 11 y 13|Las extensiones continúan después de la séptima. Sobre Fa menor, Sol es 9, Si bemol es 11 y Re natural es 13. Ese Re aporta color dórico. No hace falta apilar todas a la vez.|F3+Ab3+C4+Eb4:4|F3+Ab3+C4+Eb4+G4 F3+Ab3+C4+Eb4+Bb4 F3+Ab3+C4+Eb4+D5 F3+Ab3+C4+Eb4|Conserva las cuatro notas inferiores y compara solo los colores superiores.||Prueba una extensión por vez sobre el mismo acorde. Así reconoces qué color añade.
 avanzado-2|Tensión y resolución por semitono|Un Si bemol sostenido en el tiempo roza el La de Fmaj7. B mantiene la armonía y libera esa tensión bajando la melodía a La.|F3+A3+C4+E4:4/Bb4:4|F3+A3+C4+E4:4/Bb4:2 A4:2|Canta la caída antes de tocarla. Compara la llegada temprana con una resolución en el último pulso.||El efecto de una tensión depende de dónde y cuándo se resuelve.
-avanzado-3|Shell voicings y acordes sin raíz|Una estructura mínima puede conservar tercera y séptima. El bajo toca la raíz. En Si bemol menor séptima, Re bemol y La bemol quedan arriba. Añadir Do aporta la novena.|Bb2:4/Db4+Ab4:4|Bb2:4/Db4+Ab4+C5:4|Construye el color de B desde A. Comprueba que Do aparece una sola vez.||Si el bajo da la raíz, las voces superiores pueden centrarse en tercera, séptima y color.
+avanzado-3|Shell voicings y acordes sin raíz|Una estructura mínima puede conservar tercera y séptima. El Bass toca la raíz. En Si bemol menor séptima, Re bemol y La bemol quedan arriba. Añadir Do aporta la novena.|Bb2:4/Db4+Ab4:4|Bb2:4/Db4+Ab4+C5:4|Construye el color de B desde A. Comprueba que Do aparece una sola vez.||Si el Bass da la raíz, las voces superiores pueden centrarse en tercera, séptima y color.
 avanzado-4|Armonía cuartal|Apilar cuartas justas significa avanzar cinco semitonos cada vez. La pila Fa, Si bemol, Mi bemol tiene un color más abierto que la tríada de Fa menor.|F3+Ab3+C4:4|F3+Bb3+Eb4:4|Repite la pila partiendo de Sol. Cuenta cinco pasos entre notas contiguas.||Las cuartas superpuestas ofrecen otra forma de repartir el espacio armónico.
-avanzado-5|Acordes híbridos|En una cifra con barra, la nota a la derecha es el bajo. Mi bemol mayor sobre Fa da Fa, Mi bemol, Sol y Si bemol. El bajo puede quedar fuera de la tríada.|F2:4/Ab3+C4+Eb4:4|F2:4/Eb4+G4+Bb4:4|Conserva el Fa inferior y sustituye solo la tríada superior por Si bemol mayor.||Lee la barra de izquierda a derecha. Arriba va el acorde y abajo el bajo indicado.
+avanzado-5|Acordes híbridos|En una cifra con barra, la nota a la derecha es el Bass. Mi bemol mayor sobre Fa da Fa, Mi bemol, Sol y Si bemol. El Bass puede quedar fuera de la tríada.|F2:4/Ab3+C4+Eb4:4|F2:4/Eb4+G4+Bb4:4|Conserva el Fa inferior y sustituye solo la tríada superior por Si bemol mayor.||Lee la barra de izquierda a derecha. Arriba va el acorde y abajo la nota indicada para Bass.
 avanzado-6|Dominante alterada|Sobre C7, Re bemol añade novena menor y Re sostenido aporta novena aumentada. Ambas alteraciones modifican la tensión antes de volver a Fa menor.|C3+E3+G3+Bb3+Db4:2 F3+Ab3+C4:2|C3+E3+G3+Bb3+D#4:2 F3+Ab3+C4:2|Canta la única voz que cambia. Contrasta primero a tempo lento.||Una novena alterada modifica el color de la dominante. Escucha también el acorde al que llega.
-avanzado-7|Sustitución por tritono|C7 y Gb7 comparten dos sonidos guía, Mi y Si bemol. Mi se escribe Fa bemol en Gb7. El bajo puede llegar a Fa bajando un semitono desde Sol bemol.|C3:2 F2:2/E4+Bb4:2 F4+Ab4:2|Gb2:2 F2:2/E4+Bb4:2 F4+Ab4:2|Aísla el bajo. Sustituye Do por Sol bemol y comprueba que las voces superiores permanecen.||El sustituto conserva las notas guía y permite que el bajo llegue por semitono.
+avanzado-7|Sustitución por tritono|C7 y Gb7 comparten dos sonidos guía, Mi y Si bemol. Mi se escribe Fa bemol en Gb7. El Bass puede llegar a Fa bajando un semitono desde Sol bemol.|C3:2 F2:2/E4+Bb4:2 F4+Ab4:2|Gb2:2 F2:2/E4+Bb4:2 F4+Ab4:2|Aísla el Bass. Sustituye Do por Sol bemol y comprueba que las voces superiores permanecen.||El sustituto conserva las notas guía y permite que el Bass llegue por semitono.
 avanzado-8|Disminuido de paso|Un acorde de séptima disminuida apila terceras menores. Mi, Sol, Si bemol y Re bemol conducen por pequeños movimientos hacia Fa menor.|C3+E3+G3+Bb3:2 F3+Ab3+C4:2|C3+E3+G3+Bb3 E3+G3+Bb3+Db4 F3+Ab3+C4:2|Observa el segundo pulso. Acorta la tensión sin mover la llegada.||En una séptima disminuida cada salto de la pila mide tres semitonos.
-avanzado-9|Napolitano en primera inversión|En Fa menor, la tríada mayor del segundo grado rebajado es Sol bemol mayor. Su primera inversión lleva Si bemol abajo. Puede preparar la dominante Do.|Bb3+Db4+F4 C4+E4+G4 F3+Ab3+C4:2|Bb3+Db4+Gb4 C4+E4+G4 F3+Ab3+C4:2|Cambia Fa por Sol bemol sobre el mismo bajo. Diferencia esta tríada del acorde de séptima de la clase anterior sobre sustitución.||El napolitano en primera inversión tiene el cuarto grado en el bajo.
+avanzado-9|Napolitano en primera inversión|En Fa menor, la tríada mayor del segundo grado rebajado es Sol bemol mayor. Su primera inversión lleva Si bemol abajo. Puede preparar la dominante Do.|Bb3+Db4+F4 C4+E4+G4 F3+Ab3+C4:2|Bb3+Db4+Gb4 C4+E4+G4 F3+Ab3+C4:2|Cambia Fa por Sol bemol sobre el mismo Bass. Diferencia esta tríada del acorde de séptima de la clase anterior sobre sustitución.||El napolitano en primera inversión tiene el cuarto grado en el Bass.
 avanzado-10|Sexta aumentada italiana|En Fa menor, Re bemol y Si natural rodean el Do en registros diferentes. Una voz baja y la otra sube un semitono. Fa completa la sexta italiana.|Db3+F3+Bb3:2 C3+E3+G3+C4:2|Db3+F3+B3:2 C3+E3+G3+C4:2|Sigue primero Re bemol–Do y después Si–Do. Escucha cómo las voces se abren.||Escucha cómo los dos extremos de la sexta aumentada se abren hacia la octava de la dominante.
 avanzado-11|Mediantes cromáticas|Las raíces de Fa menor y La menor distan una tercera mayor. Comparten Do. B conserva ese Do en el mismo registro mientras las demás voces cambian.|F3+Ab3+C4:2 A3+E4+C5:2|F3+Ab3+C4:2 A3+C4+E4:2|Corrige el Do que salta en A. Mantén la nota común aunque cambie su función.||Dos acordes separados por tercera pueden enlazarse mediante una nota compartida.
 avanzado-12|Modulación por acorde pivote|Un acorde pivote pertenece al centro de salida y al de llegada. Si bemol menor es iv en Fa menor y ii en La bemol mayor. Mi bemol séptima prepara el nuevo centro.|F+Ab+C5 Bb+Db5+F5 C+E+G+Bb F+Ab+C5|F+Ab+C5 Bb+Db5+F5 Eb+G+Bb+Db5 Ab+C5+Eb5|Añade otra frase en La bemol para confirmar la nueva tónica. Un solo acorde puede dejarla ambigua.||El pivote pertenece a ambos centros. Lo que sigue ayuda a confirmar la nueva tonalidad.
@@ -3062,39 +3095,39 @@ avanzado-14|Mezcla modal en mayor|En Fa mayor, Si bemol menor aporta Re bemol de
 avanzado-15|Frigio dominante|Parte de frigio y sube la tercera menor a mayor. En Fa, el contraste entre Sol bemol y La natural crea un salto de tres semitonos.|F Gb Ab F|F Gb A F|Alterna ambas terceras manteniendo la segunda menor. Prueba el motivo con huecos.||Frigio dominante reúne segunda menor y tercera mayor sobre el mismo centro.
 avanzado-16|Octatónica disminuida|Esta colección de ocho notas alterna semitono y tono. La regularidad de los intervalos permite repetir figuras desde distintos puntos de la escala.|F G Ab Bb C5 Db5 Eb5 F5|F Gb Ab A B C5 D5 Eb5|Desde Fa cuenta 1, 2, 1, 2. Elige cuatro alturas y repítelas con un acento diferente.||La octatónica alterna dos tamaños de paso y reúne ocho alturas por octava.
 avanzado-17|Tonos enteros|Seis pasos de dos semitonos completan una octava. Al faltar semitonos cuesta distinguir una llegada única. Fa, La y Do sostenido forman una tríada aumentada.|F G A Bb C5 D5 E5 F5|F G A B C#5 D#5 F5:2|Escucha la llegada y extrae las tres notas de la tríada aumentada.||Seis tonos enteros completan la octava sin pasos de semitono.
-avanzado-18|Contrapunto y movimiento contrario|Dos voces pueden conservar su independencia moviéndose en direcciones opuestas. En B el bajo asciende y la voz superior desciende.|F3 G3 Ab3 Bb3/F4 G4 Ab4 Bb4|F3 G3 Ab3 Bb3/F5 Eb5 Db5 C5|Aísla y canta cada línea. El movimiento contrario es un recurso y no garantiza por sí solo una buena consonancia.||En movimiento contrario, una voz sube mientras la otra baja. Canta ambas por separado.
-avanzado-19|Suspensión preparada 4–3|Una nota consonante permanece al cambiar el bajo. Se convierte en cuarta sobre el nuevo bajo y después baja a tercera. La duración continua de la nota preparada es esencial.|Bb2:2 F2:2/Bb4:2 A4:2|Bb2:2 F2:2/Bb4:3 A4|Sigue el Si bemol superior sin repetir su ataque en el tercer tiempo. Relaja la cuarta en La.||Una suspensión conserva una nota del acorde anterior y retrasa su resolución.
+avanzado-18|Contrapunto y movimiento contrario|Dos voces pueden conservar su independencia moviéndose en direcciones opuestas. En B el Bass asciende y la voz superior desciende.|F3 G3 Ab3 Bb3/F4 G4 Ab4 Bb4|F3 G3 Ab3 Bb3/F5 Eb5 Db5 C5|Aísla y canta cada línea. El movimiento contrario es un recurso y no garantiza por sí solo una buena consonancia.||En movimiento contrario, una voz sube mientras la otra baja. Canta ambas por separado.
+avanzado-19|Suspensión preparada 4–3|Una nota consonante permanece al cambiar el Bass. Se convierte en cuarta sobre el nuevo Bass y después baja a tercera. La duración continua de la nota preparada es esencial.|Bb2:2 F2:2/Bb4:2 A4:2|Bb2:2 F2:2/Bb4:3 A4|Sigue el Si bemol superior sin repetir su ataque en el tercer tiempo. Relaja la cuarta en La.||Una suspensión conserva una nota del acorde anterior y retrasa su resolución.
 avanzado-20|Inversión y retrogradación|Invertir cambia el sentido de cada salto. Retrogradar recorre una línea desde el final hasta el comienzo. Escucha primero el motivo y después su transformación.|G A C5 B G A C5 B|G A C5 B G F D Eb|Comprueba los saltos de la segunda mitad. Para oír el retroceso escribe Si, Do de la octava superior, La, Sol.||Inversión cambia direcciones. Retrogradación cambia el orden temporal.
 avanzado-21|Polimetría · tres contra cuatro|Las dos filas comparten pulso y agrupan sus acentos de forma distinta. Cada doce pulsos vuelven a coincidir los inicios de los grupos de tres y cuatro.|K r:3 K r:3 K r:3/H r:3 H r:3 H r:3|K r:3 K r:3 K r:3/H r:2 H r:2 H r:2 H r:2|Repite dos ciclos y localiza el pulso trece. Distingue grupos de pulsos de subdivisiones simultáneas.||Tres y cuatro pulsos de ciclo vuelven a compartir comienzo cada doce pulsos.
 avanzado-22|Polirritmia 3 contra 4|Durante los mismos cuatro pulsos una capa reparte tres ataques equidistantes y la otra cuatro. Divide el espacio en doce partes para situarlos con precisión.|K K K K/H H H H|K K K K/H:q H:q H:q|Cuenta doce espacios. El Kick cae en 1, 4, 7 y 10 y el Hi-Hat en 1, 5 y 9.|75|En 3 contra 4 hay tres y cuatro ataques repartidos en el mismo lapso.
-avanzado-23|Ritmo armónico|El ritmo armónico mide cuándo cambian los acordes. B cambia dos veces más a menudo sin acelerar el pulso del bajo.|F+Ab+C5:8 Db+F+Ab:8/K K K K K K K K K K K K K K K K|F+Ab+C5:4 Db+F+Ab:4 Bb+Db5+F5:4 C+E+G+Bb:4/K K K K K K K K K K K K K K K K|Cuenta los cambios. Sostén el primer acorde ocho pulsos y compara la sensación de avance.||El ritmo armónico es la velocidad de cambio de acordes. Puede variar sobre una batería constante.
-avanzado-24|Proyecto · identidad DnB|Combina una línea grave con huecos y acordes extendidos. La última dominante deja tensión para volver a Fa menor. Aquí se cambian varias decisiones a la vez.|F2:4 Db2:4 Bb2:4 C3:4/F+Ab+C5:4 Db+F+Ab:4 Bb+Db5+F5:4 C+E+G+Bb:4|F2 r F2 r Db2 r Db2 r Bb2 r Bb2 r C3 r G2 r/F+Ab+C5+Eb5+G5:4 Db+F+Ab+C5:4 Bb+Db5+F5+Ab5:4 C+E+G+Bb+Db5:4|Amplía a dieciséis compases. Cambia primero solo el bajo, luego el acorde y finalmente crea un cierre sobre Fa menor.|174|Separa las decisiones de bajo, armonía y cierre. Compara una por vez.
-resumen-avanzado|Resumen integral · Color y contrapunto|Abre el registro y escucha la novena sobre Fa. Retira el bajo y comprueba qué nota define la raíz.|F3+A3+C4 G4 F3+A3+C4+G4:2|F3:2 G3:2 C3:4/C5:3 B4 C5:4|Compara movimiento paralelo y contrario. Prueba un acorde de paso y decide si aclara la llegada. Conserva una voz como referencia.|120|En el V escucha Do–Si sobre Sol. La cuarta suspendida resuelve en tercera. Diferencia esa resolución interna del regreso posterior a la tónica.
+avanzado-23|Ritmo armónico|El ritmo armónico mide cuándo cambian los acordes. B cambia dos veces más a menudo sin acelerar el pulso del Bass.|F+Ab+C5:8 Db+F+Ab:8/K K K K K K K K K K K K K K K K|F+Ab+C5:4 Db+F+Ab:4 Bb+Db5+F5:4 C+E+G+Bb:4/K K K K K K K K K K K K K K K K|Cuenta los cambios. Sostén el primer acorde ocho pulsos y compara la sensación de avance.||El ritmo armónico es la velocidad de cambio de acordes. Puede variar sobre una batería constante.
+avanzado-24|Proyecto · identidad DnB|Combina una línea grave con huecos y acordes extendidos. La última dominante deja tensión para volver a Fa menor. Aquí se cambian varias decisiones a la vez.|F2:4 Db2:4 Bb2:4 C3:4/F+Ab+C5:4 Db+F+Ab:4 Bb+Db5+F5:4 C+E+G+Bb:4|F2 r F2 r Db2 r Db2 r Bb2 r Bb2 r C3 r G2 r/F+Ab+C5+Eb5+G5:4 Db+F+Ab+C5:4 Bb+Db5+F5+Ab5:4 C+E+G+Bb+Db5:4|Amplía a dieciséis compases. Cambia primero solo el Bass, luego el acorde y finalmente crea un cierre sobre Fa menor.|174|Separa las decisiones de Bass, armonía y cierre. Compara una por vez.
+resumen-avanzado|Resumen integral · Color y contrapunto|Abre el registro y escucha la novena sobre Fa. Retira el Bass y comprueba qué nota define la raíz.|F3+A3+C4 G4 F3+A3+C4+G4:2|F3:2 G3:2 C3:4/C5:3 B4 C5:4|Compara movimiento paralelo y contrario. Prueba un acorde de paso y decide si aclara la llegada. Conserva una voz como referencia.|120|En el V escucha Do–Si sobre Sol. La cuarta suspendida resuelve en tercera. Diferencia esa resolución interna del regreso posterior a la tónica.
 @senior|Senior|Desarrollo, escucha y decisiones musicales
-senior-1|Rearmonizar por destino|Rearmonizar consiste en dar otro recorrido a una melodía. Una nota puede ser raíz, tercera o extensión según el bajo. En B, Mi pasa de quinta de La menor a novena de Re menor.|C3+G3 E3+B3 F3+C4 C3+G3/E E F E|A2+C4 D3+F3+A3 G2+B3+D4 C3+G3/E E F E|Aísla la melodía. Comprueba que es idéntica y localiza el Fa que pide resolver sobre Sol.||Conservar la melodía permite evaluar el efecto del nuevo camino armónico.
+senior-1|Rearmonizar por destino|Rearmonizar consiste en dar otro recorrido a una melodía. Una nota puede ser raíz, tercera o extensión según el Bass. En B, Mi pasa de quinta de La menor a novena de Re menor.|C3+G3 E3+B3 F3+C4 C3+G3/E E F E|A2+C4 D3+F3+A3 G2+B3+D4 C3+G3/E E F E|Aísla la melodía. Comprueba que es idéntica y localiza el Fa que pide resolver sobre Sol.||Conservar la melodía permite evaluar el efecto del nuevo camino armónico.
 senior-2|Dominantes con extensiones|La tercera y la séptima señalan el destino de una dominante. Sobre G7, La y Mi añaden novena y decimotercera sin cambiar Si y Fa, las dos notas guía.|G2+B3+F4:2 C3+C4+E4:2|G2+B3+F4+A4+E5:2 C3+C4+E4+G4:2|Canta Fa hacia Mi. Quita primero la decimotercera y después la novena para escuchar sus aportes.||Comprueba la resolución de las notas guía antes de añadir más extensiones.
-senior-3|Sustituciones encadenadas|En una cadena A7, D7, G7, C puedes sustituir cada dominante por otra situada a un tritono. Cada par comparte las dos notas guía aunque cambie su escritura.|A2+C#4+G4 D3+F#4+C5 G2+B3+F4 C3+E4+G4|Eb3+G4+Db5 Ab2+C4+Gb4 Db3+F4+B4 C3+E4+G4|Compara raíz por raíz. En Db7 el Si del editor representa Do bemol. Prueba sustituir solo G7.||Alterna dominantes originales y sustitutas para dirigir el bajo sin perder los destinos.
+senior-3|Sustituciones encadenadas|En una cadena A7, D7, G7, C puedes sustituir cada dominante por otra situada a un tritono. Cada par comparte las dos notas guía aunque cambie su escritura.|A2+C#4+G4 D3+F#4+C5 G2+B3+F4 C3+E4+G4|Eb3+G4+Db5 Ab2+C4+Gb4 Db3+F4+B4 C3+E4+G4|Compara raíz por raíz. En Db7 el Si del editor representa Do bemol. Prueba sustituir solo G7.||Alterna dominantes originales y sustitutas para dirigir el Bass sin perder los destinos.
 senior-4|Préstamos modales enlazados|La mezcla modal toma colores de una escala con la misma tónica. En Do mayor, La bemol y Si bemol mayores vienen de Do menor natural y conducen de vuelta a Do.|C3+E4+G4 A2+C4+E4 G2+B3+D4 C3+E4+G4|C3+E4+G4 Ab2+C4+Eb4 Bb2+D4+F4 C3+E4+G4|Compara el paso Mi bemol, Fa, Sol en la voz superior. Cambia solo el segundo acorde.||Varios préstamos pueden compartir una misma procedencia modal y mantener el centro de la frase.
 senior-5|Reflexión cromática|Una forma de armonía negativa refleja las alturas alrededor de un eje. Si Do se intercambia con Sol, Re se refleja en Fa y Mi en Mi bemol. La tríada de Do mayor se convierte en Do menor.|C E G D|G Eb C F|Dibuja mentalmente los intervalos en sentido contrario y refleja B otra vez. El eje elegido importa.||El resultado de una reflexión depende del eje. Aplicarla dos veces recupera el original.
-senior-6|Bajo independiente|En un acorde híbrido, una tríada alta puede convivir con un bajo ajeno. Re mayor sobre Do da Re, Fa sostenido y La contra Do, con un color de cuarta aumentada.|D3:4/D+F#+A:4|C3:4/D+F#+A:4|Aísla la tríada. Cambia el bajo a Sol y decide qué combinación usarías antes de Do.||Una tríada fija cambia de lectura en cuanto mueves la nota inferior.
+senior-6|Bass independiente|En un acorde híbrido, una tríada alta puede convivir con un Bass ajeno. Re mayor sobre Do da Re, Fa sostenido y La contra Do, con un color de cuarta aumentada.|D3:4/D+F#+A:4|C3:4/D+F#+A:4|Aísla la tríada. Cambia el Bass a Sol y decide qué combinación usarías antes de Do.||Una tríada fija cambia de lectura en cuanto mueves la nota inferior.
 senior-7|Policordes por registro|Un policorde superpone dos acordes reconocibles. Separarlos por octavas ayuda a seguir cada estructura. B reúne Do mayor abajo y Re mayor arriba.|C3+E3+G3:2 D+F#+A:2|C3+E3+G3:4/D+F#+A:4|Escucha las dos pistas por separado y juntas. Baja la tríada superior una octava y compara la claridad.||Si quieres oír los dos acordes, comprueba cuánto se distinguen al separarlos por registro.
 senior-8|Una nota como ancla|Una nota común puede unir acordes lejanos. El Mi superior permanece mientras cambia el acorde. La repetición en un registro fijo ayuda a reconocerlo.|C3+G3+E4 A2+C4+A4 E3+G#3+B4 C3+G3+E5|C3+G3+E4 A2+C4+E4 E3+G#3+E4 C3+G3+E4|Tararea Mi sin moverte. Prueba ligar esa nota durante los cuatro pulsos en una pista aparte en tu DAW.||Una altura fija puede unir cambios armónicos lejanos.
 senior-9|Movimiento paralelo|La armonía no funcional puede unir acordes por forma y distancia. En B las tríadas mayores suben en paralelo por tonos sin buscar una cadencia dominante.|C+E+G D+F+A E+G+B D+F+A|C+E+G D+F#+A E+G#+B D+F#+A|Localiza las dos terceras que cambian. Contrasta la forma constante con las tríadas de Do mayor.||Mover la forma completa conserva las distancias internas y puede salir de la escala.
-senior-10|Centro ambiguo|Do mayor y La menor natural comparten notas. El orden, el bajo y los puntos de reposo pueden inclinar la escucha. Un fragmento corto admite varias lecturas.|C3+E4+G4 F3+A4+C5 G3+B4+D5 C3+E4+G4|A2+E4+G4 F3+A4+C5 G3+B4+D5 A2+C4+E4|Detén cada vuelta y canta dónde descansarías. Prueba invertir los acordes finales.||El centro que percibes depende también de los apoyos y del cierre.
+senior-10|Centro ambiguo|Do mayor y La menor natural comparten notas. El orden, el Bass y los puntos de reposo pueden inclinar la escucha. Un fragmento corto admite varias lecturas.|C3+E4+G4 F3+A4+C5 G3+B4+D5 C3+E4+G4|A2+E4+G4 F3+A4+C5 G3+B4+D5 A2+C4+E4|Detén cada vuelta y canta dónde descansarías. Prueba invertir los acordes finales.||El centro que percibes depende también de los apoyos y del cierre.
 senior-11|Desarrollo temático|Desarrollar una idea es conservar algo reconocible y transformar el resto. B repite el ritmo, traslada el dibujo y abre un salto nuevo al final.|C:.5 D:.5 E C:.5 D:.5 E|C:.5 D:.5 E D:.5 E:.5 A|Identifica el ritmo común. Escribe una tercera respuesta con el mismo ritmo y otro destino.||Para transformar un tema conserva un rasgo reconocible y cambia otro.
 senior-12|Economía motívica|Una célula breve basta si cambia su contexto. En B dos alturas y un silencio forman una respuesta. Reducir información también puede generar expectativa.|C:.5 D:.5 E:.5 F:.5 G:.5 A:.5 B:.5 C5:.5|C:.5 D:.5 r C:.5 D:.5 D|Crea otra respuesta con solo Do y Re. Compara qué versión recuerdas después de una pausa.||Con pocas notas, el silencio y el acento ganan importancia.
 senior-13|Inversión y retrogradación combinadas|Invertir cambia la dirección de cada intervalo. Retrogradar lee desde el final. Invertir Do, Re, Fa, Mi desde Do da Do, Si bemol, Sol, La bemol en descenso inicial. B lee esa inversión al revés.|C D F E|Ab3 G3 Bb3 C|Comprueba cada salto en semitonos. Reconstruye la inversión antes de invertir el orden.||Comprueba primero los saltos reflejados y después lee desde el final.
 senior-14|Aumentación y disminución|Multiplicar las duraciones amplía el motivo sin cambiar las alturas. En B una voz tarda cuatro pulsos y otra toca el mismo contorno dos veces en ese lapso.|C E D G/C E D G|C E D G/C5:.5 E5:.5 D5:.5 G5:.5 C5:.5 E5:.5 D5:.5 G5:.5|Sigue primero la voz lenta. Canta los dos comienzos rápidos sobre ella.||El mismo contorno puede funcionar a dos velocidades simultáneas.
 senior-15|Dos voces con intención|El contrapunto busca líneas que se sostengan por sí mismas. Frente al doblaje en octavas, B empieza en tercera y las líneas se mueven en sentidos opuestos.|C3 D3 E3 F3/C D E F|C3 D3 E3 F3/E D C A3|Canta una línea mientras escuchas la otra. Señala el intervalo de octava sobre Re.||La independencia de las voces se escucha en sus direcciones y sus puntos de llegada.
-senior-16|Tercera voz y espacio|Añadir una voz intermedia puede completar una armonía. En B el centro asciende desde Mi mientras el bajo marca las raíces y la melodía mantiene sus puntos de llegada.|C3 F3 G3 C3/G A B G|C3 F3 G3 C3/G A B G/E F G E|Escucha la tercera pista a solas. Cambia el Sol central por Re para completar la tríada de Sol.||La voz central puede completar un acorde o duplicar una nota que ya está presente.
-senior-17|Melodía contra bajo|Un hueco en el bajo puede dejar que la melodía termine su gesto. La alternancia rítmica se oye incluso con la misma armonía.|C3 E3 F3 G3/E G A B|C3 r F3 r/r G r B|Reemplaza un silencio por una nota corta. Conserva al menos un intercambio sin solape.||La alternancia entre registros deja espacio para entender cada gesto.
-senior-18|Resolución diferida|La tensión puede durar más que el acorde que la provocó. Sobre Do, un Fa preparado desde Sol séptima tarda en caer a Mi.|G2+B3:2 C3+G3:2/F:2 E:2|G2+B3:2 C3+G3:2/F:3 E|Señala el cambio de bajo y luego la resolución de la melodía. Mueve la resolución medio pulso.||Distingue el instante en que cambia el bajo del instante en que descansa la melodía.
-senior-19|Melodía sobre fondo estático|Una armonía fija hace evidentes las notas de paso. En B, el Re entre Do y Mi crea movimiento sin que se mueva la base.|C3+E3+G3:4/C E G E|C3+E3+G3:4/C D E G|Escucha el Re contra el fondo. Cierra tu variante con una nota del acorde.||Una nota de paso puede generar tensión aunque la armonía siga quieta.
+senior-16|Tercera voz y espacio|Añadir una voz intermedia puede completar una armonía. En B el centro asciende desde Mi mientras el Bass marca las raíces y la melodía mantiene sus puntos de llegada.|C3 F3 G3 C3/G A B G|C3 F3 G3 C3/G A B G/E F G E|Escucha la tercera pista a solas. Cambia el Sol central por Re para completar la tríada de Sol.||La voz central puede completar un acorde o duplicar una nota que ya está presente.
+senior-17|Melody contra Bass|Un hueco en el Bass puede dejar que la melodía termine su gesto. La alternancia rítmica se oye incluso con la misma armonía.|C3 E3 F3 G3/E G A B|C3 r F3 r/r G r B|Reemplaza un silencio por una nota corta. Conserva al menos un intercambio sin solape.||La alternancia entre registros deja espacio para entender cada gesto.
+senior-18|Resolución diferida|La tensión puede durar más que el acorde que la provocó. Sobre Do, un Fa preparado desde Sol séptima tarda en caer a Mi.|G2+B3:2 C3+G3:2/F:2 E:2|G2+B3:2 C3+G3:2/F:3 E|Señala el cambio de Bass y luego la resolución de la melodía. Mueve la resolución medio pulso.||Distingue el instante en que cambia el Bass del instante en que descansa la melodía.
+senior-19|Melody sobre Pad estático|Una armonía fija hace evidentes las notas de paso. En B, el Re entre Do y Mi crea movimiento sin que se mueva la base.|C3+E3+G3:4/C E G E|C3+E3+G3:4/C D E G|Escucha el Re contra el Pad. Cierra tu variante con una nota del acorde.||Una nota de paso puede generar tensión aunque la armonía siga quieta.
 senior-20|Identidad melódica|Una firma puede ser un salto y una pausa recurrentes. La respuesta de B conserva la quinta ascendente y cambia las alturas.|C G r G|D A r F|Compón otra firma con una cuarta y la misma pausa. Cántala sin mirar el dibujo.||Si el salto y la pausa sobreviven al cambio de altura, la firma sigue siendo reconocible.
 senior-21|Desplazamiento métrico|Desplazar es mover una figura respecto al pulso sin cambiar sus distancias internas. En B los ataques superiores entran media negra después.|K K K K/C5 D5 E5 F5|K K K K/r:.5 C5 D5 E5 F5:.5|Marca el Kick con la mano. Identifica el recorte de la última duración que permite cerrar el compás.||Para desplazar una figura sin alargar el ciclo, revisa cuánto queda libre al final.
 senior-22|Modulación métrica|Una figura previa puede convertirse en el nuevo pulso. Si la negra vale 90 BPM, tres corcheas duran un segundo. Al tomarlas como nueva negra percibes 60 BPM.|K K K K K K|K:1.5 K:1.5 K:1.5 K:1.5|Cuenta seis pulsos de A y cuatro de B en el mismo tiempo. Aquí simulamos el cambio con agrupaciones, el tempo del archivo sigue en 90.|90|Al convertir tres corcheas de 90 BPM en un nuevo pulso obtienes 60 BPM.
 senior-23|Relaciones 3 a 2, 4 a 3 y 5 a 4|En una polirritmia las voces dividen el mismo tiempo de maneras distintas. A reparte dos pulsos en tres contra dos. B reparte cuatro en cinco contra cuatro.|K K/H:.666667 H:.666667 H:.666666|K K K K/H:.8 H:.8 H:.8 H:.8 H:.8|Para oír 4 contra 3, coloca tres golpes de 1.333333 sobre cuatro pulsos. Comprueba que las dos voces terminan juntas.|80|En una polirritmia compara la duración total antes de contar ataques.
-senior-24|Polimetría aplicada|Dos ciclos de distinta longitud vuelven a coincidir en su mínimo común múltiplo. Un ciclo de tres y otro de cuatro coinciden cada doce pulsos.|K:4 K:4 K:4/S:4 S:4 S:4|K:4 K:4 K:4/S:3 S:3 S:3 S:3|Cuenta doce y anticipa el nuevo comienzo. Distingue el espacio entre golpes de la cola corta de la batería.||Para dos ciclos enteros usa el mínimo común múltiplo para anticipar su reencuentro.
+senior-24|Polimetría aplicada|Dos ciclos de distinta longitud vuelven a coincidir en su mínimo común múltiplo. Un ciclo de tres y otro de cuatro coinciden cada doce pulsos.|K:4 K:4 K:4/S:4 S:4 S:4|K:4 K:4 K:4/S:3 S:3 S:3 S:3|Cuenta doce y anticipa el nuevo comienzo. Distingue el espacio entre golpes de la cola corta de la pista Drums.||Para dos ciclos enteros usa el mínimo común múltiplo para anticipar su reencuentro.
 senior-25|Distribución euclidiana|Una distribución euclidiana reparte ataques lo más uniformemente posible en un número fijo de pasos. Tres en ocho permiten distancias de 3, 3 y 2 pasos, incluidas sus rotaciones.|K:.5 K:.5 K:.5 r:2.5|K:1.5 K:1.5 K|Cuenta las ocho corcheas. Rota la figura a 2, 3 y 3 sin cambiar la cantidad de ataques.||Una rotación cambia el comienzo y mantiene la distribución circular de los golpes.
 senior-26|Compás asimétrico|Siete corcheas pueden agruparse 2+2+3 o 3+2+2. Cambiar el acento cambia el apoyo aunque ambos ciclos duren lo mismo.|K K K:1.5/H:.5 H:.5 H:.5 H:.5 H:.5 H:.5 H:.5|K:1.5 K K/H:.5 H:.5 H:.5 H:.5 H:.5 H:.5 H:.5|Cuenta los grupos en voz alta. El MIDI incluye el compás de 7/8. Comprueba la agrupación al importarlo.|92|La misma duración de siete corcheas admite acentos internos diferentes.
 senior-27|Microtiempo controlado|Desplazar un Snare sin mover el siguiente pulso cambia la sensación de empuje. A 120 BPM, 0.04 pulsos equivalen a 20 ms.|K K K K/r S r S|K K K K/r:1.04 S:.96 r:1.04 S:.96|Alterna sin mirar. Compara con una anticipación de 20 ms y escucha las distancias respecto al Kick.|120|A 120 BPM cada centésima de pulso equivale a cinco milisegundos.
@@ -3103,27 +3136,27 @@ senior-29|Mitad y doble de sensación|El Snare puede sugerir otra velocidad sin 
 senior-30|Percepción del primer pulso|Los acentos orientan el inicio que imaginas. A y B repiten las mismas alturas, pero la nota fuerte cambia de lugar y puede desplazar tu lectura.|C!120 C!55 C!55 C!55|C!55 C!55 C!120 C!55|Empieza con los ojos cerrados. Da una palmada donde percibas el inicio y revisa qué acento elegiste.||Las mismas distancias entre ataques admiten distintos apoyos al cambiar la intensidad.
 senior-31|Mapa de una canción|Analizar la forma empieza por reconocer retornos y contrastes. En esta miniatura A repite un bloque. B intercala un contraste y recupera la apertura.|C E C E C E C E|C E C E A G C E|Anota el esquema por parejas. Repite el método con una canción tuya y marca el primer cambio real.||Describe la forma por bloques que regresan, contrastan o se transforman.
 senior-32|Transcribir una melodía|Transcribir es convertir lo oído en alturas y duraciones. Toma una nota de referencia y localiza primero la dirección de cada salto.|C D E G|C E:.5 D:.5 G E|Oculta el gráfico con la escucha X. Canta el ritmo antes de escribir las alturas y contrasta con la versión revelada.|80|Canta primero el ritmo, luego las alturas y al final comprueba las dos cosas juntas.
-senior-33|Transcribir acordes|Para deducir una progresión, localiza el grave y después la tercera. El bajo por sí solo puede resultar ambiguo. B mantiene el bajo y modifica una sola tercera.|C3 F3 G3 C3/E+G A+C5 B+D5 E+G|C3 F3 G3 C3/E+G Ab+C5 B+D5 E+G|Anota el acorde que pasa a menor. Aísla la segunda pista para verificarlo sin perder el primer ataque.|84|La tercera puede revelar un cambio de modo que el bajo no anuncia.
-senior-34|Reconstruir un bajo|Identifica raíces largas antes de buscar notas de enlace. En B, Si anticipa por semitono el Do final. El bajo conserva el inicio de cada apoyo.|C3 F3 G3 C3|C3 F3 G3:.5 B2:.5 C3|Tararea la última aproximación. Ensaya Re bemol en lugar de Si para llegar desde arriba.||Transcribe primero los apoyos y añade después las aproximaciones cortas.
+senior-33|Transcribir acordes|Para deducir una progresión, localiza el grave y después la tercera. El Bass por sí solo puede resultar ambiguo. B mantiene el Bass y modifica una sola tercera.|C3 F3 G3 C3/E+G A+C5 B+D5 E+G|C3 F3 G3 C3/E+G Ab+C5 B+D5 E+G|Anota el acorde que pasa a menor. Aísla la segunda pista para verificarlo sin perder el primer ataque.|84|La tercera puede revelar un cambio de modo que el Bass no anuncia.
+senior-34|Reconstruir un Bass|Identifica raíces largas antes de buscar notas de enlace. En B, Si anticipa por semitono el Do final. El Bass conserva el inicio de cada apoyo.|C3 F3 G3 C3|C3 F3 G3:.5 B2:.5 C3|Tararea la última aproximación. Ensaya Re bemol en lugar de Si para llegar desde arriba.||Transcribe primero los apoyos y añade después las aproximaciones cortas.
 senior-35|Analizar capas|El arreglo también se entiende por entradas y salidas. B retira la base al principio y deja libre el final superior, manteniendo el centro compartido.|K K K K/C3:2 G2:2/E G D G|r K K K/r C3 G2:2/E G D r|Escribe qué pistas coinciden en el tercer pulso. Reintroduce una sola capa en el primer pulso.||Anota entradas y salidas por capa para explicar cómo se organiza el espacio.
 senior-36|Componer con límites|Una restricción dirige la atención hacia otros recursos. B usa dos alturas y varía la duración en lugar de sumar notas nuevas.|C D E G|C:.5 G:.5 C:1.5 G:.5 C|Usa solo Do y Sol durante ocho pulsos. Escribe dos ritmos que puedas distinguir sin cambiar de timbre.||Reducir la paleta permite escuchar mejor el trabajo rítmico.
 senior-37|Una idea en dos contextos|Cambiar el soporte rítmico transforma la lectura de un motivo. La melodía superior se conserva sobre un patrón quebrado rápido y otro a medio tiempo.|K r r:.5 K:.5 r/r S r S/C5 G4 Eb5 D5|K r r:.5 K:.5 r/r:2 S:2/C5 G4 Eb5 D5|Aísla la tercera pista. Diseña un tercer soporte y describe el cambio de sensación. Un Snare por sí solo no define un género.|174|Un patrón de acompañamiento distinto puede cambiar la lectura de una melodía intacta.
 senior-38|Construir una firma|Una identidad surge de decisiones repetibles. B combina un salto de octava, un hueco y un cierre descendente. Puedes mantener dos rasgos y variar otro.|C E G C5|C C5 r G:.5 E:.5|Transpón la firma y cambia el cierre. Anota los dos rasgos que conservarías para otro tema.||Elige qué dos rasgos deben sobrevivir a la próxima variación.
 senior-39|Componer de oído|Antes de mirar la cuadrícula, canta una respuesta. Dejar espacio para imaginar el final permite comparar una decisión propia con el ejemplo.|C E G r|C E G D:.5 C:.5|Escucha A sin mirar y graba o canta un cierre. Después compáralo con B y construye el tuyo.|84|Imaginar una respuesta antes de mirar el editor te da un criterio propio de comparación.
 senior-40|Proyecto · una pieza con intención|Una pieza breve necesita una idea, una transformación y un regreso reconocible. B mantiene el inicio, cambia el segundo bloque y propone una resolución.|C E G E C E G E/C3:4 C3:4|C E G E D F B C5/C3:4 G2:3 C3|Duplica hasta 32 compases de cuatro pulsos. Cambia cada ocho, deja una pausa, exporta y escucha de nuevo sin mirar. Justifica qué conservaste y qué quitarías.||Evalúa el proyecto por la claridad de su idea, sus transformaciones y el regreso final.
-resumen-senior|Resumen integral · Identidad y desarrollo|Decide qué rasgo permite reconocer el motivo. Escucha la inversión del recorrido sin cambiar su punto de partida.|C4 Eb4 G4|G2:2 C3:2/B4:3 C5|Compara dos formas de 16 compases. Justifica un silencio, una sustitución y la resolución final en tus notas de clase.|132|Aísla el bajo y reconoce el paso intermedio que conecta Fa y Sol. Después devuelve la melodía y localiza la respuesta desplazada.
+resumen-senior|Resumen integral · Identidad y desarrollo|Decide qué rasgo permite reconocer el motivo. Escucha la inversión del recorrido sin cambiar su punto de partida.|C4 Eb4 G4|G2:2 C3:2/B4:3 C5|Compara dos formas de 16 compases. Justifica un silencio, una sustitución y la resolución final en tus notas de clase.|132|Aísla el Bass y reconoce el paso intermedio que conecta Fa y Sol. Después devuelve la melodía y localiza la respuesta desplazada.
 @trucos|Trucos|Recursos de producción y escritura
 trucos-1|Anacrusa de una corchea|Una entrada corta antes del inicio puede atraer la atención al primer golpe. En B la nota previa apunta a la raíz del siguiente bloque.|r:4 C E G E|r:3.5 B3:.5 C E G E|Mueve la anticipación una corchea antes y deja un hueco. Escucha si se debilita el destino.||Una anticipación gana sentido por la relación con el golpe al que conduce.
 trucos-2|Pregunta EDM de cuatro compases|Una frase puede preguntar con un final abierto y contestar con uno estable. En B el mismo comienzo desemboca en la tónica después de pasar por Si.|C E G E D:2 G:2 C E G E D:2 G:2|C E G E D:2 G:2 C E G E B3:2 C:2|Conserva los tres primeros compases y busca otra respuesta. Compara el reposo de los dos finales.|150|Repetir el comienzo y variar el final ayuda a distinguir pregunta y respuesta.
-trucos-3|Nota pivote en el hook|Una nota idéntica sobre dos bajos cambia de función. Mi es tercera sobre Do y quinta sobre La. Esa continuidad une dos mitades de una frase.|C3:2 C3:2/E:4|C3:2 A2:2/E:4|Sostén el Mi cantando y cambia solo el segundo bajo. Prueba Fa como apoyo para oír la séptima mayor.||Una nota fija puede cambiar de función cuando cambia el bajo.
-trucos-4|Hueco antes del drop|Un pequeño silencio puede separar una llegada del material anterior. En B se interrumpe la subida media negra antes del ataque del bajo.|C D E F G2:4|C D E F:.5 r:.5 G2:4|Prueba huecos de un cuarto y de medio pulso. Evita cambiar también el volumen al comparar.|150|Compara dos duraciones de silencio con el mismo volumen de llegada.
-trucos-5|Bajo que esquiva el Kick|Retrasar el inicio del bajo abre espacio para la pegada. Es una decisión de escritura que puedes probar antes de procesar el volumen.|K K K K/F2 F2 F2 F2|K K K K/r:.25 F2:.75 r:.25 F2:.75 r:.25 F2:.75 r:.25 F2:.75|Compara el ataque de cada Kick. Acorta la espera si pierdes demasiado peso.|128|Primero prueba la separación temporal de Kick y bajo. Decide después si necesitas procesamiento.
+trucos-3|Nota pivote en el hook|Una nota idéntica sobre dos bajos cambia de función. Mi es tercera sobre Do y quinta sobre La. Esa continuidad une dos mitades de una frase.|C3:2 C3:2/E:4|C3:2 A2:2/E:4|Sostén el Mi cantando y cambia solo el segundo Bass. Prueba Fa como apoyo para oír la séptima mayor.||Una nota fija puede cambiar de función cuando cambia el Bass.
+trucos-4|Hueco antes del drop|Un pequeño silencio puede separar una llegada del material anterior. En B se interrumpe la subida media negra antes del ataque del Bass.|C D E F G2:4|C D E F:.5 r:.5 G2:4|Prueba huecos de un cuarto y de medio pulso. Evita cambiar también el volumen al comparar.|150|Compara dos duraciones de silencio con el mismo volumen de llegada.
+trucos-5|Bass que esquiva el Kick|Retrasar el inicio del Bass abre espacio para la pegada. Es una decisión de escritura que puedes probar antes de procesar el volumen.|K K K K/F2 F2 F2 F2|K K K K/r:.25 F2:.75 r:.25 F2:.75 r:.25 F2:.75 r:.25 F2:.75|Compara el ataque de cada Kick. Acorta la espera si pierdes demasiado peso.|128|Primero prueba la separación temporal de Kick y Bass. Decide después si necesitas procesamiento.
 trucos-6|Snare de arrastre DnB|Un golpe de Snare muy suave justo antes del principal lo prepara sin crear un segundo acento igual de fuerte.|K r K:.5 K:.5 r/r S r S|K r K:.5 K:.5 r/r:.75 S:.25!36 S r:.75 S:.25!42 S|Sube la intensidad de las notas previas y vuelve a bajarla. Busca el punto donde acompañan sin dominar.|174|Un arrastre funciona por la cercanía al golpe principal y por su menor intensidad.
-trucos-7|Respuesta de bajo Neuro|Un registro distinto puede contestar a la primera llamada. B acorta el subgrave y deja responder una figura superior.|F2:2 F2:2|F2:1.5 r:.5 F3:.5 Ab3:.5 F3|Conserva el silencio entre gestos. Exporta y prueba dos timbres distintos en el DAW.|172|Una pausa clara permite distinguir dos gestos de bajo en diferentes registros.
+trucos-7|Respuesta de Bass Neuro|Un registro distinto puede contestar a la primera llamada. B acorta el subgrave y deja responder una figura superior.|F2:2 F2:2|F2:1.5 r:.5 F3:.5 Ab3:.5 F3|Conserva el silencio entre gestos. Exporta y prueba dos timbres distintos en el DAW.|172|Una pausa clara permite distinguir dos gestos de Bass en diferentes registros.
 trucos-8|Acordes abiertos Liquid|Mover una nota interior una octava hacia arriba permite conservar el acorde y cambiar su densidad en el grave. B eleva la tercera de cada acorde.|F3+Ab3+C4+Eb4:2 Db3+F3+Ab3+C4:2|F3+C4+Eb4+Ab4:2 Db3+Ab3+C4+F4:2|Devuelve una sola tercera a su registro inicial. Compara los dos acordes por separado.|170|Puedes mover la tercera de octava para liberar el grave sin cambiar la calidad del acorde.
 trucos-9|Falso doble tiempo|Acelerar el Hi-Hat puede aumentar la actividad mientras el Snare sigue anclado en tres. El pulso del proyecto permanece fijo.|K:4/r:2 S:2/H H H H|K:4/r:2 S:2/H:.5 H:.5 H:.5 H:.5 H:.5 H:.5 H:.5 H:.5|Aísla el Snare para verificar su posición. Alterna los dos patrones en una frase Halftime.|160|Aumentar los golpes de Hi-Hat añade actividad sin desplazar el Snare.
 trucos-10|Cambio de tercera tardío|Esperar al último acorde para revelar si es mayor o menor crea contraste. La quinta abierta evita decidirlo al principio.|C3+G3:2 C3+Eb3+G3:2|C3+G3:2 C3+E3+G3:2|Canta primero Mi bemol y luego Mi sobre la misma quinta. Decide qué cierre encaja con tu frase.||Una quinta abierta permite reservar la decisión mayor o menor para el final.
-trucos-11|Melodía escondida en acordes|La voz superior de una sucesión de acordes se puede diseñar como melodía. Cambiar la disposición mantiene las raíces pero modifica el contorno.|C3+E4+G4 F3+A4+C5 G3+B4+D5 C3+E4+G4|C3+G3+E4 F3+C4+A4 G3+D4+B4 C3+E4+C5|Canta la línea superior de B. Recupera la quinta que falta en el último acorde sin superar el Do agudo.||La nota más alta de cada bloque puede formar otra melodía.
+trucos-11|Melody escondida en acordes|La voz superior de una sucesión de acordes se puede diseñar como melodía. Cambiar la disposición mantiene las raíces pero modifica el contorno.|C3+E4+G4 F3+A4+C5 G3+B4+D5 C3+E4+G4|C3+G3+E4 F3+C4+A4 G3+D4+B4 C3+E4+C5|Canta la línea superior de B. Recupera la quinta que falta en el último acorde sin superar el Do agudo.||La nota más alta de cada bloque puede formar otra melodía.
 trucos-12|Última vuelta con aire|Para señalar un cambio de sección basta a veces con borrar un ataque. B deja vacía la última parte de una repetición y el oído anticipa el regreso.|C G E G C G E G|C G E G C G E r|Duplica B. Compara la unión con dos repeticiones de A y decide si el silencio ayuda a entrar.||La ausencia de un ataque puede señalar el cambio de sección.
 resumen-trucos|Resumen integral · Recursos para cerrar una idea|Escucha una versión sencilla antes de añadir adornos. Identifica los huecos en el ritmo.|C4 E4 G4 r|C3:4 G2:2 r:2/E4 G4 C5:2 D5 B4 C5 r|Quita una capa durante la última vuelta. Comprueba si se aprecia mejor la entrada al repetir.|108|Introduce una nota fantasma y retrasa la tercera. Compara la versión completa con una más abierta.
 </script>
@@ -3240,30 +3273,50 @@ function describe(e){
  const loud=e.v>=100?'fuerte':e.v<70?'suave':'medio';
  return simpleName(e)+' · '+time+(item.num>=5&&e.p!=='r'?' · '+loud:'');
 }
+const kitNames=new Map([[36,'Kick Sub'],[38,'Snare Punch'],[42,'Closed Hat']]);
+function drumCaption(button,p){
+ const name=kitNames.get(p);
+ button.classList.add('vd-pad');
+ button.dataset.drumFamily=VigilioPerformance.drumPadFamily({name});
+ button.innerHTML=VigilioPerformance.padCaption(name)+'<small>MIDI '+p+'</small>';
+}
+function writtenFlats(events){
+ const flats=new Map();
+ for(const e of events)for(const code of e.p.split('+')){
+  if(code.includes('b'))flats.set(keys(code)[0],/\d$/.test(code)?code:code+'4')
+ }
+ return flats
+}
 function instrument(tracks){
  const bar=$('strip');bar.replaceChildren();
  const events=tracks.flat(),hits=events.filter(e=>drums[e.p]),pitches=events.filter(e=>!drums[e.p]).flatMap(e=>keys(e.p));
- const notes=new Map();
+ const notes=new Map(),flats=writtenFlats(events);
  for(const hit of hits)notes.set(hit.p,label(hit.p));
  const maxPitch=Math.max(...pitches);
  for(let n=Math.min(...pitches);n<=maxPitch;n++){
   if(initial()&&!pitches.includes(n))continue;
   const pitch=noteNames[n%12]+(Math.floor(n/12)-1);
-  notes.set(pitch,initial()?simpleName({p:pitch}):pitch);
+  notes.set(pitch,initial()?simpleName({p:pitch}):flats.get(n)||pitch);
  }
  for(const [p,text] of notes){
   const b=document.createElement('button');b.textContent=text;b.dataset.keyId=(drums[p]?'d':'n')+keys(p)[0];
   if(p.includes('#')||drums[p])b.className='black';
+  if(drums[p])drumCaption(b,drums[p]);
   b.onclick=()=>play([[{p,d:1,v:82}]],'tecla');bar.append(b);
  }
 }
 function lights(tracks,soloIndex){
  const buttons=new Map([...$('strip').children].map(b=>[b.dataset.keyId,b]));
- const edges=[];eachNote(tracks,(e,t,i)=>{
+ const lanes=new Map(),blocks=new Map();
+ if(tracks===current){
+  for(const el of $('roll').querySelectorAll('[data-lane]'))lanes.set(el.dataset.lane,el);
+  for(const el of $('roll').querySelectorAll('g[data-row]'))blocks.set(el.dataset.row+'-'+el.dataset.index,el)
+ }
+ const edges=[];eachNote(tracks,(e,t,i,j)=>{
   if(soloIndex>=0&&soloIndex!==i)return;
   for(const n of keys(e.p)){
    const btn=buttons.get((drums[e.p]?'d':'n')+n);
-   if(btn)edges.push([t,btn,1],[t+e.d,btn,-1]);
+   for(const el of [btn,lanes.get(i+'-'+n),blocks.get(i+'-'+j)])if(el)edges.push([t,el,1],[t+e.d,el,-1]);
    if(tracks===current&&$('visual').childElementCount){
     const mark=$('visual').querySelector('[data-beat="'+t+'"]');
     if(mark)edges.push([t,mark,1],[t+e.d,mark,-1]);
@@ -3278,7 +3331,7 @@ function lights(tracks,soloIndex){
   }
  };
 }
-function clearKeys(){for(const b of document.querySelectorAll('#strip .lit,#visual .lit'))b.classList.remove('lit')}
+function clearKeys(){for(const b of document.querySelectorAll('#strip .lit,#visual .lit,#roll .lit'))b.classList.remove('lit')}
 let ctx,player,frame,generation=0,item,seen,answer,revealed,work,position,quiz,current,done={};
 const storageKey='vigilio.theory.route.1';
 try{done=JSON.parse(localStorage.getItem(storageKey))||{}}catch{$('storage').textContent='Sin almacenamiento local. El progreso durará esta sesión.'}
@@ -3295,15 +3348,56 @@ function clearSim(){
  $('kitGrid').querySelectorAll('.lit').forEach(el=>el.classList.remove('lit'));
  $('beatRoll').querySelector('.lit')?.classList.remove('lit');$('miniRoll').querySelector('.lit')?.classList.remove('lit')}
 let cancelAudition;
+// Isolated device host. Read the selection at gesture time, never on pointer movement.
+function lessonScore(rows,bpm,title,meter=[4,4],only=-1){
+ const [tsNum,tsDen]=meter,beats=duration(rows),bars=Math.ceil((beats-1e-7)*tsDen/(4*tsNum));
+ const kit=[],parts=[];
+ const pitched=rows.filter(row=>row.some(e=>e.p!=='r'&&!drums[e.p]));
+ const harmony=pitched.find(row=>row.some(e=>e.p.includes('+')));
+ const voices=pitched.filter(row=>row!==harmony);
+ const roles=voices.length===1?['Melody']:voices.length===2?['Bass','Melody']:['Bass','Pad','Melody'];
+ for(const [index,row] of rows.entries()){
+  if(only>=0&&index!==only)continue;
+  const notes=[];
+  eachNote([row],(e,t)=>{for(const p of keys(e.p))(drums[e.p]?kit:notes).push({p,s:t*4,d:e.d*4,v:e.v})});
+  if(notes.length)parts.push({kind:'serum',name:row===harmony?'Pad':roles[voices.indexOf(row)],notes})
+ }
+ if(kit.length)parts.unshift({kind:'drum',name:'Drums',notes:kit.sort((a,b)=>a.s-b.s||a.p-b.p)});
+ if(!parts.length||new Set(parts.map(t=>t.name)).size!==parts.length||bars>16||parts.some(t=>!t.name||t.notes.length>128||t.notes.some(n=>n.p<24||n.p>96||n.d<.25)))return null;
+ return {title,bars,bpm:Math.round(bpm),tracks:parts,exercise:true,beats,tsNum,tsDen}
+}
+function beginLessonDrag(e,score){
+ if(!score){e.preventDefault();return}
+ stop();const token=crypto.randomUUID?.()||String(Date.now()+Math.random());
+ e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('application/x-vigilio-lesson',token);
+ notifyStudio({dragScore:score,token})
+}
+function bindPractice(host,read,allow=true,meter='4/4'){
+ host.hidden=!inStudio||!allow;
+ if(host.hidden)return;
+ host.innerHTML='<div class="row"><button data-create>Crear proyecto nuevo</button><button data-place>Insertar y ver</button><button draggable="true">⠿ Arrastrar al arreglo</button></div><small>Proyecto nuevo usa el tempo del ejercicio. Insertar o arrastrar conserva el tempo del arreglo y requiere '+meter+'. Se abre el Piano Roll.</small>';
+ host.querySelector('[data-create]').onclick=()=>{const score=read();if(score){stop();notifyStudio({newTheory:score})}};
+ host.querySelector('[data-place]').onclick=()=>{const score=read();if(score){stop();notifyStudio({insertScore:score})}};
+ const drag=host.querySelector('[draggable]');
+ drag.ondragstart=e=>beginLessonDrag(e,read());
+ drag.ondragend=()=>notifyStudio({dragEnd:true})
+}
+// Cache one bounded stereo comparison. Never cache a stopped, unfinished request.
+let lastAudition=null;
 function audition(project){
+ const key=JSON.stringify(project);
+ if(lastAudition?.key===key)return Promise.resolve(lastAudition.channels);
  return new Promise((resolve,reject)=>{
   const {port1,port2}=new MessageChannel();
   function finish(data){
    clearTimeout(timer);port1.close();cancelAudition=null;
-   if(data?.error)reject(Error(data.error));else resolve(data?.channels)
+   if(data?.error){reject(Error(data.error));return}
+   const channels=data?.channels;
+   if(channels&&channels.reduce((bytes,c)=>bytes+c.byteLength,0)<=16*1024*1024)lastAudition={key,channels};
+   resolve(channels)
   }
   const timer=setTimeout(()=>finish({error:'La preparación tardó demasiado. Prueba una pista sola.'}),30000);
-  cancelAudition=()=>finish(null);
+  cancelAudition=()=>{port1.postMessage('stop');finish(null)};
   port1.onmessage=e=>finish(e.data);
   parent.postMessage({type:'vdTheory',audition:project},studioOrigin,[port2])
  })
@@ -3315,8 +3409,10 @@ function stop(){
  clearSim();$('beatStatus').textContent=$('simStatus').textContent='';
  generation++;cancelRender();cancelAnimationFrame(frame);
  if(player){player.onended=null;player.stop();player.disconnect();player=null}
+ $('rollTransfer').hidden=$('rollTransfer').dataset.enabled!=='yes';
  $('hidden').hidden=true;$('roll').hidden=$('strip').hidden=false;$('visual').hidden=!$('visual').childElementCount;clearKeys();
  $('head')?.setAttribute('hidden','');$('listen').textContent='';
+ if(rollResize)fitPracticeRoll();
 }
 function speed(){return Math.min(220,Math.max(40,Number($('tempo').value)||item.bpm))}
 function solo(){return Number($('solo').value||-1)}
@@ -3334,14 +3430,20 @@ async function play(tracks,kind,practiceBpm,demo=null,project=null){
  const practiceStatus={'base-5':'beatStatus','base-8':'velStatus','base-9':'kitStatus','base-10':'pulseStatus',ligar:'tieStatus'};
  const status=$(practiceBpm?(practiceStatus[item.id]||'simStatus'):'listen');
  const token=generation,blind=kind==='x',keyOnly=kind==='tecla'||!!practiceBpm,track=blind||keyOnly?-1:solo();
- if(blind){revealed=false;updateEar();$('hidden').hidden=false;$('roll').hidden=$('strip').hidden=$('visual').hidden=true}
- else if(!keyOnly)chart(tracks);
+ if(blind){$('rollTransfer').hidden=true;revealed=false;updateEar();$('hidden').hidden=false;$('roll').hidden=$('strip').hidden=$('visual').hidden=true}
+ else if(!keyOnly&&current!==tracks)chart(tracks);
  try{
   ctx??=new AudioContext();
   await ctx.resume();if(token!==generation)return;
   if(track>=tracks.length)throw Error('Esta pista solo está en la otra versión. Selecciona Todas para comparar.');
   const bpm=practiceBpm||speed();
-  const channels=project?await audition(project):[await prepare(tracks,bpm,$('tone').selectedIndex,track)];
+  const selected=track<0?tracks:[tracks[track]];
+  const nativeTone=(!practiceBpm||kind==='tecla')&&$('tone').value==='native';
+  if(!project&&!demo&&inStudio&&(nativeTone||selected.every(row=>row.every(e=>e.p==='r'||drums[e.p])))){
+   project=lessonScore(tracks,bpm,'Academy',practiceBpm?[4,4]:meterFor(tracks),track)
+  }
+  if(project)status.textContent='Preparando instrumentos…';
+  const channels=project?await audition(project):[await prepare(tracks,bpm,$('tone').value==='native'?1:$('tone').selectedIndex,track)];
   const pcm=channels?.[0];
   if(!pcm||token!==generation)return;
   if(!pcm.some(n=>n!==0))throw Error('La selección está en silencio. Elige todas las pistas o añade notas.');
@@ -3355,7 +3457,7 @@ async function play(tracks,kind,practiceBpm,demo=null,project=null){
    velocityBus?.close();velocityBus=null;node.disconnect();player=null;cancelAnimationFrame(frame);$('head').hidden=true;clearKeys();
    if(track<0&&['a','b'].includes(kind))seen.add(kind);
    if(blind)revealed=true;
-   updateEar();clearSim();visualCourse.clear();status.textContent=blind?'Elige A o B.':'Fin de la escucha';
+   updateEar();clearSim();visualCourse.clear();if(rollResize)fitPracticeRoll();status.textContent=blind?'Elige A o B.':'Fin de la escucha';
   };
   const begin=velocityBus?.start??ctx.currentTime;node.start(begin);
   if(!blind){
@@ -3375,14 +3477,15 @@ async function play(tracks,kind,practiceBpm,demo=null,project=null){
     }
     return
    }
-   const light=lights(tracks,track);
+   const light=lights(tracks,track),lengthBeats=duration(tracks);
    const head=$('head'),roll=$('roll');head.hidden=keyOnly;
    function tick(){
     light((ctx.currentTime-begin)*bpm/60);
     if(keyOnly){frame=requestAnimationFrame(tick);return}
-    const x=45+Number(roll.firstElementChild.dataset.span)*Math.min(1,(ctx.currentTime-begin)/buffer.duration);
+    const left=Number(roll.firstElementChild.dataset.left);
+    const x=left+Number(roll.firstElementChild.dataset.span)*Math.min(1,(ctx.currentTime-begin)*bpm/60/lengthBeats);
     head.style.left=x+'px';
-    if(x>roll.scrollLeft+roll.clientWidth-5||x<roll.scrollLeft)roll.scrollLeft=x-45;
+    if(x>roll.scrollLeft+roll.clientWidth-5||x<roll.scrollLeft+left)roll.scrollLeft=x-left;
     frame=requestAnimationFrame(tick);
    }tick();
   }
@@ -3474,42 +3577,101 @@ function diagram(tracks){
 }
 function chart(tracks){
  current=tracks;instrument(tracks);diagram(tracks);
- const roll=$('roll'),total=duration(tracks),scale=Math.max(36,Math.min(125,(roll.clientWidth-52)/total));
- const width=Math.ceil(Math.max(roll.clientWidth-2,50+total*scale));
- let top=26,body='';
+ const roll=$('roll'),total=duration(tracks),[num,den]=meterFor(tracks);
+ const hasDrums=tracks.some(row=>row.some(e=>drums[e.p])),left=hasDrums?94:59;
+ const unit=4/den,bar=num*unit,scale=Math.max(36,(roll.clientWidth-left-2)/total);
+ roll.dataset.width=roll.clientWidth;
+ const width=Math.ceil(Math.max(roll.clientWidth-2,left+total*scale)),triplet=tracks.flat().some(e=>Math.abs(e.d*3-1)<1e-6);
+ let top=24,background='',body='',names='<span style="height:24px">'+num+'/'+den+'</span>';
+ const caption=(label,h,cls='',data='')=>'<span class="'+cls+'" style="height:'+h+'px" '+data+'>'+label+'</span>';
+ const pitchName=n=>noteNames[n%12]+(Math.floor(n/12)-1);
+ const timeline=item.group.id==='base'&&item.num>=2&&item.num<=14;
  tracks.forEach((row,i)=>{
-  const pitches=[...row,...(item.a[i]||[]),...(item.b[i]||[])].flatMap(e=>keys(e.p)),low=pitches.length?Math.min(...pitches):60,high=pitches.length?Math.max(...pitches):60;
-  const step=Math.min(19,135/Math.max(1,high-low)),height=Math.max(66,38+(high-low)*step);
-  const y=n=>top+7+(high-n)*step;
-  body+='<text x="6" y="'+(top+22)+'" fill="'+colors[i]+'">P'+(i+1)+'</text>';
-  body+='<path d="M0 '+top+'H'+width+'" stroke="#334054"/>';
+  const kit=row.some(e=>drums[e.p])&&row.every(e=>drums[e.p]||e.p==='r');
+  // Keep corresponding A/B lanes at the same height even when a note disappears.
+  const reference=tracks===item.a||tracks===item.b?[...(item.a[i]||[]),...(item.b[i]||[])]:row;
+  const comparable=reference.every(e=>e.p==='r'||!!drums[e.p]===kit);
+  const pitches=[...new Set((comparable?reference:row).flatMap(e=>keys(e.p)))],lo=Math.min(...pitches),hi=Math.max(...pitches);
+  const simple=timeline&&!kit&&pitches.length<=1;
+  const folded=kit||simple||hi-lo>18||!pitches.length;
+  const lanes=!pitches.length?[60]:folded?pitches.sort((a,b)=>b-a):Array.from({length:hi-lo+3},(_,k)=>hi+1-k);
+  const h=kit?32:simple?36:lanes.length>10?15:20,height=lanes.length*h;
+  const flats=writtenFlats(row);
+  const y=n=>top+lanes.indexOf(n)*h;
+  if(tracks.length>1){
+   names+=caption('Pista '+(i+1),19);
+   body+='<rect x="0" y="'+top+'" width="'+width+'" height="19" fill="var(--ruler)"/><text x="'+(left+5)+'" y="'+(top+13)+'" fill="var(--textHi)">'+(kit?'Drum Rack':'Piano Roll')+'</text>';
+   top+=19;
+  }
+  for(const [k,n] of lanes.entries()){
+   const black=!simple&&!kit&&pitchName(n).includes('#');
+   names+=caption(kit?kitNames.get(n):simple?'Pulso':flats.get(n)||pitchName(n),h,kit||simple?'':'key'+(black?' sharp':''),'data-lane="'+i+'-'+n+'"');
+   background+='<rect x="0" y="'+(top+k*h)+'" width="'+width+'" height="'+h+'" fill="var(--'+(black||kit&&k%2?'prBlack':'prWhite')+')" stroke="var(--pianoSubLine)" stroke-width=".5"/>'
+  }
   let t=0;
   row.forEach((e,j)=>{
-   const x=45+t*scale,w=Math.max(2,e.d*scale-2),ns=keys(e.p),desc=describe(e);
-   const sel=tracks===work&&position[0]===i&&position[1]===j;
-   const target=tracks===quiz.score&&quiz.i===i&&quiz.j===j;
+   const x=left+t*scale,w=Math.max(2,e.d*scale-1.5),ns=keys(e.p),desc=describe(e);
+   const sel=tracks===work&&position[0]===i&&position[1]===j||tracks===quiz.score&&quiz.i===i&&quiz.j===j;
+   const ink=kit?({K:'#55caff',S:'#ffb562',H:'#70e6bc'})[e.p]:colors[i%colors.length];
    body+='<g role="button" tabindex="0" aria-label="'+desc+'" data-row="'+i+'" data-index="'+j+'"><title>'+desc+'</title>';
-   body+='<rect x="'+x+'" width="'+w+'" y="'+(top+2)+'" height="'+(height-4)+'" fill="#fff" fill-opacity="'+(sel||target ? .12 : 0)+'" stroke="'+(sel||target?'#ffd384':'none')+'"/>';
-   for(const n of ns)body+='<rect x="'+x+'" y="'+y(n)+'" width="'+w+'" height="'+Math.min(step*.86,15)+'" rx="2" fill="'+colors[i]+'" fill-opacity="'+(.24+.76*e.v/127)+'"/>';
-   const name=initial()?simpleName(e):e.p.replaceAll('+',' ');
-   body+='<text x="'+(x+2)+'" y="'+(top+height-6)+'" fill="#d6e1f7">'+(name.length*7<w?name:w>=13&&!initial()?name[0]:'')+'</text></g>';
+   body+='<rect x="'+x+'" width="'+w+'" y="'+(top+1)+'" height="'+(height-2)+'" fill="var(--accent)" fill-opacity="'+(sel?.14:0)+'" stroke="'+(sel?'var(--accent)':'none')+'"/>';
+   if(!ns.length&&w>15)body+='<text x="'+(x+4)+'" y="'+(top+height/2+4)+'" fill="var(--textHi)">·</text>';
+   for(const n of ns){
+    const spelling=e.p.split('+').find(code=>keys(code)[0]===n);
+    const name=kit?({K:'Kick',S:'Snare',H:'Hat'})[e.p]:simple?'':spelling?.includes('b')?flats.get(n):pitchName(n);
+    body+='<rect x="'+x+'" y="'+(y(n)+1)+'" width="'+w+'" height="'+(h-2)+'" rx="2" fill="'+ink+'" fill-opacity="'+(.55+.45*e.v/127)+'"/>';
+    if(name.length&&w>name.length*7+4)body+='<text x="'+(x+3)+'" y="'+(y(n)+h/2+4)+'" fill="#08121f">'+name+'</text>';
+   }
    t+=e.d;
-  });top+=height;
+  });
+  top+=height;
+  if(kit||simple){
+   names+=caption('Vel.',25);let time=0;
+   for(const e of row){
+    const x=left+time*scale,v=e.v/127*21;
+    if(e.p!=='r')body+='<rect x="'+x+'" y="'+(top+24-v)+'" width="4" height="'+v+'" fill="var(--accent)"/>';
+    time+=e.d
+   }
+   top+=25;
+  }
  });
  let grid='';
- for(let i=0;i<=total;i++){
-  const x=45+i*scale;
-  grid+='<path stroke="#263548" d="M'+x+' 21V'+top+'"/><text x="'+x+'" y="15" fill="#a7bad2">'+(i+1)+'</text>';
+ const pal={pianoBarLine:'var(--pianoBarLine)',pianoBeatLine:'var(--pianoBeatLine)',pianoSubLine:'var(--pianoSubLine)'};
+ VigilioPerformance.rollDivisions(scale,{stepsPerBar:bar,stepPerBeat:unit},{steps:triplet?1/3:unit/4},pal,(division,color,line,skip=()=>false,alpha=1)=>{
+  let path='';
+  for(let k=0;k*division<total-1e-6;k++)if(!skip(k*division))path+='M'+(left+k*division*scale)+' 24V'+top;
+  if(path)grid+='<path d="'+path+'" stroke="'+color+'" opacity="'+alpha+'" stroke-width="'+line+'"/>'
+ });
+ for(let k=0;k*unit<total-1e-6;k++){
+  const x=left+k*unit*scale;
+  if(k%num&&unit*scale<24)continue;
+  grid+='<text x="'+(x+3)+'" y="17" fill="var(--textHi)">'+(k%num?Math.floor(k/num)+1+'.'+(1+k%num):1+k/num)+'</text>'
  }
- roll.innerHTML='<svg data-span="'+(total*scale)+'" width="'+width+'" height="'+top+'" font-size="11" font-family="monospace">'+grid+body+'</svg><div id="head" hidden style="height:'+top+'px"></div>';
- if(initial()){
-  $('legend').textContent='Lee de izquierda a derecha. '+(item.num===1?'Arriba suena más agudo. Pulsa las teclas para probar.':'La anchura indica cuánto tiempo ocupa cada bloque. '+(item.num>=5?'Más claro significa más fuerte. ':''))+'P1 significa primera fila.';
-  return;
- }
- $('legend').textContent=(tracks===work?'Mi versión':tracks===item.a?'A':tracks===item.b?'B':tracks===quiz.score?'Prueba':'Ejemplo')+' · '+Number(total.toFixed(3))+' pulsos. De izquierda a derecha pasa el tiempo. Cada fila usa su propia escala. Más largo = más duración, más claro = más intensidad. K Kick, S Snare, H Closed Hi-Hat, r silencio.';
+ roll.innerHTML='<svg data-left="'+left+'" data-span="'+(total*scale)+'" width="'+width+'" height="'+top+'" font-size="11" font-family="monospace"><rect width="100%" height="24" fill="var(--ruler)"/>'+background+'<g pointer-events="none">'+grid+'</g>'+body+'</svg><div class="rollNames" style="width:'+left+'px">'+names+'</div><div id="head" hidden style="height:'+top+'px"></div>';
+ const version=tracks===work?'Mi versión':tracks===item.a?'A':tracks===item.b?'B':tracks===quiz.score?'Prueba':'Ejemplo';
+ $('tone').parentElement.hidden=item.id==='base-1'||tracks.every(row=>row.every(e=>e.p==='r'||drums[e.p]));
+ const transfer=$('rollTransfer');
+ const read=()=>lessonScore(tracks,speed(),'Clase '+item.num+' · '+version,[num,den],solo());
+ const offer=inStudio&&item.group.id==='base'&&tracks!==quiz.score&&!!read();
+ bindPractice(transfer,read,offer,num+'/'+den);
+ transfer.dataset.enabled=transfer.hidden?'no':'yes';
+ if(!transfer.hidden)transfer.querySelector('small').textContent+=' '+(hasDrums?'Golpes en Drum Rack. ':'')+(tracks.some(r=>r.some(e=>e.p!=='r'&&!drums[e.p]))?($('tone').value==='native'?'Notas en Vigilio Synth.':'Se conserva el MIDI. El timbre cambia a Vigilio Synth.'):'');
+ $('legend').textContent=version+' · '+(hasDrums?'Drum Rack · Cada fila identifica un sonido. Las barras de velocidad indican la fuerza del golpe.':timeline?'Cuenta los pulsos de izquierda a derecha. Las barras inferiores muestran la intensidad.':'Piano Roll · La altura indica la nota y el ancho su duración. Las notas alineadas suenan juntas.')+' Pulsa un bloque para inspeccionarlo.';
 }
+// Coalesce a panel resize. A running cursor keeps its original geometry until stop.
+let rollResize;
+function fitPracticeRoll(){
+ clearTimeout(rollResize);
+ rollResize=setTimeout(()=>{
+  const roll=$('roll');
+  if(player||cancelAudition||roll.hidden)return;
+  rollResize=null;
+  if(current&&roll.clientWidth&&roll.clientWidth!==+roll.dataset.width)chart(current)
+ },100)
+}
+window.addEventListener('resize',fitPracticeRoll);
 function chooseBlock(ev){
- const g=ev.target.closest('g');if(!g)return;
+ const g=ev.target.closest('g[data-row]');if(!g)return;
  const i=+g.dataset.row,j=+g.dataset.index,e=current[i][j];
  stop();if(current===work){
   position=[i,j];syncEdit();chart(work);
@@ -3526,8 +3688,8 @@ $('roll').onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();
 // A project evaluates the current draft, separately from the two listening exercises.
 const projects={
  'base-28':[8,'Duplica dos veces. En la fila 3, conserva la apertura, cambia la última nota y deja un hueco justo antes de volver al principio.'],
- 'inter-36':[16,'Duplica tres veces. Varía la llegada de la melodía entre los compases 8 y 16. Escribe un cambio de bajo y deja al menos un silencio.'],
- 'avanzado-24':[16,'Duplica dos veces. Varía la línea grave y el acompañamiento. Cierra con un Fa en el bajo y un acorde que contenga Fa, La bemol y Do.'],
+ 'inter-36':[16,'Duplica tres veces. Varía la llegada de la melodía entre los compases 8 y 16. Escribe un cambio de Bass y deja al menos un silencio.'],
+ 'avanzado-24':[16,'Duplica dos veces. Varía la línea grave y el acompañamiento. Cierra con un Fa en el Bass y un acorde que contenga Fa, La bemol y Do.'],
  'senior-40':[32,'Duplica cuatro veces. Escribe cuatro secciones de ocho compases. Cambia algo audible en cada frontera, deja un silencio y recupera el motivo inicial en la última sección.']
 };
 function projectChecks(id,tracks){
@@ -3571,11 +3733,11 @@ function projectChecks(id,tracks){
  }else if(id==='inter-36'){
   const first=melodicEnd(tracks[0],32),second=melodicEnd(tracks[0],64);
   checks.push([length&&first!=null&&second!=null&&first!==second,'Llegar a dos alturas distintas en los compases 8 y 16'],
-   [length&&hasPitch(tracks[1])&&varied(1),'Variar el bajo de la fila 2 respecto de B'],[space(tracks[0]),'Dejar un silencio en la melodía']);
+   [length&&hasPitch(tracks[1])&&varied(1),'Variar el Bass de la fila 2 respecto de B'],[space(tracks[0]),'Dejar un silencio en la melodía']);
  }else if(id==='avanzado-24'){
   const chord=keys(last(tracks[1])).map(n=>n%12);
   checks.push([length&&varied(0)&&varied(1),'Variar las dos filas respecto de B'],
-   [keys(last(tracks[0])).some(n=>n%12===5)&&!drums[last(tracks[0])],'Último bajo en Fa'],
+   [keys(last(tracks[0])).some(n=>n%12===5)&&!drums[last(tracks[0])],'Último Bass en Fa'],
    [[5,8,0].every(n=>chord.includes(n)),'Último acorde con Fa, La bemol y Do']);
  }else{
   const chunks=[0,32,64,96].map(t=>tracks.map(row=>part(row,t,t+32)).join('/'));
@@ -3692,7 +3854,7 @@ $('midi').onclick=()=>{
  const url=URL.createObjectURL(new Blob([makeMidi(work,speed())],{type:'audio/midi'}));
  const link=document.createElement('a');link.href=url;link.download='Vigilio-'+item.id+'.mid';link.click();
  setTimeout(()=>URL.revokeObjectURL(url),20000);
- $('editState').textContent='Archivo MIDI con notas, tempo e intensidad. Asigna los sonidos al importar. Batería en canal 10.';
+ $('editState').textContent='Archivo MIDI con notas, tempo e intensidad. Asigna los sonidos al importar. Drums en canal 10.';
 };
 const format=describe;
 function challenge(){
@@ -3916,6 +4078,7 @@ function setupKit(){
  const cells=new Map();
  function update(){
   const total=grid.querySelectorAll('[aria-pressed=true]').length;
+  for(const b of $('kitTransfer').querySelectorAll('button'))b.disabled=!total;
   $('kitTotal').textContent=total+(total===1?' ataque':' ataques')+' · 8 pasos · 4 pulsos';
  }
  function reset(empty){
@@ -3926,10 +4089,13 @@ function setupKit(){
   });
   update()
  }
- function listen(keys){
-  const tracks=keys.map(key=>cells.get(key).map(button=>({
+ function pattern(keys){
+  return keys.map(key=>cells.get(key).map(button=>({
    p:button.getAttribute('aria-pressed')==='true'?key:'r',d:.5,v:key==='H'?65:100
   })));
+ }
+ function listen(keys){
+  const tracks=pattern(keys);
   if(!tracks.some(row=>row.some(e=>e.p!=='r'))){
    stop();$('kitStatus').textContent=keys.length===1?'Fila vacía. Activa un golpe.':'Activa una casilla o restaura el ejemplo.';return
   }
@@ -3937,6 +4103,7 @@ function setupKit(){
  }
  for(const button of $('kitSounds').children){
   const key=button.dataset.voice;
+
   button.onclick=()=>play([[{p:key,d:.5,v:100}]],sounds[key],90)
  }
  for(const key of voices){
@@ -3955,6 +4122,7 @@ function setupKit(){
   }));
   grid.append(row)
  }
+ bindPractice($('kitTransfer'),()=>lessonScore(pattern(voices),90,'Clase 9 · Mi beat'));
  $('kitMix').onclick=()=>listen(voices);
  $('kitHalt').onclick=stop;
  $('kitReset').onclick=()=>reset(false);
@@ -4161,7 +4329,7 @@ const visualCourse=(()=>{
  ['Sin tecla negra','Encuentra los semitonos entre Mi y Fa y entre Si y Do.','E4 F4 B4 C5'],
  ['Trece teclas','Sube doce semitonos hasta el segundo Do.','C4:.5 C#4:.5 D4:.5 D#4:.5 E4:.5 F4:.5 F#4:.5 G4:.5 G#4:.5 A4:.5 A#4:.5 B4:.5 C5:2'],
  ['Un paso arriba','El segundo compás conserva la forma del primero un semitono más arriba.','C4 E4 G4 E4 C#4 F4 G#4 F4'],
- ['Dos planos','Mantén el bajo mientras cambia la voz superior. Compara las longitudes.','C3:4 G2:4/E4 G4 C5:2 D4 F4 B4:2']
+ ['Dos planos','Mantén el Bass mientras cambia la voz superior. Compara las longitudes.','C3:4 G2:4/E4 G4 C5:2 D4 F4 B4:2']
  ],[
  ['Subir desde Do','Escucha la tecla inmediatamente superior.','C4 C#4'],
  ['Bajar desde Re','Llega a la misma tecla por descenso.','D4 Db4'],
@@ -4181,11 +4349,11 @@ const visualCourse=(()=>{
  ],[
  ['Cuarta línea','Encuentra Fa3 entre los dos puntos de la clave.','r F3:2 r'],
  ['Vecinas de Fa','Compara dos espacios alrededor de la cuarta línea.','E3 F3 G3 F3'],
- ['Retorno del bajo','Parte de Do3, toca Fa y Sol y vuelve a Do3.','C3:.5 F3:.5 G3:.5 C3:.5'],
+ ['Retorno del Bass','Parte de Do3, toca Fa y Sol y vuelve a Do3.','C3:.5 F3:.5 G3:.5 C3:.5'],
  ['Hasta el Do central','Pasa la quinta línea y alcanza la adicional superior.','F3 G3 A3 B3 C4:2'],
  ['Espacios ACEG','Lee los cuatro espacios del grave al agudo.','A2 C3 E3 G3'],
  ['Saltos y grados','Sube por las líneas y desciende por grados conjuntos.','G2 B2 D3 F3 A3 G3 F3 E3'],
- ['Movimiento contrario','El bajo sube mientras la segunda voz desciende.','C3 D3 E3 F3/C4 B3 A3 G3']
+ ['Movimiento contrario','El Bass sube mientras la segunda voz desciende.','C3 D3 E3 F3/C4 B3 A3 G3']
  ],[
  ['Alteración vigente','En el mismo compás vuelve a sonar Fa sostenido.','F#4 G4 F#4 G4'],
  ['Becuadro en el tres','Compara el tercer sonido con el del ejemplo anterior.','F#4 G4 F4 G4'],
@@ -4406,12 +4574,12 @@ const visualCourse=(()=>{
  ],
  [
   "Relativas",
-  "Con las mismas notas cambia el apoyo del bajo. Oye Do y después La.",
+  "Con las mismas notas cambia el apoyo del Bass. Oye Do y después La.",
   "E4 D4 C4:2 C4 B3 A3:2/C3:4 A2:4"
  ],
  [
   "Paralelas",
-  "Conserva Do en el bajo y cambia el color de la tercera.",
+  "Conserva Do en el Bass y cambia el color de la tercera.",
   "C4+E4+G4:2 C4+Eb4+G4:2/C3:4"
  ],
  [
@@ -4458,7 +4626,7 @@ const visualCourse=(()=>{
  ],
  [
   "Dos voces",
-  "Sostén Mi en el bajo mientras Sol♯ prepara La. Resuelve también el bajo.",
+  "Sostén Mi en el Bass mientras Sol♯ prepara La. Resuelve también el Bass.",
   "E4 F4 G#4 A4/E3:3 A2"
  ]
 ],
@@ -4495,7 +4663,7 @@ const visualCourse=(()=>{
  ],
  [
   "Estudio completo",
-  "Compara verso natural, tensión armónica y estribillo melódico. Sigue el bajo, los acordes y la melodía.",
+  "Compara verso natural, tensión armónica y estribillo melódico. Sigue el Bass, los acordes y la melodía.",
   "A4 G4 F4 E4 F4 E4 G#4 A4 E4 F#4 G#4 A4/C4+E4:2 A3+C4:2 A3+D4:2 G#3+B3:2 G#3+B3:3 C4+E4/A2:2 F2:2 D3:2 E3:2 E3:3 A2"
  ]
 ],
@@ -4531,7 +4699,7 @@ const visualCourse=(()=>{
   "C4:.5 Eb4:.5 F4 G4:2 Bb4:.5 G4:.5 F4 Eb4 C4"
  ],
  [
-  "Melodía pop",
+  "Melody pop",
   "Usa la colección mayor. Repite Mi contra dos apoyos distintos y compara el color.",
   "E4 G4 A4 G4 E4 D4 C4:2/C3:4 A2:4"
  ]
@@ -4553,12 +4721,12 @@ const visualCourse=(()=>{
   "E4 F4 G4 D4 C4:2"
  ],
  [
-  "Bajo en Do",
+  "Bass en Do",
   "Escucha el apoyo grave bajo las teclas blancas.",
   "E4 D4 C4:2/C3:4"
  ],
  [
-  "Bajo en La",
+  "Bass en La",
   "Con el mismo material diatónico dirige la melodía hacia La.",
   "C4 B3 A3:2/A2:4"
  ],
@@ -4606,7 +4774,7 @@ const visualCourse=(()=>{
  ],
  [
   "Cambio de modo",
-  "Deja el bajo en Do y escucha los tres grados que descienden al cambiar a la paralela.",
+  "Deja el Bass en Do y escucha los tres grados que descienden al cambiar a la paralela.",
   "E4 A4 B4 C5 Eb4 Ab4 Bb4 C5/C3:8"
  ]
 ],
@@ -4675,7 +4843,7 @@ const visualCourse=(()=>{
  ],
  [
   "Pop en Do",
-  "I–V–vi–IV. Identifica la única tríada menor y canta la nota del bajo.",
+  "I–V–vi–IV. Identifica la única tríada menor y canta la nota del Bass.",
   "C4+E4+G4 G3+B3+D4 A3+C4+E4 F3+A3+C4"
  ],
  [
@@ -4711,7 +4879,7 @@ const visualCourse=(()=>{
   "C4:.5 D4:.5 r E4:2 D4:.5 E4:.5 r F#4:2"
  ],
  [
-  "Con bajo",
+  "Con Bass",
   "La segunda frase sube una quinta. Comprueba también el cambio de la voz grave.",
   "C4 E4 G4 E4 G4 B4 D5 B4/C3:4 G3:4"
  ],
@@ -4754,7 +4922,7 @@ const visualCourse=(()=>{
  ],
  [
   "Voces cercanas",
-  "Compara la progresión anterior con inversiones que mantienen notas comunes. Sigue las raíces en el bajo.",
+  "Compara la progresión anterior con inversiones que mantienen notas comunes. Sigue las raíces en el Bass.",
   "C4+E4+G4 B3+D4+G4 C4+E4+A4 C4+F4+A4/C3 G2 A2 F2"
  ]
 ],
@@ -4798,17 +4966,17 @@ const visualCourse=(()=>{
  ],
  [
   [
-   "Bajo solo",
+   "Bass solo",
    "Escucha una raíz por compás. Canta Do, Sol, La, Fa.",
    "C2:4 G2:4 A2:4 F2:4"
   ],
   [
-   "Fondo solo",
+   "Pad solo",
    "Busca las tres notas simultáneas de cada acorde. La tercera tríada es menor.",
    "C3+E3+G3:4 G3+B3+D4:4 A3+C4+E4:4 F3+A3+C4:4"
   ],
   [
-   "Melodía sola",
+   "Melody sola",
    "Tararea los primeros cuatro ataques y observa qué notas duran dos pulsos.",
    "E5 G5 A5 G5 D5:2 B4:2 E5:2 C5 A4 A4 G4 F4:2"
   ],
@@ -4818,8 +4986,8 @@ const visualCourse=(()=>{
    "C2:4 G2:4 A2:4 F2:4/C3+E3+G3:4 G3+B3+D4:4 A3+C4+E4:4 F3+A3+C4:4"
   ],
   [
-   "Sin bajo",
-   "Escucha cómo el fondo orienta la melodía sin apoyo grave.",
+   "Sin Bass",
+   "Escucha cómo el Pad orienta la melodía sin apoyo grave.",
    "C3+E3+G3:4 G3+B3+D4:4 A3+C4+E4:4 F3+A3+C4:4/E5 G5 A5 G5 D5:2 B4:2 E5:2 C5 A4 A4 G4 F4:2"
   ],
   [
@@ -4829,7 +4997,7 @@ const visualCourse=(()=>{
   ],
   [
    "Entrada por etapas",
-   "Empieza con bajo. El fondo se suma en el segundo compás y la melodía entra en el tercero. Retira el bajo en el cuarto.",
+   "Empieza con Bass. El Pad se suma en el segundo compás y la melodía entra en el tercero. Retira el Bass en el cuarto.",
    "C2:4 G2:4 A2:4 r:4/r:4 G3+B3+D4:4 A3+C4+E4:4 F3+A3+C4:4/r:8 E5:2 C5 A4 A4 G4 F4:2"
   ]
  ],
@@ -4912,12 +5080,12 @@ const visualCourse=(()=>{
  [
   [
    "Pulso y caja",
-   "Cuenta 1, 2, 3, 4. La caja cae en 2 y 4.",
+   "Cuenta 1, 2, 3, 4. La Snare cae en 2 y 4.",
    "K S r S"
   ],
   [
-   "Bombo anticipado",
-   "Busca el bombo en la segunda mitad del tercer pulso.",
+   "Kick anticipado",
+   "Busca el Kick en la segunda mitad del tercer pulso.",
    "K S r:.5 K:.5 S"
   ],
   [
@@ -4937,12 +5105,12 @@ const visualCourse=(()=>{
   ],
   [
    "Diálogo",
-   "Canta la respuesta mientras sigue la batería.",
+   "Canta la respuesta mientras sigue la pista Drums.",
    "K S r:.5 K:.5 S K S r:.5 K:.5 S/C5:.5 Eb5:.5 G5 r:2 G5 F5 Eb5 r"
   ],
   [
    "Regreso",
-   "Comprueba que el bajo apoya la pregunta y la melodía deja aire al final.",
+   "Comprueba que el Bass apoya la pregunta y la melodía deja aire al final.",
    "K S H:.5 K:.5 S K S r:.5 K:.5 S/C3:2 G2:2 C3:2 G2:2/C5:.5 Eb5:.5 G5 r:2 F5 Eb5 C5 r"
   ]
  ],
@@ -4979,7 +5147,7 @@ const visualCourse=(()=>{
   ],
   [
    "Cierre",
-   "Compara el movimiento del bajo y la resolución de la sensible.",
+   "Compara el movimiento del Bass y la resolución de la sensible.",
    "G2:4 C3:4/G3+B3+D4+F4:4 C4+Eb4+G4:4/D5 F5 D5 B4 C5:3 r"
   ]
  ],
@@ -5043,17 +5211,17 @@ const visualCourse=(()=>{
   ],
   [
    "Paso disminuido",
-   "Sigue el bajo cromático.",
+   "Sigue el Bass cromático.",
    "C3+E3+G3 C#3+E3+G3 D3+F3+A3:2"
   ],
   [
    "Tritono",
-   "Reemplaza Sol7 por Re♭7 y escucha el bajo.",
+   "Reemplaza Sol7 por Re♭7 y escucha el Bass.",
    "Db3+F3+Ab3+Cb4 C3+E3+G3"
   ],
   [
    "Suspensión preparada",
-   "Mantén Do al cambiar el bajo y baja después a Si.",
+   "Mantén Do al cambiar el Bass y baja después a Si.",
    "F3:2 G3:2 C3:4/C5:3 B4 C5:4"
   ]
  ],
@@ -5084,13 +5252,13 @@ const visualCourse=(()=>{
    "C4 r:.5 Eb4:.5 G4:2"
   ],
   [
-   "Bajo móvil",
-   "Separa bajo y melodía por registro.",
+   "Bass móvil",
+   "Separa Bass y melodía por registro.",
    "C3 D3 Eb3 G2/G4:2 F4 Eb4"
   ],
   [
    "Resolución diferida",
-   "La voz superior llega después del bajo.",
+   "La voz superior llega después del Bass.",
    "G2:2 C3:2/B4:3 C5"
   ]
  ],
@@ -5107,7 +5275,7 @@ const visualCourse=(()=>{
   ],
   [
    "Fantasma",
-   "Localiza la caja débil.",
+   "Localiza la Snare débil.",
    "K S H:.5 S:.5!36 S"
   ],
   [
@@ -5127,7 +5295,7 @@ const visualCourse=(()=>{
   ],
   [
    "Última vuelta",
-   "Retira el bajo antes del regreso.",
+   "Retira el Bass antes del regreso.",
    "C3:4 G2:2 r:2/E4 G4 C5:2 D5 B4 C5 r"
   ]
  ]
@@ -5158,7 +5326,8 @@ const visualCourse=(()=>{
   if(!notes.length)return '<p>Sin notas.</p>';
   const ps=notes.map(n=>n.p),lo=Math.min(...ps)-1,hi=Math.max(...ps)+1;
   const beats=Math.ceil(duration(score)/4)*4,rows=hi-lo+1;
-  const height=rows>22?15:19;
+  const kit=score.every(row=>row.every(e=>e.p==='r'||drums[e.p]));
+  const height=kit?32:rows>22?15:19;
   const namesByPitch=new Map();
   eachNote(score,e=>{
    if(e.p==='r'||Object.hasOwn(drums,e.p))return;
@@ -5168,14 +5337,15 @@ const visualCourse=(()=>{
    }
   });
   const lane=p=>'<div class="tvLane '+(pitch(p).includes('#')?'black':'')+'"></div>';
-  const pitches=range(rows,lo).reverse();
+  const pitches=kit?[...new Set(ps)].sort((a,b)=>b-a):range(rows,lo).reverse();
+  if(kit)for(const p of pitches)namesByPitch.set(p,kitNames.get(p));
   const labels=pitches.map(p=>'<div data-pitch="'+p+'" class="tvPitch '+(pitch(p).includes('#')?'black':'')+'">'+(namesByPitch.get(p)||pretty(pitch(p)))+'</div>').join('');
   const ruler=range(beats).map(i=>'<span class="'+(i%4?'':'bar')+'">'+(1+Math.floor(i/4))+'.'+(1+i%4)+'</span>').join('');
   const blocks=notes.map(({p,s,d})=>{
    const label=namesByPitch.get(p)||pretty(pitch(p));
-   return '<span class="tvBlock" title="'+label+' · '+(d/4)+' pulsos" data-note="'+p+'" data-on="'+s/4+'" data-off="'+(s+d)/4+'" style="top:'+((hi-p)*height+1)+'px;left:'+s*25/beats+'%;width:calc('+d*25/beats+'% - 1px);--ink:'+(p===lo+1?'#65bcff':'#71ebca')+'">'+label+'</span>'
+   return '<span class="tvBlock" title="'+label+' · '+(d/4)+' pulsos" data-note="'+p+'" data-on="'+s/4+'" data-off="'+(s+d)/4+'" style="top:'+((kit?pitches.indexOf(p):hi-p)*height+1)+'px;left:'+s*25/beats+'%;width:calc('+d*25/beats+'% - 1px);--ink:'+(p===lo+1?'#65bcff':'#71ebca')+'">'+label+'</span>'
   }).join('');
-  return (rows>18?'<label class="tvExpand"><input type="checkbox"> Ver todos los registros</label>':'')+'<div class="tvPreview" tabindex="0" role="region" aria-label="Piano Roll · '+beats/4+' compases" style="--lane:'+height+'px;--beat:'+100/beats+'%;--span:'+beats*44+'px">'+
+  return (rows>18?'<label class="tvExpand"><input type="checkbox"> Ver todos los registros</label>':'')+'<div class="tvPreview'+(kit?' kit':'')+'" tabindex="0" role="region" aria-label="Piano Roll · '+beats/4+' compases" style="--lane:'+height+'px;--beat:'+100/beats+'%;--span:'+beats*44+'px">'+
    '<div class="tvCorner">4/4</div><div class="tvRuler">'+ruler+'</div><div class="tvPitches">'+labels+'</div>'+
    '<div class="tvNotes">'+pitches.map(lane).join('')+'<div class="tvGrid"></div>'+blocks+
    '<i class="tvHead" data-length="'+beats+'" hidden></i></div></div>'
@@ -5186,25 +5356,25 @@ const visualCourse=(()=>{
   const disabled=available?'':'disabled';
   const productionTab=isRecap()&&tab===1;
   return row(button('hear','▶ Escuchar',disabled)+button('midi','MIDI ↓',disabled))+
-   (inStudio?row((productionTab?button('newSet','Crear proyecto nuevo',disabled):'')+button('place',productionTab?'＋ Insertar '+(score.length===4?'4 pistas':studyLabels[0])+' y ver':'＋ Insertar y ver',disabled)+button('drag','⠿ Arrastrar al arreglo o Piano Roll',disabled+' draggable="'+available+'"'))+
-    (productionTab?'<small><b>Proyecto nuevo</b> abre la selección con el tempo de arriba y un loop de 8 compases en 4/4. Te pedirá confirmación.<br><b>Insertar o arrastrar</b> añade pistas al proyecto actual y conserva su tempo y mezcla. Puede sonar distinto. Detén el transporte y usa 4/4. Deshacer retira la inserción.</small>':'<small>Suelta en el compás del arreglo o del Piano Roll abierto. Cada voz MIDI se inserta en una pista nueva del proyecto en los estudios finales. El resto de ejemplos crea una pista. En móvil, pulsa Insertar y ver para empezar en el compás 1. Se abre el Piano Roll con el tempo del proyecto en 4/4.</small>'):'<small>Abre el tutorial dentro del DAW para arrastrar las notas al arreglo.</small>')
+   (inStudio?row(button('newSet','Crear proyecto nuevo',disabled)+button('place',productionTab?'＋ Insertar '+(score.length===4?'4 pistas':studyLabels[0])+' y ver':'＋ Insertar y ver',disabled)+button('drag','⠿ Arrastrar al arreglo o Piano Roll',disabled+' draggable="'+available+'"'))+
+    (productionTab?'<small><b>Proyecto nuevo</b> abre la selección con el tempo de arriba y un loop de 8 compases en 4/4. Te pedirá confirmación.<br><b>Insertar o arrastrar</b> añade pistas al proyecto actual y conserva su tempo y mezcla. Puede sonar distinto. Detén el transporte y usa 4/4. Deshacer retira la inserción.</small>':'<small>Crear proyecto nuevo usa el tempo del ejercicio. Arrastra al compás elegido o pulsa Insertar y ver para empezar en el primero. Ambos conservan el tempo actual en 4/4.</small>'):'<small>Abre el tutorial dentro del DAW para arrastrar las notas al arreglo.</small>')
  }
  function saveStudy(){
   const {span,mix,form,resolve,section,majorMode,transpose}=view;
   state().study={span,mix,form,resolve,section,majorMode,transpose};save()
  }
  function payload(){
-  if(arrangementId())return {...(isRecap()&&tab===1?{production:true,bpm}:{}),title:active,bars:Math.ceil(duration(playingScore)/4),tracks:playingScore.map((r,i)=>({
-   name:studyLabels?.[i]||(isKit(r)?'Batería':'Voz '+(i+1)),kind:isKit(r)?'drum':'serum',notes:flatNotes([r])
+  if(arrangementId()&&studyLabels)return {...(isRecap()&&tab===1?{production:true,bpm}:{exercise:true,bpm}),title:active,bars:Math.ceil(duration(playingScore)/4),tracks:playingScore.map((r,i)=>({
+   name:studyLabels?.[i]||(isKit(r)?'Drums':'Voz '+(i+1)),kind:isKit(r)?'drum':'serum',notes:flatNotes([r])
   }))};
-  return {title:'Clase '+item.num+' · '+active,notes:flatNotes(playingScore),bars:Math.ceil(duration(playingScore)/4)}
+  const title='Clase '+item.num+' · '+active;
+  if(playingScore.some(isKit)||arrangementId())return lessonScore(playingScore,bpm,title);
+  return {title,notes:flatNotes(playingScore),bars:Math.ceil(duration(playingScore)/4),beats:duration(playingScore),bpm,exercise:true}
  }
- const mime='application/x-vigilio-lesson';
+
  root.ondragstart=e=>{
   if(e.target.dataset.tv!=='drag'||!inStudio||!playingScore)return;
-  stop();const token=crypto.randomUUID?.()||String(Date.now()+Math.random());
-  e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData(mime,token);
-  notifyStudio({dragScore:payload(),token})
+  beginLessonDrag(e,payload())
  };
  root.ondragend=()=>{if(inStudio)notifyStudio({dragEnd:true})};
  function message(t){if($('tvMessage'))$('tvMessage').textContent=t}
@@ -5216,7 +5386,7 @@ const visualCourse=(()=>{
   message('')
  }
  async function hear(score,title='Ejercicio',tempo=bpm){
-  const project=inStudio&&isRecap()&&tab===1&&score===playingScore?payload():null;
+  const project=inStudio&&score===playingScore?payload():null;
   const run=play(score,title,tempo,null,project),token=generation;
   message('Preparando audio…');await run;
   if(token!==generation)return;
@@ -5266,7 +5436,7 @@ const visualCourse=(()=>{
  }
  let studyLabels=null;
  // One arrangement source for section previews, MIDI and the DAW.
- const trackNames=['Batería','Bajo','Fondo','Melodía'];
+ const trackNames=VigilioPerformance.lessonTracks;
  const arrangementId=()=>item.id==='base-28'||item.id.startsWith('resumen-');
  function buildStudy(){
   const family=item.group.id,advanced=family==='avanzado',senior=family==='senior';
@@ -5309,11 +5479,12 @@ const visualCourse=(()=>{
     const start=16*j,events=notes.filter(n=>n.s<start+16&&n.s+n.d>start);
     const lines=events.map(({p,s,d,v})=>{
      const x=Math.max(0,s-start),w=Math.min(16,s+d-start)-x;
-     return '<rect data-p="'+p+'" data-s="'+s+'" data-d="'+d+'" data-v="'+v+'" x="'+x+'" y="'+(1+(top-p)*22/span)+'" width="'+(w-.18)+'" height="2" opacity="'+(.4+.6*v/127)+'"/>'
+     return '<rect data-p="'+p+'" data-s="'+s+'" data-d="'+d+'" data-v="'+v+'" x="'+x+'" y="'+(1+(top-p)*22/span)+'" width="'+(w-.18)+'" height="2" opacity="'+(.48+.52*VigilioPerformance.clipVelocity(v))+'"/>'
     }).join('');
     return '<span data-on="'+j*4+'" data-off="'+(j+1)*4+'" class="'+(events.length?'filled':'')+'">'+(j+1)+'<svg aria-hidden="true" viewBox="0 0 16 26" preserveAspectRatio="none" fill="currentColor">'+lines+'</svg></span>'
    });
-   return '<div><b>'+labels[i]+'</b>'+cells.join('')+'</div>'
+   const layer=trackNames.indexOf(labels[i]);
+   return '<div style="--clip:'+colors[layer<0?i%colors.length:layer]+'"><b>'+labels[i]+'</b>'+cells.join('')+'</div>'
   });
   return '<div class="tvStudy" '+(bars>8?'data-long':'')+' style="--bars:'+bars+'">'+rows.join('')+'</div>'
  }
@@ -5366,7 +5537,7 @@ const visualCourse=(()=>{
     case 'base-6':return beats('Negra','x',11)+beats('Corcheas','xx',29)+beats('Semicorch.','xxxx',47);
     case 'base-7':return chips('1 2 *3 4',23)+each(4,i=>text(36+63*i,48,i===2?'Pausa':'Toca',i===2?gold:ink));
     case 'base-8':return each(8,i=>rect(10+31*i,i%4?23:7,24,i%4?12:28,i%4?blue:gold)+text(22+31*i,51,i%4+1));
-    case 'base-9':case 'base-28':return beats('Bombo',id==='base-9'?'x---x---':'x----x--',11)+beats('Caja','--!---!-',29)+beats(id==='base-9'?'Hi-hat':'Bajo',id==='base-9'?'xxxxxxxx':'x---x---',47);
+    case 'base-9':case 'base-28':return beats('Kick',id==='base-9'?'x---x---':'x----x--',11)+beats('Snare','--!---!-',29)+beats(id==='base-9'?'Hi-hat':'Bass',id==='base-9'?'xxxxxxxx':'x---x---',47);
     case 'base-10':return beats('Binaria','xx',17)+beats('Ternaria','xxx',41);
     case 'metro':return chips('*1 2 3 *1 2 3',24)+text(132,48,'Dos compases de 3/4');
     case 'compuesto':return chips('*1 2 3 *4 5 6',24)+text(132,48,'Un compás de 6/8');
@@ -5399,7 +5570,7 @@ const visualCourse=(()=>{
     case 'transponer':return chips('Do Mi Fa',20)+chips('*Re *Fa♯ *Sol',46);
     case 'base-24':return chips('Mayor Do *Mi Sol',20)+chips('Menor Do *Mi♭ Sol',46);
     case 'triadas':return ['Mayor','Menor','Dism.','Aum.'].map((name,i)=>text(35+i*65,14,name)+text(35+i*65,33,['Mi · Sol','Mi♭ · Sol','Mi♭ · Sol♭','Mi · Sol♯'][i],gold,11)+text(35+i*65,51,['4 + 3','3 + 4','3 + 3','4 + 4'][i],mint,15)).join('');
-    case 'base-25':return text(38,15,'Melodía')+each(4,i=>rect(80+i*45,3+i*4,42,4,gold))+text(38,34,'Fondo')+each(3,i=>rect(80,24+i*4,177,2,blue))+text(38,51,'Bajo')+rect(80,44,177,8,mint);
+    case 'base-25':return text(38,15,'Melody')+each(4,i=>rect(80+i*45,3+i*4,42,4,gold))+text(38,34,'Pad')+each(3,i=>rect(80,24+i*4,177,2,blue))+text(38,51,'Bass')+rect(80,44,177,8,mint);
     case 'base-26':return chips('A A A *B',23)+text(132,47,'3 compases iguales + 1 cierre');
     default:return ''
    }
@@ -5417,7 +5588,7 @@ const visualCourse=(()=>{
  }
  function illustration(score){
   const n=item.num,notes=score[0].filter(e=>e.p!=='r');
-  if(arrangementId())return mapStudy(score,score.map((r,i)=>isKit(r)?'Batería':score.length===1?'Frase':'Voz '+(i+1)));
+  if(arrangementId())return mapStudy(score,score.map((r,i)=>isKit(r)?'Drums':score.length===1?'Frase':'Voz '+(i+1)));
   if(n===14||n===38){
    return '<div class="tvBars">'+range(Math.ceil(duration(score)* (n===14?2:.25))).map(i=>{
     const unit=n===14 ? .5 : 4;
@@ -5435,7 +5606,7 @@ const visualCourse=(()=>{
    }).join('')+'<b>Quintas</b></div><small>Se iluminan las alturas del ejemplo. Pulsa una tónica para escuchar su escala mayor.</small>'
   }
   if(n===20)return panel('Frecuencias',row([...new Set(flatNotes(score).map(x=>x.p))].map(p=>playBtn(latin(pitch(p))+' · '+hz(p).toFixed(1)+' Hz',pitch(p))).join('')));
-  if(n===37)return mapStudy(score,score.map(r=>isKit(r)?'Batería':keys(r.find(e=>e.p!=='r').p).length>1?'Fondo':keys(r.find(e=>e.p!=='r').p)[0]<48?'Bajo':'Melodía'));
+  if(n===37)return mapStudy(score,score.map(r=>isKit(r)?'Drums':keys(r.find(e=>e.p!=='r').p).length>1?'Pad':keys(r.find(e=>e.p!=='r').p)[0]<48?'Bass':'Melody'));
   if([16,21,22,24,26,27,28,29,30,31,32,33,34,35,36].includes(n)){
    const list=flatNotes(score).map(e=>e.p),from=Math.min(...list),to=Math.max(...list);
    if(to-from<=18)return keyboard(from-(pitch(from).includes('#')?1:0),to+(pitch(to).includes('#')?1:0))
@@ -5447,57 +5618,57 @@ const visualCourse=(()=>{
  // Each row describes four bars. The second pass changes the ending.
  const productionPlans={
   base:[
-   ['Primera frase',92,'Cuenta cuatro pulsos por compás. La melodía entra en la última «y» del primer compás. Elige Melodía y cuenta el silencio inicial. Después pulsa Todo y comprueba tu entrada con la batería.','C3 F2 G2 C3','C4+E4+G4 F3+A3+C4 G3+B3+D4 C4+E4+G4','r:3.5 G4:.5|C5 A4 C5:2|B4 D5 G5 r|E5:2 r:2','E5 D5 C5:2'],
-   ['Del teclado a la canción',108,'Busca Do3 en el bajo y Do4 en el fondo. Canta el motivo que usa las cinco alturas de Do mayor pentatónica. En la segunda vuelta la última nota cambia de Sol a Do. Escucha el reposo.','C3 A2 F2 C3','C4+E4+G4 A3+C4+E4 F3+A3+C4 C4+E4+G4','C5 D5 E5 G5|A5:2 E5:2|A4 C5 E5 D5|D5:2 G5:2','D5:2 C5:2'],
-   ['Motivo DnB',174,'Cuenta la caja en 2 y 4. Escucha Do–Mi♭–Sol sobre Do menor. Localiza el Si natural en el tercer compás. Tararea la respuesta y cambia solo el último compás en el Piano Roll.','C3 F2 G2 C3','C4+Eb4+G4 F3+Ab3+C4 G3+B3+D4 C4+Eb4+G4','C5:.5 Eb5:.5 G5 r:2|Ab5 G5 F5 r|D5 F5 D5 B4|C5:2 r:1.5 G4:.5','G5 Eb5 C5 r']
+   ['Primera frase',92,'Cuenta cuatro pulsos por compás. La melodía entra en la última «y» del primer compás. Elige Melody y cuenta el silencio inicial. Después pulsa Todo y comprueba tu entrada con la pista Drums.','C3 F2 G2 C3','C4+E4+G4 F3+A3+C4 G3+B3+D4 C4+E4+G4','r:3.5 G4:.5|C5 A4 C5:2|B4 D5 G5 r|E5:2 r:2','E5 D5 C5:2'],
+   ['Del teclado a la canción',108,'Busca Do3 en el Bass y Do4 en el Pad. Canta el motivo que usa las cinco alturas de Do mayor pentatónica. En la segunda vuelta la última nota cambia de Sol a Do. Escucha el reposo.','C3 A2 F2 C3','C4+E4+G4 A3+C4+E4 F3+A3+C4 C4+E4+G4','C5 D5 E5 G5|A5:2 E5:2|A4 C5 E5 D5|D5:2 G5:2','D5:2 C5:2'],
+   ['Motivo DnB',174,'En Drums, cuenta la Snare en 2 y 4. Escucha Do–Mi♭–Sol sobre Do menor. Localiza el Si natural en el tercer compás. Tararea la respuesta y cambia solo el último compás en el Piano Roll.','C3 F2 G2 C3','C4+Eb4+G4 F3+Ab3+C4 G3+B3+D4 C4+Eb4+G4','C5:.5 Eb5:.5 G5 r:2|Ab5 G5 F5 r|D5 F5 D5 B4|C5:2 r:1.5 G4:.5','G5 Eb5 C5 r']
   ],
   inter:[
-   ['Una voz común',96,'Sigue el Do del fondo al pasar de Do mayor a Fa mayor. Escucha el bajo solo y vuelve a Todo para reconocer el cambio de acorde.','C3 F2 G2 C3','E3+G3+C4 F3+A3+C4 F3+G3+B3+D4 E3+G3+C4','E5 G5 r:2|F5 A5 G5 F5|D5:2 B4:2|E5:3 r','G5 E5 C5:2'],
-   ['Pregunta a contratiempo',118,'La melodía entra media pulsación tarde y se sostiene sobre el segundo pulso. Compara las entradas de la melodía con las del bajo.','A2 F2 G2 C3','A3+C4+E4 F3+A3+C4 G3+B3+D4 C4+E4+G4','r:.5 E5:1.5 C5 r|A4 C5 r:2|r:.5 B4:1.5 D5 r|G5 r:3','E5 D5 C5 r'],
-   ['Dos llegadas',132,'Sigue Fa♯ hacia Sol sobre Re7 y después Si hacia Do sobre Sol7. Aísla el fondo y canta el bajo antes de activarlo.','C3 D3 G2 C3','C4+E4+G4 D4+F#4+A4+C5 G3+B3+D4+F4 C4+E4+G4','G5 E5 D5 C5|A5:2 F#5:2|G5 D5 F5 B4|C5:3 r','C5 E5 G5 C5']
+   ['Una voz común',96,'Sigue el Do del Pad al pasar de Do mayor a Fa mayor. Escucha el Bass solo y vuelve a Todo para reconocer el cambio de acorde.','C3 F2 G2 C3','E3+G3+C4 F3+A3+C4 F3+G3+B3+D4 E3+G3+C4','E5 G5 r:2|F5 A5 G5 F5|D5:2 B4:2|E5:3 r','G5 E5 C5:2'],
+   ['Pregunta a contratiempo',118,'La melodía entra media pulsación tarde y se sostiene sobre el segundo pulso. Compara las entradas de la melodía con las del Bass.','A2 F2 G2 C3','A3+C4+E4 F3+A3+C4 G3+B3+D4 C4+E4+G4','r:.5 E5:1.5 C5 r|A4 C5 r:2|r:.5 B4:1.5 D5 r|G5 r:3','E5 D5 C5 r'],
+   ['Dos llegadas',132,'Sigue Fa♯ hacia Sol sobre Re7 y después Si hacia Do sobre Sol7. Aísla el Pad y canta el Bass antes de activarlo.','C3 D3 G2 C3','C4+E4+G4 D4+F#4+A4+C5 G3+B3+D4+F4 C4+E4+G4','G5 E5 D5 C5|A5:2 F#5:2|G5 D5 F5 B4|C5:3 r','C5 E5 G5 C5']
   ],
   avanzado:[
-   ['Color sobre Fa',102,'Compara el Sol sobre Fa con el Sol sobre Do. Elige Melodía y vuelve a cantar la nota superior.','F2 D3 G2 C3','F3+A3+C4+G4 D3+F3+A3+C4 G3+B3+D4+F4 C4+E4+G4','G5:2 A5 G5|F5 E5 D5 r|B4 D5 F5 G5|G5:4','G5 E5 D5 C5'],
-   ['Bajo cromático',116,'El bajo enlaza Do, Do♯ y Re. Identifica Mi y Sol comunes a los dos primeros acordes y cambia la duración de la última respuesta.','C3 C#3 D3 C3','C4+E4+G4 C#4+E4+G4 D4+F4+A4 C4+E4+G4','G5 E5 G5 r|G5:2 E5:2|F5 A5 D5 F5|E5:4','E5 D5 C5:2'],
-   ['Descenso al centro',172,'Escucha cómo Re♭7 conduce a Do. Aísla el bajo para oír el semitono y luego compara el movimiento de las voces superiores.','F2 D3 Db3 C3','F3+A3+C4 D3+F3+A3+C4 Db3+F3+Ab3+Cb4 C3+E3+G3','A4 C5 F5 r|A5 F5 E5 D5|F5:2 Db5:2|C5:4','E5 D5 C5 r']
+   ['Color sobre Fa',102,'Compara el Sol sobre Fa con el Sol sobre Do. Elige Melody y vuelve a cantar la nota superior.','F2 D3 G2 C3','F3+A3+C4+G4 D3+F3+A3+C4 G3+B3+D4+F4 C4+E4+G4','G5:2 A5 G5|F5 E5 D5 r|B4 D5 F5 G5|G5:4','G5 E5 D5 C5'],
+   ['Bass cromático',116,'El Bass enlaza Do, Do♯ y Re. Identifica Mi y Sol comunes a los dos primeros acordes y cambia la duración de la última respuesta.','C3 C#3 D3 C3','C4+E4+G4 C#4+E4+G4 D4+F4+A4 C4+E4+G4','G5 E5 G5 r|G5:2 E5:2|F5 A5 D5 F5|E5:4','E5 D5 C5:2'],
+   ['Descenso al centro',172,'Escucha cómo Re♭7 conduce a Do. Aísla el Bass para oír el semitono y luego compara el movimiento de las voces superiores.','F2 D3 Db3 C3','F3+A3+C4 D3+F3+A3+C4 Db3+F3+Ab3+Cb4 C3+E3+G3','A4 C5 F5 r|A5 F5 E5 D5|F5:2 Db5:2|C5:4','E5 D5 C5 r']
   ],
   senior:[
    ['Firma de tres notas',104,'Canta la célula de tres notas. Reconoce su orden inverso en el segundo compás y sus duraciones duplicadas en el tercero.','C3 Eb3 C3 C3','C4+Eb4+G4 Eb4+G4+Bb4 C4+Eb4+G4 C4+Eb4+G4','C5:.5 Eb5:.5 G5 r:2|G5:.5 Eb5:.5 C5 r:2|C5 Eb5 G5:2|G5:2 r:2','G5 Eb5 C5 r'],
    ['Sol como ancla',128,'Escucha Sol sobre cuatro bajos distintos. Mantén la altura al cantar y modifica el último ataque sin perder la referencia.','C3 Eb3 A2 G2','C4+E4+G4 Eb4+G4+Bb4 A3+C4+E4 G3+B3+D4','G5:4|G5:2 r G5|G5 r G5:2|G5:4','G5:2 D5 G5'],
-   ['Llegada tardía',174,'El bajo regresa a Do antes que la melodía. Compara cuánto se sostiene Si en los compases 4 y 8.','C3 F2 G2 C3','C4+Eb4+G4 F3+Ab3+C4 G3+B3+D4 C4+Eb4+G4','C5 r:.5 Eb5:.5 G5:2|Ab5:2 F5:2|D5 G5 D5 B4|B4 C5:3','B4:3 C5']
+   ['Llegada tardía',174,'El Bass regresa a Do antes que la melodía. Compara cuánto se sostiene Si en los compases 4 y 8.','C3 F2 G2 C3','C4+Eb4+G4 F3+Ab3+C4 G3+B3+D4 C4+Eb4+G4','C5 r:.5 Eb5:.5 G5:2|Ab5:2 F5:2|D5 G5 D5 B4|B4 C5:3','B4:3 C5']
   ],
   trucos:[
    ['Antes del uno',120,'El Sol anticipa el primer tiempo. Compara el espacio al final de cada vuelta.','C3 A2 F2 C3','C4+E4+G4 A3+C4+E4 F3+A3+C4 C4+E4+G4','r:3.5 G4:.5|C5 E5 A5 r|A5 F5 E5 D5|C5 r:3','C5:2 r:2'],
-   ['Eco y respuesta',146,'El segundo Sol responde más suave. Sigue la entrada del bajo después del bombo.','C3 G2 F2 C3','C4+E4+G4 G3+B3+D4 F3+A3+C4 C4+E4+G4','G5!100 G5!42 E5 r|D5:2 B4 r|A4 C5 F5 r|E5 r:3','C5!96 C5!45 r:2'],
-   ['Última vuelta',172,'Aísla la batería y localiza la caja suave antes del cuarto pulso. Escucha el hueco del bajo en el último compás.','C3 F2 G2 C3','C4+G4+Eb5 F3+C4+Ab4 G3+D4+B4 C4+G4+Eb5','C5 Eb5 G5 r|Ab5 F5 C5 r|G5 D5 B4 r|C5:4','G5 Eb5 C5 r']
+   ['Eco y respuesta',146,'El segundo Sol responde más suave. Sigue la entrada del Bass después del Kick.','C3 G2 F2 C3','C4+E4+G4 G3+B3+D4 F3+A3+C4 C4+E4+G4','G5!100 G5!42 E5 r|D5:2 B4 r|A4 C5 F5 r|E5 r:3','C5!96 C5!45 r:2'],
+   ['Última vuelta',172,'Aísla la pista Drums y localiza la Snare suave antes del cuarto pulso. Escucha el hueco del Bass en el último compás.','C3 F2 G2 C3','C4+G4+Eb5 F3+C4+Ab4 G3+D4+B4 C4+G4+Eb5','C5 Eb5 G5 r|Ab5 F5 C5 r|G5 D5 B4 r|C5:4','G5 Eb5 C5 r']
   ]
  };
  // Lesson number in this level, layer, bars, listening cue and its purpose.
  const applications={
   base:[
-   [[5,0,'1','Cuenta cuatro golpes. Vuelve a decir «uno» al cambiar de compás para situar la entrada.'],[14,3,'1–2','El Sol entra en la última «y» del cuatro. Canta Do al caer el uno para sentir el impulso.'],[37,1,'1–2','Do grave pasa a Fa mientras entra la voz aguda. Sigue el bajo para reconocer dónde cambia el apoyo.'],[35,2,'1','Do, Mi y Sol duran juntos cuatro pulsos. Escucha cómo sostienen el silencio inicial.']],
-   [[6,0,'1 y 5','En la segunda vuelta, dos golpes cortos ocupan el tercer pulso. Cuenta «tres y» sin acelerar.'],[20,1,'1','Do3 suena una octava bajo el Do4 del fondo. Compara ambos para distinguir registro y nombre.'],[31,2,'1–2','Do mayor y La menor comparten Do y Mi. Sigue el cambio de Sol a La para oír otro color.'],[29,3,'1–2','Canta Do, Re, Mi, Sol y La. Con solo cinco alturas ya puedes construir una frase.'],[30,3,'4 y 8','La primera vuelta termina en Sol y la segunda en Do. Canta los finales para distinguir el reposo.']],
-   [[9,0,'1','Cuenta la caja en 2 y 4. Te ayuda a mantener el pulso cuando el bombo entra entre tiempos.'],[33,1,'1–4','Sigue Do, Fa, Sol y Do. Los grados 1, 4, 5 y 1 te permiten anticipar la vuelta al inicio.'],[36,2,'1','Busca Do, Mi♭ y Sol juntos. El Mi♭ queda tres semitonos sobre Do y da el color menor.'],[27,3,'3–4','En Do menor armónica, Si natural queda a un semitono de Do. Canta el paso de Si4 a Do5 para oír la llegada.'],[14,3,'4–5','El Sol de la última «y» prepara el Do del compás 5. Entra con él sin acelerar.'],[40,3,'4 y 8','El segundo cierre baja Sol–Mi♭–Do. Cambia solo ese final para variar el motivo sin perder su identidad.']]
+   [[5,0,'1','Cuenta cuatro golpes. Vuelve a decir «uno» al cambiar de compás para situar la entrada.'],[14,3,'1–2','El Sol entra en la última «y» del cuatro. Canta Do al caer el uno para sentir el impulso.'],[37,1,'1–2','Do grave pasa a Fa mientras entra la voz aguda. Sigue el Bass para reconocer dónde cambia el apoyo.'],[35,2,'1','Do, Mi y Sol duran juntos cuatro pulsos. Escucha cómo sostienen el silencio inicial.']],
+   [[6,0,'1 y 5','En la segunda vuelta, dos golpes cortos ocupan el tercer pulso. Cuenta «tres y» sin acelerar.'],[20,1,'1','Do3 suena una octava bajo el Do4 del Pad. Compara ambos para distinguir registro y nombre.'],[31,2,'1–2','Do mayor y La menor comparten Do y Mi. Sigue el cambio de Sol a La para oír otro color.'],[29,3,'1–2','Canta Do, Re, Mi, Sol y La. Con solo cinco alturas ya puedes construir una frase.'],[30,3,'4 y 8','La primera vuelta termina en Sol y la segunda en Do. Canta los finales para distinguir el reposo.']],
+   [[9,0,'1','En Drums, cuenta la Snare en 2 y 4. Te ayuda a mantener el pulso cuando el Kick entra entre tiempos.'],[33,1,'1–4','Sigue Do, Fa, Sol y Do. Los grados 1, 4, 5 y 1 te permiten anticipar la vuelta al inicio.'],[36,2,'1','Busca Do, Mi♭ y Sol juntos. El Mi♭ queda tres semitonos sobre Do y da el color menor.'],[27,3,'3–4','En Do menor armónica, Si natural queda a un semitono de Do. Canta el paso de Si4 a Do5 para oír la llegada.'],[14,3,'4–5','El Sol de la última «y» prepara el Do del compás 5. Entra con él sin acelerar.'],[40,3,'4 y 8','El segundo cierre baja Sol–Mi♭–Do. Cambia solo ese final para variar el motivo sin perder su identidad.']]
   ],
   inter:[
-   [[6,2,'1–2','Mantén Do4 al pasar de Do a Fa. Oye cómo una voz fija suaviza el enlace.'],[38,1,'1','El bajo toca Do y el fondo empieza en Mi. Escucha ambos antes de decidir qué nota queda abajo.'],[24,3,'4 y 8','Compara el Mi largo con Sol–Mi–Do. La respuesta cambia el cierre sin rehacer la pregunta.'],[39,0,'5','Los dos golpes cortos del tercer pulso distinguen la segunda mitad de la frase.']],
-   [[26,3,'1','Mi entra después del uno y atraviesa el dos. Cuenta la caja para sentir la síncopa.'],[26,0,'1','La caja marca el dos bajo el Mi sostenido. Sirve de referencia para identificar el desplazamiento.'],[34,1,'1–2','La y Fa anclan los acordes mientras la melodía entra a contratiempo.'],[1,2,'1–4','La menor, Fa, Sol y Do usan las notas de Do mayor. Escucha cómo cambia el acorde dentro del mismo campo.']],
+   [[6,2,'1–2','Mantén Do4 al pasar de Do a Fa. Oye cómo una voz fija suaviza el enlace.'],[38,1,'1','El Bass toca Do y el Pad empieza en Mi. Escucha ambos antes de decidir qué nota queda abajo.'],[24,3,'4 y 8','Compara el Mi largo con Sol–Mi–Do. La respuesta cambia el cierre sin rehacer la pregunta.'],[39,0,'5','Los dos golpes cortos del tercer pulso distinguen la segunda mitad de la frase.']],
+   [[26,3,'1','Mi entra después del uno y atraviesa el dos. Cuenta la Snare para sentir la síncopa.'],[26,0,'1','La Snare marca el dos bajo el Mi sostenido. Sirve de referencia para identificar el desplazamiento.'],[34,1,'1–2','La y Fa anclan los acordes mientras la melodía entra a contratiempo.'],[1,2,'1–4','La menor, Fa, Sol y Do usan las notas de Do mayor. Escucha cómo cambia el acorde dentro del mismo campo.']],
    [[13,2,'2–3','Re7 incluye Fa♯ y apunta a Sol. Aísla el acorde para reconocer la dominante secundaria.'],[35,1,'2–4','Canta Re–Sol–Do. La sucesión de raíces te permite anticipar cada llegada.'],[11,3,'3–4','El Si sube a Do sobre Sol7 y Do. Escucha cómo la melodía refuerza el cierre.'],[39,0,'4–5','Cuenta el nuevo grupo de cuatro al cambiar el patrón. Te orienta antes de repetir las dos llegadas.']]
   ],
   avanzado:[
-   [[1,2,'1','Sol sobre Fa, La y Do añade la novena sin séptima. Aísla el fondo para oír ese color.'],[1,3,'1 y 4','Canta el mismo Sol sobre Fa y sobre Do. Pasa de novena a quinta al cambiar el bajo.'],[23,1,'1–4','Fa, Re, Sol y Do marcan un acorde por compás. Cuenta la duración de cada apoyo.'],[23,0,'5','Hay más ataques en el tercer pulso y el acorde sigue durando cuatro. Distingue ritmo de batería y ritmo armónico.']],
-   [[8,1,'1–3','Do–Do♯–Re crea un puente cromático. Canta el bajo para reconocer el paso intermedio.'],[8,2,'1–2','Mi y Sol permanecen al subir Do a Do♯. Con un cambio obtienes el disminuido de paso.'],[2,3,'2–3','Mi asciende a Fa. Escucha cómo ese semitono acompaña la llegada a Re menor.'],[23,0,'2','Cuenta cuatro pulsos sobre el disminuido para medir cuánto dura la tensión.']],
-   [[7,2,'3–4','Re♭7 ocupa el lugar de Sol7. Sigue Fa hacia Mi para reconocer la resolución del sustituto.'],[2,1,'2–4','Re, Re♭ y Do bajan por semitonos. Canta la línea para anticipar el destino.'],[2,3,'3–4','Re♭ baja a Do al entrar el nuevo compás. Compara su llegada con la del bajo.'],[24,0,'3','El bombo después del tercer pulso empuja hacia la caja del cuatro. Cuenta ese hueco antes de la resolución.']]
+   [[1,2,'1','Sol sobre Fa, La y Do añade la novena sin séptima. Aísla el Pad para oír ese color.'],[1,3,'1 y 4','Canta el mismo Sol sobre Fa y sobre Do. Pasa de novena a quinta al cambiar el Bass.'],[23,1,'1–4','Fa, Re, Sol y Do marcan un acorde por compás. Cuenta la duración de cada apoyo.'],[23,0,'5','Hay más ataques en el tercer pulso y el acorde sigue durando cuatro. Distingue ritmo de batería y ritmo armónico.']],
+   [[8,1,'1–3','Do–Do♯–Re crea un puente cromático. Canta el Bass para reconocer el paso intermedio.'],[8,2,'1–2','Mi y Sol permanecen al subir Do a Do♯. Con un cambio obtienes el disminuido de paso.'],[2,3,'2–3','Mi asciende a Fa. Escucha cómo ese semitono acompaña la llegada a Re menor.'],[23,0,'2','Cuenta cuatro pulsos sobre el disminuido para medir cuánto dura la tensión.']],
+   [[7,2,'3–4','Re♭7 ocupa el lugar de Sol7. Sigue Fa hacia Mi para reconocer la resolución del sustituto.'],[2,1,'2–4','Re, Re♭ y Do bajan por semitonos. Canta la línea para anticipar el destino.'],[2,3,'3–4','Re♭ baja a Do al entrar el nuevo compás. Compara su llegada con la del Bass.'],[24,0,'3','El Kick después del tercer pulso empuja hacia la Snare del cuatro. Cuenta ese hueco antes de la resolución.']]
   ],
   senior:[
    [[13,3,'1–2','Do–Mi♭–Sol vuelve en orden inverso. Reconoce la retrogradación por el orden de las alturas.'],[14,3,'3','Cada duración se duplica. Canta el inicio a mitad de velocidad para comprobar la aumentación.'],[35,1,'1–3','Do, Mi♭ y Do enmarcan las tres versiones. Escucha qué cambia debajo de la célula.'],[19,2,'3–4','Do menor se mantiene mientras se alarga la melodía. Así distingues desarrollo de cambio armónico.'],[30,0,'3','Cuenta cuatro golpes regulares. La célula se estira y el pulso sigue igual.']],
-   [[8,3,'1–4','Sostén Sol al cambiar cada acorde. Una referencia fija permite oír cómo varía su función.'],[17,1,'1–4','Canta Do, Mi♭, La y Sol bajo el Sol agudo. El bajo aporta movimiento sin mover la nota superior.'],[37,2,'1 y 3','Sol pertenece a Do mayor y queda fuera de la tríada de La menor. Escucha la séptima que añade la melodía.'],[35,0,'5','La subdivisión cambia debajo del Sol largo. Separa el movimiento rítmico del melódico.']],
-   [[18,3,'4 y 8','Si espera un pulso y luego tres antes de subir a Do. Compara cuánta tensión crea la espera.'],[17,1,'4','El bajo ya toca Do mientras arriba suena Si. Oye las dos llegadas por separado.'],[18,2,'8','Do menor llega en el primer pulso. Canta Si encima para sentir por qué la frase aún sigue abierta.'],[30,0,'8','Cuenta hasta la caja del cuatro. Ese ataque señala la llegada tardía del Do.']]
+   [[8,3,'1–4','Sostén Sol al cambiar cada acorde. Una referencia fija permite oír cómo varía su función.'],[17,1,'1–4','Canta Do, Mi♭, La y Sol bajo el Sol agudo. El Bass aporta movimiento sin mover la nota superior.'],[37,2,'1 y 3','Sol pertenece a Do mayor y queda fuera de la tríada de La menor. Escucha la séptima que añade la melodía.'],[35,0,'5','La subdivisión cambia debajo del Sol largo. Separa el movimiento rítmico del melódico.']],
+   [[18,3,'4 y 8','Si espera un pulso y luego tres antes de subir a Do. Compara cuánta tensión crea la espera.'],[17,1,'4','El Bass ya toca Do mientras arriba suena Si. Oye las dos llegadas por separado.'],[18,2,'8','Do menor llega en el primer pulso. Canta Si encima para sentir por qué la frase aún sigue abierta.'],[30,0,'8','Cuenta hasta la Snare del cuatro. Ese ataque señala la llegada tardía del Do.']]
   ],
   trucos:[
-   [[1,3,'1–2','Sol ocupa la última corchea. Úsalo como impulso hacia Do.'],[12,1,'8','El bajo calla dos pulsos al final. Deja aire para reiniciar la frase.'],[3,2,'1–2','Do4 permanece en ambos acordes. Cántalo para conectar el cambio sin saltar.'],[1,0,'1','La caja del cuatro te da la señal para cantar Sol media pulsación después.']],
-   [[5,0,'1','Marca el bombo en 1 y 3 para ubicar los dos espacios del bajo.'],[5,1,'1','El bajo entra media pulsación después de cada bombo. Compara los ataques para oír la separación.'],[3,2,'1–2','Sol une Do mayor y Sol mayor. Sigue esa altura al cambiar el fondo.'],[12,3,'8','El segundo Do es más suave y deja dos pulsos libres. Escucha cómo se retira la frase.']],
-   [[6,0,'1','La caja suave en la «y» del tres anticipa la del cuatro. Canta ambas con distinta fuerza.'],[8,2,'1','Mi♭ queda por encima de Sol en otra octava. El espacio entre voces abre la tríada menor.'],[12,1,'8','El bajo se retira tras dos pulsos. Oye el espacio que deja al cierre.'],[12,3,'4 y 8','El Do largo cambia a tres ataques y un silencio. Compara el aire antes de repetir.']]
+   [[1,3,'1–2','Sol ocupa la última corchea. Úsalo como impulso hacia Do.'],[12,1,'8','El Bass calla dos pulsos al final. Deja aire para reiniciar la frase.'],[3,2,'1–2','Do4 permanece en ambos acordes. Cántalo para conectar el cambio sin saltar.'],[1,0,'1','La Snare del cuatro te da la señal para cantar Sol media pulsación después.']],
+   [[5,0,'1','Marca el Kick en 1 y 3 para ubicar los dos espacios del Bass.'],[5,1,'1','El Bass entra media pulsación después de cada bombo. Compara los ataques para oír la separación.'],[3,2,'1–2','Sol une Do mayor y Sol mayor. Sigue esa altura al cambiar el Pad.'],[12,3,'8','El segundo Do es más suave y deja dos pulsos libres. Escucha cómo se retira la frase.']],
+   [[6,0,'1','La Snare suave en la «y» del tres anticipa la del cuatro. Canta ambas con distinta fuerza.'],[8,2,'1','Mi♭ queda por encima de Sol en otra octava. El espacio entre voces abre la tríada menor.'],[12,1,'8','El Bass se retira tras dos pulsos. Oye el espacio que deja al cierre.'],[12,3,'4 y 8','El Do largo cambia a tres ataques y un silencio. Compara el aire antes de repetir.']]
   ]
  };
  function usedLessons(pick){
@@ -5521,7 +5692,7 @@ const visualCourse=(()=>{
   return '<div class="tvChips">'+plans.map(([name],i)=>button('project'+i,name,selected(example===i))).join('')+'</div>'+
    panel(title+' · 8 compases · '+tempo+' BPM sugeridos','<p>'+task+'</p>'+
     row(['Todo',...trackNames].map((name,i)=>button('isolate'+i,name,selected(pick===i-1))).join(''))+
-    mapStudy(score,studyLabels)+'<small>Cada columna es un compás. Las líneas largas duran más. Elige una pista para ver sus clases debajo.</small>'+actions(score,title)+
+    mapStudy(score,studyLabels)+'<small>Drums · batería. Bass · línea grave. Pad · acordes sostenidos. Melody · melodía. Cada columna es un compás. Elige una pista para ver sus clases.</small>'+actions(score,title)+
     '<h4>¿Dónde se aplica cada clase?</h4>'+usedLessons(pick)+
     '<details><summary>Ver las notas en el Piano Roll</summary>'+preview(score)+'</details>')
  }
@@ -5606,7 +5777,7 @@ const visualCourse=(()=>{
    row(Object.keys(clefs).map(c=>button('clef'+c,clefs[c][0],selected(c===k))).join(''))+
    staff(k,[note])+stats(view.p)+position(degree(note)-clefs[k][1])+row(button('down','Bajar')+playBtn('▶ '+latin(note),note)+button('up','Subir'))+row(button('key60','Volver al Do central')+button('key'+keys(natural(ref))[0],'Referencia')))+
    panel('Do4 · 261,63 Hz', '<p>La altura se conserva. Cambia su posición escrita.</p><div class="tvFour">'+Object.keys(clefs).map(c=>'<div>'+clefs[c][0]+staff(c,['C4'],false)+'</div>').join('')+'</div>'+playBtn('▶ Do central','C4:2'))+
-   '<p>Sol se usa en violín, flauta y trompeta. La clave de Do facilita la lectura intermedia sin tantas líneas adicionales. En tercera línea (alto) es habitual en viola y en cuarta (tenor) se usa en violonchelo, fagot y trombón. Fa facilita la lectura grave en bajo, contrabajo y tuba. Un violonchelista puede pasar de Fa a tenor al ascender.</p><p>Las claves orientan la lectura y admiten cualquier registro. Para empezar en un DAW, domina primero Sol y Fa. Para leer una partitura, combina la clave y posición con figuras de duración, alteraciones de altura, silencios, compás, velocidad e intensidad.</p>'
+   '<p>Sol se usa en violín, flauta y trompeta. La clave de Do facilita la lectura intermedia sin tantas líneas adicionales. En tercera línea (alto) es habitual en viola y en cuarta (tenor) se usa en violonchelo, fagot y trombón. Fa facilita la lectura grave en Bass, contrabajo y tuba. Un violonchelista puede pasar de Fa a tenor al ascender.</p><p>Las claves orientan la lectura y admiten cualquier registro. Para empezar en un DAW, domina primero Sol y Fa. Para leer una partitura, combina la clave y posición con figuras de duración, alteraciones de altura, silencios, compás, velocidad e intensidad.</p>'
  }
  const stats=p=>'<div class="tvStats"><b>'+names(p,view.flat)+'</b><span>'+hz(p).toFixed(2)+' Hz</span><span>MIDI '+p+'</span></div>';
  function wave(p){
@@ -5681,7 +5852,7 @@ const visualCourse=(()=>{
    };
    if(item.num>=36){
     tests[36]=tests[35];
-    tests[37]=['Bajo','Fondo','Melodía'].map((name,i)=>[name,examples[index][i][2]]);
+    tests[37]=['Bass','Pad','Melody'].map((name,i)=>[name,examples[index][i][2]]);
     tests[38]=[['Cuatro iguales',examples[index][2][2]],['Final diferente',examples[index][3][2]]];
     tests[39]=step===0?[['Sube','C4 D4 E4 G4'],['Baja','G4 E4 D4 C4'],['Repite una altura','C4 E4 E4 G4']]:[['Sol → Do','G4 C5'],['Sol → Si','G4 B4']];
    }
@@ -5793,7 +5964,7 @@ const visualCourse=(()=>{
   const tracks=parse(examples[index][6][2]);
   const rows=tracks.map(r=>r.filter((e,i)=>view.section===3||Math.floor(r.slice(0,i).reduce((t,x)=>t+x.d,0)/4)===view.section));
   const names=['Verso','Tensión','Estribillo','Canción completa'];
-  const parts=['Melodía','Acordes','Bajo','Todo'];
+  const parts=['Melody','Chords','Bass','Todo'];
   const s=(view.part===3?rows:[rows[view.part]]).map(r=>r.map(e=>e.p+':'+e.d).join(' ')).join('/');
   return row(names.map((t,i)=>button('section'+i,t,selected(view.section===i))).join(''))+
     row(parts.map((t,i)=>button('part'+i,t,selected(view.part===i))).join(''))+
@@ -5836,7 +6007,7 @@ const visualCourse=(()=>{
     playable(types[j]+' en Do',chords[j]+' '+notes.join('+')+':2')
  }
  function layerWorkshop(){
-  const names=['Bajo','Fondo','Melodía'],mask=view.layers;
+  const names=trackNames.slice(1),mask=view.layers;
   const rows=examples[index].slice(0,3).map(e=>e[2]);
   const controls=names.map((name,i)=>{
    const on=!!(mask&(1<<i));
@@ -6071,7 +6242,7 @@ const visualCourse=(()=>{
   }
   if(cmd==='stop')return stop();
   if(cmd==='drag')return message('Arrastra este botón a la línea de tiempo o pulsa Insertar y ver.');
-  if(cmd==='newSet'&&inStudio&&isRecap()&&tab===1){stop();notifyStudio({newTheory:payload()});return}
+  if(cmd==='newSet'&&inStudio&&playingScore){stop();notifyStudio({newTheory:payload()});return}
   if(cmd==='place'&&inStudio){stop();notifyStudio({insertScore:payload()});return}
   if(cmd==='midi'){
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([makeMidi(playingScore,bpm)],{type:'audio/midi'}));
@@ -6176,6 +6347,7 @@ const visualCourse=(()=>{
  return {open,clear,message,memoryGraphic}
 })();
 function openLesson(id){
+ lastAudition=null;
  stop();item=lessons.find(l=>l.id===(typeof id==='string'?id:location.hash.slice(1)))||lessons[0];
  visualCourse.open();setupDownbeat();setupAccents();setupKit();setupPulseLab();setupTieLab();setupFigures();
  const group=item.group;
@@ -6189,17 +6361,18 @@ function openLesson(id){
  $('recap').insertAdjacentHTML('beforeend',visualCourse.memoryGraphic(item.id));
  $('notes').value=record().notes||'';
  $('prev').disabled=item===lessons[0];$('continue').disabled=$('next').disabled=item===lessons.at(-1);
- $('tempo').value=item.bpm;$('tone').selectedIndex=1;
+ $('tempo').value=item.bpm;$('tone').selectedIndex=inStudio&&item.group.id==='base'&&item.num>=15?3:1;
  $('solo').replaceChildren(new Option('Todas',-1),...Array.from({length:Math.max(item.a.length,item.b.length)},(_,i)=>new Option('Pista '+(i+1),i)));
  $('studio').open=false;$('studio').hidden=initial();
  $('chordHelp').hidden=item.group.id==='base'&&item.num<lessons.find(l=>l.id==='base-24').num;
  $('pitchLabel').textContent=$('chordHelp').hidden?'Nota':'Nota o acorde';
  $('tempo').parentElement.hidden=initial()&&item.num<4;
- $('tone').parentElement.hidden=item.id==='base-1';
+ $('tone').parentElement.hidden=item.id==='base-1'||[...item.a,...item.b].every(row=>row.every(e=>e.p==='r'||drums[e.p]));
  $('solo').parentElement.hidden=$('solo').options.length<3;
  undoStack=[];work=draft();position=[0,0];syncEdit();assess();
  invalidate();challenge();chart(item.a);refresh();window.scrollTo(0,0);
 }
+if(inStudio)$('tone').add(new Option('Vigilio Synth','native'));
 $('lesson').onchange=e=>go(lessons.find(l=>l.id===e.target.value));
 $('prev').onclick=()=>go(lessons[lessons.indexOf(item)-1]);
 $('continue').onclick=$('next').onclick=()=>go(lessons[lessons.indexOf(item)+1]);
@@ -6207,9 +6380,9 @@ $('a').onclick=()=>play(item.a,'a');$('b').onclick=()=>play(item.b,'b');
 $('x').onclick=()=>play(item[answer],'x');$('guessA').onclick=()=>guess('a');$('guessB').onclick=()=>guess('b');
 $('mine').onclick=()=>play(work,'mi versión');$('trial').onclick=()=>play(quiz.score,'prueba');
 $('stop').onclick=stop;$('notes').oninput=()=>{record().notes=$('notes').value;save()};
-$('original').onclick=()=>{$('tempo').value=item.bpm;$('tone').selectedIndex=1;$('solo').value=-1;invalidate();chart(item.a)};
-for(const id of ['tempo','tone','solo'])$(id).onchange=()=>{$('tempo').value=Math.round(speed());invalidate()};
-window.addEventListener('pagehide',stop);
+$('original').onclick=()=>{$('tempo').value=item.bpm;$('tone').selectedIndex=inStudio&&item.group.id==='base'&&item.num>=15?3:1;$('solo').value=-1;invalidate();chart(item.a)};
+for(const id of ['tempo','tone','solo'])$(id).onchange=()=>{$('tempo').value=Math.round(speed());invalidate();chart(current)};
+window.addEventListener('pagehide',()=>{lastAudition=null;stop()});
 if(inStudio){
  const main=document.querySelector('main');
  const observer=new ResizeObserver(()=>notifyStudio({height:Math.ceil(main.getBoundingClientRect().height)}));
@@ -6217,8 +6390,12 @@ if(inStudio){
  window.addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==(location.protocol==='file:'?'null':location.origin)||e.data?.type!=='vdTheory')return;
   const {action,value}=e.data;
-  if(action==='stop')stop();
-  if(action==='feedback')visualCourse.message(value);
+  if(action==='stop'){lastAudition=null;stop()}
+  if(action==='rollStyle'){
+   for(const [key,color] of Object.entries(value.colors))if(typeof color==='string'&&CSS.supports('color',color))document.documentElement.style.setProperty('--'+key,color);
+   for(const [p,name] of value.pads)if(kitNames.has(p)&&/^[\w -]+$/.test(name))kitNames.set(p,name)
+  }
+  if(action==='feedback'){visualCourse.message(value);$('listen').textContent=value;if(!$('kitLesson').hidden)$('kitStatus').textContent=value}
   if(action==='lesson')go(lessons.find(l=>l.id===value));
   if(action==='move'&&Math.abs(value)===1)go(lessons[lessons.indexOf(item)+value]);
   if(action==='level'){

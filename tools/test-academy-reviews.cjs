@@ -74,7 +74,8 @@ const assert=require('node:assert/strict');
  });
  assert.deepEqual(stats,{ex:42,links:156,projects:15});
  await frame.locator('[data-tv=hear]').click();
- await frame.waitForFunction(()=>player?.buffer.getChannelData(0).some(Boolean));
+ // The complete 16-bar study is now rendered by the native stereo instruments.
+ await frame.waitForFunction(()=>player?.buffer.numberOfChannels===2&&player.buffer.getChannelData(0).some(Boolean),null,{timeout:15000});
  await frame.locator('[data-tv=place]').click();
  await p.waitForFunction(n=>VigilioDAW.getProject().clips.length===n+4,before.clips.length);
  const after=await p.evaluate(()=>VigilioDAW.getProject());
@@ -90,7 +91,7 @@ const assert=require('node:assert/strict');
   await p.waitForFunction(n=>VigilioDAW.getProject().clips.length===n,before.clips.length+count);
   const copy=await p.evaluate(()=>VigilioDAW.getProject());
   assert.ok(copy.clips.slice(-count).every(c=>c.len===8&&c.notes.length>0));
-  if(count===1)assert.match(copy.tracks.at(-1).name,/Bajo/);
+  if(count===1)assert.match(copy.tracks.at(-1).name,/Bass/);
   await p.evaluate(()=>document.querySelector('#vdUndoBtn').click());
   assert.equal(await p.evaluate(()=>VigilioDAW.getProject().tracks.length),before.tracks.length);
  }
