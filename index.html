@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v293">
+<meta name="vigilio-release" content="v294">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -4566,7 +4566,9 @@ function vdBindDeviceButton(button,onPress) {
 #vdRoutes [data-links] .row{justify-content:space-between;padding:5px 0;border-bottom:1px solid #303c4c}
 .vd-lab-panel meter{width:100%;accent-color:#4cdaba}
 #vdMorePiano,#vdMainInstrument{display:none}
-body:has(#vdChainHost:not(.hidden) .vd-devcard[data-insttype]) #vdMainInstrument{display:inline-flex}
+/* Keep instrument visibility local. A body-wide :has() also tracks unrelated
+   mutations in the transport, library, mixer and arrangement. */
+#vdBottomDock:has(#vdChainHost:not(.hidden) > .vd-devcard[data-insttype]) #vdMainInstrument{display:inline-flex}
 body[data-vd-basic] #vdMorePiano{display:inline-flex}
 #vdQuickView,#vdMainInstrument[aria-pressed=true]{color:var(--vd-hl);border-color:var(--vd-hl)}
 body[data-vd-basic] #vdDevRoll:not(.vd-full-tools) .vd-pr-toolbar>:not(:is(#vdMorePiano,#vdPrViewBtn,#vdPrCheck,#vdPrCreateBtn,#vdPrPlayBtn,#vdPrPreviewBtn,#vdPrDrawBtn,#vdPrGrid,#vdPrRoot,#vdPrScale,#vdPrQuantBtn,#vdPrFoldBtn,#vdPrChordPill,#vdPrHighlightBtn)){display:none!important}
@@ -4847,7 +4849,7 @@ body[data-ap-dense=spacious] :is(.vd-pr-toolbar,.vd-arr-toolbar,.vd-dock-head) :
  #vdDevDrum .vd-step-lbl{position:sticky;left:0;z-index:1;background:var(--vd-panel)}
  .vd-pwin-hdr,.vd-pwin-resizer,#vdMiniMapCanvas,#vdRollVelCanvas,#vdRollRuler{touch-action:none}
  #vdRollCanvas{touch-action:manipulation}
- #vdDevRoll:has(#vdPrDrawBtn[aria-pressed=true]) #vdRollCanvas{touch-action:none}
+ #vdRollCanvas.vd-drawing{touch-action:none}
 }
 @media (max-width:900px){
  #vdApp:not([data-ws-library=floating]) #vdSidebar.mob-open{position:absolute;top:0;bottom:0;max-width:min(360px,94vw)}
@@ -6096,7 +6098,9 @@ canvas.ds-threshold{cursor:ns-resize}
 .si-switch{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ds-line)}
 [data-ds-view] [data-si] .si-switch button{background:transparent;border:0;border-radius:0;border-bottom:2px solid transparent;color:var(--vd-muted)}
 [data-ds-view] [data-si] .si-switch button[aria-pressed=true]{color:var(--vd-text);border-color:var(--vd-hl);background:var(--ds-glass)}
-.ds-cross:has(+.si-switch button:last-child[aria-pressed=true]){cursor:default;touch-action:auto}
+/* Keep mode styling on the canvas. A relational aria-pressed selector also
+   invalidates styles whenever a playing key changes its accessible state. */
+.ds-cross.vd-model-view{cursor:default;touch-action:auto}
 
 [data-ds-view] [data-si] [data-res-meter]{background:var(--vd-app);border:1px solid var(--ds-line)}
 [data-ds-view] [data-si] [data-res-meter]>div{height:88px;align-items:flex-end;gap:2px;background:repeating-linear-gradient(var(--ds-line) 0 1px,transparent 1px 25%)}
@@ -8816,6 +8820,16 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
 <script src="./vigilio-synth-lab.js"></script>
 <script src="./vigilio-reference-lab.js"></script>
 <script id="arr03-serum-js">
+// Transport, meters and synth labels are leaf nodes. Replacing their children
+// every frame forces structural selector invalidation across the device tree.
+function vdLiveText(el,value){
+ if(!el)return;
+ const first=el.firstChild;
+ if(first&&first===el.lastChild&&first.nodeType===3){
+  if(first.data!==value)first.data=value;
+ }else if(first||value!=='')el.textContent=value;
+}
+
 window.vdSpectrumFFTSource=()=>{
 const fftStages=new Map();
 function spectrumFFT(real,imag=new Float64Array(real.length),inverse=false){
@@ -12494,7 +12508,7 @@ function updateLiveModVisuals(snapOverride=null){
     const eff=stv.active?modValue(k,patch,routes,stv.el,stv.vel,stv.mn):base;
     const fmt=x=>/F[12]cut/.test(k)?Math.round(cutoff(x))+' Hz':String(+x.toFixed(2));
     const label=k+' · '+fmt(base)+' → '+fmt(eff)+(r[4]?' · ruta OFF':stv.active?' · Σ voz':' · reposo');
-    if(read.textContent!==label)read.textContent=label;
+    vdLiveText(read,label);
    }
    if(r[4]){bar.style.width='0%';return;}
    let z=stv.active?evalRouteSourceRaw(r[0],patch,stv.el,stv.vel,stv.mn):0;
@@ -12520,7 +12534,7 @@ function updateLiveModVisuals(snapOverride=null){
   const lr=$('s2LfoSyncRead');
   if(lr){
    const s=patch[pfx+'Sync']?`BPM Sync: ${formatLfoRate(pfx+'Rate',patch[pfx+'Rate']??patch.lfoRate)}`:`Hz Libre: ${lfoEffHz(li,patch).toFixed(2)} Hz`;
-   const sp=lr.querySelector('span'); if(sp)sp.textContent=s;
+   const sp=lr.querySelector('span'); vdLiveText(sp,s);
   }
   _s2RenderLfoCanvasWithOverlay(ed,stv);
  }
@@ -12844,7 +12858,7 @@ function syncWheelUi(pbOverride=null, mwOverride=null){
  }
  if(pbRd){
   const semi=pb>=0?pb*upSt:pb*dnSt;
-  pbRd.textContent=`${semi>=0?'+':''}${semi.toFixed(1)}st`;
+  vdLiveText(pbRd,`${semi>=0?'+':''}${semi.toFixed(1)}st`);
  }
  if(mwEl){
   mwEl.setAttribute('aria-valuenow',String(Math.round(mw)));
@@ -12852,7 +12866,7 @@ function syncWheelUi(pbOverride=null, mwOverride=null){
   if(th)th.style.top=`calc(${(100-mw).toFixed(1)}% - 3px)`;
   if(fl)fl.style.height=`${mw.toFixed(1)}%`;
  }
- if(mwRd)mwRd.textContent=`${Math.round(mw)}%`;
+ vdLiveText(mwRd,`${Math.round(mw)}%`);
 }
 function wirePerfControls(){
  const pbEl=$('pbWheel'), mwEl=$('mwWheel'), scBtn=$('scopeToggleBtn'), scDraw=$('scopeDrawer');
@@ -13451,8 +13465,9 @@ function refresh(){
   dial.style.setProperty('--rot',`${clamp(r,0,1)*270-135}deg`);
   dial.setAttribute('aria-valuenow',v);
   /* S2PAR_RFUNIT_START */let _isLfoRate=/^lfo[2-6]?Rate$/.test(k);let unit=k.endsWith('cut')?' / '+Math.round(cutoff(v))+'Hz':k.endsWith('Freq')||k==='convDamp'?' Hz':_isLfoRate?'':k.endsWith('Rate')?' Hz':k==='noisePhase'||k==='noiseWidth'||k==='noiseRandom'?'%':k==='noisePitch'?' st':k.endsWith('Phase')?'°'/* S2UW_UNIT_START */:k.endsWith('width')?'%'/* S2UW_UNIT_END */:'';/* S2PAR_RFUNIT_END */
-  /* S2PAR_KVAL_START */el.querySelector('.kval').textContent=patch.delaySync&&(k==='delayTime'||k==='delayR')?delayDivision(k==='delayR'&&patch.delayLink?patch.delayTime:v)[1]:_isLfoRate&&typeof formatLfoRate==='function'?formatLfoRate(k,v):(Number(v.toFixed(2))+unit);/* S2PAR_KVAL_END */
-  dial.setAttribute('aria-valuetext',el.querySelector('.kval').textContent);
+  /* S2PAR_KVAL_START */const valueText=patch.delaySync&&(k==='delayTime'||k==='delayR')?delayDivision(k==='delayR'&&patch.delayLink?patch.delayTime:v)[1]:_isLfoRate&&typeof formatLfoRate==='function'?formatLfoRate(k,v):(Number(v.toFixed(2))+unit);/* S2PAR_KVAL_END */
+  vdLiveText(el.querySelector('.kval'),valueText);
+  if(dial.getAttribute('aria-valuetext')!==valueText)dial.setAttribute('aria-valuetext',valueText);
   el.classList.remove('highlight');
   /* S2PAR_RFMOD_START */el.classList.toggle('modulated',routes.some(rt=>rt&&rt[1]===k&&!rt[4]));
  });
@@ -13988,8 +14003,8 @@ function updateSerumStateBadge(snap,nsCount){
  const sb=$('s3s_stateBadge')||document.getElementById('s3s_stateBadge'); if(!sb)return;
  const tid=typeof window._vdGetLoadedSerumTrackId==='function'?window._vdGetLoadedSerumTrackId():null;
  const info=typeof window.vdGetTrackSyncBadgeInfo==='function'?window.vdGetTrackSyncBadgeInfo(tid,snap,nsCount):null;
- if(!info){sb.textContent='SYNTH';sb.className='s2-state-pill';return;}
- sb.textContent=info.text;
+ if(!info){vdLiveText(sb,'SYNTH');sb.className='s2-state-pill';return;}
+ vdLiveText(sb,info.text);
  sb.className='s2-state-pill'+(info.cls?(' '+info.cls):'');
 }
 function keyGlow(snapOverride=null){
@@ -13999,17 +14014,17 @@ function keyGlow(snapOverride=null){
  if(snap?.pitches)for(const m of snap.pitches.keys())ns.add(m);
  const kRoot=$('keys');
  if(kRoot){
-  kRoot.querySelectorAll('[data-note]').forEach(b=>{let on=ns.has(+b.dataset.note);b.classList.toggle('pressed',on);b.setAttribute('aria-pressed',String(on));});
+  kRoot.querySelectorAll('[data-note]').forEach(b=>{let on=ns.has(+b.dataset.note);b.classList.toggle('pressed',on);if(b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',String(on));});
  }
  const vCnt=Math.max(voices.size,snap?.pitches?.size||0);
- if($('voiceCount'))$('voiceCount').textContent=String(vCnt);
+ vdLiveText($('voiceCount'),String(vCnt));
  let noteTxt='—';
  if(snap?.lastNote){
   noteTxt=`${nn(snap.lastNote.midi)} · Vel ${Math.round(snap.lastNote.vel||100)}`;
  }else if(ns.size){
   noteTxt=[...ns].sort((a,b)=>a-b).map(nn).slice(-2).join(' ');
  }
- if($('keyNote'))$('keyNote').textContent=noteTxt;
+ vdLiveText($('keyNote'),noteTxt);
  updateSerumStateBadge(snap,vCnt);
 }
 function stopArp(){arpEpoch++;clearTimeout(arpTimer);clearTimeout(arpGate);arpTimer=arpGate=null;noteOff('arpLive');arpPitch=null;arpIndex=0}
@@ -14611,9 +14626,19 @@ window.s3SerumApi.loadFullPreset=cfg=>{
  return {meta:cfg.meta,notes:clip.length,bpm:+$('bpm').value,bars:fitB};
 };
 /* S3_PRESET_EXT_END */
+// Resizing changes the canvas resolution, not the patch or its controls.
+const synthHost=document.getElementById('vdSerumHost');
+if(synthHost&&typeof ResizeObserver==='function'){
+ let pending=0;
+ new ResizeObserver(([entry])=>{
+  if(!entry.contentRect.width||!entry.contentRect.height||pending)return;
+  pending=requestAnimationFrame(()=>{
+   pending=0;
+   if(synthHost.offsetParent!==null)drawDisplays();
+  });
+ }).observe(synthHost);
+}
 })();
-
-if(typeof ResizeObserver==='function'){let _s2RoT=0;const _s2Ro=new ResizeObserver(()=>{const sh=document.getElementById('vdSerumHost');if(!sh||sh.offsetParent===null||_s2RoT)return;_s2RoT=requestAnimationFrame(()=>{_s2RoT=0;if(sh.offsetParent!==null){window.s3SerumApi?.refresh?.();}});});const _s2BootRo=()=>{const sh=document.getElementById('vdSerumHost');if(sh)_s2Ro.observe(sh);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',_s2BootRo);else _s2BootRo();}
 
 </script>
 <script id="arr03-serum-utility-js">
@@ -15233,7 +15258,7 @@ function drawIdle(){
 }
 function setUtilityMeterText(id,text){
  const readout=$u(id);
- if(readout&&readout.textContent!==text)readout.textContent=text;
+ vdLiveText(readout,text);
 }
 function startMeters(){
  if(meterRaf)return;
@@ -15261,23 +15286,23 @@ function startMeters(){
   const headroom=Math.max(0,-peakDb), crest=Math.max(0,peakDb-rmsDb), msTot=sumMidSq+sumSideSq, corr=msTot>1e-12?clamp((sumMidSq-sumSideSq)/msTot,-1,1):1;
   if((meter?.samplePeak??peak)>=1)clipHold=true;
   window.__s3uMeters={peakDb:Number(peakDb.toFixed(2)),rmsDb:Number(rmsDb.toFixed(2)),midDb:Number(midDb.toFixed(2)),sideDb:Number(sideDb.toFixed(2)),headroomDb:Number(headroom.toFixed(2)),corr:Number(corr.toFixed(3))};
-  if($u('s3uPeakDb'))$u('s3uPeakDb').textContent=peakDb<=-80?'-∞ dB':peakDb.toFixed(1)+(meter?' dBTP':' dBFS');
-  if($u('s3uRmsDb'))$u('s3uRmsDb').textContent=rmsDb<=-80?'-∞ dB':rmsDb.toFixed(1)+' dB';
-  if($u('s3uHeadroomDb'))$u('s3uHeadroomDb').textContent=headroom>=60?'∞ dB':headroom.toFixed(1)+' dB';
-  if($u('s3uCrestDb'))$u('s3uCrestDb').textContent=crest.toFixed(1)+' dB';
-  if($u('s3uClipLed')){$u('s3uClipLed').classList.toggle('hot',clipHold);$u('s3uClipLed').querySelector('b').textContent=clipHold?'CLIP!':'OK';}
+  vdLiveText($u('s3uPeakDb'),peakDb<=-80?'-∞ dB':peakDb.toFixed(1)+(meter?' dBTP':' dBFS'));
+  vdLiveText($u('s3uRmsDb'),rmsDb<=-80?'-∞ dB':rmsDb.toFixed(1)+' dB');
+  vdLiveText($u('s3uHeadroomDb'),headroom>=60?'∞ dB':headroom.toFixed(1)+' dB');
+  vdLiveText($u('s3uCrestDb'),crest.toFixed(1)+' dB');
+  if($u('s3uClipLed')){$u('s3uClipLed').classList.toggle('hot',clipHold);vdLiveText($u('s3uClipLed').querySelector('b'),clipHold?'CLIP!':'OK');}
   const inputPeak=meter?.prePeak??preLimLin;
   const preLimDb=inputPeak>1e-6?20*Math.log10(inputPeak):-90, grDb=meter?Math.max(0,-20*Math.log10(Math.max(1e-8,meter.gain))):0;
   if(_uVis){
    const peakBar=$u('hwLimitPeak'),reductionBar=$u('hwLimitGR');
    peakBar.value=Number.isFinite(peakDb)?peakDb:-60;
-   peakBar.nextElementSibling.textContent=$u('s3uPeakDb').textContent;
+   vdLiveText(peakBar.nextElementSibling,$u('s3uPeakDb').textContent);
    reductionBar.value=meter&&M.limiterOn!==false?grDb:0;
-   reductionBar.nextElementSibling.textContent=meter&&M.limiterOn!==false?grDb.toFixed(1)+' dB':'—';
+   vdLiveText(reductionBar.nextElementSibling,meter&&M.limiterOn!==false?grDb.toFixed(1)+' dB':'—');
   }
   updateMasterProcessorLabel(activeChain);
-  if($u('s3uPreLimDb'))$u('s3uPreLimDb').textContent=preLimDb<=-80?'-∞ dB':preLimDb.toFixed(1)+' dB';
-  if($u('s3uLimGrDb'))$u('s3uLimGrDb').textContent=(grDb>0.05?'-'+grDb.toFixed(1):'0.0')+' dB';
+  vdLiveText($u('s3uPreLimDb'),preLimDb<=-80?'-∞ dB':preLimDb.toFixed(1)+' dB');
+  vdLiveText($u('s3uLimGrDb'),(grDb>0.05?'-'+grDb.toFixed(1):'0.0')+' dB');
   if(_uVis)setUtilityMeterText('s3uCorrVal',(corr>=0?'+':'')+corr.toFixed(2));window.__s3uMeters={corr,rmsDb,peakDb,preLimDb:Number(preLimDb.toFixed(2)),grDb:Number(grDb.toFixed(2)),headroomDb:headroom,lufs:Math.max(-70,lufsM),lufsS:Math.max(-70,lufsS),crest,integratedLufs:meter?.lufsI??-70,lra:meter?.lra??0,truePeakActive:!!meter,blockMs:meter?.blockMs};
   const formatLufs=value=>value<=-70?'−∞':value.toFixed(1);
   if(_uVis){
@@ -25718,7 +25743,7 @@ const studioInserts=(()=>{
    const i=d.params.sel||0,b=d.params.bands[i];
    if(!b)return;
    const text='B'+(i+1)+' · '+Math.round(b.f)+' Hz · '+musicalFrequency(b.f)+(eqHasGain(b)?' · '+Number(b.g).toFixed(1)+' dB':'')+(b.dynOn?' · DYN':'');
-   if(read.textContent!==text)read.textContent=text;
+   vdLiveText(read,text);
   };
   cv.readBand();
  }
@@ -25897,6 +25922,7 @@ const studioInserts=(()=>{
     const btn=psButton(name,()=>{
      const model=!!index;if(!!s.model===model)return;
      s.model=model;
+     cv.classList.toggle('vd-model-view',model);
      buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
      cv.title=model?hint:help;
      cv.setAttribute('aria-label',cv.title);
@@ -26728,8 +26754,9 @@ function renderDeviceChain(){
     const r0=bd.querySelector('.vd-s2m-root'); if(r0)renderSingleSerumMirror(r0,ctxNow,_playGen);
    }else if(serumEl){
     if(_loadedSerumTrackId!==tr.id)loadTrackSerumIntoUi(tr);
-    serumEl.classList.remove('hidden');card.querySelector('.vd-dev-body').appendChild(serumEl);
+    // Sync while the controls are still in the document, before reparenting.
     window.s3SerumApi?.refresh?.();
+    serumEl.classList.remove('hidden');card.querySelector('.vd-dev-body').appendChild(serumEl);
     if(window.__vdPlaying)window.s3SerumApi?.wakeAnalyser?.();
    }
   }
@@ -28439,7 +28466,7 @@ function wireChainCardEvents(host,tr){
 }
 
 // Track View Dock Switching (Clip View <-> Device Chain + Height Presets + Split Mixer)
-function setDockMode(mode){
+function setDockMode(mode,{deferRollDraw=false}={}){
  UI.dockMode=mode; // 'clip' | 'chain'
  const tr=P.tracks[UI.selTrack];
  const clipWrap=$('vdClipViewWrap'), chainWrap=$('vdChainHost');
@@ -28457,7 +28484,7 @@ function setDockMode(mode){
     if(audEl&&!audioFloated){audEl.classList.remove('hidden');if(audEl.parentElement!==clipWrap)clipWrap.appendChild(audEl);renderAudioEditor();}
    }else{
     if(audEl&&!audioFloated)audEl.classList.add('hidden');
-    if(rollEl){rollEl.classList.remove('hidden');if(rollEl.parentElement!==clipWrap)clipWrap.appendChild(rollEl);_prDeferredDraw=true;renderPianoRoll({force:true});}
+    if(rollEl){rollEl.classList.remove('hidden');if(rollEl.parentElement!==clipWrap)clipWrap.appendChild(rollEl);_prDeferredDraw=true;if(!deferRollDraw)renderPianoRoll({force:true});}
    }
   }
  }else{
@@ -44231,16 +44258,16 @@ function tickTopMasterScope(forceFlat=false){
  const effLufs=playing?(window.__s3uMeters?.lufs??lufsEst):-70;
  const isClip=playing&&effPeak>=-0.1;
  if(pkB){
-  pkB.textContent=isClip?'CLIP!':((!playing||effPeak<=-70)?'-∞':effPeak.toFixed(1));
+  vdLiveText(pkB,isClip?'CLIP!':((!playing||effPeak<=-70)?'-∞':effPeak.toFixed(1)));
   pkB.className='vd-top-pk'+(isClip?' crit':'');
  }
  if(playing&&$('vdCorrBadge')){
-  $('vdCorrBadge').textContent=`CORR ${effCorr>=0?'+':''}${effCorr.toFixed(2)}`;
+  vdLiveText($('vdCorrBadge'),`CORR ${effCorr>=0?'+':''}${effCorr.toFixed(2)}`);
   $('vdCorrBadge').className='vd-badge vd-mc-cell vd-mc-corr '+(effCorr<0?'warn':'ok');
  }
  if(playing&&$('vdLufsBadge')){
   const lb=$('vdLufsBadge'), isHot=!isClip&&effPeak>=-1.0;
-  lb.textContent=isClip?(effLufs<=-59?'CLIP 0.0':`CLIP ${effLufs.toFixed(1)}`):(effLufs<=-59?'LUFS —':`LUFS ${effLufs.toFixed(1)}`);
+  vdLiveText(lb,isClip?(effLufs<=-59?'CLIP 0.0':`CLIP ${effLufs.toFixed(1)}`):(effLufs<=-59?'LUFS —':`LUFS ${effLufs.toFixed(1)}`));
   lb.className='vd-badge vd-mc-cell vd-mc-lufs'+(isClip?' crit':(isHot?' warn':''));
  }
  if(cv){
@@ -44299,9 +44326,9 @@ function updatePosReadout(){
  const cur=Math.max(0,getTimelinePreviewBar()??playbackState.posBar??0), tm=getTimeSigMetrics(P,cur);
  const barInt=Math.floor(cur)+1, frac=(cur-Math.floor(cur))*tm.beatsPerBar, beatInt=Math.floor(frac)+1, tickInt=Math.floor((frac-Math.floor(frac))*tm.stepPerBeat)+1;
  if(playbackState.playing)window.vdInteractionBeat?.(barInt,beatInt);
- if($('vdPosReadout'))$('vdPosReadout').textContent=`${barInt}.${beatInt}.${tickInt}`;
+ vdLiveText($('vdPosReadout'),`${barInt}.${beatInt}.${tickInt}`);
  const totSec=barToSec(cur,P), mm=Math.floor(totSec/60), ss=(totSec%60).toFixed(1).padStart(4,'0');
- if($('vdTimeReadout'))$('vdTimeReadout').textContent=`${mm}:${ss}`;
+ vdLiveText($('vdTimeReadout'),`${mm}:${ss}`);
 }
 
 let ixLastTransportState=null;
@@ -44346,17 +44373,7 @@ function tickPlayhead(){
   if(UI.autoWrite&&writeArms.size)beginWrite(playbackState.startBar??cur);
   if(autoWrites.size)advanceLatch(cur);
   _lastUiMeterTickMs=nowMs;
-  if(window.__s3uMeters&&$('vdCorrBadge')){
-   const cr=window.__s3uMeters.corr??1, lf=window.__s3uMeters.lufs??-60, pkDb=window.__s3uMeters.peakDb??-60;
-   $('vdCorrBadge').textContent=`CORR ${cr>=0?'+':''}${cr.toFixed(2)}`;
-   $('vdCorrBadge').className='vd-badge vd-mc-cell vd-mc-corr '+(cr<0?'warn':'ok');
-   const lb=$('vdLufsBadge');
-   if(lb){
-    const isClip=pkDb>=-0.08, isHot=!isClip&&pkDb>=-1.0;
-    lb.textContent=isClip?(lf<=-59?'CLIP 0.0':`CLIP ${lf.toFixed(1)}`):(lf<=-59?'LUFS —':`LUFS ${lf.toFixed(1)}`);
-    lb.className='vd-badge vd-mc-cell vd-mc-lufs'+(isClip?' crit':(isHot?' warn':''));
-   }
-  }
+  // tickTopMasterScope updates the same correlation and LUFS badges once below.
   if(UI.dockMode==='chain'){
    const tr=P.tracks[UI.selTrack];
    tr?.devices?.forEach(d=>{
@@ -44378,7 +44395,7 @@ function tickPlayhead(){
   if(typeof window.vdTickDrumVisuals==='function')window.vdTickDrumVisuals(cur,tm,ctx.currentTime);
   if(typeof window.vdTickInstPlayVisuals==='function')window.vdTickInstPlayVisuals(cur,tm);
   tickTopMasterScope(false);
-  if($('vdMemBadge'))$('vdMemBadge').textContent=playbackState.clipPreview?.isolated?'SOLO · CLIP':`PLAY · ${P.tracks.length} trk`;
+  vdLiveText($('vdMemBadge'),playbackState.clipPreview?.isolated?'SOLO · CLIP':`PLAY · ${P.tracks.length} trk`);
   if(typeof window.vdSyncCurrentLocatorHighlight==='function')window.vdSyncCurrentLocatorHighlight(cur);
   if(wsVisible('mix')||UI.splitMix||_scPopTrackIdx>=0)updateMixerMeters();else stereoMeters.clear();
   if(typeof drawMiniMapCursorOnly==='function')drawMiniMapCursorOnly(); else drawMiniMap();
@@ -46037,13 +46054,14 @@ function selectTrack(idx, opts={}){
  const serumFloatOwner=typeof getSingletonFloatOwner==='function'?getSingletonFloatOwner('vdDevSerum'):null;
  if(tr.kind==='serum'){
   if(!serumFloatOwner||serumFloatOwner===tr.id)loadTrackSerumIntoUi(tr);
-  if(UI.activeDev==='drum'||UI.activeDev==='audio')setDevTab('serum');
+  if(!opts.openingMidi&&(UI.activeDev==='drum'||UI.activeDev==='audio'))setDevTab('serum');
  }
- else if(tr.kind==='drum'){renderDrumPads();setDevTab('drum');}
+ else if(tr.kind==='drum'){renderDrumPads();if(!opts.openingMidi)setDevTab('drum');}
  else if(tr.kind==='audio'){setDevTab('audio');}
  else if((tr.kind==='vinst'||tr.kind==='midi')&&UI.dockMode!=='chain'&&UI.activeDev!=='roll'){setDevTab('roll');}
- if(UI.dockMode==='chain'||wsValues().detail==='both')renderDeviceChain();
- renderTrackHeads(); drawArr(); renderPianoRoll(); renderAudioEditor();
+ // Academy opens the selected MIDI clip immediately. Its final drawAll handles the new viewport.
+ if((!opts.openingMidi&&UI.dockMode==='chain')||wsValues().detail==='both')renderDeviceChain();
+ if(!opts.openingMidi){renderTrackHeads(); drawArr(); renderPianoRoll(); renderAudioEditor();}
  if(typeof syncFloatingPluginsOnTrackSwitch==='function')syncFloatingPluginsOnTrackSwitch();
  if(typeof renderDetailStrip==='function')renderDetailStrip();
  if(typeof window.vdRefreshPlugInspector==='function')window.vdRefreshPlugInspector();
@@ -48228,6 +48246,10 @@ function scrollToTrackAndLane(tiOrId,field=null){
   UI.autoField=field;
  }
  selectTrack(ti); drawAll();
+ return scrollRenderedTrack(ti);
+}
+function scrollRenderedTrack(ti){
+ const tr=P.tracks[ti];
  const {ys}=trackYOffsets(), ty=ys[ti];
  if(ty){
   const topY=Math.max(0,ty.y-36);
@@ -55268,7 +55290,7 @@ function syncDockHeaderTabs(){
   fb.title=fTxt; fb.setAttribute('aria-label',fTxt);
  }
 }
-function setDevTab(t,{workspaceOnly=false}={}){
+function setDevTab(t,{workspaceOnly=false,deferRollDraw=false}={}){
  UI.activeDev=t;
  const tr=P.tracks[UI.selTrack];
  const audioFloated=typeof isSingletonDomFloating==='function'&&isSingletonDomFloating('vdDevAudio');
@@ -55280,7 +55302,7 @@ function setDevTab(t,{workspaceOnly=false}={}){
    $('vdDevRoll')?.classList.add('hidden');
    if(!audioFloated)$('vdDevAudio')?.classList.remove('hidden');
   }
-  setDockMode('clip');
+  setDockMode('clip',{deferRollDraw});
  }else{
   if(tr&&!workspaceOnly){
    tr.instFolded=false;
@@ -57497,6 +57519,7 @@ function wireAllUI(){
   UI.prDraw=!UI.prDraw;
   $('vdPrDrawBtn')?.classList.toggle('active',UI.prDraw);
   $('vdPrDrawBtn')?.setAttribute('aria-pressed',String(UI.prDraw));
+  $('vdRollCanvas')?.classList.toggle('vd-drawing',UI.prDraw);
   if(!getPrimarySelectedClip()&&canCreateMidiClip(P.tracks[UI.selTrack]))$('vdRollClipLabel').textContent=emptyRollHint();
   toast(UI.prDraw?'Modo Lápiz ON (arrastra para pintar notas)':'Modo Selección Piano Roll');
  });
@@ -60073,7 +60096,7 @@ function scrollPianoRollToClipNotes(c,{revealTime=false}={}){
  }
 }
 
-function openClipInDetailView(clip){
+function openClipInDetailView(clip,{deferRollDraw=false}={}){
  if(!clip)return;
  deskReveal();
  const dk=$('vdBottomDock');
@@ -60082,8 +60105,8 @@ function openClipInDetailView(clip){
  if(clip.kind==='audio'){
   UI.focusPane='arr'; setDevTab('audio');
  }else{
-  UI.focusPane='roll'; setDevTab('roll');
-  scrollPianoRollToClipNotes(clip,{revealTime:compactStudio.matches});
+  UI.focusPane='roll'; setDevTab('roll',{deferRollDraw});
+  if(!deferRollDraw)scrollPianoRollToClipNotes(clip,{revealTime:compactStudio.matches});
  }
  drawAll();
 }
@@ -65601,7 +65624,12 @@ window.vdAcademyTools={
    P.clips.push(c)
   });
   P.bars=Math.max(P.bars,Math.ceil(start+bars));
-  setCenterView('arr');scrollToTrackAndLane(c.track);openClipInDetailView(c);
+  // Commit the selection and dock mode before painting the four-track example.
+  setCenterView('arr',{focusExisting:true});
+  revealArrTrack(P.tracks[c.track]);
+  selectTrack(c.track,{openingMidi:true});
+  openClipInDetailView(c,{deferRollDraw:true});
+  scrollRenderedTrack(c.track);
   scrollPianoRollToClipNotes(c,{revealTime:true});
   const ts=$('vdTimelineScroll'),x=WorkspaceGeometry.timelineX(start);
   if(x<ts.scrollLeft||x>ts.scrollLeft+ts.clientWidth-32)ts.scrollLeft=Math.max(0,x-32);
@@ -66088,7 +66116,7 @@ function wirePlaybackResources(){
   clockOrigin=observeAudioClock(clockOrigin,ac,_playGen,now);
   const clockLabel=$('vdClockDelta');
   const {elapsed,delta,pressure}=clockOrigin||{};
-  clockLabel.textContent=elapsed>=1000?(delta>0?'+':'')+delta+' ms / '+Math.round(elapsed/1000)+' s':'—';
+  vdLiveText(clockLabel,elapsed>=1000?(delta>0?'+':'')+delta+' ms / '+Math.round(elapsed/1000)+' s':'—');
   clockLabel.dataset.level=pressure?'warn':'ok';
   outputAudio=measureOutputRun(outputAudio,ac,_playGen,now);
   rememberPlaybackPressure(outputAudio);
@@ -66134,7 +66162,7 @@ function wirePlaybackResources(){
    refreshArrView();
    for(const el of visibleHeads){
     const label=el.querySelector('.vd-th-sub'),value=arrStats?.get(P.tracks[+el.dataset.th]);
-    if(value&&label&&label.textContent!==value)label.textContent=value;
+    if(value&&label&&label.textContent!==value)vdLiveText(label,value);
    }
   }
   const underrunMs=outputAudio?.recentMs||0;
@@ -66143,23 +66171,23 @@ function wirePlaybackResources(){
   const audioLevel=audioFailed||delay>=80||outputWarning?2:delay||clockWarning?1:0;
   const seeking=pendingArrangementSeek!==null||playbackState.preparing;
   const level=Math.max(uiLevel,ramLevel,audioLevel);
-  ui.textContent='UI '+(uiReading?uiReading.share+'%':'—');
-  ram.textContent='RAM JS '+memory;
-  dot.textContent=level?'!':seeking?'…':'·';
+  vdLiveText(ui,'UI '+(uiReading?uiReading.share+'%':'—'));
+  vdLiveText(ram,'RAM JS '+memory);
+  vdLiveText(dot,level?'!':seeking?'…':'·');
   state(ui,uiLevel);state(ram,ramLevel);state(dot,level);
   const status=level===2?'perf.high':level===1?'perf.warning':seeking?'perf.preparing':'perf.title';
   const outputText=outputWarning?tr('perf.underruns',{ms:outputAudio.totalMs}):'';
   button.setAttribute('aria-label',(outputWarning?outputText:tr(status))+' · '+ui.textContent+' · '+ram.textContent);
   if(panel.classList.contains('hidden'))return;
-  uiDetail.textContent=uiReading?uiReading.share+'% · '+uiReading.longest+' ms':'—';
-  ramDetail.textContent=memory+(rate!==null?' · '+Math.round(rate*100)+'%':'');
+  vdLiveText(uiDetail,uiReading?uiReading.share+'% · '+uiReading.longest+' ms':'—');
+  vdLiveText(ramDetail,memory+(rate!==null?' · '+Math.round(rate*100)+'%':''));
   const schedulerStatus=audioFailed?tr('perf.scheduleFailed'):delay?tr('perf.late',{ms:delay}):'';
-  audio.textContent=seeking?tr('perf.preparing'):schedulerStatus||(clockWarning?'Desfase de reloj':tr(playbackState.playing?'perf.ready':'perf.idle'));
+  vdLiveText(audio,seeking?tr('perf.preparing'):schedulerStatus||(clockWarning?'Desfase de reloj':tr(playbackState.playing?'perf.ready':'perf.idle')));
   state(uiDetail,uiLevel);state(ramDetail,ramLevel);state(audio,audioLevel);
-  cuts.textContent=outputAudio?(playbackState.playing?underrunMs+' ms':'—')+' / '+outputAudio.totalMs+' ms':'—';
+  vdLiveText(cuts,outputAudio?(playbackState.playing?underrunMs+' ms':'—')+' / '+outputAudio.totalMs+' ms':'—');
   state(cuts,outputWarning?2:0);
-  voices.textContent=voices.title=busiestLiveSynth(ctx)||'—';
-  active.textContent=ctx&&activePlaybackProfile?profileName(activePlaybackProfile):'—';
+  vdLiveText(voices,voices.title=busiestLiveSynth(ctx)||'—');
+  vdLiveText(active,ctx&&activePlaybackProfile?profileName(activePlaybackProfile):'—');
   const buffers=new Set();
   let pcmBytes=0;
   for(const asset of MediaPool.values()){
@@ -66171,49 +66199,49 @@ function wirePlaybackResources(){
     }
    }
   }
-  pcm.textContent=unit(pcmBytes);
+  vdLiveText(pcm,unit(pcmBytes));
   const usage=playbackCacheUsage(ctx);
   let preparedBytes=0;
   for(const {buffer} of rehearsalBuffers.values())preparedBytes+=audioBufferBytes(buffer);
   $('vdRehearsalSize').disabled=!!rehearsalJob||rehearsalBuffers.size>0;
   $('vdMixListenOpen').disabled=!!(playbackState.recording||recStarting||playbackState.preparing||rehearsalJob||diskListening);
   const stats=window.__vdPerfStats;
-  $('vdStemPerf').textContent=stats.stemFrames?'Render previo · '+Math.round(stats.stemRenderMs)+' ms acumulados · '+(stats.aheadReady||0)+' anticipados · '+(stats.rehearsalReused||0)+' reutilizados':'';
+  const stemLabel=stats.stemFrames?'Render previo · '+Math.round(stats.stemRenderMs)+' ms acumulados · '+(stats.aheadReady||0)+' anticipados · '+(stats.rehearsalReused||0)+' reutilizados':'';
   const block=window.__s3uMeters?.blockMs;
-  $('vdStemPerf').textContent+=(stats.stemFrames?' · ':'')+'DSP máster por bloque '+(Number.isFinite(block)?block.toFixed(3)+' ms':'sin reloj disponible');
+  vdLiveText($('vdStemPerf'),stemLabel+(stats.stemFrames?' · ':'')+'DSP máster por bloque '+(Number.isFinite(block)?block.toFixed(3)+' ms':'sin reloj disponible'));
   backend.value=P.voiceEngine||'auto';
   backend.disabled=!!(playbackState.playing||playbackState.preparing||playbackState.recording||recStarting||diskListening);
   const voice=VigilioVoices.stats,pool=VigilioDSP.usage;
   const details=[...VigilioRuntime.costs].map(([key,v])=>key+' · '+(v.ms/v.calls).toFixed(2)+' ms × '+v.calls);
-  $('vdVoicePerf').textContent='Pool · '+pool.active+' salidas · '+pool.shared+' compartidas · '+pool.recycled+' reutilizadas. DSP · '+voice.active+' voces en '+voice.banks+' bancos · '+VigilioRuntime.backlog+' tareas';
-  $('vdVoicePerf').textContent+=' · A/B/C '+voice.tonal+' bancos · '+voice.lanes+' osciladores · '+voice.filters+' ZDF · '+voice.legacy+' retornos a nativo';
+  const poolLabel='Pool · '+pool.active+' salidas · '+pool.shared+' compartidas · '+pool.recycled+' reutilizadas. DSP · '+voice.active+' voces en '+voice.banks+' bancos · '+VigilioRuntime.backlog+' tareas';
+  vdLiveText($('vdVoicePerf'),poolLabel+' · A/B/C '+voice.tonal+' bancos · '+voice.lanes+' osciladores · '+voice.filters+' ZDF · '+voice.legacy+' retornos a nativo');
   if(voice.blocks)details.push('DSP de voces · '+voice.blocks+' bloques'+(voice.measured?' · '+(voice.ms/voice.measured).toFixed(3)+' ms/bloque':' · sin reloj disponible'));
-  $('vdModuleTimes').textContent=details.join('\n')||'Sin mediciones';
+  vdLiveText($('vdModuleTimes'),details.join('\n')||'Sin mediciones');
   $('vdVoicePerf').title='Tiempo medio de preparación por módulo (ms, reloj de pared)\n'+details.join('\n');
   const renew=$('vdRefreshRehearsal');
   renew.hidden=!rehearsalBuffers.size||!!rehearsalJob;
   renew.disabled=!!(playbackState.playing||playbackState.preparing||playbackState.recording||recStarting||diskListening);
   rehearsal.disabled=rehearsalJob?!!rehearsalJob.cancelled:
    !!(playbackState.playing||playbackState.preparing||playbackState.recording||recStarting||diskListening);
-  rehearsal.textContent=rehearsalJob?tr('perf.cancelCache')+' · '+rehearsalJob.done+'/'+rehearsalJob.total:
-   preparedBytes?tr('perf.clearCache')+' · '+rehearsalBuffers.size+' clips · '+unit(preparedBytes):tr('perf.makeCache');
-  buffersValue.textContent=unit(usage.bytes)+' / '+unit(usage.limit);
+  vdLiveText(rehearsal,rehearsalJob?tr('perf.cancelCache')+' · '+rehearsalJob.done+'/'+rehearsalJob.total:
+   preparedBytes?tr('perf.clearCache')+' · '+rehearsalBuffers.size+' clips · '+unit(preparedBytes):tr('perf.makeCache'));
+  vdLiveText(buffersValue,unit(usage.bytes)+' / '+unit(usage.limit));
   buffersValue.title='Caché de reproducción · incluye formas de onda y lectura anticipada. El PCM editable y las voces activas se cuentan aparte.';
   renderSetupCosts();
   const src=window.VigilioDAW.getPlaybackState().activeSourceCount;
-  $('vdResourceEvents').textContent=src+' / '+lateTotal;
+  vdLiveText($('vdResourceEvents'),src+' / '+lateTotal);
   const format=sec=>Number.isFinite(sec)?Math.round(sec*1000)+' ms':'—';
   const meterPrints=P.tracks.some(MR.isPrinted)?currentPrints(P):undefined;
   const pdcRate=ctx?.sampleRate||48000;
   const pdc=VigilioMix.enabled(P)?consolePlan(P,pdcRate,false,true,meterPrints).total*1000/pdcRate:Math.max(0,...P.tracks.map(t=>getTrackPathLatencyMs(t,P,undefined,false,true,null,null,meterPrints)));
-  $('vdResourceLatency').textContent=format(ctx?.baseLatency)+' / '+format(ctx?.outputLatency)+' · '+pdc.toFixed(1)+' ms';
+  vdLiveText($('vdResourceLatency'),format(ctx?.baseLatency)+' / '+format(ctx?.outputLatency)+' · '+pdc.toFixed(1)+' ms');
   latencyMode();
   const mode=choosePlaybackProfile(P);
   const pending=ctx&&activePlaybackProfile!==mode;
   const advice=outputWarning||clockWarning?tr(activePlaybackProfile==='heavy'?'perf.tryFreeze':'perf.tryBuffer')+' Para escuchar con todos los efectos, detén el transporte y elige Escuchar mezcla preparada.':'';
   estimate.disabled=!!(playbackState.playing||playbackState.preparing||rehearsalJob||playbackState.recording||recStarting||diskListening);
   if(estimate.disabled)adviceBox.hidden=true;
-  hint.textContent=[advice,pending?profileName(mode)+' · '+tr('perf.reload'):'',tr('perf.profileHint')].filter(Boolean).join(' ');
+  vdLiveText(hint,[advice,pending?profileName(mode)+' · '+tr('perf.reload'):'',tr('perf.profileHint')].filter(Boolean).join(' '));
  };
  let lastStatus='',runGen=-1;
  updatePlaybackResourceStatus=()=>{
