@@ -83,7 +83,8 @@ async function renderBus({rate,type}){
   const project=()=>p.evaluate(()=>JSON.stringify(surface.P.tracks[0].devices));
   const baseline=await project();
   const cards=p.locator('#vdChainHost .vd-devcard[data-devtype]'),glue=p.locator('#vdChainHost [data-devtype=gluebus]');
-  assert.equal(await cards.count(),33);
+  assert.equal(await cards.count(),await p.evaluate(()=>surface.DEVICE_CATALOG.length+1));
+  assert.deepEqual(await cards.evaluateAll(nodes=>nodes.filter(n=>n.querySelector('[data-vd-learn]')?.dataset.vdLearn!==n.dataset.devtype).map(n=>n.dataset.devtype)),[]);
   for(const width of [1366,390,320]){
    await p.setViewportSize({width,height:width===1366?768:844});
    if(width===390)await p.evaluate(()=>VigilioDAW.appearance.apply({...surface.apLook(surface.AP_LOOKS.daylight),scale:1.2}));

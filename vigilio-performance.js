@@ -1,4 +1,4 @@
-/* Vigilio Performance v278 */
+/* Vigilio Performance v280 */
 window.VigilioPerformance=(()=>{
 'use strict';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));

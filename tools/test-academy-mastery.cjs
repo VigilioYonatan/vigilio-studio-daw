@@ -7,6 +7,8 @@ const fs=require('fs'),path=require('path'),server=require('http').createServer(
  if(/^\/academy-audio\/03(?:\.5)?\/[1-9]\d{0,2}\.js$/.test(req.url)&&fs.existsSync('.'+req.url)){
   res.setHeader('Content-Type','application/javascript');fs.createReadStream('.'+req.url).pipe(res);return
  }
+ const codec=new URL(req.url,'http://localhost').pathname.match(/^\/assets\/codecs\/(lame-1\.2\.7\.js|libflac\.min\.wasm\.(?:js|wasm))$/);
+ if(codec){res.setHeader('Content-Type',codec[1].endsWith('.js')?'application/javascript':'application/wasm');fs.createReadStream('assets/codecs/'+codec[1]).pipe(res);return}
  const sub=new URL(req.url,'http://localhost').pathname.match(/^\/academy10\/(course\.html|practice\.(js|css)|voice\/[\w-]+\.mp3)$/);
  if(sub&&fs.existsSync('academy10/'+sub[1])){res.setHeader('content-type',{'html':'text/html','js':'application/javascript','css':'text/css','mp3':'audio/mpeg'}[sub[1].split('.').pop()]);fs.createReadStream('academy10/'+sub[1]).pipe(res);return}
  const file=path.basename(new URL(req.url,'http://localhost').pathname)||'index.html';

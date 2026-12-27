@@ -1,4 +1,4 @@
-/* Academy v278 */
+/* Academy v280 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -57,7 +57,7 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <nav><button id="one">01 · Teoría musical</button><button id="two">02 · Composición</button></nav>
 <nav><button id="arr">03 · Arreglo</button><button id="sound">03.5 · Diseño</button><button id="production">04 · Producción</button></nav>
 <nav><button id="mixing">05 · Mixing</button><button id="mastering">06 · Mastering</button><button id="remixing">07 · Remix</button><button id="identity">08 · Identidad</button></nav>
-<nav><button id="workflow">09 · Workflow y finalización</button><button id="mastery">10 · Dominio musical</button></nav><section id="masteryHost" hidden></section><div id="standardCourse">
+<nav><button id="workflow">09 · Workflow y finalización</button><button id="mastery">10 · Dominio musical</button></nav><nav><button id="openLab">Aprender por herramienta · Laboratorio 03.5</button></nav><section id="masteryHost" hidden></section><div id="standardCourse">
 <nav id="theoryTabs" aria-label="Teoría musical" hidden><button id="routeCourse">Curso · 156</button><button id="routeWorkshops">Talleres · 24</button></nav>
 <div class="row"><select id="level" aria-label="Nivel"></select><select id="mode" aria-label="Modo"><option>Practicar</option><option>Aprender</option><option>Desafío</option><option>Repasar</option><option>Explorar</option></select></div>
 <select id="lesson" aria-label="Clase"></select>
@@ -1151,7 +1151,7 @@ window.addEventListener('message',e=>{
 $('routeCourse').onclick=()=>{if(!routeFrame||$('lesson').disabled)switchCourse(0)};
 $('routeWorkshops').onclick=()=>{if(!workshops||!courses[0])switchCourse(0,true)};
 $('routeRetry').onclick=()=>switchCourse(0);
-function switchCourse(n,legacy=false){
+function switchCourse(n,legacy=false,entry=''){
  closeRoute();
  workshops=n===0&&legacy;
  const route=n===0&&!workshops;
@@ -1165,7 +1165,7 @@ function switchCourse(n,legacy=false){
  if(n===10){
   root.querySelector('footer').hidden=true;
   const frame=document.createElement('iframe');
-  frame.title='10 · Dominio musical';frame.src='./academy10/course.html';
+  frame.title='10 · Dominio musical';frame.src='./academy10/course.html'+entry;
   frame.style.cssText='border:0;width:100%;height:max(320px,calc('+host.clientHeight+'px - 105px));display:block';
   $('masteryHost').append(frame);
   const observer=new ResizeObserver(()=>frame.style.height=Math.max(320,host.clientHeight-105)+'px');
@@ -1209,10 +1209,19 @@ function toggle(){
  if(host.hidden){closeRoute();theory?.dispose?.();stop();theory=null;$('theory').replaceChildren();decoded=[];pack=null;ctx?.close().catch(()=>{});ctx=null;clearMark();$('video').open=false;host.classList.remove('through');return}
  size();switchCourse(course,workshops)
 }
+$('openLab').onclick=()=>window.vdOpenPractice('synth');
+window.vdPracticePause=()=>{if(!host.hidden)toggle()};
+window.vdPracticeJump=(n,i)=>{
+ if(host.hidden){host.hidden=false;launch.setAttribute('aria-expanded','true');size()}
+ host.classList.remove('small','through');detours.length=0;mode=0;$('mode').selectedIndex=0;
+ if(n===-1){prefs.routeId=i;switchCourse(0);return}
+ if(n===10||n===11){switchCourse(10,false,(n===10?'#lesson-':'#route-')+i);return}
+ prefs.last[n]=i;switchCourse(n,n===0)
+};
 $('close').onclick=launch.onclick=toggle;
 root.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')toggle()});
 window.addEventListener('keydown',e=>{
- if(e.altKey&&e.code==='KeyU'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();toggle()}
+ if(e.altKey&&e.code==='KeyU'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();if(!document.getElementById('vdPractice'))toggle()}
 
 },true)
 })();

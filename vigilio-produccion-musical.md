@@ -701,6 +701,14 @@ Con el transporte detenido, abre **Remix Lab** desde el editor o el menú de un 
 - **Mezcla.** EQ Eight estéreo estático activa filtros planos al necesitarlos. La compensación de precisión calcula los tiempos en muestras por etapa y ruta. También se activa al usar auxiliares de la matriz. El retardo creativo y la latencia de la interfaz se miden aparte.
 - **Carga.** Para arreglos densos usa Preparar sintes y revisa el presupuesto de memoria. Compara cortes y diferencia entre el reloj de audio y el real. El número total de pistas del arreglo no indica cuántas suenan a la vez.
 
+### Laboratorio de diseño sonoro · v280
+
+Abre Academy con Alt+U y elige Aprender por herramienta. También puedes usar el birrete de la cabecera del dispositivo. La biblioteca reúne 920 clases y 150 temas instrumentales. El filtro por herramienta sugiere títulos relacionados. Selecciona Todas las clases para quitarlo.
+
+En Vigilio Synth, abre 03.5 y selecciona un ejercicio. Escucha A, ajusta el control resaltado y escucha B. En Recorrido de la señal mueve Corte de 24 a 82 %. Compara el brillo, responde la pregunta y pulsa Evaluar. Arrastra la perilla en vertical, usa Shift para ajustes finos o escribe el valor. La clase vinculada abre la lección original de Academy. Cada ejercicio renderiza una nota en un estado separado, sin insertar pistas. Detén el transporte si quieres escuchar la práctica sola. La comparación aplica ganancia a la escucha con un objetivo común de hasta −18 LUFS y margen de pico de 2 dB. El tiempo de render depende del equipo.
+
+El laboratorio guarda ajustes, último ejercicio, intentos y aprobados en este navegador. Reiniciar ajuste conserva los aprobados. Los resultados miden la ejecución de las consignas, no certifican percepción auditiva. El progreso de las clases anteriores se mantiene por separado.
+
 ### Escuchar mezcla preparada con efectos · v278
 
 En el panel de rendimiento, elige **Escuchar mezcla preparada con efectos**. Selecciona Loop, Selección o Arreglo completo, deja hasta ocho segundos de cola y pulsa Preparar. Cuando aparezcan las mediciones de sonoridad y pico, pulsa Reproducir. Puedes pausar, buscar y repetir el fragmento completo con su cola. Elige una cola suficiente para que las reverberaciones terminen. Una cola de cero corta al final del rango.
@@ -2065,7 +2073,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1246 parámetros de 50 familias en v278. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1246 parámetros de 50 familias en v280. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v278">
+<meta name="vigilio-release" content="v280">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -54304,7 +54304,8 @@ function vdHelpInstrument(tr){
 function vdHelpButton(family,title){
  if(!family)return '';
  const label=esc(vdHelpText('Guía de ','Guide to ')+title);
- return '<button type="button" class="vd-mini-btn vd-help-guide" data-vd-help-guide="'+esc(family)+'" title="'+label+'" aria-label="'+label+'" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></button>';
+ const learn='Aprender · '+esc(title||family);
+ return '<button type="button" class="vd-mini-btn" data-vd-learn="'+esc(family)+'" title="'+learn+'" aria-label="'+learn+'" aria-haspopup="dialog" style="display:inline-grid;place-items:center;flex:none;padding:0;width:24px;height:24px"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9 12 4 22 9 12 14Z M6 11v6q6 5 12 0v-6M22 9v8"/></svg></button><button type="button" class="vd-mini-btn vd-help-guide" data-vd-help-guide="'+esc(family)+'" title="'+label+'" aria-label="'+label+'" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></button>';
 }
 function vdHelpParameterKey(node,knob,synthKnob){
  const d=node.dataset,k=knob?.dataset||{};
@@ -65555,6 +65556,7 @@ function wireSoundLibrary(){
 // 14. EXPOSE CLEAN API FOR VERIFICATION & CONSOLE SCRIPTING
 // Academy adds an independent clip only on explicit request.
 window.vdAcademyTools={
+ devices:()=>[{id:'synth',name:'Vigilio Synth'},{id:'drum',name:'Drum Rack'},{id:'audio',name:'Audio'},...VINST_CATALOG.map(({id,name})=>({id,name})),...[...INTERNAL_DEVICE_REGISTRY.values()].map(({type,name,desc})=>({id:type,name,desc}))],
  masteryAnalyze(buffer,name){
   if(!buffer?.length||buffer.numberOfChannels<1)throw Error('Falta el audio');
   vdSoundLab.fromAcademy({name,sr:buffer.sampleRate,channels:Array.from({length:Math.min(2,buffer.numberOfChannels)},(_,i)=>buffer.getChannelData(i))});
@@ -76130,6 +76132,22 @@ $('vdAreaClearBtn').addEventListener('click',()=>{vdAreaDialog.selection=null;to
  function shortcut(e){
   if(e.altKey&&e.code==='KeyU'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();open()}
  }
+ let lab;
+ window.vdOpenPractice=async family=>{
+  try{
+   await load();
+   if(!window.vdPractice)await (lab??=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');script.src='./academy-lab.js';
+    script.onload=script.onerror=()=>{script.remove();if(window.vdPractice)resolve();else{lab=null;reject(Error('Laboratorio no disponible. Comprueba la conexión y vuelve a intentar.'))}};
+    document.head.append(script);
+   }));
+   window.vdPractice(family);
+  }catch(e){alert(e.message)}
+ };
+ document.addEventListener('click',e=>{
+  const button=e.target.closest?.('[data-vd-learn]');
+  if(button){e.stopPropagation();window.vdOpenPractice(button.dataset.vdLearn)}
+ },true);
  window.vdAcademyReference=reference;
  launch.onclick=open;
  window.addEventListener('keydown',shortcut,true);
