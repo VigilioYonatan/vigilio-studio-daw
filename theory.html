@@ -1,4 +1,4 @@
-<!-- Academy v287 -->
+<!-- Academy v288 -->
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
@@ -192,6 +192,16 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 #tieLab .compare .tieTrack{margin:6px 0 0}
 #tieLab .compare small{display:block;font-weight:400}
 #visualCourse{border-top:2px solid var(--mint);font-variant-numeric:tabular-nums}
+#visualCourse .tvWheel{position:relative;max-width:310px;aspect-ratio:1;margin:10px auto;display:grid;place-items:center;background:radial-gradient(circle,transparent 55%,var(--line) 56%,transparent 57%)}
+#visualCourse .tvWheel button{position:absolute;transform:translate(-50%,-50%);padding:4px;min-width:34px}
+#visualCourse .tvWheel b{font-size:1.5em;color:var(--mint)}
+#visualCourse details{padding:8px 0;border-bottom:1px solid var(--line)}
+#visualCourse summary{cursor:pointer;color:var(--blue)}
+#visualCourse :is(.tvPanel,.tvSequence){overflow-wrap:anywhere}
+#visualCourse select{max-width:100%}
+#visualCourse>button[data-tv=next]{display:block;margin-top:12px}
+#visualCourse .tvSequence span{display:inline-block;padding:2px 4px;border-radius:4px}
+#visualCourse .tvWheel button[aria-pressed=true]{outline:2px solid var(--mint)}
 #visualCourse h3{font-size:1.05em;margin:12px 0 6px}
 #visualCourse p{margin:8px 0}
 #visualCourse .row{gap:5px;margin:8px 0}
@@ -1315,6 +1325,1013 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
    "Comprendo la relación entre frecuencia y periodo."
   ],
   "idea": "Una melodía no depende exclusivamente de sus frecuencias absolutas, sino también de las relaciones entre sus notas. Puedes trasladarla a otro registro y conservar su identidad musical. Con esta clase llegas a la mitad de las 40 lecciones de «Del sonido a tu primer motivo»."
+ }
+,
+
+ {
+  "steps": [
+   [
+    "Cuenta desplazamientos",
+    "<p>En un teclado cada tecla contigua equivale a un semitono. Tres teclas visitadas son dos pasos. Un tono equivale a dos pasos, tono y medio a tres y dos tonos a cuatro. Mi–Fa y Si–Do son vecinos blancos. En el Piano Roll cada fila siempre mide un semitono. En el pentagrama la posición avanza por nombres y debes leer también las alteraciones. S significa semitono y T significa tono. Selecciona Mi como origen, pulsa +S y observa Fa. Repite desde Si.</p>"
+   ],
+   [
+    "Construye una escala",
+    "<p>Cambia Do a Sol y luego a Re. Localiza Fa♯ y Do♯. Pulsa los pasos para probar un patrón propio. Siete tonos suman 14 semitonos. Una hexátona de tonos enteros cierra la octava en seis pasos.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ]
+  ],
+  "goals": [
+   "Camino por semitonos",
+   "Distingo Mi–Fa de Fa–Sol",
+   "Calculo una distancia descendente",
+   "Diferencio teclas y pasos"
+  ],
+  "quiz": [
+   [
+    "¿De Do a Mi cuántos pasos hay?",
+    [
+     "3",
+     "4",
+     "5"
+    ],
+    1
+   ],
+   [
+    "¿Qué par mide un semitono?",
+    [
+     "Si–Do ascendente",
+     "Do–Re",
+     "Fa–Sol"
+    ],
+    0
+   ],
+   [
+    "¿Cuántos tonos suman doce semitonos?",
+    [
+     "12",
+     "5",
+     "6"
+    ],
+    2
+   ]
+  ],
+  "idea": "Cambia Do a Sol y luego a Re. Localiza Fa♯ y Do♯. Pulsa los pasos para probar un patrón propio. Siete tonos suman 14 semitonos. Una hexátona de tonos enteros cierra la octava en seis pasos."
+ },
+ {
+  "steps": [
+   [
+    "Dos formas de escuchar",
+    "<p>Dos notas sucesivas forman un intervalo melódico. Si coinciden forman uno armónico. Para medir la distancia absoluta resta sus números MIDI y toma el valor positivo. Para conocer la dirección conserva el signo. Las notas repetidas tienen distancia cero.</p>"
+   ],
+   [
+    "Compara los ejemplos",
+    "<p>Canta la segunda nota antes de tocarla. Compara cada par como salto y como acorde. Cambia un solo extremo y escucha de nuevo.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ]
+  ],
+  "goals": [
+   "Identifico un unísono",
+   "Canto una tercera",
+   "Reconozco la dirección",
+   "Distingo salto y acorde"
+  ],
+  "quiz": [
+   [
+    "¿Cuántos semitonos tiene una tercera menor?",
+    [
+     "4",
+     "5",
+     "3"
+    ],
+    2
+   ],
+   [
+    "¿Cómo suena un intervalo armónico?",
+    [
+     "Simultáneamente",
+     "Siempre ascendente",
+     "En sucesión"
+    ],
+    0
+   ],
+   [
+    "¿Qué cambia al pasar de Do–Mi a Mi–Do en las mismas teclas?",
+    [
+     "La distancia absoluta",
+     "La dirección",
+     "El timbre necesariamente"
+    ],
+    1
+   ]
+  ],
+  "idea": "Canta la segunda nota antes de tocarla. Compara cada par como salto y como acorde. Cambia un solo extremo y escucha de nuevo."
+ },
+ {
+  "steps": [
+   [
+    "Número y calidad",
+    "<p>Cuenta ambos nombres para hallar el número y mide los semitonos para decidir la calidad. En la familia justa (1, 4, 5, 8), reducir una justa da una disminuida y ampliarla da una aumentada. En 2, 3, 6 y 7 el orden es disminuida, menor, mayor y aumentada. La quinta pura tiene razón 3:2. La temperada mide siete semitonos, aproximadamente 1,4983:1.</p>"
+   ],
+   [
+    "Compara los ejemplos",
+    "<p>Do–Fa♯ y Do–Sol♭ dividen la octava por la mitad. Suenan igual en este teclado, pero ocupan posiciones distintas. Al invertir un intervalo simple, mayor y menor se intercambian, justa sigue justa y aumentada pasa a disminuida.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ]
+  ],
+  "goals": [
+   "Cuento nombres",
+   "Mido semitonos",
+   "Identifico las dos familias",
+   "Escribo las dos formas del tritono",
+   "Invierto y resuelvo"
+  ],
+  "quiz": [
+   [
+    "¿Qué número tiene el intervalo Do–Fa?",
+    [
+     "Tercera",
+     "Cuarta",
+     "Quinta"
+    ],
+    1
+   ],
+   [
+    "¿Cuántos semitonos hay entre Do y Fa natural?",
+    [
+     "4",
+     "5",
+     "6"
+    ],
+    1
+   ],
+   [
+    "¿Qué intervalo es Do–Fa♯?",
+    [
+     "Cuarta aumentada",
+     "Quinta disminuida",
+     "Cuarta justa"
+    ],
+    0
+   ],
+   [
+    "¿Qué intervalo es Do–Sol♭?",
+    [
+     "Quinta justa",
+     "Cuarta aumentada",
+     "Quinta disminuida"
+    ],
+    2
+   ],
+   [
+    "¿Cuántos tonos contiene un tritono?",
+    [
+     "2",
+     "3",
+     "6"
+    ],
+    1
+   ],
+   [
+    "¿Qué intervalo forman Fa4 y Si4?",
+    [
+     "Cuarta aumentada",
+     "Cuarta justa",
+     "Quinta justa"
+    ],
+    0
+   ],
+   [
+    "¿Qué diferencia existe entre Do–Fa♯ y Do–Sol♭ en afinación temperada?",
+    [
+     "Su frecuencia final",
+     "Su escritura y número de intervalo",
+     "Su cantidad de semitonos"
+    ],
+    1
+   ],
+   [
+    "¿Cuál es la inversión de una cuarta aumentada?",
+    [
+     "Quinta justa",
+     "Cuarta disminuida",
+     "Quinta disminuida"
+    ],
+    2
+   ]
+  ],
+  "idea": "Do–Fa♯ y Do–Sol♭ dividen la octava por la mitad. Suenan igual en este teclado, pero ocupan posiciones distintas. Al invertir un intervalo simple, mayor y menor se intercambian, justa sigue justa y aumentada pasa a disminuida."
+ },
+ {
+  "steps": [
+   [
+    "Siete grados, doce pasos",
+    "<p>La escala mayor distribuye sus semitonos entre 3–4 y 7–8. Desde la tónica las distancias son 0, 2, 4, 5, 7, 9, 11 y 12. La cromática visita todas las filas. La sensible queda un semitono bajo la tónica y la subtónica, un tono. Con Si♭ en lugar de Si sobre Do obtienes Do mixolidio.</p>"
+   ],
+   [
+    "Compara los ejemplos",
+    "<p>Compara los finales de los ejemplos 2 y 3. Cambia la tónica sin alterar los pasos. Después prueba a cambiar un paso y observa si cierras la octava.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ]
+  ],
+  "goals": [
+   "Localizo los dos semitonos",
+   "Canto la sensible",
+   "Construyo una escala en Re♭",
+   "Transporto un motivo"
+  ],
+  "quiz": [
+   [
+    "¿Cuál es el patrón de la escala mayor?",
+    [
+     "T–T–S–T–T–T–S",
+     "T–S–T–T–S–T–T",
+     "T–T–T–T–T–T–T"
+    ],
+    0
+   ],
+   [
+    "¿Dónde están los semitonos en Do mayor?",
+    [
+     "Do–Re y Sol–La",
+     "Mi–Fa y Si–Do",
+     "Re–Mi y La–Si"
+    ],
+    1
+   ],
+   [
+    "¿Cuántos semitonos recorre la escala mayor hasta la octava?",
+    [
+     "7",
+     "8",
+     "12"
+    ],
+    2
+   ],
+   [
+    "¿Qué nota debes alterar para construir Sol mayor?",
+    [
+     "Do♯",
+     "Fa♯",
+     "Si♭"
+    ],
+    1
+   ],
+   [
+    "¿Cómo se llama el séptimo grado de la escala mayor?",
+    [
+     "Dominante",
+     "Tónica",
+     "Sensible"
+    ],
+    2
+   ],
+   [
+    "¿Qué intervalo existe entre la tónica y el tercer grado?",
+    [
+     "Tercera mayor",
+     "Tercera menor",
+     "Cuarta justa"
+    ],
+    0
+   ],
+   [
+    "¿Qué obtienes al cambiar Si por Si♭ en Do mayor?",
+    [
+     "Do menor natural",
+     "Do mixolidio",
+     "Do cromático"
+    ],
+    1
+   ],
+   [
+    "Al transportar una escala mayor, ¿qué debes conservar?",
+    [
+     "Las mismas teclas blancas",
+     "La frecuencia inicial",
+     "El patrón de intervalos"
+    ],
+    2
+   ]
+  ],
+  "idea": "Compara los finales de los ejemplos 2 y 3. Cambia la tónica sin alterar los pasos. Después prueba a cambiar un paso y observa si cierras la octava."
+ },
+ {
+  "steps": [
+   [
+    "Primero la clave, después la armadura",
+    "<p>La clave fija las referencias. La armadura aparece antes del compás e indica alteraciones para todas las octavas hasta que se cambie o cancele. No se toca por sí misma. Una alteración accidental actúa sobre esa nota y octava durante el compás salvo nueva indicación. Al pasar la barra se recupera la armadura. En el Piano Roll escribe directamente la altura que debe sonar.</p>"
+   ],
+   [
+    "Becuadro y barra de compás",
+    "<p>En clave de Sol, Sol4 ocupa la segunda línea, Fa♯5 la quinta y Si♭4 la tercera en la armadura. Compara Do, Sol y Fa. Con Re y Mi♭ lee todos los signos antes de tocar. La escala ordena alturas y la tonalidad establece un centro. Una armadura puede corresponder a dos tonalidades relativas.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ],
+   [
+    "Repaso de las clases 1–25",
+    "<details><summary>El sonido y sus propiedades</summary><p>Altura, duración, timbre e intensidad describen el sonido. La frecuencia se mide en Hz.</p></details><details><summary>Las notas musicales</summary><p>Siete nombres naturales y doce alturas por octava.</p></details><details><summary>Sostenidos, bemoles y becuadros</summary><p>♯ sube un semitono, ♭ baja uno y ♮ recupera la nota natural. Do♯ y Re♭ comparten tecla.</p></details><details><summary>Octavas, tonos y semitonos</summary><p>Un tono suma dos semitonos. Una octava suma doce y duplica la frecuencia.</p></details><details><summary>El ritmo</summary><p>A 60 BPM cada negra dura un segundo y un compás de 4/4 dura cuatro.</p></details><details><summary>El pentagrama y las claves</summary><p>Sol4 en segunda línea de la clave de Sol, Fa3 en cuarta de Fa y Do4 en el centro de la clave de Do.</p></details><details><summary>El Piano Roll</summary><p>Tiempo hacia la derecha, altura hacia arriba y duración en la anchura del bloque.</p></details><details><summary>Los intervalos</summary><p>Cuenta nombres para el número y mide pasos para la calidad.</p></details><details><summary>La escala mayor</summary><p>T T S T T T S. La sensible precede a la tónica por un semitono.</p></details><details><summary>La armadura y la tonalidad</summary><p>La armadura altera todas las octavas. Las relativas comparten signos y cambian de centro.</p></details><details><summary>El círculo de quintas</summary><p>Desde Do, Sol añade Fa♯ y Fa añade Si♭.</p></details><details><summary>La melodía y el motivo musical</summary><p>Repite una idea breve y cambia el ritmo o el final para desarrollar una melodía.</p></details>"
+   ]
+  ],
+  "goals": [
+   "Distingo clave y tonalidad",
+   "Localizo Fa♯ y Si♭",
+   "Aplico la armadura en otras octavas",
+   "Cancelo un signo con ♮",
+   "Leo una armadura múltiple"
+  ],
+  "quiz": [
+   [
+    "¿Por qué Sol mayor necesita Fa♯?",
+    [
+     "Para conservar el patrón de la escala mayor",
+     "Porque todas las escalas tienen sostenidos",
+     "Para cambiar de octava"
+    ],
+    0
+   ],
+   [
+    "¿A cuántos semitonos está Fa♯ de Sol?",
+    [
+     "Uno",
+     "Dos",
+     "Tres"
+    ],
+    0
+   ],
+   [
+    "Si la armadura contiene Fa♯, ¿qué sucede con Fa5?",
+    [
+     "Permanece natural",
+     "También se interpreta como Fa♯",
+     "Se convierte en Sol"
+    ],
+    1
+   ],
+   [
+    "¿Cuándo deja de estar vigente una armadura?",
+    [
+     "Al terminar cada compás",
+     "Al cambiar de octava",
+     "Cuando se cambia o cancela"
+    ],
+    2
+   ],
+   [
+    "Si escribes un becuadro delante de Fa4 en Sol mayor, ¿qué suena?",
+    [
+     "Fa natural",
+     "Fa sostenido",
+     "Fa bemol"
+    ],
+    0
+   ],
+   [
+    "¿Qué sostenidos contiene la armadura de Re mayor?",
+    [
+     "Fa♯ y Sol♯",
+     "Fa♯ y Do♯",
+     "Do♯ y Re♯"
+    ],
+    1
+   ],
+   [
+    "¿Qué tonalidad mayor tiene únicamente Si♭ en su armadura?",
+    [
+     "Si♭ mayor",
+     "Sol mayor",
+     "Fa mayor"
+    ],
+    2
+   ],
+   [
+    "¿Pueden dos tonalidades compartir la misma armadura?",
+    [
+     "Sí",
+     "No"
+    ],
+    0
+   ],
+   [
+    "¿Qué altera el ♯ en la quinta línea en clave de Sol?",
+    [
+     "Sol",
+     "Fa",
+     "Si"
+    ],
+    1
+   ],
+   [
+    "¿Qué altera el ♭ en la tercera línea?",
+    [
+     "Si",
+     "Mi",
+     "La"
+    ],
+    0
+   ],
+   [
+    "¿Cuántos bemoles tiene Si♭ mayor?",
+    [
+     "Uno",
+     "Tres",
+     "Dos"
+    ],
+    2
+   ],
+   [
+    "¿Se mezclan ♯ y ♭ en las armaduras mayores convencionales?",
+    [
+     "Sí",
+     "No"
+    ],
+    1
+   ]
+  ],
+  "idea": "En clave de Sol, Sol4 ocupa la segunda línea, Fa♯5 la quinta y Si♭4 la tercera en la armadura. Compara Do, Sol y Fa. Con Re y Mi♭ lee todos los signos antes de tocar. La escala ordena alturas y la tonalidad establece un centro. Una armadura puede corresponder a dos tonalidades relativas."
+ },
+ {
+  "steps": [
+   [
+    "Menor natural",
+    "<p>Con la misma tónica baja 3, 6 y 7 de la mayor un semitono. En Do bajas Mi, La y Si. La tercera menor da nombre al modo. Do mayor y La menor son relativas. Do mayor y Do menor son paralelas. El ritmo, el registro y el timbre también influyen en el carácter.</p>"
+   ],
+   [
+    "Compara los ejemplos",
+    "<p>Compara las dos escalas con la misma tónica. Luego cambia solo el centro del acompañamiento en los ejemplos 4 y 5.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ]
+  ],
+  "goals": [
+   "Construyo el patrón menor",
+   "Encuentro la tercera menor",
+   "Reconozco relativas",
+   "Comparo modos"
+  ],
+  "quiz": [
+   [
+    "¿Qué grados debes bajar para convertir una escala mayor en menor natural?",
+    [
+     "2, 4 y 5",
+     "3, 6 y 7",
+     "1, 3 y 5"
+    ],
+    1
+   ],
+   [
+    "¿Qué notas cambian en Do menor natural?",
+    [
+     "Re♭, Fa♭ y Sol♭",
+     "Fa♯, Do♯ y Sol♯",
+     "Mi♭, La♭ y Si♭"
+    ],
+    2
+   ],
+   [
+    "¿Cuál es la fórmula de la menor natural?",
+    [
+     "T–S–T–T–S–T–T",
+     "T–T–S–T–T–T–S"
+    ],
+    0
+   ],
+   [
+    "¿Cuál es la relativa menor de Do mayor?",
+    [
+     "Do menor",
+     "La menor",
+     "Sol menor"
+    ],
+    1
+   ],
+   [
+    "¿Cuántos semitonos tiene una tercera menor?",
+    [
+     "2",
+     "3",
+     "4"
+    ],
+    1
+   ],
+   [
+    "¿La música menor siempre es triste?",
+    [
+     "Sí",
+     "No"
+    ],
+    1
+   ]
+  ],
+  "idea": "Compara las dos escalas con la misma tónica. Luego cambia solo el centro del acompañamiento en los ejemplos 4 y 5."
+ },
+ {
+  "steps": [
+   [
+    "Menor armónica",
+    "<p>Eleva el séptimo grado de la menor natural para obtener una sensible. En Do menor se escribe Si♮ como accidental, conservando los tres bemoles de armadura. En La menor se escribe Sol♯. La dominante mayor gana una tercera que conduce a la tónica.</p>"
+   ],
+   [
+    "Compara los ejemplos",
+    "<p>Compara los dos últimos pasos. La♭–Si es segunda aumentada porque abarca dos nombres. Mi–Sol mide también tres semitonos, pero abarca tres nombres.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ]
+  ],
+  "goals": [
+   "Elevo el grado 7",
+   "Localizo el salto de tres semitonos",
+   "Distingo v de V",
+   "Resuelvo la sensible"
+  ],
+  "quiz": [
+   [
+    "¿Qué grado se eleva en la menor armónica respecto a la menor natural?",
+    [
+     "Tercero",
+     "Sexto",
+     "Séptimo"
+    ],
+    2
+   ],
+   [
+    "¿Qué nota cambia en Do menor armónica?",
+    [
+     "Si♭ pasa a Si natural",
+     "Mi♭ pasa a Mi natural",
+     "La♭ pasa a La natural"
+    ],
+    0
+   ],
+   [
+    "¿Cuántos semitonos hay entre La♭ y Si?",
+    [
+     "1",
+     "2",
+     "3"
+    ],
+    2
+   ],
+   [
+    "¿Cuántos semitonos hay entre Si y Do?",
+    [
+     "1",
+     "2",
+     "3"
+    ],
+    0
+   ],
+   [
+    "¿Cuál es la séptima de La menor armónica?",
+    [
+     "Sol",
+     "Sol♯",
+     "Fa♯"
+    ],
+    1
+   ],
+   [
+    "¿Por qué sigue siendo una escala menor?",
+    [
+     "Porque tiene una tercera menor",
+     "Porque tiene una séptima menor",
+     "Porque siempre suena triste"
+    ],
+    0
+   ]
+  ],
+  "idea": "Compara los dos últimos pasos. La♭–Si es segunda aumentada porque abarca dos nombres. Mi–Sol mide también tres semitonos, pero abarca tres nombres."
+ },
+ {
+  "steps": [
+   [
+    "Tres caminos hacia La",
+    "<p>La natural conserva Fa y Sol. La armónica introduce Sol♯ para la dominante Mi mayor. La melódica ascendente incorpora además Fa♯, que evita el salto aumentado. En la práctica clásica es habitual descender con la natural. En jazz se suele mantener la forma ascendente en ambas direcciones.</p>"
+   ],
+   [
+    "Estudio en tres secciones",
+    "<p>Escucha verso, tensión y estribillo por separado. Aísla el bajo y los acordes antes de cantar la melodía. Las tres formas son recursos que puedes alternar en la misma pieza.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ]
+  ],
+  "goals": [
+   "Oigo el cambio del grado 7",
+   "Canto el sexto elevado",
+   "Distingo los dos descensos",
+   "Reconozco las tres secciones"
+  ],
+  "quiz": [
+   [
+    "¿Qué sube al ascender en menor melódica respecto a natural?",
+    [
+     "Solo 7",
+     "6 y 7",
+     "Solo 3"
+    ],
+    1
+   ],
+   [
+    "¿Cómo baja en el modelo clásico habitual?",
+    [
+     "Como la natural",
+     "Como la mayor",
+     "Cromáticamente"
+    ],
+    0
+   ],
+   [
+    "¿Qué variante conserva Fa♯ y Sol♯ al bajar en La?",
+    [
+     "Natural",
+     "Armónica",
+     "Melódica de jazz"
+    ],
+    2
+   ]
+  ],
+  "idea": "Escucha verso, tensión y estribillo por separado. Aísla el bajo y los acordes antes de cantar la melodía. Las tres formas son recursos que puedes alternar en la misma pieza."
+ },
+ {
+  "steps": [
+   [
+    "Elegir cinco alturas",
+    "<p>La pentatónica mayor conserva los grados 1, 2, 3, 5 y 6 de la mayor. La menor usa 1, ♭3, 4, 5 y ♭7 respecto a la mayor. En Do menor son Do, Mi♭, Fa, Sol y Si♭. En estas dos colecciones no hay semitonos entre grados contiguos.</p>"
+   ],
+   [
+    "Compara los ejemplos",
+    "<p>Usa las cinco notas como opciones. Para un riff de rock, una respuesta de blues o una melodía pop basta con elegir unas pocas y variar la repetición. Construye tres ataques con dos alturas distintas.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ]
+  ],
+  "goals": [
+   "Elimino Fa y Si en Do mayor",
+   "Identifico Mi♭",
+   "Repito una nota",
+   "Creo una respuesta"
+  ],
+  "quiz": [
+   [
+    "¿Qué respuesta usa tres ataques y repite una altura de Do menor pentatónica?",
+    [
+     "Do Mi♭ Do",
+     "Do Re Mi",
+     "Fa Sol Si♭"
+    ],
+    0
+   ],
+   [
+    "¿Cuántas alturas distintas antes de repetir la tónica?",
+    [
+     "7",
+     "6",
+     "5"
+    ],
+    2
+   ],
+   [
+    "¿Qué omites en Do mayor?",
+    [
+     "Do y Sol",
+     "Fa y Si",
+     "Mi y La"
+    ],
+    1
+   ]
+  ],
+  "idea": "Usa las cinco notas como opciones. Para un riff de rock, una respuesta de blues o una melodía pop basta con elegir unas pocas y variar la repetición. Construye tres ataques con dos alturas distintas."
+ },
+ {
+  "steps": [
+   [
+    "Dónde descansa la frase",
+    "<p>La tónica es el centro de reposo. No hace falta empezar ni terminar siempre en ella. En Do mayor el Si funciona como sensible. Bajo, acordes, acentos y duración ayudan a establecer qué nota sentimos como centro.</p>"
+   ],
+   [
+    "Compara los ejemplos",
+    "<p>Escucha A sin mirar el final B. Canta la resolución y luego comprueba. Prueba a alargar Si antes de resolver.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ]
+  ],
+  "goals": [
+   "Reconozco la sensible",
+   "Canto la resolución",
+   "Distingo un final abierto"
+  ],
+  "quiz": [
+   [
+    "¿Qué esperas después de Si en este ejercicio en Do mayor?",
+    [
+     "Re",
+     "Do",
+     "Fa"
+    ],
+    1
+   ],
+   [
+    "¿La primera nota tiene que ser la tónica?",
+    [
+     "No",
+     "Sí",
+     "Solo en mayor"
+    ],
+    0
+   ],
+   [
+    "¿Qué comparten Do mayor y La menor natural?",
+    [
+     "Centro",
+     "Tónica",
+     "Colección de notas"
+    ],
+    2
+   ]
+  ],
+  "idea": "Escucha A sin mirar el final B. Canta la resolución y luego comprueba. Prueba a alargar Si antes de resolver."
+ },
+ {
+  "steps": [
+   [
+    "Dos tipos de relación",
+    "<p>Las relativas comparten armadura y colección diatónica natural con distintas tónicas. La relativa menor parte del sexto grado mayor. Las paralelas comparten tónica. De Do mayor a Do menor natural bajas Mi, La y Si. En menor puedes elevar la séptima como accidental.</p>"
+   ],
+   [
+    "Compara los ejemplos",
+    "<p>Prueba C–F–G–C y Cm–Fm–G–Cm. Canta la última nota. El acorde G mayor en Do menor aprovecha la sensible Si.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ]
+  ],
+  "goals": [
+   "Encuentro la relativa",
+   "Conservo la tónica al cambiar de modo",
+   "Nombro los grados alterados"
+  ],
+  "quiz": [
+   [
+    "¿Do mayor y La menor son…?",
+    [
+     "Paralelas",
+     "Relativas",
+     "Idénticas"
+    ],
+    1
+   ],
+   [
+    "¿Do mayor y Do menor son…?",
+    [
+     "Paralelas",
+     "Relativas",
+     "La misma escala"
+    ],
+    0
+   ],
+   [
+    "¿Qué notas bajas en Do menor natural?",
+    [
+     "Re Fa Sol",
+     "Do Mi La",
+     "Mi La Si"
+    ],
+    2
+   ]
+  ],
+  "idea": "Prueba C–F–G–C y Cm–Fm–G–Cm. Canta la última nota. El acorde G mayor en Do menor aprovecha la sensible Si."
+ },
+ {
+  "steps": [
+   [
+    "Leer por quintas",
+    "<p>Desde Do avanza quintas hacia la derecha para añadir sostenidos, o retrocede para añadir bemoles. Al cambiar de escritura enarmónica se reinicia la cuenta de signos. En mayor, sube un semitono desde el último sostenido. Con dos o más bemoles lee el penúltimo. Con uno, recuerda Fa mayor.</p>"
+   ],
+   [
+    "Compara los ejemplos",
+    "<p>Empieza en Do, Sol y Re. Después prueba Fa, Si♭ y Mi♭. Escucha ii–V–I y encadena dominantes. Fa♯ y Sol♭ son dos escrituras para una misma tecla.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ]
+  ],
+  "goals": [
+   "Cuento siete semitonos",
+   "Identifico armaduras por orden",
+   "Reconozco enarmonías",
+   "Encadeno dominantes"
+  ],
+  "quiz": [
+   [
+    "¿Cuántos semitonos mide una quinta justa?",
+    [
+     "5",
+     "6",
+     "7"
+    ],
+    2
+   ],
+   [
+    "¿Qué sigue a Sol en sentido horario?",
+    [
+     "Re",
+     "Fa",
+     "Mi"
+    ],
+    0
+   ],
+   [
+    "¿Qué mayor tiene dos bemoles?",
+    [
+     "Fa",
+     "Si♭",
+     "Mi♭"
+    ],
+    1
+   ]
+  ],
+  "idea": "Empieza en Do, Sol y Re. Después prueba Fa, Si♭ y Mi♭. Escucha ii–V–I y encadena dominantes. Fa♯ y Sol♭ son dos escrituras para una misma tecla."
+ },
+ {
+  "steps": [
+   [
+    "De las notas a las funciones",
+    "<p>Los números 1 a 7 indican posiciones desde la tónica. En mayor las tríadas diatónicas son I, ii, iii, IV, V, vi y vii°. Las mayúsculas señalan mayor, las minúsculas menor y ° disminuida. Cuenta una nota sí y otra no desde cada grado. El sexto grado es la superdominante y su tríada menor es la tónica de la relativa.</p>"
+   ],
+   [
+    "Busca los grados 1, 3 y 5",
+    "<p>Prueba 1, 3 y 5 desde Do y desde Fa. Cambian los nombres, permanece 4 + 3. Después lleva I–V–vi–IV de Do a Sol y escucha el bajo.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ]
+  ],
+  "goals": [
+   "Numero los grados",
+   "Apilo terceras",
+   "Identifico la dominante",
+   "Transporto cuatro acordes"
+  ],
+  "quiz": [
+   [
+    "¿Cuál es el grado 3 de Fa mayor?",
+    [
+     "Sol",
+     "La",
+     "Do"
+    ],
+    1
+   ],
+   [
+    "¿Qué tríada forma el grado vii° en Do mayor?",
+    [
+     "Mayor",
+     "Menor",
+     "Disminuida"
+    ],
+    2
+   ],
+   [
+    "¿Qué acorde es vi en Sol mayor?",
+    [
+     "Mi menor",
+     "La menor",
+     "Re mayor"
+    ],
+    0
+   ]
+  ],
+  "idea": "Prueba 1, 3 y 5 desde Do y desde Fa. Cambian los nombres, permanece 4 + 3. Después lleva I–V–vi–IV de Do a Sol y escucha el bajo."
+ },
+ {
+  "steps": [
+   [
+    "Una distancia para todas",
+    "<p>Transportar suma la misma cantidad de semitonos a cada nota y conserva el ritmo. De Do a Re suma dos. Do, Re, Mi, Fa y Sol se transforman en Re, Mi, Fa♯, Sol y La. Mi–Fa sigue midiendo un paso como Fa♯–Sol.</p>"
+   ],
+   [
+    "Compara los ejemplos",
+    "<p>Compara A, B y el error C. Adapta el registro a una voz o transporta el bajo junto con la melodía. Si solo mueves una nota cambias los intervalos vecinos.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ]
+  ],
+  "goals": [
+   "Calculo el desplazamiento",
+   "Detecto la nota incorrecta",
+   "Conservo el ritmo",
+   "Transporto el bajo"
+  ],
+  "quiz": [
+   [
+    "¿En qué se convierte Fa al subir dos semitonos?",
+    [
+     "Fa♯",
+     "Sol♭",
+     "Sol"
+    ],
+    2
+   ],
+   [
+    "¿Qué sustituye a Mi al pasar de Do a Re mayor?",
+    [
+     "Fa♯",
+     "Fa",
+     "Sol"
+    ],
+    0
+   ],
+   [
+    "¿Qué se conserva al transportar una melodía?",
+    [
+     "La frecuencia exacta",
+     "Los intervalos",
+     "Los nombres"
+    ],
+    1
+   ]
+  ],
+  "idea": "Compara A, B y el error C. Adapta el registro a una voz o transporta el bajo junto con la melodía. Si solo mueves una nota cambias los intervalos vecinos."
+ },
+ {
+  "steps": [
+   [
+    "Construir una tríada",
+    "<p>En armonía por terceras, una tríada reúne fundamental, tercera y quinta. Desde Do, elige una nota y salta la siguiente. Obtienes Do, Mi y Sol. Bajar solo la tercera transforma mayor en menor. La fundamental puede estar en otra voz cuando inviertes el acorde.</p>"
+   ],
+   [
+    "Compara los ejemplos",
+    "<p>Prueba las notas por separado y juntas. Compara mayor 4 + 3, menor 3 + 4, disminuida 3 + 3 y aumentada 4 + 4. Escucha después I–V–vi–IV como arpegio y en bloque.</p>"
+   ],
+   [
+    "Reconoce de oído",
+    "<p>Escucha hasta el final. Elige la descripción que corresponde al sonido. Después comprueba las notas y repite hasta lograr diez aciertos seguidos.</p>"
+   ]
+  ],
+  "goals": [
+   "Construyo la tríada mayor",
+   "Cambio solo la tercera",
+   "Reconozco las cuatro calidades",
+   "Sigo las inversiones"
+  ],
+  "quiz": [
+   [
+    "¿Qué completa Do menor entre Do y Sol?",
+    [
+     "Mi natural",
+     "Mi♭",
+     "Fa"
+    ],
+    1
+   ],
+   [
+    "¿Qué distancias tiene la aumentada?",
+    [
+     "4 + 4",
+     "3 + 3",
+     "4 + 3"
+    ],
+    0
+   ],
+   [
+    "¿Qué cambia entre Do mayor y Do menor en posición fundamental?",
+    [
+     "Raíz",
+     "Quinta",
+     "Tercera"
+    ],
+    2
+   ]
+  ],
+  "idea": "Prueba las notas por separado y juntas. Compara mayor 4 + 3, menor 3 + 4, disminuida 3 + 3 y aumentada 4 + 4. Escucha después I–V–vi–IV como arpegio y en bloque."
  }
 ]
 </script>
@@ -2481,7 +3498,7 @@ function setupFigures(){
 // Visual companions to the existing lessons. One score feeds preview, diagram, MIDI and arrangement.
 const visualCourse=(()=>{
  const root=$('visualCourse'), chapters=JSON.parse($('visualCopy').textContent);
- const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14'];
+ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14',"base-15", "base-16", "distancia", "base-17", "armadura", "base-18", "base-19", "base-20", "base-21", "base-22", "relativas", "quintas", "base-23", "transponer", "base-24"];
  const examples=[
  [
  ['Uno directo','Cuenta un compás vacío y apoya el primer pulso del segundo.','r:4 C4!110'],
@@ -2539,7 +3556,562 @@ const visualCourse=(()=>{
  ['Bajar doce','La segunda frase alterna las mismas clases en un registro inferior.','C4 G4 C4 G4 C3 G3 C3 G3'],
  ['Refuerzo','Escucha la línea superior y su doble grave simultáneo.','C3+C4 D3+D4 E3+E4 F3+F4 G3+G4:2'],
  ['Tres registros','Compara tres copias sucesivas del mismo contorno y ritmo.','G3 E3 D3 C3 G4 E4 D4 C4 G5 E5 D5 C5']
- ]];
+ ],
+[
+ [
+  "Un paso",
+  "Do, Do♯ y Re son tres teclas. Cuenta los dos desplazamientos desde cero.",
+  "C4 C#4 D4"
+ ],
+ [
+  "Blancas vecinas",
+  "Mi–Fa y Si–Do miden un semitono aunque las dos teclas sean blancas.",
+  "E4 F4 B4 C5"
+ ],
+ [
+  "Dos pasos",
+  "Un tono son dos semitonos. Desde Mi saltas Fa y llegas a Fa♯.",
+  "E4 F4 F#4 E4 F#4"
+ ],
+ [
+  "Hacia abajo",
+  "Resta dos semitonos a Sol. Comprueba que el recorrido inverso recupera la altura.",
+  "G4 F4 G4"
+ ],
+ [
+  "De Do a Mi",
+  "Visitas cinco teclas en cuatro pasos. En temperamento igual la razón final es 2 elevado a 4/12.",
+  "C4 C#4 D4 D#4 E4"
+ ],
+ [
+  "Patrón mayor",
+  "Suma 2, 2, 1, 2, 2, 2 y 1. Cinco tonos y dos semitonos completan la octava.",
+  "C4 D4 E4 F4 G4 A4 B4 C5"
+ ],
+ [
+  "Solo tonos",
+  "Con seis tonos cierras la octava. Si añades el séptimo paso terminas dos semitonos más arriba.",
+  "C4 D4 E4 F#4 G#4 A#4 C5 D5"
+ ]
+],
+[
+ [
+  "Dos alturas",
+  "Un intervalo relaciona dos alturas. Escucha un unísono y luego una segunda.",
+  "C4 C4 C4 D4"
+ ],
+ [
+  "Tercera menor",
+  "Cuenta Do, Re, Mi para obtener tres nombres. Mi♭ queda tres semitonos sobre Do.",
+  "C4 Eb4"
+ ],
+ [
+  "Tercera mayor",
+  "Sube el extremo un semitono. Sigue siendo tercera, ahora mide cuatro.",
+  "C4 E4"
+ ],
+ [
+  "Melódico y armónico",
+  "Toca primero una quinta en sucesión y después simultáneamente.",
+  "C4 G4 C4+G4:2"
+ ],
+ [
+  "Dirección",
+  "Invierte el recorrido sin cambiar la magnitud de la distancia.",
+  "G4 D4 D4 G4"
+ ],
+ [
+  "Distancia constante",
+  "Transporta la tercera menor de Do a Re y después a Mi. Conserva tres semitonos.",
+  "C4 Eb4 D4 F4 E4 G4"
+ ],
+ [
+  "Escucha interior",
+  "Canta la nota superior durante el silencio y comprueba con el acorde final.",
+  "C4 r G4 r C4+G4:2"
+ ]
+],
+[
+ [
+  "Contar nombres",
+  "Do–Re–Mi–Fa abarca cuatro nombres. Fa está a cinco semitonos de Do.",
+  "C4 F4"
+ ],
+ [
+  "Familia justa",
+  "Unísono, cuarta, quinta y octava admiten calidad justa. Compara quinta disminuida, justa y aumentada.",
+  "C4 Gb4 C4 G4 C4 G#4"
+ ],
+ [
+  "Familia mayor y menor",
+  "Segundas, terceras, sextas y séptimas pueden ser mayores o menores. Una tercera mayor pierde un semitono para ser menor.",
+  "C4 E4 C4 Eb4"
+ ],
+ [
+  "Cuarta aumentada",
+  "Fa♯ sigue llamándose Fa. La cuarta justa se ensancha de cinco a seis semitonos.",
+  "C4 F4 C4 F#4"
+ ],
+ [
+  "Quinta disminuida",
+  "Sol♭ conserva el quinto nombre. En el piano temperado suena igual que Fa♯.",
+  "C4 G4 C4 Gb4"
+ ],
+ [
+  "Inversión",
+  "Traslada Do una octava arriba. Los números suman nueve y los semitonos doce. Aumentada pasa a disminuida.",
+  "C4 F#4 F#4 C5"
+ ],
+ [
+  "Resolver el tritono",
+  "En Sol7 el Si sube a Do y Fa baja a Mi. Sigue las dos líneas por separado en el editor.",
+  "B3+F4:2 C4+E4:2"
+ ]
+],
+[
+ [
+  "Do mayor",
+  "Lee T T S T T T S. Localiza los semitonos entre 3–4 y 7–8.",
+  "C4 D4 E4 F4 G4 A4 B4 C5"
+ ],
+ [
+  "Subtónica",
+  "Con Si♭ queda un tono hasta Do. Sobre un centro de Do el patrón resultante es mixolidio.",
+  "G4 A4 Bb4 C5"
+ ],
+ [
+  "Sensible",
+  "Canta el último Do antes de oírlo. Si natural queda a un paso.",
+  "G4 A4 B4 C5"
+ ],
+ [
+  "Sol mayor",
+  "La distancia final exige Fa♯. Transportar conserva el patrón.",
+  "G3 A3 B3 C4 D4 E4 F#4 G4"
+ ],
+ [
+  "Re♭ mayor",
+  "Cada grado usa un nombre distinto. Cinco bemoles conservan la fórmula.",
+  "Db4 Eb4 F4 Gb4 Ab4 Bb4 C5 Db5"
+ ],
+ [
+  "Cromática y mayor",
+  "Compara todos los pasos de Do a Mi con los grados que selecciona la escala mayor.",
+  "C4 C#4 D4 D#4 E4 r C4 D4 E4"
+ ],
+ [
+  "Motivo por grados",
+  "Toca 1–3–2–5 en Do y repite en Re. Conserva el ritmo y comprueba el Fa♯.",
+  "C4:.5 E4:.5 D4 G4:2 D4:.5 F#4:.5 E4 A4:2"
+ ]
+],
+[
+ [
+  "Clave y armadura",
+  "La segunda línea se lee Sol4 en clave de Sol incluso en Fa mayor. La armadura indica Si♭ y la primera nota aquí es Fa.",
+  "F4 G4 A4 Bb4"
+ ],
+ [
+  "Un sostenido",
+  "En Sol mayor el signo en la quinta línea altera Fa, no Sol. Se aplica en todas las octavas.",
+  "F#3 G3 F#4 G4 F#5 G5"
+ ],
+ [
+  "Un bemol",
+  "Si♭ se escribe en la tercera línea de la armadura. Escucha la diferencia respecto a Si natural.",
+  "A4 B4 A4 Bb4"
+ ],
+ [
+  "Dos sostenidos",
+  "Re mayor necesita Fa♯ y Do♯. Los símbolos son instrucciones, no sonidos iniciales.",
+  "D4 E4 F#4 G4 A4 B4 C#5 D5"
+ ],
+ [
+  "Tres bemoles",
+  "En Mi♭ mayor recuerda Si♭, Mi♭ y La♭. Canta las notas alteradas.",
+  "Eb4 F4 G4 Ab4 Bb4 C5 D5 Eb5"
+ ],
+ [
+  "Becuadro local",
+  "En Sol mayor cancela Fa♯4 en el tercer pulso. Persiste en esa octava hasta la barra y luego vuelve Fa♯.",
+  "F#4 G4 F4 F4 F#4 G4:2"
+ ],
+ [
+  "Leer la tónica",
+  "Una armadura de un sostenido admite Sol mayor y Mi menor. Escucha el cambio de llegada.",
+  "D4 F#4 G4:2 B3 D4 E4:2"
+ ]
+],
+[
+ [
+  "Mismo comienzo",
+  "Compara Do mayor y Do menor natural. Bajan los grados 3, 6 y 7.",
+  "C4 E4 A4 B4 C4 Eb4 Ab4 Bb4"
+ ],
+ [
+  "Tercera menor",
+  "Do a Mi♭ mide tres semitonos. La tercera caracteriza el modo.",
+  "C4 Eb4 G4 Eb4"
+ ],
+ [
+  "La menor",
+  "Usa las teclas blancas desde La. La fórmula es T S T T S T T.",
+  "A3 B3 C4 D4 E4 F4 G4 A4"
+ ],
+ [
+  "Relativas",
+  "Con las mismas notas cambia el apoyo del bajo. Oye Do y después La.",
+  "E4 D4 C4:2 C4 B3 A3:2/C3:4 A2:4"
+ ],
+ [
+  "Paralelas",
+  "Conserva Do en el bajo y cambia el color de la tercera.",
+  "C4+E4+G4:2 C4+Eb4+G4:2/C3:4"
+ ],
+ [
+  "Re menor",
+  "Transporta la estructura y busca el sexto grado rebajado en relación con Re mayor.",
+  "D4 E4 F4 G4 A4 Bb4 C5 D5"
+ ],
+ [
+  "Carácter",
+  "La escala por sí sola no fija la emoción. Contrasta ataque corto y reposo largo sobre La.",
+  "A3:.5!100 C4:.5 E4 G4 E4 A3:4!55"
+ ]
+],
+[
+ [
+  "Séptima elevada",
+  "En Do menor natural sustituye Si♭ por Si natural. La tercera permanece menor.",
+  "Ab4 Bb4 C5 r Ab4 B4 C5"
+ ],
+ [
+  "Llegada",
+  "La sensible está un semitono bajo la tónica. Canta Do sobre el silencio.",
+  "B4 r C5:2"
+ ],
+ [
+  "Segunda aumentada",
+  "La♭ y Si son nombres consecutivos separados por tres semitonos. La distancia sola no define el número.",
+  "G4 Ab4 B4 C5"
+ ],
+ [
+  "Patrón",
+  "Suma 2, 1, 2, 2, 1, 3 y 1. La armadura sigue siendo la de Do menor.",
+  "C4 D4 Eb4 F4 G4 Ab4 B4 C5"
+ ],
+ [
+  "La menor armónica",
+  "La séptima asciende de Sol a Sol♯ sin alterar Fa.",
+  "A3 B3 C4 D4 E4 F4 G#4 A4"
+ ],
+ [
+  "Dominante",
+  "Cambia Sol menor por Sol mayor y resuelve en Do menor. Sigue Si–Do.",
+  "G3+Bb3+D4:2 G3+B3+D4:2 C4+Eb4+G4:4"
+ ],
+ [
+  "Dos voces",
+  "Sostén Mi en el bajo mientras Sol♯ prepara La. Resuelve también el bajo.",
+  "E4 F4 G#4 A4/E3:3 A2"
+ ]
+],
+[
+ [
+  "Natural",
+  "En La menor natural conserva Fa y Sol. Escucha la distancia final de un tono.",
+  "E4 F4 G4 A4"
+ ],
+ [
+  "Armónica",
+  "Sube solo Sol. La segunda aumentada se oye entre Fa y Sol♯.",
+  "E4 F4 G#4 A4"
+ ],
+ [
+  "Melódica ascendente",
+  "Eleva sexta y séptima. Fa♯ suaviza el salto hacia Sol♯. El patrón es T S T T T T S.",
+  "A3 B3 C4 D4 E4 F#4 G#4 A4"
+ ],
+ [
+  "Descenso clásico",
+  "En el modelo clásico habitual vuelve a la menor natural al bajar.",
+  "E4 F#4 G#4 A4 G4 F4 E4"
+ ],
+ [
+  "Uso en jazz",
+  "Conserva sexta y séptima elevadas en ambos sentidos.",
+  "E4 F#4 G#4 A4 G#4 F#4 E4"
+ ],
+ [
+  "Dominante y canto",
+  "Escucha cómo Mi mayor empuja hacia La menor y la melodía evita la segunda aumentada.",
+  "E4 F#4 G#4 A4:2/E3+G#3+B3:3 A2+C3+E3:2"
+ ],
+ [
+  "Estudio completo",
+  "Compara verso natural, tensión armónica y estribillo melódico. Sigue el bajo, los acordes y la melodía.",
+  "A4 G4 F4 E4 F4 E4 G#4 A4 E4 F#4 G#4 A4/C4+E4:2 A3+C4:2 A3+D4:2 G#3+B3:2 G#3+B3:3 C4+E4/A2:2 F2:2 D3:2 E3:2 E3:3 A2"
+ ]
+],
+[
+ [
+  "Cinco alturas",
+  "En Do mayor omite Fa y Si. Do final repite la primera nota a la octava.",
+  "C4 D4 E4 G4 A4 C5"
+ ],
+ [
+  "Color menor",
+  "En Do menor natural omite Re y La♭. Compara Mi♭ con Mi del ejemplo anterior.",
+  "C4 Eb4 F4 G4 Bb4 C5"
+ ],
+ [
+  "Respuesta corta",
+  "Toca tres notas con dos alturas. Repite Do para cerrar la respuesta.",
+  "C4 Eb4 C4:2"
+ ],
+ [
+  "Riff",
+  "Repite Sol antes de caer sobre Do. Prueba a mover el silencio sin cambiar las notas.",
+  "G4:.5 G4:.5 r:.5 Bb4:.5 G4 C4"
+ ],
+ [
+  "Pregunta y respuesta",
+  "Conserva el ritmo y cambia solo el final de la segunda frase.",
+  "C4:.5 Eb4:.5 G4:2 r C4:.5 Eb4:.5 C4:2"
+ ],
+ [
+  "Frase de blues",
+  "Alterna ataques breves y notas sostenidas con las cinco alturas menores.",
+  "C4:.5 Eb4:.5 F4 G4:2 Bb4:.5 G4:.5 F4 Eb4 C4"
+ ],
+ [
+  "Melodía pop",
+  "Usa la colección mayor. Repite Mi contra dos apoyos distintos y compara el color.",
+  "E4 G4 A4 G4 E4 D4 C4:2/C3:4 A2:4"
+ ]
+],
+[
+ [
+  "A · Pregunta",
+  "En Do mayor detente en Si. Canta la nota que te pide el oído.",
+  "C4 E4 G4 B4"
+ ],
+ [
+  "B · Respuesta",
+  "Repite A y añade Do. Observa cómo el semitono cambia la sensación de llegada.",
+  "C4 E4 G4 B4 C5:2"
+ ],
+ [
+  "Otro inicio",
+  "Empieza en Mi y descansa en Do. La primera nota no determina la tonalidad.",
+  "E4 F4 G4 D4 C4:2"
+ ],
+ [
+  "Bajo en Do",
+  "Escucha el apoyo grave bajo las teclas blancas.",
+  "E4 D4 C4:2/C3:4"
+ ],
+ [
+  "Bajo en La",
+  "Con el mismo material diatónico dirige la melodía hacia La.",
+  "C4 B3 A3:2/A2:4"
+ ],
+ [
+  "Final abierto",
+  "Compara el reposo inicial con la tensión de la dominante al final.",
+  "C4+E4+G4:2 B3+D4+G4:2"
+ ],
+ [
+  "Cadencia",
+  "Escucha la sensible ascender y la séptima de la dominante bajar. Identifica el reposo final.",
+  "B3+D4+F4+G4:2 C4+E4+G4:2"
+ ]
+],
+[
+ [
+  "Do como centro",
+  "Toca solo blancas y apoya el último Do.",
+  "C4 D4 E4 F4 G4 A4 B4 C5"
+ ],
+ [
+  "La como centro",
+  "Misma armadura. Empieza y termina en La para explorar la relativa.",
+  "A3 B3 C4 D4 E4 F4 G4 A4"
+ ],
+ [
+  "Misma tónica",
+  "Do menor natural comparte la tónica con Do mayor. Cambian Mi, La y Si.",
+  "C4 D4 Eb4 F4 G4 Ab4 Bb4 C5"
+ ],
+ [
+  "Llegada mayor",
+  "Escucha I–IV–V–I. Canta la fundamental de cada acorde.",
+  "C4+E4+G4 F3+A3+C4 G3+B3+D4 C4+E4+G4"
+ ],
+ [
+  "Llegada menor",
+  "Compara i–iv–V–i. El Si natural de Sol mayor refuerza la resolución en menor.",
+  "C4+Eb4+G4 F3+Ab3+C4 G3+B3+D4 C4+Eb4+G4"
+ ],
+ [
+  "Cambio de centro",
+  "Conserva las teclas blancas pero lleva la segunda frase a La menor.",
+  "G3+B3+D4 C4+E4+G4 E3+G3+B3 A3+C4+E4"
+ ],
+ [
+  "Cambio de modo",
+  "Deja el bajo en Do y escucha los tres grados que descienden al cambiar a la paralela.",
+  "E4 A4 B4 C5 Eb4 Ab4 Bb4 C5/C3:8"
+ ]
+],
+[
+ [
+  "Quinta justa",
+  "Cuenta Do, Re, Mi, Fa y Sol. Son cinco nombres y siete semitonos.",
+  "C4 G4"
+ ],
+ [
+  "Sentido horario",
+  "Avanza Do–Sol–Re. Cuenta los sostenidos de sus armaduras mayores.",
+  "C3 G3 D4"
+ ],
+ [
+  "Sentido contrario",
+  "Desciende por quintas desde Do. Cada paso inicial añade un bemol.",
+  "C5 F4 Bb3 Eb3"
+ ],
+ [
+  "Un signo más",
+  "Escucha Fa♯ en Sol y luego Do♯ en Re. Conserva los signos anteriores.",
+  "E4 F#4 G4 r B3 C#4 D4"
+ ],
+ [
+  "Enarmonía",
+  "Fa♯ y Sol♭ comparten tecla. Cambia el nombre según el sentido de lectura.",
+  "F#4 A#4 C#5 r Gb4 Bb4 Db5"
+ ],
+ [
+  "Quintas descendentes",
+  "Sigue las raíces Re–Sol–Do en una progresión ii–V–I.",
+  "D4+F4+A4 G3+B3+D4 C4+E4+G4:2"
+ ],
+ [
+  "Cadena de dominantes",
+  "La7 conduce a Re7, después Sol7 y Do. Sigue las terceras que resuelven por semitono.",
+  "A3+C#4+E4+G4 D3+F#3+A3+C4 G3+B3+D4+F4 C4+E4+G4"
+ ]
+],
+[
+ [
+  "Grados 1·3·5",
+  "Numera desde la tónica. Salta una nota cada vez y obtén Do–Mi–Sol.",
+  "C4 E4 G4 C4+E4+G4"
+ ],
+ [
+  "Ahora en Fa",
+  "Transporta la misma estructura. Los grados 1, 3 y 5 son Fa, La y Do.",
+  "F4 A4 C5 F4+A4+C5"
+ ],
+ [
+  "Cuatro y tres",
+  "Cuenta los pasos hasta la tercera y luego hasta la quinta. Prueba otra tónica mayor.",
+  "G3 B3 D4"
+ ],
+ [
+  "Siete tríadas",
+  "Apila terceras diatónicas desde cada grado. La última tríada es disminuida.",
+  "C4+E4+G4 D4+F4+A4 E4+G4+B4 F4+A4+C5 G4+B4+D5 A4+C5+E5 B4+D5+F5"
+ ],
+ [
+  "Funciones",
+  "Sigue I–IV–V–I. Tónica, salida, tensión y vuelta al centro.",
+  "C4+E4+G4 F3+A3+C4 G3+B3+D4 C4+E4+G4"
+ ],
+ [
+  "Pop en Do",
+  "I–V–vi–IV. Identifica la única tríada menor y canta la nota del bajo.",
+  "C4+E4+G4 G3+B3+D4 A3+C4+E4 F3+A3+C4"
+ ],
+ [
+  "Pop en Sol",
+  "Repite los grados en Sol. Las raíces son Sol, Re, Mi y Do. El Fa♯ pertenece a Re mayor.",
+  "G3+B3+D4 D4+F#4+A4 E4+G4+B4 C4+E4+G4"
+ ]
+],
+[
+ [
+  "A · Original",
+  "Memoriza el recorrido 2, 2, 1, 2. Localiza el paso pequeño.",
+  "C4 D4 E4 F4 G4"
+ ],
+ [
+  "B · Correcta",
+  "Sube todas las notas dos semitonos. El paso pequeño ahora es Fa♯–Sol.",
+  "D4 E4 F#4 G4 A4"
+ ],
+ [
+  "C · Encuentra el error",
+  "Este error es intencional. Sube solo Fa un semitono en el Piano Roll para recuperar B.",
+  "D4 E4 F4 G4 A4"
+ ],
+ [
+  "Hacia abajo",
+  "Baja A dos semitonos. Comprueba que la nota inicial es Si♭.",
+  "Bb3 C4 D4 Eb4 F4"
+ ],
+ [
+  "Mismo ritmo",
+  "El desplazamiento afecta a las alturas. Conserva duraciones y silencios.",
+  "C4:.5 D4:.5 r E4:2 D4:.5 E4:.5 r F#4:2"
+ ],
+ [
+  "Con bajo",
+  "La segunda frase sube una quinta. Comprueba también el cambio de la voz grave.",
+  "C4 E4 G4 E4 G4 B4 D5 B4/C3:4 G3:4"
+ ],
+ [
+  "Registro vocal",
+  "Baja la segunda frase una tercera menor. Canta ambas y elige la más cómoda.",
+  "G4 A4 B4 D5 E4 F#4 G#4 B4"
+ ]
+],
+[
+ [
+  "Fundamental, tercera y quinta",
+  "Lee Do–Mi–Sol por separado y después escucha las tres notas simultáneas.",
+  "C4 E4 G4 C4+E4+G4:2"
+ ],
+ [
+  "Solo la tercera",
+  "Baja Mi un semitono sin mover Do ni Sol. Escucha Do menor.",
+  "C4 Eb4 G4 C4+Eb4+G4:2"
+ ],
+ [
+  "Cambio de color",
+  "En el Piano Roll identifica la única fila que cambia entre estos dos acordes.",
+  "C4+E4+G4:2 C4+Eb4+G4:2"
+ ],
+ [
+  "Disminuida",
+  "Apila dos terceras menores. La quinta está a seis semitonos de Do.",
+  "C4 Eb4 Gb4 C4+Eb4+Gb4:2"
+ ],
+ [
+  "Aumentada",
+  "Apila dos terceras mayores. El quinto nombre es Sol y sube un semitono.",
+  "C4 E4 G#4 C4+E4+G#4:2"
+ ],
+ [
+  "Acompañamiento",
+  "Arpegia I–V–vi–IV en Do. Agrupa mentalmente cada tres ataques y su silencio.",
+  "C4 E4 G4 r G3 B3 D4 r A3 C4 E4 r F3 A3 C4 r"
+ ],
+ [
+  "Voces cercanas",
+  "Compara la progresión anterior con inversiones que mantienen notas comunes. Sigue las raíces en el bajo.",
+  "C4+E4+G4 B3+D4+G4 C4+E4+A4 C4+F4+A4/C3 G2 A2 F2"
+ ]
+]];
  const range=(n,from=0)=>Array.from({length:n},(_,i)=>i+from);
  const hz=p=>440*2**((p-69)/12),abc='CDEFGAB',sol=['Do','Re','Mi','Fa','Sol','La','Si'];
  const pitch=(p,flat=false)=>(flat?'C Db D Eb E F Gb G Ab A Bb B'.split(' '):noteNames)[p%12]+(Math.floor(p/12)-1);
@@ -2574,8 +4146,8 @@ const visualCourse=(()=>{
   const available=!!flatNotes(score).length;
   const disabled=available?'':'disabled';
   return row(button('hear','▶ Escuchar',disabled)+button('midi','MIDI ↓',disabled))+
-   (inStudio?row(button('place','＋ Insertar y ver',disabled)+button('drag','⠿ Arrastrar al arreglo',disabled+' draggable="'+available+'"'))+
-    '<small>Arrastra al compás elegido o pulsa Insertar para crear una pista Synth desde el compás 1. Se abre el Piano Roll con el tempo del proyecto en 4/4.</small>':'<small>Abre el tutorial dentro del DAW para arrastrar las notas al arreglo.</small>')
+   (inStudio?row(button('place','＋ Insertar y ver',disabled)+button('drag','⠿ Arrastrar al arreglo o Piano Roll',disabled+' draggable="'+available+'"'))+
+    '<small>Suelta en el compás del arreglo o del Piano Roll abierto. Se crea una pista nueva sin reemplazar notas. En móvil, pulsa Insertar y ver para empezar en el compás 1. Se abre el Piano Roll con el tempo del proyecto en 4/4.</small>':'<small>Abre el tutorial dentro del DAW para arrastrar las notas al arreglo.</small>')
  }
  function payload(){
   return {title:'Clase '+item.num+' · '+active,notes:flatNotes(playingScore),bars:Math.ceil(duration(playingScore)/4)}
@@ -2613,11 +4185,20 @@ const visualCourse=(()=>{
    anim=requestAnimationFrame(tick)
   };tick()
  }
+ function readNotes(score){
+  return score.map(track=>{
+   let t=0;
+   return track.map(e=>{
+    const start=t;t+=e.d;
+    return '<span data-on="'+start+'" data-off="'+t+'">'+(e.p==='r'?'Silencio':e.p.split('+').map(latin).join('+'))+'</span>'
+   }).join(' ')
+  }).join('<br>')
+ }
  function showExamples(){
   const [title,desc,s]=examples[index][example],score=parse(s);
   return '<div class="tvChips">'+levels.map((l,i)=>button('level'+i,l+' · '+[3,2,2][i],selected(level(example)===i))).join('')+'</div>'+
    '<div class="tvList">'+examples[index].map(([n],i)=>level(i)===level(example)?button('example'+i,(i+1)+' · '+n,selected(example===i)):'').join('')+'</div>'+
-   panel(title,'<p>'+desc+'</p>'+preview(score)+(index===0?'<small>La cuenta de cuatro solo se oye en la preescucha.</small>':'')+'<p class="tvSequence">'+score.map(r=>r.map(e=>e.p==='r'?'·':pretty(e.p)).join('  ')).join(' / ')+'</p>'+actions(score,title))
+   panel(title,'<p>'+desc+'</p>'+preview(score)+(index>=7?'<small>Lee de izquierda a derecha. Las notas con + suenan juntas. Las filas separan las voces.</small>':'')+(index===0?'<small>La cuenta de cuatro solo se oye en la preescucha.</small>':'')+'<p class="tvSequence">'+readNotes(score)+'</p>'+actions(score,title))
  }
  const playBtn=(text,score)=>button('play',text,'data-score="'+score+'"');
  const keysFor=(from,to,white=false)=>range(to-from+1,from).filter(p=>!white||!pitch(p).includes('#'));
@@ -2632,15 +4213,20 @@ const visualCourse=(()=>{
   }).join('')+'</div>'
  }
  const clefs={sol:['Sol',30,32],fa:['Fa',18,24],alto:['Do · Alto',24,28],tenor:['Do · Tenor',22,28]};
- function staff(key,notes,labels=true,interactive=false,marks=[]){
+ function staff(key,notes,labels=true,interactive=false,marks=[],signatureOnly=false){
   const [,base,ref]=clefs[key],dy=k=>94-6.5*(k-base);
   const y=dy(ref);
   const icon=key==='sol'?'<path fill="none" stroke="currentColor" stroke-width="3" d="M22 87 C11 79 23 66 33 71 C48 79 35 98 20 92 C6 86 7 69 22 57 C34 47 39 34 29 20 Q19 26 21 45 L33 103 C35 118 14 115 20 106"/><circle cx="21" cy="107" r="4"/>':
    key==='fa'?'<circle cx="16" cy="55" r="4"/><path d="M12 55 C12 39 39 34 39 55 Q39 76 9 87 C27 76 32 64 31 53 C30 39 16 43 12 55"/><circle cx="45" cy="48.5" r="2.4"/><circle cx="45" cy="61.5" r="2.4"/>':
    '<g transform="translate(10 '+y+')"><path d="M0 -26h5v52H0zM8 -26h2v52H8z"/>'+[1,-1].map(sign=>'<path transform="scale(1 '+sign+')" d="M10 0L16 10Q21 1 25 9C34 23 17 30 17 19C4 19 19 33 30 23C41 12 29 -5 18 5L15 0Z"/>').join('')+'</g>';
-  const width=Math.max(286,56+notes.length*38),dx=(width-56)/notes.length;
+  const width=Math.max(286,56+notes.length*38),dx=signatureOnly?26:(width-56)/notes.length;
   return '<div class="tvStaff"><svg viewBox="0 0 '+width+' 140" style="min-width:'+(interactive?notes.length*31+46:0)+'px">'+range(5).map(j=>'<path d="M4 '+dy(base+j*2)+'H'+width+'" stroke="#8195b2"/>').join('')+'<g fill="currentColor" color="#8cc6ff">'+icon+'</g>'+
    notes.map((note,i)=>{
+    if(signatureOnly){
+     const x=64+i*dx,y=dy(degree(note));
+     return '<g transform="translate('+x+' '+y+')" stroke="#ffc171" fill="none" stroke-width="1.7">'+
+      (marks[i]==='♯'?'<path d="M-3 -11V12M3 -12V11M-6 -2L6 -5M-6 5L6 2"/>':'<path d="M-2 -16V5Q8 0 4 -3Q1 -6 -2 -1"/>')+'</g>'
+    }
     const k=degree(note),p=keys(note)[0],x=54+dx*(i+.5),v=dy(k),ledgers=[];
     for(let j=base-2;j>=k;j-=2)ledgers.push(j);
     for(let j=base+10;j<=k;j+=2)ledgers.push(j);
@@ -2730,6 +4316,27 @@ const visualCourse=(()=>{
  }
  function nextRound(){
   const pick=n=>Math.floor(Math.random()*n);
+  if(index>=7){
+   const tests={
+    21:[['Semitono','E4 F4'],['Tono','E4 F#4']],
+    22:[['Unísono','C4 C4'],['Tercera menor','C4 Eb4'],['Tercera mayor','C4 E4']],
+    23:[['Cuarta justa','C4 F4'],['Tritono','C4 F#4'],['Quinta justa','C4 G4']],
+    24:[['Subtónica','G4 A4 Bb4 C5'],['Sensible','G4 A4 B4 C5']],
+    25:[['Fa natural','F4 G4'],['Fa sostenido','F#4 G4']],
+    26:[['Mayor','C4 D4 E4 G4'],['Menor','C4 D4 Eb4 G4']],
+    27:[['Natural','G4 Ab4 Bb4 C5'],['Armónica','G4 Ab4 B4 C5']],
+    28:[['Natural','E4 F4 G4 A4'],['Armónica','E4 F4 G#4 A4'],['Melódica','E4 F#4 G#4 A4']],
+    29:[['Mayor','C4 D4 E4 G4 A4'],['Menor','C4 Eb4 F4 G4 Bb4']],
+    30:[['Tensión','C4 G4 B4'],['Reposo','C4 G4 C5']],
+    31:[['Relativa','C4 E4 G4 C4 A3 C4 E4 A3'],['Paralela','C4 E4 G4 C4 C4 Eb4 G4 C4']],
+    32:[['Quintas ascendentes','C3 G3 D4'],['Quintas descendentes','C5 F4 Bb3']],
+    33:[['I–IV–I','C4+E4+G4 F4+A4+C5 C4+E4+G4'],['I–V–I','C4+E4+G4 G4+B4+D5 C4+E4+G4']],
+    34:[['Transporte exacto','C4 D4 E4 F4 G4 r D4 E4 F#4 G4 A4'],['Intervalo cambiado','C4 D4 E4 F4 G4 r D4 E4 F4 G4 A4']],
+    35:[['Mayor','C4+E4+G4:2'],['Menor','C4+Eb4+G4:2'],['Disminuida','C4+Eb4+Gb4:2'],['Aumentada','C4+E4+G#4:2']]
+   };
+   const set=tests[item.num],correct=pick(set.length);
+   round={choices:set.map(x=>x[0]),correct,reading:false,played:false,score:set[correct][1]};return
+  }
   const reading=index===3||index===4;
   const choices=reading?range(11,index===3?28:18).map(natural):index===5?['Fa–Sol','Fa♯–Sol']:index===2?['Iguales','Sube','Baja']:['Iguales','Sube una octava','Baja una octava'];
   const correct=pick(choices.length),p=60+pick(12);
@@ -2740,12 +4347,153 @@ const visualCourse=(()=>{
   const {choices,correct,reading,score,played,choice}=round,answered=choice!==undefined;
   const count=Math.min(10,Number(state().streak)||0);
   return panel('Entrenamiento · '+count+' / 10 seguidas',
-   (reading?staff(index===3?'sol':'fa',[score],false):button('listenRound',played?'▶ Repetir':'▶ Escuchar pareja'))+
+   (reading?staff(index===3?'sol':'fa',[score],false):button('listenRound',played?'▶ Repetir':'▶ Escuchar'))+
    '<p>'+(reading?'¿Qué nota ves?':'¿Qué escuchas?')+'</p>'+row(choices.map((c,i)=>button('guess'+i,reading?latin(c):c,(answered||!reading&&!played?'disabled ':'')+selected(i===choice))).join(''))+
    (answered?'<p role="status">'+(choice===correct?'✓ Correcto. ':'Repasa la respuesta. ')+(reading?latin(score)+' · '+position(degree(score)-clefs[index===3?'sol':'fa'][1]):choices[correct]+' · '+pretty(score))+'</p>'+row(playBtn('▶ Comprobar',score)+button('another',count===10?'Nueva serie':'Siguiente')):''))
  }
  const mini=(text,s)=>panel(text,preview(parse(s))+row(playBtn('▶ Escuchar',s)+'<span>'+pretty(s)+'</span>'));
+ // Key spelling follows the circle, including E sharp and C flat.
+ const keyNames='Cb Gb Db Ab Eb Bb F C G D A E B F# C#'.split(' ');
+ const symbols=f=>(f<0?'BEADGCF':'FCGDAEB').slice(0,Math.abs(f));
+ function major(f){
+  const first=abc.indexOf(keyNames[f+7][0]);
+  return range(15).map(i=>{
+   const note=natural(28+first+i);
+   return note[0]+(symbols(f).includes(note[0])?f<0?'b':'#':'')+note[1]
+  })
+ }
+ const triad=(scale,j)=>[0,2,4].map(i=>scale[j+i]).join('+');
+ const seq=notes=>notes.map(latin).join(' · ');
+ const labSelect=(key,label,list,value)=>'<label>'+label+' <select data-lab="'+key+'">'+options(list,value)+'</select></label>';
+ function playable(title,s,hint=''){
+  const score=parse(s);
+  return panel(title,(hint?'<p>'+hint+'</p>':'')+preview(score)+actions(score,title))
+ }
+ function signature(f){
+  const degrees=f<0?[34,37,33,36,32,35,31]:[38,35,39,36,33,37,34];
+  const alt=range(Math.abs(f)).map(i=>natural(degrees[i]));
+  const signs=alt.map(()=>f<0?'♭':'♯');
+  return staff('sol',alt,false,false,signs,true)
+ }
+ function scaleLab(n){
+  const {f,mode,steps}=view, k=keyNames[f+7], m=major(f), start=keys(m[0])[0];
+  const choose=row(labSelect('tonic','Tónica',keyNames.map(latin),f+7));
+  if(n===25||n===32||n===33){
+   const roman=['I','ii','iii','IV','V','vi','vii°'],degreeNames=['Tónica','Supertónica','Mediante','Subdominante','Dominante','Superdominante','Sensible'];
+   const chords=roman.map((_,j)=>triad(m,j));
+   const circle=n!==32?'':'<div class="tvWheel">'+range(12).map(i=>{
+    const v=i>6?i-12:i,a=i*Math.PI/6;
+    return button('fifth'+v,latin(keyNames[v+7]),'style="left:'+(50+40*Math.sin(a))+'%;top:'+(50-40*Math.cos(a))+'%" '+selected((v-f)%12===0))
+   }).join('')+'<b>'+latin(k)+'</b></div>';
+   const title=latin(k)+' mayor · '+(f?[...symbols(f)].map(c=>latin(c)+(f<0?'♭':'♯')).join(' '):'sin signos');
+   const sig=panel(title,choose+circle+signature(f)+'<p>Primera nota de la escala · '+latin(m[0])+'</p><p>'+seq(m.slice(0,8))+'</p>'+
+    '<small>Relativa menor · '+latin(m[5].slice(0,-1))+'</small>');
+   if(n===25)return sig+panel('Escrito → suena',row(abc.split('').map(c=>{
+    const x=m.find(p=>p[0]===c).slice(0,-1);
+    return playBtn(latin(c)+' → '+latin(x),x+'4')
+   }).join('')))+playable(title,m.slice(0,8).join(' '));
+   const prog=[[0,3,4,0],[0,4,5,3],[1,4,0],[5,1,4,0]][view.prog];
+   const score=prog.map((j,i)=>{
+    if(view.prog!==3||i===3)return chords[j];
+    const p=keys(m[j])[0]-12;
+    return [0,4,7,10].map(d=>pitch(p+d,f<0)).join('+')
+   }).join(' ');
+   return sig+panel('Acordes por grado',row(roman.map((r,j)=>button('chord'+j,r+' · '+degreeNames[j],selected(view.chord===j))).join(''))+
+    '<p>'+seq(chords[view.chord].split('+'))+'</p>'+row(playBtn('▶ Acorde',chords[view.chord])+playBtn('▶ Escala',m.slice(0,8).join(' '))))+
+    playable('Progresión',score,labSelect('prog','Grados',['I–IV–V–I','I–V–vi–IV','ii–V–I','VI7–II7–V7–I'],view.prog)+'<br>'+prog.map((j,i)=>pretty(m[j].slice(0,-1))+(view.prog===3&&i<3?'7':roman[j]===roman[j].toLowerCase()?'m':'')).join(' → '))
+  }
+  const variants=[[2,2,1,2,2,2,1],[2,1,2,2,1,2,2],[2,1,2,2,1,3,1],[2,1,2,2,2,2,1],[2,2,2,2,2,2,2]];
+  const pattern=mode===5?steps:variants[mode],ps=[start];view.steps=pattern.slice();
+  pattern.forEach(d=>ps.push(ps.at(-1)+d));
+  const notes=ps.map((p,j)=>{
+   if(mode>3)return pitch(p,f<0);
+   const base=natural(degree(m[0])+j),diff=p-keys(base)[0];
+   return base[0]+(diff<0?'b':'#').repeat(Math.abs(diff))+base[1]
+  });
+  const down=mode===3&&!view.jazz?[...ps.slice(0,5),start+8,start+10,start+12]:ps;
+  const s=ps.map(p=>pitch(p)).join(' '),back=down.slice().reverse().map(p=>pitch(p)).join(' ');
+  return panel('Construye ocho notas',choose+row(labSelect('mode','Escala',['Mayor','Menor natural','Menor armónica','Menor melódica','Solo tonos','Libre'],mode))+
+    row(pattern.map((d,i)=>button('stride'+i,['','S','T','1½T'][d],'aria-label="Paso '+(i+1)+' de '+d+' semitonos"')).join(''))+
+    '<small>Pulsa un paso para cambiarlo. En modo libre los nombres son cromáticos.</small><p>'+seq(notes)+'</p><b>'+(ps[7]-start)+' semitonos · '+(ps[7]===start+12?'Octava completa':'Fuera de la octava justa')+'</b>'+
+    (mode===3?row(labSelect('jazz','Descenso',['Clásico','Jazz'],view.jazz)):'')+row(playBtn('▶ Subir',s)+playBtn('▶ Bajar',back)))+
+    playable('Subida y bajada',s+' '+back.split(' ').slice(1).join(' '))
+ }
+ function distanceLab(){
+  const {a,b}=view,d=b-a,list=range(13,60).map(p=>latin(pitch(p)));
+  const path=range(Math.abs(d)+1).map(i=>pitch(a+i*Math.sign(d)));
+  return panel('Cuenta desde cero',row(labSelect('a','Origen',list,a-60)+labSelect('b','Destino',list,b-60))+keyboard(60,72)+
+   row([-2,-1,1,2].map(j=>button('walk'+j,(j<0?'−':'+')+(Math.abs(j)===1?'S':'T'),b+j<60||b+j>72?'disabled':'')).join('')+button('restore','Do–Mi'))+
+   '<p>'+path.length+' teclas visitadas · '+Math.abs(d)+' semitonos · '+Math.abs(d)/2+' tonos · '+(d>0?'↑ Ascendente':d<0?'↓ Descendente':'Unísono')+'</p><b>×'+(hz(b)/hz(a)).toFixed(4)+'</b><p>'+seq(path)+'</p>'+
+   row(playBtn('▶ Pasos',path.join(' '))+(d?playBtn('▶ Juntas',pitch(a)+'+'+pitch(b)):' ')))+
+   playable('Distancia · '+d,pitch(a)+' '+pitch(b))
+ }
+ const pairs='C4 Db4 D4 Eb4 E4 F4 F#4 Gb4 G4 Ab4 A4 Bb4 B4 C5'.split(' ');
+ const qualities='1ª justa|2ª menor|2ª mayor|3ª menor|3ª mayor|4ª justa|4ª aumentada|5ª disminuida|5ª justa|6ª menor|6ª mayor|7ª menor|7ª mayor|8ª justa'.split('|');
+ function intervals(){
+  const j=view.pair,p=pairs[j],d=keys(p)[0]-60;
+  return panel('Desde Do4 · elige el extremo',row(pairs.map((s,i)=>button('pair'+i,latin(s),selected(i===j))).join(''))+
+   staff('sol',['C4',p],true,false,['',p.includes('b')?'♭':p.includes('#')?'♯':''])+
+   '<p>'+qualities[j]+' · '+d+' semitonos · '+hz(60+d).toFixed(2)+' Hz</p>'+
+   row(playBtn('▶ Invertir · '+qualities[13-j],p+' C5')+(j?playBtn('▶ Juntas','C4+'+p):''))+
+   '<details><summary>Tabla de intervalos</summary>'+pairs.map((x,i)=>'<p>'+latin(x)+' · '+qualities[i]+' · '+(keys(x)[0]-60)+' semitonos</p>').join('')+'</details>')+
+   playable(qualities[j],'C4 '+p)
+ }
+ function song(){
+  const tracks=parse(examples[index][6][2]);
+  const rows=tracks.map(r=>r.filter((e,i)=>view.section===3||Math.floor(r.slice(0,i).reduce((t,x)=>t+x.d,0)/4)===view.section));
+  const names=['Verso','Tensión','Estribillo','Canción completa'];
+  const parts=['Melodía','Acordes','Bajo','Todo'];
+  const s=(view.part===3?rows:[rows[view.part]]).map(r=>r.map(e=>e.p+':'+e.d).join(' ')).join('/');
+  return row(names.map((t,i)=>button('section'+i,t,selected(view.section===i))).join(''))+
+    row(parts.map((t,i)=>button('part'+i,t,selected(view.part===i))).join(''))+
+    playable(names[view.section]+' · '+parts[view.part],s,'La menor · natural → armónica → melódica')
+ }
+ function applied(n){
+  const v=view;
+  if(n===29){
+   const pool='C4 Eb4 F4 G4 Bb4'.split(' ');
+   return panel('Tres ataques · repite una nota',row(v.phrase.map((p,i)=>labSelect('note'+i,''+(i+1),pool.map(latin),p)).join(''))+
+    '<p role="status">'+(new Set(v.phrase).size===2?'✓ Dos alturas y una repetición.':'Usa dos alturas distintas en tres ataques.')+'</p>')+
+    playable('Respuesta pentatónica',v.phrase.map(i=>pool[i]).join(' '))
+  }
+  if(n===34){
+   const notes=[60,62,64,65,67].map(p=>pitch(p+v.shift,v.shift<0));
+   return row(labSelect('shift','Semitonos',range(25,-12),v.shift+12)+playBtn('▶ Original','C4 D4 E4 F4 G4'))+
+    playable('Transporte · '+v.shift,notes.join(' '),'Do · Re · Mi · Fa · Sol → '+seq(notes)+'<br>Pasos · 2 · 2 · 1 · 2')
+  }
+  if(n===35){
+   const chord=['C4 E4 G4','C4 Eb4 G4','C4 Eb4 Gb4','C4 E4 G#4'][v.type].split(' ');
+   return row(labSelect('type','Tríada',['Mayor · 4 + 3','Menor · 3 + 4','Disminuida · 3 + 3','Aumentada · 4 + 4'],v.type))+
+    row(chord.map(x=>playBtn('▶ '+latin(x),x)).join('')+playBtn('▶ Juntas',chord.join('+')))+playable('Arpegio y bloque',chord.join(' ')+' '+chord.join('+')+':2')
+  }
+  const labels=n===31?['Do mayor','La menor','Do menor']:['A · Si','B · Do'];
+  return row(labels.map((t,i)=>button('ending'+i,t,selected(v.ending===i))).join(''))+
+   playable(labels[v.ending],examples[index][v.ending][2],n===31?'Compara la primera opción con cada una de las otras dos.':'Canta Do antes de comprobar el final B.')
+ }
+ function harmonyLab(){
+  const n=item.num;
+  if(step===2)return training();
+  if(step===3)return '';
+  if(step===0&&n===25)return scaleLab(n)+'<p>♯ Fa Do Sol Re La Mi Si<br>♭ Si Mi La Re Sol Do Fa</p><small>Las armaduras mayores convencionales usan una sola familia de signos.</small>';
+  if(step===1){
+   if(n===21)return scaleLab(n);
+   if(n===25)return memory();
+   if(n===28)return song();
+   if(n===33){
+    const m=major(view.f);
+    return row(labSelect('tonic','Mayor',keyNames.map(latin),view.f+7))+row(view.guess.map((p,i)=>labSelect('guess'+i,'Grado '+(2*i+1),['—',...m.slice(0,7).map(x=>latin(x.slice(0,-1)))],p)).join(''))+
+     (view.guess.includes(0)?'Completa los tres grados.':view.guess.every((x,i)=>x===2*i+1)?playable('Tríada de tónica',triad(m,0),'✓ '+seq(triad(m,0).split('+'))):'Cuenta desde la tónica y salta una nota.')
+   }
+   return row(examples[index].slice(0,3).map(([t],i)=>button('compare'+i,t,selected(view.compare===i))).join(''))+
+    playable(examples[index][view.compare][0],examples[index][view.compare][2],examples[index][view.compare][1])
+  }
+  if(n===21||n===22)return distanceLab();
+  if(n===23)return intervals();
+  if([24,25,26,27,28,32,33].includes(n))return scaleLab(n);
+  return applied(n)
+ }
  function widget(){
+  if(index>=7)return harmonyLab();
   const i=step+1,k=index===3?'sol':'fa';
   if(index===0)return pulse();
   if(index===1){
@@ -2821,7 +4569,7 @@ const visualCourse=(()=>{
   const nav=row(button('prev','←','aria-label="Paso anterior" '+(step?'':'disabled'))+'<select aria-label="Paso" data-change="step">'+options(chapter.steps.map(([h],i)=>(i+1)+' · '+h),step)+'</select>'+button('next','→','aria-label="Paso siguiente"'));
   const tempo=row('<label>Tempo <input data-change="tempo" type="number" min="40" max="220" value="'+bpm+'"> BPM</label>'+button('stop','■ Parar'));
   root.innerHTML='<div class="tag">Senior Visual · '+item.num+' / 40</div>'+controls+(tab<2||tab===4?tempo:'')+'<output id="tvMessage" role="status"></output>'+
-    (tab===0?nav+widget()+'<div class="tvLesson"><h3>'+heading+'</h3>'+body+'</div>'+button('next',step===chapter.steps.length-1?'Ver los ejemplos →':'Siguiente paso →'):
+    (tab===0?nav+(index<7?widget():'')+'<div class="tvLesson"><h3>'+heading+'</h3>'+body+'</div>'+(index>=7?widget():'')+button('next',step===chapter.steps.length-1?'Ver los ejemplos →':'Siguiente paso →'):
      tab===1?showExamples():tab===2?evaluateQuiz():tab===3?goals():references());
   if(focus)root.querySelector('[data-tv="'+focus+'"]')?.focus({preventScroll:true})
  }
@@ -2829,6 +4577,8 @@ const visualCourse=(()=>{
  function loadStep(){
   const p=[60,60,60,67,53,65,69][index];
   view={p,clef:index===4?'fa':'sol',flat:false,pos:6,base:index===5?3:0,delta:1,signs:initialSigns(),hide:false};
+  if(index>=7)Object.assign(view,{a:60,b:64,p:64,pair:6,f:item.num===25?1:item.num===28?3:0,mode:({26:1,27:2,28:3})[item.num]||0,
+   jazz:0,prog:0,chord:0,section:3,part:3,phrase:[0,1,2],guess:[0,0,0],shift:2,type:0,ending:0,compare:0,signature:true});
   if(motifs[index]){
    resetGrid();
    const prior=state().grid;
@@ -2857,6 +4607,17 @@ const visualCourse=(()=>{
  }
  root.onchange=e=>{
   const el=e.target,{change,sign,goal}=el.dataset,x=Number(el.value);
+  if(el.dataset.lab){
+   stop();const k=el.dataset.lab;
+   if(k==='a')view.p=view.b=view.a=x+60;
+   else if(k==='b')view.p=view.b=x+60;
+   else if(k==='tonic'){view.f=x-7;view.guess=[0,0,0]}
+   else if(k==='shift')view.shift=x-12;
+   else if(k.startsWith('note'))view.phrase[+k.at(-1)]=x;
+   else if(k.startsWith('guess'))view.guess[+k.at(-1)]=x;
+   else view[k]=x;
+   draw();root.querySelector('[data-lab="'+k+'"]')?.focus({preventScroll:true});return
+  }
   if(change==='step')return navigate(x);
   stop();
   if(change==='tempo'){
@@ -2904,6 +4665,15 @@ const visualCourse=(()=>{
   }
   if(cmd==='prev'||cmd==='next')return navigate(step+(cmd==='prev'?-1:1));
   stop();let sound;
+  if(index>=7){
+   if(cmd==='restore'){view.a=60;view.b=view.p=64}
+   if(cmd==='walk'){view.b+=n;sound=view.p=view.b}
+   if(cmd==='key')view.b=n;
+   if(cmd==='stride'){view.steps[n]=view.steps[n]%3+1;view.mode=5}
+   if(cmd==='fifth'){view.f=n;draw();return hear(parse(triad(major(n),0)),'Tónica · '+latin(keyNames[n+7]))}
+   if(['pair','section','part','chord','ending','compare'].includes(cmd))view[cmd]=n;
+   if(cmd==='chord'){draw();return hear(parse(triad(major(view.f),n)),'Grado '+(n+1))}
+  }
   if(cmd==='tab'){tab=n;loadStep()}
   if(cmd==='level')example=[0,3,5][n];
   if(cmd==='example')example=n;

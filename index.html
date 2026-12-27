@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v287">
+<meta name="vigilio-release" content="v288">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -51726,6 +51726,19 @@ function wirePianoRollEvents(){
   observer.observe(sc);
  }
  const curStepW=()=>clamp(UI.prStepW||22,8,72);
+ const lessonMime='application/x-vigilio-lesson';
+ rc.addEventListener('dragover',e=>{
+  if(!e.dataTransfer?.types.includes(lessonMime))return;
+  e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='copy';
+ });
+ rc.addEventListener('drop',e=>{
+  if(!e.dataTransfer?.types.includes(lessonMime))return;
+  e.preventDefault();e.stopPropagation();
+  const clip=getPrimarySelectedClip(),left=clip?.kind==='midi'?clip.start:0;
+  const width=clip?.kind==='midi'?pianoRollPixelsPerBar(clip,curStepW()):getTimeSigMetrics(P).stepsPerBar*curStepW();
+  const bar=Math.floor(Math.max(0,e.clientX-rc.getBoundingClientRect().left)/width);
+  window.vdDropLesson?.(e.dataTransfer.getData(lessonMime),left+bar);
+ });
  const curRowH=()=>clamp(UI.prRowH||14,10,32);
  let dragPointer=null,dragProject=null;
  const cancelGesture=()=>finishPointer({pointerId:dragPointer},false);

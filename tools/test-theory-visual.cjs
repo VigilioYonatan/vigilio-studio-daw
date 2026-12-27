@@ -1,7 +1,7 @@
 const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
 const assert=require('node:assert/strict');
 const path=require('node:path'),{pathToFileURL}=require('node:url');
-const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14'];
+const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14',"base-15", "base-16", "distancia", "base-17", "armadura", "base-18", "base-19", "base-20", "base-21", "base-22", "relativas", "quintas", "base-23", "transponer", "base-24"];
 (async()=>{
  const browser=await chromium.launch();
  try{
@@ -35,7 +35,7 @@ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14'];
      check(player&&player.buffer.getChannelData(0).some(Boolean),'preview '+j);stop();examples++
     }
     click('tab2');fit();
-    const keys=['120','01201','01210','102102','1201201','1201202','10212012'][i];
+    const keys=['120','01201','01210','102102','1201201','1201202','10212012',"102", "201", "11021012", "01212012", "001201201021", "120111", "202010", "102", "021", "102", "102", "201", "120", "201", "102"][i];
     for(const [n,key] of [...keys].entries()){click('answer'+n+'-'+key);questions++}
     check(container.innerText.includes('100 %'),'quiz');fit();
     click('retry');click('tab3');
@@ -43,6 +43,34 @@ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14'];
     check(container.innerText.includes('100 %'),'goals');fit();
     if(i===3||i===4){click('tab4');click('cleftenor');fit();check(container.innerText.includes('261.63'),'C clef')}
    }
+   const changeLab=(k,x)=>change(container.querySelector('[data-lab="'+k+'"]'),x);
+   pick('base-15',1);changeLab('a',4);click('walk1');check(container.innerText.includes('Mi4 · Fa4'),'step');
+   click('restore');check(container.innerText.includes('1.2599'),'ratio');
+   pick('distancia',1);click('pair7');check(container.innerText.includes('5ª disminuida'),'tritone');
+   pick('armadura',1);changeLab('tonic',9);check(container.innerText.includes('Fa♯ Do♯'),'D major');
+   changeLab('tonic',4);check(container.innerText.includes('Si♭ Mi♭ La♭'),'Eb major');
+   pick('base-17',1);
+   for(let i=0;i<15;i++){
+    changeLab('tonic',i);
+    for(let m=0;m<5;m++){
+     changeLab('mode',m);fit();
+     const score=parse(find('play').dataset.score);
+     const midi=score[0].map(x=>keys(x.p)[0]);
+     check(midi.at(-1)-midi[0]===(m===4?14:12),'steps');
+    }
+   }
+   click('stride0');check(container.innerText.includes('15 semitonos'),'free pattern');
+   pick('base-20',2);
+   for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+    click('section'+i);click('part'+j);fit();
+    check(container.querySelector('.tvHead').dataset.length===(i===3?'12':'4'),'section');
+   }
+   pick('base-21',1);changeLab('note2',0);check(container.innerText.includes('✓'),'repeat');
+   pick('quintas',1);click('fifth-3');check(container.innerText.includes('Mi♭ mayor'),'fifths');
+   pick('base-23',2);changeLab('tonic',6);[1,3,5].forEach((n,i)=>changeLab('guess'+i,n));
+   check(container.innerText.includes('Fa4 · La4 · Do5'),'degrees');
+   pick('transponer',1);check(container.innerText.includes('Fa♯4'),'transpose');
+   pick('base-24',1);changeLab('type',2);check(container.querySelector('[data-score="C4+Eb4+Gb4"]'),'diminished');
    pick('base-11',3);click('bpm120');check(container.innerText.includes('250 ms'),'pickup');
    pick('base-12',6);click('empty');click('cell60-0');click('cell64-0');click('shift1');check(container.querySelectorAll('.tvCells [aria-pressed=true]').length===2,'chord');
    pick('base-13',7);change(container.querySelector('[data-change=base]'),6);click('delta1');check(container.innerText.includes('MIDI 72'),'B sharp');
@@ -53,7 +81,7 @@ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14'];
    click('signature');check(seq().endsWith('F#4 F#4 F#4 F#4'),'signature');
    return {steps,examples,questions}
   },ids);
-  console.log(result);assert.equal(result.examples,49);assert.equal(result.questions,41);
+  console.log(result);assert.equal(result.examples,154);assert.equal(result.questions,111);
   await p.reload();
   await p.evaluate(()=>{openLesson('base-12')});
   assert.equal(await p.locator('.tvCells [aria-pressed=true]').count(),2);
@@ -72,6 +100,29 @@ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14'];
   const f=page.frames().find(x=>x.name()==='vdTheoryInline');
   const go=async id=>{await panel('lesson').selectOption(id);await f.waitForFunction(id=>item.id===id,id)};
   const action=cmd=>f.locator('[data-tv="'+cmd+'"]').first();
+  // Inspect every payload without adding 105 tracks to the user's session.
+  const payloads=await f.evaluate(ids=>{
+   const results=[],send=window.parent.postMessage;
+   const click=a=>$('visualCourse').querySelector('[data-tv="'+a+'"]').click();
+   try{
+    window.parent.postMessage=function(data,...args){
+     if(data?.insertScore){results.push(data.insertScore);return}
+     return send.call(this,data,...args)
+    };
+    for(const id of ids){
+     openLesson(id);click('tab1');
+     for(let j=0;j<7;j++){
+      click('level'+(j<3?0:j<5?1:2));click('example'+j);click('place')
+     }
+    }
+   }finally{window.parent.postMessage=send}
+   return results
+  },ids.slice(7));
+  assert.equal(payloads.length,105);
+  for(const {title,bars,notes} of payloads){
+   assert.ok(bars>=1&&bars<=4&&notes.length&&notes.length<=128,title);
+   assert.ok(notes.every(({p,s,d,v})=>[p,s,d,v].every(Number.isInteger)&&p>=24&&p<=96&&s>=0&&d>0&&s+d<=16*bars&&v>0&&v<=127),title)
+  }
   await go('base-11');await action('tab1').click();await action('example1').click();
   const download=page.waitForEvent('download');await action('midi').click();
   assert.ok((await download).suggestedFilename().endsWith('.mid'));
@@ -105,6 +156,23 @@ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14'];
    return results
   });
   assert.deepEqual(undo,[...[1,2,1,0].map(n=>[after.tracks.length-n,after.clips.length-n]),true]);
+  if(await panel('mini').innerText()==='+')await panel('mini').click();
+  await go('base-24');await action('tab1').click();await action('example1').click();
+  await action('drag').scrollIntoViewIfNeeded();
+  const target=await page.evaluate(()=>{
+   const canvas=document.getElementById('vdRollCanvas'),r=canvas.getBoundingClientRect();
+   for(let x=Math.max(r.left+16,16);x<innerWidth;x+=15)for(let y=innerHeight-10;y>0;y-=10)
+    if(document.elementFromPoint(x,y)===canvas)return {x,y};
+  });
+  assert.ok(target,'visible roll drop zone');
+  const pt=await action('drag').boundingBox();
+  await page.mouse.move(pt.x+20,pt.y+12);await page.mouse.down();
+  await page.mouse.move(pt.x+5,pt.y+12,{steps:6});await page.waitForTimeout(100);
+  await page.mouse.move(target.x,target.y,{steps:20});await page.mouse.move(target.x+1,target.y);await page.mouse.up();
+  await page.waitForFunction(()=>VigilioDAW.getProject().clips.at(-1).name.includes('Clase 35'),null,{timeout:4000});
+  const rolled=await page.evaluate(()=>VigilioDAW.getProject());
+  assert.deepEqual(rolled.clips.at(-1).notes.map(n=>n.p),[60,63,67,60,63,67]);
+  assert.deepEqual(rolled.clips.slice(0,-1),after.clips);
   assert.deepEqual(errors,[]);console.log('Touch, drafts, MIDI, drag, new tracks, Piano Roll and project tempo OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
