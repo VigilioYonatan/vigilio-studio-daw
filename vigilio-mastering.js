@@ -1,4 +1,4 @@
-/* Vigilio Mastering v273 */
+/* Vigilio Mastering v274 */
 // This class is also serialized into the live processor and the export worker.
 // All buffers and filter coefficients are built on configuration, never per frame.
 window.VigilioMasterBands=class VigilioMasterBands{
@@ -419,6 +419,10 @@ window.VigilioMastering=(()=>{
     }catch(e){restore();message(e.message,true)}
    },65);
   }
+  d.addEventListener('vd-transport-stop',()=>{
+   restore();
+   if(dirty)message('Escucha detenida. Los cambios siguen pendientes de aplicar.');
+  });
   d.addEventListener('close',restore,{once:true});
   function clearAnalysis(){
    data=null;output.disabled=json.disabled=true;advice();

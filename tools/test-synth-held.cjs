@@ -65,6 +65,16 @@ const html=require('node:fs').readFileSync(__dirname+'/../index.html','utf8')
    const sweep=scheduled.sweeps.A;
    if(!rendered.getChannelData(0).every(Number.isFinite)||sweep.frame!==90||!sweep.patch.Apitch)
     throw Error('lost scheduled position or pitch '+[sweep.frame,sweep.patch.Apitch]);
+   const hdPatch={...initial.patch,Amode:6,Auni:1,Arand:0,Aamount:62,Apos:15,lab:{studio:{fineMotion:true}}};
+   const held=api.voice(c,changedAgain.sg,hdPatch,[],57,100,c.currentTime,Infinity);
+   const osc=held.banks[0].bank[0].src;
+   const original=osc.setPeriodicWave.bind(osc),updates=[];
+   osc.setPeriodicWave=wave=>{updates.push(wave);original(wave)};
+   held.update(c.currentTime,hdPatch,[]);
+   held.update(c.currentTime,{...hdPatch,Aamount:62.25},[]);
+   held.update(c.currentTime,{...hdPatch,Aamount:62.25,Apos:15.25},[]);
+   if(new Set(updates).size!==3)throw Error('Held FM lost fractional edits '+updates.length);
+   held.dispose();
    const fmPatch={...initial.patch,Auni:1,Amode:0,Awarp:2,Aamount:1,lab:{design:L.design({A:{mode:1,ratio:1.5}})}};
    const fm=api.voice(c,changedAgain.sg,fmPatch,[],57,100,c.currentTime,Infinity);
    const gain=fm.banks[0].bank[0].fm.gain,start=gain.value;

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v273">
+<meta name="vigilio-release" content="v274">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -9780,7 +9780,7 @@ function hiFiTable(ctx,p,o,phase,pitch,audioSpec,channel=-1,unison=null){
   :[mode,p[o+'wave']||0,p[o+'basicExact']||0,pos,amt,warp,p[o+'wave']===5?[o,getSerumWtToken(p,o)]:null];
  const design=p.lab?.[o]?lab.tone(p.lab[o]):null;
  const extra=p.lab?.studio?.[o]?.warp;
- const curveKey=JSON.stringify([!!fineMotion,fineMotion?[fundamental,p[o+'uni'],p[o+'det'],pbCents(p)]:0,!!p.lab?.studio?.precision,hdKey,design,extra?.on?extra:null,mediaKey,maxHarm,morph,morphAmt,morphPos,morph===4?midi:0,precise]);
+ const curveKey=JSON.stringify([!!fineMotion,fineMotion?[fundamental,p[o+'uni'],p[o+'det'],p._tableBend??pbCents(p)]:0,!!p.lab?.studio?.precision,hdKey,design,extra?.on?extra:null,mediaKey,maxHarm,morph,morphAmt,morphPos,morph===4?midi:0,precise]);
  const tableKey=JSON.stringify([curveKey,degrees]);
  const waves=ctx.__vdHqWaveCache??(ctx.__vdHqWaveCache=new Map());
  if(waves.has(tableKey)){
@@ -9854,7 +9854,7 @@ function hiFiTable(ctx,p,o,phase,pitch,audioSpec,channel=-1,unison=null){
   applyHarmonicMorph(R,I,maxHarm,fundamental,morph,morphAmt,morphPos);
   if(extra?.on)VigilioDesign.spectral(R,I,extra,morphAmt);
   if(fineMotion){
-   const detune=(p[o+'uni']>1?Math.abs(p[o+'det']||0)*.65:0)+Math.abs(pbCents(p));
+   const detune=(p[o+'uni']>1?Math.abs(p[o+'det']||0)*.65:0)+Math.abs(p._tableBend??pbCents(p));
    const edge=sr*.45/(fundamental*2**(detune/1200));
    for(let k=Math.max(2,Math.ceil(edge*.9));k<=maxHarm;k++){
     const gain=.5+.5*Math.cos(Math.PI*clamp((k/edge-.9)*10,0,1));
@@ -10918,11 +10918,16 @@ function scheduleVoiceAutomation(c,v,basePatch,routes,t0,dur,evalAtFn,flags={},p
     const center=value(o+'pan')/100,width=value(o+'width')/100;
     for(const b of bank)set(b.pan?.pan,clamp(center+b.spread*width*.85,-1,1));
    }
-   if(!waveKeys.length&&!tune)continue;
+   const movingEdge=ep.lab?.studio?.fineMotion&&(pitchBend||detune);
+   if(!waveKeys.length&&!tune&&!movingEdge)continue;
    if(!bModSrc&&!bank.some(b=>b.src?.setPeriodicWave))continue;
    const spectral=oscSpectralAsset(ep,o,c);
    const classic=!(ep[o+'mode']>=6)&&!ep.oscQuality&&!spectral&&!ep.lab?.studio?.[o]?.warp?.on&&!completeWavetable(ep,o);
    const wave={};
+   if(movingEdge){
+    wave._tableBend=Math.round(bend);
+    wave[o+'det']=Math.round(value(o+'det')*16)/16;
+   }
    for(const key of waveKeys){
     if((key==='amount'&&ep[o+'warp']===2)||(key==='smpPos'&&(!spectral||ep[o+'spectralFreeze'])))continue;
     const raw=value(o+key);
@@ -10931,7 +10936,8 @@ function scheduleVoiceAutomation(c,v,basePatch,routes,t0,dur,evalAtFn,flags={},p
    }
    if(tune){
     wave[o+'oct']=0;wave[o+'semi']=0;wave[o+'fine']=0;
-    wave[o+'pitch']=Math.round(tuning(o)*4)/4;
+    const resolution=ep.lab?.studio?.fineMotion?100:4;
+    wave[o+'pitch']=Math.round(tuning(o)*resolution)/resolution;
    }
    const keys=Object.keys(wave);
    if(!keys.length)continue;
@@ -11224,7 +11230,11 @@ function connectModPatch(c,rack,inputs,t,n,bend,amp,os,nodes,filterFrames=0,prec
 function spectralPosition(p,o,elapsed,initial){
  const cfg=p.lab?.[o];
  if(!cfg?.sweep||p[o+'spectralFreeze'])return initial;
- return Math.round((initial+(cfg.end-initial)*clamp(elapsed*1000/cfg.sweep,0,1))*2)/2;
+ return spectralFrame(p,initial+(cfg.end-initial)*clamp(elapsed*1000/cfg.sweep,0,1));
+}
+function spectralFrame(p,value){
+ const resolution=p.lab?.studio?.fineMotion?32:2;
+ return Math.round(value*resolution)/resolution;
 }
 function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets=null,staticStrike=false){
  p=VigilioDesign.effective(p);
@@ -11670,15 +11680,18 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
   for(const {o,bank} of banks){
    let pos=modValue(o+'pos',pp,rroutes,elapsed,vel,n),level=modValue(o+'level',pp,rroutes,elapsed,vel,n),pan=modValue(o+'pan',pp,rroutes,elapsed,vel,n);
    let oct=modValue(o+'oct',pp,rroutes,elapsed,vel,n), semi=modValue(o+'semi',pp,rroutes,elapsed,vel,n), fine=modValue(o+'fine',pp,rroutes,elapsed,vel,n), pCont=modValue(o+'pitch',pp,rroutes,elapsed,vel,n), det=modValue(o+'det',pp,rroutes,elapsed,vel,n);
-   /* S2PAR_MORPH_START */let morph=completeWavetable(pp,o)?(pp.wtInterpolation?pos:Math.round(pos*2)/2):Math.round(pos),/* S2PAR_MORPH_END */amt=pp[o+'warp']===2?modValue(o+'amount',pp,rroutes,elapsed,vel,n):pp[o+'mode']>=6?Math.round(modValue(o+'amount',pp,rroutes,elapsed,vel,n)):Math.round(modValue(o+'amount',pp,rroutes,elapsed,vel,n)/4)*4,mm=Math.round(pp[o+'morphMode']||0),mAmtQ=Math.round(modValue(o+'morphAmt',pp,rroutes,elapsed,vel,n)/2)*2,mPosQ=Math.round(modValue(o+'morphPos',pp,rroutes,elapsed,vel,n)/2)*2;
+   const fineHD=pp.lab?.studio?.fineMotion&&pp[o+'mode']>=6;
+   /* S2PAR_MORPH_START */let morph=fineHD?Math.round(pos*16)/16:completeWavetable(pp,o)?(pp.wtInterpolation?pos:Math.round(pos*2)/2):Math.round(pos),/* S2PAR_MORPH_END */amt=pp[o+'warp']===2?modValue(o+'amount',pp,rroutes,elapsed,vel,n):fineHD?Math.round(modValue(o+'amount',pp,rroutes,elapsed,vel,n)*16)/16:pp[o+'mode']>=6?Math.round(modValue(o+'amount',pp,rroutes,elapsed,vel,n)):Math.round(modValue(o+'amount',pp,rroutes,elapsed,vel,n)/4)*4,mm=Math.round(pp[o+'morphMode']||0),mAmtQ=Math.round(modValue(o+'morphAmt',pp,rroutes,elapsed,vel,n)/2)*2,mPosQ=Math.round(modValue(o+'morphPos',pp,rroutes,elapsed,vel,n)/2)*2;
    const asset=oscSpectralAsset(pp,o,c);
-   const frame=asset&&pp[o+'spectralFreeze']?pp[o+'smpPos']:asset?spectralPosition(pp,o,elapsed,Math.round(modValue(o+'smpPos',pp,rroutes,elapsed,vel,n)*2)/2):0;
-   const tuning=Math.round((oct*12+semi+fine/100+pCont)*4)/4;
+   const frame=asset&&pp[o+'spectralFreeze']?pp[o+'smpPos']:asset?spectralPosition(pp,o,elapsed,spectralFrame(pp,modValue(o+'smpPos',pp,rroutes,elapsed,vel,n))):0;
+   const resolution=pp.lab?.studio?.fineMotion?100:4;
+   const tuning=Math.round((oct*12+semi+fine/100+pCont)*resolution)/resolution;
    const tuningKey=pp[o+'mode']>=6||pp.oscQuality||asset||pp.lab?.studio?.[o]?.warp?.on||completeWavetable(pp,o)||mm===4?tuning:classicHarmonics(c.sampleRate,hz(n+tuning));
-   const stamp=[pp.lab?.studio?.[o]?.warp?.on?JSON.stringify(pp.lab.studio[o].warp):'',hdModKey(pp,o),pp[o+'ratioHD'],pp[o+'basicExact'],pp[o+'spectralFocus'],pp[o+'formantShift'],morph,amt,pp[o+'wave'],pp[o+'warp'],pp[o+'mode']||0,mm,mAmtQ,mPosQ,pp[o+'wave']===5?getSerumWtToken(pp,o):'',pp.oscQuality||0,tuningKey,asset?.id,asset?asset._rev||1:0,asset?pp[o+'sampleRoot']:0,frame].join(':');
+   const stamp=[pp.lab?.studio?.fineMotion?Math.round(pbC)+'/'+Math.round(det*16):'',pp.lab?.studio?.[o]?.warp?.on?JSON.stringify(pp.lab.studio[o].warp):'',hdModKey(pp,o),pp[o+'ratioHD'],pp[o+'basicExact'],pp[o+'spectralFocus'],pp[o+'formantShift'],morph,amt,pp[o+'wave'],pp[o+'warp'],pp[o+'mode']||0,mm,mAmtQ,mPosQ,pp[o+'wave']===5?getSerumWtToken(pp,o):'',pp.oscQuality||0,tuningKey,asset?.id,asset?asset._rev||1:0,asset?pp[o+'sampleRoot']:0,frame].join(':');
    if(v.lastMorph[o]!==stamp){
     v.lastMorph[o]=stamp;
     const wavePatch={...pp,[o+'pos']:morph,[o+'amount']:amt,[o+'morphAmt']:mAmtQ,[o+'morphPos']:mPosQ,[o+'smpPos']:frame};
+    if(pp.lab?.studio?.fineMotion){wavePatch[o+'det']=det;wavePatch._tableBend=pbC;}
     wavePatch[o+'oct']=0;wavePatch[o+'semi']=0;wavePatch[o+'fine']=0;wavePatch[o+'pitch']=tuning;
     for(const b of bank)if(!b.isSample&&!b.isGrainBus&&b.src?.setPeriodicWave)b.src.setPeriodicWave(table(c,wavePatch,o,b.phase,n,b.src.stereoPair));
    }
@@ -11723,15 +11736,17 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
    const fB=hz(n+modValue(source+'oct',pp,rroutes,elapsed,vel,n)*12+modValue(source+'semi',pp,rroutes,elapsed,vel,n)+modValue(source+'fine',pp,rroutes,elapsed,vel,n)/100+modValue(source+'pitch',pp,rroutes,elapsed,vel,n));
    if((!pp.mono&&!pp.legato)||elapsed>pp.glide/1000)bMod.bModSrc.frequency.setTargetAtTime(fB,at,.01);
    bMod.bModSrc.detune.setTargetAtTime(pbC,at,.01);
-   const bPosStep=completeWavetable(pp,source)?2:1;
+   const fineHD=pp.lab?.studio?.fineMotion&&pp[source+'mode']>=6;
+   const bPosStep=fineHD?16:completeWavetable(pp,source)?2:1;
    const bPosRaw=modValue(source+'pos',pp,rroutes,elapsed,vel,n);
-   const bPosQ=pp.wtInterpolation&&completeWavetable(pp,source)?bPosRaw:Math.round(bPosRaw*bPosStep)/bPosStep, bAmtQ=pp[source+'mode']>=6?Math.round(modValue(source+'amount',pp,rroutes,elapsed,vel,n)):Math.round(modValue(source+'amount',pp,rroutes,elapsed,vel,n)/4)*4;
+   const bPosQ=pp.wtInterpolation&&completeWavetable(pp,source)?bPosRaw:Math.round(bPosRaw*bPosStep)/bPosStep, bAmtQ=fineHD?Math.round(modValue(source+'amount',pp,rroutes,elapsed,vel,n)*16)/16:pp[source+'mode']>=6?Math.round(modValue(source+'amount',pp,rroutes,elapsed,vel,n)):Math.round(modValue(source+'amount',pp,rroutes,elapsed,vel,n)/4)*4;
    const bSpec=oscSpectralAsset(pp,source,c);
-   const bFrame=bSpec&&pp[source+'spectralFreeze']?pp[source+'smpPos']:bSpec?spectralPosition(pp,source,elapsed,Math.round(modValue(source+'smpPos',pp,rroutes,elapsed,vel,n)*2)/2):0;
-   const bPitch=Math.round((69+12*Math.log2(fB/440)-n)*4)/4;
+   const bFrame=bSpec&&pp[source+'spectralFreeze']?pp[source+'smpPos']:bSpec?spectralPosition(pp,source,elapsed,spectralFrame(pp,modValue(source+'smpPos',pp,rroutes,elapsed,vel,n))):0;
+   const bResolution=pp.lab?.studio?.fineMotion?100:4;
+   const bPitch=Math.round((69+12*Math.log2(fB/440)-n)*bResolution)/bResolution;
    const bKey=pp[source+'mode']>=6||pp.oscQuality||bSpec||completeWavetable(pp,source)||pp[source+'morphMode']===4?bPitch:classicHarmonics(c.sampleRate,hz(n+bPitch));
-   const bSt=[hdModKey(pp,source),pp[source+'basicExact'],pp[source+'formantShift'],pp[source+'spectralFocus'],bPosQ,bAmtQ,bKey,pp[source+'ratioHD'],pp[source+'wave'],pp[source+'warp'],pp[source+'mode']||0,pp[source+'wtId']||'',pp.oscQuality||0,bSpec?.id,bSpec?bSpec._rev||1:0,bSpec?pp[source+'sampleRoot']:0,bFrame].join(':');
-   if(v.lastMorph._bMod!==bSt){v.lastMorph._bMod=bSt;bMod.bModSrc.setPeriodicWave(table(c,{...pp,[source+'oct']:0,[source+'semi']:0,[source+'fine']:0,[source+'pitch']:bPitch,[source+'pos']:bPosQ,[source+'amount']:bAmtQ,[source+'smpPos']:bFrame},source,pp[source+'phase']||0,n));}
+   const bSt=[pp.lab?.studio?.fineMotion?Math.round(pbC):'',hdModKey(pp,source),pp[source+'basicExact'],pp[source+'formantShift'],pp[source+'spectralFocus'],bPosQ,bAmtQ,bKey,pp[source+'ratioHD'],pp[source+'wave'],pp[source+'warp'],pp[source+'mode']||0,pp[source+'wtId']||'',pp.oscQuality||0,bSpec?.id,bSpec?bSpec._rev||1:0,bSpec?pp[source+'sampleRoot']:0,bFrame].join(':');
+   if(v.lastMorph._bMod!==bSt){v.lastMorph._bMod=bSt;bMod.bModSrc.setPeriodicWave(table(c,{...pp,_tableBend:pbC,[source+'oct']:0,[source+'semi']:0,[source+'fine']:0,[source+'pitch']:bPitch,[source+'pos']:bPosQ,[source+'amount']:bAmtQ,[source+'smpPos']:bFrame},source,pp[source+'phase']||0,n));}
    if(bMod.bFmGain)bMod.bFmGain.gain.setTargetAtTime(d01*fA*3.5,at,.008);
    if(bMod.aRmCarrier&&bMod.bRmGain){bMod.aRmCarrier.gain.setTargetAtTime(1-d01*(bMod.mode===3?.5:.92),at,.008);bMod.bRmGain.gain.setTargetAtTime(d01*(bMod.mode===3?.5:.92),at,.008);}
    if(bMod.pm)bMod.pm.gain.setTargetAtTime(d01,at,.008);
@@ -14067,7 +14082,7 @@ function loadSynthState(st){
  routes=cloneRoutes(st.routes);
  for(const o of osc)__s3CustomWts[o]=resolveSerumWtFrames(patch,o);
  s2State.fxChain=Array.isArray(st.fxChain)?[...st.fxChain]:[...legacySynthFx];
- if(!!hadPatch.lab?.studio?.fineMotion!==!!patch.lab?.studio?.fineMotion||!!hadPatch.lab?.studio?.precision!==!!patch.lab?.studio?.precision||JSON.stringify(hadPatch.modPatch)!==JSON.stringify(patch.modPatch)||hadChain!==s2State.fxChain.join()||JSON.stringify(hadPatch.lab?.bus)!==JSON.stringify(patch.lab?.bus)||JSON.stringify(hadPatch.lab?.design?.drive)!==JSON.stringify(patch.lab?.design?.drive)||LIVE_GRAPH_FIELDS.some(k=>hadPatch[k]!==patch[k]))rebuildLiveGraph();
+ if(!!hadPatch.lab?.studio?.fineMotion!==!!patch.lab?.studio?.fineMotion||!!hadPatch.lab?.studio?.softZdf!==!!patch.lab?.studio?.softZdf||!!hadPatch.lab?.studio?.precision!==!!patch.lab?.studio?.precision||JSON.stringify(hadPatch.modPatch)!==JSON.stringify(patch.modPatch)||hadChain!==s2State.fxChain.join()||JSON.stringify(hadPatch.lab?.bus)!==JSON.stringify(patch.lab?.bus)||JSON.stringify(hadPatch.lab?.design?.drive)!==JSON.stringify(patch.lab?.design?.drive)||LIVE_GRAPH_FIELDS.some(k=>hadPatch[k]!==patch[k]))rebuildLiveGraph();
  buildFxRack();buildModBottom();matrix();refresh();updateAudio();
 }
 function loadVariant(v,reset=false){
@@ -14244,7 +14259,7 @@ const synthLabBridge={
   const insert=fields.fxDistOn&&!s2State.fxChain.includes('DISTORTION');
   if(insert)s2State.fxChain.unshift('DISTORTION');
   const before=patch.lab?.design?.drive,after=cleaned?.design?.drive;
-  const rebuild=!!patch.lab?.studio?.fineMotion!==!!cleaned?.studio?.fineMotion||!!patch.lab?.studio?.precision!==!!cleaned?.studio?.precision||Object.keys(fields).some(k=>LIVE_GRAPH_FIELDS.includes(k)&&patch[k]!==fields[k])||insert||((before?.on||after?.on)&&JSON.stringify(before)!==JSON.stringify(after));
+  const rebuild=!!patch.lab?.studio?.fineMotion!==!!cleaned?.studio?.fineMotion||!!patch.lab?.studio?.softZdf!==!!cleaned?.studio?.softZdf||!!patch.lab?.studio?.precision!==!!cleaned?.studio?.precision||Object.keys(fields).some(k=>LIVE_GRAPH_FIELDS.includes(k)&&patch[k]!==fields[k])||insert||((before?.on||after?.on)&&JSON.stringify(before)!==JSON.stringify(after));
   if(cleaned)patch.lab=cleaned;else delete patch.lab;
   Object.assign(patch,fields);
   if(route){
@@ -30814,12 +30829,25 @@ function parseMultisampleFilename(name, conv='c4'){
 }
 function recomputeSamplerKeyzones(zones){
  if(!zones||!zones.length)return;
- const roots = [...new Set(zones.map(z=>z.rootMidi))].sort((a,b)=>a-b);
- zones.forEach(z=>{
-  const ri = roots.indexOf(z.rootMidi);
-  z.loKey = ri===0 ? 0 : Math.floor((roots[ri-1] + z.rootMidi)/2) + 1;
-  z.hiKey = ri===roots.length-1 ? 127 : Math.floor((z.rootMidi + roots[ri+1])/2);
- });
+ // An articulation can have fewer recorded roots than its neighbours.
+ // Build its boundaries independently, keeping untagged fallback zones separate.
+ const groups=new Map();
+ for(const zone of zones){
+  const art=zone.articulation||'';
+  if(!groups.has(art))groups.set(art,new Map());
+  const roots=groups.get(art);
+  if(!roots.has(zone.rootMidi))roots.set(zone.rootMidi,[]);
+  roots.get(zone.rootMidi).push(zone);
+ }
+ for(const map of groups.values()){
+  const keys=[...map.keys()].sort((a,b)=>a-b);
+  let low=0;
+  for(let i=0;i<keys.length;i++){
+   const high=i+1===keys.length?127:Math.floor((keys[i]+keys[i+1])/2);
+   for(const zone of map.get(keys[i])){zone.loKey=low;zone.hiKey=high;}
+   low=high+1;
+  }
+ }
 }
 const samplerSessions=new WeakSet();
 async function renderNativeZones(tr,pid,progress=()=>{}){
@@ -43848,6 +43876,7 @@ function stopPlayback(resetPos=true, opts={}){
  playbackState.preparing=false;
  _activePrepTrace=null;
  playbackState.playing=false;
+ document.querySelector('#vMasterLab[open]')?.dispatchEvent(new Event('vd-transport-stop'));
  playbackState.sessionMode=false;
  window.__vdPlaying=false;
  clearTimeout(playbackState.timerId);
