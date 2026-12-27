@@ -155,11 +155,23 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
    const passes=state.arrangementActivePasses;
    const [current,next]=passes;
    if(current.nextWhen<ctx.currentTime+.05||next.when<=ctx.currentTime)throw Error('missed overlap');
+   // Other tracks can fill the lookahead window during this check. Observe the
+   // exact prepared buffer and timestamp, not the global hit counter.
+   const starts=[],proto=AudioBufferSourceNode.prototype,start=proto.start;
    const hits=__vdPerfStats.rehearsalHits;
-   qa.stopArrangementTrackSources(0);
-   if(!qa.scheduleTrackLiveReentry(0))throw Error('no reentry');
-   await new Promise(done=>setTimeout(done,370));
-   if(__vdPerfStats.rehearsalHits!==hits+1)throw Error('unmute skipped the next loop');
+   try{
+    proto.start=function(...args){
+     const result=start.apply(this,args);
+     if(this.context===ctx&&this.buffer===after[0])starts.push(args[0]);
+     return result;
+    };
+    qa.stopArrangementTrackSources(0);
+    if(!qa.scheduleTrackLiveReentry(0))throw Error('no reentry');
+    await new Promise(done=>setTimeout(done,370));
+   }finally{proto.start=start;}
+   const reentry={starts,expected:next.when,globalHits:__vdPerfStats.rehearsalHits-hits};
+   if(starts.length!==1||Math.abs(starts[0]-next.when)>1/ctx.sampleRate)
+    throw Error('unmute skipped, doubled or mistimed the next loop '+JSON.stringify(reentry));
    const prior=state.arrangementActivePasses[0];
    const oldEpoch=strips[0]._muteEpoch;
    qa.stopArrangementTrackSources(0);
@@ -202,7 +214,7 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
    await d.startPlayback(0);
    await new Promise(done=>setTimeout(done,600));
    d.stopPlayback();
-   return {reuses,setup:qa.setupCosts.size};
+   return {reuses,reentry,setup:qa.setupCosts.size};
   });
   assert.ok(result.reuses>=3&&result.setup>=3,JSON.stringify(result));
   await page.locator('#vdResourceBtn').click({timeout:4000});

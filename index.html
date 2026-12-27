@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v260">
+<meta name="vigilio-release" content="v261">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -702,6 +702,19 @@ body[data-theme="light"] .vd-save-badge.is-error{color:#991B1B;border-color:#DC2
 .vd-lib-btns button{padding:4px 5px;font-size:10px}
 .vd-plug-inspector{flex:none;border-top:1px solid var(--vd-border);background:var(--vd-head-bg);padding:7px 8px;display:grid;gap:6px;max-height:224px;overflow:auto;color:var(--vd-text)}
 .vd-plug-inspector.hidden{display:none!important}
+#vdLibList .vd-lib-item[data-devbrow]{height:auto;container-type:inline-size}
+#vdLibList .vd-lib-item [data-fx-insert]{display:inline-flex;justify-content:center;align-items:center;flex:none;padding:0;min-width:30px;min-height:30px;color:var(--vd-hl)}
+#vdLibList [data-fx-insert] .vd-ui-icon{width:16px;height:16px}
+@container (max-width:285px){.vd-lib-item[data-devbrow] .vd-lib-tag.dev{display:none}}
+.vd-lib-item[data-devbrow] select{width:auto;max-width:35%;padding:3px}
+#vdFxInspector{max-height:min(128px,20vh);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+#vdFxInspector strong{color:var(--vd-hl)}
+.vd-dev-addgrid .vd-transient-add{display:flex;gap:3px;flex-wrap:wrap}
+.vd-dev-addgrid .vd-transient-add button{flex:1;white-space:normal}
+@media(pointer:coarse){
+ #vdLibList .vd-lib-item [data-fx-insert],#vdLibList .vd-lib-item[data-devbrow] select{min-height:44px}
+ #vdLibList .vd-lib-item [data-fx-insert]{min-width:44px}
+}
 .vd-plug-in-hd{display:flex;align-items:center;gap:7px}
 .vd-plug-sil{width:28px;height:28px;border-radius:6px;border:1px solid var(--vd-border-hi);background:var(--vd-elev);color:var(--vd-hl);display:grid;place-items:center;flex:none}
 .vd-plug-in-titles{flex:1;min-width:0;display:grid;gap:1px}
@@ -1022,7 +1035,7 @@ body[data-theme="light"] #vdDropHintPill{background:#0F172A;color:#F8FAFC}
 .vd-mix-eq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
 .vd-sess-knobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
 .vd-strip .vd-knob-sm .vd-knob-dial,.vd-sess-mix .vd-knob-sm .vd-knob-dial{width:30px;height:30px}
-/* Shared Canvas Curve Editor, Knob Mod Rings, Matrix Remap, Multiband 3B & Drawable Sidechain */
+/* Shared Canvas Curve Editor, Knob Mod Rings, Matrix Remap, V-Multiband Drive & Drawable Sidechain */
 #vdSerumHost .knob .dial .s2-modring{
  position:absolute;inset:-3px;border-radius:50%;pointer-events:none;z-index:3;display:none;
  background:conic-gradient(from calc(225deg + var(--mod-start,0deg)), var(--vd-mint) 0deg var(--mod-span,0deg), transparent var(--mod-span,0deg) 360deg);
@@ -7019,7 +7032,7 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
        <p id="vdResourceProfileHint" class="vd-resource-note" data-i18n="perf.profileHint">Auto adapta el búfer al abrir. Live prioriza el teclado. Más búfer da más margen y más latencia.</p>
        <label class="vd-resource-profile">Nuevas pistas
        <select id="vdTrackProfile" title="No cambia las pistas existentes. Personal usa tus valores guardados. Clean desactiva los insertos de audio y envíos.">
-        <option value="custom">Personal · actual</option><option value="clean">Clean · sin FX</option><option value="factory">Production · fábrica</option>
+        <option value="clean">Clean · sin FX</option><option value="custom">Personal · guardada</option><option value="factory">Production · fábrica</option>
        </select></label>
        <label class="vd-resource-profile"><span data-i18n="perf.cacheSize">Caché de sintes</span>
         <select id="vdRehearsalSize" aria-describedby="vdRehearsalHint">
@@ -7208,10 +7221,10 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
    <div id="vdSideLib" class="hidden" data-help="soundLibrary">
     <div class="vd-lib-head">
      <div class="vd-lib-pills vd-lib-scope">
-      <button type="button" class="active" data-libscope="sig"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg> <span data-i18n="lib.sig">Signature (40)</span></button>
-      <button type="button" data-libscope="andes" data-help="andesLib"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h2l2-6 3 12 3-14 3 14 2-6 2 3h3"/></svg> <span data-i18n="lib.andes">Andino (24)</span></button>
-      <button type="button" data-libscope="plugins" data-help="pluginsScope"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="11" r="2"/><line x1="6" y1="16" x2="18" y2="16"/></svg> <span data-i18n="lib.plugins">Plugins (14)</span></button>
-      <button type="button" data-libscope="dev" data-help="deviceChain"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg> <span data-i18n="lib.devices">Devices (11)</span></button>
+      <button type="button" class="active" data-libscope="sig"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg> <span data-i18n="lib.sig">Signature</span></button>
+      <button type="button" data-libscope="andes" data-help="andesLib"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h2l2-6 3 12 3-14 3 14 2-6 2 3h3"/></svg> <span data-i18n="lib.andes">Andino</span></button>
+      <button type="button" data-libscope="plugins" data-help="pluginsScope"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="11" r="2"/><line x1="6" y1="16" x2="18" y2="16"/></svg> <span data-i18n="lib.plugins">Plugins</span></button>
+      <button type="button" data-libscope="dev" data-help="deviceChain"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg> <span data-i18n="lib.devices">Devices</span></button>
       <button type="button" data-libscope="folder" data-help="libFolder"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> <span data-i18n="lib.folder">Carpeta</span></button>
       <button id="vdLibPickFolderBtn" type="button" class="cyan" title="Montar carpeta local de WAV/MP3" data-help="libFolder" data-i18n="lib.openFolder">Abrir...</button>
       <button id="vdLibReconnectFolder" type="button" hidden>Reconectar</button>
@@ -7264,6 +7277,7 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
       <button id="vdLibWavBtn" type="button" data-help="libWav"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> WAV 24b</button>
      </div>
     </div>
+    <div id="vdFxInspector" class="vd-plug-inspector hidden" aria-live="polite"></div>
     <div id="vdPlugInspector" class="vd-plug-inspector hidden" data-help="plugExplorer"></div>
    </div>
    <div id="vdSideInst" class="vd-side-scroll">
@@ -14132,7 +14146,7 @@ document.querySelector('#s3s_lab').addEventListener('click',e=>{
 });
 build();keyboard();showLesson(0);
 window.s3SerumApi={
- diagnostics,render,rows,D,delaySeconds,waveSample,lfoSample,
+ diagnostics,render,rows,delaySeconds,waveSample,lfoSample,
  productionMatrix:()=>({sources:sources.slice(),destinations:modDest.slice()}),
  productionControls:()=>{
   const out={bModAMode:B_MODES,subWave:['SIN','TRI','SQR'],subRoute:choices.route,noiseRoute:choices.route,noiseType:NOISE_TYPES,
@@ -16779,8 +16793,9 @@ const VD_I18N = {
   'expOpt.premaster32f':'Premaster 32-bit Float (Sin Limitador)',
   'expOpt.stems':'Stems WAV por pista (24-bit)','expOpt.midi':'Archivo MIDI (.mid)','expOpt.exportDialog':'Exportar Pro…',
   'side.lib':'Librería','side.tracks':'Pistas','side.pool':'Pool',
-  'lib.sig':'Signature (40)','lib.andes':'Andino (24)','lib.plugins':'Plugins (14)','lib.devices':'Devices (11)',
+  'lib.sig':'Signature','lib.andes':'Andino','lib.plugins':'Plugins','lib.devices':'Devices',
   'lib.folder':'Carpeta','lib.openFolder':'Abrir...','lib.searchPh':'Buscar Kick, Reese, 174...',
+  'lib.fxPh':'Buscar efectos, EQ, compresor…','lib.pluginsPh':'Buscar instrumentos y sesiones…',
   'lib.famAll':'Todos','lib.genreAll':'Género: Todos','lib.showing':'Mostrando','lib.preview':'Preescuchar','lib.stopPreview':'Parar','lib.recipe':'Receta',
   'side.addTitle':'Añadir Pista al Proyecto','side.addMidi':'+ Pista MIDI (Vacía)','side.addSerum':'+ Pista Vigilio Synth',
   'side.addDrum':'+ Drum Rack (16 Pads)','side.addAudio':'+ Pista Audio (WAV/Mic)','side.addBus':'+ Grupo / Submix Bus',
@@ -16933,8 +16948,9 @@ const VD_I18N = {
   'expOpt.premaster32f':'Premaster 32-bit Float (No Limiter)',
   'expOpt.stems':'Track WAV Stems (24-bit)','expOpt.midi':'MIDI File (.mid)','expOpt.exportDialog':'Pro Export…',
   'side.lib':'Library','side.tracks':'Tracks','side.pool':'Pool',
-  'lib.sig':'Signature (40)','lib.andes':'Andean (24)','lib.plugins':'Plugins (14)','lib.devices':'Devices (11)',
+  'lib.sig':'Signature','lib.andes':'Andean','lib.plugins':'Plugins','lib.devices':'Devices',
   'lib.folder':'Folder','lib.openFolder':'Open...','lib.searchPh':'Search Kick, Reese, 174...',
+  'lib.fxPh':'Search effects, EQ, compressor…','lib.pluginsPh':'Search instruments and sessions…',
   'lib.famAll':'All','lib.genreAll':'Genre: All','lib.showing':'Showing','lib.preview':'Preview','lib.stopPreview':'Stop','lib.recipe':'Recipe',
   'side.addTitle':'Add Track to Project','side.addMidi':'+ MIDI Track (Empty)','side.addSerum':'+ Vigilio Synth Track',
   'side.addDrum':'+ Drum Rack (16 Pads)','side.addAudio':'+ Audio Track (WAV/Mic)','side.addBus':'+ Group / Submix Bus',
@@ -17103,8 +17119,9 @@ const VD_I18N = {
   'expOpt.premaster32f':'Prémaster 32 bits Float (Sans Limiteur)',
   'expOpt.stems':'Stems WAV par piste (24 bits)','expOpt.midi':'Fichier MIDI (.mid)','expOpt.exportDialog':'Export Pro…',
   'side.lib':'Bibliothèque','side.tracks':'Pistes','side.pool':'Pool',
-  'lib.sig':'Signature (40)','lib.andes':'Andin (24)','lib.plugins':'Plugins (14)','lib.devices':'Effets (11)',
+  'lib.sig':'Signature','lib.andes':'Andin','lib.plugins':'Plugins','lib.devices':'Effets',
   'lib.folder':'Dossier','lib.openFolder':'Ouvrir...','lib.searchPh':'Rechercher Kick, Reese, 174...',
+  'lib.fxPh':'Chercher effets, EQ, compresseur…','lib.pluginsPh':'Chercher instruments et sessions…',
   'lib.famAll':'Tous','lib.genreAll':'Genre : Tous','lib.showing':'Affichés','lib.preview':'Écouter','lib.stopPreview':'Arrêter','lib.recipe':'Recette',
   'side.addTitle':'Ajouter une Piste','side.addMidi':'+ Piste MIDI (Vide)','side.addSerum':'+ Piste Vigilio Synth',
   'side.addDrum':'+ Drum Rack (16 Pads)','side.addAudio':'+ Piste Audio (WAV/Mic)','side.addBus':'+ Groupe / Bus',
@@ -17273,8 +17290,9 @@ const VD_I18N = {
   'expOpt.premaster32f':'Pré-master 32-bit Float (Sem Limiter)',
   'expOpt.stems':'Stems WAV por faixa (24-bit)','expOpt.midi':'Arquivo MIDI (.mid)','expOpt.exportDialog':'Exportar Pro…',
   'side.lib':'Biblioteca','side.tracks':'Faixas','side.pool':'Pool',
-  'lib.sig':'Signature (40)','lib.andes':'Andino (24)','lib.plugins':'Plugins (14)','lib.devices':'Efeitos (11)',
+  'lib.sig':'Signature','lib.andes':'Andino','lib.plugins':'Plugins','lib.devices':'Efeitos',
   'lib.folder':'Pasta','lib.openFolder':'Abrir...','lib.searchPh':'Buscar Kick, Reese, 174...',
+  'lib.fxPh':'Buscar efeitos, EQ, compressor…','lib.pluginsPh':'Buscar instrumentos e sessões…',
   'lib.famAll':'Todos','lib.genreAll':'Gênero: Todos','lib.showing':'Exibindo','lib.preview':'Ouvir','lib.stopPreview':'Parar','lib.recipe':'Receita',
   'side.addTitle':'Adicionar Faixa','side.addMidi':'+ Faixa MIDI (Vazia)','side.addSerum':'+ Faixa Vigilio Synth',
   'side.addDrum':'+ Drum Rack (16 Pads)','side.addAudio':'+ Faixa de Áudio (WAV/Mic)','side.addBus':'+ Grupo / Submix Bus',
@@ -17443,8 +17461,9 @@ const VD_I18N = {
   'expOpt.premaster32f':'Premaster 32-bit 浮点 (无限幅器)',
   'expOpt.stems':'分轨 WAV 导出 (24-bit)','expOpt.midi':'MIDI 文件 (.mid)','expOpt.exportDialog':'专业导出…',
   'side.lib':'音色库','side.tracks':'轨道','side.pool':'音频池',
-  'lib.sig':'Signature (40)','lib.andes':'安第斯 (24)','lib.plugins':'插件 (14)','lib.devices':'效果器 (11)',
+  'lib.sig':'Signature','lib.andes':'安第斯','lib.plugins':'插件','lib.devices':'效果器',
   'lib.folder':'本地文件夹','lib.openFolder':'打开...','lib.searchPh':'搜索 Kick, Reese, 174...',
+  'lib.fxPh':'搜索效果器、均衡器、压缩器…','lib.pluginsPh':'搜索乐器和工程…',
   'lib.famAll':'全部','lib.genreAll':'风格: 全部','lib.showing':'显示','lib.preview':'试听','lib.stopPreview':'停止','lib.recipe':'配方',
   'side.addTitle':'添加轨道到工程','side.addMidi':'+ 空 MIDI 轨道','side.addSerum':'+ Vigilio Synth 轨道',
   'side.addDrum':'+ 鼓机 Drum Rack (16 打击垫)','side.addAudio':'+ 音频轨道 (WAV/麦克风)','side.addBus':'+ 编组 / 总线 Bus',
@@ -18497,9 +18516,9 @@ window.vdApplyLanguage = function(redraw = true){
 // Dedicated inserts. The descriptors drive the worklet, automation, rack and UI.
 const dynamicsCatalog={
  dyneq:['Dynamic EQ Pro','4 bandas · detector selectivo','Controla niveles altos y bajos con dos umbrales. Cada detector puede seguir otra frecuencia en la entrada o sidechain.'],
- transient:['Transient Shaper Pro','1–6 bandas · pico / RMS','Compara dos envolventes para separar el golpe y la cola. Diferencia permite oír sólo el cambio.'],
- multidyn:['Multiband Dynamics','2–6 bandas · curvas editables','Compresión, expansión y curvas por banda. Cruces LR24 o suma directa.'],
- gluebus:['Glue Compressor Pro','VCA · bus estéreo','Compresión estéreo enlazada con release adaptativo, límite de reducción, filtro de detector y mezcla paralela.']
+ transient:['V-Transient · Pro','1–6 bandas · pico / RMS','Compara dos envolventes para separar el golpe y la cola. Diferencia permite oír sólo el cambio.'],
+ multidyn:['V-Multiband Dynamics','2–6 bandas · curvas editables','Compresión, expansión y curvas por banda. Cruces LR24 o suma directa.'],
+ gluebus:['V-Glue Bus','VCA · bus estéreo','Compresión estéreo enlazada con release adaptativo, límite de reducción, filtro de detector y mezcla paralela.']
 };
 const dynamicsTypes=Object.keys(dynamicsCatalog);
 const hasDynamicsKey=type=>type==='gate'||type==='rider'||type!=='multidyn'&&Object.hasOwn(dynamicsCatalog,type);
@@ -19162,15 +19181,34 @@ function registerVdDynamics(fields,curveAnchors){
  for(const type of Object.keys(fields))registerProcessor('vigilio-'+type,processor(type));
 }
 
+// The restored library can render before the command palette initializes.
+const PD_ICONS={insert:'M12 5v14M5 12h14',guide:'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M9 9a3 3 0 1 1 4.4 2.65Q12 12.4 12 14m0 3h.01',typography:'M4 7V4h16v3M12 4v16m-4 0h8',dropper:'m14 7 3-3a2 2 0 0 1 3 3l-3 3M11 7l6 6m-4-4L4 18v2h2l9-9',device:'M3 5h18v14H3z M6 9h5m-5 6h5m5-5h2m-2 4h2',image:'M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5M15 8h.01',accessibility:'M12 4h.01M5 8l7 2 7-2m-7 2v4m0 0-4 6m4-6 4 6',warning:'M12 3l9 17H3z M12 9v5m0 3h.01',flask:'M9 3h6m-5 0v6L4 19h16L14 9V3M7 15h10',download:"M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4",copy:"M9 8h11v12H9z M15 8V4H4v12h5",edit:"M5 19l1-5L17 3l4 4-11 11z M14 6l4 4",trash:"M4 6h16M9 6V3h6v3M6 6l1 14h10l1-14M10 10v6m4-6v6",check:"m5 12 4 4L19 6",cross:"m6 6 12 12M18 6 6 18",spark:"M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z M19 3v4m-2-2h4",sound:"M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12",pulse:"M3 12h5l2-6 4 12 2-6h5",lock:'M6 10h12v10H6z M8 10V7a4 4 0 0 1 8 0v3 M12 14v2',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M12 7v6l3 2',fileUpload:'M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z M13 3v6h6 M12 18v-6m-3 3 3-3 3 3',fileNew:'M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z M13 3v6h6 M12 12v6m-3-3h6',folderOpen:'M3 19V6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v2m-16 9 3-9h15l-3 9z',resume:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M10 8l6 4-6 4z',tiles:'M3 4h18v16H3z M3 9h18M10 9v11M14 13h4m-4 3h4',command:'M4 5h16v14H4z M8 9l3 3-3 3m5 0h3',profile:'M4 20v-2c0-3 3-5 8-5s8 2 8 5v2 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',personal:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 1-2.6h3a3 3 0 0 0 3-3C21 7 17 3 12 3zm-4 7h.01M12 7h.01m4 3h.01',cursor:'m5 3 14 10-7 1-3 6z',interaction:'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',workspace:'M3 4h18v16H3z M3 9h18M9 9v11',library:'M4 4h4v16H4z M11 4h3v16h-3z M17 5l3-1 4 15-3 1z',welcome:'m3 11 9-8 9 8v9h-6v-6H9v6H3z',ai:'M12 3v4 M6 7h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z M8 12h.01 M16 12h.01 M10 16h4',
+ plug:'M9 3v5m6-5v5M7 8h10v4a5 5 0 0 1-5 5v4m0-4a5 5 0 0 1-5-5z',
+ gauge:'M4 18a9 9 0 1 1 16 0H4z M12 14l4-5 M7 12h.01 M12 7h.01 M17 12h.01',
+ archive:'M4 4h16v4H4z M6 8v12h12V8 M10 12h4',
+ fileBackup:'M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z M13 3v6h6 M8 14l4 4 4-4m-4 4v-6',
+ toolbar:'M3 5h18v14H3z M3 10h18 M6 7.5h.01 M9 7.5h.01 M12 7.5h.01',
+ compare:'M3 5h18v14H3z M12 5v14 M7 9v6m10-6v6',settings:'M5 4v16m7-16v16m7-16v16M3 8h4m3 7h4m3-5h4',search:'M16 10a6 6 0 1 1-12 0 6 6 0 1 1 12 0m-1 5 5 5',play:'m7 4 13 8-13 8z',stop:'M5 5h14v14H5z',undo:'M4 7v6h6M4 13l4-4c4-4 12-2 12 5v2',redo:'M20 7v6h-6m6 0-4-4C12 5 4 7 4 14v2',save:'M4 4h14l2 2v14H4z M8 4v6h8V4M8 20v-6h8v6',star:'m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',keys:'M3 5h18v14H3z M7 5v8m5-8v8m5-8v8M9 13v6m6-6v6'};
+function pdIcon(name='command',style='vd-pd-icon'){
+ const ns='http://www.w3.org/2000/svg',node=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+ node.classList.add(style);node.setAttribute('aria-hidden','true');node.setAttribute('focusable','false');
+ node.setAttribute('viewBox','0 0 24 24');path.setAttribute('d',PD_ICONS[name]||PD_ICONS.command);node.append(path);return node;
+}
+
+// Search aliases only. Device IDs remain the project and automation contract.
+const deviceAliases=Object.freeze({
+ comp:'Glue Comp',gluebus:'Glue Compressor Pro',mb:'Multiband 3B',multidyn:'Multiband Dynamics',
+ deesser:'De-Esser / Dyn EQ',trans:'Transient Shaper · Classic',transient:'Transient Shaper Pro'
+});
 const DEVICE_CATALOG=[
  {type:'eq8',cat:'Audio FX',name:'EQ Eight',sub:'8 Bandas · M/S · Audition ',desc:'Ecualizador paramétrico de 8 nodos arrastrables con modos Stereo / Mid-Side, filtro Q y escucha aislada por banda.'},
- {type:'comp',cat:'Audio FX',name:'Glue Comp',sub:'Compresor + Reducción GR',desc:'Compresor bus/pista con Threshold, Ratio, Attack, Release, Makeup, mezcla paralela Dry/Wet y medidor GR en vivo.'},
+ {type:'comp',cat:'Audio FX',name:'V-Compressor',sub:'Compresor + Reducción GR',desc:'Compresor bus/pista con Threshold, Ratio, Attack, Release, Makeup, mezcla paralela Dry/Wet y medidor GR en vivo.'},
  {type:'gate',cat:'Audio FX',name:'Gate / Expander',sub:'Histéresis · Hold · Sidechain',desc:'Puerta de ruido / expansor para aislar bombos, cajas y quitar aire entre frases de voz o guitarra.'},
- {type:'deesser',cat:'Audio FX',name:'De-Esser / Dyn EQ',sub:'Seguimiento · Banda selectiva · Delta',desc:'Ecualizador dinámico de alta frecuencia para domar eses vocales, platillos hirientes o brillo excesivo.'},
+ {type:'deesser',cat:'Audio FX',name:'V-De-Esser',sub:'Seguimiento · Banda selectiva · Delta',desc:'Ecualizador dinámico de alta frecuencia para domar eses vocales, platillos hirientes o brillo excesivo.'},
  {type:'sat',cat:'Audio FX',name:'Saturator',sub:'WaveShaper 5 Curvas + Auto-Gain',desc:'Distorsión controlada Soft, Analog Tube, Hard Clip, Sine Fold y Digital Fold con compensación A/B.'},
- {type:'trans',cat:'Audio FX',name:'Transient Shaper · Classic',sub:'Banda única · legado',desc:'Realza o suaviza transientes de ataque y cola sin aplastar dinámicamente como un compresor.'},
+ {type:'trans',cat:'Audio FX',name:'V-Transient · Classic',sub:'Banda única · legado',desc:'Realza o suaviza transientes de ataque y cola sin aplastar dinámicamente como un compresor.'},
  {type:'trackfx',cat:'Audio FX',name:'Track Delay & Space',sub:'Echo Estéreo · Reverb Insert',desc:'Delay ping-pong y cámara reverb insertables directamente en la pista con filtro paso-bajos.'},
- {type:'mb',cat:'Audio FX',name:'Multiband 3B',sub:'Low / Mid / High + Solo Banda',desc:'Divide en 3 bandas con ganancia, drive independiente y botones Solo por banda.'},
+ {type:'mb',cat:'Audio FX',name:'V-Multiband Drive',sub:'Low / Mid / High + Solo Banda',desc:'Divide en 3 bandas con ganancia, drive independiente y botones Solo por banda.'},
  {type:'shaper',cat:'Audio FX',name:'Shaper 3B',sub:'Volume · Filter · Pan por Banda',desc:'Modulador rítmico por banda (Full, Low, Mid, High) con curvas dibujables, Solo de banda, Transport Sync, MIDI Trigger y Signal Follower en Vivo y Offline.'},
  ...Object.entries(vocalDevices).map(([type,[name,sub,desc]])=>({type,name,sub,desc,cat:'Audio FX'})),
  {type:'vocoder',cat:'Audio FX',name:'Vocoder Espectral',sub:'FFT 1–4k · Formantes · Dicción',desc:'Aplica la envolvente espectral de otra pista sobre la señal portadora.'},
@@ -24558,6 +24596,7 @@ const studioDynamics=(()=>{
     visible.add(cv);update(cv);
    }else{
     visible.delete(cv);release(state.get(cv));
+    if(cv.dataset.live==='true')cv.dataset.live='false';
     if(!cv.isConnected){watch.unobserve(cv);resize.unobserve(cv);}
    }
   }
@@ -26231,23 +26270,23 @@ function renderDeviceChain(){
  // 4) "+ Device" & FX Chain Presets quick card at end of chain
  const addC=document.createElement('div');
  addC.className='vd-dev-addcard';
- const customNames=typeof getCustomFxChains==='function'?Object.keys(getCustomFxChains()):[];
- const presetNames=typeof FX_CHAIN_PRESETS!=='undefined'?Object.keys(FX_CHAIN_PRESETS):[];
+ const chainOptions=fxChainEntries();
  const trLatMs=getTrackLatencyMs(tr);
  addC.innerHTML=`<div class="row" style="justify-content:space-between;gap:4px"><span>+ Dispositivo Audio / MIDI</span><button type="button" id="vdTrackPdcBadge" class="mono" style="font-size:9px;color:var(--vd-cyan)" title="Ver ruta de audio, avisos y latencia de la pista y sus buses">PDC ${trLatMs.toFixed(1)}ms ↗</button></div>
   <button type="button" id="vdModOpen" class="cyan" style="padding:5px 6px" title="LFO, macros, Shaper, Follower, Envelope MIDI, Expression Control, Key Tracker, Step Sequencer, Random y Mod Mixer">∿ Modulación · ${tr.modulators?.length||0}</button>
   <div class="row"><button id="vdRoutesBtn" class="cyan" title="Arrastra moduladores a perillas">Rutas ↗</button><button id="vdFxAudit">Medir FX</button></div>
   <button type="button" id="vdModMatrix" class="mint" style="padding:5px 6px" title="Conexiones de modulación de todas las pistas">Matriz global ↗</button>
   <div class="vd-dev-addgrid">
-   ${DEVICE_CATALOG.map(m=>`<button type="button" data-adddev="${m.type}" data-help="dev_${m.type}">${esc(m.name)}</button>`).join('')}
+   ${browserDevices('').map(m=>m.type==='transient'
+    ?'<div class="vd-transient-add"><button type="button" data-adddev="transient" data-help="dev_transient">V-Transient · Pro</button><button type="button" data-adddev="trans" data-help="dev_trans" aria-label="V-Transient Classic">Classic</button></div>'
+    :`<button type="button" data-adddev="${m.type}" data-help="dev_${m.type}">${esc(m.name)}</button>`).join('')}
   </div>
   <button type="button" id="vdPrintBtn" class="cyan" style="padding:3px 6px">Resampling / Freeze</button>
   <button type="button" id="vdAddMSRackBtn" class="mint" data-adddev="msrack" style="padding:3px 6px">+ Mid/Side Rack</button>
   <button type="button" id="vdAddRackBtn" class="mint" data-adddev="rack" data-help="rack" style="font-size:10px;padding:3px 6px">+ Parallel Rack & Macros</button>
   <select id="vdLoadFxChainSel" style="width:100%;font-size:10px;padding:3px" title="Cargar cadena FX completa">
    <option value="">Cargar FX Chain…</option>
-   ${presetNames.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}
-   ${customNames.map(n=>`<option value="${esc(n)}">Mi cadena · ${esc(n)}</option>`).join('')}
+   ${chainOptions.map(entry=>`<option value="${esc(entry.id)}">${esc(entry.label)}</option>`).join('')}
   </select>
   <button type="button" id="vdSaveFxChainBtn" class="cyan" style="font-size:10px;padding:3px 6px">Guardar Chain</button>`;
  addC.querySelector('#vdPrintBtn').onclick=()=>vdProduction(tr.frozen?'freeze':'print',null);
@@ -26511,8 +26550,8 @@ function buildNativeDeviceBody(d){
   const noteOpts=SAT_FB_NOTES.map(n=>`<option value="${n}" ${(p.fbNote??45)===n?'selected':''}>${satMidiNoteLabel(n)}</option>`).join('');
   return `<div class="vd-fx-body" data-help="multiband">
    <div class="row" style="justify-content:space-between;gap:4px">
-    <select data-mbpreset="${d.id}" style="padding:2px 4px;font-size:9.5px;flex:1;min-width:0" title="Presets Multiband 3B">
-     <option value="">Preset Multiband 3B…</option>
+    <select data-mbpreset="${d.id}" style="padding:2px 4px;font-size:9.5px;flex:1;min-width:0" title="Presets V-Multiband Drive">
+     <option value="">Preset V-Multiband Drive…</option>
      ${Object.entries(MB_PRESETS).map(([pk,pv])=>`<option value="${pk}" ${p.preset===pk?'selected':''}>${esc(pv.name)}</option>`).join('')}
     </select>
     <div class="seg" style="flex:none" title="Oversampling bandas LR4">
@@ -26948,10 +26987,8 @@ function wireChainCardEvents(host,tr){
      }
     }
    }else if(newType){
-    const rawTi=devs.findIndex(x=>x.id===did), ins=rawTi>=0?(after?rawTi+1:rawTi):devs.length, nd=makeDefaultDevice(newType);
-    pushHistory(); devs.splice(clamp(ins,0,devs.length),0,nd); _selectedDeviceId=nd.id;
-    if(playbackState.playing)restartActivePlaybackPreservingState();
-    renderDeviceChain(); scheduleAutosave(); toast('+ '+newType.toUpperCase()+' insertado '+(after?'después':'antes'));
+    const pos=devs.findIndex(x=>x.id===did);
+    insertStudioDevice(newType,P.tracks.indexOf(tr),{at:pos<0?devs.length:pos+Number(after),focus:false});
    }
   };
  });
@@ -26989,10 +27026,7 @@ function wireChainCardEvents(host,tr){
   }
   const newType=e.dataTransfer.getData('application/x-vd-dev');
   if(!newType||e.target.closest('.vd-devcard'))return;
-  e.preventDefault(); pushHistory(); const nd=makeDefaultDevice(newType);
-  devs.push(nd); _selectedDeviceId=nd.id;
-  if(playbackState.playing)restartActivePlaybackPreservingState();
-  renderDeviceChain(); scheduleAutosave(); toast('+ '+newType.toUpperCase()+' añadido a '+tr.name);
+  e.preventDefault();insertStudioDevice(newType,P.tracks.indexOf(tr),{focus:false});
  };
  host.querySelectorAll('[data-devpwr]').forEach(b=>b.onclick=()=>{
   const id=b.dataset.devpwr;
@@ -27018,7 +27052,7 @@ function wireChainCardEvents(host,tr){
   renderDeviceChain(); scheduleAutosave();
   toast(`${d.type.toUpperCase()} → Estado ${d._usingB?'B':'A'}`);
  });
- $('vdLoadFxChainSel')?.addEventListener('change',e=>{if(e.target.value){applyFxChainPreset(e.target.value);e.target.value='';}});
+ $('vdLoadFxChainSel')?.addEventListener('change',e=>{if(e.target.value){applyFxChainById(e.target.value);e.target.value='';}});
  $('vdSaveFxChainBtn')?.addEventListener('click',()=>saveTrackFxChainPreset());
  host.querySelectorAll('[data-devfloat]').forEach(b=>b.onclick=e=>{
   e.stopPropagation();
@@ -27061,16 +27095,8 @@ function wireChainCardEvents(host,tr){
   pushHistory(); tr.devices=devs.filter(x=>x.id!==delId);
   updateDeviceLayoutAudio();
  });
- host.querySelectorAll('[data-adddev]').forEach(b=>b.onclick=()=>{
-  pushHistory(); const nd=makeDefaultDevice(b.dataset.adddev);
-  devs.push(nd); _selectedDeviceId=nd.id;
-  if(playbackState.playing)restartActivePlaybackPreservingState();
-  renderDeviceChain();
-  if(typeof PREFS!=='undefined'&&PREFS.autoFloatPlugins&&typeof openFloatingPlugin==='function'){
-   const ti=P.tracks.findIndex(t=>t.id===tr.id);
-   if(ti>=0)openFloatingPlugin(ti,nd.id);
-  }
-  toast('+ '+b.textContent+' añadido a '+tr.name);
+ host.querySelectorAll('[data-adddev]').forEach(b=>b.onclick=e=>{
+  if(e.detail<=1)insertStudioDevice(b.dataset.adddev,P.tracks.indexOf(tr),{focus:false,autoFloat:true});
  });
 
  // Draw EQ/Sat/Comp/Trans/Util/Gate/DeEsser canvases initially
@@ -27385,7 +27411,7 @@ function wireChainCardEvents(host,tr){
   if(!d||!pr)return;
   pushHistory(); d.params={...d.params,...pr,preset:el.value};
   updateLiveDeviceParam(d); renderDeviceChain(); scheduleAutosave();
-  toast('Multiband 3B: '+pr.name);
+  toast('V-Multiband Drive: '+pr.name);
  });
  host.querySelectorAll('[data-devpc]').forEach(el=>vdBindDeviceButton(el,on=>{
   const [did,prop]=el.dataset.devpc.split(':'), d=devs.find(x=>x.id===did); if(!d)return;
@@ -27644,12 +27670,95 @@ function toggleReferenceListen(){
  }
 }
 
+function insertStudioDevice(type,ti=UI.selTrack,{at,focus=true,autoFloat=false,params,refresh}={}){
+ const tr=P.tracks[ti];
+ if(!tr){toast('Selecciona una pista para insertar el efecto');return null;}
+ if(type!=='msrack'&&!INTERNAL_DEVICE_REGISTRY.has(type))return null;
+ const nd=makeDefaultDevice(type);
+ if(params)Object.assign(nd.params,params);
+ pushHistory();
+ const devs=Array.isArray(tr.devices)?tr.devices:(tr.devices=[]);
+ devs.splice(Number.isInteger(at)?clamp(at,0,devs.length):devs.length,0,nd);
+ if(focus&&ti!==UI.selTrack)selectTrack(ti);
+ _selectedDeviceId=nd.id;
+ if(playbackState.playing)restartActivePlaybackPreservingState();
+ if(refresh)refresh();
+ else if(focus)setDockMode('chain');
+ else if(ti===UI.selTrack)renderDeviceChain();
+ scheduleAutosave();
+ if(autoFloat&&PREFS.autoFloatPlugins)openFloatingPlugin(ti,nd.id);
+ toast('+ '+(INTERNAL_DEVICE_REGISTRY.get(type)?.name||'Mid/Side Rack')+' · '+tr.name);
+ return nd;
+}
+function browserDevices(query){
+ const matches=m=>!query||vdWorkflowMatches({name:m.name,desc:m.sub,fam:m.cat,genre:deviceAliases[m.type]},query);
+ return DEVICE_CATALOG.filter(m=>m.type!=='trans'&&(matches(m)||(m.type==='transient'&&matches(INTERNAL_DEVICE_REGISTRY.get('trans')))))
+  .map(m=>m.type==='transient'&&!matches(m)?INTERNAL_DEVICE_REGISTRY.get('trans'):m);
+}
+function inspectLibraryRow(el,key){
+ for(const row of el.parentElement.querySelectorAll('.vd-lib-item.active'))row.classList.remove('active');
+ el.classList.add('active');
+ if(key){_plugSelKey=key;renderPluginsInspector();}
+}
+function bindLibraryRow(el,inspect,action){
+ el.tabIndex=0;
+ const isControl=e=>e.target.closest('button,select');
+ el.onclick=e=>{if(!isControl(e)&&e.detail<=1)inspect();};
+ el.ondblclick=e=>{if(!isControl(e))action();};
+ el.onkeydown=e=>{
+  if(e.target!==el||!['Enter',' '].includes(e.key)||e.isComposing)return;
+  e.preventDefault();e.stopPropagation();
+  if(!e.repeat){if(e.key==='Enter')action();else inspect();}
+ };
+}
+function studioDeviceRow(meta,plugin=false){
+ const el=document.createElement('div'), paired=['trans','transient'].includes(meta.type);
+ el.className='vd-lib-item'+(plugin&&_plugSelKey==='amp'?' active':'');
+ el.draggable=true;
+ el.title=apLanguage('Clic para inspeccionar · Doble clic, Intro o arrastrar para insertar','Click to inspect · Double-click, Enter or drag to insert');
+ el.innerHTML=(plugin?'<div class="vd-lib-sil">'+plugSilhouetteSvg('amp',13)+'</div>':'')+
+  '<div class="vd-lib-meta"><b></b><small></small></div>'+
+  (paired?'<select aria-label="Motor de V-Transient"><option value="transient">Pro</option><option value="trans">Classic</option></select>':'<span class="vd-lib-tag dev">'+esc(meta.cat)+'</span>')+
+  '<button type="button" data-fx-insert></button>';
+ const insert=el.querySelector('button'),mode=el.querySelector('select');
+ insert.append(pdIcon('insert','vd-ui-icon'));
+ function describe(){
+  el.dataset.devbrow=meta.type;
+  el.querySelector('b').textContent=paired?'V-Transient':meta.name;
+  el.querySelector('b').title=meta.name;
+  el.querySelector('small').textContent=meta.sub;
+  insert.title=apLanguage('Insertar ','Insert ')+meta.name;
+  insert.setAttribute('aria-label',insert.title);
+  el.setAttribute('aria-label',meta.name+' · '+el.title);
+ }
+ function inspect(){
+  inspectLibraryRow(el,plugin?'amp':null);
+  if(plugin)return;
+  const box=$('vdFxInspector');
+  box.innerHTML='<strong>'+esc(meta.name)+'</strong><span>'+esc(meta.desc||meta.sub)+'</span>';
+  box.classList.remove('hidden');
+ }
+ describe();
+ if(mode){
+  mode.value=meta.type;
+  mode.onchange=()=>{meta=INTERNAL_DEVICE_REGISTRY.get(mode.value);describe();inspect();};
+ }
+ const action=()=>insertStudioDevice(meta.type);
+ el.ondragstart=e=>{
+  if(e.target.closest('button,select')){e.preventDefault();return;}
+  e.dataTransfer.setData('application/x-vd-dev',meta.type);e.dataTransfer.effectAllowed='copy';
+ };
+ insert.onclick=e=>{if(e.detail<=1)action();};
+ bindLibraryRow(el,inspect,action);
+ return el;
+}
 function renderDeviceBrowser(){
  const list=$('vdLibList'), cnt=$('vdLibCount');
  if(!list)return;
  const catFilter=(typeof LIB_UI!=='undefined'&&LIB_UI.devCat)||'all';
  const q=($('vdLibSearch')?.value||'').toLowerCase().trim();
- const allItems=DEVICE_CATALOG.filter(m=>!q||vdWorkflowMatches({name:m.name,desc:m.sub,fam:m.cat},q));
+ const allItems=browserDevices(q);
+ $('vdFxInspector').classList.add('hidden');
  const items=catFilter==='all'?allItems:allItems.filter(m=>m.cat===catFilter);
  if(cnt)cnt.textContent=String(items.length);
  list.innerHTML='';
@@ -27669,26 +27778,7 @@ function renderDeviceBrowser(){
    h.textContent=label;
    list.appendChild(h);
   }
-  for(const m of grp){
-   const el=document.createElement('div');
-   el.className='vd-lib-item';
-   el.dataset.devbrow=m.type;
-   el.draggable=true;
-   el.ondragstart=e=>{e.dataTransfer.setData('application/x-vd-dev',m.type);e.dataTransfer.effectAllowed='copy';};
-   el.innerHTML=`<div class="vd-lib-meta"><b>${esc(m.name)}</b><small title="${esc(m.sub)}">${esc(m.sub)}</small></div><span class="vd-lib-tag dev">${esc(m.cat)}</span>`;
-   el.title=`${m.name} (${m.cat}) — ${m.sub}\n${m.desc}`;
-   el.onclick=()=>{
-    const tr=P.tracks[UI.selTrack]; if(!tr)return;
-    pushHistory(); if(!Array.isArray(tr.devices))tr.devices=[];
-    const nd=makeDefaultDevice(m.type);
-    tr.devices.push(nd); _selectedDeviceId=nd.id;
-    setDockMode('chain');
-    if(playbackState.playing)restartActivePlaybackPreservingState();
-    scheduleAutosave();
-    toast('+ '+m.name+' insertado en '+tr.name);
-   };
-   list.appendChild(el);
-  }
+  for(const m of grp)list.appendChild(studioDeviceRow(m));
  };
  appendGroup('Audio FX · Procesadores de Señal', items.filter(m=>m.cat==='Audio FX'));
  appendGroup('MIDI FX · Pre-Instrumento', items.filter(m=>m.cat==='MIDI FX'));
@@ -30157,7 +30247,7 @@ function addVInstTrack(pluginId, customModel=null,{starter=false}={}){
  const pp = useDef && cfg.pluginParams ? {...makeDefaultVInstParams(pluginId,true), ...JSON.parse(JSON.stringify(cfg.pluginParams))} : makeDefaultVInstParams(pluginId);
  if(customModel && 'model' in pp) pp.model = customModel;
  const devs = useDef && Array.isArray(cfg.devices)
-  ? cfg.devices.map(d=>({...JSON.parse(JSON.stringify(d)),id:'dev_'+uid()}))
+  ? instantiateDevices(cfg.devices)
   : (pluginId==='vguitar'
    ? [makeDefaultDevice('eq8'), {...makeDefaultDevice('amp'), params:{...makeDefaultAmpParams(), ...(customModel==='psychedelic'?AMP_PRESETS['Selvatica Psicodelica']:AMP_PRESETS['Chicha Limena'])}}]
    : [makeDefaultDevice('midifx'), makeDefaultDevice('eq8'), makeDefaultDevice('comp')]);
@@ -32194,12 +32284,7 @@ function wireVInstCardEvents(host, tr){
     UI.selTrack=ti;UI.selNotes.clear();UI.selClips=new Set([c.id]);refresh();
     toast(name+' · compás '+(start+1));
    },
-   pedal:id=>{
-    if(tr.devices.some(d=>d.type===id))return toast('Ese efecto ya está en la cadena');
-    if(id!=='amp'){pushHistory();tr.devices.push(makeDefaultDevice(id));refresh();return}
-    pushHistory();tr.devices.push({...makeDefaultDevice('amp'),params:{...makeDefaultAmpParams(),...AMP_PRESETS['Clean Studio']}});
-    refresh();toast('V-Amp añadido después del amplificador de guitarra');
-   },
+   pedal:id=>insertStudioDevice(id,P.tracks.indexOf(tr),{refresh,params:id==='amp'?AMP_PRESETS['Clean Studio']:undefined}),
    load:files=>loadFilesIntoVSampler(tr,files),
    ir:async (file,slot)=>{
     try{
@@ -32989,15 +33074,12 @@ function renderPluginsInspector(){
   </div>`;
 
  $('vdPlugAudBtn').onclick = ()=>playNativeDemo('plugbrowser', _plugSelKey);
- $('vdPlugLoadBtn').onclick = async ()=>{
+ $('vdPlugLoadBtn').onclick = async e=>{
+  if(e.detail>1)return;
   stopPlugBrowserPreview();
   if(kind==='inst'){ addVInstTrack(item.id); return; }
   if(kind==='fx'){
-   const curTr = P.tracks[UI.selTrack]; if(!curTr) return;
-   pushHistory(); curTr.devices.push(makeDefaultDevice('amp')); setDockMode('chain');
-   if(playbackState.playing) restartActivePlaybackPreservingState();
-   toast('+ V-Amp & Pedalboard insertado en '+curTr.name);
-   return;
+   insertStudioDevice('amp');return;
   }
   if(dirty && $('vdPlugSaveBeforeChk')?.checked && typeof saveProjectFile==='function'){
    await saveProjectFile();
@@ -33020,7 +33102,7 @@ function renderPluginsBrowser(){
  const q = ($('vdLibSearch')?.value||'').toLowerCase().trim();
  const allInsts = VINST_CATALOG.filter(m=>!q||vdWorkflowMatches({name:m.name,desc:m.sub,fam:m.ref,genre:m.keywords},q));
  const allGrooves = REGIONAL_GROOVES.filter(g=>!q||vdWorkflowMatches(g,q));
- const ampMatchAll = (!q || vdWorkflowMatches({name:'v-amp pedalboard guitar rig spring reverb wah fuzz'},q));
+ const ampMatchAll = !q||vdWorkflowMatches({...INTERNAL_DEVICE_REGISTRY.get('amp'),genre:'guitar rig spring reverb wah fuzz'},q);
  const insts = (_plugCatFilter==='all'||_plugCatFilter==='inst') ? allInsts : [];
  const ampMatch = (_plugCatFilter==='all'||_plugCatFilter==='fx') ? ampMatchAll : false;
  const grooves = (_plugCatFilter==='all'||_plugCatFilter==='sess') ? allGrooves : [];
@@ -33061,8 +33143,7 @@ function renderPluginsBrowser(){
   el.ondragend = ()=>{ window.__vdDraggingInst = null; window.hideDropHintPill?.(); };
   el.innerHTML = `<div class="vd-lib-sil">${plugSilhouetteSvg(m.id,13)}</div><div class="vd-lib-meta"><b>${esc(m.name)}</b><small>${esc(m.ref)} · Instrumento</small></div><span class="vd-lib-tag plugin">${esc(m.badge)}</span>`;
   el.title = m.desc + ' (Clic inspecciona · Doble clic crea pista · Arrastra a pista para cargar o reemplazar)';
-  el.onclick = ()=>{ _plugSelKey = key; renderPluginsBrowser(); };
-  el.ondblclick = ()=>addVInstTrack(m.id);
+  bindLibraryRow(el,()=>inspectLibraryRow(el,key),()=>addVInstTrack(m.id));
   list.appendChild(el);
  }
  // 2) V-Amp & Pedalboard Audio FX
@@ -33071,21 +33152,7 @@ function renderPluginsBrowser(){
   hdr.className = 'vd-dev-sec-hdr';
   hdr.textContent = 'Audio FX · Amp & Pedalboard';
   list.appendChild(hdr);
-  const el = document.createElement('div');
-  el.className = 'vd-lib-item' + (_plugSelKey==='amp'?' active':'');
-  el.dataset.devbrow = 'amp';
-  el.draggable = true;
-  el.ondragstart = e=>{e.dataTransfer.setData('application/x-vd-dev','amp');e.dataTransfer.effectAllowed='copy';};
-  el.innerHTML = `<div class="vd-lib-sil">${plugSilhouetteSvg('amp',13)}</div><div class="vd-lib-meta"><b>V-Amp &amp; Pedalboard</b><small>6 etapas · Rig de guitarra</small></div><span class="vd-lib-tag dev">AUDIO FX</span>`;
-  el.title = 'Clic para inspeccionar y escuchar · Doble clic o arrastra a tu pista';
-  el.onclick = ()=>{ _plugSelKey = 'amp'; renderPluginsBrowser(); };
-  el.ondblclick = ()=>{
-   const tr = P.tracks[UI.selTrack]; if(!tr)return;
-   pushHistory(); tr.devices.push(makeDefaultDevice('amp')); setDockMode('chain');
-   if(playbackState.playing)restartActivePlaybackPreservingState();
-   toast('+ V-Amp & Pedalboard insertado en '+tr.name);
-  };
-  list.appendChild(el);
+  list.appendChild(studioDeviceRow(INTERNAL_DEVICE_REGISTRY.get('amp'),true));
  }
  // 3) Full Regional Multi-Track Templates
  if(grooves.length){
@@ -33101,8 +33168,10 @@ function renderPluginsBrowser(){
   el.dataset.vgroove = g.id;
   el.innerHTML = `<div class="vd-lib-sil">${plugSilhouetteSvg('sess',13)}</div><div class="vd-lib-meta"><b>${esc(g.name)}</b><small>${g.bpm} BPM · ${NOTE_NAMES[g.root]} ${g.scale}</small></div><span class="vd-lib-tag groove">SESSION</span>`;
   el.title = 'Clic para inspeccionar pistas y escuchar loop · Doble clic o "Abrir sesión" carga';
-  el.onclick = ()=>{ _plugSelKey = key; renderPluginsBrowser(); };
-  el.ondblclick = ()=>$('vdPlugLoadBtn')?.click();
+  bindLibraryRow(el,()=>inspectLibraryRow(el,key),()=>{
+   if(_plugSelKey!==key)inspectLibraryRow(el,key);
+   $('vdPlugLoadBtn')?.click();
+  });
   list.appendChild(el);
  }
  renderPluginsInspector();
@@ -33422,12 +33491,12 @@ const MASTER_DEVICE_TYPES={
   ...(['multidyn','transient'].includes(type)?[['bandsCount','Bandas',type==='multidyn'?2:1,6,1]]:[]),
   ...dynamicsFields[type].map(([id,label,min,max,,unit,step])=>[id,label+unit,min,max,step])]}])),
  eq8:{name:'EQ Eight',fields:[]},
- comp:{name:'Glue Comp',fields:[['threshold','Umbral (dB)',-50,0,1],['ratio','Ratio',1.2,20,.2],['attack','Attack (ms)',.5,250,.5],['release','Release (ms)',10,1500,5],['makeup','Makeup (dB)',-12,24,1],['mix','Mix (%)',0,100,1],
+ comp:{name:'V-Compressor',fields:[['threshold','Umbral (dB)',-50,0,1],['ratio','Ratio',1.2,20,.2],['attack','Attack (ms)',.5,250,.5],['release','Release (ms)',10,1500,5],['makeup','Makeup (dB)',-12,24,1],['mix','Mix (%)',0,100,1],
   ['lookahead','Lookahead (ms)',0,20,1],['scHpf','HPF del detector',20,1000,1],['knee','Knee',0,30,.5],
   ...glueAdvanceFields.map(([id,label,min,max,,unit,step])=>[id,label+' '+unit,min,max,step])]},
- mb:{name:'Multiband 3B',fields:[['lowG','Graves (dB)',-18,12,.5],['midG','Medios (dB)',-18,12,.5],['highG','Agudos (dB)',-18,12,.5],['lowD','Drive graves',0,24,.5],['midD','Drive medios',0,24,.5],['highD','Drive agudos',0,24,.5]]},
+ mb:{name:'V-Multiband Drive',fields:[['lowG','Graves (dB)',-18,12,.5],['midG','Medios (dB)',-18,12,.5],['highG','Agudos (dB)',-18,12,.5],['lowD','Drive graves',0,24,.5],['midD','Drive medios',0,24,.5],['highD','Drive agudos',0,24,.5]]},
  sat:{name:'Saturator',fields:[['drive','Drive (dB)',0,24,.5],['wet','Mix (%)',0,100,1],['outDb','Nivel (dB)',-18,12,.5]]},
- trans:{name:'Transient Shaper',fields:[['attack','Attack (%)',-100,100,1],['sustain','Sustain (%)',-100,100,1],['mix','Mix (%)',0,100,1]]}
+ trans:{name:'V-Transient · Classic',fields:[['attack','Attack (%)',-100,100,1],['sustain','Sustain (%)',-100,100,1],['mix','Mix (%)',0,100,1]]}
 };
 function masterDeviceList(devices){
  return Array.isArray(devices)?devices.filter(x=>x&&Object.hasOwn(MASTER_DEVICE_TYPES,x.type)).slice(0,8):[];
@@ -34895,7 +34964,11 @@ function buildTemplate(kind='dnb'){
    serumStates[tr.id]=makeSerumPreset(tr.parameterPresetId);
   }
   if(!Array.isArray(tr.devices))tr.devices=defaultDevicesForKind(tr.kind,i===1?'reese':'');
-  if(kind==='empty'&&tr.kind==='serum')for(const d of tr.devices)if(d.type!=='midifx')d.on=false;
+  if(kind==='empty'){
+   if($('vdTrackProfile')?.value==='custom'&&tr.kind==='serum'){
+    for(const d of tr.devices)if(d.type!=='midifx')d.on=false;
+   }else cleanNewTrack(tr);
+  }
   if(tr.instFolded===undefined)tr.instFolded=false;
  });
  return {
@@ -44371,6 +44444,9 @@ function cleanNewTrack(tr){
 }
 function getSavedDefaultTrackCfg(kind){
  if(['clean','factory'].includes($('vdTrackProfile')?.value))return null;
+ return getSavedDefaultTrackCfgRaw(kind);
+}
+function getSavedDefaultTrackCfgRaw(kind){
  try{const r=localStorage.getItem('vd_default_track_'+kind);return r?JSON.parse(r):null;}catch{return null;}
 }
 function saveTrackAsDefault(ti){
@@ -44384,7 +44460,10 @@ function saveTrackAsDefault(ti){
   serumState:(tr.kind==='serum'&&P.serumStates?.[tr.id])?JSON.parse(JSON.stringify(P.serumStates[tr.id])):null,
   devices:(tr.devices||[]).map(d=>({type:d.type,on:d.on,dspVersion:d.dspVersion,params:JSON.parse(JSON.stringify(d.params||{}))}))
  };
- try{localStorage.setItem('vd_default_track_'+tr.kind, JSON.stringify(cfg));}catch{}
+ try{localStorage.setItem('vd_default_track_'+tr.kind, JSON.stringify(cfg));}
+ catch{return toast('No se pudo guardar la pista predeterminada');}
+ const profile=$('vdTrackProfile');
+ if(profile){profile.value='custom';profile.dispatchEvent(new Event('change'));}
  toast('Guardada "'+tr.name+'" como pista '+tr.kind.toUpperCase()+' por defecto');
 }
 function recolorTrack(ti, hex, applyToClips=false){
@@ -44632,11 +44711,12 @@ function performAtomicInstrumentLoad(ti,spec,opts={}){
   tr.pluginParams=typeof makeDefaultVInstParams==='function'?makeDefaultVInstParams(pid):{};
   if(spec.model&&'model' in tr.pluginParams)tr.pluginParams.model=spec.model;
   if(!Array.isArray(tr.devices))tr.devices=defaultDevicesForKind('midi');
-  if(wasEmpty&&pid==='vguitar'&&!tr.devices.some(d=>d.type==='amp')&&typeof makeDefaultAmpParams==='function'){
+  if(wasEmpty&&$('vdTrackProfile')?.value!=='clean'&&pid==='vguitar'&&!tr.devices.some(d=>d.type==='amp')&&typeof makeDefaultAmpParams==='function'){
    tr.devices.push({...makeDefaultDevice('amp'),params:{...makeDefaultAmpParams(),...AMP_PRESETS['Chicha Limena']}});
   }
   if(wasEmpty||/^MIDI ·|^(?:Serum 2|Vigilio Synth)|^Drum Rack|^V-/i.test(prevName))tr.name=meta?.name||spec.label||pid;
  }
+ if(opts.newTrack)cleanNewTrack(tr);
  tr.frozen=false; delete tr.frozenAssetIds;
  for(const k of [...UI.serumAudioCache.keys()])if(k.startsWith(tr.id+':'))UI.serumAudioCache.delete(k);
  _loadedSerumTrackId=null;
@@ -44664,7 +44744,7 @@ function loadInstrumentIntoTrack(ti,spec,opts={}){
   }else{
    UI.selClips.clear();
   }
-  return performAtomicInstrumentLoad(idx,spec,{...opts,noHistory:true});
+  return performAtomicInstrumentLoad(idx,spec,{...opts,noHistory:true,newTrack:true});
  }
  const tr=P.tracks[ti];
  if(tr.kind==='audio'||tr.kind==='bus'){toast('Incompatible con pista '+tr.kind.toUpperCase());return false;}
@@ -44694,8 +44774,8 @@ function addTrack(kind='serum',{skipHistory=false,skipClip=false,batch=false}={}
  const idx=P.tracks.length, col=apNewTrackColor(idx), id='tr_'+uid();
  const cfg=getSavedDefaultTrackCfg(kind);
  const nm=kind==='drum'?'Drum Rack '+(idx+1):kind==='audio'?'Audio '+(idx+1):kind==='bus'?'Grupo Bus '+(idx+1):kind==='midi'?'MIDI · '+(idx+1):'Vigilio Synth · '+(idx+1);
- const devs=cfg?.devices?cfg.devices.map(d=>({...JSON.parse(JSON.stringify(d)),id:'dev_'+uid()})):defaultDevicesForKind(kind);
- if(!cfg&&(kind==='midi'||kind==='serum'))for(const d of devs)if(d.type!=='midifx')d.on=false;
+ const devs=Array.isArray(cfg?.devices)?instantiateDevices(cfg.devices):defaultDevicesForKind(kind);
+ if(!cfg&&$('vdTrackProfile')?.value==='custom'&&(kind==='midi'||kind==='serum'))for(const d of devs)if(d.type!=='midifx')d.on=false;
  P.tracks.push({id,name:nm,kind,color:cfg?.color||col,vol:cfg?.vol??0.86,pan:cfg?.pan??0,mute:false,solo:false,arm:kind!=='bus',busId:null,sendA:cfg?.sendA??defaultSend({kind},'A'),sendB:cfg?.sendB??defaultSend({kind},'B'),cutoff:cfg?.cutoff??18000,eqLow:0,eqMid:0,eqHigh:0,scSource:null,scDepth:0,autoOpen:false,devices:devs,instFolded:false,automation:{vol:[],pan:[],cutoff:[],sendA:[],sendB:[]}});
  cleanNewTrack(P.tracks[idx]);
  if(kind==='drum')P.drumRacks[id]=makeDefaultDrumRack();
@@ -47148,10 +47228,7 @@ function renderTrackHeads(viewReady=false){
    if(instSpec){loadInstrumentIntoTrack(ti,instSpec);return;}
    const devType=e.dataTransfer.getData('application/x-vd-dev');
    if(devType){
-    pushHistory(); const tr=P.tracks[ti]; if(!Array.isArray(tr.devices))tr.devices=[];
-    const nd=makeDefaultDevice(devType); tr.devices.push(nd); selectTrack(ti); setDockMode('chain');
-    if(playbackState.playing)restartActivePlaybackPreservingState();
-    toast('+ '+devType.toUpperCase()+' soltado en '+tr.name); return;
+    insertStudioDevice(devType,ti);return;
    }
    const fromStr=e.dataTransfer.getData('application/x-vd-track');
    if(fromStr!==''&&+fromStr!==ti){
@@ -48904,7 +48981,7 @@ function wireArrEvents(){
    items.push({label:(P.tracks[ti].autoOpen?'Ocultar':'Mostrar')+' Automatización',key:'A',run:()=>{P.tracks[ti].autoOpen=!P.tracks[ti].autoOpen;drawAll();}});
    items.push({label:'Zoom a la Selección',key:'Z',run:()=>zoomToArrSelection()});
    items.push({label:'Ajustar Vista (Zoom Fit)',key:'W',run:()=>$('vdZoomFitBtn')?.click()});
-   items.push({label:'Insertar EQ Eight en pista',run:()=>{pushHistory();P.tracks[ti].devices.push(makeDefaultDevice('eq8'));setDockMode('chain');}});
+   items.push({label:'Insertar EQ Eight en pista',run:()=>insertStudioDevice('eq8',ti)});
    items.push({label:'Opciones de Pista…',run:()=>openTrackMenu(e,ti)});
   }
   showContextMenu(e,items);
@@ -48951,9 +49028,7 @@ function wireArrEvents(){
   }
   const devT=e.dataTransfer?.getData('application/x-vd-dev');
   if(devT){
-   const ti=rawTi>=0?rawTi:UI.selTrack, tr=P.tracks[ti];
-   if(tr){pushHistory();if(!Array.isArray(tr.devices))tr.devices=[];tr.devices.push(makeDefaultDevice(devT));selectTrack(ti);setDockMode('chain');toast('+ '+devT.toUpperCase()+' en '+tr.name);}
-   return;
+   insertStudioDevice(devT,rawTi>=0?rawTi:UI.selTrack);return;
   }
   const libId=e.dataTransfer?.getData('text/vigilio-lib')||e.dataTransfer?.getData('application/x-vd-lib')||window.__vdDraggingLib||'';
   const aid=e.dataTransfer?.getData('application/x-vd-asset')||window.__vdDraggingAsset||'';
@@ -51244,7 +51319,7 @@ function renderSession(){
    const instSpec=parseDraggedInstrumentSpec(e.dataTransfer);
    if(instSpec){loadInstrumentIntoTrack(ti,instSpec);renderSession();return;}
    const devT=e.dataTransfer.getData('application/x-vd-dev');
-   if(devT){pushHistory();P.tracks[ti].devices.push(makeDefaultDevice(devT));selectTrack(ti);setDockMode('chain');toast('+ '+devT.toUpperCase()+' en '+P.tracks[ti].name);return;}
+   if(devT){insertStudioDevice(devT,ti);return;}
    const editable=vdLibraryDropItem(e.dataTransfer);
    if(editable){
     LIB_UI.dragEditable=null;
@@ -52716,7 +52791,6 @@ const VD_HELP={
  record:['Grabar Audio (Micrófono)','Graba entrada real de micrófono o interfaz directo a un Audio Clip en tu pista armada.','','Activa el botón ● Arm en la pista de audio destino.'],
  loop:['Modo Loop','Repite continuamente entre Loop Start y Loop End.','Ctrl + L',''],
  metro:['Metrónomo','Marca pulsos fuertes y débiles durante la reproducción o grabación.','',''],
- precount:['Pre-cuenta','Añade un compás de cuenta antes de iniciar grabación.','',''],
  bpm:['Tempo (BPM)','Ajusta la velocidad global del proyecto (40–240 BPM) y sincroniza automáticamente Vigilio Synth y clips en Warp.','',''],
  timesig:['Compás','Alterna métrica entre 4/4, 3/4 y 6/8.','',''],
  snap:['Rejilla / Imán (Snap)','Define el paso magnético al arrastrar clips (1 Bar hasta 1/32, u OFF). Mantén Alt al arrastrar para desactivarlo temporalmente.','Mantener Alt',''],
@@ -52753,12 +52827,12 @@ const VD_HELP={
  refAB:['Reference Player A/B','Carga un track comercial WAV/MP3 y alterna al instante entre Tu Mezcla y la Referencia con nivel equilibrado.','Clic / Carga',''],
  splitMix:['Split Mixer (Modo Ableton)','Muestra u oculta una tira de mezclador compacta debajo del Arrangement sin cambiar de vista.','Ctrl+Alt+M',''],
  dockClipTab:['Clip View (Piano Roll / Audio)','Muestra el editor de notas MIDI o forma de onda Audio del clip seleccionado.','Shift+Tab',''],
- dockChainTab:['Device Chain Horizontal','Muestra la cadena de efectos side-by-side de la pista: MIDI FX → Instrumento → EQ Eight → Glue Comp → Saturator.','Shift+Tab',''],
+ dockChainTab:['Device Chain Horizontal','Muestra la cadena de efectos side-by-side de la pista: MIDI FX → Instrumento → EQ Eight → V-Compressor → Saturator.','Shift+Tab',''],
  dockExpand:['Altura del Panel Inferior','Alterna altura Normal o Alta para editar EQ Eight y Vigilio Synth sin cortes ni scroll apretado.','Ctrl+Alt+L',''],
- deviceChain:['Cadena de Dispositivos (Rack)','Usa ⏻ para Bypass, ▼/▶ para plegar verticalmente a 38 px y ◀/▶ para cambiar orden de procesamiento.','0 / Shift+Tab',''],
- addDevice:['Insertar Dispositivo','Inserta MIDI FX, EQ Eight, Glue Comp, Saturator, Transient Shaper, Multiband 3B o Track Utility al final de la cadena.','Clic',''],
+ deviceChain:['Cadena de Dispositivos (Rack)','En la biblioteca, un clic inspecciona. Doble clic, Intro, + o arrastrar inserta una instancia. Usa ⏻ para Bypass, ▼/▶ para plegar verticalmente a 38 px y ◀/▶ para cambiar orden de procesamiento.','0 / Shift+Tab',''],
+ addDevice:['Insertar Dispositivo','Inserta MIDI FX, EQ Eight, V-Compressor, Saturator, V-Transient, V-Multiband Drive o Track Utility al final de la cadena.','Clic',''],
  eqEight:['EQ Eight Paramétrico (M/S + Audición)','Arrastra nodos del gráfico, usa rueda del ratón para Q, alterna Stereo/Mid-Side y pulsa Solo para auditar la banda aislada.','Rueda=Q',''],
- glueComp:['Glue Comp + Medidor GR','Comprime transientes o pega buses con mezcla paralela Dry/Wet y medidor de reducción de ganancia (barra ámbar).','',''],
+ glueComp:['V-Compressor + Medidor GR','Comprime transientes o pega buses con mezcla paralela Dry/Wet y medidor de reducción de ganancia (barra ámbar).','',''],
  saturator:['Saturator WaveShaper + Auto-Gain','Añade armónicos con 5 curvas y Equal-Loudness A/B para comparar color sin engaño de volumen.','',''],
  transient:['Transient Shaper','Realza o suaviza ataque de batería y cuerpo sustain sin comprimir la dinámica global.','',''],
  multiband:['Multiband Shaper (3 Bandas)','Separa Low, Mid y High con crossovers ajustables y botones Solo por banda.','',''],
@@ -52775,13 +52849,13 @@ const VD_HELP={
  prDraw:['Modo Lápiz (Draw)','Un clic dibuja una nota. Arrastra para pintar varias. La primera nota crea el clip en el cursor si hay espacio libre.','B','En Selección, usa doble clic.'],
  dev_resonance:['V-Resonance','Localiza picos sobre el entorno y reduce su nivel sin separar el estéreo. Limita la zona y verifica con Delta.','',''],
  dev_eq8:['Insertar EQ Eight','Añade un ecualizador paramétrico de 8 bandas con modo Stereo/Mid-Side y escucha aislada.','',''],
- dev_comp:['Insertar Glue Comp','Añade un compresor bus/pista con mezcla paralela Dry/Wet y medidor GR en vivo.','',''],
+ dev_comp:['Insertar V-Compressor','Añade un compresor bus/pista con mezcla paralela Dry/Wet y medidor GR en vivo.','',''],
  dev_gate:['Insertar Gate / Expander','Reduce ruido entre golpes o frases. Ajusta la histéresis, Hold y la anticipación. Mantén SC para revisar la señal de control.','',''],
- dev_deesser:['Insertar De-Esser / Dyn EQ','Sigue las sibilancias en una banda selectiva o regula la señal completa. Mantén Delta para oír la diferencia.','',''],
+ dev_deesser:['Insertar V-De-Esser','Sigue las sibilancias en una banda selectiva o regula la señal completa. Mantén Delta para oír la diferencia.','',''],
  dev_sat:['Insertar Saturator','Añade distorsión armónica WaveShaper con 5 curvas y Equal-Loudness A/B.','',''],
  dev_trans:['Insertar Transient Shaper','Añade modelador de transientes (Attack Punch / Sustain Body / Snap Freq).','',''],
  dev_trackfx:['Insertar Track Delay & Space','Delay ping-pong estéreo y reverb de sala insertable directamente en la cadena de pista.','',''],
- dev_mb:['Insertar Multiband 3B','Añade divisor multibanda Low/Mid/High con crossovers y botones Solo.','',''],
+ dev_mb:['Insertar V-Multiband Drive','Añade divisor multibanda Low/Mid/High con crossovers y botones Solo.','',''],
  dev_util:['Insertar Track Utility','Añade control de ganancia, anchura M/S, Mono, Bass Mono y fase Ø L/R.','',''],
  dev_midifx:['Insertar MIDI FX','Añade Scale Quantize, Chord Generator y Arpegiador antes del instrumento.','',''],
  topbar:['Barra Superior de Transporte','Controla proyecto, importación/exportación, Play/Stop/Rec, BPM, Loop, REF A/B, LUFS y ayuda.','',''],
@@ -52832,24 +52906,15 @@ const VD_HELP={
  pianoKeys:['Teclado del Piano Roll','La tónica verde y la línea horizontal se repiten en cada octava. Resaltar marca la escala. Pulsa una tecla para escuchar la nota con los MIDI FX de la pista.','',''],
  pianoRoll:['Rejilla de Notas MIDI','Clic dibuja nota, arrastra para mover o estirar, doble clic borra. Pulsa B para modo lápiz continuo.','B / Ctrl+U / Ctrl+A',''],
  plugExplorer:['Explorador de Plugins y Sesiones','Filtra entre Instrumentos, Efectos y Sesiones. Selecciona para inspeccionar y usar Escuchar antes de cargar en tu proyecto.','',''],
- ampPedalboard:['V-Amp & Pedalboard (Ruta en Serie)','Wah (+ Q) → Fuzz 60s → Phaser 4S → Twin/JC/Tweed + Cab 2×12 → Spring Reverb → Tape Echo con comparación Eq-Lvl.','',''],
- vinst_vguitar:['V-Chicha Guitar','Mástil clicable, pastillas Neck/N+M/Bridge, caja española Nylon, Punteo/Rasgueo, receta interactiva y teclado compartido en pista.','',''],
  vinst_vguitarpro:['V-Guitar Pro','Prueba una frase, edita el rasgueo o coloca una nota en la tablatura.','',''],
  vinst_vpiano:['V-Piano','Elige un piano, ajusta su respuesta y prueba la frase. Dibuja los pedales con CC64, CC66 y CC67.','',''],
  vinst_vorchestra:['V-Orchestral Strings · Cuerdas','Elige solista o sección. Toca notas seguidas para ligar o deslizar. Art en Piano Roll elige el gesto por nota. CC2 controla la presión del arco.','',''],
  vinst_vwoodwinds:['V-Woodwinds · Maderas','Toca en tono de concierto. Cambia el instrumento y prueba el soplo con CC2. En Piano Roll elige Art para alternar trinos, legato y ataques cortos.','',''],
  vinst_vbrass:['V-Brass · Metales','Selecciona un metal y toca a altura de concierto. En Piano Roll elige Art por nota. Dibuja CC2 para cambiar el soplo y CC11 para nivel. CC1 controla vibrato, CC74 brillo y Bend ±2 semitonos. El registro naranja es orientativo.','',''],
- vinst_vwinds:['V-Andes Winds (Quena / Zampoña)','Silueta viva de digitación o tubos trenzados Ira/Arca + teclado compartido con pulsación sostenida real.','',''],
- vinst_vstrings:['V-Andes Strings (Charango / Arpa)','5 órdenes dobles de Charango o tablero de 2 manos del Arpa Andina sincronizado al teclado de pista.','',''],
- vinst_vkeys:['V-Cumbia Keys','Abre la galería para elegir un modelo. En Organ, Tiradores separa los cinco registros y Clásico recupera el timbre anterior. Los ajustes de síntesis se aplican a la siguiente nota.','',''],
- vinst_vbass:['V-Latin Bass','Balance interactivo Neck ↔ Bridge, Sub Lock y teclado directo a la pista de bajo.','',''],
- vinst_vperc:['V-Percussion Engine (16 Pads)','Dispara o edita grooves separados (Escuchar groove vs + Clip nuevo vs Reemplazar clip) sin sobrescribir clips por accidente.','',''],
- vinst_vsampler:['V-Sampler Engine Pro','Alterna Rápida (onda + asas de loop), Mapa (Nota×Vel) y Sonido (ADSR+Filtro) con diagnóstico de zona/RR activo.','',''],
  drumInspector:['Inspector de Pad','Cambia de kit (DnB/House/Halftime), carga un WAV al pad o ajusta Pitch, Decay, Level y Pan.','',''],
  clipReverse:['Invertir Audio (Reverse)','Reproduce la forma de onda del clip hacia atrás de forma no destructiva.','R',''],
  clipWarp:['Warp a BPM','Sincroniza la velocidad del Audio Clip con el tempo maestro del proyecto y habilita Marcadores Warp + Modos por material.','',''],
  rack:['Parallel FX Rack & Macros M1–M4','Divide la señal de la pista en hasta 8 cadenas paralelas independientes y asigna las 4 perillas Macro para controlar múltiples efectos a la vez.','+ Parallel Rack',''],
- compTakes:['Loop Comping multi-región','Graba varias tomas en bucle y selecciona en las celdas T1/T2 qué interpretación suena en cada frase con crossfade automático.','',''],
  clipNorm:['Normalizar a −0.3 dBFS','Calcula y ajusta la ganancia del clip para llevar su pico máximo a −0.3 dB sin recorte.','',''],
  exportClip:['Exportar Clip WAV','Descarga el audio de este clip como archivo WAV estándar listo para otro DAW.','',''],
  'serum.audio':['Motor de Audio Vigilio Synth','Inicializa o reanuda el motor Web Audio del sintetizador Vigilio Synth.','',''],
@@ -52866,16 +52931,16 @@ const VD_HELP={
  drumSteps:['Drum Rack: 16 Pads y 16 Steps','Edita el sonido en 16 Pads, programa el clip en 16 Steps o abre ambas vistas con Pads + Pasos.','',''],
  freeze:['Freeze / Unfreeze Pista','Congela la pista Serum o Instrumento Nativo a audio en memoria para ahorrar CPU y descongélala cuando quieras volver a editar MIDI.','',''],
  dev_amp:['Insertar V-Amp & Pedalboard','Añade Wah/Auto-Wah, Fuzz 60s, Phaser 4-Stage, Amp+Cab 2×12, Spring Reverb y Tape Echo a la cadena FX.','',''],
- ampPedalboard:['V-Amp & Pedalboard (Estilo Guitar Rig)','Rack modular de guitarra para Chicha Peruana, Cumbia Selvática (Niña Chay) y Trujillo Clean. Activa pedales y elige presets al instante.','',''],
- pluginsScope:['Plugins Nativos & Sesiones Regionales','Explora los 7 Instrumentos Nativos (Guitarra Chicha, Quena/Zampoña, Charango/Arpa, M1/Triton Keys, Bajo, Percusión, V-Sampler), V-Amp Pedalboard y 4 plantillas completas.','',''],
+ ampPedalboard:['V-Amp & Pedalboard (Estilo Guitar Rig)','Rack modular de guitarra para Chicha Peruana, Cumbia Selvática (Niña Chay) y Trujillo Clean. Activa pedales y elige presets al instante. Wah (+ Q) → Fuzz 60s → Phaser 4S → Twin/JC/Tweed + Cab 2×12 → Spring Reverb → Tape Echo con comparación Eq-Lvl.','',''],
+ pluginsScope:['Instrumentos y sesiones','Explora instrumentos nativos, V-Amp y plantillas regionales. Haz clic para inspeccionar, doble clic para cargar o arrastra a una pista.','',''],
  addNativeInst:['Instrumentos Nativos (Chicha / Andino / Cumbia)','Crea en un clic pistas de Guitarra Chicha, Vientos Andinos, Charango/Arpa, KORG M1/Triton Keys, Latin Bass, Percusión 16 articulaciones o V-Sampler WAV.','',''],
- vinst_vguitar:['V-Chicha Guitar (Waveguide + Strat 60s + Española)','5 modelos de guitarra (Clean, Chicha con Auto-Tremolo, Psicodélica, Muted y Española Nylon) con selector de pastillas y strum en cascada.','',''],
- vinst_vwinds:['V-Andes Winds (Quena · Zampoña · Quenacho · Antara · Toyo)','Vientos andinos con ataque de caña Chiff, aire Breath, vibrato retardado, Glide andino, Trino Huayno y Trenzado Ira/Arca estéreo.','',''],
- vinst_vstrings:['V-Andes Strings (Charango 5 Órdenes + Arpa Andina)','Charango con doble cuerda y rasgueo automático (Huayno/Repique/Cumbia) + Arpa Andina con split de 2 manos y glissando pentatónico.','',''],
+ vinst_vguitar:['V-Chicha Guitar (Waveguide + Strat 60s + Española)','5 modelos de guitarra (Clean, Chicha con Auto-Tremolo, Psicodélica, Muted y Española Nylon) con selector de pastillas y strum en cascada. Mástil clicable, pastillas Neck/N+M/Bridge, caja española Nylon, Punteo/Rasgueo, receta interactiva y teclado compartido en pista.','',''],
+ vinst_vwinds:['V-Andes Winds (Quena · Zampoña · Quenacho · Antara · Toyo)','Vientos andinos con ataque de caña Chiff, aire Breath, vibrato retardado, Glide andino, Trino Huayno y Trenzado Ira/Arca estéreo. Silueta viva de digitación o tubos trenzados Ira/Arca + teclado compartido con pulsación sostenida real.','',''],
+ vinst_vstrings:['V-Andes Strings (Charango 5 Órdenes + Arpa Andina)','Charango con doble cuerda y rasgueo automático (Huayno/Repique/Cumbia) + Arpa Andina con split de 2 manos y glissando pentatónico. 5 órdenes dobles de Charango o tablero de 2 manos del Arpa Andina sincronizado al teclado de pista.','',''],
  vinst_vkeys:['V-Cumbia Keys','Abre la galería para elegir un modelo. En Organ, Tiradores separa los cinco registros y Clásico recupera el timbre anterior. Los ajustes de síntesis se aplican a la siguiente nota.','',''],
- vinst_vbass:['V-Latin Bass (Jazz Bass Finger · Pick · Synth)','Bajo eléctrico con balance de pastillas Neck↔Bridge, ataque de púa cumbiero, Synth Bass Villera y Sub Lock mono.','',''],
- vinst_vperc:['V-Percussion Engine (16 Articulaciones + Round-Robin)','Güiro de 3 golpes, Timbales + Cáscara, Congas Open/Slap/Mute, Bongó, Cowbell, Maracas, Bombo Andino y Chajchas con grooves listos.','',''],
- vinst_vsampler:['V-Sampler Engine (Multisampler estilo Kontakt)','Carga tus propios WAV locales (auto-mapea nota, velocity y Round-Robin por nombre) o usa los bancos starter con ADSR y filtro LPF.','',''],
+ vinst_vbass:['V-Latin Bass (Jazz Bass Finger · Pick · Synth)','Bajo eléctrico con balance de pastillas Neck↔Bridge, ataque de púa cumbiero, Synth Bass Villera y Sub Lock mono. Balance interactivo Neck ↔ Bridge, Sub Lock y teclado directo a la pista de bajo.','',''],
+ vinst_vperc:['V-Percussion Engine (16 Articulaciones + Round-Robin)','Güiro de 3 golpes, Timbales + Cáscara, Congas Open/Slap/Mute, Bongó, Cowbell, Maracas, Bombo Andino y Chajchas con grooves listos. Dispara o edita grooves separados (Escuchar groove vs + Clip nuevo vs Reemplazar clip) sin sobrescribir clips por accidente.','',''],
+ vinst_vsampler:['V-Sampler Engine (Multisampler estilo Kontakt)','Carga tus propios WAV locales (auto-mapea nota, velocity y Round-Robin por nombre) o usa los bancos starter con ADSR y filtro LPF. Alterna Rápida (onda + asas de loop), Mapa (Nota×Vel) y Sonido (ADSR+Filtro) con diagnóstico de zona/RR activo.','',''],
  andesLib:['Samples Andino / Chicha / Cumbia (24 Recetas)','24 samples curados de Chicha Peruana, Cumbia Selvática, Trujillo, Huayno, Boliviana y Cumbia Argentina con preescucha, receta editable, + Timeline y WAV 48k/24b.','','Para el pack completo de 120 WAVs + 12 MIDI usa Mi Carpeta → VIGILIO_CHICHA_CUMBIA_HUAYNO_PACK.'],
  detailStrip:['Barra de Detalle y Dispositivos (Ableton Live 12)','Muestra la pista/clip activo (clic abre Piano Roll) y todos sus dispositivos en píldoras rápidas: clic enfoca el dispositivo, doble clic aplica Bypass (0).','Shift + Tab','Siempre visible incluso al plegar el panel inferior.'],
  clipRepeat:['Repetir clip','Cambia entre escuchar una vez y repetir el tramo seleccionado. El loop del proyecto se mantiene intacto.','',''],
@@ -56138,7 +56203,11 @@ function wireAllUI(){
  });
  const creationProfile=$('vdTrackProfile');
  if(creationProfile){
-  try{const value=localStorage.getItem('vd_track_profile');if(['custom','clean','factory'].includes(value))creationProfile.value=value;}catch{}
+  try{
+   const value=localStorage.getItem('vd_track_profile');
+   if(['custom','clean','factory'].includes(value))creationProfile.value=value;
+   else if(['serum','audio','midi','drum','bus','vinst'].some(kind=>getSavedDefaultTrackCfgRaw(kind)))creationProfile.value='custom';
+  }catch{}
   creationProfile.onchange=()=>{try{localStorage.setItem('vd_track_profile',creationProfile.value);}catch{}};
  }
  function openReferenceLab(){
@@ -56711,30 +56780,76 @@ const FX_CHAIN_PRESETS = {
  ]
 };
 
-function getCustomFxChains(){
- try{return JSON.parse(localStorage.getItem('vd_fx_chains')||'{}');}catch{return {};}
+// Keep the v260 map intact for backups and older clients. Namespace at the library boundary.
+function getCustomFxChains(strict=false){
+ try{
+  const all=JSON.parse(localStorage.getItem('vd_fx_chains')??'{}');
+  if(all&&typeof all==='object'&&!Array.isArray(all))return all;
+ }catch{}
+ return strict?null:{};
+}
+function fxChainEntries(){
+ const custom=getCustomFxChains();
+ return [
+  ...Object.keys(FX_CHAIN_PRESETS).map(name=>({id:'factory:'+name,name,label:'Fábrica · '+name,user:false})),
+  ...Object.keys(custom).filter(name=>Array.isArray(custom[name])).map(name=>({id:'user:'+name,name,label:'Mi cadena · '+name,user:true}))
+ ];
+}
+function instantiateDevices(source){
+ const list=structuredClone(source);
+ for(const d of list){
+  d.id='dev_'+uid();
+  if(d.type==='rack')for(const branch of d.params.chains||[]){
+   branch.id='ch_'+uid();
+   for(const nested of branch.devices||[])nested.id='dev_'+uid();
+  }
+ }
+ return list;
 }
 async function saveTrackFxChainPreset(){
  const tr=P.tracks[UI.selTrack]; if(!tr||!tr.devices?.length)return toast('No hay dispositivos en esta pista');
  const nm=await window.vdDialog.prompt({title:'Guardar cadena FX',subtitle:`${tr.name} · ${tr.devices.length} dispositivo(s)`,label:'Nombre para guardar esta cadena FX',value:`${tr.name} Chain`.slice(0,28),maxLength:28,icon:'layers',confirmText:'Guardar cadena'});
- if(!nm)return;
- const all=getCustomFxChains();
- all[nm.trim().slice(0,28)]=JSON.parse(JSON.stringify(tr.devices.map(d=>({type:d.type,on:d.on,folded:false,params:d.params}))));
- try{localStorage.setItem('vd_fx_chains',JSON.stringify(all));}catch{}
- toast('Cadena FX guardada: '+nm.trim());
+ const name=nm?.trim();
+ if(!name)return;
+ if(name.length>28||['__proto__','prototype','constructor'].includes(name))return toast('Elige otro nombre de hasta 28 caracteres');
+ const all=getCustomFxChains(true);
+ if(!all)return toast('No se puede leer la biblioteca FX. Se conservaron los datos originales.');
+ if(tr.devices.length>64||(!Object.hasOwn(all,name)&&Object.keys(all).length>=256))return toast('Límite de biblioteca · 256 cadenas de hasta 64 dispositivos');
+ if(Object.hasOwn(all,name)){
+  const ok=await window.vdDialog.confirm({title:'Reemplazar mi cadena',message:name,confirmText:'Reemplazar'});
+  if(!ok)return;
+ }
+ const current=getCustomFxChains(true);
+ if(!current||JSON.stringify(current[name])!==JSON.stringify(all[name]))return toast('La biblioteca cambió. Vuelve a guardar.');
+ current[name]=tr.devices.map(({type,on,params,dspVersion})=>({type,on,params,dspVersion,folded:false}));
+ try{localStorage.setItem('vd_fx_chains',JSON.stringify(current));}
+ catch{return toast('No se pudo guardar la cadena FX. Revisa el almacenamiento.');}
+ toast('Cadena FX guardada · '+name);
  if(UI.dockMode==='chain')renderDeviceChain();
 }
-function applyFxChainPreset(name){
- const tr=P.tracks[UI.selTrack]; if(!tr)return;
- const custom=getCustomFxChains();
- let list=null;
- if(FX_CHAIN_PRESETS[name])list=FX_CHAIN_PRESETS[name]();
- else if(custom[name])list=custom[name].map(d=>({...JSON.parse(JSON.stringify(d)),id:'dev_'+uid()}));
- if(!list)return;
- pushHistory(); tr.devices=list;
+function applyFxChainById(id){
+ const tr=P.tracks[UI.selTrack];if(!tr||typeof id!=='string')return false;
+ const sep=id.indexOf(':'),group=id.slice(0,sep),name=id.slice(sep+1);
+ if(sep<0)return false;
+ let list;
+ if(group==='factory'&&Object.hasOwn(FX_CHAIN_PRESETS,name))list=FX_CHAIN_PRESETS[name]();
+ if(group==='user'){
+  const custom=getCustomFxChains();
+  if(!Object.hasOwn(custom,name)||!Array.isArray(custom[name]))return false;
+  try{list=instantiateDevices(custom[name]);}catch{return toast('Cadena FX dañada');}
+ }
+ if(!list?.length||!list.every(d=>d?.params&&deviceDspAvailable(d))){
+  toast('Cadena FX vacía o incompatible. Se conserva la pista.');return false;
+ }
+ pushHistory();tr.devices=list;
  setDockMode('chain');
  if(playbackState.playing)restartActivePlaybackPreservingState();
- scheduleAutosave(); toast('Cadena FX aplicada: '+name);
+ scheduleAutosave();toast('Cadena FX aplicada · '+name);
+ return true;
+}
+// Preserve the old public API, including literal names beginning with "user:".
+function applyFxChainPreset(name){
+ return applyFxChainById((Object.hasOwn(FX_CHAIN_PRESETS,name)?'factory:':'user:')+name);
 }
 
 // 19b. Ableton Capture MIDI (Circular Buffer of last 30s with real Note-On & Note-Off durations!)
@@ -57902,10 +58017,10 @@ function getCommandPaletteItems(){
   {cat:'Config',name:'Abrir Configuración y Temas',key:'Ctrl+,',run:()=>$('vdSettingsBtn')?.click()}
  ];
  DEVICE_CATALOG.forEach(m=>items.push({
-  cat:'Insertar FX',name:'Insertar '+m.name+' ('+m.sub+')',key:'',
-  run:()=>{const tr=P.tracks[UI.selTrack];if(!tr)return;pushHistory();tr.devices.push(makeDefaultDevice(m.type));setDockMode('chain');toast('+ '+m.name+' insertado');}
+  cat:'Insertar FX',commandId:'effect.'+m.type,alias:deviceAliases[m.type],name:'Insertar '+m.name+' ('+m.sub+')',key:'',
+  run:()=>insertStudioDevice(m.type)
  }));
- items.push({cat:'Insertar FX',name:'Insertar Parallel FX Rack + Macros M1–M4',key:'',run:()=>{const tr=P.tracks[UI.selTrack];if(!tr)return;pushHistory();tr.devices.push(makeDefaultDevice('rack'));setDockMode('chain');toast('+ Parallel FX Rack insertado');}});
+ items.push({cat:'Insertar FX',name:'Insertar Parallel FX Rack + Macros M1–M4',key:'',run:()=>insertStudioDevice('rack')});
  items.push({cat:'Grabación',name:'Entradas y grabación · Monitor, Loopback y Punch',key:'',run:()=>openStudioInput()});
  items.push({cat:'Grabación',name:'Resamplear Master / Loop a Pista de Audio',key:'',run:()=>{if($('vdRecChanSel'))$('vdRecChanSel').value='resample_master';if(typeof resampleRangeToAudioTrack==='function')resampleRangeToAudioTrack({source:'master'});}});
  if(typeof VINST_CATALOG!=='undefined'){
@@ -57914,8 +58029,7 @@ function getCommandPaletteItems(){
  if(typeof REGIONAL_GROOVES!=='undefined'){
   REGIONAL_GROOVES.forEach(g=>items.push({cat:'Sesión Regional',name:'Plantilla: '+g.name+' ('+g.bpm+' BPM)',key:'',run:()=>{pushHistory();clearRehearsal();UI.serumAudioCache.clear();_stretchCache.clear();_liveDevNodes.clear();clearDynamicsMeters();P=buildRegionalTemplate(g.id);if($('vdTemplateSel'))$('vdTemplateSel').value=g.id;UI.prRoot=g.root;UI.prScale=g.scale;selectInitialClip();syncAfterStateChange();setDockMode('chain');toast('Plantilla: '+g.name);if(typeof flushAutosaveNow==='function')flushAutosaveNow();}}));
  }
- Object.keys(FX_CHAIN_PRESETS).forEach(nm=>items.push({cat:'FX Chain',name:'Cargar Chain: '+nm,key:'',run:()=>applyFxChainPreset(nm)}));
- Object.keys(getCustomFxChains()).forEach(nm=>items.push({cat:'FX Chain',name:'Mi Chain: '+nm,key:'',run:()=>applyFxChainPreset(nm)}));
+ fxChainEntries().forEach(item=>items.push({cat:'FX Chain',name:item.label,key:'',run:()=>applyFxChainById(item.id)}));
  [['vercel','Vercel Dark'],['ableton','Ableton Live 12'],['fl','FL Studio Slate'],['dark','Dark Mode Pro'],['light','Light Mode']].forEach(([k,lb])=>items.push({
   cat:'Tema',name:'Cambiar Tema → '+lb,key:'',run:()=>{PREFS.theme=k;savePrefs();applyThemePrefs(true);toast('Tema: '+lb);}
  }));
@@ -58170,6 +58284,38 @@ async function auditInsert(subject,sr=48000,preview=false,realtime=false){
  if(preview)Object.assign(result,{input,output:exp.y,peak});
  return result;
 }
+// On demand only. A deliberate serial chain is valid, even when two settings match.
+function adjacentFxMatches(tr){
+ const result=[],assigned=new Set();
+ const mark=field=>{if(field?.startsWith('dev:'))assigned.add(field.split(':')[1]);};
+ for(const [field,points] of Object.entries(tr?.automation||{}))if(points?.length)mark(field);
+ for(const r of tr?.autoRegions||[])mark(r.field);
+ for(const mod of tr?.modulators||[])for(const target of mod.targets||[])mark(target.field);
+ for(const dev of tr?.devices||[])if(dev.type==='rack'){
+  for(const macro of dev.params.macros||[])for(const target of macro.targets||[]){
+   if(target.scope==='track')assigned.add(tr.devices.find(x=>x.type===target.devType&&x.on)?.id);
+  }
+ }
+ const equal=(a,b)=>{
+  if(a===b)return true;
+  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+  const keys=Object.keys(a);
+  return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]));
+ };
+ function inspect(devices,path){
+  for(let i=0;i<devices.length;i++){
+   const a=devices[i],b=devices[i+1];
+   if(!a?.on)continue;
+   if(a.type==='rack'){
+    for(const ch of a.params.chains||[])if(!ch.mute)inspect(rackBranchDevices(ch),path+(i+1)+' / '+ch.name+' · ');
+   }else if(b?.on&&a.type===b.type&&a.dspVersion===b.dspVersion&&!assigned.has(a.id)&&!assigned.has(b.id)&&equal(a.params,b.params)){
+    result.push(path+(i+1)+' + '+(i+2)+' · '+(INTERNAL_DEVICE_REGISTRY.get(a.type)?.name||a.type));
+   }
+  }
+ }
+ inspect(tr?.devices||[],'');
+ return result;
+}
 function openFxQuality(tr=P.tracks[UI.selTrack]){
  const d=studioPanel('Control de calidad · FX'),q=s=>d.querySelector(s);
  d.style.width='min(1120px,96vw)';
@@ -58179,6 +58325,13 @@ function openFxQuality(tr=P.tracks[UI.selTrack]){
  <output></output><div style="overflow:auto;max-height:34vh"><table><thead><tr>${['Efecto','1 kHz dB','Fase °','THD dBc','Alias* dBc','Inicio ms','PDC ms','Diferencia dB','A/B dB','Tiempo ms','Δ dB'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody></tbody></table></div>
  <div data-read></div><div class="row"><button data-a disabled>A · Seco</button><button data-b disabled>B · Igualado RMS</button><button data-stop>Detener</button></div>
  <small>Selecciona una fila para ampliar. Inicio mide el primer cruce sobre −100 dBFS tras un impulso. Fase incluye retardo. THD estima H2–H8. *Alias observa solo el tercer armónico plegado de 10 kHz (20 kHz a 96 kHz). Colas y modulación pueden contaminar ambos indicadores. Δ compara ganancia a 1 kHz con la última referencia local.</small>`;
+ const matches=adjacentFxMatches(tr);
+ if(matches.length){
+  const note=document.createElement('small');
+  note.dataset.fxMatches='';
+  note.textContent='Ajustes consecutivos idénticos en '+tr.name+' · '+matches.join(' · ')+'. Si buscas procesamiento en serie, puedes conservar ambos.';
+  q('section').prepend(note);
+ }
  const choices=q('select'),out=q('output'),fmt=x=>x==null?'—':x.toFixed(2),list=fxAuditList();
  for(const item of list)choices.add(new Option(item.name,item.type));
  const custom=(tr?.devices||[]).filter(x=>list.some(d=>d.type===x.type)).map(x=>structuredClone(x));
@@ -58546,7 +58699,7 @@ function openFxEngineLab(title='Vigilio DSP Lab',measure=measureFxEngine,descrip
 function renderCmdPalette(q=''){
  const list=$('vdCmdList'); if(!list)return;
  const ql=q.trim().toLowerCase();
- _cmdFiltered=getCommandPaletteItems().filter(it=>!ql||it.name.toLowerCase().includes(ql)||it.cat.toLowerCase().includes(ql));
+ _cmdFiltered=getCommandPaletteItems().filter(it=>!ql||it.name.toLowerCase().includes(ql)||it.alias?.toLowerCase().includes(ql)||it.cat.toLowerCase().includes(ql));
  _cmdSelIdx=clamp(_cmdSelIdx,0,Math.max(0,_cmdFiltered.length-1));
  list.innerHTML=_cmdFiltered.slice(0,18).map((it,i)=>`<button type="button" class="vd-cmd-item ${i===_cmdSelIdx?'sel':''}" data-cmdi="${i}"><span><span class="vd-cmd-cat">${esc(it.cat)}</span> ${esc(it.name)}</span><small class="mono">${esc(it.key)}</small></button>`).join('')||'<div style="padding:12px;color:var(--vd-muted);font-size:12px">Sin coincidencias</div>';
  list.querySelectorAll('[data-cmdi]').forEach(b=>b.onclick=()=>{const it=_cmdFiltered[+b.dataset.cmdi];closeCmdPalette();it?.run();});
@@ -61950,9 +62103,15 @@ function renderLibList(){
  const filterRow=$('vdLibFolderFilterRow');
  filterRow.hidden=LIB_UI.scope!=='folder';
  const isPlugOrDev = (LIB_UI.scope==='dev'||LIB_UI.scope==='plugins');
+ const search=$('vdLibSearch');
+ if(search){
+  search.dataset.i18nPh=LIB_UI.scope==='dev'?'lib.fxPh':LIB_UI.scope==='plugins'?'lib.pluginsPh':'lib.searchPh';
+  search.placeholder=window.vdT(search.dataset.i18nPh);
+ }
  const actBox = document.querySelector('#vdSideLib .vd-lib-actions');
  if(actBox) actBox.classList.toggle('hidden', isPlugOrDev);
  $('vdPlugInspector')?.classList.toggle('hidden', LIB_UI.scope!=='plugins');
+ $('vdFxInspector').classList.add('hidden');
  $('vdLibFamRow')?.classList.toggle('hidden', isPlugOrDev || LIB_UI.scope==='folder');
  $('vdLibGenreSel')?.classList.toggle('hidden', isPlugOrDev || LIB_UI.scope==='folder');
  const host=$('vdLibList'); if(!host)return;
@@ -64280,7 +64439,7 @@ window.VigilioDAW={
  getUIState:()=>UI,setWorkspaceFocus,
  setDockMode, renderDeviceChain, applyTrackMidiFx, connectDeviceChain, stretchChannelsOLA, REF_AB,
  openCmdPalette, closeCmdPalette, captureMidiToClip, recordCaptureNote, recordCaptureNoteOff, chopSelectedNotes, strumSelectedNotes, detectChordName,
- toggleFreezeTrack, duplicateSectionByLocator, applyAutoCrossfadesForTrack, applyFxChainPreset, applyDrumStepPattern,
+ toggleFreezeTrack, duplicateSectionByLocator, applyAutoCrossfadesForTrack, applyFxChainPreset, applyFxChainById, applyDrumStepPattern,
  renderDetailStrip, openClipInDetailView, togglePianoRollClipPlay, toggleMuteSelectedNotes, transformSelectedNotes, copySelectedNotes, pasteNotesInClip, duplicateSelectedNotes, splitSelectedNotesHalf, glueSelectedNotes, fitLoopToSelectedClip, SHORTCUTS_DATA,
  openFloatingPlugin, closeFloatingPlugin, closeAllFloatingPlugins, minimizeFloatingPlugin, toggleAllFloatingPlugins, getFloatingPlugins, selectTrack, setDevTab,
  VINST_CATALOG, VPERC_ARTICULATIONS, AMP_PRESETS, REGIONAL_GROOVES, addVInstTrack, buildRegionalTemplate, triggerVInstNote, parseMultisampleFilename, loadFilesIntoVSampler, buildPercMultiLayerBank, makeRegionalPercNotes,
@@ -64308,7 +64467,7 @@ window.VigilioDAW={
   }
   return ab;
  },
- encodeWavChannels, renderMasterAudioBuffer, exportMasterWav, exportStemsWav, openExportDialog, compareRenderPcm,openNullTest,auditInsert,measureFxEngine, measureMasterEngine, measureEngineIntegrity,
+ encodeWavChannels, renderMasterAudioBuffer, openExportDialog, compareRenderPcm,openNullTest,auditInsert,measureFxEngine, measureMasterEngine, measureEngineIntegrity,
  mediaPool:MediaPool, computePeaks,
  addTempoTimeSigMarker, getTempoEventAtBar, barToSec, secToBar, getCurrentPlaybackBar, migrateProjectSchema, detectClipSliceMarkers, auditionCompJunction, autoMatchReferenceToMix, loadReferenceAudio, toggleReferenceListen, syncCurrentTrackSerum, stitchCompClipChannels,
  assignTrackToBus, createGroupFromSelectionOrTracks, createPadChannels, mergeGroupRacks,
@@ -64328,7 +64487,6 @@ window.VigilioDAW={
   return {bytes,buffers:buffers?.size||0,windowedBuffers};
  },
  getLastAutosaveMetrics:()=>window.__vdLastAutosaveMetrics||null,
- flushAutosaveNow,
  migrateLegacyAutosaveToV2,
  pruneUnreferencedIdbMedia,
  getCommittedIdbMediaKeys:()=>[..._idbCommittedMediaKeys],
@@ -64351,16 +64509,14 @@ window.VigilioDAW={
  drawArrClipRegion, invalidateArrCaches,
  preparePlaybackWindow:(startBar=0,bars=16)=>preparePlaybackWindow(window.vdGetMasterCtx(),P,startBar,startBar+bars,_playGen,{audibleOnly:false}),
  bumpAssetRev,
- validateProjectSchema, relinkMediaAsset, saveToIDB, tryRestoreIDB,
- snapAudioClipZeroCrossing, detectAudioTransients, commitSessionPerformanceToArr, recordTouchAuto, setCenterView, applyHappyAccident,
+ relinkMediaAsset, saveToIDB, tryRestoreIDB,
+ snapAudioClipZeroCrossing, detectAudioTransients, commitSessionPerformanceToArr, recordTouchAuto, setCenterView,
  startSessionPlayback, stopSessionTrack, resampleRangeToAudioTrack,
- addParallelRack:(trIdx=UI.selTrack)=>{const tr=P.tracks[trIdx];if(!tr)return null;pushHistory();const d=makeDefaultDevice('rack');tr.devices.push(d);setDockMode('chain');return d;},
+ addParallelRack:(trIdx=UI.selTrack)=>insertStudioDevice('rack',trIdx),
  saveDrumKitFile, loadDrumKitFile, extractPadToNewTrack, exportDrumPadsStems, resolveDrumPad, getTrackLatencyMs, renderEditedAudioClipChannels, injectMidiTest:(bytes)=>window.__vdInjectMidiTest?.({data:bytes}),
  saveDefaultProjectSet, saveWorkspacePrefs, applySavedWorkspaceState, syncProjectQuickLocal,
  setTheme:t=>{if(THEME_CANVAS[t]){PREFS.theme=t;savePrefs();applyThemePrefs(true);tickTopMasterScope(!playbackState.playing);}},
  setStudioLook,
- createGroupFromSelectionOrTracks,
- assignTrackToBus,
  selectSectionByLocator,
  scrollToTrackAndLane,
  addAutoLaneToTrack,
@@ -64380,7 +64536,6 @@ window.VigilioDAW={
  openNewProjectModal, guardUnsavedChanges, createNewProjectBySpec,
  fitSelectedNotesToScale, addIntervalToSelectedNotes, stretchSelectedNotes, duplicateClipContent, applyHumanizeNotes,
  getSessionSlotClip, setSessionSlotClip, isClipCompatibleWithTrack, getTrackPathLatencyMs,
- selectTrack,
  renderDrumPads,
  getTrackInstrumentSubtitle,
  getInstrumentDisplayName,
@@ -66439,7 +66594,7 @@ const vigilioProduction=(()=>{
   }else fail('Detector incompatible.');
   return d.id;
  });
- register('effect.preset','effects','Cargar un ajuste de native.bank o un preset de V-Amp o Multiband 3B.',{
+ register('effect.preset','effects','Cargar un ajuste de native.bank o un preset de V-Amp o V-Multiband Drive.',{
   trackId:'ID de pista',deviceId:'ID del efecto',preset:'Nombre o ID publicado para ese tipo',keepMix:'Opcional · true conserva la mezcla del banco nativo'
  },(p,a)=>{
   const d=device(p,a.trackId,a.deviceId);
@@ -67182,7 +67337,7 @@ function vdParseMusicOrder(raw){
   const aliases={eq8:['eq','eq eight','ecualizador'],comp:['glue','glue comp','compresor'],sat:['sat','saturator','saturador'],
    util:['utility','utilidad'],amp:['amp','pedalboard'],shaper:['shaper','shaper 3b'],gate:['gate','puerta']};
   const catalog=DEVICE_CATALOG.find(item=>item.type===type);
-  return [type,catalog?.name,...(aliases[type]||[])].map(norm).filter(Boolean);
+  return [type,catalog?.name,deviceAliases[type]||'',...(aliases[type]||[])].map(norm).filter(Boolean);
  };
  const byParam=(family,input)=>{
   const label=norm(input);
@@ -67716,7 +67871,7 @@ function wireSafePwaUpdates(){
 const StudioStorage=Object.freeze({
  vd_studio_prefs:'preferences',vd_studio_prefs_previous:'preferences-recovery',
  vd_floating_workspace_v1:'floating-windows','vigilio-wave-view-2d':'synth-display',
- vd_lib_favs:'library',vd_fx_chains:'effects',vdaw_custom_racks_v1:'racks',
+ vd_lib_favs:'library',vd_track_profile:'track-templates',vd_fx_chains:'effects',vdaw_custom_racks_v1:'racks',
  'vd_default_track_*':'track-templates',vd_default_project:'project-template',
  vd_project_quick_v3:'project-recovery',vd_project_quick:'project-recovery-v1',
  vd_prefs_v1:'legacy-template-selection',sdDone:'learning',
@@ -71111,18 +71266,6 @@ function pdContext(active=document.activeElement){
  if(UI.focusPane==='roll'&&UI.dockMode!=='chain')return 'roll';
  return ['arr','sess','mix'].includes(UI.activeView)?UI.activeView:'arr';
 }
-const PD_ICONS={guide:'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M9 9a3 3 0 1 1 4.4 2.65Q12 12.4 12 14m0 3h.01',typography:'M4 7V4h16v3M12 4v16m-4 0h8',dropper:'m14 7 3-3a2 2 0 0 1 3 3l-3 3M11 7l6 6m-4-4L4 18v2h2l9-9',device:'M3 5h18v14H3z M6 9h5m-5 6h5m5-5h2m-2 4h2',image:'M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5M15 8h.01',accessibility:'M12 4h.01M5 8l7 2 7-2m-7 2v4m0 0-4 6m4-6 4 6',warning:'M12 3l9 17H3z M12 9v5m0 3h.01',flask:'M9 3h6m-5 0v6L4 19h16L14 9V3M7 15h10',download:"M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4",copy:"M9 8h11v12H9z M15 8V4H4v12h5",edit:"M5 19l1-5L17 3l4 4-11 11z M14 6l4 4",trash:"M4 6h16M9 6V3h6v3M6 6l1 14h10l1-14M10 10v6m4-6v6",check:"m5 12 4 4L19 6",cross:"m6 6 12 12M18 6 6 18",spark:"M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z M19 3v4m-2-2h4",sound:"M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12",pulse:"M3 12h5l2-6 4 12 2-6h5",lock:'M6 10h12v10H6z M8 10V7a4 4 0 0 1 8 0v3 M12 14v2',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M12 7v6l3 2',fileUpload:'M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z M13 3v6h6 M12 18v-6m-3 3 3-3 3 3',fileNew:'M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z M13 3v6h6 M12 12v6m-3-3h6',folderOpen:'M3 19V6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v2m-16 9 3-9h15l-3 9z',resume:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M10 8l6 4-6 4z',tiles:'M3 4h18v16H3z M3 9h18M10 9v11M14 13h4m-4 3h4',command:'M4 5h16v14H4z M8 9l3 3-3 3m5 0h3',profile:'M4 20v-2c0-3 3-5 8-5s8 2 8 5v2 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',personal:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 1-2.6h3a3 3 0 0 0 3-3C21 7 17 3 12 3zm-4 7h.01M12 7h.01m4 3h.01',cursor:'m5 3 14 10-7 1-3 6z',interaction:'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',workspace:'M3 4h18v16H3z M3 9h18M9 9v11',library:'M4 4h4v16H4z M11 4h3v16h-3z M17 5l3-1 4 15-3 1z',welcome:'m3 11 9-8 9 8v9h-6v-6H9v6H3z',ai:'M12 3v4 M6 7h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z M8 12h.01 M16 12h.01 M10 16h4',
- plug:'M9 3v5m6-5v5M7 8h10v4a5 5 0 0 1-5 5v4m0-4a5 5 0 0 1-5-5z',
- gauge:'M4 18a9 9 0 1 1 16 0H4z M12 14l4-5 M7 12h.01 M12 7h.01 M17 12h.01',
- archive:'M4 4h16v4H4z M6 8v12h12V8 M10 12h4',
- fileBackup:'M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z M13 3v6h6 M8 14l4 4 4-4m-4 4v-6',
- toolbar:'M3 5h18v14H3z M3 10h18 M6 7.5h.01 M9 7.5h.01 M12 7.5h.01',
- compare:'M3 5h18v14H3z M12 5v14 M7 9v6m10-6v6',settings:'M5 4v16m7-16v16m7-16v16M3 8h4m3 7h4m3-5h4',search:'M16 10a6 6 0 1 1-12 0 6 6 0 1 1 12 0m-1 5 5 5',play:'m7 4 13 8-13 8z',stop:'M5 5h14v14H5z',undo:'M4 7v6h6M4 13l4-4c4-4 12-2 12 5v2',redo:'M20 7v6h-6m6 0-4-4C12 5 4 7 4 14v2',save:'M4 4h14l2 2v14H4z M8 4v6h8V4M8 20v-6h8v6',star:'m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',keys:'M3 5h18v14H3z M7 5v8m5-8v8m5-8v8M9 13v6m6-6v6'};
-function pdIcon(name='command',style='vd-pd-icon'){
- const ns='http://www.w3.org/2000/svg',node=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
- node.classList.add(style);node.setAttribute('aria-hidden','true');node.setAttribute('focusable','false');
- node.setAttribute('viewBox','0 0 24 24');path.setAttribute('d',PD_ICONS[name]||PD_ICONS.command);node.append(path);return node;
-}
 const pdRegistry=new Map();
 function pdRegister(id,name,cat,run,options={}){
  pdRegistry.set(id,{id,name,cat,run,available:()=>true,cap:'local',...options});
@@ -71168,8 +71311,8 @@ function pdDefineCommands(){
  ])pdRegister('studio.'+id,label,'Estudio',open,{icon,cap:'interface'});
  for(const inst of VINST_CATALOG)pdRegister('instrument.'+inst.id,'Añadir '+inst.name,'Instrumentos',()=>addVInstTrack(inst.id),{idle:true,cap:'project'});
  for(const device of DEVICE_CATALOG)pdRegister('effect.'+device.type,'Añadir '+device.name,'Efectos',()=>{
-  pushHistory();pdTrack().devices.push(makeDefaultDevice(device.type));setDockMode('chain');toast('+ '+device.name);
- },{available:track,idle:true,cap:'project'});
+  insertStudioDevice(device.type);
+ },{alias:deviceAliases[device.type],available:track,idle:true,cap:'project'});
  pdRegister('instrument.serum','Añadir Vigilio Synth','Instrumentos',()=>addTrack('serum'),{idle:true,cap:'project'});
  pdRegister('instrument.drum','Crear Drum Rack','Instrumentos',()=>addTrack('drum'),{idle:true,cap:'project'});
 }
@@ -71316,7 +71459,7 @@ function pdPalette(panel){
  const query=pdInput('Buscar comandos','search');query.placeholder='Buscar un comando…';
  const known=[...pdRegistry.values()];
  const names=new Set(known.map(command=>pdNorm(command.name)));
- const catalog=[...known,...getCommandPaletteItems().filter(item=>!names.has(pdNorm(item.name))).map(item=>({
+ const catalog=[...known,...getCommandPaletteItems().filter(item=>!pdRegistry.has(item.commandId)&&!names.has(pdNorm(item.name))).map(item=>({
   cat:item.cat,name:item.name,keyLabel:item.key,legacy:item.run,available:()=>true
  })),...Object.entries(pdPrefs().macros).map(([id,macro])=>({
   cat:'Macros',name:macro.name,icon:'command',legacy:()=>pdRunMacroUI(id),available:()=>true
@@ -71329,7 +71472,7 @@ function pdPalette(panel){
  status.setAttribute('aria-live','polite');query.autofocus=true;
  tools.append(cats,filter);panel.body.append(query,tools,status,list);panel.foot.append(hint);
  let rows=[],index=0,visible=48;
- const searchable=c=>pdNorm(c.name+' '+c.cat+' '+(c.key&&getKeybind(c.key)||c.keyLabel||''));
+ const searchable=c=>pdNorm(c.name+' '+c.cat+' '+(c.alias||'')+' '+(c.key&&getKeybind(c.key)||c.keyLabel||''));
  const choose=command=>{
   if(!command)return;
   if(!command.legacy&&!pdAllowed(command)){status.textContent='Comando no disponible en este contexto.';return;}
@@ -71651,11 +71794,12 @@ function pdLibraryIndex(){
  for(const item of LIB_UI.userFolderItems)add('folder',item.relativePath||item.file?.webkitRelativePath||item.name,'sample',item.name,{file:item.file,tags:['Local']});
  for(const c of pdRegistry.values()){
   if(c.id.startsWith('instrument.'))add('studio',c.id,c.id==='instrument.drum'?'kit':'instrument',c.name,{action:c.id});
-  if(c.id.startsWith('effect.'))add('studio',c.id,'effect',c.name,{action:c.id});
+  if(c.id.startsWith('effect.'))add('studio',c.id,'effect',c.name,{action:c.id,tags:[deviceAliases[c.id.slice(7)]].filter(Boolean)});
  }
- const localFx=getCustomFxChains();
- for(const name of new Set([...Object.keys(FX_CHAIN_PRESETS),...Object.keys(localFx)]))
-  add('chain',name,'rack',name,{apply:()=>applyFxChainPreset(name),tags:[Object.hasOwn(localFx,name)?'Mi biblioteca':'Vigilio']});
+ for(const item of fxChainEntries()){
+  const prefix=item.user&&Object.hasOwn(FX_CHAIN_PRESETS,item.name)?'userchain':'chain';
+  add(prefix,item.name,'rack',item.label,{apply:()=>applyFxChainById(item.id),tags:[item.user?'Mi biblioteca':'Vigilio',item.name]});
+ }
  for(const [id,kit] of Object.entries(DRUM_KITS))add('kit',id,'kit',kit.tag,{kit:id});
  for(const [id,name] of Object.entries(PD_PRESETS))add('preset',id,'preset',name,{preset:id,tags:['Vigilio Synth']});
  if(typeof REGIONAL_GROOVES!=='undefined')for(const groove of REGIONAL_GROOVES)add('template',groove.id,'template',groove.name,{bpm:groove.bpm,tags:['Regional']});

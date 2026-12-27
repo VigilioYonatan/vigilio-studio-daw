@@ -1,8 +1,8 @@
-/* Vigilio · Bancos nativos v260. No PCM or project data in catalogue entries. */
+/* Vigilio · Bancos nativos v261. No PCM or project data in catalogue entries. */
 window.VigilioNativeBank=(()=>{
 'use strict';
 const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const names={dyneq:'Dynamic EQ Pro',transient:'Transient Shaper Pro',multidyn:'Multiband Dynamics',gluebus:'Glue Compressor Pro',vguitarpro:'V-Guitar Pro',vpiano:'V-Piano',vorchestra:'V-Orchestral Strings',vwoodwinds:'V-Woodwinds',vbrass:'V-Brass',bassharm:'V-Bass Harmonics',rider:'V-Rider',vguitar:'V-Chicha Guitar',vwinds:'V-Andes Winds',vstrings:'V-Andes Strings',vkeys:'V-Cumbia Keys',vbass:'V-Latin Bass',vperc:'V-Percussion',vsampler:'V-Sampler',drum:'Drum Rack',amp:'V-Amp',eq8:'EQ Eight',comp:'Glue Comp',gate:'Gate',deesser:'De-Esser',sat:'Saturator',trans:'Transient Shaper',mb:'Multiband',trackfx:'Delay y reverb',util:'Utility',shaper:'Shaper',colour:'Colour Resonator'};
+const names={dyneq:'Dynamic EQ Pro',transient:'V-Transient · Pro',multidyn:'V-Multiband Dynamics',gluebus:'V-Glue Bus',vguitarpro:'V-Guitar Pro',vpiano:'V-Piano',vorchestra:'V-Orchestral Strings',vwoodwinds:'V-Woodwinds',vbrass:'V-Brass',bassharm:'V-Bass Harmonics',rider:'V-Rider',vguitar:'V-Chicha Guitar',vwinds:'V-Andes Winds',vstrings:'V-Andes Strings',vkeys:'V-Cumbia Keys',vbass:'V-Latin Bass',vperc:'V-Percussion',vsampler:'V-Sampler',drum:'Drum Rack',amp:'V-Amp',eq8:'EQ Eight',comp:'V-Compressor',gate:'Gate',deesser:'V-De-Esser',sat:'Saturator',trans:'V-Transient · Classic',mb:'V-Multiband Drive',trackfx:'Delay y reverb',util:'Utility',shaper:'Shaper',colour:'Colour Resonator'};
 const styles={
  score:['Cinemático',78],pulse:['Pulso orquestal',118],jazz:['Jazz',112],chamber:['Música de cámara',82],
  ch:['Chicha peruana',100],sel:['Cumbia amazónica',108],nor:['Cumbia norteña',98],hu:['Huayno',98],aya:['Huayno ayacuchano',92],cus:['Carnaval cusqueño',112],pun:['Sikuri · Puno',104],yar:['Yaraví',72],and:['Fusión andina',96],car:['Carnaval andino',115],rom:['Cumbia romántica',94],bac:['Bachata',128],bol:['Bolero',84],fun:['Funk latino',106],vil:['Cumbia villera',92],sal:['Salsa',103],mer:['Merengue',132],reg:['Reggaetón',94],pop:['Pop latino',105],cumb:['Cumbia peruana',102],
@@ -201,6 +201,13 @@ function list(){
  for(const [family,[labels,fn]] of Object.entries(recipes))labels.split('|').forEach((title,i)=>{
   entries.push({id:family+'.fx.'+(i+1),family,genre:names[family],title,fx:true,bpm:100,params:fn(i)})
  });
+ // Titles are presentation only. Keep saved IDs, synthesis settings and order intact.
+ const counts=new Map(),key=e=>e.family+'|'+e.title;
+ for(const e of entries)counts.set(key(e),(counts.get(key(e))||0)+1);
+ for(let i=0;i<entries.length;i++){
+  const e=entries[i];
+  if(counts.get(key(e))>1)entries[i]={...e,title:e.title+' · '+e.genre};
+ }
  return entries
 }
 function search({family,query='',genre}={}){

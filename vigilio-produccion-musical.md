@@ -116,7 +116,7 @@ Crea los grupos que necesites con rutas reales. Un ejemplo de orden es 01 DRUMS,
 ### Mezcla, referencia y entrega
 
 1. Haz un balance estático. Comprueba kick y sub solos, juntos y en mono. En Phase Alignment analiza un ataque compartido de dos capas relacionadas. Retarda la capa temprana solo cuando la medida sea inequívoca y al escuchar mejore el conjunto. No alinees por rutina instrumentos independientes.
-2. Si una resonancia solo aparece en una sílaba, localízala con EQ Eight y prueba Dynamic EQ Pro con reducción acotada. Para destacar el ataque del snare compara Transient Shaper Pro en Diferencia. Si hay exceso intermitente de graves, aísla una banda de Multiband Dynamics y revisa los cruces. En Glue Compressor Pro de grupo empieza con 1–2 dB de reducción y compara el golpe a igual sonoridad.
+2. Si una resonancia solo aparece en una sílaba, localízala con EQ Eight y prueba Dynamic EQ Pro con reducción acotada. Para destacar el ataque del snare compara V-Transient · Pro en Diferencia. Si hay exceso intermitente de graves, aísla una banda de V-Multiband Dynamics y revisa los cruces. En V-Glue Bus de grupo empieza con 1–2 dB de reducción y compara el golpe a igual sonoridad.
 3. En Mid/Side Rack escucha Mid, Side y la suma mono. En Reference Lab usa el mismo tramo de referencia A y mezcla B. Un exceso en B − A pide escuchar esa banda y revisar el arreglo antes de ecualizar. El análisis de diez bandas orienta el ajuste manual. Escribe una diferencia audible y cambia una causa por vez.
 4. Comprueba el limitador True Peak del máster con detección 4× y revisa el informe del WAV. Un techo de −1 dBTP sirve como prueba, sujeto al destino. Si falta ataque, baja la entrada o revisa el bus antes de forzar el limitador. Conserva las colas y verifica comienzo, uniones, loop y final.
 5. Para proyectos grandes, detén el transporte y coloca el cursor en el pasaje. En el monitor de rendimiento elige Caché de sintes y Preparar sintes desde el cursor. Empieza en 64 MiB y prueba 256 MiB si hay muchas pistas. También existen 128 y 512 MiB. Es un tope de audio preparado, no de RAM total. Repite desde el mismo punto. La caché fija variaciones aleatorias durante las repeticiones. Al cambiar notas o patch vuelve a preparar. La exportación parte del original.
@@ -243,7 +243,9 @@ Crea los grupos que necesites con rutas reales. Un ejemplo de orden es 01 DRUMS,
 | V-Andes Winds, V-Andes Strings y V-Percussion | Quena, zampoña y otros vientos; charango, arpa y percusión regional. Usa frases con respiración, rasgueos direccionales, golpes de aro, cáscara, slap y redobles según el instrumento. |
 | V-Sampler y Biblioteca | Usa Signature o Andes como punto de partida. Para muestras propias, crea zonas por nota y velocity, round-robin y loops cuando corresponda. Preescucha la muestra en el contexto del tema antes de cargarla o imprimirla. |
 | MIDI Scale / Chord / Arp | Procesa interpretación o bocetos MIDI antes del instrumento. Si necesitas un MIDI portable que conserve el resultado del efecto, verifica qué contiene el archivo exportado y escribe las notas resultantes cuando haga falta. |
-| Device Chain y Mixer | EQ Eight para balance; Glue Comp o Gate / Expander para dinámica; De-Esser / Dyn EQ para sibilancia; Saturator y Transient Shaper para textura y ataque; Multiband 3B y Utility para control por rango y estéreo; Track Delay & Space o envíos para espacio. Usa buses y sidechain con una intención audible. |
+| Device Chain y Mixer | EQ Eight para balance; V-Compressor o Gate / Expander para dinámica; V-De-Esser para sibilancia; Saturator y V-Transient para textura y ataque; V-Multiband Drive y Utility para control por rango y estéreo; Track Delay & Space o envíos para espacio. Usa buses y sidechain con una intención audible. |
+
+**Biblioteca y cadenas desde la v261.** Haz clic en un efecto para leer su función. Haz doble clic, pulsa Intro, usa + o arrástralo al destino para insertar una instancia. V-Transient permite elegir Classic o Pro antes de insertarlo. En las pistas nuevas, Clean deja los insertos de audio apagados y los envíos a cero. Usa Production para la cadena de fábrica o Personal para tu plantilla. Si guardas una cadena con el nombre de una de fábrica, elige «Mi cadena» para recuperar la tuya. Medir FX indica ajustes contiguos idénticos. Escucha cada etapa antes de decidir si necesitas las dos.
 
 ## Recetas ajustables por género
 
@@ -374,19 +376,19 @@ PRISM_BREAK.vdawpack
 1. **Prepara la voz.** Importa el archivo original en una pista de audio. Duplica el fragmento para trabajar. Identifica tempo, frase y tonalidad si vas a usar los cortes como melodía. Escucha vocales, consonantes y respiraciones por separado; puedes elegir un fragmento percusivo aunque no tenga nota clara.
 2. **Corta y afina.** Separa los ataques que quieres mantener y coloca fades cortos donde un corte cause clic. Usa Warp con cuidado para encajar el tiempo; prueba Re-Pitch cuando quieras que el cambio de velocidad altere también el timbre. Afina por semitonos los chops melódicos si el arreglo lo pide. Para tocar los cortes como pads usa Drum Rack; para mapear alturas o capas de velocity usa V-Sampler.
 3. **Escribe la frase.** Combina un chop reconocible con una respuesta corta y silencio. Un ejemplo a 4/4 usa pasos 0, 6 y 10, con un golpe más suave en 14 como anacrusa. Prueba acortar ese fragmento si se pisa con la siguiente palabra. Mantén en pistas distintas la voz principal y los chops cuando necesiten procesamiento o espacios diferentes.
-4. **Mezcla el efecto.** Empieza con filtro o EQ solo si hay graves sobrantes o aspereza que compite, y usa De-Esser / Dyn EQ donde una sílaba lo pida. Prueba un delay corto o reverb mediante envío. Automatiza el envío de la última sílaba para dejar una cola. Escucha junto con caja y voz principal. Imprime una versión procesada si vas a invertir o cortar la cola y conserva el audio inicial.
+4. **Mezcla el efecto.** Empieza con filtro o EQ solo si hay graves sobrantes o aspereza que compite, y usa V-De-Esser donde una sílaba lo pida. Prueba un delay corto o reverb mediante envío. Automatiza el envío de la última sílaba para dejar una cola. Escucha junto con caja y voz principal. Imprime una versión procesada si vas a invertir o cortar la cola y conserva el audio inicial.
 
 ### Trucos con los plugins nativos
 
 | Si la pista necesita… | Prueba con las herramientas de Vigilio |
 | --- | --- |
 | Un bajo de DnB o dubstep con pegada | Separa Sub Clean de la textura del Reese si necesitan tratamientos distintos. Programa espacio entre el kick y el inicio del sub. Usa Utility para revisar el grave en mono, filtra en la capa de medios lo que esté duplicando al sub y automatiza timbre interno con LFO o macros según el patch. |
-| Batería expresiva o un timbal creíble | Varía la fuerza según los acentos y conserva los golpes de referencia. Usa choke donde corresponda, capas de velocity o round-robin para repetición. Si el bombo ya tiene ataque, deja el Transient Shaper fuera; úsalo cuando el ataque o la cola necesiten un cambio audible. |
+| Batería expresiva o un timbal creíble | Varía la fuerza según los acentos y conserva los golpes de referencia. Usa choke donde corresponda, capas de velocity o round-robin para repetición. Si el bombo ya tiene ataque, deja el V-Transient fuera; úsalo cuando el ataque o la cola necesiten un cambio audible. |
 | Guitarra chichera que dialogue con la voz | Con V-Chicha Guitar, empieza por el ataque de púa, pastilla, duración y silencios. Prueba Bridge y trémolo en notas largas para una frase de chicha; usa V-Amp con resorte o tape delay moderados. En una frase selvática, prueba wah o phaser con un hueco para su movimiento. |
 | Tumbao claro entre órgano, bajo y percusión | Con V-Cumbia Keys, organiza acordes cortos en los contratiempos y usa otra inversión si la nota grave se pisa con V-Latin Bass. Haz que el bajo alterne apoyo, anticipación y descanso. Ajusta los acentos de güiro, aro o cáscara por separado en V-Percussion. |
 | Vientos o cuerdas andinas con fraseo | En V-Andes Winds distingue ataque de aire, pausa para respirar y final de frase. En V-Andes Strings, combina duración, dirección del rasgueo y apagados. Mantén variación con intención en lugar de aplicar el mismo Humanizar a todo. |
 | Un sample que encaje sin perder su ataque | En V-Sampler coloca inicio y fin con la escucha, revisa la nota raíz y preescucha el loop con crossfade si necesita sustain. Ajusta la afinación dentro de la mezcla y define si el sample funcionará como disparo, nota sostenida o textura. |
-| Una voz clara o una mezcla con espacio | En EQ Eight corrige solo las zonas que entorpecen la mezcla. Usa De-Esser cuando las eses destaquen, Glue Comp cuando necesites controlar dinámica y Track Delay & Space o un retorno cuando el efecto ayude a colocar la fuente. Aísla temporalmente qué efecto está difuminando la articulación. |
+| Una voz clara o una mezcla con espacio | En EQ Eight corrige solo las zonas que entorpecen la mezcla. Usa V-De-Esser cuando las eses destaquen, V-Compressor cuando necesites controlar dinámica y Track Delay & Space o un retorno cuando el efecto ayude a colocar la fuente. Aísla temporalmente qué efecto está difuminando la articulación. |
 
 ### Mezcla y masterización con comprobaciones
 
@@ -504,7 +506,7 @@ Usa las referencias de sound design para definir el resultado y verifica qué co
 | --- | --- |
 | **Vigilio Synth · wavetable y modulación** | En OSC, elige A, B o C. Usa el modo WT y `+ WAV` para importar un archivo con ciclos completos. Elige 256, 512, 1024 o 2048 muestras por ciclo según el WAV. El selector empieza en 2048. Ajusta WT POS. En una tabla propia puedes probar invertir, reversa, fold o brillo. Conserva esa variante en el Pool. En MATRIX asigna LFO, envolvente o macro, define la cantidad y ajusta la curva de cada ruta. Una macro con nombre funcional, por ejemplo **Movimiento**, puede coordinar varias perillas. |
 | **Vigilio Synth · SPECTRAL y B→A** | SPECTRAL genera una serie armónica o reconstruye un timbre de la posición elegida de un sample cargado. Usa posición y cantidad para dar carácter a una capa según el motor. Prueba B→A FM si quieres enriquecer los armónicos o RM si buscas un acento metálico. Ajusta una fuente por vez para reconocer su aporte antes de subir unison o saturación. |
-| **Saturator, Multiband 3B y Parallel Rack** | Para color prueba Asym Grit, Even Bias o Warm Diode. En Multiband 3B ajusta cruces, drive y mezcla por banda. Prueba los presets **Reese · Sub Limpio** y **Neuro Grit 3B**. En Device Chain, **+ Parallel Rack** combina cadenas con niveles, paneo, filtros y macros propios. Úsalo cuando quieras sumar una textura procesada conservando el ataque de la fuente. |
+| **Saturator, V-Multiband Drive y Parallel Rack** | Para color prueba Asym Grit, Even Bias o Warm Diode. En V-Multiband Drive ajusta cruces, drive y mezcla por banda. Prueba los presets **Reese · Sub Limpio** y **Neuro Grit 3B**. En Device Chain, **+ Parallel Rack** combina cadenas con niveles, paneo, filtros y macros propios. Úsalo cuando quieras sumar una textura procesada conservando el ataque de la fuente. |
 | **Sidechain dibujable** | En el panel Sidechain elige la pista fuente y, si usas Drum Rack, filtra por kick o por el pad concreto. Activa **Curva ON** y ajusta duración, profundidad y velocity mínima. La curva controla la ganancia de la pista objetivo. Si solo quieres que bombee el bajo medio, pon esa capa en su propia pista. |
 
 **Arrastre en el Synth.** Pulsa la pestaña LFO 1–6, ENV 2–4, VELO, NOTE, la etiqueta MW o el nombre de una macro. En VELO y NOTE también tienes AT (presión) y CC74 (timbre) para clips con expresión MIDI. Arrastra hasta una perilla con aro ámbar. El aro naranja continuo indica dónde soltar. Esc cancela. ENV 1 controla el volumen. Una ruta nueva empieza en +45 %. Repetir el arrastre conserva la cantidad y la curva y reactiva la ruta. Revisa en MATRIX el signo y la profundidad. Activa el módulo y comprueba su ruteo para oír el cambio. Los indicadores de ENV y LFO siguen las notas. Al soltarlas puede quedar una cola de efectos.
@@ -515,7 +517,7 @@ Usa las referencias de sound design para definir el resultado y verifica qué co
 
 1. Crea un MIDI de dos compases en la pista de sub mono y otro en una pista Reese. Si el tema está en Fa menor, MIDI 29 (Fa) sirve como punto de partida para el sub. Deja espacio alrededor del bombo y escribe una respuesta del Reese en la segunda mitad de la frase.
 2. En el Reese, parte de Harmonic Morph o una wavetable propia en OSC A. Arrastra LFO 1 a WT POS, deja la división en 1/4 y prueba cantidad 12 en MATRIX. Para el segundo compás, modula F1 Cutoff con ENV 2 o prueba un poco de B→A FM. Escoge la variación que se distinga con la batería.
-3. Pon Multiband 3B en la pista Reese y prueba **Reese · Sub Limpio**. Escucha los medios por separado y después suma todas las bandas y el sub. Iguala el nivel antes de comparar con bypass. En la pista Sub Clean, elige el kick como fuente del sidechain y prueba 25–35 % de profundidad. Ajusta su recuperación con el kick y el bajo juntos.
+3. Pon V-Multiband Drive en la pista Reese y prueba **Reese · Sub Limpio**. Escucha los medios por separado y después suma todas las bandas y el sub. Iguala el nivel antes de comparar con bypass. En la pista Sub Clean, elige el kick como fuente del sidechain y prueba 25–35 % de profundidad. Ajusta su recuperación con el kick y el bajo juntos.
 
 **Ejemplo 2 · Dubstep con una respuesta metálica.** Haz una llamada en WT y una respuesta con otro patch en SPECTRAL o con B→A RM. Prueba el módulo BODE al final de la frase y compara a nivel parecido. Si necesitas cortar, invertir o reordenar ese efecto, imprime solo la respuesta. Conserva el MIDI y el preset. Deja activa la versión que debe oírse y comprueba la cola en el bus BASS.
 
@@ -529,7 +531,7 @@ Usa las referencias de sound design para definir el resultado y verifica qué co
 | --- | --- |
 | **Vital** | Diseña en Vigilio Synth con wavetables WAV, posición, LFO dibujables, Matrix, remapeo y macros. Para la capa espectral usa el generador SPECTRAL de Vigilio. El morph armónico de wavetable incluye Tilt, Odd/Even, Shift y Formant. |
 | **Phase Plant** | Combina los osciladores A/B/C, Sub y Noise, el ruteo F1/F2/Main, la conexión B→A FM/RM y el Parallel Rack de Vigilio según lo que pida el patch. El ruteo libre entre generadores y las cadenas por voz quedan como mejoras pendientes. |
-| **Rift** | Busca carácter asimétrico con Saturator, color por banda con Multiband 3B y un acento metálico con BODE de Vigilio Synth cuando aporte. Activa Tuned Feedback para resonancia afinada y modo bipolar para separar las curvas de cada polaridad. |
+| **Rift** | Busca carácter asimétrico con Saturator, color por banda con V-Multiband Drive y un acento metálico con BODE de Vigilio Synth cuando aporte. Activa Tuned Feedback para resonancia afinada y modo bipolar para separar las curvas de cada polaridad. |
 | **ShaperBox** | En Shaper 3B, elige banda y destino por instancia. Usa Transport para repetición, MIDI para disparar con hits y Signal Follower para seguir la envolvente. Prueba volumen sobre medios del Reese y conserva el sub en su propia ruta. |
 
 Estas referencias describen técnicas. En la sesión y en el JSON usa los nombres y los parámetros reales de los dispositivos nativos, sin requerir instalar los plugins citados.
@@ -737,7 +739,7 @@ Abre el menú contextual de una perilla compatible o de su carril y elige **Edit
 - **Decide por oído.** Compara el mismo pasaje a volumen percibido similar con el efecto activado y desactivado. Conserva el procesamiento solo si resuelve un problema concreto.
 - **Subgrave poco audible en altavoces pequeños.** Prueba bassharm con frequency 95, amount 15 y even 65. Escucha listen 1 para identificar los armónicos y vuelve a 0 antes de mezclar. Compara en mono y comprueba el pico del máster.
 - **Gate / Expander.** En modo Adaptativo, parte de −36 dB, histéresis de 6 dB, Hold de 45 ms y anticipación de 3 ms. El detector abre a −36 dB y empieza la espera de cierre bajo −42 dB. Mantén SC para comprobar el detector filtrado. Para suavizar la caída prueba Expansión al 100 % y ratio 2 a 1. La anticipación cambia la latencia y se compensa al reconstruir la ruta.
-- **De-Esser.** Empieza por banda selectiva con centro en 6200 Hz, Seguimiento al 75 % y Límite de 5 dB. Mantén Banda para encontrar la sibilancia y Delta para oír lo retirado. Si se pierden vocales reduce Cantidad. En modo adaptativo la escucha temporal termina al soltar y queda fuera de la exportación. El parámetro listen corresponde al modo clásico. Las sesiones anteriores mantienen el motor clásico en Gate y De-Esser hasta elegir Adaptativo.
+- **V-De-Esser.** Empieza por banda selectiva con centro en 6200 Hz, Seguimiento al 75 % y Límite de 5 dB. Mantén Banda para encontrar la sibilancia y Delta para oír lo retirado. Si se pierden vocales reduce Cantidad. En modo adaptativo la escucha temporal termina al soltar y queda fuera de la exportación. El parámetro listen corresponde al modo clásico. Las sesiones anteriores mantienen el motor clásico en Gate y V-De-Esser hasta elegir Adaptativo.
 - **Referencia de voz.** En V-Rider prueba Frase al 60 %, Pausa de 300 ms y Proteger aire al 70 %. La protección usa nivel y energía aguda para estimar soplos. Comprueba las eses por separado. Elige una pista instrumental y ajusta Base instr. a su nivel RMS habitual. Referencia al 50 % sigue la mitad de la desviación, con un máximo de ±4 dB antes de los topes de subida y recorte. Con Lectura al 100 % se usa la curva escrita.
 - **Limitación adaptativa.** En Mastering Lab elige Adaptativo 8× para medir también las fases intermedias de octavo de muestra. Usa al menos 4 ms de anticipación y prolonga la recuperación con reducción sostenida. El detector y la comprobación de salida de ese perfil usan 8×. La medición general del informe sigue a 4×.
 - **Frases de voz desiguales.** Prueba rider con targetDb −20, rise 3, cut 5 y response 220 ms. Ajusta floorDb por encima del ruido de fondo. Si suben las respiraciones, reduce rise.
@@ -773,7 +775,7 @@ Abre el menú contextual de una perilla compatible o de su carril y elige **Edit
 - **V-Resonance.** Prueba una voz con `lowHz: 1500`, `highHz: 6000` y `depth: 3`. Escucha Delta durante la reproducción. Si retira consonantes, sube la protección de ataques. La reducción se aplica por igual a izquierda y derecha. Tanto V-Resonance como EQ Eight lineal requieren AudioWorklet y añaden cada uno 2048 muestras a 48 kHz (42,67 ms) o 4096 a 96 kHz, compensadas en la exportación.
 - **Dynamic EQ Pro.** Para dar presencia a frases suaves, activa B2, prueba `b1under: -36`, `b1liftDb: 3`, `b1lowRatio: 2` y `b1noiseFloor: -70`. Deja el umbral inferior por debajo del superior. Usa rango inferior negativo para expandir. Con `b1keyHz` y `b1keyQ` en cero el detector sigue la banda. Puedes fijarlos por separado para disparar el cambio con otra zona de la señal.
 - **Vistas de dispositivo.** Compact prioriza el trabajo en cadena. Console da más espacio a los controles. Expert muestra la latencia declarada, la ruta de la pista y el acceso a modulación. Usa «Ir al control» para enfocar un mando. La vista es local a la instancia abierta y no modifica el preset ni el audio. El menú de tres puntos muestra las acciones de orden y eliminación.
-- **Consola de Glue Compressor Pro.** Umbral y Makeup permanecen junto a la aguja GR. En Principal ajusta Ratio, Attack, Release y Mix. En Dinámica están Knee, Límite, Auto release, Memoria y Retorno rápido. En Detector elige el sidechain y comprueba la señal. En Color ajusta Circuito, Drive, Calidez, Asimetría y Salida. En Expert, IN y OUT muestran picos de muestra estéreo en dBFS durante reproducción monitorizada. La aguja de reducción usa dB y no equivale al nivel de entrada ni a una medida de true peak.
+- **Consola de V-Glue Bus.** Umbral y Makeup permanecen junto a la aguja GR. En Principal ajusta Ratio, Attack, Release y Mix. En Dinámica están Knee, Límite, Auto release, Memoria y Retorno rápido. En Detector elige el sidechain y comprueba la señal. En Color ajusta Circuito, Drive, Calidez, Asimetría y Salida. En Expert, IN y OUT muestran picos de muestra estéreo en dBFS durante reproducción monitorizada. La aguja de reducción usa dB y no equivale al nivel de entrada ni a una medida de true peak.
 - **Perillas.** El anillo exterior muestra intervalos de modulación asignados. El indicador ∿ identifica una curva escrita. Abre Modulación para inspeccionar su efecto y sus fuentes.
 - **Tiempo, fase y señal.** En Track Delay & Space arrastra L para el tiempo y R para la proporción de los ecos. La vista calcula repeticiones sin filtrado ni ducking. Phase Alignment muestra la fase del filtro All-pass y el retardo en muestras por separado. Utility mide la salida estéreo y su correlación durante la reproducción. V-Amp muestra los picos de entrada y salida sumados a mono en ventanas de 1024 muestras. No son mediciones de True Peak.
 - **Interpretación.** Prueba una tecla en MIDI Scale / Chord / Arp para ver cuatro pulsos sin escribir notas. En ambas guitarras y en V-Orchestral Strings usa las secciones para editar grupos de perillas o Todo para abrirlas juntas. V-Sampler muestra la respuesta nominal del filtro cuando se usa el banco sintetizado y la onda del audio al cargar un WAV.
@@ -782,15 +784,15 @@ Abre el menú contextual de una perilla compatible o de su carril y elige **Edit
 - **Instrumentos y racks.** En V-Brass y V-Woodwinds abre Todo para comparar las cuatro secciones. En Instrument Rack y MIDI Effect Rack las tres franjas indican nota, velocidad y selector de cada ruta. En Parallel FX y Mid/Side haz clic en una ruta para ir a su cadena. El porcentaje del selector describe el peso de su zona y excluye el volumen de la rama. En la matriz revisa el sentido de los rangos y en Macros compara los valores guardados de A y B antes de interpolar.
 - **Ecualización y color.** En EQ Eight arrastra una banda y consulta la frecuencia y la ganancia. En Dynamic EQ Pro mueve un punto en horizontal para ajustar frecuencia y en vertical para cambiar el rango. La barra de cada banda indica el cambio medido. En V-Resonance arrastra los extremos del detector, en V-Bass Harmonics el corte y en Comb Feedback la afinación o la amortiguación. Los espectros en vivo son mono. Cuando se muestran dos curvas, la entrada es gris y la salida usa el acento del tema. En Comb Feedback, Respuesta calcula la curva estática. En V-Tape, Cabezal muestra únicamente la respuesta lineal del cabezal y excluye la saturación y la mezcla. En Expert puedes localizar un parámetro de otra banda o abrir su sección desde el selector.
 - **Producción vocal.** V-Tune distingue la entrada del objetivo. V-Harmony indica notas de salida, V-Doubler los desfases y V-Vocal Align el desplazamiento. En V-Denoise y V-DeReverb las 32 barras muestran muestras de la atenuación espectral aplicada. V-Vocal Clean muestra las correcciones y el vocoder la envolvente del modulador. En V-Rider puedes elegir una referencia y seguir el historial de ganancia. Las lecturas en vivo necesitan reproducción y señal en la ruta correspondiente.
-- **Paneles de dinámica.** En Console, arrastra el punto de umbral de Glue Comp, las líneas de apertura y cierre de Gate adaptativo, el centro del De-Esser adaptativo o la forma orientativa de Transient Classic. El teclado ajusta las mismas perillas. En Shaper Pro multibanda y Multiband Dynamics, pulsa una franja del espectro para elegir banda o arrastra los cruces. Expert añade cuatro segundos de historial de ganancia con la banda activa resaltada. En Multiband 3B arrastra los cruces y usa Solo para aislar. El espectro de entrada y los picos IN/OUT de transitorios son lecturas mono de monitorización, no mediciones de pico real. El historial comienza al mostrar el panel durante la reproducción y se reinicia al detenerla.
-- **Dinámica avanzada.** En Device Chain añade Dynamic EQ Pro (dyneq), Transient Shaper Pro (transient), Multiband Dynamics (multidyn) o Glue Compressor Pro (gluebus). Se pueden insertar también en ramas o en Master FX. Requieren AudioWorklet. Conserva los efectos anteriores para reproducir mezclas antiguas. En pista, mantén los botones de escucha durante la reproducción. Se sueltan al dejar de pulsar y quedan fuera del render. Los indicadores muestran el cambio dinámico de la banda antes de Mix y ganancia de salida.
+- **Paneles de dinámica.** En Console, arrastra el punto de umbral de V-Compressor, las líneas de apertura y cierre de Gate adaptativo, el centro del V-De-Esser adaptativo o la forma orientativa de Transient Classic. El teclado ajusta las mismas perillas. En Shaper Pro multibanda y V-Multiband Dynamics, pulsa una franja del espectro para elegir banda o arrastra los cruces. Expert añade cuatro segundos de historial de ganancia con la banda activa resaltada. En V-Multiband Drive arrastra los cruces y usa Solo para aislar. El espectro de entrada y los picos IN/OUT de transitorios son lecturas mono de monitorización, no mediciones de pico real. El historial comienza al mostrar el panel durante la reproducción y se reinicia al detenerla.
+- **Dinámica avanzada.** En Device Chain añade Dynamic EQ Pro (dyneq), V-Transient · Pro (transient), V-Multiband Dynamics (multidyn) o V-Glue Bus (gluebus). Se pueden insertar también en ramas o en Master FX. Requieren AudioWorklet. Conserva los efectos anteriores para reproducir mezclas antiguas. En pista, mantén los botones de escucha durante la reproducción. Se sueltan al dejar de pulsar y quedan fuera del render. Los indicadores muestran el cambio dinámico de la banda antes de Mix y ganancia de salida.
 - **Detector.** En pista elige una fuente interna o usa una pista externa en EQ, Transient y Glue. En el EQ activa B1–B4 por separado. Usa Filtro solo para localizar el problema. El rango con signo limita la corrección sobre el umbral. RMS al 0 % detecta pico y al 100 % usa potencia media. Compara Attack y Sustain con Diferencia para separar el golpe de la cola. En Glue empieza con una reducción de 1 a 2 dB y compara a igual nivel.
 - **Multibanda.** Solo banda aísla una de 2 a 6 bandas. Los cruces interiores se acotan entre los extremos para impedir inversiones. Las pestañas indican los cortes efectivos en Hz. Ratio controla la compresión superior y Bajos niveles actúa bajo el umbral inferior, que queda acotado al superior. Usa valores positivos para recuperar detalle y negativos para expandir. Cantidad interpola sobre las ramas con fase compensada. La suma plana conserva la magnitud pero gira la fase. Para comparar con la ruta original usa bypass.
-- **Glue Comp.** Clean, VCA, FET, Optical, Vari-Mu y T90 admiten Lookahead de 0 a 20 ms y Hold hasta 500 ms. Classic conserva la respuesta anterior. En un bajo prueba Clean con HPF del detector a 30 Hz, Hold de 12 ms y Lookahead de 3 ms. Mantén Oír SC para comprobar el detector con la mezcla al 100 % y Makeup a cero. Cada una de las seis campanas se omite con ganancia cero.
+- **V-Compressor.** Clean, VCA, FET, Optical, Vari-Mu y T90 admiten Lookahead de 0 a 20 ms y Hold hasta 500 ms. Classic conserva la respuesta anterior. En un bajo prueba Clean con HPF del detector a 30 Hz, Hold de 12 ms y Lookahead de 3 ms. Mantén Oír SC para comprobar el detector con la mezcla al 100 % y Makeup a cero. Cada una de las seis campanas se omite con ganancia cero.
 - **Estéreo.** Enlace al 100 % aplica la misma reducción a ambos canales. Al 0 % cada canal usa su propia envolvente. Solo Mid y Solo Side procesan el componente elegido conservando el otro. Auto Gain sigue la energía con tope de +12 dB antes de Makeup. Verifica picos a la salida.
-- **Glue Compressor Pro.** Prueba Circuito al 20 %, Drive a 6 dB y Asimetría a cero. Memoria ajusta cómo Auto release responde al material sostenido. Retorno rápido acelera la recuperación tras picos aislados. Compáralo con Circuito a cero.
-- **Curva por banda.** En Multiband Dynamics abre Curva de transferencia y arrastra uno de los cinco puntos. Con Ratio a 1, Bajos niveles a 0 y Límite a 6 dB, prueba +2 dB a −48 dB y −2 dB a −12 dB. La corrección se suma a la dinámica de esa banda antes del límite. Directo suma a fase original con ganancias unitarias y pendientes suaves.
-- **Transient Shaper Pro.** Elige Global o de dos a seis bandas. Para caja prueba Attack y Sustain globales a cero, Δ ataque de +25 % en medios y Rearme a 35 ms. Mezcla RMS para reducir la sensibilidad a picos. Δ modifica los valores globales de cada banda. Classic conserva su motor de banda única.
+- **V-Glue Bus.** Prueba Circuito al 20 %, Drive a 6 dB y Asimetría a cero. Memoria ajusta cómo Auto release responde al material sostenido. Retorno rápido acelera la recuperación tras picos aislados. Compáralo con Circuito a cero.
+- **Curva por banda.** En V-Multiband Dynamics abre Curva de transferencia y arrastra uno de los cinco puntos. Con Ratio a 1, Bajos niveles a 0 y Límite a 6 dB, prueba +2 dB a −48 dB y −2 dB a −12 dB. La corrección se suma a la dinámica de esa banda antes del límite. Directo suma a fase original con ganancias unitarias y pendientes suaves.
+- **V-Transient · Pro.** Elige Global o de dos a seis bandas. Para caja prueba Attack y Sustain globales a cero, Δ ataque de +25 % en medios y Rearme a 35 ms. Mezcla RMS para reducir la sensibilidad a picos. Δ modifica los valores globales de cada banda. Classic conserva su motor de banda única.
 - **Cambios estructurales.** Lookahead, modo de canales y cantidad de bandas se configuran fuera de las curvas de automatización. Al cambiar el número de bandas se conservan los ajustes por índice. Revisa las frecuencias resultantes antes de exportar.
 - **Mid/Side Rack.** Añádelo al final de Device Chain. Mid y Side parten de (L + R) / 2 y (L − R) / 2. Añade efectos a cada rama, aísla con S y revisa en mono. Las ramas vuelven a mono antes de decodificar. El canal Side desaparece en la suma mono. Si mezclas señales filtradas en paralelo revisa la fase.
 - **True Peak.** En Master el detector 4× enlaza ambos canales. Lookahead (1–10 ms) añade latencia, ajústalo antes de reproducir. Auto release adapta la recuperación a la reducción sostenida. El margen (0–2 dB) baja el objetivo respecto al techo. La exportación con limitador mide de nuevo y aplica seguridad si hace falta. Revisa el informe final. El clipper de respaldo no controla picos entre muestras.
@@ -820,7 +822,7 @@ Abre el menú contextual de una perilla compatible o de su carril y elige **Edit
 - **V-Sampler.** Tramo WAV lee solo el intervalo del archivo elegido en PCM estándar. El tramo permanece en RAM. HQ · ataques mantiene una referencia de fase común en estéreo. HQ · formantes aproxima la envolvente espectral al transponer. Prueba un chop de 0,5 s a +5 st con Duración 100 %. Para procesar en HQ limita la entrada y la salida a 6 s y usa un factor combinado de ¼ a 4. El motor vuelve a Classic fuera de rango. Para medir el coste prueba una segunda reproducción con caché.
 - **Drum Rack.** Ordena seis golpes de suave a fuerte, selecciona dos tomas por nivel y pulsa Distribuir 1–127. Barajar por capa recorre las tomas de cada nivel sin repetir la frontera. Usa ida y vuelta para un redoble regular. Un hat cerrado en el mismo grupo del abierto puede cortarlo en 35 ms. Aplicar al grupo copia alternancia, polifonía y duración de cierre, sin sustituir sonidos ni niveles.
 - **Vientos y guitarra.** Con detalle acústico prueba Columna de aire y compara un ataque suave con uno acentuado sobre la misma nota. En V-Guitar Pro activa interpretación avanzada y Cuerda viva. Prueba hammer-on y pull-off en la misma cuerda y verifica los avisos de digitación. Para tomas propias usa Muestras y nombres como Emily_E2_v1_rr1.flac, con intensidades v1 a v4 y alternancias rr1 a rr3.
-- **Mezcla.** EQ Eight muestra la fase de la curva base en la banda seleccionada y el desplazamiento dinámico con el seguidor activo. Para Glue Compressor Pro compara una ventana RMS de 8 y 30 ms y añade Calidez con moderación. En Multiband Dynamics, Suma directa conserva la fase con ganancias unitarias y cruces suaves. Conserva LR 24 para aislar bandas con más pendiente. En Saturator combina Peso con A/B para estimar la compensación y comprueba el nivel real después. En Cámara · Cinta ajusta el tiempo de eco durante una cola para escuchar la transición.
+- **Mezcla.** EQ Eight muestra la fase de la curva base en la banda seleccionada y el desplazamiento dinámico con el seguidor activo. Para V-Glue Bus compara una ventana RMS de 8 y 30 ms y añade Calidez con moderación. En V-Multiband Dynamics, Suma directa conserva la fase con ganancias unitarias y cruces suaves. Conserva LR 24 para aislar bandas con más pendiente. En Saturator combina Peso con A/B para estimar la compensación y comprueba el nivel real después. En Cámara · Cinta ajusta el tiempo de eco durante una cola para escuchar la transición.
 - **Reference Lab por tiempo y banda.** Compara la misma frase en A y B. Elige una celda del mapa para revisar el momento y la banda. Para buscar enmascaramiento elige dos pistas del proyecto que suenen juntas, por ejemplo bajo y bombo. Se analizan sus señales sin retornos y a su nivel de mezcla. La coincidencia espectral es una pista para la escucha, también puede ser intencional. Comprueba el resultado en contexto antes de recortar.
 - **Reference Lab.** El gráfico de Δ RMS permite elegir una ventana y comparar B respecto a A. Alinea la misma frase de 0,5 a 120 s, prepara A/B y escucha el tramo completo. Pulsa la banda de 60–120 Hz para comparar el bajo y vuelve a pulsarla para oír todo el espectro. Comparar tramo mantiene la ganancia de la frase. La cresta mide pico respecto al RMS y la correlación L/R ayuda a anticipar cancelaciones en mono. Ambas medidas usan el tramo a banda completa. La alineación analiza la sección con energía común, incluso después de un silencio. Si el resultado es ambiguo se conserva la posición. Revisa la polaridad antes de interpretar Δ.
 - **V-Brass y V-Woodwinds.** Abre Gestos. Prueba dos notas legato en el mismo canal con Enlace en 30 ms y Crecimiento en +25 %. Ajusta Soplo inicial para el ataque y Entrada vib. para desarrollar el vibrato después del retardo. Mientras sostienes la tecla puedes cambiar Crecimiento y la entrada del vibrato. Caída regula Fall y Doit al soltarla. Enlace y Soplo inicial actúan en el ataque siguiente. Usa canales separados para voces independientes y mantén el orden de las voces de cada acorde.
@@ -1020,7 +1022,7 @@ En el mezclador, la columna izquierda de cada medidor de pista indica el RMS de 
 
 En Mastering Lab → Informe, analiza un tramo y mueve el cursor sobre el espectro o usa el deslizador de banda con las flechas. El lector muestra el pico de la banda FFT para ese instante. Las bandas graves cercanas pueden compartir frecuencia por la resolución de la ventana.
 
-En Glue Compressor Pro, GR indica reducción en dB. IN y OUT indican picos de muestra en dBFS. VU muestra la salida rectificada media de unos 300 ms y toma como cero un seno de −18 dBFS de pico. Para comprobar picos entre muestras usa el limitador del máster. El indicador móvil de V-Rider muestra la corrección aplicada y se controla desde los faders de nivel.
+En V-Glue Bus, GR indica reducción en dB. IN y OUT indican picos de muestra en dBFS. VU muestra la salida rectificada media de unos 300 ms y toma como cero un seno de −18 dBFS de pico. Para comprobar picos entre muestras usa el limitador del máster. El indicador móvil de V-Rider muestra la corrección aplicada y se controla desde los faders de nivel.
 
 ### Empieza por el encargo y fija sus parámetros
 
@@ -1064,11 +1066,11 @@ En Glue Compressor Pro, GR indica reducción en dB. IN y OUT indican picos de mu
 | Dispositivo o familia | Ajusta y verifica |
 |---|---|
 | EQ Eight | Elige tipo de filtro, frecuencia, ganancia, Q y Mid/Side cuando corresponda. Limpia el cruce con el sub de forma musical y compara nivel antes de decidir. Usa el analizador para localizar una resonancia y verifica el corte al volver a la mezcla. |
-| Glue Comp | Ajusta threshold, ratio, ataque, release, knee, makeup y mezcla. En bus de batería conserva la pegada y deja que el release vuelva entre acentos. Haz A/B a nivel parecido. |
-| Gate / Expander y De-Esser | Umbral, floor, ataque, release y filtrado del detector en Gate. Frecuencia, umbral, cantidad y escucha de banda en De-Esser. Conserva colas y consonantes necesarias. |
-| Saturator y Transient Shaper | En Saturator elige modo, drive, wet, nivel de salida y ganancia automática si ayuda. En Transient ajusta ataque, sustain, frecuencia y mezcla siguiendo el material. Comprueba picos y claridad en comparación A/B. |
+| V-Compressor | Ajusta threshold, ratio, ataque, release, knee, makeup y mezcla. En bus de batería conserva la pegada y deja que el release vuelva entre acentos. Haz A/B a nivel parecido. |
+| Gate / Expander y V-De-Esser | Umbral, floor, ataque, release y filtrado del detector en Gate. Frecuencia, umbral, cantidad y escucha de banda en V-De-Esser. Conserva colas y consonantes necesarias. |
+| Saturator y V-Transient | En Saturator elige modo, drive, wet, nivel de salida y ganancia automática si ayuda. En Transient ajusta ataque, sustain, frecuencia y mezcla siguiendo el material. Comprueba picos y claridad en comparación A/B. |
 | Track Delay & Space, retornos y Amp | Marca tiempo, feedback, cantidad y filtrado del delay/reverb. En la guitarra, comprueba nivel por etapa de wah, fuzz, phaser, amp, cab, spring y delay. Filtra colas que ocupen la zona del kick o del sub. |
-| Multiband 3B | Elige cruces, ganancias y drive por banda. Escucha las bandas para localizar el problema y valida siempre el resultado sumado. |
+| V-Multiband Drive | Elige cruces, ganancias y drive por banda. Escucha las bandas para localizar el problema y valida siempre el resultado sumado. |
 | Utility | Ajusta ganancia, ancho, mono, polaridad y frecuencia de bass mono según la fuente. Con kick y sub comprueba el centro y los cambios al pasar a mono. |
 | MIDI FX y rack paralelo | En MIDI FX revisa escala, raíz, acorde y arpegio antes de procesar audio. En un rack paralelo define la función de cada cadena, niveles, paneo, filtros y macros con rangos audibles. Verifica ambos extremos de cada macro. |
 
@@ -1083,7 +1085,7 @@ En Glue Compressor Pro, GR indica reducción en dB. IN y OUT indican picos de mu
 
 - **DnB a 174 BPM del proyecto incluido.** En Reese, `Auni: 3` sostiene el ancho del bajo medio y `subLevel: 48` fija una referencia para el sub de ese patch. Ajusta `release: 110` ms con notas y kick en contexto. Si el grave queda tapado, reduce duración o cambia el ataque del Reese antes de empujar el master. Cambia `bpm` y `tempoMap[0].bpm` si el encargo pide otro tempo y vuelve a revisar colas, sidechain y cambios de sección.
 - **Punteo de chicha.** En V-Chicha Guitar, empieza desde el preset Chicha. Elige pastilla Bridge en la UI, prueba `pickBright` alrededor de 65–75 y `strumMs` según la articulación. Usa sustain y vibrato para fraseo. Empieza por el envío de la pista cuando necesites brillo de ambiente. Comprueba que el patrón se lea junto al timbal y al bajo.
-- **Vocal chops de remix.** Crea varias variantes del mismo motivo. Ajusta clip gain y fades primero. Usa De-Esser `freq`, `threshold` y `amount` si el chop repite una sibilante. Añade una cola de delay en el final de frase con `dlTime`, `dlFb` y `dlMix` cuando deje espacio al siguiente ataque. Revisa la versión seca antes de imprimir.
+- **Vocal chops de remix.** Crea varias variantes del mismo motivo. Ajusta clip gain y fades primero. Usa V-De-Esser `freq`, `threshold` y `amount` si el chop repite una sibilante. Añade una cola de delay en el final de frase con `dlTime`, `dlFb` y `dlMix` cuando deje espacio al siguiente ataque. Revisa la versión seca antes de imprimir.
 
 ### Referencia de claves y rangos verificados
 
@@ -1355,13 +1357,13 @@ En el JSON, guarda cada control en `devices[].params` del dispositivo correspond
 | V-Vocal Clean (vocalclean) | `breath, floorDb, click, plosive, lowHz, threshold, mix` |
 | V-Rider (rider) | `targetDb, rise, cut, response, floorDb, mix, writtenDb, read, phrase, pauseMs, breath, follow, refDb` |
 | V-Tape (tape) | `drive, memory, ips, gap, spacing, outDb, mix` |
-| Glue Comp (comp) | `model, scMode, threshold, ratio, attack, release, makeup, mix, knee, scHpf, rmsMs, lookahead, holdMs, stereoMode, stereoLink, autoGain, sc0Hz…sc5Q` |
+| V-Compressor (comp) | `model, scMode, threshold, ratio, attack, release, makeup, mix, knee, scHpf, rmsMs, lookahead, holdMs, stereoMode, stereoLink, autoGain, sc0Hz…sc5Q` |
 | Gate (gate) | `threshold, floorDb, attack, release, hpf, hysteresis, holdMs, expRatio, expand, adaptive, lookahead` |
-| De-Esser (deesser) | `freq, threshold, amount, listen, tracking, q, range, attack, release, mode, adaptive` |
+| V-De-Esser (deesser) | `freq, threshold, amount, listen, tracking, q, range, attack, release, mode, adaptive` |
 | Saturator (sat) | `mode, drive, wet, outDb, autoGain, matchLive, previewHq` |
-| Transient Shaper (trans) | `attack, sustain, freq, mix` |
+| V-Transient · Classic (trans) | `attack, sustain, freq, mix` |
 | Track Delay & Space (trackfx) | `dlTime, dlFb, dlMix, revMix, revPre, hiCut, room, duck` |
-| Multiband 3B (mb) | `xLow, xHigh, lowG/midG/highG, lowD/midD/highD, solo` |
+| V-Multiband Drive (mb) | `xLow, xHigh, lowG/midG/highG, lowD/midD/highD, solo` |
 | Utility (util) | `gainDb, width, mono, invL, invR, bassMono, bassHz` |
 | MIDI FX (midifx) | `scale, root, chord, arp, arpRate, arpOct, arpGate` |
 | Rack paralelo (rack) | `mix, chains[].vol/pan/drive/hpf/lpf/mute/solo, macros[].val y targets con sus rangos` |
@@ -1421,7 +1423,7 @@ En cada pad, comprueba `note, pitch, decay, level, pan, wavAssetId, trimStart, t
 | Encargo | Qué priorizar y qué usar |
 | --- | --- |
 | Trap o drill | Kick y 808 con espacio, rolls con Chop y variaciones de hats en Drum Rack. Usa glide si el instrumento lo permite. Ajusta la duración de graves al patrón y comprueba la melodía contra la voz. |
-| Rock, pop o acústico | Metrónomo, grabación, monitorización, tomas y comping. Mantén tempo o mapa según la interpretación. Usa V-Amp para guitarra, De-Esser para voz y EQ para liberar espacio entre arreglo e interpretación. |
+| Rock, pop o acústico | Metrónomo, grabación, monitorización, tomas y comping. Mantén tempo o mapa según la interpretación. Usa V-Amp para guitarra, V-De-Esser para voz y EQ para liberar espacio entre arreglo e interpretación. |
 | Huayno o fusión andina | Pregunta o deduce el pulso regional antes de fijar el compás. Usa bombo y chajchas, charango o arpa y vientos que contesten. Conserva la entrada de aire y las diferencias entre raspados, rasgueos o golpes. |
 | Ambient o música para imagen | Usa V-Sampler, Warm Pad y recursos propios con cambios de textura, profundidad y silencio. Marca puntos de escena en Arrangement. Renderiza colas cuando tengan una función narrativa. |
 | Compases de tres o alternos | Ajusta la rejilla y los acentos a cada compás. Aplica el mapa de tempo del proyecto donde corresponda. Comprueba que patrones, automatizaciones y stems se alineen aunque el número de pasos cambie. |
@@ -1508,8 +1510,8 @@ Los golpes de `s: 0` y `s: 16` son el motivo. Baja la velocidad de 14 y 30 si co
 ### Mezcla de voz principal, dobles y chops
 
 - **Voz principal.** Edita respiraciones, toma y nivel por frases. Si el grave añade ruido, usa EQ Eight y sube su paso alto mientras escuchas el cuerpo de la voz en mezcla. En una toma con ruido real entre frases, prueba Gate / Expander con apertura rápida y floor moderado. Si abre y cierra en mitad de sílaba, baja el umbral, ajusta el detector o automatiza el nivel del clip.
-- **Control de dureza.** En De-Esser / Dyn EQ escucha la banda para encontrar la zona real de la ese. Como búsqueda inicial, recorre aproximadamente 4–9 kHz. Ajusta cantidad para controlar la consonante más problemática conservando dicción. Prueba antes de Glue Comp si la ese activa demasiado el compresor o después si aparece al recuperar nivel.
-- **Dinámica.** Para una voz clara, prueba en Glue Comp un ataque de 10–25 ms, release de 70–160 ms y ratio de 2:1 a 3:1. Baja el umbral hasta suavizar los picos que distraen. Compensa salida y escucha con bypass. Si todas las palabras parecen igual de intensas, vuelve al clip gain.
+- **Control de dureza.** En V-De-Esser escucha la banda para encontrar la zona real de la ese. Como búsqueda inicial, recorre aproximadamente 4–9 kHz. Ajusta cantidad para controlar la consonante más problemática conservando dicción. Prueba antes de V-Compressor si la ese activa demasiado el compresor o después si aparece al recuperar nivel.
+- **Dinámica.** Para una voz clara, prueba en V-Compressor un ataque de 10–25 ms, release de 70–160 ms y ratio de 2:1 a 3:1. Baja el umbral hasta suavizar los picos que distraen. Compensa salida y escucha con bypass. Si todas las palabras parecen igual de intensas, vuelve al clip gain.
 - **Espacio y profundidad.** Mantén la voz principal estable en el centro. Usa dobles o chops en respuesta y aplica reverb corta compartida cuando pertenezcan al mismo espacio. Automatiza un envío de delay solo en la última sílaba. En 4/4 a 100 BPM, una corchea equivale a 300 ms y una corchea con puntillo a 450 ms si configuras tiempo en milisegundos. Escucha el feedback hasta que la cola termine antes de la siguiente palabra importante.
 - **Colas creativas.** Imprime la respuesta con Resample post-FX para invertir únicamente la cola. Conserva la fuente y verifica que la copia no duplique el seco. Si usas una impresión del Master para una transición, etiqueta qué otras pistas quedaron mezcladas dentro.
 
@@ -1570,7 +1572,7 @@ Las claves `serumStates` y el tipo de pista `serum` se conservan en el formato d
 
 ### Prácticas de síntesis con un resultado musical
 
-- **Reese de dos capas, Fa menor a 174 BPM.** En sub, prueba las notas MIDI 29 y 36 con envolvente corta al soltar. Comprueba la octava real del patch y escucha el peso de las dos notas en mono. En medios, prueba una wavetable con dos o tres voces, LFO a WT POS y Formant moderado. En la segunda respuesta, añade FM B→A o cambia a RM para un acento de una nota. Usa Multiband 3B o un filtro para dejar el grave al sub, y Shaper 3B en medios para el contorno rítmico. Alterna seco y procesado a nivel parecido y verifica kick más sub en mono antes de imprimir la respuesta.
+- **Reese de dos capas, Fa menor a 174 BPM.** En sub, prueba las notas MIDI 29 y 36 con envolvente corta al soltar. Comprueba la octava real del patch y escucha el peso de las dos notas en mono. En medios, prueba una wavetable con dos o tres voces, LFO a WT POS y Formant moderado. En la segunda respuesta, añade FM B→A o cambia a RM para un acento de una nota. Usa V-Multiband Drive o un filtro para dejar el grave al sub, y Shaper 3B en medios para el contorno rítmico. Alterna seco y procesado a nivel parecido y verifica kick más sub en mono antes de imprimir la respuesta.
 - **Gesto granular de entrada.** Importa una vocal o una nota de arpa breve. Prueba granos de 70–120 ms y densidad moderada. Ajusta posición para tomar cuerpo y dispersión baja para empezar. Automatiza un envío de reverb en el remate o edita una impresión post-FX. Si la capa se vuelve borrosa, reduce densidad o duración. Conserva una versión seca y verifica que la textura no se convierta en ruido sobre la voz.
 - **Respuesta espectral de un mismo archivo.** Importa una vocal que cambie de sonido entre dos zonas. Prueba `AsmpPos` alrededor de 25 y 75, raíz MIDI correcta y una nota igual en las dos versiones. Mantén la envolvente constante. Si las dos zonas suenan parecidas, abre el archivo para elegir ventanas con armónicos diferentes. Usa la variante más brillante como respuesta o capa de transición y empaqueta la muestra original.
 
@@ -1582,13 +1584,13 @@ Los valores de abajo son puntos de partida. El umbral depende del nivel que entr
 |---|---|---|
 | **MIDI Scale / Chord / Arp** | En La menor, prueba una idea de una nota con y sin acorde y usa arpegio a corcheas para una variación. Ajusta octavas y gate a la duración de armonía. | Los cambios de acorde coinciden con el arreglo y las notas se pueden reconstruir si necesitas un MIDI con el arpegio escrito. |
 | **EQ Eight** | En un synth brillante que comparte mezcla con la voz, escucha bandas hasta localizar la acumulación. Prueba un recorte ancho de 1–3 dB cerca del conflicto y un paso alto si la pista carece de una función de grave. Usa M/S solo cuando el problema se concentra en centro o lados. | La voz se entiende y el instrumento conserva su carácter. Revisa el centro en mono y vuelve a comparar con el EQ desactivado. |
-| **Glue Comp** | En bus de batería, empieza con ratio 2:1, ataque de 15–30 ms, release según el groove y umbral para 1–3 dB de reducción en golpes fuertes. Prueba mezcla parcial si quieres más ataque seco. | El bus conserva los ataques y la reducción se recupera entre golpes. La ganancia recuperada permite evaluar el cambio de dinámica. |
+| **V-Compressor** | En bus de batería, empieza con ratio 2:1, ataque de 15–30 ms, release según el groove y umbral para 1–3 dB de reducción en golpes fuertes. Prueba mezcla parcial si quieres más ataque seco. | El bus conserva los ataques y la reducción se recupera entre golpes. La ganancia recuperada permite evaluar el cambio de dinámica. |
 | **Gate / Expander** | En toma ruidosa, ajusta el umbral escuchando sílabas suaves, floor moderado y release que permita terminar la frase. Filtra el detector si el ruido de graves lo activa. | Se controla el fondo entre frases y la respiración y las terminaciones siguen siendo naturales. |
-| **De-Esser / Dyn EQ** | Usa la escucha de banda para localizar una ese, platillo duro o consonante en un chop. Empieza con reducción pequeña en los picos. | La consonante sigue clara. Al comparar a nivel parecido, cae la dureza y se mantiene el brillo general. |
+| **V-De-Esser** | Usa la escucha de banda para localizar una ese, platillo duro o consonante en un chop. Empieza con reducción pequeña en los picos. | La consonante sigue clara. Al comparar a nivel parecido, cae la dureza y se mantiene el brillo general. |
 | **Saturator** | En bajo de medios, prueba 2–5 dB de drive, mezcla parcial y ajuste de salida. Escucha modo bipolar para un color asimétrico. Para Tuned Feedback, parte de la nota del riff y sube mezcla lentamente. Compara render y escucha en vivo si sus opciones de sobremuestreo difieren. | Gana lectura en altavoces pequeños, el tono sigue reconocible y el feedback se apaga a tiempo. Los picos del render quedan dentro del margen del bus. |
-| **Transient Shaper** | En caja con demasiada cola, baja Sustain en pasos pequeños. Si falta pegada, sube Attack con mezcla parcial y vuelve a mirar el pico. | El golpe se distingue de los hats y la cola libera espacio para el siguiente evento. |
+| **V-Transient** | En caja con demasiada cola, baja Sustain en pasos pequeños. Si falta pegada, sube Attack con mezcla parcial y vuelve a mirar el pico. | El golpe se distingue de los hats y la cola libera espacio para el siguiente evento. |
 | **Track Delay & Space** | Prueba eco filtrado en una sola respuesta, con feedback de 15–30 % como arranque. Si necesitas el mismo ambiente en varias pistas, compara usar un retorno. Automatiza el envío para un final de frase. | Las repeticiones quedan detrás del ataque y dejan libre la voz siguiente. El render incluye la cola elegida. |
-| **Multiband 3B** | En Reese, escucha cada banda. Ajusta los cruces de acuerdo con la zona del sub y realza la lectura de medios con drive moderado. Empieza con poca mezcla de la banda procesada. | En la suma total mejora el carácter y se conserva el sub. Vuelve a escuchar en mono y con el kick antes de aprobar. |
+| **V-Multiband Drive** | En Reese, escucha cada banda. Ajusta los cruces de acuerdo con la zona del sub y realza la lectura de medios con drive moderado. Empieza con poca mezcla de la banda procesada. | En la suma total mejora el carácter y se conserva el sub. Vuelve a escuchar en mono y con el kick antes de aprobar. |
 | **Shaper 3B** | En medios de bajo, elige Volume y una curva sincronizada a transporte. Redondea esquinas para evitar clics. Prueba MIDI para disparar con un golpe y Signal Follower para una fuente de dinámica variable. Usa una instancia de pan o filtro si esa función tiene un papel claro. | El movimiento empieza donde lo esperas y mantiene la intención al repetir el loop, saltar de posición y exportar una selección. |
 | **Utility** | Compensa nivel después de color. Comprueba polaridad L/R y prueba Bass Mono según la zona útil del bajo. Evalúa el ancho junto con la reverb y otros instrumentos. | El peso y el motivo siguen presentes en mono, con estéreo útil en los lados al volver al modo normal. |
 | **V-Amp & Pedalboard** | Para chicha, parte del sonido limpio, filtra o ajusta el brillo de amp/cab y añade spring. En una fuga selvática, prueba wah o phaser como un gesto automatizado, y ajusta la salida después del fuzz. | Se oye la púa y el punteo conserva afinación y ataque entre güiro y timbal. Las colas de spring y tape caen con el groove. |
@@ -1643,7 +1645,7 @@ Guarda una copia con medios. Anota versión del DAW, navegador, equipo, interfaz
 
 - Usa el kit para kick y snare principales y otro clip o pista para un break si añade textura. Contrasta la caja fuerte con ghost notes suaves en huecos. Compón el sub en MIDI con Sub Clean y crea un patrón complementario en Reese. Escucha qué ocurre si quitas el segundo kick, y conserva la versión que deja la mejor respuesta de bajo.
 - En el drop A, usa un motivo de dos compases. Al final del cuarto compás, libera parte del grave para un chop o un silencio. Para el drop B, cambia el ritmo de la respuesta o su articulación. Prueba resonancia o FM y conserva el bajo central. Si haces una impresión post-FX, corta esa respuesta sin truncar la cola de la siguiente.
-- En **DRUMS** compara Glue Comp suave con los faders sin procesar. En **BASS** prueba el mono, alinea el sub con el kick y modula solo la capa de medios si el sub ya respira. En master confirma qué hace el limitador en la caja y escucha la referencia a nivel comparable.
+- En **DRUMS** compara V-Compressor suave con los faders sin procesar. En **BASS** prueba el mono, alinea el sub con el kick y modula solo la capa de medios si el sub ya respira. En master confirma qué hace el limitador en la caja y escucha la referencia a nivel comparable.
 
 ### Chicha y cumbia fusión a 100 BPM, 4/4, La menor
 
@@ -1694,12 +1696,12 @@ Al cerrar, registra nombre de archivo, BPM, compás, tonalidad, rango, frecuenci
 
 - Graba o importa una frase con vocales sostenidas. Duplica la toma fuente o archívala en el Pool. Recorta cuatro porciones con sentido fonético. Colócalas en Drum Rack para disparos o en V-Sampler si la línea necesita tocarse a diferentes alturas. Para invertir una sílaba con precisión, trabaja una copia de audio en Arrangement.
 - En una rejilla de 16 pasos por compás, usa A en 0, B en 6, C en 10 y D en 14. En el segundo compás cambia B al paso 4, deja vacío el 10 y responde con C en 12. Empieza con velocidades 100, 84, 94 y 72. Sigue afinando al oír el acorde. Usa fades cortos para controlar clics y conserva las consonantes que ayuden a entender la voz.
-- En el bus de voces prueba EQ Eight para quitar lo que realmente invade al bajo, De-Esser si sobresalen las eses y un envío de delay al final de frase. Compara con nivel igualado. Entrega el hook seco, un print con el efecto si se pide y el proyecto con tomas y medios.
+- En el bus de voces prueba EQ Eight para quitar lo que realmente invade al bajo, V-De-Esser si sobresalen las eses y un envío de delay al final de frase. Compara con nivel igualado. Entrega el hook seco, un print con el efecto si se pide y el proyecto con tomas y medios.
 
 ### DnB neurofunk · 174 BPM · Fa menor
 
 - Crea una capa sub centrada y un Reese con medios estéreo. Usa **Clásico** en un preset anterior hasta comparar el sonido y la carga. Prueba **Alta resolución** en una copia del patch, con la misma nota, nivel y automatización. Haz una frase de dos compases en F–Ab–Eb antes de añadir capas.
-- Envía Kick a sidechain del bajo y acorta la curva hasta que el primer golpe recupere espacio sin hueco excesivo. Usa Multiband 3B para controlar graves y Saturator en medios. Imprime con Bounce Post-FX y confirma si quieres conservar o silenciar el MIDI activo. Corta el audio en respuestas de 1/4 y 1/8 en la pista nueva. Reproduce el arreglo desde antes del drop y con un salto directo al segundo drop. Escucha centro, ataques y colas.
+- Envía Kick a sidechain del bajo y acorta la curva hasta que el primer golpe recupere espacio sin hueco excesivo. Usa V-Multiband Drive para controlar graves y Saturator en medios. Imprime con Bounce Post-FX y confirma si quieres conservar o silenciar el MIDI activo. Corta el audio en respuestas de 1/4 y 1/8 en la pista nueva. Reproduce el arreglo desde antes del drop y con un salto directo al segundo drop. Escucha centro, ataques y colas.
 - Si la sesión pesa, congela primero el Reese y comprueba el mismo tramo otra vez. Mantén sub, MIDI, preset y print por separado hasta cerrar la mezcla.
 
 ### Chicha o cumbia · 100 BPM · La menor
@@ -1811,10 +1813,10 @@ Usa preescucha y confirma el instrumento cargado antes de programar. Si el DAW m
 | Lo que oyes | Prueba primero | Escucha para decidir |
 | --- | --- | --- |
 | Kick y bajo se tapan | Baja la cola que invade. Revisa polaridad y tiempo. Configura sidechain en Glue o una curva en Shaper 3B cuando haga falta. | El ataque del kick debe distinguirse y el bajo debe volver a tiempo para la nota siguiente. |
-| Reese áspero o poco definido | Aísla bandas con Multiband 3B. Aplica Saturator en la capa que aporta armónicos. Usa Utility para comprobar centro, anchura y graves en mono. | Compara la misma frase con y sin proceso a nivel similar. Busca definición en altavoces pequeños y estabilidad en mono. |
-| Caja demasiado plana o platillos agresivos | Prueba Transient Shaper para ataque o cola. Usa EQ Eight o De-Esser / Dyn EQ si el problema está en una zona concreta. | La caja sigue clara a nivel bajo y las eses o platos dejan espacio al resto de la mezcla. |
+| Reese áspero o poco definido | Aísla bandas con V-Multiband Drive. Aplica Saturator en la capa que aporta armónicos. Usa Utility para comprobar centro, anchura y graves en mono. | Compara la misma frase con y sin proceso a nivel similar. Busca definición en altavoces pequeños y estabilidad en mono. |
+| Caja demasiado plana o platillos agresivos | Prueba V-Transient para ataque o cola. Usa EQ Eight o V-De-Esser si el problema está en una zona concreta. | La caja sigue clara a nivel bajo y las eses o platos dejan espacio al resto de la mezcla. |
 | Voz y guitarra comparten demasiado espacio | Ajusta primero arreglo y niveles. Usa un envío común para cohesión y Track Delay & Space en la pista cuando quieras un efecto propio. | La voz conserva palabras y consonantes. El delay aparece en los huecos del arreglo. |
-| Falta cuerpo al bus de percusión | Empieza con Glue Comp a poca reducción. Si necesitas conservar la pegada seca, prueba Dry/Wet o una rama seca y otra procesada en Parallel FX Rack. | Compara con nivel igualado. Si el bus se vuelve más fuerte pero borra ataques, reduce la compresión o la mezcla. |
+| Falta cuerpo al bus de percusión | Empieza con V-Compressor a poca reducción. Si necesitas conservar la pegada seca, prueba Dry/Wet o una rama seca y otra procesada en Parallel FX Rack. | Compara con nivel igualado. Si el bus se vuelve más fuerte pero borra ataques, reduce la compresión o la mezcla. |
 
 En Arrangement, automatiza un gesto audible, como abrir el envío de delay al final de la frase o bajar el filtro del Reese durante la introducción. Reproduce desde antes de la curva y desde dentro de ella. Conserva el punch del drop ajustando primero mezcla y dinámicas de pista. Antes de exportar, usa **REF A/B**, mono y medidores del Master. Compara el render y documenta True Peak y LUFS del rango entregado.
 
@@ -1926,7 +1928,7 @@ Sesión de prueba en **4/4**, **102 BPM**, La menor. Cuatro compases sobre Am, F
 | --- | --- |
 | Arreglo y voz | Escucha una frase completa, la transición más importante y el cierre. Las palabras clave deben permanecer inteligibles. El chop responde, contrasta o sirve de gancho. |
 | Balance y grave | Ajusta niveles antes de sumar procesadores. Comprueba kick y bajo juntos, en mono y a nivel bajo. Si hay cancelación o mascaramiento, corrige timing, fase, cola o registro antes de ecualizar por costumbre. |
-| Procesadores | Prueba EQ Eight, Glue, De-Esser, Shaper 3B, Multiband 3B o Saturator solo donde resuelvan algo audible. Compara a nivel igualado. En sidechain verifica que el detector sea la pista correcta y que su audio no se sume por otra ruta. |
+| Procesadores | Prueba EQ Eight, Glue, V-De-Esser, Shaper 3B, V-Multiband Drive o Saturator solo donde resuelvan algo audible. Compara a nivel igualado. En sidechain verifica que el detector sea la pista correcta y que su audio no se sume por otra ruta. |
 | Master | Usa REF A/B con nivel igualado y comprueba True Peak, LUFS, centro y anchura. Define el techo según la entrega. Si el limitador recorta la pegada, vuelve al balance y a los buses. |
 | Archivos | Entrega proyecto editable, WAV y, si se piden, stems desde un origen común. Un premaster flotante y un master final tienen propósitos distintos. Para reproducir la sesión en otro navegador, guarda .vdawpack y abre una copia para verificar medios, loops y zonas. |
 
@@ -1983,13 +1985,13 @@ Trabaja primero en clips de 2 a 4 compases. Usa Session para escuchar alternativ
 | Dispositivo | Ejemplo de uso y verificación |
 | --- | --- |
 | EQ Eight · `eq8` | Haz espacio a la voz con un recorte moderado en la banda que compite con ella. Compara con bypass a nivel igualado. Inspecciona las bandas y su modo antes de editar un EQ existente. |
-| Glue Comp · `comp` | Ajusta umbral, ratio, ataque y release en el bus de batería. Conserva el golpe inicial y comprueba que el release termina con el pulso deseado. |
+| V-Compressor · `comp` | Ajusta umbral, ratio, ataque y release en el bus de batería. Conserva el golpe inicial y comprueba que el release termina con el pulso deseado. |
 | Gate / Expander · `gate` | Reduce el fondo entre frases con un piso moderado. Escucha la cola y las respiraciones antes de acortar el release. |
-| De-Esser / Dyn EQ · `deesser` | Localiza el rango de sibilancia y ajusta la reducción en contexto. Escucha las palabras con consonantes fuertes y comprueba que siguen articuladas. |
+| V-De-Esser · `deesser` | Localiza el rango de sibilancia y ajusta la reducción en contexto. Escucha las palabras con consonantes fuertes y comprueba que siguen articuladas. |
 | Saturator · `sat` | Sube drive en la capa media del bajo, compensa salida y compara. Conserva la fundamental en su propia ruta cuando quieras una base estable. |
-| Transient Shaper · `trans` | Prueba más ataque en la caja principal y menos sustain en la capa de textura. Revisa el bus combinado. |
+| V-Transient · `trans` | Prueba más ataque en la caja principal y menos sustain en la capa de textura. Revisa el bus combinado. |
 | Track Delay & Space · `trackfx` | Abre el espacio al terminar una frase. Ajusta retorno o mezcla y escucha que la cola deja entrar el siguiente golpe. |
-| Multiband 3B · `mb` | Aplica la mayor parte del tratamiento al rango medio del bajo. Comprueba la relación de las bandas cerca del crossover antes de aprobarlo. |
+| V-Multiband Drive · `mb` | Aplica la mayor parte del tratamiento al rango medio del bajo. Comprueba la relación de las bandas cerca del crossover antes de aprobarlo. |
 | Shaper 3B · `shaper` | Asigna ritmos distintos por banda cuando los controles de la instancia lo permitan. Mantén el grave estable y usa el movimiento para señalar cambios de sección. |
 | Utility · `util` | Iguala ganancia y revisa compatibilidad mono. Repite la comparación tras un cambio de anchura. |
 | V-Amp & Pedalboard · `amp` | Haz una respuesta de guitarra con una cadena más agresiva y ganancia compensada. Contrasta con la estrofa limpia y comprueba el rango medio. |
@@ -2743,7 +2745,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | fftSize | Resolución FFT | number | — | — | 2048 | 1024 · 2048 · 4096 · 8192 | No | — |
 | mode | Modo | string | — | — | "stereo" | stereo · ms | No | — |
 
-#### Glue Comp · comp · 34
+#### V-Compressor · comp · 34
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2798,7 +2800,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | adaptive | Motor adaptativo | boolean | — | — | true | — | No | — |
 | lookahead | Anticipación | number · ms | 0 a 20 | 1 | 0 | — | No | — |
 
-#### De-Esser / Dyn EQ · deesser · 11
+#### V-De-Esser · deesser · 11
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2843,7 +2845,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | weightedMatch | — | boolean | — | — | — | — | No | — |
 | previewHq | Vista previa HQ | boolean | — | — | true | — | No | — |
 
-#### Transient Shaper · trans · 4
+#### V-Transient · trans · 4
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2866,7 +2868,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | duck | Duck | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
 | room | Espacio | string | — | — | "classic" | classic · room · plate · hall · wood · chamber | No | — |
 
-#### Multiband 3B · mb · 41
+#### V-Multiband Drive · mb · 41
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -3158,7 +3160,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | guard | Transitorios | number · % | 0 a 100 | 1 | 60 | — | Sí | — |
 | focus | Entorno | number · % | 5 a 50 | 1 | 20 | — | Sí | — |
 
-#### Transient Shaper Pro · transient · 43
+#### V-Transient · Pro · transient · 43
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -3206,7 +3208,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | b5detect | B6 · Sensibilidad | number · % | 0 a 100 | 1 | 50 | — | Sí | — |
 | bandsCount | Bandas | number | 1 a 6 | 1 | 1 | — | No | — |
 
-#### Multiband Dynamics · multidyn · 95
+#### V-Multiband Dynamics · multidyn · 95
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -3306,7 +3308,7 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | b5curve4 | B6 · Curva 0 dB | number · dB | -24 a 24 | 0.5 | 0 | — | Sí | — |
 | bandsCount | Bandas | number | 2 a 6 | 1 | 3 | — | No | — |
 
-#### Glue Compressor Pro · gluebus · 19
+#### V-Glue Bus · gluebus · 19
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -3608,7 +3610,7 @@ Vigilio decodifica únicamente las muestras elegidas en el navegador. Las que in
 
 ### Mezcla, ritmo y efectos
 
-- **Voz.** Como punto de partida prueba Gate a −36 dB con piso de −24 dB y De-Esser en 6,2 kHz, −24 dB y 35 %. Escucha la respiración y las consonantes al ajustar. Revisa los umbrales altos de mezclas antiguas porque los detectores ahora responden en esa zona.
+- **Voz.** Como punto de partida prueba Gate a −36 dB con piso de −24 dB y V-De-Esser en 6,2 kHz, −24 dB y 35 %. Escucha la respiración y las consonantes al ajustar. Revisa los umbrales altos de mezclas antiguas porque los detectores ahora responden en esa zona.
 - **Delay del Synth.** Con BPM apagado, L Time y R Time están en ms. Con BPM encendido los valores se traducen a la división más cercana a 120 BPM y luego siguen el tempo real. Con Link apagado en Stereo prueba `delayTime: 250` y `delayR: 375` para 1/8 y 1/8 con puntillo. A 174 BPM suenan a unos 172 y 259 ms. Activa Link para igualar los lados o usa Ping-Pong para alternar repeticiones.
 - **BODE.** MONO IN centra la entrada procesada y conserva la rama directa. Delay y Blur aceptan cero. Para una entrada inmediata deja también Feed a cero. Con SSB en mezcla parcial prueba `bodeAlignSsb: 1` para compensar las 255 muestras de la transformación.
 - **Ritmo.** En Arp, Rand baraja las notas por ciclos de forma repetible. Cambia la posición de la nota de entrada para probar otra secuencia. En Shaper 3B, una división 1/4 sigue la negra del mapa de tempo. A 120 BPM ocupa 500 ms y a 60 BPM ocupa un segundo. Usa el modo ms si quieres una duración fija.
