@@ -2015,7 +2015,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1173 parámetros de 48 familias en v258. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1240 parámetros de 49 familias en v262. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -2942,6 +2942,87 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 | articulation | Articulación | number · % | 0 a 100 | 1 | 50 | — | Sí | — |
 | outDb | Salida | number · dB | -24 a 12 | 1 | 0 | — | Sí | — |
 | resolution | FFT | number | — | — | 1024 | 1024 · 2048 · 4096 | No | — |
+
+### Cadena vocal integrada
+
+V-Vocal Strip usa los procesadores nativos en serie. Pulsa el nombre de una etapa para editarla sin activarla. Su interruptor la incorpora al audio y al cálculo de latencia. El selector de ajustes reemplaza los valores del conjunto y conserva la tónica y la escala. Usa Deshacer para volver al estado previo.
+
+- Para una entrevista, parte de Locución y escucha los finales de palabra al ajustar la puerta.
+- Para una voz principal, elige Voz al frente y verifica la escala antes de afinar. Iguala la salida con la entrada al comparar.
+- Para automatizar el espacio, activa Espacio y dibuja la curva de trackfx_dlMix. Apagar la etapa conserva la curva sin procesarla.
+- Para construir la cadena desde cero, usa Inicio vacío. La salida global sigue disponible.
+
+#### V-Vocal Strip · vocalstrip · 67
+
+| ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stripBlend | Mezcla | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| stripOut | Salida | number · dB | -18 a 12 | 0.1 | 0 | — | Sí | — |
+| vocalclean_breath | Limpieza · Soplo | number · dB | 0 a 24 | 0.5 | 6 | — | Sí | — |
+| vocalclean_click | Limpieza · Clics | number · % | 0 a 100 | 1 | 75 | — | Sí | — |
+| vocalclean_plosive | Limpieza · Explosivas | number · dB | 0 a 24 | 0.5 | 10 | — | Sí | — |
+| vocalclean_floorDb | Limpieza · Respira bajo | number · dB | -65 a -12 | 1 | -32 | — | Sí | — |
+| vocalclean_lowHz | Limpieza · Graves | number · Hz | 55 a 240 | 1 | 115 | — | Sí | — |
+| vocalclean_mix | Limpieza · Mezcla | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| gate_threshold | Puerta · Umbral | number · dB | -60 a -6 | 0.5 | -36 | — | Sí | — |
+| gate_floorDb | Puerta · Piso | number · dB | -80 a -6 | 1 | -48 | — | Sí | — |
+| gate_holdMs | Puerta · Hold | number · ms | 0 a 600 | 1 | 45 | — | Sí | — |
+| gate_attack | Puerta · Ataque | number · ms | 0.5 a 100 | 0.5 | 2 | — | Sí | — |
+| gate_release | Puerta · Release | number · ms | 15 a 600 | 1 | 90 | — | Sí | — |
+| gate_hysteresis | Puerta · Histéresis | number · dB | 0 a 24 | 0.5 | 6 | — | Sí | — |
+| gate_expand | Puerta · Expansión | number · % | 0 a 100 | 1 | 0 | — | Sí | — |
+| tune_strength | Afinación · Intensidad | number · % | 0 a 100 | 1 | 90 | — | Sí | — |
+| tune_speed | Afinación · Afinar | number · ms | 0 a 300 | 1 | 38 | — | Sí | — |
+| tune_human | Afinación · Vibrato | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
+| tune_dead | Afinación · Tolerancia | number · ct | 0 a 50 | 1 | 4 | — | Sí | — |
+| tune_confidence | Afinación · Confianza | number · % | 40 a 98 | 1 | 72 | — | Sí | — |
+| tune_mix | Afinación · Mezcla | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
+| deesser_freq | Sibilancia · Centro | number · Hz | 2000 a 12500 | 50 | 6200 | — | Sí | — |
+| deesser_threshold | Sibilancia · Umbral | number · dB | -50 a 0 | 0.5 | -24 | — | Sí | — |
+| deesser_amount | Sibilancia · Cantidad | number · % | 0 a 100 | 1 | 38 | — | Sí | — |
+| deesser_tracking | Sibilancia · Seguimiento | number · % | 0 a 100 | 1 | 75 | — | Sí | — |
+| deesser_range | Sibilancia · Límite | number · dB | 0 a 24 | 0.5 | 9 | — | Sí | — |
+| deesser_release | Sibilancia · Release | number · ms | 10 a 400 | 1 | 65 | — | Sí | — |
+| comp_threshold | Compresión · Umbral | number · dB | -45 a 0 | 0.5 | -18 | — | Sí | — |
+| comp_ratio | Compresión · Ratio | number · :1 | 1.2 a 20 | 0.1 | 2 | — | Sí | — |
+| comp_attack | Compresión · Ataque | number · ms | 0.5 a 200 | 0.5 | 12 | — | Sí | — |
+| comp_release | Compresión · Release | number · ms | 20 a 800 | 1 | 120 | — | Sí | — |
+| comp_knee | Compresión · Knee | number · dB | 0 a 30 | 0.5 | 6 | — | Sí | — |
+| comp_makeup | Compresión · Makeup | number · dB | -12 a 24 | 0.1 | 0 | — | Sí | — |
+| comp_mix | Compresión · Mezcla | number · % | 0 a 100 | 1 | 78 | — | Sí | — |
+| eq8_band1F | Tono · Pasa altos | number · Hz | 20 a 350 | 1 | 65 | — | Sí | — |
+| eq8_band2G | Tono · Cuerpo | number · dB | -12 a 12 | 0.1 | 0 | — | Sí | — |
+| eq8_band3G | Tono · Presencia | number · dB | -12 a 12 | 0.1 | 0 | — | Sí | — |
+| eq8_band4G | Tono · Aire | number · dB | -12 a 12 | 0.1 | 0 | — | Sí | — |
+| eq8_band3F | Tono · Centro | number · Hz | 1000 a 6500 | 10 | 3200 | — | Sí | — |
+| eq8_band3Q | Tono · Q | number | 0.2 a 6 | 0.1 | 0.9 | — | Sí | — |
+| sat_wet | Color · Mezcla | number · % | 0 a 100 | 1 | 25 | — | Sí | — |
+| sat_outDb | Color · Salida | number · dB | -18 a 12 | 0.1 | 0 | — | Sí | — |
+| doubler_mix | Dobles · Mezcla | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
+| doubler_width | Dobles · Anchura | number · % | 0 a 100 | 1 | 85 | — | Sí | — |
+| doubler_delayMs | Dobles · Desfase | number · ms | 5 a 45 | 0.1 | 17 | — | Sí | — |
+| doubler_depthMs | Dobles · Variación | number · ms | 0 a 9 | 0.1 | 3 | — | Sí | — |
+| doubler_rate | Dobles · Ritmo | number · Hz | 0.05 a 2 | 0.01 | 0.38 | — | Sí | — |
+| doubler_detune | Dobles · Deriva | number · ct | 0 a 24 | 1 | 8 | — | Sí | — |
+| trackfx_dlMix | Espacio · Eco | number · % | 0 a 85 | 1 | 9 | — | Sí | — |
+| trackfx_revMix | Espacio · Reverb | number · % | 0 a 85 | 1 | 12 | — | Sí | — |
+| trackfx_dlTime | Espacio · Tiempo | number · ms | 30 a 900 | 1 | 245 | — | Sí | — |
+| trackfx_dlFb | Espacio · Feedback | number · % | 0 a 75 | 1 | 22 | — | Sí | — |
+| trackfx_revPre | Espacio · Pre-delay | number · ms | 0 a 250 | 1 | 22 | — | Sí | — |
+| trackfx_hiCut | Espacio · Corte | number · Hz | 1000 a 16000 | 50 | 6800 | — | Sí | — |
+| trackfx_duck | Espacio · Ducking | number · % | 0 a 100 | 1 | 35 | — | Sí | — |
+| vocalclean_on | Limpieza | boolean | — | — | false | — | No | — |
+| gate_on | Puerta | boolean | — | — | false | — | No | — |
+| tune_on | Afinación | boolean | — | — | false | — | No | — |
+| deesser_on | Sibilancia | boolean | — | — | true | — | No | — |
+| comp_on | Compresión | boolean | — | — | true | — | No | — |
+| eq8_on | Tono | boolean | — | — | true | — | No | — |
+| sat_on | Color | boolean | — | — | false | — | No | — |
+| sat_drive | Color · Drive | number · dB | 0 a 24 | 0.1 | 3 | — | No | — |
+| doubler_on | Dobles | boolean | — | — | false | — | No | — |
+| trackfx_on | Espacio | boolean | — | — | false | — | No | — |
+| tune_root | Tónica | number | — | — | 0 | 0 · 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · 11 | No | — |
+| tune_scale | Escala | number | — | — | 0 | 0 · 1 · 2 · 3 · 4 · 5 | No | — |
 
 #### V-Tune · tune · 10
 
