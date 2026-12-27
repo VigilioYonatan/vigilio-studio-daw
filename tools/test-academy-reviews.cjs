@@ -23,6 +23,14 @@ const assert=require('node:assert/strict');
      if(!c.offsetHeight||c.closest('details').open||!c.textContent.trim()||c.textContent!==item.group.rows[i].recap)
       throw Error('Resumen oculto o incorrecto '+id+' '+i);
     });
+    if(id==='resumen-base'){
+     const charts=box.querySelectorAll('.tvRecallArt');
+     if(charts.length!==37||!cards[15].closest('summary').textContent.includes('Do♯ = Re♭'))throw Error('Gráficos de repaso');
+     for(const svg of charts)for(const label of svg.querySelectorAll('text')){
+      const {x,width}=label.getBBox();
+      if(x<0||x+width>264)throw Error('Etiqueta fuera del gráfico '+label.textContent);
+     }
+    }
     links+=box.querySelectorAll('[data-tv^=returnLesson]').length
    }
    for(const bars of [4,8,16]){
