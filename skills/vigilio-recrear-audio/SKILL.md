@@ -7,6 +7,10 @@ description: Recrea música desde MP3, WAV o stems en Vigilio Studio. Prioriza i
 
 Entrega una sesión que el músico pueda abrir, entender, tocar y modificar. Mantén la referencia fuera del render musical. Distingue siempre lo escuchado, lo medido, lo inferido y lo que realmente construiste.
 
+## Práctica y validación en Academy
+
+Alt+U abre los talleres 11 a 14. Para probar una técnica sin modificar la sesión, usa 87 para ataque y aire de quena, 98 para ensayar modos de escritura, 110 para combinar moduladores, 118 para comparar Warp y 135–140 para efectos vocales. El 119 obtiene armónicos, ruido y ataques. El 120 presupone notas monofónicas aisladas. No atribuyas una identidad instrumental a partir de estas pruebas. El informe ABX y el WAV de práctica describen el ejercicio. Verifica por separado el render del proyecto con sus propias pistas y niveles.
+
 ## Herramientas de Vigilio y ejemplos
 
 Consulta el [taller de recreación y producción](references/taller.md) antes de decidir cómo reconstruir el tramo. La versión incluida en **Skill musical → Ver** del DAW ofrece las mismas trece fichas. Elige las que encajen con la duda y la versión instalada. Comprueba la disponibilidad real de los controles en la sesión. Una opción del editor puede requerir intervención en la interfaz aunque MCP esté conectado.

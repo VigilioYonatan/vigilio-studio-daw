@@ -2094,7 +2094,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1246 parámetros de 50 familias en v285. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1246 parámetros de 50 familias en v286. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -3795,6 +3795,17 @@ En Tutorial → 04 → Production Lab, academyProduction aparece en get_project_
 ## Academy 06 · Mastering
 
 En Tutorial → 06 el alumno puede compartir academyMastering en get_project_summary de forma voluntaria. Distingue la medición del archivo o ejemplo de la del proyecto. Compara a igual nivel y comprueba el WAV exportado. Sugiere una sola prueba reversible. No califiques decisiones creativas a partir de medidores.
+
+## Academy 11–14 · Laboratorios interactivos
+
+Abre Academy con Alt+U. Cada ruta reúne tres niveles de cinco prácticas. Las pistas de los talleres están aisladas. Puedes modificar los parámetros, escuchar el resultado a sonoridad igualada y descargar B a 44,1 kHz y 24 bits. El progreso se guarda en este navegador. El informe JSON es un registro de práctica local.
+
+- **11 · Instrumentos virtuales (81–95)**. Prueba el soplo de la quena en 87 y compara ataques y colas. El 95 combina piano, bajo y batería.
+- **12 · Automatización y modulación (96–110)**. Observa las curvas de filtro y nivel. El 98 simula gestos de escritura y el 101 usa el bombo como detector. En 110 combina Shaper y LFO.
+- **13 · Producción y remixing (111–125)**. Los ejemplos de escenas, racks, monitorización y congelado simulan el flujo sin armar una entrada ni modificar el arreglo. El 119 separa capas espectrales locales y el 120 estima tonos monofónicos en cuatro ventanas conocidas. Para aislar voces de una mezcla usa la separación especializada del proyecto.
+- **14 · Ingeniería y voz (126–140)**. Usa el espectrograma de 129 para distinguir el barrido y su armónico. En 134 compara el coste de render y la memoria PCM del resultado. Los ejercicios vocales usan una vocal sintética y los efectos nativos. Comprueba después los resultados con tu propia voz.
+
+Ajusta las metas, escucha A y B y responde la pregunta. En el último taller de cada ruta también descarga el WAV. Para el entrenamiento ABX escucha X e identifica si es A o B. Cada nivel exige cinco prácticas aprobadas y al menos cuatro identificaciones correctas en ejercicios distintos. Puedes reintentar. Abre Entrenamiento auditivo para ver niveles y descargar tus resultados.
 
 ## Academy 10 · Dominio musical
 

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v285">
+<meta name="vigilio-release" content="v286">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -65557,6 +65557,43 @@ function wireSoundLibrary(){
 // 14. EXPOSE CLEAN API FOR VERIFICATION & CONSOLE SCRIPTING
 // Academy adds an independent clip only on explicit request.
 window.vdAcademyTools={
+ async practiceEffects(b,chain,guide){
+  const ctx=new OfflineAudioContext(2,b.length+Math.ceil(b.sampleRate*.4),b.sampleRate);
+  const devices=chain.map(([type,params])=>{
+   const d=makeDefaultDevice(type);Object.assign(d.params,params);return d
+  });
+  const track={id:'practice',devices,kind:'audio',automation:{}},project={tracks:[track],bpm:120};
+  let side;
+  if(guide){
+   project.tracks.push({id:'guide',devices:[],kind:'audio',automation:{}});
+   side=ctx.createBufferSource();side.buffer=guide;side.start();
+   Object.assign(devices[0].params,{audioKey:1,audioKeyId:'guide'})
+  }
+  await prepareProductionFx(ctx,project,true);
+  const src=ctx.createBufferSource();src.buffer=b;
+  connectDeviceChain(ctx,track,src,ctx.destination,{project,devMap:new Map(),offline:true,registerLive:false,sidechainInput:()=>side});
+  src.start();return ctx.startRendering()
+ },
+ practiceSample(ctx,b){
+  if(!(ctx instanceof OfflineAudioContext))throw Error('Solo práctica local');
+  const id='practice-'+crypto.randomUUID();
+  _contextRenderState.set(ctx,{media:new Map([[id,{id,sr:b.sampleRate,duration:b.duration,channels:[b.getChannelData(0),b.getChannelData(1)]}]])});
+  return id
+ },
+ practiceVoice(ctx,id,params,dest){
+  const drum=id==='drum';
+  if(!(ctx instanceof OfflineAudioContext)||(!drum&&!VINST_CATALOG.some(d=>d.id===id)))throw Error('Instrumento de práctica no disponible');
+  const tr={id:'academy-'+id,kind:drum?'drum':'vinst',pluginId:id,pluginParams:{...makeDefaultVInstParams(id),...params}};
+  if(drum){
+   const rack=makeDefaultDrumRack(),chokeMap=new Map();
+   return (pitch,velocity,start,length)=>{
+    const pad=rack.find(p=>p.note===pitch);
+    if(!pad)throw Error('Pad fuera del kit');
+    connectAndTriggerDrumPad(ctx,tr,rack,pad,velocity,length,start,dest,{offline:true,chokeMap})
+   }
+  }
+  return (pitch,velocity,start,length,art='')=>triggerVInstNote(ctx,tr,pitch,velocity,start,length,dest,{offline:true,bpm:120,art})
+ },
  devices:()=>[{id:'synth',name:'Vigilio Synth'},{id:'drum',name:'Drum Rack'},{id:'audio',name:'Audio'},...VINST_CATALOG.map(({id,name})=>({id,name})),...[...INTERNAL_DEVICE_REGISTRY.values()].map(({type,name,desc})=>({id:type,name,desc}))],
  masteryAnalyze(buffer,name){
   if(!buffer?.length||buffer.numberOfChannels<1)throw Error('Falta el audio');
@@ -74877,6 +74914,7 @@ async function vdPrint(ti,options,guard,signal){
 }
 // Complementary time-frequency masks. A shared decision per stereo bin
 // preserves stereo imaging. Compute the residual in PCM to close the sum.
+window.vdAcademyTools.practiceSplit=vdSpectralParts;
 async function vdSpectralParts(channels,sr,signal){
  const size=sr>=80000?4096:2048,half=size>>1,hop=size>>2,length=channels[0].length;
  const win=Float64Array.from({length:size},(_,i)=>Math.sin(Math.PI*(i+.5)/size));

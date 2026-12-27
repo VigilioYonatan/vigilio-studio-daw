@@ -1,4 +1,4 @@
-/* Academy v285 */
+/* Academy v286 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -58,7 +58,7 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <nav><button id="arr">03 · Arreglo</button><button id="sound">03.5 · Diseño</button><button id="production">04 · Producción</button></nav>
 <nav><button id="mixing">05 · Mixing</button><button id="mastering">06 · Mastering</button><button id="remixing">07 · Remix</button><button id="identity">08 · Identidad</button></nav>
 <nav><button id="workflow">09 · Workflow y finalización</button><button id="mastery">10 · Dominio musical</button></nav><nav><button id="openLab">Aprender por herramienta · Laboratorio 03.5</button></nav>
-<nav><button id="mixWorkshop">05 · Talleres de mezcla</button><button id="masterWorkshop">06 · Talleres de mastering</button></nav><section id="masteryHost" hidden></section><div id="standardCourse">
+<nav><button id="mixWorkshop">05 · Talleres de mezcla</button><button id="masterWorkshop">06 · Talleres de mastering</button></nav><nav style="flex-wrap:wrap"><button id="instWorkshop">11 · Instrumentos virtuales</button><button id="modWorkshop">12 · Automatización y modulación</button><button id="remixWorkshop">13 · Producción y remixing</button></nav><nav><button id="scienceWorkshop">14 · Ingeniería de audio y producción vocal</button></nav><section id="masteryHost" hidden></section><div id="standardCourse">
 <nav id="theoryTabs" aria-label="Teoría musical" hidden><button id="routeCourse">Curso · 156</button><button id="routeWorkshops">Talleres · 24</button></nav>
 <div class="row"><select id="level" aria-label="Nivel"></select><select id="mode" aria-label="Modo"><option>Practicar</option><option>Aprender</option><option>Desafío</option><option>Repasar</option><option>Explorar</option></select></div>
 <select id="lesson" aria-label="Clase"></select>
@@ -1223,6 +1223,10 @@ function toggle(){
  if(host.hidden){closeRoute();theory?.dispose?.();stop();theory=null;$('theory').replaceChildren();decoded=[];pack=null;ctx?.close().catch(()=>{});ctx=null;clearMark();$('video').open=false;host.classList.remove('through');return}
  size();switchCourse(course,workshops)
 }
+$('scienceWorkshop').onclick=()=>window.vdOpenPractice('science');
+$('instWorkshop').onclick=()=>window.vdOpenPractice('instruments');
+$('modWorkshop').onclick=()=>window.vdOpenPractice('movement');
+$('remixWorkshop').onclick=()=>window.vdOpenPractice('remixing');
 $('mixWorkshop').onclick=()=>window.vdOpenPractice('mixing');
 $('masterWorkshop').onclick=()=>window.vdOpenPractice('mastering');
 $('openLab').onclick=()=>window.vdOpenPractice('synth');

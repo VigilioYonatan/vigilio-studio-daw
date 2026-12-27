@@ -61,7 +61,7 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
  await touch.close();
  // Inject private test access in this page only, without a public DSP hook.
  const script=require('fs').readFileSync(require('path').join(__dirname,'../academy-lab.js'),'utf8');
- await p.addScriptTag({content:script.replace('window.vdPractice=function','window.labTest={units:units.filter(u=>!u.course),render,values,match,example,measured};window.vdPractice=function')});
+ await p.addScriptTag({content:script.replace('window.vdPractice=function','window.labTest={units:units.filter(u=>!u.course&&!u.studio),render,values,match,example,measured};window.vdPractice=function')});
  console.log(await p.evaluate(async()=>{
   const {units,values,render,match}=window.labTest;let total=0;
   if(units.length!==77)throw Error('Expected 23 + 34 + 20 exercises');
