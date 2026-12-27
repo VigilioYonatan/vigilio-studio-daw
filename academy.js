@@ -1,4 +1,4 @@
-/* Academy v294 */
+/* Academy v295 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -1154,6 +1154,7 @@ function routeCommand(action,value){
 }
 // Only accept a drag initiated by the active course frame. No project edits during preview.
 let courseDrag=null;
+let auditionBusy=false;
 function insertTheory(score,start){
  try{
   tools.insertTheory(score,start);
@@ -1166,6 +1167,7 @@ window.vdDropLesson=(token,bar)=>{
  if(pending&&pending.token===token&&pending.frame===routeFrame&&!host.hidden)insertTheory(pending.score,bar)
 };
 function closeRoute(){
+ if(courseDrag)tools.endTheoryDrag?.();
  courseDrag=null;
  if(!routeFrame)return;
  routeFrame.remove();routeFrame=null;
@@ -1194,9 +1196,25 @@ window.addEventListener('message',e=>{
  if(!routeFrame||e.source!==routeFrame.contentWindow||e.origin!==(location.protocol==='file:'?'null':location.origin)||e.data?.type!=='vdTheory')return;
  const data=e.data;
  if(data.close){toggle();return}
- if(data.dragEnd){courseDrag=null;return}
+ if(data.dragEnd){if(courseDrag)tools.endTheoryDrag?.();courseDrag=null;return}
  if(data.dragScore&&typeof data.token==='string'){
   courseDrag={token:data.token,score:data.dragScore,frame:routeFrame};return
+ }
+ if(data.audition&&e.ports[0]){
+  const port=e.ports[0];
+  if(auditionBusy){port.postMessage({error:'Espera a que termine la preparación anterior.'});port.close();return}
+  auditionBusy=true;
+  tools.previewTheory(data.audition).then(channels=>port.postMessage({channels},channels.map(c=>c.buffer)))
+   .catch(err=>port.postMessage({error:err.message})).finally(()=>{auditionBusy=false;port.close()});
+  return
+ }
+ if(data.newTheory){
+  const frame=routeFrame;
+  tools.newTheory(data.newTheory,()=>frame===routeFrame&&!host.hidden,()=>{
+   routeCommand('stop');
+   if(!host.classList.contains('small')&&!prefs.pin)$('mini').click()
+  }).catch(err=>routeCommand('feedback',err.message));
+  return
  }
  if(data.insertScore){insertTheory(data.insertScore,0);return}
  if(Number.isFinite(data.height)){

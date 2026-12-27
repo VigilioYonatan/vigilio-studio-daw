@@ -1,0 +1,36 @@
+# Implementación en Vigilio Studio
+
+Localiza la raíz que contiene index.html, academy.js y tools. Confirma el mapa en la versión de trabajo y abre la clase desde Tutorial antes de decidir qué archivo editar.
+
+| Superficie | Dónde empezar |
+| --- | --- |
+| Teoría 01 | theory.html, catálogo scores, openLesson, visualCourse, reviewList, memoryGraphic y productionPlans. Comprueba también la ruta de talleres de academy-01.js. |
+| Cursos 02 a 09 | academy.js y el módulo del curso, por ejemplo academy-03.5.js para diseño sonoro, academy-05.js para mezcla y academy-06.js para mastering. |
+| Dominio musical 10 y sus rutas | academy10/course.html y academy10/practice.js |
+| Talleres especializados | academy-lab.js y el dispositivo nativo correspondiente |
+| Resúmenes compartidos | academy10/recap.js y sus llamadas desde cada ruta. Teoría tiene además su propio resumen integrado. |
+| Entrega al proyecto | index.html y los manejadores de la ruta. Para teoría busca insertTheory y el intercambio de mensajes de la vista incrustada. |
+
+## Precauciones de edición
+
+- Lee la estructura real de datos antes de añadir contenido. Respeta los ID, los índices usados en progreso, las claves de almacenamiento y las referencias a ejemplos sonoros. Si una ruta usa posición ordinal, planifica cómo conservar sesiones anteriores al insertar clases.
+- Construye el repaso desde las clases reales. Excluye el resumen, evita duplicar fichas y comprueba que el texto visible sea una explicación. Si el catálogo solo tiene un objetivo genérico, redacta una idea que el alumno pueda aplicar.
+- Reutiliza la misma fuente para el ejemplo, el dibujo y las notas insertadas. Identifica dibujos conceptuales y mediciones reales. No simules lecturas de un plugin con números inventados. En A/B registra si el nivel se igualó por medición o solo se ajustó a oído.
+- Mantén la práctica aislada y reversible. Para insertar, valida todas las pistas antes de escribir, conserva las pistas previas y comprueba el destino, tempo, compás y deshacer. Explica si se crean pistas nuevas al soltar sobre un clip.
+- Carga gráficos y sonido cuando corresponda. Detén audio, temporizadores y animaciones al cambiar de clase, minimizar o cerrar. Respeta el tema, el teclado, la lectura táctil y el texto alternativo. Si un gráfico decorativo se oculta al lector de pantalla, conserva toda la información en texto.
+- Si cambian activos de la aplicación, revisa el control de versión de sw.js y las pruebas de caché. Editar únicamente documentación o una skill no requiere cambiar el motor ni la versión del DAW.
+
+## Verificación según el cambio
+
+Ejecuta desde la raíz del DAW las pruebas pertinentes disponibles. Comprueba las dependencias y nombres en tools.
+
+- Teoría y navegación — `node tools/test-theory-route.cjs`, `node tools/test-theory-visual.cjs` y `node tools/test-theory-inline.cjs`.
+- Repasos e inserción — `node tools/test-academy-reviews.cjs`.
+- Sonido, mezcla y mastering — `node tools/test-academy-sound.cjs`, `node tools/test-academy-mixing.cjs` y `node tools/test-academy-mastering.cjs`. Para otras rutas busca su prueba específica.
+- Catálogo, progreso y caché — `node tools/test-academy-catalog.cjs`, `node tools/test-academy-resume.cjs` y `node tools/test-release-assets.cjs`.
+
+Prueba un acierto, un fallo, reintento y reapertura. Verifica la primera y la última clase de cada nivel afectado. Revisa en móvil estrecho y escritorio que no se tapen etiquetas, claves, controles o valores. En audio comprueba inicio, parada, duración, ausencia de silencio accidental y correspondencia con la acción. La presencia de señal por sí sola no valida que el ejemplo enseñe la diferencia prometida.
+
+Para el cierre, coteja cada objetivo con una ficha y una tarea. Prueba una capa y el conjunto, tanto desde el botón como por arrastre cuando estén disponibles. Registra lo que pasó y lo que queda sin verificar.
+
+En los proyectos de Teoría ejecuta también `node tools/test-academy-drag.cjs`. Contrasta el gráfico con el MIDI por altura, inicio, duración y velocidad. Prueba arrastre, inserción, cancelación, copia de la sesión anterior y creación con tempo modificado. Comprueba el mapa de tempo, compás, loop, inicio, timbres y selección aislada. Verifica que la escucha funcione sin modificar el proyecto y que el texto corresponda a los eventos reales, incluidos silencios y cambios de vuelta.

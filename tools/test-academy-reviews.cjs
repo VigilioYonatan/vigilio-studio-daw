@@ -47,10 +47,12 @@ const assert=require('node:assert/strict');
      for(let k=1;k<=4;k++){
       click('isolate'+k);
       if(box.querySelector('.tvHead').dataset.length!=32||box.querySelectorAll('.tvStudy>div').length!==1)throw Error('Solo '+id);
+      const layer=box.querySelector('.tvStudy b').textContent,cues=[...box.querySelectorAll('.tvUse')];
+      if(!cues.length||cues.some(c=>!c.querySelector('small').textContent.startsWith(layer+' · Comp')))throw Error('Falta guía '+id+' '+j+' '+layer);
      }
      click('isolate0');click('hear');
-     for(let k=0;!player&&k<150;k++)await new Promise(r=>setTimeout(r,10));
-     if(!player?.buffer.getChannelData(0).some(Boolean))throw Error('Proyecto '+id);
+     for(let k=0;!player&&k<700;k++)await new Promise(r=>setTimeout(r,10));
+     if(player?.buffer.numberOfChannels!==2||!player.buffer.getChannelData(0).some(Boolean))throw Error('Proyecto '+id+' '+j+' '+$('simStatus').textContent);
      stop();projects++
     }
     click('tab4')

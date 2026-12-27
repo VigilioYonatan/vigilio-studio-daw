@@ -1,0 +1,35 @@
+---
+name: vigilio-academy
+description: Diseña, implementa y revisa clases interactivas de Vigilio Academy, sus ejemplos sonoros y el resumen integral de cada nivel. Úsala al crear o completar cursos, tutoriales de dispositivos y proyectos educativos dentro de Vigilio Studio, desde teoría musical hasta síntesis, mezcla y mastering.
+---
+
+# Vigilio Academy
+
+## Antes de escribir
+
+1. Identifica curso, nivel, clase y entrega solicitada. Si piden una propuesta, entrega el diseño. Si piden implementación, intégrala en la ruta que realmente abre Tutorial y compruébala allí. Consulta [integración y pruebas](references/integracion.md) para trabajar en el DAW.
+2. Lee el índice real, las clases anteriores y la siguiente. Distingue el número visible del identificador interno. Registra qué sabe hacer el alumno, qué aprenderá ahora y qué debe esperar. Conserva los ejemplos, notas y avances útiles.
+3. Formula una meta observable en una frase. Por ejemplo, «Al terminar podrás oír si el ataque del compresor deja pasar el golpe inicial». Si exige otra técnica aún no vista, simplifica el ejercicio o enseña primero el requisito dentro del alcance acordado.
+
+## Clase individual
+
+- **Empieza por una pregunta audible o una decisión.** Da un punto de partida reproducible, por ejemplo una nota, un sonido o un fragmento concreto. Explica el término al introducirlo. Usa español claro y conserva el nombre que el alumno verá en el control.
+- **Muestra lo imprescindible.** Elige la representación con [la guía por tema](references/ejemplos.md). Usa el Piano Roll cuando importen altura, duración o simultaneidad. Omite un gráfico que repita el texto. En dictado, oculta pistas, nombres y soluciones hasta que el alumno intente responder.
+- **Guía una acción.** Indica dónde tocar, cuánto mover, qué mantener fijo, qué cambio esperar y qué revisar si no se percibe. Permite volver al inicio. En A/B cambia una variable y conserva el fragmento. Iguala el volumen percibido al juzgar timbre o dinámica, excepto cuando la diferencia de nivel sea el objeto de estudio.
+- **Deja experimentar.** Cuando corresponda al formato de siete ejemplos, ofrece tres de reconocimiento, dos de aplicación y dos de creación o diagnóstico. La dificultad aumenta al retirar ayudas o combinar lo aprendido. Mantén cada ejemplo dentro del temario disponible. En un taller de dispositivo, prioriza variaciones que se puedan escuchar y editar en el propio dispositivo.
+- **Comprueba la comprensión.** Plantea una predicción, una prueba de oído y una aplicación según el tema. Da una explicación para el error más probable, un paso para corregirlo y otra oportunidad. Evalúa resultados aceptables alternativos en las tareas creativas.
+- **Para recordar.** Escribe una idea esencial y un ejemplo que la demuestre en dos o tres frases breves. Incluye punto de partida, acción y resultado. Conserva fórmulas indispensables, unidades y excepciones relevantes. Muestra esa misma explicación en el repaso sin obligar a abrir cada ficha.
+
+## Clase final de cada nivel
+
+1. Recorre las clases efectivas del nivel en orden, sin incluir el propio resumen. Vincula cada objetivo con una ficha y una acción de repaso. Identifica omisiones y temas adelantados. En teoría básica la clase 41 integra las 40 previas. Calcula la numeración de las demás rutas a partir de sus datos.
+2. Presenta una lista de lectura rápida con título, idea esencial y gráfico pequeño cuando aporte algo. Al desplegar, ofrece práctica, escucha o demostración y regreso a la clase. Distingue progreso anterior, evaluación del repaso y autoevaluación.
+3. **Proyectos.** Agrupa por tarea musical, sin volver a dividir en básico, intermedio, avanzado y senior. Usa proyectos completos y editables que integren el nivel entre todos. Identifica qué clases se aplican, qué cambiar, qué escuchar y cómo comprobarlo. Mantén las excepciones incompatibles con la sesión en prácticas aparte, por ejemplo 6/8 dentro de un arreglo de 4/4.
+4. **Por partes.** Permite aislar una pista, una etapa, una banda o una sección y volver a escuchar el conjunto. Conserva ejercicios breves separados del proyecto y ofrece un reto final con criterios explícitos. Si falla, enlaza la clase pertinente.
+5. **Transferencia al DAW.** Ofrece arrastrar e insertar cuando el material lo permita y una alternativa táctil. Distingue MIDI, audio, preset y cadena. Si la ruta solo admite una práctica aislada, explica los pasos reales para llevarla al proyecto. Una captura o una animación no sustituye un control operativo.
+6. **Clases aplicadas.** En cada proyecto muestra el número y título real de la clase, pista o módulo y compás o instante. En una frase explica qué ocurre, por qué se eligió y qué escuchar o cambiar para comprobarlo. Filtra las pistas al aislarlas. Evita rangos genéricos. Ejemplo en Teoría básica, clase 27, Melodía, compases 3–4 de Motivo DnB. El Si natural queda a un semitono del Do en Do menor armónica. Canta Si4–Do5 para anticipar la llegada.
+7. **Coherencia.** Comparte los mismos eventos, instrumentos y valores entre gráfico, escucha e inserción. Explica diferencias de mezcla o tempo. Al arrastrar o insertar conserva el proyecto y permite deshacer en un paso. Para abrir una práctica independiente ofrece «Crear proyecto nuevo» con confirmación, pistas seleccionadas, BPM efectivo, compás y longitud. Avisa de la sustitución de la sesión y ofrece guardar copia antes de cambiar. Cancelar debe conservar el proyecto. El autoguardado local puede sobrescribirse.
+
+## Entrega
+
+Indica la ruta para encontrar la clase, qué puede practicar el alumno y qué verificaste. Señala límites reales, por ejemplo una simulación, una medición pendiente o una prueba exclusivamente automatizada. Conserva el alcance solicitado al editar o publicar.

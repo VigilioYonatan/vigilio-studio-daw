@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vigilio Academy"
+  short_description: "Diseña clases interactivas y resúmenes por nivel"
+  default_prompt: "Usa $vigilio-academy para preparar una clase o un resumen integral con ejemplos prácticos adecuados al tema y al nivel."

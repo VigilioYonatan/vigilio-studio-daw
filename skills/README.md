@@ -1,5 +1,6 @@
 # Skills de Vigilio Studio
 
+- [Crear clases y resúmenes de Vigilio Academy](vigilio-academy/SKILL.md) guía la elección de gráficos, prácticas sonoras y proyectos finales. Invócala con `$vigilio-academy`.
 - [Recrear música por capas](vigilio-recrear-audio/SKILL.md) convierte una referencia en una sesión editable.
 - [Editar un video vertical](vigilio-editar-video/SKILL.md) muestra cómo se toca y produce esa sesión.
 
