@@ -1,4 +1,4 @@
-/* Vigilio Piano v259 */
+/* Vigilio Piano v260 */
 // Shared by V-Piano and V-Sampler. Never bridge a velocity gap, key split or articulation.
 // Restrict each transition to half of the narrower layer so a note needs at most two sources.
 window.VigilioLayerBlend=function(zone,value,radius,zones,media){
@@ -25,7 +25,8 @@ window.VigilioLayerBlend=function(zone,value,radius,zones,media){
  const angle=(1-dist/span)*Math.PI/4;
  return {hits,main:Math.cos(angle),other:Math.sin(angle)};
 };
-window.VigilioPiano=(()=>{
+Object.defineProperty(window,'VigilioPiano',{configurable:true,get(){
+ const api=(()=>{
 'use strict';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const models={
@@ -883,3 +884,6 @@ function bind(host,tr,api){
 }
 return {prepare,queueVoice,controlPage,models,controls,defaults,spec,params,velocity,hz,catalogue,phrase,parse,mapZones,zone,timeline,trackTimeline,gesture,play,pedal,snapshotPedals,bind,panel,visual,lights};
 })();
+ Object.defineProperty(window,'VigilioPiano',{configurable:true,writable:true,value:api});
+ return api;
+}});

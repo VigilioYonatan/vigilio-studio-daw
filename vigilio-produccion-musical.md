@@ -1010,6 +1010,18 @@ Ajusta estos valores desde los controles del DAW o en una copia del JSON. Conser
 
 ## Personalización de perillas y mezcla limpia en Vigilio
 
+En **Apariencia → Controles → Acabado de dispositivos**, Hybrid combina materiales y gráficas. Hardware extiende el acabado al chasis. Modern mantiene el estilo anterior y Minimal reduce los relieves. El acabado se guarda en las preferencias.
+
+En los gráficos de frecuencia de EQ Eight, Dynamic EQ Pro, V-Resonance, multibanda y el filtro inicial de V-Sampler, mueve el puntero para leer la frecuencia del eje, nota y desviación en cents. Por ejemplo, 440 Hz equivale a La4 con la convención central Do4. En Track Delay & Space, arrastra horizontalmente la envolvente de la sala para ajustar Rev Pre. La curva representa el modelo base.
+
+En la vista Console o Expert de los instrumentos nativos, la tira MIDI muestra las clases de altura activas. Una nota muestra su frecuencia teórica, varias muestran el conteo. Vigilio Synth y Drum Rack conservan sus propios indicadores.
+
+En el mezclador, la columna izquierda de cada medidor de pista indica el RMS de la ventana y la derecha el pico. La marca horizontal señala el máximo retenido. Pulsa el número de pico para borrarlo o Mayús + clic para borrar todos. PRE y POST reinician la retención al cambiar de punto. El máster muestra la unidad del medidor de salida.
+
+En Mastering Lab → Informe, analiza un tramo y mueve el cursor sobre el espectro o usa el deslizador de banda con las flechas. El lector muestra el pico de la banda FFT para ese instante. Las bandas graves cercanas pueden compartir frecuencia por la resolución de la ventana.
+
+En Glue Compressor Pro, GR indica reducción en dB. IN y OUT indican picos de muestra en dBFS. VU muestra la salida rectificada media de unos 300 ms y toma como cero un seno de −18 dBFS de pico. Para comprobar picos entre muestras usa el limitador del máster. El indicador móvil de V-Rider muestra la corrección aplicada y se controla desde los faders de nivel.
+
 ### Empieza por el encargo y fija sus parámetros
 
 - Si el usuario da BPM, compás, tonalidad, duración o estructura, usa esos valores en el proyecto. Los 174 BPM del ejemplo DnB y los 100 BPM del ejemplo de chicha son puntos de partida cuando corresponden al encargo. Al cambiar tempo, actualiza `bpm`, el evento inicial de `tempoMap`, locators, loops y clips afectados. Si quieres conservar un archivo de audio a su tempo original, conserva el BPM de origen del clip y configura Warp según el material. Comprueba la transición de cada cambio de tempo y la duración exportada.
@@ -2001,7 +2013,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1173 parámetros de 48 familias en v255. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1173 parámetros de 48 familias en v258. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 

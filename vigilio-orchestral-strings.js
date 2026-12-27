@@ -1,5 +1,6 @@
-/* Vigilio Orchestral Strings v259 */
-window.VigilioOrchestralStrings=(()=>{
+/* Vigilio Orchestral Strings v260 */
+Object.defineProperty(window,'VigilioOrchestralStrings',{configurable:true,get(){
+ const api=(()=>{
 'use strict';
 const pid='vorchestra',clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 // Sounding MIDI pitches. Ranges guide orchestration without clamping the score.
@@ -717,3 +718,6 @@ function phrase(model,style='chamber'){
 }
 return {models,get,arts,controls,defaults,spec,convert,play,phrase,section,partial,audition,divide,mapTakes,recordingTrim};
 })();
+ Object.defineProperty(window,'VigilioOrchestralStrings',{configurable:true,writable:true,value:api});
+ return api;
+}});

@@ -1,5 +1,6 @@
-/* Vigilio Instrument Art v259 */
-window.VigilioInstrumentArt=(()=>{
+/* Vigilio Instrument Art v260 */
+Object.defineProperty(window,'VigilioInstrumentArt',{configurable:true,get(){
+ const api=(()=>{
 'use strict';
 // All artwork is local. Gradients have instance-specific IDs because the dock,
 // detached editor and browser can show the same model simultaneously.
@@ -368,3 +369,6 @@ function bind(host,pid,models){
 }
 return {draw,header,bind,bowX,stringStage,percussion,windStage,windModels,keysArt,keysModels};
 })();
+ Object.defineProperty(window,'VigilioInstrumentArt',{configurable:true,writable:true,value:api});
+ return api;
+}});

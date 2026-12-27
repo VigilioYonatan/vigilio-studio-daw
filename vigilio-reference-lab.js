@@ -1,5 +1,6 @@
-/* Vigilio Reference Lab v259 */
-window.VigilioReferenceLab=(()=>{
+/* Vigilio Reference Lab v260 */
+Object.defineProperty(window,'VigilioReferenceLab',{configurable:true,get(){
+ const api=(()=>{
  'use strict';
  const db=v=>20*Math.log10(Math.max(1e-6,v));
  const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -529,3 +530,6 @@ window.VigilioReferenceLab=(()=>{
  }
  return Object.freeze({open,describe,match,balance,phase,dynamics,spectralSlice});
 })();
+ Object.defineProperty(window,'VigilioReferenceLab',{configurable:true,writable:true,value:api});
+ return api;
+}});

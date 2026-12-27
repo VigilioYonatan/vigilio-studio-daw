@@ -1,5 +1,6 @@
-/* Vigilio Guitar Pro v259 */
-window.VigilioGuitar=(()=>{
+/* Vigilio Guitar Pro v260 */
+Object.defineProperty(window,'VigilioGuitar',{configurable:true,get(){
+ const api=(()=>{
 'use strict';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),pid='vguitarpro';
 const keys=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
@@ -1262,3 +1263,6 @@ function bind(host,tr,api){
 }
 return {models,choices,arts,controls,spec,defaults,profile,strings,positions,plan,locate,shape,rhythm,patterns,pattern,catalogue,phrase,play,board,parse,mapZones,panel,bind,visual,refreshCapo};
 })();
+ Object.defineProperty(window,'VigilioGuitar',{configurable:true,writable:true,value:api});
+ return api;
+}});

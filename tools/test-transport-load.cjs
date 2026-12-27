@@ -121,6 +121,8 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
    const read=()=>P.clips.map(c=>qa.rehearsalBuffers.get(c)?.buffer);
    const before=read();
    if(!before.every(Boolean))throw Error('failed to prepare');
+   // Undo restores equivalent clip data using a new object.
+   P.clips[2]=structuredClone(P.clips[2]);
    P.clips[1].notes[0].p++;
    document.querySelector('#vdCacheOnPlay').checked=true;
    await d.startPlayback(0);
@@ -230,6 +232,28 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
     }
    }
   });
+  if(process.env.VD_AHEAD==='1'){
+   await page.evaluate(async()=>{
+    Object.defineProperty(navigator,'hardwareConcurrency',{value:8,configurable:true});
+    const d=VigilioDAW,P=d.getProject();
+    d.stopPlayback();qa.clearRehearsal();
+    Object.assign(P,{loopOn:false,bars:12,bpm:120,tempoMap:[]});
+    const now={...P.clips[0],id:'near',start:0,len:1,notes:[{s:0,d:4,p:56,v:75}]};
+    const later={...now,id:'future',start:5,notes:Array.from({length:16},(_,i)=>({s:0,d:3,p:48+i,v:50}))};
+    P.clips=[now,later];
+    const before=__vdPerfStats.aheadReady||0;
+    document.getElementById('vdCacheOnPlay').checked=false;
+    document.getElementById('vdDenseCache').checked=true;
+    try{
+     await d.startPlayback(0);
+     if(!qa.rehearsalBuffers.has(now)||qa.rehearsalBuffers.has(later))throw Error('initial window');
+     const until=performance.now()+6000;
+     while(!qa.rehearsalBuffers.has(later)&&performance.now()<until)await new Promise(resolve=>setTimeout(resolve,75));
+     if(!qa.rehearsalBuffers.has(later)||__vdPerfStats.aheadReady!==before+1)throw Error('no predictive preparation');
+    }finally{d.stopPlayback();qa.clearRehearsal()}
+   });
+   console.log('Predictive window and deferred clip OK');
+  }
   assert.deepEqual(errors,[]);
   console.log('16/24/32-bit PCM and float WAV blocks match full decode');
  }finally{await browser.close()}

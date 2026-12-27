@@ -1,5 +1,5 @@
 // node tools/test-musical-skill.cjs [--sync] with Playwright Chromium installed.
-// --sync embeds the Markdown verbatim before verifying the app and its copy actions.
+// --sync updates the deferred guide before verifying the app and its copy actions.
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
@@ -18,17 +18,12 @@ if(process.argv.includes('--sync')){
  doc=merged;
 }
 assert.equal(doc.slice(startWorkshop,doc.indexOf('\n## Audio a MIDI · melodías y golpes',startWorkshop)).trim(),workshop,'Workshop out of sync');
-const tag='<script id="vdProductionSkillText" type="text/plain">';
-let html=fs.readFileSync(file,'utf8');
-assert.equal(html.split(tag).length,2,'Expected one musical skill');
-const start=html.indexOf(tag)+tag.length,end=html.indexOf('</script>',start);
-assert.ok(end>start&&doc.startsWith('---\nname: vigilio-produccion-musical\n')&&!/<\/script/i.test(doc));
-if(process.argv.includes('--sync')){
- const nl=html.includes('\r\n')?'\r\n':'\n';
- html=html.slice(0,start)+nl+doc.replace(/\n/g,nl)+nl+nl+html.slice(end);
- fs.writeFileSync(file,html);
-}
-assert.ok(html.split(tag)[1].split('</script>')[0].replace(/\r/g,'').trim()===doc,'Stale embedded skill. Run with --sync');
+const html=fs.readFileSync(file,'utf8');
+const guidePath=path.join(root,'vigilio-guide.js');
+const header='/* Vigilio guide '+html.match(/vigilio-release" content="(v[0-9]+)"/)[1]+' */\nwindow.vdProductionGuide=';
+if(process.argv.includes('--sync'))fs.writeFileSync(guidePath,header+JSON.stringify(doc)+';\n');
+const guide=fs.readFileSync(guidePath,'utf8').trim();
+assert.ok(guide.startsWith(header)&&JSON.parse(guide.slice(header.length,-1))===doc,'Stale external guide. Run with --sync');
 
 function getCatalog(){
  const api=window.VigilioProduction;

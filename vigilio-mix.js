@@ -1,4 +1,4 @@
-/* Vigilio Mix v259 */
+/* Vigilio Mix v260 */
 window.VigilioMix=(()=>{
  'use strict';
  const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));

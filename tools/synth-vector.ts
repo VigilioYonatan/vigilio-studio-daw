@@ -94,3 +94,20 @@ export function analyze():f64{
  }
  return f64x2.extract_lane(sum,0)+f64x2.extract_lane(sum,1)
 }
+
+// Isolated worklet instance. One complex oscillator per lane pair, stereo weights.
+// state layout [re, im, cos*decay, sin*decay, L, R], 16 modes per output.
+export function partialBlock(base:usize, count:i32, frames:i32):void {
+ for(let j=0;j<frames;j++)v128.store(j*16,splat(0))
+ for(let k=0;k<count;k++){
+  let p=base+k*48
+  let phase=v128.load(p),a=splat(load<f64>(p+16)),b=f64x2.replace_lane(splat(load<f64>(p+24)),0,-load<f64>(p+24))
+  const w=v128.load(p+32)
+  for(let j=0;j<frames;j++){
+   const pos=j*16
+   v128.store(pos,add(v128.load(pos),mul(w,splat(f64x2.extract_lane(phase,1)))))
+   phase=add(mul(phase,a),mul(i64x2.shuffle(phase,phase,1,0),b))
+  }
+  v128.store(p,phase)
+ }
+}
