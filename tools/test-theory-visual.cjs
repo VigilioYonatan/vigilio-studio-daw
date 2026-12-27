@@ -1,7 +1,7 @@
 const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
 const assert=require('node:assert/strict');
 const path=require('node:path'),{pathToFileURL}=require('node:url');
-const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14',"base-15", "base-16", "distancia", "base-17", "armadura", "base-18", "base-19", "base-20", "base-21", "base-22", "relativas", "quintas", "base-23", "transponer", "base-24"];
+const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14',"base-15", "base-16", "distancia", "base-17", "armadura", "base-18", "base-19", "base-20", "base-21", "base-22", "relativas", "quintas", "base-23", "transponer", "base-24","triadas","base-25","base-26","base-27"];
 (async()=>{
  const browser=await chromium.launch();
  try{
@@ -30,12 +30,13 @@ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14',"base-1
     click('tab1');
     for(let j=0;j<7;j++){
      click('level'+(j<3?0:j<5?1:2));click('example'+j);fit();
+     check(container.querySelectorAll('.tvPitch').length===container.querySelectorAll('.tvLane').length&&container.querySelector('.tvGrid')&&container.querySelector('.tvBlock').textContent,'piano roll');
      click('hear');await new Promise(r=>setTimeout(r,20));
      for(let k=0;!player&&k<150;k++)await new Promise(r=>setTimeout(r,10));
      check(player&&player.buffer.getChannelData(0).some(Boolean),'preview '+j);stop();examples++
     }
     click('tab2');fit();
-    const keys=['120','01201','01210','102102','1201201','1201202','10212012',"102", "201", "11021012", "01212012", "001201201021", "120111", "202010", "102", "021", "102", "102", "201", "120", "201", "102"][i];
+    const keys=['120','01201','01210','102102','1201201','1201202','10212012',"102", "201", "11021012", "01212012", "001201201021", "120111", "202010", "102", "021", "102", "102", "201", "120", "201", "102","1121","1012","1201","0211"][i];
     for(const [n,key] of [...keys].entries()){click('answer'+n+'-'+key);questions++}
     check(container.innerText.includes('100 %'),'quiz');fit();
     click('retry');click('tab3');
@@ -44,6 +45,10 @@ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14',"base-1
     if(i===3||i===4){click('tab4');click('cleftenor');fit();check(container.innerText.includes('261.63'),'C clef')}
    }
    const changeLab=(k,x)=>change(container.querySelector('[data-lab="'+k+'"]'),x);
+   pick('triadas',1);click('quality2');click('restoreG');check(container.innerText.includes('Menor ·')||container.innerText.includes('→ Menor'),'restore G');
+   pick('base-25',1);click('mute2');check(container.querySelectorAll('.tvBlock').length===16,'without melody');click('isolate0');check(container.querySelectorAll('.tvBlock').length===4,'solo');
+   click('mute0');check(!find('hear'),'mute all');
+   pick('base-26',1);click('bars16');fit();check(container.querySelector('.tvHead').dataset.length==='64','16 bars');
    pick('base-15',1);changeLab('a',4);click('walk1');check(container.innerText.includes('Mi4 · Fa4'),'step');
    click('restore');check(container.innerText.includes('1.2599'),'ratio');
    pick('distancia',1);click('pair7');check(container.innerText.includes('5ª disminuida'),'tritone');
@@ -81,7 +86,7 @@ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14',"base-1
    click('signature');check(seq().endsWith('F#4 F#4 F#4 F#4'),'signature');
    return {steps,examples,questions}
   },ids);
-  console.log(result);assert.equal(result.examples,154);assert.equal(result.questions,111);
+  console.log(result);assert.equal(result.examples,182);assert.equal(result.questions,127);
   await p.reload();
   await p.evaluate(()=>{openLesson('base-12')});
   assert.equal(await p.locator('.tvCells [aria-pressed=true]').count(),2);
@@ -91,6 +96,24 @@ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14',"base-1
   await p.waitForSelector('[data-tv=guess0]:enabled');
   await p.locator('[data-tv=guess0]').tap();await p.locator('[data-tv=another]').tap();
   assert.equal(await p.locator('[data-tv=guess0]').isDisabled(),true);
+  await p.evaluate(()=>{openLesson('base-26');document.querySelector('[data-tv=bars16]').click()});
+  const tv=p.locator('#visualCourse');
+  await tv.locator('[data-change=tempo]').fill('220');
+  await tv.locator('[data-tv=hear]').tap();
+  await p.waitForFunction(()=>document.querySelector('.tvPreview').scrollLeft>0);
+  assert.ok(await tv.locator('.tvPitch.lit').count());
+  assert.ok(await tv.locator('.tvHead').isVisible());
+  await tv.locator('[data-tv=stop]').tap();
+  await p.evaluate(()=>{openLesson('base-27');const s=document.querySelector('[data-change=step]');s.value=2;s.dispatchEvent(new Event('change',{bubbles:true}))});
+  assert.equal(await tv.locator('.tvPreview,[data-score],[data-tv=write0]').count(),0);
+  await tv.locator('[data-tv=listenRound]').tap();
+  await tv.locator('[data-tv=write0]').waitFor();
+  for(const n of [0,1,2,3,2])await tv.locator('[data-tv=write'+n+']').tap();
+  assert.equal(await tv.locator('.tvPreview').count(),0);
+  await tv.locator('[data-tv=submitEar]').tap();
+  assert.equal(await tv.locator('.tvBlock').count(),5);
+  await tv.locator('[data-tv=another]').tap();
+  assert.equal(await tv.locator('.tvPreview,[data-score]').count(),0);
   await p.close();
   const page=await openStudio(browser,1440,900,false);
   const before=await page.evaluate(()=>JSON.stringify(VigilioDAW.getProject()));
@@ -100,7 +123,7 @@ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14',"base-1
   const f=page.frames().find(x=>x.name()==='vdTheoryInline');
   const go=async id=>{await panel('lesson').selectOption(id);await f.waitForFunction(id=>item.id===id,id)};
   const action=cmd=>f.locator('[data-tv="'+cmd+'"]').first();
-  // Inspect every payload without adding 105 tracks to the user's session.
+  // Inspect every payload without adding 133 tracks to the user's session.
   const payloads=await f.evaluate(ids=>{
    const results=[],send=window.parent.postMessage;
    const click=a=>$('visualCourse').querySelector('[data-tv="'+a+'"]').click();
@@ -118,9 +141,9 @@ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14',"base-1
    }finally{window.parent.postMessage=send}
    return results
   },ids.slice(7));
-  assert.equal(payloads.length,105);
+  assert.equal(payloads.length,133);
   for(const {title,bars,notes} of payloads){
-   assert.ok(bars>=1&&bars<=4&&notes.length&&notes.length<=128,title);
+   assert.ok(bars>=1&&bars<=16&&notes.length&&notes.length<=128,title);
    assert.ok(notes.every(({p,s,d,v})=>[p,s,d,v].every(Number.isInteger)&&p>=24&&p<=96&&s>=0&&d>0&&s+d<=16*bars&&v>0&&v<=127),title)
   }
   await go('base-11');await action('tab1').click();await action('example1').click();
@@ -173,6 +196,13 @@ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14',"base-1
   const rolled=await page.evaluate(()=>VigilioDAW.getProject());
   assert.deepEqual(rolled.clips.at(-1).notes.map(n=>n.p),[60,63,67,60,63,67]);
   assert.deepEqual(rolled.clips.slice(0,-1),after.clips);
+  const phrase=payloads.find(x=>x.bars===16);
+  assert.ok(phrase);
+  const inserted=await page.evaluate(score=>{
+   vdAcademyTools.insertTheory(score,2);
+   return VigilioDAW.getProject().clips.at(-1)
+  },phrase);
+  assert.equal(inserted.len,16);assert.equal(inserted.notes.at(-1).s,252);
   assert.deepEqual(errors,[]);console.log('Touch, drafts, MIDI, drag, new tracks, Piano Roll and project tempo OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

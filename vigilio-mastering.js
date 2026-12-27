@@ -1,4 +1,4 @@
-/* Vigilio Mastering v288 */
+/* Vigilio Mastering v289 */
 // This class is also serialized into the live processor and the export worker.
 // All buffers and filter coefficients are built on configuration, never per frame.
 window.VigilioMasterBands=class VigilioMasterBands{

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v288">
+<meta name="vigilio-release" content="v289">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -65581,7 +65581,7 @@ window.vdAcademyTools={
  insertTheory(score,start=0){
   if(playbackState.playing||playbackState.recording||playbackState.preparing)throw Error('Detén el transporte antes de insertar.');
   const {notes,bars,title}=score;
-  if(!Number.isFinite(start)||start<0||!Number.isInteger(bars)||bars<1||bars>4||
+  if(!Number.isFinite(start)||start<0||!Number.isInteger(bars)||bars<1||bars>16||
      !Array.isArray(notes)||!notes.length||notes.length>128||
      notes.some(({p,s,d,v})=>![p,s,d,v].every(Number.isInteger)||p<24||p>96||s<0||d<1||s+d>bars*16||v<1||v>127)||
      typeof title!=='string'||title.length>96||/[<>&"']/.test(title))throw Error('Revisa las notas y el registro antes de insertar.');

@@ -3790,13 +3790,15 @@ Vigilio decodifica únicamente las muestras elegidas en el navegador. Las que in
 
 ## Academy 01 · Teoría musical interactiva
 
-En Tutorial (Alt+U) abre la ruta de Teoría musical, nivel Básico, clases 14 a 35. La guía recuerda el paso. Prueba los controles y resuelve la evaluación sin tocar el proyecto. En las clases 17 y 18 abre Claves para situar Do4 en Sol, Fa, alto y tenor. El reto personal se guarda aparte de las pruebas de oído y edición de la ruta.
+En Tutorial (Alt+U) abre la ruta de Teoría musical, nivel Básico, clases 14 a 39. La guía recuerda el paso. Prueba los controles y resuelve la evaluación sin tocar el proyecto. En las clases 17 y 18 abre Claves para situar Do4 en Sol, Fa, alto y tenor. El reto personal se guarda aparte de las pruebas de oído y edición de la ruta.
 
 En 7 ejemplos elige entre tres básicos, dos intermedios y dos avanzados. Escucha el motivo, descarga MIDI o arrastra el botón al compás de destino en el arreglo o sobre el Piano Roll abierto. Al soltar en el Piano Roll se toma como referencia el inicio del clip visible y se conserva el original. En una pantalla táctil usa Insertar y ver. Con el transporte detenido y en 4/4 se crea una pista Synth independiente y se abre el Piano Roll. La inserción por botón empieza en el compás 1. El proyecto conserva su tempo y usa el timbre de la pista nueva. Deshacer retira la copia. Los laboratorios de las clases 15, 18 y 20 también permiten llevar tus motivos al arreglo.
 
 En la clase 14 compara la entrada directa con El último + a 60 BPM. La cuenta de cuatro guía la preescucha. El clip contiene solo el motivo. Comprueba que Sol3 entra en la última corchea y Do4 cae en el siguiente uno.
 
 En las clases 21–35 escucha primero los tres ejemplos básicos, compara dos intermedios y después modifica los dos avanzados en el Piano Roll. En la 25 abre el repaso de las clases 1–25. En la 28 selecciona el estudio, alterna verso, tensión y estribillo y aísla melodía, acordes o bajo. Todo inserta las voces en un solo clip MIDI. En la 32 pulsa una tónica en el círculo para escuchar su tríada y transportar la progresión. En la 34 arrastra el ejemplo C y sube Fa4 una fila para que coincida con B. En la 35 compara la tercera de Do mayor con la de Do menor.
+
+En las clases 36–39 usa el teclado lateral y la regla del Piano Roll. En la 36 devuelve la quinta a Sol y escucha qué tercera queda. En la 37 silencia la melodía o inserta cada capa en Solo para tener pistas separadas. En la 38 compara 4, 8 y 16 compases con el mismo tempo. En la 39 escucha el dictado completo, introduce cinco notas y pulsa Comprobar antes de llevar la solución al arreglo.
 
 ## Academy 04 · Producción avanzada
 

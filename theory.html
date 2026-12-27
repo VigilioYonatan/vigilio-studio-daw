@@ -1,4 +1,4 @@
-<!-- Academy v288 -->
+<!-- Academy v289 -->
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
@@ -216,7 +216,32 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 #visualCourse .tvList button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#133439}
 .tvPanel{background:#0b121e;padding:10px;border-radius:10px;border:1px solid var(--line);margin:8px 0}
 .tvPanel>strong{display:block;color:var(--blue);margin-bottom:6px}
-.tvPreview{background:#121e2c;border-radius:6px;width:100%}
+.tvPreview{display:grid;grid-template-columns:59px minmax(var(--span),1fr);grid-template-rows:23px auto;isolation:isolate;overflow:auto;max-height:370px;width:100%;min-width:0;border:1px solid #32425a;border-radius:7px;background:#0c111b;font:11px/1.2 monospace;font-variant-numeric:tabular-nums;overscroll-behavior-x:contain}
+.tvCorner,.tvRuler{position:sticky;top:0;background:#111a27;z-index:3;display:flex;align-items:center;color:#9cb1c7}
+.tvCorner{left:0;justify-content:center;color:var(--mint);z-index:4}
+.tvRuler span{flex:1;padding-left:4px;border-left:1px solid #344254}
+.tvRuler .bar{color:#fff;font-weight:bold;border-color:#849abd}
+.tvPitches{position:sticky;left:0;z-index:2;background:#151e2c;border-right:1px solid #4e9ec9}
+.tvPitch,.tvLane{box-sizing:border-box;height:var(--lane);border-bottom:1px solid #273144}
+.tvPitch{display:flex;align-items:center;justify-content:space-between;padding-left:5px;color:#d3dbe9}
+.tvPitch:after{content:"";background:#e2e8ef;height:100%;width:19px}
+.tvPitch.black:after{background:linear-gradient(to right,#05080f 65%,#cbd5e0 65%)}
+.tvPitch.black{color:#aab9cd}
+.tvPitch.lit,.tvPitch.lit:after{background:#71ebca;color:#081b22}
+.tvNotes{position:relative}
+.tvLane{background:#1a2537}
+.tvLane.black{background:#0e1522}
+.tvGrid{position:absolute;inset:0;background:linear-gradient(90deg,#8dacca88 1px,transparent 1px) 0 0/calc(4 * var(--beat)) 100%,linear-gradient(90deg,#53658099 1px,transparent 1px) 0 0/var(--beat) 100%,linear-gradient(90deg,#52637d40 1px,transparent 1px) 0 0/calc(var(--beat) / 2) 100%}
+.tvBlock{position:absolute;display:flex;align-items:center;box-sizing:border-box;height:calc(var(--lane) - 2px);background:var(--ink);border-radius:3px;color:#07192a;overflow:hidden;text-indent:3px;font-weight:bold;white-space:nowrap}
+.tvHead{position:absolute;top:0;bottom:0;width:2px;background:#ffcc77;box-shadow:0 0 5px #ffcc7780;pointer-events:none}
+.tvHead[hidden]{display:none}
+.tvExpand{display:flex;align-items:center;gap:5px;margin:6px 0;font-size:13px}
+.tvExpand:has(:checked)+.tvPreview{max-height:none}
+.tvExpand input{width:17px;height:17px}
+.tvBars{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:6px}
+.tvBars span{padding:5px 1px;text-align:center;background:#1c3148;border-radius:4px;font-size:11px}
+.tvLayer{display:grid;grid-template-columns:1fr auto auto;gap:4px;align-items:center;margin:6px 0;font-size:13px}
+#visualCourse .tvLayer button{padding:6px}
 .tvSequence{color:#bfcee2;font:13px/1.55 monospace}
 #visualCourse [draggable=true]{cursor:grab;touch-action:pan-y}
 #visualCourse [data-tv=place]{background:var(--mint);color:#102526}
@@ -2333,6 +2358,252 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
   ],
   "idea": "Prueba las notas por separado y juntas. Compara mayor 4 + 3, menor 3 + 4, disminuida 3 + 3 y aumentada 4 + 4. Escucha después I–V–vi–IV como arpegio y en bloque."
  }
+,
+
+ {
+  "steps": [
+   [
+    "Tercera y quinta",
+    "<p>Cuenta desde Do, incluyendo las teclas negras. Do–Do♯–Re–Re♯–Mi son cuatro pasos. Hasta Sol hay siete. En la tabla, 4 + 3 mide los dos saltos consecutivos y 4 / 7 mide ambas alturas desde la raíz. Selecciona una tríada y escucha sus notas por separado y en bloque.</p>"
+   ],
+   [
+    "Cambia una sola nota",
+    "<p>Desde mayor baja Mi a Mi♭ para obtener menor. Desde menor baja Sol a Sol♭ para obtener disminuida. Desde mayor sube Sol a Sol♯ para obtener aumentada. Elige una quinta alterada y restablece Sol sin mover la tercera. ¿Qué acorde queda?</p>"
+   ],
+   [
+    "Reconoce la calidad",
+    "<p>Compara las cuatro tríadas desde Do. Mayor y menor son habituales en pop y rock. La disminuida puede dirigir una transición tensa y la aumentada permite subir cromáticamente una voz, por ejemplo Sol–Sol♯–La. El contexto influye en el carácter.</p>"
+   ]
+  ],
+  "goals": [
+   "Cuento desde la raíz",
+   "Distingo tercera y quinta",
+   "Recupero Sol sin mover Mi♭",
+   "Reconozco las cuatro calidades"
+  ],
+  "idea": "Desde mayor baja Mi a Mi♭ para obtener menor. Desde menor baja Sol a Sol♭ para obtener disminuida. Desde mayor sube Sol a Sol♯ para obtener aumentada. Elige una quinta alterada y restablece Sol sin mover la tercera. ¿Qué acorde queda?",
+  "quiz": [
+   [
+    "¿Qué notas forman Do disminuido?",
+    [
+     "Do Mi Sol",
+     "Do Mi♭ Sol♭",
+     "Do Mi Sol♯"
+    ],
+    1
+   ],
+   [
+    "¿Qué cambia de Do mayor a Do menor?",
+    [
+     "La raíz",
+     "La tercera",
+     "La quinta"
+    ],
+    1
+   ],
+   [
+    "¿Cuántos semitonos hay de Do a Sol♯ ascendente?",
+    [
+     "7",
+     "6",
+     "8"
+    ],
+    2
+   ],
+   [
+    "¿Si bajas Sol a Sol♭ en Do menor, qué obtienes?",
+    [
+     "Mayor",
+     "Disminuido",
+     "Aumentado"
+    ],
+    1
+   ]
+  ]
+ },
+ {
+  "steps": [
+   [
+    "Tres trabajos distintos",
+    "<p>El bajo grave sostiene el ritmo y aquí toca las raíces Do–Sol–La–Fa. El fondo mantiene los acordes C, G, Am y F. La melodía se mueve por encima. Pulsa Solo para aislar una capa y compara las duraciones y registros.</p>"
+   ],
+   [
+    "¿Qué queda sin la melodía?",
+    "<p>Escucha las tres capas. Silencia la melodía y tararea su inicio Mi–Sol–La–Sol. ¿Reconoces todavía el recorrido de los acordes? Recupera la melodía y luego quita el bajo. Observa qué cambia en el peso de la música.</p>"
+   ],
+   [
+    "Del verso al estribillo",
+    "<p>Prueba bajo eléctrico o subgrave en el verso con un fondo de piano, cuerdas o pad. Añade un lead al estribillo. Quita el bajo en el puente y reúne las capas al volver. Para editarlas por separado, inserta cada Solo desde el mismo compás.</p>"
+   ]
+  ],
+  "goals": [
+   "Identifico las raíces graves",
+   "Oigo el fondo sostenido",
+   "Tarareo la melodía sin escucharla",
+   "Construyo contraste retirando una capa"
+  ],
+  "idea": "Escucha las tres capas. Silencia la melodía y tararea su inicio Mi–Sol–La–Sol. ¿Reconoces todavía el recorrido de los acordes? Recupera la melodía y luego quita el bajo. Observa qué cambia en el peso de la música.",
+  "quiz": [
+   [
+    "¿Qué capa suele ocupar el registro más grave?",
+    [
+     "Melodía",
+     "Bajo",
+     "Fondo"
+    ],
+    1
+   ],
+   [
+    "¿Qué capa aporta aquí los acordes?",
+    [
+     "Fondo",
+     "Bajo",
+     "Melodía"
+    ],
+    0
+   ],
+   [
+    "¿Qué sigue sonando si retiras la melodía del conjunto?",
+    [
+     "Solo silencio",
+     "Bajo y armonía",
+     "Solo la voz"
+    ],
+    1
+   ],
+   [
+    "¿Qué hace aquí la melodía?",
+    [
+     "Marca raíces graves",
+     "Sostiene acordes largos",
+     "Destaca mediante movimiento"
+    ],
+    2
+   ]
+  ]
+ },
+ {
+  "steps": [
+   [
+    "Del motivo a la frase",
+    "<p>En 4/4 cuenta cuatro negras por compás y apoya el uno. Do–Mi–Sol–Mi es una idea breve o motivo. Una frase desarrolla una idea y sugiere un cierre. Compara cuatro repeticiones con tres repeticiones y un final distinto.</p>"
+   ],
+   [
+    "Pregunta y respuesta",
+    "<p>Un bloque puede presentar, repetir, desarrollar y cerrar. Escucha qué cambia si el cuarto compás termina en Sol en lugar de Do. Dos bloques de cuatro suman ocho compases y cuatro bloques suman dieciséis.</p>"
+   ],
+   [
+    "Forma y contraste",
+    "<p>Como punto de partida, prueba 4 u 8 compases de introducción y salida, 8 o 16 de verso y estribillo y 8 de puente. Son opciones. Una variación rítmica o una llegada diferente da dirección a las repeticiones.</p>"
+   ]
+  ],
+  "goals": [
+   "Cuento en 4/4",
+   "Reconozco el motivo",
+   "Distingo desarrollo y cierre",
+   "Construyo 16 compases"
+  ],
+  "idea": "Un bloque puede presentar, repetir, desarrollar y cerrar. Escucha qué cambia si el cuarto compás termina en Sol en lugar de Do. Dos bloques de cuatro suman ocho compases y cuatro bloques suman dieciséis.",
+  "quiz": [
+   [
+    "¿Cuántas negras caben en un compás de 4/4?",
+    [
+     "Tres",
+     "Cuatro",
+     "Ocho"
+    ],
+    1
+   ],
+   [
+    "¿Cuántos bloques de cuatro forman 16 compases?",
+    [
+     "Dos",
+     "Tres",
+     "Cuatro"
+    ],
+    2
+   ],
+   [
+    "¿Qué es un motivo?",
+    [
+     "Una idea breve reconocible",
+     "Una velocidad",
+     "Un timbre"
+    ],
+    0
+   ],
+   [
+    "¿Qué cambia en el patrón A–A–A–B?",
+    [
+     "El primer compás",
+     "El cuarto compás",
+     "El tempo siempre"
+    ],
+    1
+   ]
+  ]
+ },
+ {
+  "steps": [
+   [
+    "Escucha sin mirar",
+    "<p>Transcribir es reconstruir lo que oyes. Escucha la frase completa sin ver sus notas. Decide primero si asciende, desciende o repite una altura. Después tararéala y comprueba tu respuesta.</p>"
+   ],
+   [
+    "Dos finales desde Sol",
+    "<p>Ambos saltos empiezan en Sol4. Sol4–Do5 sube cinco semitonos y Sol4–Si4 sube cuatro. Escucha cuál llega más alto antes de contestar.</p>"
+   ],
+   [
+    "Cinco minutos al día",
+    "<p>Dedica un minuto a la dirección, otro a las repeticiones y otro a comparar saltos. Desde Do hasta Do♯, Re, Mi y Sol hay 1, 2, 4 y 7 pasos. Tararea un minuto. En el último, busca la referencia, escribe la frase de oído y compara tu intento.</p>"
+   ]
+  ],
+  "goals": [
+   "Distingo subidas y bajadas",
+   "Oigo repeticiones",
+   "Comparo dos saltos desde Sol",
+   "Transcribo una frase sin verla"
+  ],
+  "idea": "Ambos saltos empiezan en Sol4. Sol4–Do5 sube cinco semitonos y Sol4–Si4 sube cuatro. Escucha cuál llega más alto antes de contestar.",
+  "quiz": [
+   [
+    "¿Qué conviene identificar primero?",
+    [
+     "Dirección y repeticiones",
+     "El instrumento exacto",
+     "La tonalidad completa"
+    ],
+    0
+   ],
+   [
+    "¿Cuánto sube Sol4–Do5?",
+    [
+     "Tres pasos",
+     "Cuatro pasos",
+     "Cinco pasos"
+    ],
+    2
+   ],
+   [
+    "¿Qué final queda más bajo desde Sol4?",
+    [
+     "Do5",
+     "Si4",
+     "Ambos coinciden"
+    ],
+    1
+   ],
+   [
+    "¿Cuántos semitonos hay entre Do y Mi ascendentes en la misma octava?",
+    [
+     "Dos",
+     "Cuatro",
+     "Siete"
+    ],
+    1
+   ]
+  ]
+ }
 ]
 </script>
 <script id="scores" type="text/plain">
@@ -2375,7 +2646,7 @@ base-24|Acordes y tríadas|Un acorde reúne varias notas. Una tríada se constru
 triadas|Cuatro tipos de tríada|Desde Do, cuenta semitonos hasta la tercera y la quinta. Mayor usa 4 y 7. Menor usa 3 y 7. Disminuida baja también la quinta a 6. Aumentada conserva la tercera mayor y sube la quinta a 8.|C+E+G:2 C+Eb+G:2|C+E+G#:2 C+Eb+Gb:2|Compara las notas superiores. Conserva la tercera de cada acorde y vuelve a colocar Sol natural.|84|Para reconocer una tríada identifica por separado tercera y quinta respecto de la raíz.
 base-25|Bajo, fondo y melodía|El bajo sostiene el registro grave. Un fondo largo puede aportar acordes y una melodía destaca por su movimiento. Las filas separan estas funciones.|C3:4/C+Eb+G:4|C3:4/C+Eb+G:4/G5 Eb5 D5 C5|Aísla la tercera fila. Retírala y comprueba cuánto reconoces todavía del conjunto.||Bajo, fondo y melodía cumplen funciones distintas. Quitar una capa revela qué aportaba.
 base-26|Frases de cuatro a dieciséis compases|Un motivo es una idea breve. Una frase conecta ideas y suele tener un cierre. Aquí cada compás tiene cuatro pulsos. Escucha tres repeticiones y un final diferente.|C Eb G Eb C Eb G Eb C Eb G Eb C Eb G Eb|C Eb G Eb C Eb G Eb C Eb G Eb G F Eb C|Repite el bloque dos veces para ocho compases y cuatro veces para dieciséis. El cambio final señala el límite.|124|Un cierre distinto convierte una repetición en una respuesta.
-base-27|Oído sin mirar|Transcribir es reconstruir lo que oyes. Decide primero si la línea sube, baja o repite. Después busca la distancia. Los dos finales salen del mismo Sol.|C E G E|C E G C5|Cierra los ojos para identificar el último salto. Tararea la línea antes de tocarla.||Compara la dirección y la distancia del último salto antes de mirar el dibujo.
+base-27|Oído sin mirar|Transcribir es reconstruir lo que oyes. Decide primero si la línea sube, baja o repite. Después busca la distancia. Los dos finales salen del mismo Sol.|C E G C5|C E G B|Cierra los ojos para identificar el último salto. Tararea la línea antes de tocarla.||Compara la dirección y la distancia del último salto antes de mirar el dibujo.
 base-28|Proyecto · motivo DnB|Drum and Bass combina una batería rápida y un bajo protagonista. Un motivo puede dejar huecos entre golpes. B añade una respuesta breve en Do menor sobre la misma batería.|K S r:.5 K:.5 S K S r:.5 K:.5 S/C3:2 G2:2 C3:2 G2:2|K S r:.5 K:.5 S K S r:.5 K:.5 S/C3:2 G2:2 C3:2 G2:2/C5:.5 Eb5:.5 G5 r:2 r C5:.5 Eb5:.5 G5 C6|Construye ocho compases. Conserva la primera pregunta, varía el último final y deja un silencio antes del regreso. Exporta tu versión.|174|Una frase reconocible combina repetición y cambio. Deja espacio para escuchar el regreso.
 @inter|Intermedio|Armonía, ritmo y diálogo
 inter-1|Campo armónico mayor|Construye una tríada desde cada grado usando solo la escala. En Do mayor salen C, Dm, Em, F, G, Am y B disminuido. La m indica tercera menor y el disminuido reduce también la quinta.|C+E+G D+F#+A E+G+B F+A+C5|C+E+G D+F+A E+G+B F+A+C5|Detecta el Fa sostenido ajeno a Do mayor en A. Extiende B con las tres tríadas restantes.||En una tonalidad mayor las tríadas siguen el orden mayor, menor, menor, mayor, mayor, menor y disminuida.
@@ -3498,7 +3769,7 @@ function setupFigures(){
 // Visual companions to the existing lessons. One score feeds preview, diagram, MIDI and arrangement.
 const visualCourse=(()=>{
  const root=$('visualCourse'), chapters=JSON.parse($('visualCopy').textContent);
- const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14',"base-15", "base-16", "distancia", "base-17", "armadura", "base-18", "base-19", "base-20", "base-21", "base-22", "relativas", "quintas", "base-23", "transponer", "base-24"];
+ const ids=['base-11','base-12','base-13','sol','fa','becuadro','base-14',"base-15", "base-16", "distancia", "base-17", "armadura", "base-18", "base-19", "base-20", "base-21", "base-22", "relativas", "quintas", "base-23", "transponer", "base-24","triadas","base-25","base-26","base-27"];
  const examples=[
  [
  ['Uno directo','Cuenta un compás vacío y apoya el primer pulso del segundo.','r:4 C4!110'],
@@ -4111,7 +4382,157 @@ const visualCourse=(()=>{
   "Compara la progresión anterior con inversiones que mantienen notas comunes. Sigue las raíces en el bajo.",
   "C4+E4+G4 B3+D4+G4 C4+E4+A4 C4+F4+A4/C3 G2 A2 F2"
  ]
-]];
+],
+
+ [
+  [
+   "Mayor · 4 y 7",
+   "Cuenta cuatro filas hasta Mi y tres más hasta Sol. Escucha el acorde al final.",
+   "C4 E4 G4 C4+E4+G4:2"
+  ],
+  [
+   "Menor · 3 y 7",
+   "Compara con el anterior. Solo Mi baja una fila.",
+   "C4 Eb4 G4 C4+Eb4+G4:2"
+  ],
+  [
+   "Dos terceras menores",
+   "Desde Mi♭ sube tres pasos a Sol♭. Canta la quinta antes del bloque.",
+   "C4 Eb4 Gb4 C4+Eb4+Gb4:2"
+  ],
+  [
+   "Dos terceras mayores",
+   "Escucha la quinta aumentada a ocho pasos de Do. Bájala a Sol en el editor.",
+   "C4 E4 G#4 C4+E4+G#4:2"
+  ],
+  [
+   "Quinta recuperada",
+   "Sigue Sol♭–Sol sin mover Do ni Mi♭. La disminuida se convierte en menor.",
+   "C4+Eb4+Gb4:2 C4+Eb4+G4:2"
+  ],
+  [
+   "Cuatro raíces",
+   "Escucha C–Am–F–G. Identifica la única tríada menor y comprueba su tercera.",
+   "C4+E4+G4:2 A3+C4+E4:2 F3+A3+C4:2 G3+B3+D4:2"
+  ],
+  [
+   "Puente aumentado",
+   "Sigue Sol–Sol♯–La en la voz superior. Do se mantiene al llegar a Fa en segunda inversión.",
+   "C4+E4+G4:2 C4+E4+G#4:2 C4+F4+A4:4"
+  ]
+ ],
+ [
+  [
+   "Bajo solo",
+   "Escucha una raíz por compás. Canta Do, Sol, La, Fa.",
+   "C2:4 G2:4 A2:4 F2:4"
+  ],
+  [
+   "Fondo solo",
+   "Busca las tres notas simultáneas de cada acorde. La tercera tríada es menor.",
+   "C3+E3+G3:4 G3+B3+D4:4 A3+C4+E4:4 F3+A3+C4:4"
+  ],
+  [
+   "Melodía sola",
+   "Tararea los primeros cuatro ataques y observa qué notas duran dos pulsos.",
+   "E5 G5 A5 G5 D5:2 B4:2 E5:2 C5 A4 A4 G4 F4:2"
+  ],
+  [
+   "Sin melodía",
+   "Identifica las raíces bajo los acordes y canta por encima.",
+   "C2:4 G2:4 A2:4 F2:4/C3+E3+G3:4 G3+B3+D4:4 A3+C4+E4:4 F3+A3+C4:4"
+  ],
+  [
+   "Sin bajo",
+   "Escucha cómo el fondo orienta la melodía sin apoyo grave.",
+   "C3+E3+G3:4 G3+B3+D4:4 A3+C4+E4:4 F3+A3+C4:4/E5 G5 A5 G5 D5:2 B4:2 E5:2 C5 A4 A4 G4 F4:2"
+  ],
+  [
+   "Las tres capas",
+   "Compara esta mezcla con los dos ejemplos anteriores. Identifica la capa que regresó.",
+   "C2:4 G2:4 A2:4 F2:4/C3+E3+G3:4 G3+B3+D4:4 A3+C4+E4:4 F3+A3+C4:4/E5 G5 A5 G5 D5:2 B4:2 E5:2 C5 A4 A4 G4 F4:2"
+  ],
+  [
+   "Entrada por etapas",
+   "Empieza con bajo. El fondo se suma en el segundo compás y la melodía entra en el tercero. Retira el bajo en el cuarto.",
+   "C2:4 G2:4 A2:4 r:4/r:4 G3+B3+D4:4 A3+C4+E4:4 F3+A3+C4:4/r:8 E5:2 C5 A4 A4 G4 F4:2"
+  ]
+ ],
+ [
+  [
+   "Un compás",
+   "Cuenta cuatro pulsos sobre Do–Mi–Sol–Mi.",
+   "C4 E4 G4 E4"
+  ],
+  [
+   "Eco",
+   "Localiza dónde empieza la repetición idéntica.",
+   "C4 E4 G4 E4 C4 E4 G4 E4"
+  ],
+  [
+   "Cuatro iguales",
+   "Cuenta cuatro veces el mismo motivo. ¿En qué punto esperas un cambio?",
+   "C4 E4 G4 E4 C4 E4 G4 E4 C4 E4 G4 E4 C4 E4 G4 E4"
+  ],
+  [
+   "Tres y cierre",
+   "Escucha tres copias y canta la llegada a Do en el cuarto compás.",
+   "C4 E4 G4 E4 C4 E4 G4 E4 C4 E4 G4 E4 G4 E4 D4 C4"
+  ],
+  [
+   "Desarrollo",
+   "Compara el tercer compás con el primero. Las notas suben antes del cierre.",
+   "C4 E4 G4 E4 C4 E4 G4 E4 D4 F4 A4 F4 G4 E4 D4 C4"
+  ],
+  [
+   "Ocho · pregunta y respuesta",
+   "El compás 4 queda en Sol y el 8 regresa a Do. Compara los finales.",
+   "C4 E4 G4 E4 C4 E4 G4 E4 C4 E4 G4 E4 G4 F4 E4 G4 C4 E4 G4 E4 C4 E4 G4 E4 C4 E4 G4 E4 G4 E4 D4 C4"
+  ],
+  [
+   "Dieciséis · una sección",
+   "Oye tres bloques de cuatro con final abierto y uno con cierre. Cambia el compás 12 en el editor.",
+   "C4 E4 G4 E4 C4 E4 G4 E4 C4 E4 G4 E4 G4 F4 E4 G4 C4 E4 G4 E4 C4 E4 G4 E4 C4 E4 G4 E4 G4 F4 E4 G4 C4 E4 G4 E4 C4 E4 G4 E4 C4 E4 G4 E4 G4 F4 E4 G4 C4 E4 G4 E4 C4 E4 G4 E4 C4 E4 G4 E4 G4 E4 D4 C4"
+  ]
+ ],
+ [
+  [
+   "Sube",
+   "Canta el recorrido ascendente antes de repetirlo.",
+   "C4 D4 E4 G4"
+  ],
+  [
+   "Baja",
+   "Busca el salto mayor al inicio y los dos pasos siguientes.",
+   "G4 E4 D4 C4"
+  ],
+  [
+   "Repite",
+   "Cuenta cuatro ataques. El segundo y el tercero comparten altura.",
+   "C4 E4 E4 G4"
+  ],
+  [
+   "Misma salida",
+   "Escucha Sol–Do y Sol–Si. El segundo salto es un semitono menor.",
+   "G4 C5:2 r G4 B4:2"
+  ],
+  [
+   "Escalera de saltos",
+   "Cada pareja arranca en Do. Identifica 1, 2, 4 y 7 semitonos.",
+   "C4 C#4 C4 D4 C4 E4 C4 G4"
+  ],
+  [
+   "Transcribe cinco notas",
+   "Canta Do–Re–Mi–Sol–Mi. Localiza el punto donde cambia la dirección.",
+   "C4 D4 E4 G4 E4:2"
+  ],
+  [
+   "Una nota de diferencia",
+   "Compara dos frases con el mismo inicio. Cambia la última nota de la segunda para igualarlas.",
+   "C4 D4 G4 C5 C4 D4 G4 B4"
+  ]
+ ]
+];
  const range=(n,from=0)=>Array.from({length:n},(_,i)=>i+from);
  const hz=p=>440*2**((p-69)/12),abc='CDEFGAB',sol=['Do','Re','Mi','Fa','Sol','La','Si'];
  const pitch=(p,flat=false)=>(flat?'C Db D Eb E F Gb G Ab A Bb B'.split(' '):noteNames)[p%12]+(Math.floor(p/12)-1);
@@ -4134,12 +4555,31 @@ const visualCourse=(()=>{
   return notes.sort((a,b)=>a.s-b.s||a.p-b.p)
  }
  function preview(score){
-  const notes=flatNotes(score),ps=notes.map(n=>n.p),lo=Math.min(...ps),hi=Math.max(...ps);
-  const bars=Math.max(1,Math.ceil(duration(score)/4)),h=92,dy=Math.min(14,76/(hi-lo+1));
-  return '<svg class="tvPreview" viewBox="0 0 288 92" aria-label="Notas del ejemplo en el Piano Roll" role="img">'+
-   range(bars*4).map(i=>'<path d="M'+(i*288/(bars*4))+' 0v92" stroke="'+(i%4?'#243246':'#547291')+'"/>').join('')+
-   notes.map(n=>'<rect data-on="'+n.s/4+'" data-off="'+(n.s+n.d)/4+'" x="'+n.s*18/bars+'" y="'+(h/2+(hi+lo-2*n.p-1)*dy/2)+'" width="'+Math.max(2,n.d*18/bars-1)+'" height="'+Math.max(2,dy-1)+'" rx="1.5" fill="'+(n.p===lo?'#8cc6ff':'#80efc6')+'"/>').join('')+
-   '<path class="tvHead" data-length="'+bars*4+'" d="M0 0V92" stroke="#ffcc77" stroke-width="2" visibility="hidden"/></svg>'
+  const notes=flatNotes(score);
+  if(!notes.length)return '<p>Sin notas.</p>';
+  const ps=notes.map(n=>n.p),lo=Math.min(...ps)-1,hi=Math.max(...ps)+1;
+  const beats=Math.ceil(duration(score)/4)*4,rows=hi-lo+1;
+  const height=rows>22?15:19;
+  const namesByPitch=new Map();
+  eachNote(score,e=>{
+   if(e.p==='r'||Object.hasOwn(drums,e.p))return;
+   for(const name of e.p.split('+')){
+    const p=keys(name)[0];
+    namesByPitch.set(p,pretty(/\d$/.test(name)?name:name+'4'))
+   }
+  });
+  const lane=p=>'<div class="tvLane '+(pitch(p).includes('#')?'black':'')+'"></div>';
+  const pitches=range(rows,lo).reverse();
+  const labels=pitches.map(p=>'<div data-pitch="'+p+'" class="tvPitch '+(pitch(p).includes('#')?'black':'')+'">'+(namesByPitch.get(p)||pretty(pitch(p)))+'</div>').join('');
+  const ruler=range(beats).map(i=>'<span class="'+(i%4?'':'bar')+'">'+(1+Math.floor(i/4))+'.'+(1+i%4)+'</span>').join('');
+  const blocks=notes.map(({p,s,d})=>{
+   const label=namesByPitch.get(p)||pretty(pitch(p));
+   return '<span class="tvBlock" title="'+label+' · '+(d/4)+' pulsos" data-note="'+p+'" data-on="'+s/4+'" data-off="'+(s+d)/4+'" style="top:'+((hi-p)*height+1)+'px;left:'+s*25/beats+'%;width:calc('+d*25/beats+'% - 1px);--ink:'+(p===lo+1?'#65bcff':'#71ebca')+'">'+label+'</span>'
+  }).join('');
+  return (rows>18?'<label class="tvExpand"><input type="checkbox"> Ver todos los registros</label>':'')+'<div class="tvPreview" tabindex="0" role="region" aria-label="Piano Roll · '+beats/4+' compases" style="--lane:'+height+'px;--beat:'+100/beats+'%;--span:'+beats*44+'px">'+
+   '<div class="tvCorner">4/4</div><div class="tvRuler">'+ruler+'</div><div class="tvPitches">'+labels+'</div>'+
+   '<div class="tvNotes">'+pitches.map(lane).join('')+'<div class="tvGrid"></div>'+blocks+
+   '<i class="tvHead" data-length="'+beats+'" hidden></i></div></div>'
  }
  function actions(score,title){
   playingScore=score;active=title;
@@ -4164,7 +4604,8 @@ const visualCourse=(()=>{
  function clear(){
   cancelAnimationFrame(anim);
   root.querySelectorAll('.tvPlaying').forEach(x=>x.classList.remove('tvPlaying'));
-  root.querySelectorAll('.tvHead').forEach(x=>x.setAttribute('visibility','hidden'));
+  root.querySelectorAll('.tvHead').forEach(x=>x.hidden=true);
+  root.querySelectorAll('.tvPitch.lit').forEach(x=>x.classList.remove('lit'));
   message('')
  }
  async function hear(score,title='Ejercicio',tempo=bpm){
@@ -4173,15 +4614,36 @@ const visualCourse=(()=>{
   if(token!==generation)return;
   if(!player){message($('simStatus').textContent||'No se pudo iniciar el audio.');return}
   message(title+' · '+tempo+' BPM');
-  const begin=ctx.currentTime,events=flatNotes(score),els=[...root.querySelectorAll('[data-on]')],heads=root.querySelectorAll('.tvHead');
+  const begin=ctx.currentTime,events=flatNotes(score),els=[...root.querySelectorAll('[data-on]:not(.tvBlock)')],heads=root.querySelectorAll('.tvHead');
+  const panes=[];
+  for(const head of heads){
+   const pane=head.closest('.tvPreview'),blocks=pane.querySelectorAll('.tvBlock');
+   if(blocks.length!==events.length||!events.every((n,i)=>+blocks[i].dataset.on===n.s/4&&+blocks[i].dataset.off===(n.s+n.d)/4&&+blocks[i].dataset.note===n.p))continue;
+   pane.scrollLeft=0;head.hidden=false;
+   panes.push({head,pane,keys:pane.querySelectorAll('.tvPitch'),blocks})
+  }
+  let lastStep=-1;
   const tick=()=>{
-   const t=(ctx.currentTime-begin)*tempo/60;
+   const t=(ctx.currentTime-begin)*tempo/60,stepNow=Math.floor(t*4);
    for(const el of els){
     const match=el.dataset.tv?.match(/^key(\d+)$/);
     const lit=match?events.some(n=>n.p===+match[1]&&n.s<=t*4&&t*4<n.s+n.d):t>=+el.dataset.on&&t<+el.dataset.off;
     el.classList.toggle('tvPlaying',lit)
    }
-   for(const el of heads){el.setAttribute('visibility','visible');el.setAttribute('transform','translate('+288*t/el.dataset.length+' 0)')}
+   for(const {head,pane,keys,blocks} of panes){
+    const pos=t/+head.dataset.length,x=pos*head.parentElement.clientWidth;
+    if(x>pane.scrollLeft+pane.clientWidth-68)pane.scrollLeft=x-pane.clientWidth*.32;
+    head.style.left=100*pos+'%';
+    if(stepNow===lastStep)continue;
+    const sounding=new Set();
+    blocks.forEach((b,i)=>{
+     const e=events[i],on=e.s<=t*4&&t*4<e.s+e.d;
+     b.classList.toggle('tvPlaying',on);
+     if(on)sounding.add(e.p)
+    });
+    keys.forEach(k=>k.classList.toggle('lit',sounding.has(+k.dataset.pitch)))
+   }
+   lastStep=stepNow;
    anim=requestAnimationFrame(tick)
   };tick()
  }
@@ -4334,6 +4796,12 @@ const visualCourse=(()=>{
     34:[['Transporte exacto','C4 D4 E4 F4 G4 r D4 E4 F#4 G4 A4'],['Intervalo cambiado','C4 D4 E4 F4 G4 r D4 E4 F4 G4 A4']],
     35:[['Mayor','C4+E4+G4:2'],['Menor','C4+Eb4+G4:2'],['Disminuida','C4+Eb4+Gb4:2'],['Aumentada','C4+E4+G#4:2']]
    };
+   if(item.num>=36){
+    tests[36]=tests[35];
+    tests[37]=['Bajo','Fondo','Melodía'].map((name,i)=>[name,examples[index][i][2]]);
+    tests[38]=[['Cuatro iguales',examples[index][2][2]],['Final diferente',examples[index][3][2]]];
+    tests[39]=step===0?[['Sube','C4 D4 E4 G4'],['Baja','G4 E4 D4 C4'],['Repite una altura','C4 E4 E4 G4']]:[['Sol → Do','G4 C5'],['Sol → Si','G4 B4']];
+   }
    const set=tests[item.num],correct=pick(set.length);
    round={choices:set.map(x=>x[0]),correct,reading:false,played:false,score:set[correct][1]};return
   }
@@ -4470,8 +4938,63 @@ const visualCourse=(()=>{
   return row(labels.map((t,i)=>button('ending'+i,t,selected(v.ending===i))).join(''))+
    playable(labels[v.ending],examples[index][v.ending][2],n===31?'Compara la primera opción con cada una de las otras dos.':'Canta Do antes de comprobar el final B.')
  }
+ function triadWorkshop(){
+  const types=['Mayor','Menor','Disminuida','Aumentada'];
+  const chords=['C4 E4 G4','C4 Eb4 G4','C4 Eb4 Gb4','C4 E4 G#4'];
+  const j=view.type,notes=chords[j].split(' '),third=keys(notes[1])[0]-60,fifth=keys(notes[2])[0]-60;
+  const controls=row(types.map((name,i)=>button('quality'+i,name,selected(i===j))).join(''));
+  const formula=third+' + '+(fifth-third)+' = '+fifth+' semitonos';
+  return panel('Do fijo · '+types[j],controls+'<p>'+seq(notes)+' · '+formula+'</p>'+
+    row(notes.map((p,i)=>playBtn('▶ '+latin(p)+' · '+[0,third,fifth][i],p)).join(''))+
+    row(playBtn('▶ Juntas',notes.join('+'))+button('restoreG','Volver a Sol natural',j<2?'disabled':''))+
+    (view.before!=null?'<p role="status">'+types[view.before]+' → '+types[j]+'. Se conserva '+latin(notes[1])+'.</p>'+playBtn('▶ Antes y después',chords[view.before].replaceAll(' ','+')+':2 '+notes.join('+')+':2'):'')+
+    '<div class="tvTable"><table><thead><tr><th>Tríada</th><th>3ª desde Do</th><th>5ª desde Do</th></tr></thead><tbody>'+
+    types.map((t,i)=>'<tr style="color:'+(i===j?'var(--mint)':'inherit')+'"><td>'+t+'</td><td>'+[4,3,3,4][i]+'</td><td>'+[7,7,6,8][i]+'</td></tr>').join('')+'</tbody></table></div>')+
+    playable(types[j]+' en Do',chords[j]+' '+notes.join('+')+':2')
+ }
+ function layerWorkshop(){
+  const names=['Bajo','Fondo','Melodía'],mask=view.layers;
+  const rows=examples[index].slice(0,3).map(e=>e[2]);
+  const controls=names.map((name,i)=>{
+   const on=!!(mask&(1<<i));
+   return '<div class="tvLayer"><strong>'+name+'</strong>'+button('mute'+i,on?'Silenciar':'Activar',selected(!on)+' aria-label="'+(on?'Silenciar ':'Activar ')+name+'"')+button('isolate'+i,'Solo',selected(mask===(1<<i))+' aria-label="Solo '+name+'"')+'</div>'
+  }).reverse().join('');
+  return panel('C · G · Am · F',controls+row(button('layers7','Todas',selected(mask===7))+button('layers3','Sin melodía',selected(mask===3))))+
+    (mask?playable(names.filter((_,i)=>mask&(1<<i)).join(' + '),rows.filter((_,i)=>mask&(1<<i)).join('/'),'Cada acorde ocupa cuatro pulsos. Las capas activas se insertan en un solo clip.'):'<p role="status">Activa una capa para escuchar.</p>')
+ }
+ function phraseWorkshop(){
+  const bars=view.bars;
+  const motif='C4 E4 G4 E4',open='G4 F4 E4 G4',close='G4 E4 D4 C4';
+  const parts=range(bars).map(i=>i%4!==3||!view.cadence?motif:view.cadence===1||i===bars-1?close:open);
+  return panel('Compases · 4/4',row([4,8,16].map(b=>button('bars'+b,String(b),selected(b===bars))).join(''))+
+   row(labSelect('cadence','Final',['Sin cambios','Cierre cada 4','Pregunta y respuesta'],view.cadence))+
+   '<div class="tvBars">'+parts.map((s,i)=>'<span data-on="'+4*i+'" data-off="'+(4*i+4)+'">'+(i+1)+' · '+(s===open?'Sol':s===close?'Do':'A')+'</span>').join('')+'</div><small>A = motivo original. Sol deja la pregunta abierta y Do cierra.</small>')+
+   playable('Frase de '+bars+' compases',parts.join(' '))
+ }
+ function dictation(){
+  if(!round){
+   const pitches=['C4','D4','E4','G4'];
+   const score=['C4 D4 E4 G4 E4','C4 E4 E4 D4 C4','C4 G4 E4 D4 E4','C4 D4 G4 G4 C4'][Math.floor(Math.random()*4)];
+   round={score,pitches,attempt:[],played:false}
+  }
+  const {score,pitches,attempt,played,choice}=round;
+  const done=choice!==undefined,target=score.split(' ');
+  return panel('Dictado · cinco notas',button('listenRound',played?'▶ Repetir':'▶ Escuchar sin mirar')+
+    (played?'<p>Elige cinco notas. La primera es Do4.</p>'+row(pitches.map((p,i)=>button('write'+i,latin(p),done||attempt.length>=5?'disabled':'')).join(''))+
+     '<p aria-live="polite">'+range(5).map(i=>attempt[i]?latin(attempt[i]):'＿').join(' · ')+'</p>'+
+     row((attempt.length?playBtn('▶ Mi intento',attempt.join(' ')):'')+(done?button('another','Otro dictado'):button('erase','Borrar última',attempt.length?'':'disabled')+button('submitEar','Comprobar',attempt.length===5?'':'disabled'))):''))+
+    (done?playable('Dictado resuelto',score,choice+' de 5 correctas · '+target.map((p,i)=>(p===attempt[i]?'✓ ':'✗ ')+latin(p)).join(' · ')):'')
+ }
+ function lastWorkshop(n){
+  if(n===39)return step===2?dictation():training();
+  if(step===2)return training();
+  if(n===36)return triadWorkshop();
+  if(n===37)return layerWorkshop();
+  return phraseWorkshop()
+ }
  function harmonyLab(){
   const n=item.num;
+  if(n>=36)return lastWorkshop(n);
   if(step===2)return training();
   if(step===3)return '';
   if(step===0&&n===25)return scaleLab(n)+'<p>♯ Fa Do Sol Re La Mi Si<br>♭ Si Mi La Re Sol Do Fa</p><small>Las armaduras mayores convencionales usan una sola familia de signos.</small>';
@@ -4578,7 +5101,7 @@ const visualCourse=(()=>{
   const p=[60,60,60,67,53,65,69][index];
   view={p,clef:index===4?'fa':'sol',flat:false,pos:6,base:index===5?3:0,delta:1,signs:initialSigns(),hide:false};
   if(index>=7)Object.assign(view,{a:60,b:64,p:64,pair:6,f:item.num===25?1:item.num===28?3:0,mode:({26:1,27:2,28:3})[item.num]||0,
-   jazz:0,prog:0,chord:0,section:3,part:3,phrase:[0,1,2],guess:[0,0,0],shift:2,type:0,ending:0,compare:0,signature:true});
+   layers:7,bars:4,cadence:2,jazz:0,prog:0,chord:0,section:3,part:3,phrase:[0,1,2],guess:[0,0,0],shift:2,type:0,ending:0,compare:0,signature:true});
   if(motifs[index]){
    resetGrid();
    const prior=state().grid;
@@ -4606,6 +5129,7 @@ const visualCourse=(()=>{
   state().step=step;save();loadStep();draw();root.scrollIntoView({block:'start'})
  }
  root.onchange=e=>{
+  if(e.target.closest('.tvExpand'))return;
   const el=e.target,{change,sign,goal}=el.dataset,x=Number(el.value);
   if(el.dataset.lab){
    stop();const k=el.dataset.lab;
@@ -4660,7 +5184,7 @@ const visualCourse=(()=>{
    const current=generation;
    if(round===which&&player&&round.choice===undefined)player.addEventListener('ended',()=>{
     if(current!==generation||round!==which||round.choice!==undefined||!root.querySelector('[data-tv="listenRound"]')||player)return;
-    round.played=true;root.querySelectorAll('[data-tv^="guess"]').forEach(b=>b.disabled=false);message('Elige tu respuesta.')
+    round.played=true;if(round.attempt){draw();return}root.querySelectorAll('[data-tv^="guess"]').forEach(b=>b.disabled=false);message('Elige tu respuesta.')
    },{once:true});return
   }
   if(cmd==='prev'||cmd==='next')return navigate(step+(cmd==='prev'?-1:1));
@@ -4673,6 +5197,20 @@ const visualCourse=(()=>{
    if(cmd==='fifth'){view.f=n;draw();return hear(parse(triad(major(n),0)),'Tónica · '+latin(keyNames[n+7]))}
    if(['pair','section','part','chord','ending','compare'].includes(cmd))view[cmd]=n;
    if(cmd==='chord'){draw();return hear(parse(triad(major(view.f),n)),'Grado '+(n+1))}
+  }
+  if(item.num===36){
+   if(cmd==='quality'){view.type=n;view.before=null}
+   if(cmd==='restoreG'){view.before=view.type;view.type=view.type===2?1:0}
+  }
+  if(cmd==='mute')view.layers^=1<<n;
+  if(cmd==='isolate')view.layers=view.layers===(1<<n)?7:1<<n;
+  if(cmd==='layers')view.layers=n;
+  if(cmd==='bars')view.bars=n;
+  if(round?.attempt){
+   if(cmd==='write'){round.attempt.push(round.pitches[n]);sound=keys(round.pitches[n])[0]}
+   if(cmd==='erase')round.attempt.pop();
+   if(cmd==='submitEar')round.choice=round.score.split(' ').filter((p,i)=>p===round.attempt[i]).length;
+   if(cmd==='another'){round=null;draw();return}
   }
   if(cmd==='tab'){tab=n;loadStep()}
   if(cmd==='level')example=[0,3,5][n];
