@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v263">
+<meta name="vigilio-release" content="v265">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -4399,10 +4399,22 @@ function vdBindDeviceButton(button,onPress) {
 .vd-devcard[data-devtype="vocalstrip"]{--vd-fx-card-width:388px}
 .vs-strip{container-type:inline-size;display:grid;gap:6px;min-width:0;flex:none;color:var(--vd-text);font-size:11px}
 .vs-strip :is(.vs-bar,.vs-caption,.vs-key){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.vd-devcard .vs-strip .vs-float-ab{display:none}
 .vs-strip .vs-bar span{font:600 10px var(--vd-mono);color:var(--vd-hl)}
 .vs-strip .vs-master{display:grid;grid-template-columns:minmax(54px,18%) 1fr minmax(54px,18%);align-items:center;gap:4px}
 .vs-strip .vs-screen{min-width:0;align-self:stretch;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--vd-border);display:flex;flex-direction:column;justify-content:center;background:var(--vd-app)}
-.vs-strip canvas{display:block;width:100%;height:34px}
+.vs-strip canvas{display:block;width:100%;height:82px}
+.vs-strip .vs-audition{display:grid;align-items:center;gap:5px;grid-template-columns:minmax(52px,18%) 1fr}
+.vs-strip .vs-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font:600 10px var(--vd-mono);color:var(--vd-hl);gap:3px}
+.vs-strip .vs-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.vs-strip .vs-tools button{display:inline-flex;justify-content:center;align-items:center;flex:auto;min-height:27px;height:auto;padding:3px 5px;font-size:11px;line-height:1.25;touch-action:none;user-select:none}
+.vs-strip .vs-tools button[aria-pressed=true]{background:var(--vd-active-bg);color:var(--vd-active-fg)}
+.vs-strip .vs-compare{display:grid;min-width:0;gap:6px}
+.vs-strip [data-strip-clear][data-hot=true]{color:var(--vd-red,#ff795f);border-color:currentColor}
+.vs-strip .vs-tools button:disabled{opacity:.55}
+.vs-strip .vs-cell[data-on=true] small{font-weight:800}
+@media(pointer:coarse){.vs-strip .vs-tools button{min-height:40px}}
+@container (width>=640px){.vs-strip .vs-compare{grid-template-columns:1fr 2fr;align-items:center}}
 .vs-strip canvas[data-strip-curve]{height:70px;cursor:crosshair;touch-action:none}
 .vs-strip canvas[hidden]{display:none}
 .vs-strip .vs-path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
@@ -4423,8 +4435,15 @@ function vdBindDeviceButton(button,onPress) {
 [data-ds-view=compact] .vs-strip .vs-cell button{min-height:27px}
 .vs-strip .vs-key label{display:flex;align-items:center;gap:4px}
 .vs-strip .vs-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
-@container (width<308px){.vs-strip .vs-path{grid-template-columns:repeat(2,minmax(0,1fr))}.vs-strip .vs-controls{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@container (width>=640px){.vs-strip .vs-cell{flex-direction:column}.vs-strip .vs-path{grid-template-columns:repeat(9,minmax(0,1fr))}.vs-strip .vs-controls{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}}
+@container (width<297px){.vs-strip .vs-path{grid-template-columns:repeat(2,minmax(0,1fr))}.vs-strip .vs-controls{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (width>=640px){
+ .vs-strip .vs-master{grid-template-columns:90px minmax(0,1fr) 90px}
+ .vs-strip .vs-audition{grid-template-columns:90px minmax(0,1fr)}
+ .vs-strip .vs-tools button{min-height:30px}
+ .vs-strip .vs-section{grid-template-columns:1fr auto;align-items:center}
+ .vs-strip .vs-caption{display:grid;gap:1px}
+ .vs-strip :is(.vs-key,.vs-controls){grid-column:1/-1}
+ .vs-strip .vs-cell{flex-direction:column}.vs-strip .vs-path{grid-template-columns:repeat(9,minmax(0,1fr))}.vs-strip .vs-controls{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}}
 @media(pointer:coarse){[data-ds-view] .vs-strip .vs-cell button{min-height:42px}.vs-strip .vs-cell [data-strip-toggle]{flex-basis:33px}}
 .vd-devcard:is([data-devtype="dyneq"],[data-devtype="transient"],[data-devtype="multidyn"],[data-devtype="gluebus"]){--vd-fx-card-width:362px}
 .vd-devcard:is([data-devtype="gate"],[data-devtype="deesser"]):has([data-voicepanel]){--vd-fx-card-width:336px}
@@ -19598,7 +19617,7 @@ const stripControls={
  sat:[['drive','Drive',0,24,3,'dB',.1],['wet','Mezcla',0,100,25,'%'],['outDb','Salida',-18,12,0,'dB',.1]],
  trackfx:[['dlMix','Eco',0,85,9,'%'],['revMix','Reverb',0,85,12,'%'],['dlTime','Tiempo',30,900,245,'ms'],['dlFb','Feedback',0,75,22,'%'],['revPre','Pre-delay',0,250,22,'ms'],['hiCut','Corte',1000,16000,6800,'Hz',50],['duck','Ducking',0,100,35,'%']]
 };
-const stripMaster=[['stripBlend','Mezcla',0,100,100,'%',1],['stripOut','Salida',-18,12,0,'dB',.1]];
+const stripMaster=[['stripBlend','Mezcla',0,100,100,'%',1],['stripOut','Salida',-18,12,0,'dB',.1],['stripIn','Entrada',-24,24,0,'dB',.1]];
 const stripFields=new Map(stripMaster.map(f=>[f[0],f]));
 for(const stage of stripStages){
  stage.fields=stage.keys.map(key=>{
@@ -19613,6 +19632,9 @@ const stripRecipes={
  spoken:['Locución',['vocalclean','gate','deesser','comp','eq8'],{gate_threshold:-46,gate_floorDb:-18,gate_expand:80,comp_ratio:3,eq8_band2G:-1,eq8_band3G:1}],
  lead:['Voz al frente',['vocalclean','tune','deesser','comp','eq8','sat','trackfx'],{tune_strength:65,tune_speed:50,comp_ratio:3,eq8_band3G:1.5,eq8_band4G:1,sat_wet:20,trackfx_revMix:9}],
  backing:['Coros abiertos',['gate','deesser','comp','eq8','doubler','trackfx'],{gate_floorDb:-16,eq8_band1F:110,doubler_mix:35,trackfx_revMix:19,trackfx_dlMix:6}],
+ intimate:['Voz íntima',['vocalclean','deesser','comp','eq8','trackfx'],{vocalclean_breath:3,deesser_amount:34,comp_ratio:2,comp_attack:24,eq8_band1F:68,eq8_band4G:1,trackfx_dlMix:0,trackfx_revMix:6}],
+ rap:['Rap definido',['gate','deesser','comp','eq8','sat'],{gate_floorDb:-15,comp_ratio:4,comp_attack:7,comp_release:85,eq8_band1F:80,eq8_band3G:2,sat_drive:5,sat_wet:18}],
+ pop:['Pop estéreo',['tune','deesser','comp','eq8','doubler','trackfx'],{tune_strength:72,comp_ratio:3,eq8_band4G:2,doubler_mix:16,trackfx_dlMix:8,trackfx_revMix:10}],
  clean:['Inicio vacío',[],{}]
 };
 function stripPreset(recipe='natural'){
@@ -19639,8 +19661,13 @@ function stripStageDevice(d,stage){
  }
  return child;
 }
+function stripSequence(p){
+ const ids=p?.stripOrder;
+ if(!Array.isArray(ids)||ids.length!==stripStages.length||new Set(ids).size!==ids.length||!ids.every(id=>stripByType.has(id))||ids.includes(undefined))return stripStages;
+ return ids.map(id=>stripByType.get(id));
+}
 function stripChain(d){
- return stripStages.filter(s=>d.params?.[s.switchKey]===true).map(stage=>stripStageDevice(d,stage));
+ return stripSequence(d.params).filter(s=>d.params?.[s.switchKey]===true).map(stage=>stripStageDevice(d,stage));
 }
 function stripLatency(p,sr,offline,spectral){
  // All timing controls are fixed to the same defaults used by stripStageDevice.
@@ -19654,24 +19681,43 @@ function stripLatency(p,sr,offline,spectral){
 }
 function connectVocalStrip(ctx,source,d,options){
  const devices=stripChain(d),children=new Map(),p=d.params;
+ const inG=ctx.createGain();
+ inG.gain.value=dbToLinear(clamp(p.stripIn??0,-24,24));
+ source.connect(inG);
  const outG=ctx.createGain();
  outG.gain.value=dbToLinear(clamp(p.stripOut??0,-18,12));
  if(!devices.length){
-  source.connect(outG);
-  return {type:'vocalstrip',modules:new Map(),outG,frames:0};
+  inG.connect(outG);
+  return {type:'vocalstrip',modules:new Map(),inG,outG,frames:0};
  }
  const wetG=ctx.createGain(),dryG=ctx.createGain();
  const mix=clamp(p.stripBlend??100,0,100)/100;
  wetG.gain.value=mix;dryG.gain.value=1-mix;
  const frames=Math.round(stripLatency(p,ctx.sampleRate,options.offline,!!options.spectralLatencyRate)*ctx.sampleRate/1000);
- window.vdPhase.align(ctx,source,frames).connect(dryG).connect(outG);
- connectDeviceChain(ctx,{devices},source,wetG,{...options,devMap:children,registerLive:false,embedded:true});
+ const reference=window.vdPhase.align(ctx,inG,frames);
+ reference.connect(dryG).connect(outG);
+ connectDeviceChain(ctx,{devices},inG,wetG,{...options,devMap:children,registerLive:false,embedded:true});
  wetG.connect(outG);
  const modules=new Map(devices.map(device=>[device.type,{device,nodes:children.get(device.id)}]));
- return {type:'vocalstrip',modules,wetG,dryG,outG,frames,dispose(){releaseMonitorDevices(children);modules.clear();}};
+ const handle={type:'vocalstrip',modules,inG,wetG,dryG,outG,frames,dispose(){releaseMonitorDevices(children);modules.clear();}};
+ // Audition is local to playback. Keep the exported graph and automated gains independent.
+ if(options.audition&&!options.offline){
+  const main=ctx.createGain(),ref=ctx.createGain(),sum=ctx.createGain();
+  ref.gain.value=0;
+  outG.connect(main).connect(sum);reference.connect(ref).connect(sum);
+  handle.monitorOut=sum;handle.reference=reference;
+  handle.audition=mode=>{
+   const at=ctx.currentTime;
+   main.gain.setTargetAtTime(mode==='dry'?0:1,at,.006);
+   ref.gain.setTargetAtTime(mode==='dry'?1:mode==='delta'?-1:0,at,.006);
+   handle.listening=mode;
+  };
+ }
+ return handle;
 }
 function updateStripParams(dev,handle,changed){
  const p=dev.params;
+ if(!changed||changed==='stripIn')smoothLiveParameter(handle.inG.gain,dbToLinear(clamp(p.stripIn??0,-24,24)));
  if(handle.wetG&&(!changed||changed==='stripBlend')){
   const wet=clamp(p.stripBlend??100,0,100)/100;
   smoothLiveParameter(handle.wetG.gain,wet);smoothLiveParameter(handle.dryG.gain,1-wet);
@@ -22601,8 +22647,8 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,stageStart=0,au
   const setupAt=timed?performance.now():0;
   try{
   if(d.type==='vocalstrip'){
-   const handle=connectVocalStrip(ctx,cur,d,{offline,autoStopSec,project,spectralLatencyRate});
-   cur=handle.outG;tracked.push([d.id,handle]);
+   const handle=connectVocalStrip(ctx,cur,d,{offline,autoStopSec,project,spectralLatencyRate,audition:registerLive&&!embedded});
+   cur=handle.monitorOut||handle.outG;tracked.push([d.id,handle]);
   }else if(d.type==='phasealign'){
    const h=phaseInsert(ctx,cur,d);cur=h.sign;tracked.push([d.id,h]);
   }else if(Object.hasOwn(SPECTRAL_FIELDS,d.type)&&(!voiceFields[d.type]||modernVoice(d))){
@@ -24769,6 +24815,11 @@ const studioDynamics=(()=>{
  function release(s){
   if(!s)return;
   for(const tap of s.taps||[])try{tap.src.disconnect(tap.an);}catch{}
+  if(s.dualTaps){
+   s.stopSink?.(true);
+   for(const {src,adapter,split} of s.dualTaps){try{src.disconnect(adapter)}catch{}adapter.disconnect();split.disconnect();}
+   s.dualTaps=null;s.clearStrip?.();
+  }
   if(s.split){try{s.source.scopePair.after.disconnect(s.split);}catch{}s.split=null;}
   s.reels?.classList.remove('running');
   s.taps=null;s.source=null;s.points=0;s.start=0;s.last=0;
@@ -24781,10 +24832,19 @@ const studioDynamics=(()=>{
   if(s.stereo){
    s.split=after.context.createChannelSplitter(2);after.connect(s.split);
   }
-  const inputs=s.split?[s.split,s.split]:s.model?[]:s.wave||s.compare?[before,after]:s.spectrum?[before]:[];
+  if(s.stripMeter){
+   s.dualTaps=[nd.inG,nd.outG].map(src=>{
+    const adapter=src.context.createGain(),split=src.context.createChannelSplitter(2);
+    adapter.channelCount=2;adapter.channelCountMode='explicit';
+    src.connect(adapter).connect(split);
+    return {src,adapter,split};
+   });
+   attachStripSink(s,nd,s.dualTaps);
+  }
+  const inputs=s.dualTaps?s.dualTaps.flatMap(t=>[t.split,t.split]):s.split?[s.split,s.split]:s.model?[]:s.wave||s.compare?[before,after]:s.spectrum?[before]:[];
   s.taps=inputs.map((src,i)=>{
    const an=src.context.createAnalyser();
-   an.fftSize=s.fft||2048;an.smoothingTimeConstant=.58;src.connect(an,s.split?i:0);
+   an.fftSize=s.fft||2048;an.smoothingTimeConstant=.58;src.connect(an,s.dualTaps?i%2:s.split?i:0);
    return {src,an,samples:new Float32Array(s.wave?an.fftSize:an.frequencyBinCount)};
   });
  }
@@ -26570,11 +26630,14 @@ function stripSection(d,stage){
   '<option value="'+i+'" '+(i===p[key]?'selected':'')+'>'+name+'</option>').join('')+'</select></label>';
  return '<div class="vs-caption"><strong>'+stage.title+'</strong><span>'+stage.hint+'</span></div>'+
   (stage.type==='tune'?'<div class="vs-key">'+select('tune_root','Tónica',vocalNames)+select('tune_scale','Escala',vocalScaleNames)+'</div>':'')+
+  '<div class="vs-tools"><button type="button" data-strip-move="-1" '+(stripSequence(p)[0]===stage?'disabled':'')+'>← Antes</button>'+
+  '<button type="button" data-strip-move="1" '+(stripSequence(p).at(-1)===stage?'disabled':'')+'>Después →</button>'+
+  '<button type="button" data-strip-reset title="Recuperar los valores de esta etapa">Restablecer etapa</button></div>'+
   '<div class="vs-controls">'+stage.fields.map(f=>dynParameter(id,p,f)).join('')+'</div>';
 }
 function vocalStripPanel(d){
  const p=d.params,stage=stripPageFor(d),rate=window.__vdCtx?.sampleRate||48000;
- const tabs=stripStages.map(({type,title,switchKey},i)=>{
+ const tabs=stripSequence(p).map(({type,title,switchKey},i)=>{
   const on=p[switchKey]===true;
   return '<div class="vs-cell" data-on="'+on+'"><button type="button" data-strip-toggle="'+type+'" aria-label="Activar '+title+'" aria-pressed="'+on+'" title="Activar o desactivar '+title+'">'+
    '<svg class="vd-ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6 6a9 9 0 1 0 12 0"/></svg></button>'+
@@ -26583,37 +26646,176 @@ function vocalStripPanel(d){
  return '<div class="vs-strip" data-vocal-strip="'+esc(d.id)+'" data-help="dev_vocalstrip">'+
   '<div class="vs-bar"><select data-strip-recipe aria-label="Aplicar punto de partida"><option value="">Ajustes de voz…</option>'+
   Object.entries(stripRecipes).map(([key,[name]])=>'<option value="'+key+'">'+name+'</option>').join('')+
-  '</select><span>'+stripStages.filter(s=>p[s.switchKey]).length+' / 9 · '+getDeviceLatencyMs(d,P,null,rate).toFixed(2)+' ms</span></div>'+
+  '</select><div class="vs-tools"><button type="button" data-strip-copy title="Copiar el ajuste actual al otro estado">'+(d._usingB?'B → A':'A → B')+'</button>'+
+   '<button type="button" class="vs-float-ab" data-devab="'+esc(d.id)+'" title="Cambiar de estado A/B">'+(d._usingB?'Usar A':'Usar B')+'</button></div><span>'+stripStages.filter(s=>p[s.switchKey]).length+' / 9 · '+getDeviceLatencyMs(d,P,null,rate).toFixed(2)+' ms</span></div>'+
   '<div class="vs-master">'+dynParameter(esc(d.id),p,stripMaster[0])+'<div class="vs-screen">'+
-  '<canvas data-strip-meter aria-label="Picos mono de entrada y salida en dBFS"></canvas>'+
+  '<canvas data-strip-meter aria-label="Picos izquierdo y derecho, RMS estéreo y reducción del compresor"></canvas>'+
   '<canvas data-strip-curve></canvas></div>'+dynParameter(esc(d.id),p,stripMaster[1])+'</div>'+
+  '<div class="vs-audition">'+dynParameter(esc(d.id),p,stripMaster[2])+
+  '<div class="vs-compare"><div class="vs-status"><span data-strip-read>Sin señal</span><span data-strip-gr>GR —</span></div>'+
+  '<div class="vs-tools"><button type="button" disabled data-strip-hold="dry" aria-pressed="false" title="Mantén pulsado para oír la entrada compensada">Seca</button>'+
+  '<button type="button" disabled data-strip-hold="delta" aria-pressed="false" title="Mantén pulsado para oír salida menos entrada compensada">Delta</button>'+
+  '<button type="button" disabled data-strip-match title="Ajusta Salida según el RMS observado, hasta 6 dB por paso">Igualar</button>'+
+  '<button type="button" data-strip-clear title="Borrar máximos y medición RMS">Picos</button></div></div></div>'+
   '<div class="vs-path" role="group" aria-label="Cadena vocal">'+tabs+'</div>'+
   '<section class="vs-section">'+stripSection(d,stage)+'</section>'+
-  '<small class="vs-note">Selecciona una etapa para editar. El botón de encendido la conecta. La curva muestra el ajuste base.</small></div>';
+  '<small class="vs-note">Mantén Seca o Delta al reproducir. Igualar usa RMS estéreo. Picos borra la lectura. La curva muestra el ajuste base.</small></div>';
+}
+// A single audio clock for both stereo pairs. This sink is never in series
+// with playback and is only connected for a visible strip.
+const stripMeterModules=new WeakMap();
+function registerStripMeter(){
+ class Meter extends AudioWorkletProcessor{
+  constructor(){super();this.values=new Float64Array(7);this.count=0;this.interval=sampleRate/20;}
+  process(inputs){
+   const v=this.values;
+   let frames=0;
+   for(let i=0;i<4;i++){
+    const pair=inputs[i>>1],data=pair[i&1]||pair[0];
+    if(!data)continue;
+    frames=data.length;
+    let sum=0,peak=v[i];
+    for(let j=0;j<frames;j++){const x=data[j];sum+=x*x;peak=Math.max(peak,Math.abs(x));}
+    v[i]=peak;v[4+(i>>1)]+=sum;
+   }
+   this.count+=frames;
+   if(this.count>=this.interval){
+    v[4]/=2*this.count;v[5]/=2*this.count;v[6]=this.count/sampleRate;
+    this.port.postMessage(v);v.fill(0);this.count=0;
+   }
+   return false;
+  }
+ }
+ registerProcessor('vd-strip-pairs',Meter);
+}
+async function attachStripSink(s,nd,owner){
+ const ctx=nd.inG.context;
+ if(!ctx.audioWorklet)return;
+ try{
+  if(!stripMeterModules.has(ctx)){
+   const code='('+registerStripMeter.toString()+')()';
+   stripMeterModules.set(ctx,ctx.audioWorklet.addModule('data:application/javascript,'+encodeURIComponent(code)));
+  }
+  await stripMeterModules.get(ctx);
+  if(s.dualTaps!==owner||s.source!==nd)return;
+  const sink=new AudioWorkletNode(ctx,'vd-strip-pairs',{numberOfInputs:2,numberOfOutputs:0,channelCount:2,channelCountMode:'explicit'});
+  const a=nd.reference||nd.inG,b=nd.outG;
+  s.stopSink=(closing=false)=>{
+   sink.port.onmessage=null;sink.port.close();
+   try{a.disconnect(sink)}catch{}
+   try{b.disconnect(sink)}catch{}
+   if(!closing&&s.packet&&s.dualTaps===owner&&s.source===nd)for(const {src,adapter} of owner)src.connect(adapter);
+   s.packet=null;s.stopSink=null;
+  };
+  a.connect(sink,0,0);b.connect(sink,0,1);
+  sink.onprocessorerror=()=>{if(s.dualTaps===owner)s.stopSink?.()};
+  sink.port.onmessage=({data})=>{
+   if(s.dualTaps!==owner)return;
+   if(!s.packet){
+    s.input=s.output=s.seconds=0;
+    for(const {src,adapter} of owner)src.disconnect(adapter);
+   }
+   s.packet=data;
+   for(let i=0;i<4;i++)s.maxima[i]=Math.max(s.maxima[i],data[i]);
+   stripPower(s,data[4],data[5],data[6]);
+  };
+ }catch{if(s.dualTaps===owner)s.stopSink?.()}
+}
+function stripPower(s,input,output,weight){
+ if(s.source?.listening||input<=1e-6||output<=1e-6||!(weight>0))return;
+ const alpha=1-Math.exp(-weight/1.5);
+ s.input+=alpha*(input-s.input);s.output+=alpha*(output-s.output);s.seconds+=weight;
 }
 function drawStripLevel(cv,s){
  const {g,w,h}=window.vdSyncCanvasHD(cv);
  if(w<2||h<2)return;
- const pal=studioSurface.palette(cv);
+ const pal=studioSurface.palette(cv),active=s.taps?.length===4,now=active?s.source.inG.context.currentTime:0;
  g.fillStyle=pal.bg;g.fillRect(0,0,w,h);
  g.font='bold 10px monospace';g.textBaseline='middle';
- for(let i=0;i<2;i++){
-  const tap=s.taps?.[i],y=h*(i+.5)/2;
-  let peak=0;
-  if(tap){
+ const db=v=>20*Math.log10(Math.max(1e-6,v));
+ const width=Math.max(0,w-82);
+ let input=0,output=0;
+ for(let i=0;i<4;i++){
+  const tap=s.taps?.[i],y=h*(i+.5)/4;
+  let peak=s.packet?.[i]||0,sum=0;
+  if(tap&&!s.packet){
    tap.an.getFloatTimeDomainData(tap.samples);
-   for(const v of tap.samples)peak=Math.max(peak,Math.abs(v));
+   for(const v of tap.samples){peak=Math.max(peak,Math.abs(v));sum+=v*v;}
+   const power=sum/(2*tap.samples.length);
+   if(i<2)input+=power;else output+=power;
+   s.maxima[i]=Math.max(s.maxima[i],peak);
   }
-  const db=20*Math.log10(Math.max(peak,1e-6)),width=Math.max(0,w-74);
-  g.fillStyle=pal.muted;g.fillText(i?'OUT':'IN',5,y);
-  g.fillStyle=pal.line;g.fillRect(30,y-2,width,4);
-  g.fillStyle=db>=0?pal.hot:pal.accent;g.fillRect(30,y-2,width*clamp((db+60)/60,0,1),4);
-  g.fillStyle=pal.text;g.fillText(!tap?'—':db<=-100?'−∞':db.toFixed(1),w-39,y);
+  const hot=s.maxima[i]>=1;
+  g.fillStyle=pal.muted;g.fillText(['IN L','IN R','OUT L','OUT R'][i],4,y);
+  g.fillStyle=pal.line;g.fillRect(39,y-3,width,6);
+  g.fillStyle=hot?pal.hot:pal.accent;
+  g.fillRect(39,y-3,width*clamp(1+db(peak)/60,0,1),6);
+  if(s.maxima[i]>0)g.fillRect(39+width*clamp(1+db(s.maxima[i])/60,0,1),y-4,1,8);
+  g.fillStyle=hot?pal.hot:pal.text;
+  g.fillText(!tap?'—':peak<1e-5?'−∞':db(peak).toFixed(1),w-39,y);
  }
- const live=String(!!s.taps?.length);
- if(cv.dataset.live!==live)cv.dataset.live=live;
+ const gr=s.source?.modules.get('comp')?.nodes?.comp?.reduction;
+ if(s.packet){input=s.packet[4];output=s.packet[5];}
+ else if(active&&s.time&&now>s.time&&now===s.source.inG.context.currentTime)stripPower(s,input,output,Math.min(.12,now-s.time));
+ s.time=now;
+ const ready=active&&s.seconds>=.8&&input>1e-6&&output>1e-6&&!s.source.listening;
+ const change=ready?clamp(10*Math.log10(s.input/s.output),-6,6):0;
+ // The canvas follows the device refresh. Limit text and layout work to 10 Hz.
+ if(s.lastLabel&&now>s.lastLabel&&now-s.lastLabel<.1)return;
+ const locked=ready&&s.locked();
+ s.lastLabel=now;
+ s.match.disabled=!ready||locked;
+ s.match.title=locked?'Salida automatizada o modulada':ready?'Ajustar salida '+change.toFixed(1)+' dB':'Reproduce una frase para igualar el RMS';
+ s.gr.textContent=Number.isFinite(gr)?'GR '+Math.abs(gr).toFixed(1)+' dB':'GR —';
+ s.read.textContent=active?'RMS '+(input>1e-10?db(Math.sqrt(input)).toFixed(1):'−∞')+' / '+(output>1e-10?db(Math.sqrt(output)).toFixed(1):'−∞')+' dBFS':'Sin señal';
+ for(const b of s.holds)b.disabled=!s.source?.audition;
+ const high=Math.max(...s.maxima);
+ s.clear.dataset.hot=String(high>=1);
+ s.clear.textContent=high>=1?'CLIP': 'Picos';
+ s.clear.title='Pico máximo '+(high>0?db(high).toFixed(1)+' dBFS':'—')+' · borrar';
+ cv.dataset.live=String(!!active);
+ cv.dataset.clock=s.packet?'audio':active?'analyser':'off';
 }
-function mountStripGraph(panel,d){
+function mountStripMeter(panel,tr,d){
+ const cv=panel.querySelector('[data-strip-meter]'),field='dev:'+d.id+':stripOut';
+ const s={d,wave:true,stripMeter:true,fft:2048,draw:drawStripLevel,maxima:new Float32Array(4),
+  holds:panel.querySelectorAll('[data-strip-hold]'),clear:panel.querySelector('[data-strip-clear]'),
+  match:panel.querySelector('[data-strip-match]'),read:panel.querySelector('[data-strip-read]'),gr:panel.querySelector('[data-strip-gr]'),
+  locked:()=>!!(tr.automation?.[field]?.length||VigilioMod.mapped(tr,field))};
+ let held=null;
+ function end(){
+  if(!held)return;
+  held.handle.audition(null);held.button.setAttribute('aria-pressed','false');held=null;
+  window.removeEventListener('blur',end);
+ }
+ for(const b of s.holds){
+  const start=()=>{
+   if(held||!s.source?.audition||b.disabled)return;
+   held={button:b,handle:s.source};
+   b.setAttribute('aria-pressed','true');s.source.audition(b.dataset.stripHold);
+   window.addEventListener('blur',end);
+  };
+  b.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;b.setPointerCapture(e.pointerId);start()};
+  b.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();e.stopPropagation();if(!e.repeat)start()}};
+  b.onblur=b.onpointerup=b.onpointercancel=b.onlostpointercapture=b.onkeyup=()=>{if(held?.button===b)end()};
+ }
+ s.clearStrip=()=>{
+  end();s.input=s.output=s.seconds=s.time=s.lastLabel=0;s.maxima.fill(0);s.match.disabled=true;
+  for(const b of s.holds)b.disabled=true;
+ };
+ s.clearStrip();
+ s.clear.onclick=()=>{s.clearStrip();studioDynamics.paint(cv)};
+ s.match.onclick=()=>{
+  if(s.match.disabled||s.locked()||!s.source||s.source.listening||s.seconds<.8)return;
+  const value=Math.round(clamp((d.params.stripOut??0)+clamp(10*Math.log10(s.input/s.output),-6,6),-18,12)*10)/10;
+  if(!Number.isFinite(value)||value===d.params.stripOut)return;
+  pushHistory();d.params.stripOut=value;updateLiveDeviceParam(d,null,'stripOut');
+  s.clearStrip();renderDeviceChain();refreshFloatingPluginBodies();scheduleAutosave();
+ };
+ panel.addEventListener('input',()=>{s.input=s.output=s.seconds=0;s.match.disabled=true});
+ studioDynamics.observe(cv,s);
+}
+function mountStripGraph(panel,d,tr){
  const cv=panel.querySelector('[data-strip-curve]');
  const plots={eq8:drawEqEightCanvas,comp:drawCompCanvas,sat:drawSatCanvas,gate:drawGateCanvas,deesser:drawDeEsserCanvas};
  function draw(){
@@ -26639,12 +26841,12 @@ function mountStripGraph(panel,d){
   }
  });
  studioDynamics.observe(cv,{d,static:true,draw});
- studioDynamics.observe(panel.querySelector('[data-strip-meter]'),{d,wave:true,fft:1024,draw:drawStripLevel});
+ mountStripMeter(panel,tr,d);
  panel.addEventListener('input',()=>studioSurface.frame(cv,draw));
  select();return select;
 }
 function wireVocalStrip(panel,tr,d){
- const section=panel.querySelector('.vs-section'),selectGraph=mountStripGraph(panel,d);
+ const section=panel.querySelector('.vs-section'),selectGraph=mountStripGraph(panel,d,tr);
  const refresh=()=>{
   if(playbackState.playing)restartActivePlaybackPreservingState();
   renderDeviceChain();refreshFloatingPluginBodies();refreshSynthMonitor();scheduleAutosave();
@@ -26658,12 +26860,17 @@ function wireVocalStrip(panel,tr,d){
   selectGraph();
   section.scrollIntoView({block:'nearest',inline:'nearest'});
  }
+ panel.querySelector('[data-strip-copy]').onclick=()=>{
+  pushHistory();d._altParams=structuredClone(d.params);scheduleAutosave();
+  toast('V-Vocal Strip · '+(d._usingB?'B copiado a A':'A copiado a B'));
+ };
  panel.querySelector('[data-strip-recipe]').onchange=e=>{
   const recipe=e.target.value;
   if(!Object.hasOwn(stripRecipes,recipe))return;
   pushHistory();
-  const {tune_root,tune_scale}=d.params;
-  Object.assign(d.params,stripPreset(recipe),{tune_root,tune_scale});
+  const {tune_root,tune_scale,stripIn=0}=d.params;
+  delete d.params.stripOrder;
+  Object.assign(d.params,stripPreset(recipe),{tune_root,tune_scale,stripIn});
   stripPage.set(d,recipe==='clean'?'vocalclean':'comp');
   refresh();
  };
@@ -26671,6 +26878,21 @@ function wireVocalStrip(panel,tr,d){
  for(const b of panel.querySelectorAll('[data-strip-toggle]'))b.onclick=()=>{
   const stage=stripByType.get(b.dataset.stripToggle);
   pushHistory();d.params[stage.switchKey]=!d.params[stage.switchKey];stripPage.set(d,stage.type);
+  refresh();
+ };
+ section.onclick=e=>{
+  const b=e.target.closest('[data-strip-move],[data-strip-reset]');
+  if(!b||b.disabled)return;
+  const stage=stripPageFor(d),p=d.params;
+  if(b.hasAttribute('data-strip-reset')){
+   pushHistory();
+   for(const [key,,,,def] of stage.fields)p[key]=def;
+   if(stage.type==='tune'){p.tune_root=0;p.tune_scale=0;}
+  }else{
+   const ids=stripSequence(p).map(s=>s.type),i=ids.indexOf(stage.type),j=i+Number(b.dataset.stripMove);
+   if(!ids[j])return;
+   pushHistory();[ids[i],ids[j]]=[ids[j],ids[i]];p.stripOrder=ids;
+  }
   refresh();
  };
  section.onchange=e=>{
@@ -27405,9 +27627,11 @@ function wireChainCardEvents(host,tr){
   d.params=JSON.parse(JSON.stringify(d._altParams));
   d._altParams=cur;
   d._usingB=!d._usingB;
-  if(playbackState.playing&&(isDynamics(d)||d.type==='rack'||d.type==='phasealign'))restartActivePlaybackPreservingState();
+  if(playbackState.playing&&(isDynamics(d)||d.type==='rack'||d.type==='phasealign'||d.type==='vocalstrip'))restartActivePlaybackPreservingState();
   else updateLiveDeviceParam(d);
-  renderDeviceChain(); scheduleAutosave();
+  renderDeviceChain();
+  if(d.type==='vocalstrip'){refreshFloatingPluginBodies();refreshSynthMonitor();}
+  scheduleAutosave();
   toast(`${d.type.toUpperCase()} → Estado ${d._usingB?'B':'A'}`);
  });
  $('vdLoadFxChainSel')?.addEventListener('change',e=>{if(e.target.value){applyFxChainById(e.target.value);e.target.value='';}});
@@ -45778,6 +46002,7 @@ const DEVICE_AUTOMATION={
 };
 // Bind to the native AudioParams and conversion rules, including the EQ band bindings.
 DEVICE_AUTOMATION.vocalstrip={
+ stripIn:autoParam('Entrada',-24,24,'dB',gainParam('inG',dbToLinear)),
  stripBlend:autoParam('Mezcla',0,100,'%',n=>n.dryG?wetDry(n):[]),
  stripOut:autoParam('Salida',-18,12,'dB',gainParam('outG',dbToLinear))
 };
@@ -53205,7 +53430,7 @@ const VD_HELP={
  prDraw:['Modo Lápiz (Draw)','Un clic dibuja una nota. Arrastra para pintar varias. La primera nota crea el clip en el cursor si hay espacio libre.','B','En Selección, usa doble clic.'],
  dev_resonance:['V-Resonance','Localiza picos sobre el entorno y reduce su nivel sin separar el estéreo. Limita la zona y verifica con Delta.','',''],
  dev_eq8:['Insertar EQ Eight','Añade un ecualizador paramétrico de 8 bandas con modo Stereo/Mid-Side y escucha aislada.','',''],
- dev_vocalstrip:['V-Vocal Strip','Nueve etapas nativas para una pista vocal.','Pulsa el nombre para editar sin conectar. Usa el botón de encendido para añadir o retirar una etapa. Ajusta Salida antes de comparar.',''],
+ dev_vocalstrip:['V-Vocal Strip','Nueve etapas nativas para una pista vocal.','Activa cada etapa por separado. Antes y Después cambian su posición. Durante la reproducción mantén Seca o Delta para comparar. Igualar ajusta la salida por RMS estéreo observado.',''],
  dev_comp:['Insertar V-Compressor','Añade un compresor bus/pista con mezcla paralela Dry/Wet y medidor GR en vivo.','',''],
  dev_gate:['Insertar Gate / Expander','Reduce ruido entre golpes o frases. Ajusta la histéresis, Hold y la anticipación. Mantén SC para revisar la señal de control.','',''],
  dev_deesser:['Insertar V-De-Esser','Sigue las sibilancias en una banda selectiva o regula la señal completa. Mantén Delta para oír la diferencia.','',''],
@@ -56731,7 +56956,7 @@ function wireAllUI(){
   if(e.key==='?'||(e.shiftKey&&e.key==='/')){e.preventDefault();$('vdInfoBtn').click();return;}
   if(matchesKeybind(e,'toggleQwerty')){e.preventDefault();toggleQwerty();return;}
   if(matchesKeybind(e,'addMidiEmpty')){e.preventDefault();addTrack('midi');return;}
-  if((e.code==='Space'||e.key==='Enter')&&activeEl?.matches('button.vd-device-button,button.vd-step-cell,.vd-workflow-pack :is(button,summary)'))return;
+  if((e.code==='Space'||e.key==='Enter')&&activeEl?.matches('button.vd-device-button,button.vd-step-cell,.vs-strip :is(button,select),.vd-workflow-pack :is(button,summary)'))return;
   if(e.code==='Space'&&elType==='checkbox')return;
   if(e.code==='Space'&&!e.shiftKey){e.preventDefault();if(!e.repeat)$('vdPlayBtn').click();return;}
   if(e.code==='Enter'||(e.code==='Space'&&e.shiftKey)){e.preventDefault();stopPlayback(true);return;}
@@ -56865,7 +57090,7 @@ function wireAllUI(){
   const tag=(activeEl?.tagName||'').toUpperCase();
   const elType=(activeEl?.type||'').toLowerCase();
   const isTextInput=/TEXTAREA|SELECT/.test(tag)||(tag==='INPUT'&&!/^(checkbox|radio|range|button|submit|reset)$/i.test(elType))||!!activeEl?.isContentEditable;
-  if(e.code==='Space'&&!isTextInput&&elType!=='checkbox'&&!activeEl?.matches('button.vd-device-button,button.vd-step-cell,.vd-workflow-pack :is(button,summary)'))e.preventDefault();
+  if(e.code==='Space'&&!isTextInput&&elType!=='checkbox'&&!activeEl?.matches('button.vd-device-button,button.vd-step-cell,.vs-strip :is(button,select),.vd-workflow-pack :is(button,summary)'))e.preventDefault();
   if(heldQ.has(e.code))stopQwertyVoice(e.code);
  });
  window.addEventListener('blur',releaseAllQwertyVoices);
@@ -59723,6 +59948,7 @@ function getDefaultPluginWinSize(kind, devType, pluginId){
   if(pluginId==='vwinds') return {w:Math.min(880,vw-36), h:Math.min(455,availH), autoFit:true};
   return {w:Math.min(790,vw-36), h:Math.min(480,availH), autoFit:true};
  }
+ if(devType==='vocalstrip')return {w:Math.min(786,vw-32),h:Math.min(575,availH),autoFit:true};
  if(devType==='rack')return {w:Math.min(820,vw-36),h:Math.min(690,availH),autoFit:true};
  if(devType==='amp') return {w:Math.min(860,vw-40), h:Math.min(470,availH), autoFit:true};
  if(studioInserts.types.has(devType))return {w:Math.min(['eq8','dyneq','tune','harmony'].includes(devType)?790:690,vw-36),h:Math.min(470,availH),autoFit:true};

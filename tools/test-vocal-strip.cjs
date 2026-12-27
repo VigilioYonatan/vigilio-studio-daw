@@ -20,6 +20,28 @@ const assert=require('node:assert/strict');
 assert.deepEqual(empty,[0,0,0,false,0]);
 // Four stereo pairs share the same input and clock. Compare the strip with a series
 // of native inserts, a dry impulse with the latency report, and empty with unity.
+// Use independent stereo signals and an aligned, deliberately halved output.
+const comparison=await p.evaluate(async()=>{
+ const a=qa,values={};
+ for(const mode of [null,'dry','delta']){
+  const ctx=new OfflineAudioContext(2,12000,48000),d=a.makeDefaultDevice('vocalstrip');
+  d.params=a.stripPreset('clean');
+  Object.assign(d.params,{eq8_on:true,stripIn:6,stripBlend:0,stripOut:-6});
+  const tr={devices:[d]},project={tracks:[tr]},devMap=new Map();
+  const buf=ctx.createBuffer(2,12000,48000);
+  buf.getChannelData(0).fill(.125);buf.getChannelData(1).fill(-.25);
+  const src=ctx.createBufferSource();src.buffer=buf;
+  a.connectDeviceChain(ctx,tr,src,ctx.destination,{project,devMap,offline:false});
+  const h=devMap.get(d.id);h.audition(mode);src.start();
+  const out=await ctx.startRendering();
+  values[mode]=[0,1].map(i=>out.getChannelData(i)[11000]);
+  h.dispose();
+ }
+ return values;
+});
+for(const [mode,mul] of [['null',1],['dry',10**.3],['delta',1-10**.3]]){
+ for(const [i,input] of [.125,-.25].entries())assert.ok(Math.abs(comparison[mode][i]-input*mul)<1e-6,mode);
+}
 const results=await p.evaluate(async()=>{
  const a=qa,stats=[];
  for(const sr of [44100,48000,96000]){
@@ -45,6 +67,7 @@ const results=await p.evaluate(async()=>{
    src.start();return map.get(tr.devices[0].id);
   });
   const h=handles[0],unbound=[];
+  if(h.audition||h.monitorOut)throw Error('monitor leaked into offline render');
   for(const [key,spec] of Object.entries(a.DEVICE_AUTOMATION.vocalstrip)){
    const params=spec.bind(h,d.params);
    if(!params.length||params.some(([param,convert])=>!param||!Number.isFinite(convert(d.params[key]))))unbound.push(key);
@@ -97,6 +120,13 @@ for(const type of await p.evaluate(()=>qa.stripStages.map(s=>s.type))){
  const issues=await panel.evaluate(root=>[...root.querySelectorAll('button,.vd-knob,.vs-controls,.vs-caption')].filter(x=>x.scrollWidth>x.clientWidth+2).map(x=>x.textContent));
  assert.deepEqual(issues,[],type+' layout '+issues);
 }
+await tab('comp').click();
+await panel.locator('[data-strip-move="1"]').click();await settle(p);
+assert.equal((await param('stripOrder'))[5],'comp');
+assert.deepEqual(await p.evaluate(()=>qa.stripChain(qa.P.tracks[0].devices[0]).map(d=>d.type)),['deesser','eq8','comp']);
+await panel.locator('[data-strip-reset]').click();await settle(p);
+assert.equal(await param('comp_ratio'),2.5);
+assert.equal(await param('deesser_amount'),38);
 await tab('tune').click();
 await panel.locator('[data-strip-key=tune_root]').selectOption('7');
 assert.equal(await param('tune_root'),7);
@@ -109,6 +139,17 @@ assert.equal(await param('tune_on'),true);
 await panel.locator('[data-strip-recipe]').selectOption('clean');await settle(p);
 assert.equal(await param('tune_root'),7);
 assert.equal(await panel.locator('.vs-cell[data-on=true]').count(),0);
+// The empty strip has no dynamics or delay. A known +4 dB trim must
+// give an equal and opposite measured correction on non-silent playback.
+await get('stripOut').evaluate(el=>{el.value=4;el.dispatchEvent(new Event('input',{bubbles:true}))});
+await panel.locator('[data-strip-meter]').scrollIntoViewIfNeeded();
+await p.evaluate(()=>qa.startPlayback(0));
+await p.waitForFunction(()=>document.querySelector('#vdChainHost [data-strip-match]:enabled'),null,{timeout:10000});
+assert.equal(await panel.locator('[data-strip-meter]').getAttribute('data-clock'),'audio');
+await panel.locator('[data-strip-match]').click({timeout:10000});
+console.log('RMS result',await param('stripOut'));
+assert.ok(Math.abs(await param('stripOut'))<.3,'RMS matching failed');
+await p.evaluate(()=>qa.stopPlayback(true));await settle(p);
 await panel.locator('[data-strip-recipe]').selectOption('spoken');await settle(p);
 const cv=panel.locator('[data-strip-curve]');
 await cv.scrollIntoViewIfNeeded();
@@ -121,12 +162,22 @@ assert.equal(await param('eq8_band2G'),2.5);
 await panel.locator('[data-strip-meter]').scrollIntoViewIfNeeded();
 await p.evaluate(()=>qa.startPlayback(0));
 await p.waitForFunction(()=>document.querySelector('#vdChainHost [data-strip-meter][data-live=true]'),null,{timeout:4500});
+for(const mode of ['dry','delta']){
+ const hold=panel.locator('[data-strip-hold="'+mode+'"]');
+ await hold.focus();await p.keyboard.down('Space');
+ const listening=()=>p.evaluate(()=>qa._liveDevNodes.get(qa.P.tracks[0].devices[0].id)?.listening);
+ assert.equal(await listening(),mode);
+ await p.keyboard.up('Space');assert.equal(await listening(),null);
+}
 const active=()=>p.evaluate(()=>Array.from(qa._liveDevNodes.get(qa.P.tracks[0].devices[0].id).modules.keys()));
 assert.deepEqual(await active(),['vocalclean','gate','deesser','comp','eq8']);
 await toggle('tune').click();await settle(p);
 await p.waitForFunction(()=>qa._liveDevNodes.get(qa.P.tracks[0].devices[0].id)?.modules.has('tune'),null,{timeout:4500});
 await p.evaluate(()=>qa.stopPlayback(true));await settle(p);
 assert.equal(await panel.locator('[data-strip-meter]').getAttribute('data-live'),'false');
+await tab('eq8').click();
+await panel.locator('[data-strip-move="-1"]').click();await settle(p);
+assert.equal((await param('stripOrder'))[4],'eq8');
 await p.setViewportSize({width:390,height:760});
 await settle(p);
 await tab('comp').click();await settle(p);
@@ -149,6 +200,12 @@ assert.equal(roundTrip[4].length,2);
 await p.evaluate(()=>qa.openFloatingPlugin(0,qa.P.tracks[0].devices[0].id));
 await settle(p);
 const floating=p.locator('[data-ds-type=vocalstrip] .vs-strip');
+await floating.locator('[data-strip-copy]').click();
+await floating.locator('[data-strip-recipe]').selectOption('clean');await settle(p);
+assert.equal(await param('tune_on'),false);
+await floating.locator('[data-devab]').click({timeout:2500});await settle(p);
+assert.equal(await param('tune_on'),true);
+assert.equal((await param('stripOrder'))[4],'eq8');
 await floating.locator('[data-strip-tab=tune]').click();
 assert.ok(await floating.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
 assert.deepEqual(errors,[]);

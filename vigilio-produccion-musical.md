@@ -2021,7 +2021,7 @@ La tabla siguiente reproduce el registro público de la compilación. Tipo, lím
 
 ### Referencia publicada de parámetros
 
-1240 parámetros de 49 familias en v262. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
+1241 parámetros de 49 familias en v265. Los nombres se muestran en español. Para FILTER FX se indican solo las cuatro opciones dentro del rango válido. El guion indica un atributo que el registro no publica.
 
 En OSC A/B/C, Forma → Motor FM o Filo PM prepara un solo oscilador. Toca otra nota. AMOUNT determina profundidad y WT POS mezcla el segundo armónico del modulador. RATIO HD es entero de 1 a 16. Empieza con A en FM HD, ratio 2, Amount 58, pos 17 y Sub una octava abajo. En Width, prueba Centro con cinco voces. Lineal conserva el espaciado original. Peine desplaza muescas y Metal refleja los parciales alrededor de M POS. En Matrix, Σ voz estima el resultado conjunto antes del suavizado. No es un medidor de señal.
 
@@ -2951,17 +2951,20 @@ En Finger y Pick puedes activar la quinta cuerda (Si0) y elegir una técnica. La
 
 ### Cadena vocal integrada
 
-V-Vocal Strip usa los procesadores nativos en serie. Pulsa el nombre de una etapa para editarla sin activarla. Su interruptor la incorpora al audio y al cálculo de latencia. El selector de ajustes reemplaza los valores del conjunto y conserva la tónica y la escala. Usa Deshacer para volver al estado previo.
+V-Vocal Strip usa los procesadores nativos en serie. Pulsa el nombre de una etapa para editarla sin activarla. Su interruptor la incorpora al audio y al cálculo de latencia. El selector de ajustes restablece la cadena y conserva Entrada, tónica y escala. Usa Deshacer para volver al estado previo.
 
 - Para una entrevista, parte de Locución y escucha los finales de palabra al ajustar la puerta.
 - Para una voz principal, elige Voz al frente y verifica la escala antes de afinar. Iguala la salida con la entrada al comparar.
 - Para automatizar el espacio, activa Espacio y dibuja la curva de trackfx_dlMix. Apagar la etapa conserva la curva sin procesarla.
 - Para construir la cadena desde cero, usa Inicio vacío. La salida global sigue disponible.
 
-#### V-Vocal Strip · vocalstrip · 67
+Desde v265 ajusta Entrada antes de comprimir. Copia A → B para comparar una variante con la original. Usa A/B en la cabecera o Usar A y Usar B en la ventana flotante. Puedes mover la etapa seleccionada con Antes y Después. Restablecer etapa conserva las demás etapas. Para comparar durante la reproducción mantén Seca o Delta. Igualar ajusta Salida hasta 6 dB por pulsación según el RMS observado en ambos canales. La medición es aproximada y requiere señal. El botón Picos limpia los máximos observados.
+
+#### V-Vocal Strip · vocalstrip · 68
 
 | ID | Control | Tipo y unidad | Mín.–máx. | Paso | Inicial | Opciones | Automatizable | Modulable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stripIn | Entrada | number · dB | -24 a 24 | 0.1 | 0 | — | Sí | — |
 | stripBlend | Mezcla | number · % | 0 a 100 | 1 | 100 | — | Sí | — |
 | stripOut | Salida | number · dB | -18 a 12 | 0.1 | 0 | — | Sí | — |
 | vocalclean_breath | Limpieza · Soplo | number · dB | 0 a 24 | 0.5 | 6 | — | Sí | — |
