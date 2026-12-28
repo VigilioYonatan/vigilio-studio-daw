@@ -16,6 +16,7 @@ const assert=require('node:assert/strict');
   for(const id of ['base-28',...levels.map(g=>'resumen-'+g.id)]){
    openLesson(id);
    if(id!=='base-28'){
+    if(!box.firstElementChild.matches('.tvRecall')||box.firstElementChild.open||$('focus').parentElement.nextElementSibling!==box)throw Error('Orden de repaso '+id);
     const cards=Array.from(box.querySelectorAll('summary .tvTakeaway'));
     if(cards.length!==item.group.rows.length-1)throw Error('Faltan ideas en '+id);
     cards[0].closest('details').parentElement.open=true;
@@ -31,6 +32,7 @@ const assert=require('node:assert/strict');
       if(x<0||x+width>264)throw Error('Etiqueta fuera del gráfico '+label.textContent);
      }
     }
+    box.querySelector('.tvRecall').open=false;
     links+=box.querySelectorAll('[data-tv^=returnLesson]').length
    }
    for(const bars of [4,8,16]){
@@ -48,6 +50,13 @@ const assert=require('node:assert/strict');
       click('isolate'+k);
       if(box.querySelector('.tvHead').dataset.length!=32||box.querySelectorAll('.tvStudy>div').length!==1)throw Error('Solo '+id);
       const layer=box.querySelector('.tvStudy b').textContent,cues=[...box.querySelectorAll('.tvUse')];
+      for(const cue of cues){
+       const link=cue.querySelector('button'),card=$(link.getAttribute('aria-controls'));
+       link.click();
+       if(!card.open||!box.querySelector('.tvRecall').open||document.activeElement!==card.firstElementChild||!link.textContent.includes(item.group.rows[Number(card.id.slice(7))-1].title))throw Error('Destino de clase '+link.textContent);
+       card.querySelector('.tvBack').click();
+       if(document.activeElement!==link||box.querySelector('.tvRecall').open||!link.isConnected)throw Error('Retorno '+link.textContent)
+      }
       if(!cues.length||cues.some(c=>!c.querySelector('small').textContent.startsWith(layer+' · Comp')))throw Error('Falta guía '+id+' '+j+' '+layer);
      }
      click('isolate0');click('hear');
@@ -107,8 +116,10 @@ const assert=require('node:assert/strict');
    assert.ok(!/undefined|NaN|\[object Object\]/.test(await r.innerText()),t);
    assert.ok(await r.locator('details').count()>=2);
    const memories=r.locator('summary .memory');
-   assert.equal(await memories.count(),await r.locator('details').count());
+   assert.equal(await memories.count(),await r.locator('.levelRecall > details').count());
    assert.ok(await memories.evaluateAll(nodes=>nodes.every(n=>n.textContent.trim().length>0)),t);
+   assert.equal(await r.locator('.levelRecall').evaluate(d=>d.previousElementSibling.previousElementSibling.textContent),'Qué vas a aprender');
+   await r.locator('.levelRecall > summary').click();
    await r.locator('details button').first().evaluate(b=>b.click())
   }
  };
@@ -127,7 +138,7 @@ const assert=require('node:assert/strict');
  const result=await p.frames().find(x=>x.url().includes('academy10/course')).evaluate(()=>{
   const run=(b,panel,n)=>{
    b.click();const shadow=$(panel).firstElementChild.shadowRoot;
-   if(shadow?.querySelectorAll('details').length!==n)throw Error(panel+' summary')
+   if(shadow?.querySelectorAll('.levelRecall > details').length!==n)throw Error(panel+' summary')
   };
   for(let i=0;i<4;i++){jump(i*50);run($('mainReview').firstChild,'course',50)}
   setView('routes');

@@ -1,4 +1,4 @@
-/* Academy v296 */
+/* Academy v297 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -879,9 +879,9 @@ const basics=[
  'Objetivo · resultado concreto para esta sesión|Criterio de cierre · prueba de que ya puedes avanzar'
 ];
 // Keep the lesson visible independently of the optional guide or the saved exercise.
-function revealLesson(el){
+function revealLesson(el,offset=0){
  const main=root.querySelector('main');
- main.scrollTop+=el.getBoundingClientRect().top-main.getBoundingClientRect().top-10;
+ main.scrollTop+=el.getBoundingClientRect().top+offset-main.getBoundingClientRect().top-10;
 }
 $('toWorkshop').onclick=()=>{
  const workshop=$('theory');
@@ -1243,7 +1243,10 @@ window.addEventListener('message',e=>{
  }
  if(data.insertScore){insertTheory(data.insertScore,0);return}
  if(Number.isFinite(data.height)){
-  routeFrame.style.height=Math.max(1,data.height)+'px';return
+  routeFrame.style.height=Math.max(1,data.height)+'px';
+  if(data.reviewLesson&&data.reviewLesson===routeFrame.dataset.current&&Number.isFinite(data.reviewTop))
+   revealLesson(routeFrame,Math.max(0,Math.min(data.height,data.reviewTop)));
+  return
  }
  if(!data.id)return;
  const initial=!routeFrame.dataset.current;

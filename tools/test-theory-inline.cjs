@@ -10,6 +10,24 @@ const assert=require('node:assert/strict');
   const before=await page.evaluate(()=>JSON.stringify(VigilioDAW.getProject()));
   await page.click('#vdAcademy');await current('base-1');
   assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/academy-01.js'))),false);
+  await panel('lesson').selectOption('resumen-base');await current('resumen-base');
+  const view=body('visualCourse'),jump=view.locator('[data-tv=showReview37]');
+  await view.locator('[data-tv=tab1]').tap();
+  await view.locator('[data-tv=project0]').tap();
+  await view.locator('[data-tv=isolate2]').tap();
+  // A tap can scroll its target into view. Verify the actual screen before tapping.
+  const onScreen=async locator=>{
+   for(let i=0;i<40;i++){
+    const rect=await locator.boundingBox();
+    if(rect&&rect.y>=0&&rect.y+rect.height<=page.viewportSize().height)return;
+    await page.waitForTimeout(50)
+   }
+   throw Error('Destino de repaso fuera de la pantalla')
+  };
+  await jump.tap();
+  const back=view.locator('#tvClass37 .tvBack');
+  await onScreen(back);await back.tap();await onScreen(jump);
+  assert.equal(await view.locator('.tvStudy b').textContent(),'Bass');
   await panel('lesson').selectOption('base-5');await current('base-5');
   const beatFrame=page.frames().find(frame=>frame.name()==='vdTheoryInline');
   assert.equal(await body('beatCount').locator('tr').count(),9);

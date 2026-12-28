@@ -1,4 +1,4 @@
-/* Academy v296 */
+/* Academy v297 */
 // Shared level recap. The lessons, goals and checks come from the active catalogue.
 window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop}){
  const key='vigilio.review.1.'+id;
@@ -22,8 +22,13 @@ window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop}){
  textarea{box-sizing:border-box;width:100%;cursor:text}progress{width:100%;accent-color:#71ebca}
  details{border-top:1px solid #32455d}small{color:#b0c8e4}output{display:block;color:#ffcf88}`,box);
  const page=node('section','',box);
- node('h3',title,page);node('p',project,page);
- const status=node('output','',page),progress=node('progress','',page);
+ node('h3',title,page);
+ node('p','Este resumen reúne las ideas del nivel para que puedas aplicarlas en un mismo proyecto.',page);
+ node('h3','Qué vas a aprender',page);node('p',project,page);
+ const review=node('details','',page);review.className='levelRecall';
+ node('summary','Repasar las '+items.length+' clases del nivel',review);
+ node('p','Lee la idea clave de cada clase. Abre una ficha y responde a la pregunta. Si tienes dudas, vuelve a la clase para practicar.',review);
+ const status=node('output','',review),progress=node('progress','',review);
  progress.max=items.length;progress.setAttribute('aria-label','Repaso del nivel');
  const tally=()=>{
   const left=items.filter((_,i)=>!state['ok'+i]);
@@ -32,7 +37,8 @@ window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop}){
  };
  tally();
  const phases=['Prepara','Construye','Compara','Termina'];
- node('p','Aplica estas cuatro decisiones al mismo proyecto. Abre cada clase para ensayar con sus herramientas.',page);
+ node('h3','Guía',page);
+ node('p','Elige un proyecto y sigue estos cuatro pasos. Pulsa Practicar para abrir la clase de cada paso. Al final, anota qué cambio escuchaste y por qué lo conservarías.',page);
  phases.forEach((name,k)=>{
   const i=Math.floor(k*(items.length-1)/3),r=items[i];
   node('small',name+' · '+r.title,page);node('p',r.task||r.goal,page);
@@ -42,9 +48,9 @@ window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop}){
  if(play)btn(page,'Parar',stop);
  const memo=node('textarea','',page);memo.placeholder='Anota qué cambiaste, qué oíste y por qué conservas esa versión.';memo.rows=3;memo.maxLength=2400;memo.setAttribute('aria-label','Bitácora del resumen');
  memo.value=state.memo||'';memo.oninput=()=>{state.memo=memo.value;save()};
- node('h3','Repaso y evaluación',page);
+
  items.forEach((r,i)=>{
-  const d=node('details','',page),summary=node('summary','',d);
+  const d=node('details','',review),summary=node('summary','',d);
   const heading=node('span','',summary);
   node('span',r.goal,summary).className='memory';
   const label=()=>heading.textContent=(state['ok'+i]?'✓ ':'')+(i+1)+' · '+r.title;label();
