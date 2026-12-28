@@ -28,7 +28,7 @@ const assert=require('node:assert/strict');
     }
    }
    const examples=[],projects=[];
-   for(const l of [...levels[0].rows.slice(13,-1),...levels.map(g=>g.rows.at(-1))]){
+   for(const l of [...levels[0].rows.slice(13,-1).filter(l=>!vdDecisions.units.has(l.id)),...levels.map(g=>g.rows.at(-1))]){
     openLesson(l.id);
     const recap=l.id.startsWith('resumen-');
     click('tab1');
@@ -62,7 +62,7 @@ const assert=require('node:assert/strict');
    return {all,examples,projects,transposed,labs}
   });
   const {all,examples,projects,transposed}=audit;
-  assert.equal(all.length,82);assert.equal(examples.length,224);
+  assert.equal(all.length,96);assert.equal(examples.length,224);
   assert.deepEqual(projects.map(x=>x.bpm),[92,108,174,96,118,132,102,116,172,104,128,174,120,146,172]);
   assert.deepEqual(projects.map(x=>x.scaleMode),['major','major','harmMinor','major','major','major','major','major','major','minor','all','harmMinor','major','major','harmMinor']);
   assert.deepEqual([transposed.scaleRoot,transposed.scaleMode,transposed.bars],[2,'major',4]);
@@ -97,6 +97,6 @@ const assert=require('node:assert/strict');
   for(const c of set.clips.slice(1))assert.deepEqual([c.scaleRoot,c.scaleMode],[0,'major']);
   assert.equal(await p.inputValue('#vdPrScale'),'major');
   assert.deepEqual(errors,[]);
-  console.log('60 scale settings, 82 versions, 224 examples, 15 projects with solos, transposition, Pad insertion and C major session OK')
+  console.log('60 scale settings, 96 versions, 224 examples, 15 projects with solos, transposition, Pad insertion and C major session OK')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

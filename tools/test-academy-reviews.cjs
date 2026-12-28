@@ -12,6 +12,28 @@ const assert=require('node:assert/strict');
  const before=await p.evaluate(()=>VigilioDAW.getProject());
  const stats=await frame.evaluate(async()=>{
   const box=$('visualCourse'),click=a=>{const b=box.querySelector('[data-tv="'+a+'"]');if(!b)throw Error(item.id+' '+a+' '+box.innerText.slice(0,185));b.click()};
+  const covered=new Set();
+  for(const id of ['base-24','inter-1','inter-2','romanos','inter-3']){
+   openLesson(id);
+   const q=k=>$('degreeLab').querySelector('[data-'+k+']');
+   if($('degreeLab').hidden)throw Error(id+' campo armónico');
+   for(const option of q('mode').options){
+    q('mode').value=option.value;
+    for(let r=0;r<7;r++){
+     q('root').value=r;q('root').onchange();
+     if(q('chords').children.length!==7||q('chords').textContent.includes('undefined'))throw Error(id+' armonización');
+    }
+   }
+   q('mode').value='major';q('root').value=0;q('root').onchange();
+   const labels=Array.from(q('chords').children,c=>c.textContent).join(' ');
+   if(labels!=='I · C ii · Dm iii · Em IV · F V · G vi · Am vii° · B°')throw Error(labels);
+   q('root').value=1;q('root').onchange();
+   if(!q('path').textContent.includes('Fa♯')||!q('path').textContent.includes('Do♯'))throw Error('Re mayor');
+   q('chords').children[4].click();
+   for(let k=0;!player&&k<500;k++)await new Promise(r=>setTimeout(r,10));
+   if(!player?.buffer.getChannelData(0).some(Boolean)||!q('info').textContent.includes('La – Do♯ – Mi'))throw Error('V '+q('info').textContent);
+   stop()
+  }
   let ex=0,links=0,projects=0;
   for(const id of ['base-28',...levels.map(g=>'resumen-'+g.id)]){
    openLesson(id);
@@ -45,6 +67,18 @@ const assert=require('node:assert/strict');
     if(box.querySelector('[data-tv^=level]'))throw Error('Filtros en resumen');
     for(let j=0;j<3;j++){
      click('project'+j);
+     if(id==='resumen-base'){
+      for(const link of box.querySelectorAll('.tvUse [data-tv^=showReview]'))covered.add(+link.dataset.tv.slice(10));
+      const cue=box.querySelector('[data-tv=showReview32]').parentElement;
+      if(!cue.querySelector('small').textContent.includes('Pad · Compases 3–4'))throw Error('Quintas');
+      cue.querySelector('[data-tv^=listenBars]').click();
+      for(let k=0;!player&&k<700;k++)await new Promise(r=>setTimeout(r,10));
+      if(!player?.buffer.getChannelData(0).some(Boolean))throw Error('Escucha '+$('simStatus').textContent);
+      const sample=JSON.parse(lastAudition.key);
+      const roots=sample.tracks[0].notes.filter(n=>n.s===0||n.s===16).map(n=>n.p);
+      if(sample.bars!==2||sample.tracks.length!==1||sample.tracks[0].name!=='Pad'||roots[0]!==[55,53,55][j]||roots[3]!==60)throw Error(JSON.stringify(sample));
+      stop()
+     }
      if(box.querySelectorAll('.tvStudy>div').length!==4)throw Error('Capas '+id);
      for(let k=1;k<=4;k++){
       click('isolate'+k);
@@ -79,9 +113,10 @@ const assert=require('node:assert/strict');
   openLesson('resumen-base');click('span16');click('mixB');
   click('tab1');click('tab0');
   if(box.querySelector('.tvHead')?.dataset.length!=64)throw Error('No se conservó la sección completa');
+  for(let n=1;n<=47;n++)if(!covered.has(n))throw Error('Sin aplicar '+n);
   return {ex,links,projects}
  });
- assert.deepEqual(stats,{ex:42,links:156,projects:15});
+ assert.deepEqual(stats,{ex:42,links:163,projects:15});
  await frame.locator('[data-tv=hear]').click();
  // The complete 16-bar study is now rendered by the native stereo instruments.
  await frame.waitForFunction(()=>player?.buffer.numberOfChannels===2&&player.buffer.getChannelData(0).some(Boolean),null,{timeout:15000});

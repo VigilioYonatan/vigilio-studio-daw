@@ -7,26 +7,33 @@ const assert=require('node:assert/strict');
    if(window!==window.top||localStorage.getItem('seeded'))return;
    localStorage.setItem('seeded','yes');
    localStorage.setItem('vigilio.academy.1',JSON.stringify({done:{'1-20':true},stars:{'1-20':true},steps:{'1-20':2}}));
-   localStorage.setItem('vigilio.theory.route.1',JSON.stringify({'base-11':{notes:'Prueba individual',ear:true,edit:true}}));
+   localStorage.setItem('vigilio.theory.route.1',JSON.stringify({'base-11':{notes:'Prueba individual',decision:{answer:1},ear:true,edit:true}}));
    localStorage.setItem('vigilio.review.1.03.A',JSON.stringify({ok0:true,memo:'Antes del taller'}))
   });
   const host=p.locator('#vdLearn'),jump=host.locator('#studyJump'),panel=host.locator('#compositionDecisions');
-  await p.click('#vdAcademy');await jump.waitFor();
+  await p.click('#vdAcademy');await host.locator('#lesson option[value=elige-ritmo]').waitFor({state:'attached'});
   const f=p.frames().find(f=>f.name()==='vdTheoryInline');
-  await jump.selectOption('base-11');
+  assert(await jump.isHidden());
+  await host.locator('#lesson').selectOption('base-11');
+  await f.waitForFunction(()=>item.id==='base-11');
+  assert(await f.locator('#decisions').isHidden());
+  assert.equal(await f.locator('#notes').inputValue(),'Prueba individual');
+  await host.locator('#lesson').selectOption('elige-ritmo');
   const theory=f.locator('#decisions');
   await theory.locator('.variants button').nth(1).click();
+  assert(await f.evaluate(()=>record().decision.answer===1&&record().decision!==done['base-11'].decision&&!record().ear&&!record().edit));
+  assert(!/Taller/.test(await theory.innerText()));
   await theory.locator('[data-field=solo]').selectOption('Melody');
   await theory.locator('.links button').first().click();
   await f.locator('.tvRecall details[open] [data-tv^=backStudy]').click();
   assert.equal(await theory.locator('[data-field=solo]').inputValue(),'Melody');
-  assert.equal(await f.locator('#notes').inputValue(),'Prueba individual');
+  assert.equal(await f.locator('#notes').inputValue(),'');
   await theory.locator('.links button').first().click();
   await f.locator('.tvRecall details[open] [data-tv^=returnLesson]').click();
   await f.locator('#backReview').click();
-  assert(await f.locator('#tvClass14[open]').isVisible());
+  assert(await f.locator('#tvClass42[open]').isVisible());
   const theoryIds=await f.evaluate(()=>lessons.map(l=>l.id));
-  assert.equal(new Set(theoryIds).size,161);
+  assert.equal(new Set(theoryIds).size,168);
   const audit=await f.evaluate(()=>levels[0].rows.filter(l=>vdDecisions.units.has(l.id)).map(l=>l.title));
   assert.equal(audit.length,7);
   const rows=[];
@@ -89,6 +96,6 @@ const assert=require('node:assert/strict');
   assert(saved[1].ok0&&saved[1].memo==='Mi comparación');
   assert(saved[2]['base-11'].ear&&saved[2]['base-11'].edit&&saved[2]['base-11'].notes==='Prueba individual');
   assert.deepEqual(errors,[]);
-  console.log('161 theory + 390 course entries, 24 level round trips, theory links and persisted progress OK')
+  console.log('168 theory + 390 course entries, 24 level round trips, theory links and persisted progress OK')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -26,14 +26,14 @@ await p.reload();
 assert.deepEqual(requests,[],'No tutorial requests during installation');
 await p.evaluate(()=>{const btn=document.getElementById('vdAcademy');btn.click();btn.click()});
 await p.waitForSelector('#routeHost iframe[data-current]',{state:'attached'});
-assert.deepEqual(requests,['/academy.js','/theory.html']);
+assert.deepEqual(requests,['/academy.js','/theory.html','/academy-decisions.js']);
 await p.context().setOffline(true);
 await p.locator('#one').evaluate(el=>el.click());
 await p.waitForSelector('#routeHost iframe[data-current]',{state:'attached'});
-assert.equal(await p.locator('#vdLearn #lesson option').count(),41);
+assert.equal(await p.locator('#vdLearn #lesson option').count(),48);
 await p.context().setOffline(false);
 await p.locator('#sound').evaluate(b=>b.click());await p.waitForSelector('#sd-style',{state:'attached'});
-assert.deepEqual(requests.slice(2),['/academy-03.5.js']);
+assert.deepEqual(requests.slice(3),['/academy-03.5.js']);
 const roll=p.locator('#vdLearn');
 const hear=async btn=>{
  await roll.locator('#'+btn).evaluate(b=>b.click());
@@ -41,7 +41,7 @@ const hear=async btn=>{
  await roll.locator('#stop').evaluate(b=>b.click());
 };
 await hear('a');await hear('b');
-assert.deepEqual(requests.slice(3),['/academy-audio/03.5/1.js']);
+assert.deepEqual(requests.slice(4),['/academy-audio/03.5/1.js']);
 await p.locator('#workflow').evaluate(b=>b.click());await p.waitForSelector('#wf-own',{state:'attached'});
 await p.locator('#mastery').evaluate(b=>b.click());
 const frame=()=>p.frames().find(f=>f.url().endsWith('course.html'));

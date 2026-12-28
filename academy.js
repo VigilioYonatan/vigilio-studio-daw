@@ -1,4 +1,4 @@
-/* Academy v303 */
+/* Academy v304 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -77,7 +77,7 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <div class="navTitle">Talleres por especialidad</div>
 <nav id="labs" aria-label="Talleres por especialidad"></nav>
 </div><section id="masteryHost" hidden></section><div id="standardCourse">
-<nav id="theoryTabs" aria-label="Teoría musical" hidden><button id="routeCourse">Curso · 161</button><button id="routeWorkshops">Talleres · 24</button></nav>
+<nav id="theoryTabs" aria-label="Teoría musical" hidden><button id="routeCourse">Curso · 168</button><button id="routeWorkshops">Talleres · 24</button></nav>
 <div class="row"><select id="level" aria-label="Nivel"></select><select id="mode" aria-label="Modo"><option>Practicar</option><option>Aprender</option><option>Desafío</option><option>Repasar</option><option>Explorar</option></select></div>
 <select id="lesson" aria-label="Clase"></select>
 <select id="studyJump" hidden aria-label="Talleres prácticos"></select>

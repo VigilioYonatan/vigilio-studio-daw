@@ -7,7 +7,9 @@ const assert=require('node:assert/strict');
   const p=await openStudio(b,w,820,w<500);
   await p.click('#vdAcademy');
   const host=p.locator('#vdLearn'),jump=host.locator('#studyJump');
-  await jump.waitFor();
+  const menu=host.locator('#lesson');
+  await menu.locator('option[value=elige-ritmo]').waitFor({state:'attached'});
+  assert(await jump.isHidden());
   if(w===1366){
    await host.locator('#prefs').click();
    await host.locator('#sizes button').last().click();
@@ -27,11 +29,11 @@ const assert=require('node:assert/strict');
    }
    if(tab==='arr'){await host.locator('#arr').click();await host.locator('#ar-play').waitFor({state:'attached'})}
    if(n===22){await host.locator('#two').click();await host.locator('#c-go').waitFor({state:'attached'})}
-   const ids=await jump.evaluate(el=>[...el.options].slice(1).map(o=>o.value));
+   const ids=n===7?await f.evaluate(()=>levels[0].rows.filter(l=>vdDecisions.units.has(l.id)).map(l=>l.id)):await jump.evaluate(el=>[...el.options].slice(1).map(o=>o.value));
    assert.equal(ids.length,n);
    const panel=n===7?f.locator('#decisions'):host.locator('#compositionDecisions');
    for(const id of ids){
-    await jump.selectOption(id);
+    await (n===7?menu:jump).selectOption(id);
     if(n===7)await f.waitForFunction(id=>item.id===id,id);
     await panel.locator('details[open] .hit').first().waitFor({state:'attached'});
     if(process.env.CAPTURE&&((tab==='arr'&&id==='13')||(n===22&&id==='7')))await panel.screenshot({path:process.env.CAPTURE+'/'+w+'-'+n+'.png',scale:'css'});
@@ -61,8 +63,8 @@ const assert=require('node:assert/strict');
     }),id);
    }
    if(n===7){
-    await jump.selectOption('triadas');
-    await f.waitForFunction(()=>item.id==='triadas');
+    await menu.selectOption('elige-color');
+    await f.waitForFunction(()=>item.id==='elige-color');
     await panel.locator('.variants button').last().click();
     await panel.locator('[data-field=root]').selectOption('11');
     assert(await panel.locator('[data-field=oct] option').last().isDisabled());
@@ -118,8 +120,8 @@ const assert=require('node:assert/strict');
    assert.equal(inserted.bpm,after.bpm);
    if(await host.locator('#mini').innerText()==='+')await host.locator('#mini').click();
    await host.locator('#one').click();
-   await jump.locator('option[value=compuesto]').waitFor({state:'attached'});
-   await jump.selectOption('compuesto');
+   await menu.locator('option[value=elige-metro]').waitFor({state:'attached'});
+   await menu.selectOption('elige-metro');
    const route=p.frames().find(x=>x.name()==='vdTheoryInline');
    const meter=route.locator('#decisions');
    await meter.locator('.variants button').last().click();

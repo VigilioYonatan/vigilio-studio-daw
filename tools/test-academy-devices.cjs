@@ -28,7 +28,7 @@ const assert=require('node:assert/strict');
    }
    return n
   });
-  assert.equal(audit,82);
+  assert.equal(audit,96);
   assert.deepEqual(await snapshot(),before);
   const open=async id=>{
    if(await host.locator('#mini').innerText()==='+')await host.locator('#mini').click();
@@ -82,6 +82,6 @@ const assert=require('node:assert/strict');
   const session=await snapshot();
   assert.deepEqual([session.tsNum,session.tsDen,session.tempoMap[0].tsDen,session.bars,session.clips[0].notes.length],[6,8,8,1,6]);
   assert.deepEqual(errors,[]);
-  console.log('41 Basic classes, 82 views, palette, MIDI kit, triplets, Undo, meter guard and 6/8 set OK')
+  console.log('48 Basic classes, 96 views, palette, MIDI kit, triplets, Undo, meter guard and 6/8 set OK')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

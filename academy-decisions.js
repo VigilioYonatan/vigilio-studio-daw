@@ -1,4 +1,4 @@
-/* Academy v303 */
+/* Academy v304 */
 // Small original studies. The view, audition and Studio all consume the same MIDI events.
 window.vdDecisions=(()=>{
 'use strict';
@@ -12,32 +12,32 @@ const line=(...ps)=>ps.flatMap((p,i)=>p?[note(p,i*4)]:[]);
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).flat();
 const melody=(label,notes,mode='major',bpm=100)=>({label,notes,mode,bpm});
 const pulse=(label,n,d,step,count,accent)=>({label,n,d,bpm:90,kit:repeat(count,i=>note(i%accent?42:36,i*step,1,i%accent?55:112))});
-add('compuesto','Elegir tempo y compás',
+add('elige-metro','Elegir tempo y compás',
  'El tempo cambia la velocidad. El compás agrupa pulsos. Prueba cuatro apoyos para caminar, tres para balancearte o dos grupos de tres corcheas para mecerte.',
  'Cuenta 1 y 2 y 3 y en 3/4 y 1 2 3 · 4 5 6 en 6/8. Mantén los BPM y cambia de compás. Después sube de 90 a 120 BPM.',
  '¿Qué diferencia estos dos ejemplos de seis corcheas?', 'Los acentos','La cantidad de corcheas',
  'En 3/4 se agrupan de dos en dos. En 6/8 se agrupan de tres en tres. Aquí los BPM miden negras.',
  [pulse('4/4',4,4,2,8,2),pulse('3/4',3,4,2,6,2),pulse('6/8',6,8,2,6,3)]);
 const ticks=repeat(8,i=>note(i%4?42:36,4*i,1,65));
-add('base-11','Decisiones rítmicas',
+add('elige-ritmo','Decisiones rítmicas',
  'El silencio deja sitio al primer sonido. Una entrada anticipada prepara el apoyo. Si la retrasas, el pulso se oye primero.',
  'Cuenta cuatro pulsos con Drums. Canta el primer sonido de Melody. Compara dónde cae respecto al segundo compás y cuál recibe el acento.',
  '¿Dónde entra la anacrusa de este ejemplo?', 'En la última «y» del cuatro','En el segundo uno',
  'La nota suave ocupa la última corchea del primer compás. El acento llega en el siguiente uno.',
  [[16],[14,16],[18]].map((times,i)=>({...melody(['En el uno','Anticipada','Retrasada'][i],times.map(t=>t===14?note(67,t,2,58):note(72,t,6,106)),'major',80),bars:2,kit:ticks})));
-add('relativas','Elegir tonalidad y registro',
+add('elige-tono','Elegir tonalidad y registro',
  'La tónica es el centro. Mayor y menor cambian las distancias. Una octava cambia el registro sin cambiar los nombres de las notas.',
  'Compara Do mayor con Do menor. Luego mueve la tónica de Do a Sol. Canta la frase y prueba otra octava si te queda incómoda.',
  '¿Qué conserva una frase al subir una octava?', 'Los nombres de las notas','Las frecuencias originales',
  'Al subir doce semitonos, cada frecuencia se duplica. Elige un registro que la voz o el instrumento puedan interpretar.',
  [melody('Mayor',line(60,64,67,60)),melody('Menor',line(60,63,67,60),'minor')]);
-add('base-26','Construir una melodía',
+add('elige-frase','Construir una melodía',
  'Puedes empezar lejos de la tónica. Repetir la primera nota fija el ritmo y un paso pequeño da dirección al final.',
  'Empieza en Mi, repítelo y baja a Re. Compara dejar el final en Si con volver a Do. Sostén la última nota al cantar.',
  '¿Qué cambia entre los finales?', 'La nota de llegada','La primera nota',
  'En Do mayor, Si suele pedir continuación y Do ofrece reposo. Las dos frases empiezan en Mi.',
  [59,60].map((p,i)=>melody(i?'Llegada':'Pregunta',[note(64,0,2),note(64,2,2),note(62,4,4),note(p,8,8)])));
-add('triadas','Introducción a las emociones',
+add('elige-color','Introducción a las emociones',
  'La tercera da color al acorde. El registro y la articulación también influyen. Una escala por sí sola no impone una emoción.',
  'Compara alegre y triste al mismo tempo. Después escucha qué cambia al bajar o subir una octava. ¿Coincide tu impresión con la etiqueta?',
  '¿Qué cambia entre las dos primeras versiones?', 'La tercera','La tónica',
@@ -51,13 +51,13 @@ function piece(label,minor=false,bpm=104){
   pad:repeat(4,i=>[[60,third,67],[53,sixth-12,60],[55,59,62],[60,third,67]][i].map(p=>note(p,i*16,16,55))),
   notes:line(72,third+12,79,0,77,sixth+12,79,77,74,77,74,71,72,0,67,72)}
 }
-add('base-25','Relación entre instrumentos',
+add('elige-capas','Relación entre instrumentos',
  'Drums marca el pulso. Bass sostiene la nota grave. Pad toca los acordes (Chords) y Melody lleva la frase que puedes cantar.',
  'Escucha Todo. Aísla Bass y Pad en el primer compás. Luego canta Melody sobre la versión sin ella.',
  '¿Qué pista toca varias notas a la vez aquí?', 'Pad','Bass',
  'El Pad toca Do, Mi y Sol a la vez. Bass sostiene un Do grave. Juntos dan contexto a Melody.',
  [piece('Con Melody'),{...piece('Sin Melody'),notes:null}]);
-add('base-28','Composición con intención',
+add('elige-idea','Composición con intención',
  'Elige si buscas una llegada luminosa o con más tensión. Las cuatro pistas comparten ritmo y forma para que distingas el color.',
  'Elige una versión y una tónica. Ajusta el tempo, escucha las capas y lleva Todo al arreglo. Cambia solo el final de Melody en el Piano Roll.',
  'En Do menor armónica, ¿qué nota empuja hacia Do en el compás 3?', 'Si natural','Si bemol',
@@ -604,7 +604,7 @@ function mount(host,id,api){
    g.fillRect(x,44-max*44,1,Math.max(1,44*(max-min)))
   }
  }
- q('summary').textContent='Taller · '+u.title;
+ q('summary').textContent=(api.standalone?'':'Taller · ')+u.title;
  q('p').textContent=u.idea;q('.question').textContent=u.question;
  function add(parent,tag,text=''){
   const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
@@ -613,7 +613,7 @@ function mount(host,id,api){
   const b=add(q(group),'button',label);b.type='button';b.onclick=fn;return b
  }
  if(api.review)button('.links','Clase '+api.number+' · '+api.title+' ↗ Resumen',api.review);
- if(api.lesson)button('.links','Ver clase',api.lesson);
+ if(api.lesson&&!api.standalone)button('.links','Ver clase',api.lesson);
  function field(label,key,items){
   const l=add(q('.settings'),'label',label),el=add(l,items?'select':'input');
   el.dataset.field=key;
@@ -767,7 +767,7 @@ function mount(host,id,api){
   button('.transport','Insertar y ver',run(api.place));button('.transport','Crear proyecto nuevo',run(api.create));
   const drag=button('.transport','⠿ Arrastrar al arreglo',()=>{info.textContent='Arrastra al compás deseado o pulsa Insertar y ver.'});
   drag.draggable=true;drag.ondragstart=e=>{api.stop();api.drag(e,score)};drag.ondragend=api.endDrag;
-  q('small').textContent='Insertar conserva el tempo de tu sesión y requiere el mismo compás. Proyecto nuevo usa los BPM del taller.'+
+  q('small').textContent='Insertar conserva el tempo de tu sesión y requiere el mismo compás. Proyecto nuevo usa los BPM de la práctica.'+
    (u.options[0].compare?' La compensación de escucha y el limitador de prueba no se insertan en tu proyecto.':'')
  }
  // Let the learner enter the pitches before the roll is revealed.
@@ -798,17 +798,20 @@ function mount(host,id,api){
  }
  if(id===5)button('.answers','Repetir a ciegas',()=>{
   delete state.answer;api.save();map.hidden=true;q('.answer').textContent='';
-  q('summary').textContent='Taller · '+u.title;dictation();listen()
+  q('summary').textContent=(api.standalone?'':'Taller · ')+u.title;dictation();listen()
  }).dataset.repeat='1';
  const replies=u.title.length%2?[u.correct,u.other]:[u.other,u.correct];
  function answer(i,persist=true){
   if(persist){state.answer=i;api.save()}map.hidden=false;
   q('.answer').textContent=(replies[i]===u.correct?'✓ Correcto. ':'Vuelve a escuchar. ')+u.reason;
-  q('summary').textContent='Taller · '+u.title+(replies[i]===u.correct?' ✓':'')
+  q('summary').textContent=(api.standalone?'':'Taller · ')+u.title+(replies[i]===u.correct?' ✓':'')
  }
  replies.forEach((t,i)=>button('.answers',t,()=>answer(i)));
  if(replies[state.answer])answer(state.answer,false);
- q('details').ontoggle=()=>{if(!q('details').open)stop();else if(!score)draw()};
+ if(api.standalone){
+  q('summary').hidden=true;q('details').open=true;
+  q('details').setAttribute('aria-label',u.title);draw()
+ }else q('details').ontoggle=()=>{if(!q('details').open)stop();else if(!score)draw()};
  return {stop,palette,feedback:text=>{info.textContent=text},reveal(){
   q('details').open=true;q('summary').focus({preventScroll:true})
  }}
