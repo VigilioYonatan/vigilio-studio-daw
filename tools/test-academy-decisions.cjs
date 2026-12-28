@@ -1,0 +1,86 @@
+const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
+const assert=require('node:assert/strict');
+(async()=>{
+ const b=await chromium.launch();
+ try{
+ for(const w of [1366,375]){
+  const p=await openStudio(b,w,820,w<500);
+  await p.click('#vdAcademy');
+  const host=p.locator('#vdLearn'),jump=host.locator('#studyJump');
+  await jump.waitFor();
+  if(w===1366){
+   await host.locator('#prefs').click();
+   await host.locator('#sizes button').last().click();
+   await host.locator('#prefs').click()
+  }
+  const catalog=host.locator('#catalog');
+  assert.equal(await catalog.locator('button svg').count(),18);
+  assert(await catalog.evaluate(c=>[c,...c.querySelectorAll('button')].every(x=>x.scrollWidth<=x.clientWidth+1)));
+  if(process.env.CAPTURE)await host.screenshot({path:process.env.CAPTURE+'/'+w+'.png',scale:'css'});
+  assert.equal(await catalog.locator('#paths').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),w===1366?3:2);
+  const f=p.frames().find(x=>x.name()==='vdTheoryInline');
+  const before=await p.evaluate(()=>JSON.stringify(VigilioDAW.getProject()));
+  for(const n of [7,10]){
+   if(n===10){await host.locator('#two').click();await host.locator('#c-go').waitFor({state:'attached'})}
+   const ids=await jump.evaluate(el=>[...el.options].slice(1).map(o=>o.value));
+   assert.equal(ids.length,n);
+   const panel=n===7?f.locator('#decisions'):host.locator('#compositionDecisions');
+   for(const id of ids){
+    await jump.selectOption(id);
+    if(n===7)await f.waitForFunction(id=>item.id===id,id);
+    await panel.locator('details[open] .hit').first().waitFor({state:'attached'});
+    assert(await panel.evaluate(el=>{
+     const ui=el.shadowRoot,d=ui.querySelector('details');
+     for(const btn of ui.querySelectorAll('.variants button')){btn.click();if(!ui.querySelector('.hit')||d.scrollWidth>d.clientWidth+1)return false}
+     for(const btn of ui.querySelectorAll('.answers button')){btn.click();if(ui.querySelector('.answer').textContent.startsWith('✓'))return true}
+     return false
+    }),id);
+   }
+   if(n===7){
+    await jump.selectOption('triadas');
+    await f.waitForFunction(()=>item.id==='triadas');
+    await panel.locator('.variants button').last().click();
+    await panel.locator('[data-field=root]').selectOption('11');
+    assert(await panel.locator('[data-field=oct] option').last().isDisabled());
+   }
+   await panel.locator('.transport button').first().click();
+   await panel.locator('.head').waitFor({state:'attached'});
+   await panel.locator('.transport button').nth(1).click()
+  }
+  assert.equal(await p.evaluate(()=>JSON.stringify(VigilioDAW.getProject())),before);
+  if(w===1366){
+   const count=await p.evaluate(async()=>{
+    let total=0;
+    for(const [id,u] of vdDecisions.units)for(const [i,o] of u.options.entries()){
+     const score=vdDecisions.build(id,i,o.bpm,0,0);
+     const pcm=await vdAcademyTools.previewTheory(score);
+     if(pcm.some(c=>!c.every(Number.isFinite)||!c.some(Boolean)))throw Error(score.title);
+     total++
+    }
+    return total
+   });
+   console.log(count,'stereo renders');
+   await jump.selectOption('83');
+   const panel=host.locator('#compositionDecisions');
+   await panel.locator('[data-field=root]').selectOption('2');
+   await panel.locator('.transport button').nth(2).click();await settle(p);
+   const after=await p.evaluate(()=>VigilioDAW.getProject());
+   assert.equal(after.clips.length,JSON.parse(before).clips.length+4);
+   assert.equal(after.clips.at(-1).scaleRoot,2);
+   if(await host.locator('#mini').innerText()==='+')await host.locator('#mini').click();
+   await host.locator('#one').click();
+   await jump.locator('option[value=compuesto]').waitFor({state:'attached'});
+   await jump.selectOption('compuesto');
+   const route=p.frames().find(x=>x.name()==='vdTheoryInline');
+   const meter=route.locator('#decisions');
+   await meter.locator('.variants button').last().click();
+   await meter.locator('.transport button').nth(3).click();
+   await p.click('#vdDlgConfirmBtn');await settle(p);
+   const set=await p.evaluate(()=>VigilioDAW.getProject());
+   assert.deepEqual(set.tempoMap,[{bar:0,bpm:90,tsNum:6,tsDen:8}])
+  }
+  await p.close();console.log(w,'OK')
+ }
+ assert.deepEqual(errors,[])
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

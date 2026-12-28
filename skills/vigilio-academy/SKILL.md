@@ -11,6 +11,12 @@ description: Diseña, implementa y revisa clases interactivas de Vigilio Academy
 2. Lee el índice real, las clases anteriores y la siguiente. Distingue el número visible del identificador interno. Registra qué sabe hacer el alumno, qué aprenderá ahora y qué debe esperar. Conserva los ejemplos, notas y avances útiles.
 3. Formula una meta observable en una frase. Por ejemplo, «Al terminar podrás oír si el ataque del compresor deja pasar el golpe inicial». Si exige otra técnica aún no vista, simplifica el ejercicio o enseña primero el requisito dentro del alcance acordado.
 
+## Talleres integrados y navegación
+
+- Conserva los identificadores, el progreso y la numeración. En teoría y composición usa `academy-decisions.js` para una práctica breve dentro de una clase afín. Comprueba el acceso desde Talleres prácticos y el repaso del nivel.
+- Compara una decisión por vez con ejemplos originales. Explica qué escuchar y por qué, permite experimentar y comprueba la respuesta. Al transportar, distingue los nombres de la guía del sonido actual. Valida el registro de todas las pistas y conserva Drums.
+- Mantén el catálogo por grupos, con iconos SVG locales, nombre accesible y botones de igual altura por fila. Prueba el panel compacto táctil y ampliado en `tools/test-academy-decisions.cjs` junto con audio, inserción y creación confirmada en 6/8.
+
 ## Clase individual
 
 - **Empieza por una pregunta audible o una decisión.** Da un punto de partida reproducible, por ejemplo una nota, un sonido o un fragmento concreto. Explica el término al introducirlo. Usa español claro y conserva el nombre que el alumno verá en el control.

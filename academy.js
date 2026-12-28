@@ -1,4 +1,4 @@
-/* Academy v299 */
+/* Academy v300 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -42,6 +42,23 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 #routeHost iframe{display:block;width:100%;height:1px;aspect-ratio:auto;border:0}
 #routeLabel{font-weight:650;color:#9aecd9;text-align:center;font-size:12px}
 .route #score{font-variant-numeric:tabular-nums}
+#catalog{container-type:inline-size;--tone:color-mix(in srgb,var(--vd-accent,#66e0ca) 65%,#90e6dc)}
+.navTitle{display:flex;align-items:center;gap:10px;margin:1px 0 8px;font-size:10px;letter-spacing:1.25px;text-transform:uppercase;color:#afc2d6;font-weight:700}
+.navTitle:after{content:"";flex:1;height:1px;background:#354455}
+#catalog nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:14px}
+#catalog button{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;height:100%;padding:6px 9px;text-align:left;line-height:1.25;background:#172433;border-color:#2c4054;color:#e5edf7;font-weight:550}
+#catalog svg{flex:none;width:18px;height:18px;color:var(--tone)}
+#labs svg{color:#c6afff}
+#catalog .num{color:#9cb1c8;font:600 10px ui-monospace,monospace}
+#catalog button:hover{background:#22354a;border-color:#57748f}
+#catalog button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 16%,#0d1b28);border-color:var(--tone);color:white}
+#catalog button[aria-pressed=true] .num{color:var(--tone)}
+#catalog button:focus-visible{outline:2px solid var(--tone);outline-offset:1px}
+@container (max-width:590px){#catalog nav{grid-template-columns:repeat(2,minmax(0,1fr))}#catalog button{padding:6px;gap:5px}}
+@container (max-width:390px){#catalog button{font-size:11px;overflow-wrap:anywhere}#catalog svg{width:16px;height:16px}#catalog .num{font-size:9px}}
+@container (max-width:305px){#catalog .num{display:none}}
+@media(pointer:coarse){#catalog button{min-height:44px}}
+#studyJump{margin:6px 0;color:#aee9f6}
 #theoryTabs{padding-top:9px;border-top:1px solid #72859b66}
 #theoryTabs button{padding-inline:3px}
 #routeStatus{padding:9px;border:1px solid #705238;border-radius:7px}
@@ -54,14 +71,16 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <label class="row">Opacidad<input id="alpha" type="range" min="40" max="100" class="fill"><output id="pct"></output></label>
 <nav><button id="pin">Fijar</button><button id="pass">Tocar a través</button><button id="reset">Centrar</button></nav>
 </section>
-<nav><button id="one">01 · Teoría musical</button><button id="two">02 · Composición</button></nav>
-<nav><button id="arr">03 · Arreglo</button><button id="sound">03.5 · Diseño</button><button id="production">04 · Producción</button></nav>
-<nav><button id="mixing">05 · Mixing</button><button id="mastering">06 · Mastering</button><button id="remixing">07 · Remix</button><button id="identity">08 · Identidad</button></nav>
-<nav><button id="workflow">09 · Workflow y finalización</button><button id="mastery">10 · Dominio musical</button></nav><nav><button id="openLab">Aprender por herramienta · Laboratorio 03.5</button></nav>
-<nav><button id="mixWorkshop">05 · Talleres de mezcla</button><button id="masterWorkshop">06 · Talleres de mastering</button></nav><nav style="flex-wrap:wrap"><button id="instWorkshop">11 · Instrumentos virtuales</button><button id="modWorkshop">12 · Automatización y modulación</button><button id="remixWorkshop">13 · Producción y remixing</button></nav><nav><button id="scienceWorkshop">14 · Ingeniería de audio y producción vocal</button></nav><section id="masteryHost" hidden></section><div id="standardCourse">
+<div id="catalog">
+<div class="navTitle">Ruta de aprendizaje</div>
+<nav id="paths" aria-label="Cursos"></nav>
+<div class="navTitle">Talleres por especialidad</div>
+<nav id="labs" aria-label="Talleres por especialidad"></nav>
+</div><section id="masteryHost" hidden></section><div id="standardCourse">
 <nav id="theoryTabs" aria-label="Teoría musical" hidden><button id="routeCourse">Curso · 161</button><button id="routeWorkshops">Talleres · 24</button></nav>
 <div class="row"><select id="level" aria-label="Nivel"></select><select id="mode" aria-label="Modo"><option>Practicar</option><option>Aprender</option><option>Desafío</option><option>Repasar</option><option>Explorar</option></select></div>
 <select id="lesson" aria-label="Clase"></select>
+<select id="studyJump" hidden aria-label="Talleres prácticos"></select>
 <div class="row"><progress class="fill" id="progress"></progress><small id="score"></small></div>
 <div id="reviews"></div><div id="routeHost"></div>
 <div id="routeStatus" role="status" hidden>No se pudo cargar el curso. Comprueba la conexión o actualiza la aplicación.<button id="routeRetry">Reintentar</button></div>
@@ -108,6 +127,41 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 </section></div></main>
 <footer><button id="prev" title="Clase anterior">‹</button><span class="fill" id="routeLabel" hidden>Teoría musical</span><button id="again">↻ Reiniciar</button><button id="save" class="fill">☆ Repasar</button><button id="next" title="Clase siguiente">›</button></footer>
 <div id="grip"></div>`;
+// Icons are local, inherit the theme and keep the existing navigation IDs.
+function tiles(group,items){
+ for(const [id,number,label,path,full=label] of items){
+  const b=document.createElement('button');
+  b.id=id;b.title=(number?number+' · ':'')+full;b.setAttribute('aria-label',b.title);
+  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+  if(number){
+   const n=document.createElement('span');n.className='num';n.textContent=number;b.append(n)
+  }
+  const text=document.createElement('span');text.textContent=label;b.append(text);
+  $(group).append(b)
+ }
+}
+tiles('paths',[
+ ['one','01','Teoría musical','M9 18V5l12-3v13M9 9l12-3M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
+ ['two','02','Composición','m4 16 13-13 4 4-13 13-5 1zM14 6l4 4M14 20h7'],
+ ['arr','03','Arreglo','M3 4h10v4H3zM8 10h13v4H8zM3 16h14v4H3z'],
+ ['sound','03.5','Diseño sonoro','M2 12h3l3-9 5 18 3-13 2 4h4'],
+ ['production','04','Producción','M3 18V6m6 12V6m6 12V6m6 12V6M1 9h4m2 5h4m2-4h4m2 5h4'],
+ ['mixing','05','Mixing','M5 3v5m0 5v8M3 8h4v5H3zM12 3v10m0 5v3m-2-8h4v5h-4zM19 3v2m0 5v11M17 5h4v5h-4z'],
+ ['mastering','06','Mastering','M3 18a10 10 0 1 1 18 0H3zm9-4 5-6M6 12h1m5-6v1'],
+ ['remixing','07','Remix','M2 6h4c5 0 7 12 12 12h4m-3-3 3 3-3 3M2 18h4l3-3m6-6 3-3h4m-3-3 3 3-3 3'],
+ ['identity','08','Identidad','M3 12a9 9 0 0 1 18 0v2M7 19V12a5 5 0 0 1 10 0v6M11 21l1-9m9 5-1 2M3 16v1'],
+ ['workflow','09','Workflow','M3 5l2 2 4-4m3 3h9M3 12l2 2 4-4m3 3h9M3 19l2 2 4-4m3 3h9','Workflow y finalización'],
+ ['mastery','10','Dominio musical','M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-4 0h8'],
+ ['openLab','','Por herramienta','M8 3h8m-6 0v6L3 20q0 1 2 1h14q2 0 2-1L14 9V3M7 14h10','Aprender por herramienta · Laboratorio 03.5']
+]);
+tiles('labs',[
+ ['mixWorkshop','05','Mezcla','M3 18v-6h3v6zm7 0V4h3v14zm7 0V8h3v10z'],
+ ['masterWorkshop','06','Mastering','M12 2a10 10 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0M5 12a7 7 0 0 1 7-7'],
+ ['instWorkshop','11','Instrumentos','M2 5h20v14H2zM6 5v8m2 0V5m-1 8v6m8-14v8m2 0V5m-1 8v6m-4-14v14','Instrumentos virtuales'],
+ ['modWorkshop','12','Automatización y modulación','M2 12q5-16 10 0t10 0M2 18h5m10-12h5','Automatización y modulación'],
+ ['remixWorkshop','13','Producción y remix','M4 10V4h6m10 6V4h-6M4 14v6h6m10-6v6h-6M10 9l5 3-5 3z','Producción y remixing'],
+ ['scienceWorkshop','14','Ingeniería y voz','M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8','Ingeniería de audio y producción vocal']
+]);
 const prefKey='vigilio.academy.1';
 let prefs={done:{},stars:{},steps:{},last:[0,0],alpha:100};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(prefKey)))}catch{}
@@ -151,8 +205,9 @@ $('pin').onclick=()=>{prefs.pin=!prefs.pin;pressed('pin',prefs.pin);save()};
 $('pass').onclick=()=>{host.classList.add('through');$('settings').hidden=true};
 $('prefs').onclick=()=>{host.classList.remove('through');$('settings').hidden=!$('settings').hidden};
 $('mini').onclick=()=>{const small=host.classList.toggle('small');if(small)stop();text('mini',small?'+':'−');$('video').open=false;fit()};
-let theory;
+let theory,decisionLab;
 function stop(){
+ decisionLab?.stop();
  routeCommand('stop');theory?.stop();
  filter=wet=dry=dsp=analyser=fft=null;$('spectrum').hidden=true;
  ticket++;cancelAnimationFrame(frame);
@@ -1048,7 +1103,10 @@ function levelReviews(){
   if(!part.length)continue;
   entries.push({id:codes[course]+'.'+l,title:'Resumen integral · '+levels[i]+' · '+part.length+' clases',
    project:finalTasks[course]+' '+['Describe un cambio audible.','Compara dos variantes y explica cuál eliges.','Resuelve un problema y comprueba el resultado en contexto.','Entrega una versión final y documenta los compromisos.'][i],
-   items:part.map(({r})=>({title:r.title,goal:r.goal,example:r.listen||r.why,task:r.task||r.challenge,quiz:r.quiz?.[0]})),
+   items:part.map(({r,j})=>{
+    const u=course===1&&window.vdDecisions?.units.get(j+1);
+    return {title:r.title,goal:r.goal,example:r.listen||r.why,task:u?[r.task||r.challenge,'Taller · '+u.title,u.task].join(' '):r.task||r.challenge,quiz:r.quiz?.[0]}
+   }),
    open:k=>choose(part[k].j),stop,
    play:(k,b)=>{
     if(index!==part[k].j)choose(part[k].j,true);
@@ -1057,11 +1115,30 @@ function levelReviews(){
  }
  window.vdReviewAccess($('reviews'),entries,stop)
 }
+function compositionStudy(i){
+ const id=i+1;
+ if(!window.vdDecisions?.units.has(id))return;
+ const panel=document.createElement('div');
+ panel.id='compositionDecisions';$('theory').prepend(panel);
+ const active=()=>panel.isConnected&&!host.hidden&&course===1&&index===i;
+ const finish=()=>{if(active()&&!host.classList.contains('small')&&!prefs.pin)$('mini').click()};
+ const place=(score,bar=0)=>{if(active()){tools.insertTheory(score,bar);finish()}};
+ decisionLab=window.vdDecisions.mount(panel,id,{
+  state:(prefs.decisions??={})[id]??={},save,stop,context:()=>ctx??=new AudioContext(),
+  audio:score=>tools.previewTheory(score),place,create:score=>tools.newTheory(score,active,finish),
+  drag:(e,score)=>{
+   const token=crypto.randomUUID?.()||String(Date.now()+Math.random());
+   e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('application/x-vigilio-lesson',token);
+   courseDrag={token,score,place}
+  },
+  endDrag:()=>{courseDrag=null;tools.endTheoryDrag?.()}
+ })
+}
 function choose(i,preview=false){
  if(!preview)levelReviews();
  specialRefs=null;$('video').hidden=false;
  $('classPath').hidden=false;$('why').hidden=false;root.querySelector('footer').hidden=false;
- theory?.dispose?.();stop();theory=null;$('theory').hidden=true;$('theory').replaceChildren();
+ theory?.dispose?.();stop();theory=null;decisionLab=null;$('theory').hidden=true;$('theory').replaceChildren();
  if(index!==i)pack=null;
  missing=-1;index=i;size();row=courses[course][i];key=course+'-'+index;clip=null;
  prefs.last[course]=index;step=prefs.steps[key]||0;layer=-1;shift=0;
@@ -1100,6 +1177,8 @@ function choose(i,preview=false){
    },
    review:()=>{$('mode').selectedIndex=3;$('mode').onchange()}});
  }
+ decisionLab=null;
+ if(course===1)compositionStudy(i);
  if(course>=4&&course<=9&&theory){
   text('practiceText',row.steps.join('\n\n'));text('task',row.task);text('challenge',row.challenge);text('listen',row.listen);
   text('detail',course>=6?[row.prep?.note,row.listen,row.steps[2]].filter(Boolean).join('\n\n'):row.listen+'\n\nMaterial original para ampliar en tu propia sesión. Los valores y nombres de panel pueden variar.\n'+row.detail);
@@ -1114,14 +1193,32 @@ function choose(i,preview=false){
    revealLesson(main.clientHeight>=490?$('lesson'):$('title'))
  }
 }
+function studies(items=[]){
+ const menu=$('studyJump');
+ menu.hidden=!items.length;
+ menu.replaceChildren(new Option('Talleres prácticos · '+items.length,''),...items.map(([id,t])=>new Option(t,id)))
+}
+$('studyJump').onchange=()=>{
+ const value=$('studyJump').value;
+ $('studyJump').value='';
+ if(!value)return;
+ if(routeFrame)return routeCommand('study',value);
+ if(course!==1||!window.vdDecisions?.units.has(+value))return;
+ $('lesson').value=+value-1;
+ choose(+value-1);
+ const panel=$('compositionDecisions');
+ panel.shadowRoot.querySelector('details').open=true;
+ revealLesson(panel)
+};
 function list(preferred){
  $('reviews').replaceChildren();
- theory?.dispose?.();stop();theory=null;$('theory').hidden=true;$('theory').replaceChildren();
+ theory?.dispose?.();stop();theory=null;decisionLab=null;$('theory').hidden=true;$('theory').replaceChildren();
  const menu=$('lesson');menu.replaceChildren();
  courses[course].forEach((r,i)=>{
   if(mode===3?!prefs.stars[course+'-'+i]:$('level').value&&$('level').value!==r.level)return;
   menu.add(new Option((i+1)+' · '+r.title,i))
  });
+ if(course===1&&window.vdDecisions)studies([...menu.options].map(o=>+o.value+1).filter(id=>vdDecisions.units.has(id)).map(id=>[id,id+' · '+vdDecisions.units.get(id).title]));
  $('content').hidden=!menu.length;root.querySelector('footer').hidden=!menu.length;
  $('level').disabled=mode===3;
  if(!menu.length){score();decoded=[];clip=null;clearMark();$('video').open=false;menu.add(new Option('Usa ☆ Repasar para guardar una clase',''));stop();return}
@@ -1193,7 +1290,10 @@ function insertTheory(score,start){
 }
 window.vdDropLesson=(token,bar)=>{
  const pending=courseDrag;courseDrag=null;
- if(pending&&pending.token===token&&pending.frame===routeFrame&&!host.hidden)insertTheory(pending.score,bar)
+ if(!pending||pending.token!==token||host.hidden)return;
+ if(pending.place){
+  try{pending.place(pending.score,bar)}catch(e){decisionLab?.feedback(e.message)}
+ }else if(pending.frame===routeFrame)insertTheory(pending.score,bar)
 };
 function closeRoute(){
  if(courseDrag)tools.endTheoryDrag?.();
@@ -1259,7 +1359,7 @@ window.addEventListener('message',e=>{
   menu.replaceChildren(...options.map(([id,label])=>new Option(label,id)));
   menu.value=value
  };
- fill($('level'),data.levels,data.level);fill($('lesson'),data.options,data.id);
+ fill($('level'),data.levels,data.level);fill($('lesson'),data.options,data.id);studies(data.studies);
  $('score').textContent=data.total;$('progress').max=data.max;$('progress').value=data.count;
  $('prev').disabled=data.first;$('next').disabled=data.last;
  root.querySelector('footer').hidden=false;
@@ -1275,14 +1375,14 @@ $('routeWorkshops').onclick=()=>{if(!workshops||!courses[0])switchCourse(0,true)
 $('routeRetry').onclick=()=>switchCourse(0);
 function switchCourse(n,legacy=false,entry=''){
  $('reviews').replaceChildren();
- closeRoute();
+ studies();closeRoute();
  workshops=n===0&&legacy;
  const route=n===0&&!workshops;
  $('theoryTabs').hidden=n!==0;
  pressed('routeCourse',route);pressed('routeWorkshops',workshops);
  $('mode').hidden=route;$('again').hidden=route;$('save').hidden=route;$('routeLabel').hidden=!route;
  $('standardCourse').classList.toggle('route',route);
- if(n!==course||n===10||n===0){theory?.dispose?.();stop();theory=null;$('theory').replaceChildren();pack=null;decoded=[];clip=null;clearMark()}course=n;prefs.course=n;save();stop();$('video').open=false;
+ if(n!==course||n===10||n===0){theory?.dispose?.();stop();theory=null;decisionLab=null;$('theory').replaceChildren();pack=null;decoded=[];clip=null;clearMark()}course=n;prefs.course=n;save();stop();$('video').open=false;
  tabs.forEach((id,i)=>pressed(id,n===i));
  $('standardCourse').hidden=n===10;$('masteryHost').hidden=n!==10;
  if(n===10){
@@ -1305,7 +1405,21 @@ function switchCourse(n,legacy=false,entry=''){
  $('lesson').replaceChildren(new Option('Cargando…'));$('content').hidden=true;root.querySelector('footer').hidden=true;
  requestCourse(n).catch(()=>{if(course===n&&!routeFrame)$('lesson').replaceChildren(new Option('Sin descarga · vuelve a pulsar el curso en línea',''))})
 }
+let decisionsReady;
 function requestCourse(n){
+ if(n===1&&!window.vdDecisions){
+  decisionsReady??=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='./academy-decisions.js';
+   script.onload=script.onerror=()=>{
+    script.remove();
+    if(window.vdDecisions)resolve();
+    else{decisionsReady=null;reject(Error('No se pudieron abrir los talleres de composición.'))}
+   };
+   document.head.append(script)
+  });
+  return decisionsReady.then(()=>requestCourse(n))
+ }
  if(courses[n])return Promise.resolve();
  if(pending.has(n))return pending.get(n);
  const script=document.createElement('script');script.src='./academy-'+codes[n]+'.js';
@@ -1342,7 +1456,7 @@ $('save').onclick=()=>{prefs.stars[key]=!prefs.stars[key];save();markStar();if(m
 window.vdSoundContext=()=>!host.hidden&&(course===3||course>=4&&course<=9)?theory?.agent?.():undefined;
 function toggle(){
  host.hidden=!host.hidden;launch.setAttribute('aria-expanded',!host.hidden);
- if(host.hidden){closeRoute();theory?.dispose?.();stop();theory=null;$('theory').replaceChildren();decoded=[];pack=null;ctx?.close().catch(()=>{});ctx=null;clearMark();$('video').open=false;host.classList.remove('through');return}
+ if(host.hidden){closeRoute();theory?.dispose?.();stop();theory=null;decisionLab=null;$('theory').replaceChildren();decoded=[];pack=null;ctx?.close().catch(()=>{});ctx=null;clearMark();$('video').open=false;host.classList.remove('through');return}
  size();switchCourse(course,workshops)
 }
 $('scienceWorkshop').onclick=()=>window.vdOpenPractice('science');

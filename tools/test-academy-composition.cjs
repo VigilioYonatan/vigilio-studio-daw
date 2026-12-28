@@ -28,12 +28,12 @@ const assert=require('node:assert/strict');
   for(let i=1;i<=100;i++)localStorage.removeItem('vd.composition.2.'+i);
   lesson(4);
   $('c-focus').querySelector('button').click();$('c-focus').querySelectorAll('button')[1].click();
-  check($('c-task').textContent.includes('hasta el final'),'motif');
+  check($('c-studio').textContent.includes('hasta el final'),'motif');
   lesson(79);Array.from($('c-focus').querySelectorAll('button')).find(b=>b.textContent==='Seis capas').click();
   check($('c-map').querySelectorAll('button').length===30,'matrix');
   $('c-map').querySelector('button').click();
   lesson(45);$('c-focus').querySelector('button').click();
-  check($('c-task').textContent.includes('hasta el final'),'riff');
+  check($('c-studio').textContent.includes('hasta el final'),'riff');
   check(before===JSON.stringify(VigilioDAW.getProject()),'project mutated');
   $('c-go').click();return $('lesson').length
  });

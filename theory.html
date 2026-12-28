@@ -1,4 +1,4 @@
-<!-- Academy v299 -->
+<!-- Academy v300 -->
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
@@ -339,7 +339,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 <div class="row" id="stage"><button id="prev" aria-label="Clase anterior">←</button><select id="lesson" aria-label="Clase"></select><button id="next" aria-label="Siguiente clase">→</button></div>
 <div class="layout">
 <article>
-<section><div class="tag" id="topic"></div><h1 id="title"></h1><h2>¿Qué es?</h2><p id="intro"></p><h2>Qué vas a aprender</h2><p id="focus"></p></section>
+<section><div class="tag" id="topic"></div><h1 id="title"></h1><h2>¿Qué es?</h2><p id="intro"></p><h2>Qué vas a aprender</h2><p id="focus"></p><div id="decisions" hidden></div></section>
 <section id="visualCourse" aria-label="Teoría interactiva" hidden></section>
 <section id="downbeat" hidden>
 <h2>1 · ¿Dónde cae el UNO?</h2>
@@ -2991,6 +2991,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 ]
 </script>
 <script src="./vigilio-performance.js"></script>
+<script src="./academy-decisions.js"></script>
 <script id="scores" type="text/plain">
 @base|Básico|Del sonido a tu primer motivo
 base-1|Vibración y altura|Cuando algo vibra más veces por segundo, percibes un sonido más agudo. Compara dos sonidos de igual duración. Moverte hacia arriba en el dibujo sube la altura.|C3 C3 C3 C3|C3 C4 C3 C4|Canta la segunda altura antes de repetirla. Evita subir el volumen para buscar una nota más aguda.||Una vibración por segundo equivale a un hercio (Hz). Toca Do3 y luego Do4. El segundo suena más agudo porque vibra el doble de rápido.
@@ -3428,7 +3429,9 @@ function audition(project){
   parent.postMessage({type:'vdTheory',audition:project},studioOrigin,[port2])
  })
 }
+let decisionLab;
 function stop(){
+ decisionLab?.stop();
  cancelAudition?.();
  visualCourse.clear();
  velocityBus?.close();velocityBus=null;$('tieStatus').textContent=$('pulseStatus').textContent=$('kitStatus').textContent=$('velStatus').textContent='';
@@ -3940,6 +3943,7 @@ function refresh(){
  $('fixTag').textContent='02 · Edición'+(record().edit?' ✓':'');
  $('lesson').replaceChildren(...group.rows.map(l=>new Option((passed(l)?'✓ ':'')+l.num+' · '+l.title,l.id,false,l===item)));
  if(inStudio)notifyStudio({id:item.id,level:group.id,
+  studies:group.rows.filter(l=>window.vdDecisions?.units.has(l.id)).map(l=>[l.id,l.num+" · "+vdDecisions.units.get(l.id).title]),
   levels:levels.map(g=>[g.id,g.title+' · '+g.rows.length]),
   options:Array.from($('lesson').options,o=>[o.value,o.text]),count,max:group.rows.length,
   total:$('total').textContent,first:item===lessons[0],last:item===lessons.at(-1)})
@@ -5667,13 +5671,17 @@ const visualCourse=(()=>{
   notifyStudio({height:Math.ceil(document.querySelector('main').getBoundingClientRect().height),
    reviewLesson:item.id,reviewTop:target.getBoundingClientRect().top+window.scrollY})
  }
+ function studyHint(id){
+  const u=window.vdDecisions?.units.get(id);
+  return u?'<p><b>Taller · '+u.title+'</b><br>'+u.idea+' '+u.task+'</p>':''
+ }
  function reviewList(){
   const lessons=item.group.rows.slice(0,-1),count=lessons.filter(passed).length;
   return '<details class="tvRecall"><summary>Repasar las '+lessons.length+' clases del nivel</summary>'+
    '<p>Lee la idea clave de cada clase. Abre una ficha para escuchar el ejemplo B o volver a practicar.</p>'+
    '<small>Clases superadas · '+count+' / '+lessons.length+'</small><progress aria-label="Clases superadas" value="'+count+'" max="'+lessons.length+'"></progress>'+
    lessons.map((r,i)=>
-   '<details id="tvClass'+r.num+'"><summary><span class="tvRecallRow"><span>'+(passed(r)?'✓ ':'')+r.num+' · '+r.title+'<span class="tvTakeaway">'+r.recap+'</span></span>'+memoryGraphic(r.id)+'</span></summary><p>'+r.focus+'</p>'+row(button('recall'+i,'▶ Escuchar B')+button('returnLesson'+i,'Abrir clase'))+'</details>').join('')+'</details>'
+   '<details id="tvClass'+r.num+'"><summary><span class="tvRecallRow"><span>'+(passed(r)?'✓ ':'')+r.num+' · '+r.title+'<span class="tvTakeaway">'+r.recap+'</span></span>'+memoryGraphic(r.id)+'</span></summary><p>'+r.focus+'</p>'+studyHint(r.id)+row(button('recall'+i,'▶ Escuchar B')+button('returnLesson'+i,'Abrir clase'))+'</details>').join('')+'</details>'
  }
  function illustration(score){
   const n=item.num,notes=score[0].filter(e=>e.p!=='r');
@@ -6457,9 +6465,24 @@ const visualCourse=(()=>{
  };
  return {open,clear,message,memoryGraphic}
 })();
+function localStudyAudio(score){
+ // Use the existing standalone renderer when the Studio bridge is unavailable.
+ const rows=score.tracks.flatMap(t=>t.notes.map(e=>{
+  const p=t.kind==='drum'?({36:'K',38:'S',42:'H'})[e.p]:noteNames[e.p%12]+(Math.floor(e.p/12)-1);
+  return [{p:'r',d:e.s/4,v:1},{p,d:e.d/4,v:e.v}]
+ }));
+ rows.push([{p:'r',d:score.bars*score.tsNum*4/score.tsDen,v:1}]);
+ return [render(rows,score.bpm,1)]
+}
 function openLesson(id){
  lastAudition=null;
  stop();item=lessons.find(l=>l.id===(typeof id==='string'?id:location.hash.slice(1)))||lessons[0];
+ decisionLab=window.vdDecisions?.mount($('decisions'),item.id,{
+  stop,save,get state(){return record().decision??={}},context:()=>ctx??=new AudioContext(),
+  audio:inStudio?audition:localStudyAudio,
+  place:inStudio?insertScore=>notifyStudio({insertScore}):null,
+  create:newTheory=>notifyStudio({newTheory}),drag:beginLessonDrag,endDrag:()=>notifyStudio({dragEnd:true})
+ });
  visualCourse.open();setupDownbeat();setupAccents();setupKit();setupPulseLab();setupTieLab();setupFigures();
  const group=item.group;
  $('levels').replaceChildren(...levels.map(g=>{
@@ -6506,7 +6529,14 @@ if(inStudio){
    for(const [key,color] of Object.entries(value.colors))if(typeof color==='string'&&CSS.supports('color',color))document.documentElement.style.setProperty('--'+key,color);
    for(const [p,name] of value.pads)if(kitNames.has(p)&&/^[\w -]+$/.test(name))kitNames.set(p,name)
   }
-  if(action==='feedback'){visualCourse.message(value);$('listen').textContent=value;if(!$('kitLesson').hidden)$('kitStatus').textContent=value}
+  if(action==='feedback'){decisionLab?.feedback(value);visualCourse.message(value);$('listen').textContent=value;if(!$('kitLesson').hidden)$('kitStatus').textContent=value}
+  if(action==='study'&&window.vdDecisions?.units.has(value)){
+   go(lessons.find(l=>l.id===value));
+   const panel=$('decisions');
+   panel.shadowRoot.querySelector('details').open=true;
+   requestAnimationFrame(()=>{if(item.id===value)notifyStudio({height:Math.ceil(main.getBoundingClientRect().height),
+    reviewLesson:value,reviewTop:panel.getBoundingClientRect().top+window.scrollY})})
+  }
   if(action==='lesson')go(lessons.find(l=>l.id===value));
   if(action==='move'&&Math.abs(value)===1)go(lessons[lessons.indexOf(item)+value]);
   if(action==='level'){

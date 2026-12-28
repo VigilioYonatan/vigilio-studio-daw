@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v299">
+<meta name="vigilio-release" content="v300">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -1457,9 +1457,10 @@ kbd{font-family:var(--vd-mono);font-size:10px;padding:1px 5px;border-radius:4px;
 .vd-pack-issue.is-fixed .vd-pack-badge{background:rgba(16,185,129,.16);color:var(--vd-mint);border-color:rgba(16,185,129,.35)}
 .vd-pack-issue-usages{font-size:10.5px;color:var(--vd-muted);line-height:1.4}
 /* Studio Dialog Modal */
-.vd-dlg-backdrop{position:fixed;inset:0;z-index:9992;background:rgba(4,6,11,.54);backdrop-filter:blur(2.5px)}
+/* Studio confirmations must cover floating Academy and instrument panels. */
+.vd-dlg-backdrop{position:fixed;inset:0;z-index:2147483645;background:rgba(4,6,11,.54);backdrop-filter:blur(2.5px)}
 .vd-dlg-backdrop.hidden{display:none!important}
-#vdStudioDialogModal{width:min(452px,calc(100vw - 24px));z-index:9993}
+#vdStudioDialogModal{width:min(452px,calc(100vw - 24px));z-index:2147483646}
 #vdStudioDialogModal .vd-modal{box-shadow:0 24px 64px rgba(0,0,0,.72)}
 .vd-dlg-sub{font-size:10px;font-family:var(--vd-mono);font-weight:700;letter-spacing:.04em;color:var(--vd-cyan);background:var(--vd-panel);border:1px solid var(--vd-border);border-radius:999px;padding:2px 8px;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vd-dlg-tabs{display:inline-flex;gap:4px;background:var(--vd-panel);padding:3px;border-radius:7px;border:1px solid var(--vd-border);justify-self:start}
