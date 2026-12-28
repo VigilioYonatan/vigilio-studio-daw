@@ -1,11 +1,22 @@
-/* Academy v305 */
+/* Academy v309 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
 const host=document.createElement('aside');
 host.id='vdLearn';host.hidden=true;host.setAttribute('aria-label','Vigilio Academy');
 document.body.append(host);
+function lessonMenu(event,frame){
+ if(!window.__vdShowContextMenu||event.defaultPrevented||event.shiftKey||event.target.isContentEditable||event.target.closest('input,textarea,select,a[href]'))return;
+ event.preventDefault();event.stopPropagation();
+ const rect=frame?.getBoundingClientRect();
+ const pointer=frame?{target:host,clientX:rect.left+event.clientX,clientY:rect.top+event.clientY,preventDefault(){}}:event;
+ const items=[['prev','Clase anterior'],['next','Clase siguiente'],['save',$('save').textContent],['prefs','Panel y opacidad'],['mini',host.classList.contains('small')?'Restaurar Academy':'Minimizar Academy'],['close','Cerrar Academy']];
+ window.__vdShowContextMenu(pointer,items.filter(([id])=>$(id).getClientRects().length).map(([id,label])=>({
+  label,disabled:$(id).disabled,run:()=>$(id).click()
+ })),{label:'Vigilio Academy',origin:frame||root.activeElement||launch,valid:()=>!host.hidden&&(!frame||frame===routeFrame)});
+}
 const root=host.attachShadow({mode:'open'}), $=id=>root.getElementById(id);
+root.addEventListener('contextmenu',e=>lessonMenu(e));
 root.innerHTML=`<style>
 :host{position:fixed;z-index:2147483600;right:10px;top:60px;width:min(366px,96vw);height:min(690px,86dvh);min-width:min(285px,96vw);min-height:min(210px,90dvh);max-width:98vw;max-height:96dvh;display:flex;flex-direction:column;font:13px/1.52 system-ui;color:var(--vd-text,#edf5ff);background:var(--vd-panel,#171c26);border:1px solid #59758b;border-radius:13px;box-shadow:0 12px 42px #0007;overflow:hidden;color-scheme:dark}
 .classIntro{overflow-wrap:anywhere;line-height:1.55}.classIntro summary{color:#97ede0}.classIntro h4,.classIntro b{color:#b3d9ff}.classIntro h4{font-size:1em;margin:10px 0 4px}.classIntro dl{display:grid;grid-template-columns:minmax(0,32%) 1fr;gap:1px;margin:8px 0}.classIntro dt,.classIntro dd{padding:6px;background:#17293b;margin:0}.classIntro dt{font-weight:700;color:#99ede0}.classIntro ol{margin:5px 0 10px;padding-left:21px}.classIntro li{margin-bottom:5px}.classIntro li::marker{color:#8cd9fc;font-weight:700}.classIntro .memory{background:#14342f;padding:8px;border-left:3px solid #7ae6cc;color:#edfdf9}
@@ -63,8 +74,47 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 #theoryTabs button{padding-inline:3px}
 #routeStatus{padding:9px;border:1px solid #705238;border-radius:7px}
 #routeStatus button{width:100%;margin-top:6px}
+#finder{display:flex;align-items:center;gap:6px;border:1px solid var(--vd-border-hi,#536477);background:var(--vd-input-bg,#101924);margin:9px 12px 0;padding:4px 6px;border-radius:9px;color:var(--vd-text,#edf5ff)}
+#finder:focus-within{border-color:var(--vd-hl,#57caff)}
+#finder svg{flex:none;color:var(--vd-hl,#57caff)}
+#findTopic{flex:1;min-width:0;width:0;color:inherit;background:none;border:0;outline:none;font:13px system-ui;padding:6px 0}
+#findTopic::placeholder{color:inherit;opacity:.72}
+#findResults{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 12px;scrollbar-width:thin}
+:host(.searching) main,:host(.searching) footer,:host(.small) #finder,:host(.small) #findResults{display:none}
+#findFilters,#findRecent{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+#findFilters{display:grid;grid-template-columns:1fr 1fr}
+#findFilters select{width:100%}
+#findTopic::-webkit-search-cancel-button{display:none}
+#findBack{white-space:nowrap}
+#findRecent:empty{display:none}
+@container(min-width:520px){#findFilters{grid-template-columns:1fr 1.5fr 1fr auto}}
+::highlight(vd-academy-match){color:#102d25;background:#86f9cf}
+#findCount{display:block;margin:8px 0;font-size:12px}
+.findCard{display:grid;grid-template-columns:1fr auto;align-items:start;gap:4px;margin-bottom:6px}
+.findCard button:first-child{display:grid;gap:4px;text-align:left;line-height:1.4;padding:10px;width:100%;overflow-wrap:anywhere}
+.findCard button:last-child{font-size:19px;padding:5px 8px}
+.findCard small{color:#86ceff}.findCard span{font-weight:400;opacity:.92}
+.findCard mark{border-radius:2px;color:#adffeb;background:#195650}
+#findMore{width:100%}
+@media(pointer:coarse){#finder button,#findResults :is(button,select){min-height:44px}}
 </style>
 <header><strong class="fill">⠿ Vigilio Academy</strong><button id="prefs" title="Panel y opacidad">◐</button><button id="mini" title="Minimizar">−</button><button id="close" title="Cerrar">×</button></header>
+<div id="finder">
+ <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+ <input id="findTopic" type="search" autocomplete="off" maxlength="100" placeholder="Buscar clases, plugins o técnicas…" aria-keyshortcuts="Control+k Meta+k" aria-label="Buscar en Academy" aria-controls="findResults" aria-expanded="false" title="Buscar en Academy · Ctrl + K">
+ <button id="findBack" hidden>← Resultados</button><button id="findClose" hidden aria-label="Cerrar resultados">✕</button>
+</div>
+<div id="findResults" hidden>
+ <strong>¿Qué quieres aprender hoy?</strong>
+ <div id="findRecent"></div>
+ <div id="findFilters">
+  <select id="findKind" aria-label="Contenido"><option value="">Todo</option><option value="lesson">Clases</option><option value="lab">Talleres</option><option value="plugin">Plugins</option><option value="project">Proyectos</option><option value="star">★ Favoritos</option></select>
+  <select id="findCourse" aria-label="Curso de búsqueda"><option value="">Curso</option></select>
+  <select id="findLevel" aria-label="Nivel de búsqueda"><option value="">Nivel</option></select>
+  <button id="findReset">Limpiar</button>
+ </div>
+ <output id="findCount" aria-live="polite"></output><div id="findList"></div><button id="findMore" hidden>Mostrar 20 más</button>
+</div>
 <main>
 <section id="settings" hidden>
 <nav id="sizes"><button>Compacto</button><button>Normal</button><button>Ampliado</button></nav>
@@ -1361,7 +1411,11 @@ function openRoute(){
  frame.name='vdTheoryInline';frame.title='Teoría musical · Clase interactiva';
  frame.src='./theory.html'+(prefs.routeId?'#'+encodeURIComponent(prefs.routeId):'');
  frame.onload=()=>requestAnimationFrame(()=>{
-  if(frame===routeFrame&&menu.disabled)$('routeStatus').hidden=false
+  if(frame===routeFrame){
+   if(menu.disabled)$('routeStatus').hidden=false;
+   frame.contentDocument?.addEventListener('keydown',finder.keys,true);
+   frame.contentDocument?.addEventListener('contextmenu',e=>lessonMenu(e,frame));
+  }
  });
  $('routeHost').replaceChildren(frame);
  root.querySelector('main').scrollTop=0
@@ -1436,6 +1490,7 @@ function switchCourse(n,legacy=false,entry=''){
   const frame=document.createElement('iframe');
   frame.title='10 · Dominio musical';frame.src='./academy10/course.html'+entry;
   frame.style.cssText='border:0;width:100%;height:max(320px,calc('+host.clientHeight+'px - 105px));display:block';
+  frame.onload=()=>frame.contentDocument?.addEventListener('keydown',finder.keys,true);
   $('masteryHost').append(frame);
   const observer=new ResizeObserver(()=>frame.style.height=Math.max(320,host.clientHeight-105)+'px');
   observer.observe(host);
@@ -1501,7 +1556,226 @@ $('again').title='Reiniciar solo el cuestionario. Conserva tu taller y tus versi
 $('again').onclick=()=>{delete prefs.steps[key];delete prefs.done[key];choose(index)};
 $('save').onclick=()=>{prefs.stars[key]=!prefs.stars[key];save();markStar();if(mode===3)list(index)};
 window.vdSoundContext=()=>!host.hidden&&(course===3||course>=4&&course<=9)?theory?.agent?.():undefined;
+// Search is isolated from course state. Load the index only on first use.
+function wireSearch(){
+ const input=$('findTopic'),panel=$('findResults'),list=$('findList'),summary=$('findCount');
+ const names={'01':'Teoría musical','02':'Composición','03':'Arreglo','03.5':'Diseño sonoro','04':'Producción','05':'Mixing','06':'Mastering','07':'Remix','08':'Identidad','09':'Workflow','10':'Dominio musical','11':'Instrumentos','12':'Automatización','13':'Producción y remix','14':'Ingeniería y voz',tools:'Herramientas'};
+ const grades={B:'Básico',I:'Intermedio',A:'Avanzado',S:'Senior',T:'Trucos'};
+ for(const [id,name] of Object.entries(names).sort(([a],[b])=>a.localeCompare(b)))$('findCourse').add(new Option((id==='tools'?'':id+' · ')+name,id));
+ for(const [id,name] of Object.entries(grades))$('findLevel').add(new Option(name,id));
+ const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}};
+ const storage='vigilio.academy.search.1',saved=read(storage);
+ let currentMatch=null;
+ const stars=new Set(Array.isArray(saved.stars)?saved.stars:[]);
+ let recent=Array.isArray(saved.recent)?saved.recent.filter(v=>typeof v==='string').slice(0,6):[];
+ function store(){try{localStorage.setItem(storage,JSON.stringify({stars:[...stars],recent}))}catch{summary.textContent='Guardado solo durante esta sesión'}}
+ let worker,lookup,loading,enterSeq=-1,seq=0,limit=20,timer,scroll=0,last='',returning=false;
+ const script=src=>new Promise((ok,fail)=>{
+  const el=document.createElement('script');el.src=src;
+  el.onload=()=>{el.remove();ok()};el.onerror=()=>{el.remove();fail(Error(src))};document.head.append(el);
+ });
+ function failed(){
+  worker?.terminate();worker=null;
+  loading=null;
+  summary.textContent='No se pudo abrir el índice. Vuelve a buscar para reintentar.';
+ }
+ function fallback(devices){
+  worker?.terminate();worker=null;
+  loading=Promise.all([window.vdSearchRows||script('./academy-search-data.js'),window.vdSearchIndex||script('./academy-search.js')])
+   .then(()=>{lookup=window.vdSearchIndex(devices);if(!panel.hidden)search(true)}).catch(failed);
+ }
+ function init(){
+  const devices=tools.devices().map(({id,name,desc})=>({id,name,desc}));
+  if(location.protocol==='file:'||!window.Worker)return fallback(devices);
+  try{
+   worker=new Worker('./academy-search.js');
+   worker.onmessage=e=>render(e.data);
+   worker.onerror=e=>{if(e.target===worker){e.preventDefault();fallback(devices)}};
+   worker.postMessage({devices});
+  }catch{fallback(devices)}
+ }
+ function search(keep=false){
+  clearTimeout(timer);timer=null;
+  if(!keep){limit=20;scroll=0;returning=false}
+  const data={seq:++seq,query:input.value.trim(),limit,course:$('findCourse').value,level:$('findLevel').value,kind:$('findKind').value,stars:[...stars]};
+  summary.textContent='Buscando…';$('findMore').hidden=true;
+  list.replaceChildren();
+  if(!worker&&!lookup&&!loading)init();
+  if(worker)worker.postMessage(data);
+  else if(lookup)render(lookup(data));
+ }
+ const button=(label,run)=>{
+  const el=document.createElement('button');el.type='button';el.textContent=label;el.onclick=run;return el;
+ };
+ function history(){
+  const box=$('findRecent');box.replaceChildren();
+  if(input.value.trim()||$('findKind').value==='star')return;
+  const samples=recent.length?recent:['Música triste','Mi mezcla suena sucia','Growls','Círculo de quintas'];
+  for(const q of samples)box.append(button(q,()=>{input.value=q;search()}));
+  if(recent.length)box.append(button('Borrar historial',()=>{recent=[];store();history()}));
+ }
+ function remember(){
+  const q=input.value.trim();
+  if(q){recent=[q,...recent.filter(x=>x!==q)].slice(0,6);store()}
+ }
+ function marked(el,text,terms){
+  // Only normalized, alphanumeric tokens come from the search engine.
+  const parts=terms.filter(t=>/^[a-z0-9]+$/.test(t));
+  if(!parts.length){el.textContent=text;return}
+  const normalized=text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+  let start=0;
+  for(const m of normalized.matchAll(new RegExp(parts.join('|'),'g'))){
+   const mark=document.createElement('mark');mark.textContent=text.slice(m.index,m.index+m[0].length);
+   el.append(text.slice(start,m.index),mark);start=m.index+m[0].length;
+  }
+  el.append(text.slice(start));
+ }
+ function render({seq:id,items,total}){
+  if(id!==seq||panel.hidden)return;
+  history();
+  const route=read('vigilio.theory.route.1'),master=read('vigilio.mastery.1'),completed=read('vd.academy.lab.1').done;
+  const lab=new Set(Array.isArray(completed)?completed:[]);
+  summary.textContent=total?items.length+' de '+total+' resultados':'Sin coincidencias. Prueba otra palabra o quita los filtros.';
+  const frag=document.createDocumentFragment();
+  for(const r of items){
+   const {c,i}=r,done=c===13||r.example!=null?null:c===12?lab.has(i):c===11?master.route?.[i]:c===10?master.done?.[i]:c===-1?route[i]?.ear&&route[i]?.edit&&(!r.requiresProject||route[i]?.project):prefs.done[c+'-'+i];
+   const card=document.createElement('div'),go=button('',()=>open(r)),star=button('',()=>{
+    if(stars.has(r.key))stars.delete(r.key);else stars.add(r.key);
+    store();refresh();
+    if($('findKind').value==='star'){scroll=panel.scrollTop;search(true)}
+   });
+   function refresh(){
+    star.textContent=stars.has(r.key)?'★':'☆';
+    star.setAttribute('aria-pressed',stars.has(r.key));star.setAttribute('aria-label','Favorito · '+r.title);
+   }
+   refresh();card.className='findCard';go.dataset.result=r.key;
+   const title=document.createElement('strong'),meta=document.createElement('small'),snippet=document.createElement('span');
+   marked(title,r.title,r.marks);marked(snippet,r.snippet,r.marks);
+   meta.textContent=[names[r.course],grades[r.level],({lesson:'Clase',lab:'Taller',plugin:'Plugin',project:'Proyecto · clase'})[r.kind]+(r.num?' '+r.num:''),c===13||r.example!=null?'':done?'✓ Completada':'Pendiente'].filter(Boolean).join(' · ');
+   go.append(title,meta,snippet);card.append(go,star);frag.append(card);
+  }
+  list.replaceChildren(frag);$('findMore').hidden=items.length>=total;
+  panel.scrollTop=scroll;
+  if(enterSeq===seq&&items.length){enterSeq=-1;open(items[0]);return}
+  if(returning){
+   returning=false;
+   [...list.querySelectorAll('[data-result]')].find(b=>b.dataset.result===last)?.focus({preventScroll:true});
+  }
+ }
+ function hide(){
+  clearTimeout(timer);timer=null;seq++;panel.hidden=true;host.classList.remove('searching');
+  $('findClose').hidden=true;input.setAttribute('aria-expanded','false');input.blur();
+  $('findBack').hidden=!last;
+ }
+ function show(back=false){
+  if(host.classList.contains('small'))$('mini').click();
+  $('findBack').hidden=true;$('findClose').hidden=false;
+  panel.hidden=false;host.classList.add('searching');input.setAttribute('aria-expanded','true');
+  input.focus({preventScroll:true});returning=back;search(back);
+ }
+ function highlight(scope,r){
+  const doc=scope.ownerDocument,view=doc.defaultView;
+  if(!view.CSS?.highlights||!view.Highlight||!r.marks.length)return;
+  const walk=doc.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
+  const terms=r.marks.filter(t=>/^[a-z0-9]+$/.test(t));
+  if(!terms.length)return;
+  const pattern=new RegExp(terms.join('|'),'g'),ranges=[];
+  let first=null;
+  while(walk.nextNode()&&ranges.length<35){
+   const node=walk.currentNode,el=node.parentElement;
+   if(!el||el.closest('button,nav,select,textarea,script,style,[hidden],svg,header,footer'))continue;
+   const text=node.data.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+   for(const m of text.matchAll(pattern)){
+    if(!el.getClientRects().length)break;
+    const range=doc.createRange();
+    range.setStart(node,m.index);range.setEnd(node,m.index+m[0].length);
+    first??=el;ranges.push(range);
+   }
+  }
+  if(!first)return;
+  view.CSS.highlights.set('vd-academy-match',new view.Highlight(...ranges));
+  currentMatch=view.CSS.highlights;
+  if(scope===$('content'))revealLesson(first);
+  else if(view.frameElement===routeFrame){
+   const main=root.querySelector('main');
+   main.scrollTop+=routeFrame.getBoundingClientRect().top+first.getBoundingClientRect().top-main.getBoundingClientRect().top-10;
+  }else first.scrollIntoView({block:'nearest'});
+ }
+ function open(r){
+  remember();last=r.key;scroll=panel.scrollTop;hide();
+  if(r.c>=12){
+   window.vdOpenPractice(r.family,r.c===12?r.i:null,()=>{
+    if(host.hidden)toggle();
+    show(true);
+   });return;
+  }
+  currentMatch?.delete('vd-academy-match');currentMatch=null;
+  window.vdPracticeJump(r.c,r.i);
+  if(r.c===-1||r.c>=10){
+   const target=routeFrame||$('masteryHost').querySelector('iframe');
+   target?.addEventListener('load',()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(!target.isConnected||!panel.hidden||last!==r.key||!target.contentDocument?.body)return;
+    const doc=target.contentDocument;
+    if(r.example!=null){
+     doc.querySelector('[data-tv="tab1"]')?.click();
+     doc.querySelector('[data-tv="project'+r.example+'"]')?.click();
+     const visual=doc.getElementById('visualCourse');
+     if(visual){
+      const main=root.querySelector('main');
+      main.scrollTop+=target.getBoundingClientRect().top+visual.getBoundingClientRect().top-main.getBoundingClientRect().top-10;
+     }
+    }else highlight(doc.body,r);
+   })),{once:true});
+  }
+  if(r.c>=0&&r.c<10)requestCourse(r.c).then(()=>{
+   if(course===r.c&&index===r.i&&panel.hidden){
+    revealLesson($('lesson'));highlight($('content'),r);
+   }
+  }).catch(()=>{});
+ }
+ input.onfocus=()=>{if(panel.hidden)show()};
+ input.oninput=()=>{
+  seq++;clearTimeout(timer);list.replaceChildren();$('findMore').hidden=true;summary.textContent='Buscando…';
+  timer=setTimeout(()=>search(),120);
+ };
+ $('findBack').onclick=()=>show(true);$('findClose').onclick=hide;
+ for(const id of ['findKind','findCourse','findLevel'])$(id).onchange=()=>search();
+ $('findReset').onclick=()=>{for(const el of [input,$('findKind'),$('findCourse'),$('findLevel')])el.value='';input.focus();search()};
+ $('findMore').onclick=()=>{scroll=panel.scrollTop;limit+=20;search(true)};
+ function keys(e){
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
+   e.preventDefault();e.stopImmediatePropagation();show();input.select();return;
+  }
+  if(panel.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();hide();host.focus({preventScroll:true});return}
+  const buttons=[...list.querySelectorAll('[data-result]')],i=buttons.indexOf(root.activeElement);
+  if(e.key==='Enter'&&root.activeElement===input){
+   e.preventDefault();
+   if(timer)search();
+   if(buttons.length)buttons[0].click();
+   else if(input.value.trim())enterSeq=seq;
+  }
+  if((i>=0||root.activeElement===input)&&['ArrowDown','ArrowUp'].includes(e.key)){
+   e.preventDefault();(buttons[i+(e.key==='ArrowDown'?1:-1)]||input).focus();
+  }
+ }
+ host.addEventListener('keydown',keys,true);
+ // Never take over the DAW shortcut when focus is outside Academy.
+ host.addEventListener('pointerdown',e=>{
+  if(e.target===host&&!e.composedPath().some(el=>el.matches?.('input,textarea,select,button,a,iframe,[contenteditable]')))host.focus({preventScroll:true});
+ });
+ host.tabIndex=-1;
+ input.addEventListener('focus',()=>input.select());
+ return {keys,hide,release(){
+  currentMatch?.delete('vd-academy-match');currentMatch=null;
+  worker?.terminate();worker=null;list.replaceChildren();
+ }};
+}
+const finder=wireSearch();
+
+
 function toggle(){
+ if(!host.hidden){finder.hide();finder.release()}
  host.hidden=!host.hidden;launch.setAttribute('aria-expanded',!host.hidden);
  if(host.hidden){closeRoute();theory?.dispose?.();stop();theory=null;decisionLab=null;$('theory').replaceChildren();decoded=[];pack=null;ctx?.close().catch(()=>{});ctx=null;clearMark();$('video').open=false;host.classList.remove('through');return}
  size();switchCourse(course,workshops)

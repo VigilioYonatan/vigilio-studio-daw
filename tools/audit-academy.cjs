@@ -53,3 +53,8 @@ update(file,code.replace(/^const catalog=.*$/m,()=> 'const catalog='+JSON.string
 console.log(counts,rows.length,issues.length);
 assert.equal(new Set(rows.map(([c,i])=>c+'/'+i)).size,rows.length);
 assert(!issues.length);
+
+// Keep the global content search in sync with the tool-specific title list.
+require('node:child_process').execFileSync(process.execPath,[
+ path.join(__dirname,'build-academy-search.cjs'),...(process.argv.includes('--sync')?[]:['--check'])
+],{stdio:'inherit'});

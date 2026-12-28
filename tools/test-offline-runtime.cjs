@@ -28,6 +28,23 @@ const server=http.createServer((req,res)=>{
    return [!!navigator.serviceWorker.controller,!!window.vdProductionGuide,!!window.VigilioCapture,!!window.vdWavExport];
   });
   assert.deepEqual(available,[true,true,true,true]);
+  await page.evaluate(async()=>{
+   const worker=new Worker('./academy-search.js');
+   try{
+    await new Promise((resolve,reject)=>{
+     worker.onerror=e=>reject(Error(e.message));
+     worker.onmessage=({data})=>data.items[0]?.title.includes('quintas')?resolve():reject(Error('Offline search'));
+     worker.postMessage({devices:[]});
+     worker.postMessage({query:'circulo de quintas',limit:10,stars:[]});
+    });
+   }finally{worker.terminate()}
+  });
+  await page.locator('dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
+  await page.click('#vdAcademy',{timeout:5000});
+  const academy=page.locator('#vdLearn');
+  await academy.locator('#findTopic').fill('circulo de quintas',{timeout:5000});
+  await academy.locator('[data-result]').first().waitFor({timeout:5000});
+  assert.match(await academy.locator('[data-result]').first().innerText(),/círculo de quintas/i);
   for(const format of ['mp3','flac']){
    const bytes=await page.evaluate(format=>new Promise((resolve,reject)=>{
     const worker=new Worker('./vigilio-codecs.js');
@@ -42,7 +59,7 @@ const server=http.createServer((req,res)=>{
    assert.ok(bytes>42);
   }
   assert.deepEqual(errors,[]);
-  console.log('Offline start, guide, recorder and WAV module OK');
+  console.log('Offline start, Academy search, guide, recorder and WAV module OK');
  }finally{
   server.close();server.closeAllConnections();await browser.close();
  }

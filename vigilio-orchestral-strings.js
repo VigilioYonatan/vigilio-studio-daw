@@ -1,4 +1,4 @@
-/* Vigilio Orchestral Strings v305 */
+/* Vigilio Orchestral Strings v309 */
 Object.defineProperty(window,'VigilioOrchestralStrings',{configurable:true,get(){
  const api=(()=>{
 'use strict';
@@ -710,6 +710,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise,media,buff
    if(held)for(const src of sources)src.stop(at+fade+.005);
   }});
  }
+ if(opts.retireOutputs&&!held)opts.retireOutputs.add({level,stop});
  if(finger)meta.partial=finger;
  return meta;
 }

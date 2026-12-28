@@ -1,4 +1,4 @@
-/* Academy v305 */
+/* Academy v309 */
 // Small original studies. The view, audition and Studio all consume the same MIDI events.
 window.vdDecisions=(()=>{
 'use strict';

@@ -1,4 +1,4 @@
-/* Vigilio Wind Engine v305 */
+/* Vigilio Wind Engine v309 */
 window.VigilioWindEngine=(()=>{
 'use strict';
 const sharedControls={
@@ -589,6 +589,7 @@ function play(ctx,params,midi,vel,start,duration,out,opts,state,noise){
   if(!sustained)src.stop(stop);
   opts.liveSources?.push(src);
  }
+ if(opts.retireOutputs&&!sustained)opts.retireOutputs.add({level:master,stop:stop+.1});
  if(editable){
   Object.defineProperty(meta,'adjust',{value:values=>{
    const key=Object.keys(values)[0],now=Math.max(ctx.currentTime,start);

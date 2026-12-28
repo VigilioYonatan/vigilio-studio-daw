@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 const html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.VigilioDAW={',
  'window.qa={selectTrack,estimateRehearsal,observeAudioClock,automationControl,get:()=>P,UI,openRoutes,routeCopyPlan,applyRouteList,openPrPhrase,trackYOffsets,setArrView,drawAll,describeTrackAutomation,makeDefaultDevice,openFxQuality,fxAuditList,auditInsert,renderDeviceChain,playbackState};window.VigilioDAW={');
 (async()=>{
- const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+ const b=await chromium.launch({args:['--mute-audio','--autoplay-policy=no-user-gesture-required']});
  try{
   const p=await openStudio(b,1366,768,false);
   await p.route('http://127.0.0.1/',r=>r.fulfill({body:html,contentType:'text/html;charset=utf-8'}));
@@ -52,9 +52,9 @@ const html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.Vi
    await p.click('#vdQuickView');await p.click('[data-mode="'+mode+'"]');
    await p.waitForFunction(()=>!document.querySelector('dialog.vd-lab-panel[open]'));
   }
-  await p.click('#vdQuickView');await p.selectOption('[data-size]','compact');
+  await p.click('#vdQuickView');await p.selectOption('dialog[open] select[data-size]','compact');
   await p.locator('dialog[open] input[type=range]').fill('110');
-  await p.click('[data-use]');
+  await p.click('dialog[open] [data-use]');
   assert.ok(await p.evaluate(()=>document.body.hasAttribute('data-vd-basic')));
   await p.click('#vdQuickView');await p.click('[data-mode="sound"]');
   await p.waitForTimeout(250);
@@ -92,6 +92,14 @@ const html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('window.Vi
    ac.currentTime=22;
    check(!qa.observeAudioClock(probe,ac,1,18000).pressure,'clock recovery');
    check(qa.observeAudioClock(probe,ac,2,18000).delta===0,'transport reset');
+   let trend=qa.observeAudioClock(null,ac,3,0);
+   for(let i=1;i<=6;i++){
+    ac.currentTime+=4.965;
+    trend=qa.observeAudioClock(trend,ac,3,i*5000);
+    check(trend.pressure===(i===6),'persistent clock loss '+i);
+   }
+   ac.currentTime+=5;
+   check(!qa.observeAudioClock(trend,ac,3,35000).pressure,'slow clock recovery');
    ac.state='suspended';
    check(!qa.observeAudioClock(probe,ac,2,24000),'suspended clock');
    const P=qa.get(),s=P.tracks.findIndex(t=>t.kind==='serum'),tr=P.tracks[s];

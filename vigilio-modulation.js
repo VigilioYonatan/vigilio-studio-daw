@@ -1,4 +1,4 @@
-/* Vigilio Modulation v305 */
+/* Vigilio Modulation v309 */
 window.VigilioMod=(()=>{
  'use strict';
  const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -777,7 +777,14 @@ window.VigilioMod=(()=>{
    });
    return {x:l.grid&&!e.shiftKey?Math.round(u*l.grid)/l.grid:u,y,hit};
   }
-  cv.oncontextmenu=e=>{e.preventDefault();remove(coords(e).hit);};
+  cv.oncontextmenu=e=>{
+   e.preventDefault();
+   const {hit}=coords(e),point=l.points[hit];
+   window.__vdShowContextMenu?.(e,[
+    {label:'Seleccionar punto',disabled:!point,run:()=>sync(hit)},
+    {label:'Eliminar punto',disabled:hit<=0||hit>=l.points.length-1,run:()=>remove(hit)}
+   ],{valid:()=>cv.isConnected&&point===l.points[hit]});
+  };
   cv.onpointerdown=e=>{
    if(e.button!==0||active!==null)return;
    const {x,y,hit}=coords(e);

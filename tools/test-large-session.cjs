@@ -7,7 +7,7 @@
 const {chromium,openStudio}=require('./studio-test-page.cjs');
 const fs=require('node:fs');
 (async()=>{
- const browser=await chromium.launch({args:['--enable-precise-memory-info','--autoplay-policy=no-user-gesture-required']});
+ const browser=await chromium.launch({args:['--mute-audio','--enable-precise-memory-info','--autoplay-policy=no-user-gesture-required']});
  try{
   const p=await openStudio(browser,1440,900,false);
   // Optional Chromium process CPU totals. Exclude fixture setup, compilation and warmup.

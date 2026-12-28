@@ -1,4 +1,4 @@
-/* Vigilio Guitar Pro v305 */
+/* Vigilio Guitar Pro v309 */
 Object.defineProperty(window,'VigilioGuitar',{configurable:true,get(){
  const api=(()=>{
 'use strict';
@@ -430,7 +430,7 @@ function play(ctx,p,n,vel,start,duration,dest,o,cache,noise,media,buffer){
  const gain=(a,to)=>{const g=ctx.createGain();g.gain.value=a;g.connect(to);return g};
  const filter=(kind,hz,q,to)=>{const b=ctx.createBiquadFilter();b.type=kind;b.frequency.value=Math.min(ctx.sampleRate*.46,hz);b.Q.value=q;b.connect(to);return b};
  const pan=ctx.createStereoPanner();pan.pan.value=clamp((3.5-str)*p.width*.0018,-1,1);pan.connect(dest);
- if(o.offline&&ctx.length)VigilioPiano.queueVoice(ctx,start,stop,pan,dest);
+ if(o.offline&&ctx.length)VigilioPiano.queueVoice(ctx,start,stop,pan,dest,o.retireOutputs);
  const volume=gain(p.gain*.00155,pan),env=gain(1,volume),expression=gain(1,env);
  const force=v**1.24*(art==='ghost'?.27:1)*(art==='up'?.92:1);
  const amp=gain(force,expression),toneHz=t=>650+Math.pow(t/100,1.48)*(nylon?7800:14700)*(.32+.8*v)*(1-p.cable*.004);

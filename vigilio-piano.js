@@ -1,4 +1,4 @@
-/* Vigilio Piano v305 */
+/* Vigilio Piano v309 */
 // Shared by V-Piano and V-Sampler. Never bridge a velocity gap, key split or articulation.
 // Restrict each transition to half of the narrower layer so a note needs at most two sources.
 window.VigilioLayerBlend=function(zone,value,radius,zones,media){
@@ -220,7 +220,10 @@ function snapshotPedals(track,record){
 // Full offline graphs may span minutes. Connect only the audible window,
 // using the host's sample-clock queue. Direct renderers keep normal routing.
 const renders=new WeakMap();
-function queueVoice(ctx,start,stop,pan,dest){
+function queueVoice(ctx,start,stop,pan,dest,retireOutputs){
+ // The host already schedules windowed renders in small batches. Do not
+ // retain their entire history in the separate whole-graph queue.
+ if(retireOutputs){retireOutputs.add({level:pan,stop:stop+.1});return;}
  if(!renders.has(ctx))renders.set(ctx,[]);
  renders.get(ctx).push({start,stop,pan,dest});
 }
@@ -299,7 +302,7 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
  const filter=(type,f,q,to)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=clamp(f,18,ctx.sampleRate*.46);b.Q.value=q;b.connect(to);return b};
  const pan=ctx.createStereoPanner();pan.connect(dest);
  if(opts.offline&&ctx.length){
-  queueVoice(ctx,start,stop,pan,dest);
+  queueVoice(ctx,start,stop,pan,dest,opts.retireOutputs);
  }
  // Reserve headroom for wide, forte chords without compressing the touch curve.
  const trim=ep ? .0012 : .00088;
@@ -533,7 +536,7 @@ function play(ctx,input,n,vel,start,duration,dest,opts,cache,noise,media,bufferF
   side.pan.value=reflection(p.width,p.balance);
   side.connect(dest);
   level.connect(early);early.connect(gain(p.room*.0045,side));
-  if(opts.offline&&ctx.length)renders.get(ctx).push({start,stop,pan:side,dest});
+  if(opts.offline&&ctx.length)queueVoice(ctx,start,stop,side,dest,opts.retireOutputs);
   else f0.addEventListener('ended',()=>side.disconnect(),{once:true});
 
  }
