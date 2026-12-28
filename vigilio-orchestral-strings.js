@@ -1,4 +1,4 @@
-/* Vigilio Orchestral Strings v300 */
+/* Vigilio Orchestral Strings v301 */
 Object.defineProperty(window,'VigilioOrchestralStrings',{configurable:true,get(){
  const api=(()=>{
 'use strict';

@@ -1,4 +1,4 @@
-/* Vigilio record v300 */
+/* Vigilio record v301 */
 'use strict';
 window.VigilioCapture=(()=>{
  const modules=new WeakMap();

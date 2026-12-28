@@ -1,4 +1,4 @@
-/* Academy v300 */
+/* Academy v301 */
 // Small original studies. The view, audition and Studio all consume the same MIDI events.
 window.vdDecisions=(()=>{
 'use strict';
@@ -125,6 +125,127 @@ add(81,'Diagnóstico melódico',
  'La pregunta llega a Si. La respuesta conserva los tres primeros ataques y descansa en Do.',
  [[60,60,60,60],[60,79,53,71],[60,64,67,71],[60,64,67,72]].map((a,i)=>melody(['Repetición','Dispersa','Pregunta','Cierre'][i],line(...a))));
 
+// Short 4/4 studies. A cue is attached to its onset in sixteenths.
+const barsOf=(count,fn)=>repeat(count,i=>fn(i).map(e=>({...e,s:e.s+16*i})));
+const chords={C:[60,64,67],Am:[57,60,64],F:[53,57,60],G:[55,59,62],Em:[52,55,59],Dm:[50,53,57]};
+const bed=(symbols,span=16)=>symbols.flatMap((c,i)=>chords[c].map(p=>note(p,span*i,span,57)));
+const low=ps=>ps.map((p,i)=>note(p,16*i,14,79));
+const beat=n=>barsOf(n,()=>[note(36,0,1,97),note(38,4,1),note(36,8,1,97),note(38,12,1)]);
+const cues=(texts,span=16)=>texts.map((text,i)=>[i*span,text]);
+const study=(label,bars,parts,guide,bpm=96)=>({label,bars,bpm,mode:'major',...parts,guide});
+const group=(ids,name)=>ids.forEach(id=>units.get(id).group=name);
+
+add(14,'Armonizar una melodía',
+ 'Escucha primero la nota del pulso 1. Mi encaja en C (Do, Mi, Sol) y en Am (La, Do, Mi). Fa encaja en F. Prueba ambos caminos.',
+ 'Aísla Melody y canta Mi y Fa al inicio de cada compás. Vuelve a Todo. Compara qué cambia debajo del mismo Mi.',
+ '¿Qué nota del primer pulso pertenece tanto a C como a Am?', 'Mi','Sol',
+ 'Mi es la tercera de C y la quinta de Am. Sol pertenece a C y queda fuera de la tríada de Am.',
+ ['C','Am'].map(c=>study(c+' → F',2,{pad:bed([c,'F']),notes:line(76,74,72,76,77,76,72,69)},cues([c+' · Mi en 1','F · Fa en 1']))));
+add(32,'Componer sobre acordes',
+ 'Al pasar de C a F puedes sostener Do, una nota común. Otra opción es apoyar Sol sobre F y resolver por paso a Fa.',
+ 'Aísla Pad. Vuelve a Todo y canta el primer pulso del compás 2. En la segunda versión espera un pulso para llegar a Fa.',
+ 'Sobre F, ¿qué movimiento resuelve el roce?', 'Sol a Fa','Mantener la nota Do',
+ 'Sol está fuera de la tríada de F. Al bajar a Fa llegas a su fundamental. Do ya pertenece a los dos acordes.',
+ [false,true].map(x=>study(x?'Tensión y llegada':'Nota común',2,{pad:bed(['C','F']),notes:[note(76,0,4),note(72,4,x?12:28),...(x?[note(79,16,4),note(77,20,12)]:[])]},cues(['C · Mi y Do',x?'F · Sol → Fa':'F · continúa Do']))));
+add(16,'Construcción del Bass',
+ 'La fundamental da nombre al acorde. En una inversión suena otra nota del acorde en el grave. C/E significa Do mayor con Mi en Bass.',
+ 'Compara Do–Fa con Mi–Fa. En Conexión, Re y Mi unen Do con Fa. Escucha Bass aislado y prueba el registro una octava arriba.',
+ '¿Qué versión deja un semitono entre las dos entradas de Bass en el pulso 1?', 'C/E → F','C → F',
+ 'Mi3 a Fa3 es un paso de un semitono. Do3 a Fa3 recorre cinco. Pad conserva las mismas notas.',
+ [[note(48,0,16)],[note(52,0,16)],[note(48,0,8),note(50,8,4),note(52,12,4)]].map((a,i)=>study(['Fundamental','Inversión','Conexión'][i],2,{bass:[...a,note(53,16,16)],pad:bed(['C','F'])},cues([['C · Do','C/E · Mi','C · Do Re Mi'][i],'F · Fa']))));
+add(29,'Integración instrumental',
+ 'Kick da el ataque grave en 1 y 3. Snare responde en 2 y 4. Pad sostiene los acordes y Melody ocupa el registro agudo.',
+ 'Compara Bass con Kick y después media pulsación más tarde. Aísla Drums para contar. Decide si buscas un golpe conjunto o una respuesta.',
+ '¿Qué se desplaza en Respuesta?', 'Bass','Kick',
+ 'Los dos golpes de Kick quedan fijos. Bass espera una corchea. Escucha el hueco antes del grave.',
+ [0,2].map(d=>study(d?'Respuesta':'Al unísono rítmico',2,{kit:beat(2),bass:barsOf(2,i=>[note(48+5*i,d,5),note(48+5*i,8+d,5)]),pad:bed(['C','F']),notes:line(72,0,76,74,77,0,72,69)},cues(['C · Kick en 1 y 3','F · Kick en 1 y 3']))));
+add(39,'Ritmo y diagnóstico armónico',
+ 'Ritmo armónico es la frecuencia de cambio de acorde. Más cambios pueden llenar un hueco o competir con una nota larga.',
+ 'Escucha el final del compás 2. En Conflicto, Fa roza con Mi en Pad. En Reparación cambia ese acorde a Dm. Inserta la versión elegida y edita un solo cambio.',
+ '¿Qué corrige el roce sin reducir el número de cambios?', 'Sustituir C por Dm','Duplicar la velocidad',
+ 'Dm contiene el Fa de Melody. Los cambios continúan cada dos pulsos. También puedes conservar el roce como tensión intencional.',
+ [['C','F','G','C'],['C','Am','F','C','G','Em','Am','C'],['C','Am','F','Dm','G','Em','Am','C']].map((a,i)=>{
+  const span=64/a.length;
+  return study(['Un acorde por compás','Conflicto','Reparación'][i],4,{kit:beat(4),pad:bed(a,span),bass:a.map((c,j)=>note(chords[c][0]-12,j*span,span-1)),notes:[76,77,79,72].map((p,j)=>note(p,j*16,16))},cues(a,span))
+ }));
+group([14,32,16,29,39],'Armonía aplicada');
+
+add(5,'De la voz al MIDI',
+ 'Escucha sin mirar, tararea tres notas y reproduce el contorno en el Piano Roll. Es transcripción manual con una guía instrumental.',
+ 'Usa como referencia la primera nota indicada. Canta el final antes de responder. Después compara las filas, mueve la tónica y elige una octava cómoda para tu voz.',
+ '¿El último salto del dictado sube o baja?', 'Baja','Sube',
+ 'En C escuchaste Do–Mi–Re. Desde Mi retrocedes dos semitonos. Inserta Melody y comprueba las tres alturas con tu voz.',
+ [study('Dictado',1,{notes:[note(60,0,4),note(64,4,4),note(62,8,7)]},[[0,'Tararea'],[8,'Canta el final']],84)]);
+add(7,'Prosodia musical',
+ 'El acento de «camino» cae en MI. Puedes reforzarlo con duración e intensidad. El silencio final deja una respiración.',
+ 'Canta «ca-MI-no» con cada versión. Conserva las alturas. Prueba a respirar en el cuarto pulso antes de repetir.',
+ '¿Qué sílaba alargas para respetar la palabra?', 'MI','ca',
+ 'En la segunda versión MI ocupa dos pulsos y recibe más intensidad. Queda un pulso entero para tomar aire.',
+ [false,true].map(x=>study(x?'ca-MI-no':'CA-mi-no',1,{notes:[note(60,0,x?2:8,x?63:108),note(64,x?2:8,x?8:2,x?108:63),note(62,10,2,64)]},[[0,'ca'],[x?2:8,'mi'],[10,'no'],[12,'Respira']],82)));
+const sung=line(64,64,62,0,65,64,60,0,67,72,69,67,67,72,69,67);
+const backing=bed(['C','F','G','C']);
+add(19,'Melodías vocales',
+ 'Un verso puede moverse en pocas notas. El estribillo puede elevar el registro y repetir un Hook. La línea MIDI sirve de guía para cantar.',
+ 'Canta los dos primeros compases y respira en los huecos. Repite el Hook de los compases 3 y 4. Compara con y sin acordes.',
+ '¿Qué identifica al estribillo aquí?', 'Sol–Do–La–Sol repetido','Un cambio de tempo',
+ 'El motivo aparece dos veces sobre acordes distintos. Quita Pad para comprobar que la frase mantiene su identidad.',
+ [false,true].map(x=>study(x?'Con acompañamiento':'Voz guía',4,{notes:sung,pad:x?backing:null},cues(['Verso','Verso · respira','Hook','Repite el Hook']))));
+add(54,'Arreglos vocales',
+ 'Melody guía la voz principal. Pad representa el coro con una línea inferior. Canta una parte mientras escuchas la otra.',
+ 'Aísla Pad en Coro. En el compás 3 la voz principal sube de Sol a Do mientras la segunda baja de Mi a Re. Lleva las cuatro pistas al arreglo y cambia la última respuesta.',
+ '¿Dónde entra el coro en la versión final?', 'En el compás 3','En el primer pulso del verso',
+ 'La segunda voz reserva el contraste para el estribillo. Prueba el movimiento contrario y después escucha ambas voces sobre Bass.',
+ [false,true].map(x=>study(x?'Coro':'Solista',4,{kit:beat(4),bass:low([48,41,43,48]),notes:sung,pad:x?line(64,62,65,62,64,67,65,64).map(e=>({...e,s:e.s+32,v:58})):null},cues(['Verso','Respira',x?'Entra el coro':'Solista','Cierre']))));
+group([5,7,19,54],'Composición vocal');
+
+// Arrangement keeps a separate namespace from numerically identical composition lessons.
+function form(label,sections,options={}){
+ const tracks={kit:[],bass:[],pad:[],notes:[]},guide=[];
+ sections.forEach(([name,layers],i)=>{
+  const start=16*i,ending=options.end&&i===sections.length-1;
+  const push=(key,a)=>tracks[key].push(...a.map(e=>({...e,s:e.s+start})));
+  guide.push([start,name+' · '+layers.length+' capas']);
+  if(layers.includes('D'))push('kit',ending?[note(36,0,1,110)]:beat(1));
+  if(layers.includes('B'))push('bass',[note(48,0,ending?16:12)]);
+  if(layers.includes('P'))push('pad',bed(['C']));
+  if(layers.includes('M'))push('notes',ending?[note(72,0,16)]:line(...(options.change&&i===2?[76,74,72,79]:[72,76,79,0])));
+  if(options.pause&&i===1)for(const a of Object.values(tracks)){
+   while(a.at(-1)?.s>=start+12)a.pop();
+   const last=a.at(-1);
+   if(last&&last.s>=start)last.d=Math.min(last.d,start+12-last.s)
+  }
+ });
+ for(const k of Object.keys(tracks))if(!tracks[k].length)delete tracks[k];
+ return study(label,sections.length,tracks,guide,112)
+}
+const full='DBPM',flat=Array.from({length:4},()=>['Loop',full]);
+add('arr:13','Narrativa emocional',
+ 'Una historia puede crecer, tomar aire y llegar al máximo. Sigue las entradas sobre una misma armonía. La cantidad de capas orienta la escucha, no mide la emoción.',
+ 'Compara la línea plana y el arco. Canta el motivo y señala cuándo desaparece. Describe qué esperas antes del último compás.',
+ '¿Dónde está el descanso del arco tras el crecimiento?', 'Compás 3','Compás 4',
+ 'En 3 queda Pad solo. Al volver Drums, Bass y Melody juntos en 4 la llegada destaca.',
+ [form('Plano',flat),form('Arco',[['Inicio','PM'],['Subida','DPM'],['Aire','P'],['Llegada',full]])]);
+add('arr:11','Densidad y contraste',
+ 'Dos registros pueden repartirse el primer plano. Deja espacio quitando una capa antes de añadir otra.',
+ 'Localiza el hueco de Melody en 2. En 3 desaparece Bass y vuelve la línea aguda. Aísla cada pista y compara con el bloque lleno.',
+ '¿Qué capa grave sale en el compás 3?', 'Bass','Melody',
+ 'Kick sigue en Drums. Es Bass el que deja libre el registro grave hasta la vuelta del compás 4.',
+ [form('Lleno',flat),form('Relevo',[['Juntos',full],['Graves','DBP'],['Agudos','DPM'],['Juntos',full]])]);
+add('arr:18','Transiciones musicales',
+ 'El silencio puede preparar una entrada. Mantener el pulso mental durante el hueco une ambas secciones.',
+ 'Cuenta el cuarto pulso del segundo compás en voz alta. Compara el paso directo con el corte. Sigue el regreso de Kick en el uno de 3.',
+ '¿Cuánto dura el corte antes del regreso?', 'Un pulso','Un compás',
+ 'Las capas se detienen en el cuarto pulso. El compás 3 llega a tiempo y conserva los BPM.',
+ ['Directo','Corte'].map((label,i)=>form(label,[['Base','DBP'],['Preparación','DBP'],['Llegada',full],['Continúa',full]],{pause:i===1})));
+add('arr:46','Desarrollo completo',
+ 'Conserva un motivo, cambia la respuesta y reserva un gesto para cerrar. Así se distingue una forma terminada de un loop.',
+ 'Compara los compases 1 y 3 de Desarrollo. Inserta las cuatro pistas. Edita la respuesta y prueba el final con el loop desactivado.',
+ '¿Qué marca el cierre del último compás?', 'Do largo y un solo Kick','Repetir los cuatro golpes',
+ 'La variación conserva las alturas de partida. La última llegada sostiene Do y evita reiniciar el patrón de Drums.',
+ [form('Loop',flat),form('Desarrollo',[['Motivo',full],['Pausa','BP'],['Variación',full],['Final',full]],{change:true,end:true})]);
+group(['arr:13','arr:11','arr:18','arr:46'],'Arrangement');
+
+
 const names='C C♯ D E♭ E F F♯ G A♭ A B♭ B'.split(' ');
 const modes={major:'mayor',minor:'menor natural',harmMinor:'menor armónica',phrygian:'frigio',all:'ritmo'};
 const labels=VigilioPerformance.lessonTracks;
@@ -157,6 +278,12 @@ function mount(host,id,api){
  button{cursor:pointer}button[aria-pressed=true]{background:var(--mint,#80ebcc);color:#0b1823}
  button:hover,:focus-visible{outline:2px solid var(--blue,#79bfff)}input{width:80px}
  @media(pointer:coarse){button,select,input{min-height:42px}}
+ .guide{display:flex;margin:6px 0 3px 58px;gap:2px}
+ .guide button{padding:2px 0;cursor:pointer;min-height:30px}
+ .guide span,.guide button{min-width:0;box-sizing:border-box;border-radius:3px;background:#24384b;color:#dbefff;text-align:center;font:600 11px/20px system-ui}
+ @media(pointer:coarse){.guide button{min-height:44px}}
+ .guide .now{color:#071720;background:var(--mint,#80ebcc)}
+ .cue{min-height:1.5em;color:var(--blue,#94cbff)}
  .map{position:relative;overflow:hidden;border-radius:6px;background:var(--prBlack,#0a1420);color:var(--ink,#eff7ff)}
  .lane{display:flex;height:24px;align-items:center;font:600 11px system-ui}
  .lane span{width:58px;padding-left:5px;box-sizing:border-box}
@@ -165,9 +292,9 @@ function mount(host,id,api){
  .head{left:58px;right:0;pointer-events:none}.head i{background:var(--ink,#eef6ff);width:2px}
  output{display:block}small{display:block;margin:5px 0}
  </style><details><summary></summary><p></p><div class="row variants"></div>
- <div class="row settings"></div><b class="meta"></b><div class="map"></div>
+ <div class="row settings"></div><b class="meta"></b><div class="guide"></div><div class="map"></div><output class="cue"></output>
  <div class="row transport"></div><output role="status"></output><small></small>
- <p class="task"></p><b class="question"></b><div class="row answers"></div><output class="answer" aria-live="polite"></output></details>`;
+ <p class="task"></p><div class="dictation" hidden></div><b class="question"></b><div class="row answers"></div><output class="answer" aria-live="polite"></output></details>`;
  const q=s=>ui.querySelector(s),info=q('output'),map=q('.map');
  q('summary').textContent='Taller · '+u.title;
  q('p').textContent=u.idea;q('.question').textContent=u.question;
@@ -191,10 +318,23 @@ function mount(host,id,api){
  const solo=field('Pista','solo',[['','Todo']]);
  let choice=u.options[state.choice]?state.choice:0;
  const variants=u.options.map((v,i)=>button('.variants',v.label,()=>{choice=i;draw()}));
+ let activeCue=-1;
+ function showCue(step){
+  const guide=u.options[choice].guide;
+  if(!guide)return;
+  const i=guide.findLastIndex(([start])=>start<=step);
+  if(i===activeCue)return;
+  const cells=q('.guide').children;
+  cells[activeCue]?.classList.remove('now');
+  activeCue=i;
+  cells[i]?.classList.add('now');
+  const chordGuide=state.root&&[14,16,32,39].includes(id);
+  q('.cue').textContent=i<0?'':('Compás '+(1+Math.floor(guide[i][0]/16))+' · '+(chordGuide?'En C, '+guide[i][1]:guide[i][1]))
+ }
  function stop(){
   token++;cancelAnimationFrame(frame);
   if(source){source.onended=null;source.stop();source.disconnect();source=null}
-  map.querySelector('.head')?.remove();info.textContent=''
+  map.querySelector('.head')?.remove();info.textContent='';showCue(-1)
  }
  function draw(){
   stop();
@@ -218,6 +358,25 @@ function mount(host,id,api){
   q('.task').textContent=(state.root?'Los nombres de la guía corresponden a C. Vuelve a C para seguirlos. ':'')+u.task;
   q('.meta').textContent=[n+'/'+d,bpm+' BPM',bars+(bars===1?' compás':' compases'),pitched?names[state.root]+' '+modes[score.scaleMode]:'Drums'].join(' · ');
   map.replaceChildren();
+  const guide=u.options[choice].guide,strip=q('.guide');
+  strip.replaceChildren();activeCue=-1;
+  strip.hidden=q('.cue').hidden=!guide;
+  if(u.group==='Arrangement')q('.task').textContent+=' Pulsa un número para escuchar desde ese compás.';
+  if(guide){
+   guide.forEach(([start,text],i)=>{
+    const end=guide[i+1]?.[0]??len;
+    const seek=u.group==='Arrangement';
+    const cell=add(strip,seek?'button':'span',id===7?text:id===5?'♪':id===39&&!state.root?text:String(Math.floor(start/16)+1));
+    cell.style.flex=String(end-start);cell.title=text;
+    if(seek){
+     cell.type='button';cell.title='Escuchar desde el compás '+(i+1)+' · '+text;
+     cell.setAttribute('aria-label',cell.title);cell.onclick=()=>listen(start)
+    }
+   });
+   showCue(0)
+  }
+  if(id===5)dictation();
+  map.hidden=id===5&&!replies[state.answer];
   const palette={pianoSubLine:'#48607938',pianoBeatLine:'#546f8a88',pianoBarLine:'#7e9cb7'};
   const grid=[];
   VigilioPerformance.rollDivisions(Math.max(1,(map.clientWidth-58)/len),{stepsPerBar:bar,stepPerBeat:16/d},{steps:1},palette,(gap,color,w,skip)=>{for(let t=0;t<len;t+=gap)if(!skip?.(t))grid.push([t,color,w])});
@@ -241,7 +400,7 @@ function mount(host,id,api){
   }
   map.setAttribute('aria-label',score.title+' · '+tracks.map(t=>t.name).join(', '));map.setAttribute('role','img')
  }
- async function listen(){
+ async function listen(from=0){
   api.stop();const rev=++token;
   info.textContent='Preparando…';
   try{
@@ -251,24 +410,59 @@ function mount(host,id,api){
    channels.forEach((data,i)=>buffer.copyToChannel(data,i));
    source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);
    const head=add(map,'i');head.className='head';const cursor=add(head,'i');
-   const start=ctx.currentTime;
+   const start=ctx.currentTime,offset=buffer.duration*from/(score.bars*16);
    source.onended=()=>{stop();info.textContent='Fin de la escucha'};
-   source.start(start);info.textContent=score.title;
-   function update(){cursor.style.left=100*Math.min(1,(ctx.currentTime-start)/buffer.duration)+'%';frame=requestAnimationFrame(update)}
+   source.start(start,offset);info.textContent=score.title;
+   function update(){
+    const progress=Math.min(1,(offset+ctx.currentTime-start)/buffer.duration);
+    cursor.style.left=100*progress+'%';
+    showCue(progress*score.bars*16);
+    frame=requestAnimationFrame(update)
+   }
    update()
   }catch(e){if(rev===token){stop();info.textContent=e.message}}
  }
  const run=fn=>async()=>{api.stop();try{await fn(score)}catch(e){info.textContent=e.message}};
- button('.transport','▶ Escuchar',listen);button('.transport','■ Parar',stop);
+ button('.transport','▶ Escuchar',()=>listen());button('.transport','■ Parar',stop);
  if(api.place){
   button('.transport','Insertar y ver',run(api.place));button('.transport','Crear proyecto nuevo',run(api.create));
   const drag=button('.transport','⠿ Arrastrar al arreglo',()=>{info.textContent='Arrastra al compás deseado o pulsa Insertar y ver.'});
   drag.draggable=true;drag.ondragstart=e=>{api.stop();api.drag(e,score)};drag.ondragend=api.endDrag;
   q('small').textContent='Insertar conserva el tempo de tu sesión y requiere el mismo compás. Proyecto nuevo usa los BPM del taller.'
  }
+ // Let the learner enter the pitches before the roll is revealed.
+ function dictation(){
+  const box=q('.dictation'),target=score.tracks[0].notes.map(n=>n.p);
+  box.hidden=false;box.replaceChildren();
+  const name=p=>names[p%12]+(Math.floor(p/12)-1);
+  add(box,'b','Transcribe las tres notas. Empiezas en '+name(target[0])+'.');
+  const fields=add(box,'div');fields.className='row';
+  const picks=target.map((p,i)=>{
+   const el=add(fields,'select');el.setAttribute('aria-label','Nota '+(i+1));
+   el.add(new Option('Nota '+(i+1),''));
+   for(const step of [0,2,4,5,7]){
+    const midi=target[0]+step;el.add(new Option(name(midi),midi))
+   }
+   if(!i){el.value=p;el.disabled=true}
+   return el
+  });
+  const result=add(box,'output');result.setAttribute('role','status');
+  button('.dictation .row','Comprobar notas',()=>{
+   const wrong=picks.findIndex((el,j)=>+el.value!==target[j]);
+   if(wrong<0){result.textContent='✓ Las tres alturas coinciden. Ahora canta el final.';map.hidden=false}
+   else{
+    const value=+picks[wrong].value;
+    result.textContent='Nota '+(wrong+1)+' · '+(!value?'Elige una altura.':value>target[wrong]?'Prueba más grave.':'Prueba más agudo.')
+   }
+  })
+ }
+ if(id===5)button('.answers','Repetir a ciegas',()=>{
+  delete state.answer;api.save();map.hidden=true;q('.answer').textContent='';
+  q('summary').textContent='Taller · '+u.title;dictation();listen()
+ }).dataset.repeat='1';
  const replies=u.title.length%2?[u.correct,u.other]:[u.other,u.correct];
  function answer(i){
-  state.answer=i;api.save();
+  state.answer=i;api.save();map.hidden=false;
   q('.answer').textContent=(replies[i]===u.correct?'✓ Correcto. ':'Vuelve a escuchar. ')+u.reason;
   q('summary').textContent='Taller · '+u.title+(replies[i]===u.correct?' ✓':'')
  }

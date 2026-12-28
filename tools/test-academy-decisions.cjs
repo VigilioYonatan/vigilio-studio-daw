@@ -20,8 +20,9 @@ const assert=require('node:assert/strict');
   assert.equal(await catalog.locator('#paths').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),w===1366?3:2);
   const f=p.frames().find(x=>x.name()==='vdTheoryInline');
   const before=await p.evaluate(()=>JSON.stringify(VigilioDAW.getProject()));
-  for(const n of [7,10]){
-   if(n===10){await host.locator('#two').click();await host.locator('#c-go').waitFor({state:'attached'})}
+  for(const n of [7,4,19]){
+   if(n===4){await host.locator('#arr').click();await host.locator('#ar-play').waitFor({state:'attached'})}
+   if(n===19){await host.locator('#two').click();await host.locator('#c-go').waitFor({state:'attached'})}
    const ids=await jump.evaluate(el=>[...el.options].slice(1).map(o=>o.value));
    assert.equal(ids.length,n);
    const panel=n===7?f.locator('#decisions'):host.locator('#compositionDecisions');
@@ -29,10 +30,28 @@ const assert=require('node:assert/strict');
     await jump.selectOption(id);
     if(n===7)await f.waitForFunction(id=>item.id===id,id);
     await panel.locator('details[open] .hit').first().waitFor({state:'attached'});
+    if(process.env.CAPTURE&&((n===4&&id==='13')||(n===19&&id==='7')))await panel.screenshot({path:process.env.CAPTURE+'/'+w+'-'+n+'.png',scale:'css'});
+    if(n===19&&id==='5'){
+     assert(await panel.locator('.map').isHidden());
+     await panel.locator('.dictation select').nth(1).selectOption('64');
+     await panel.locator('.dictation select').nth(2).selectOption('65');
+     await panel.locator('.dictation button').click();
+     assert(await panel.locator('.map').isHidden());
+     await panel.locator('.dictation select').nth(2).selectOption('62');
+     await panel.locator('.dictation button').click();
+     assert(await panel.locator('.map').isVisible())
+    }
+    if(n===4&&id==='13'){
+     await panel.locator('.variants button').last().click();
+     await panel.locator('.guide button').nth(2).click();
+     await panel.locator('.head').waitFor({state:'attached'});
+     assert.match(await panel.locator('.cue').textContent(),/Aire/);
+     await panel.locator('.transport button').nth(1).click()
+    }
     assert(await panel.evaluate(el=>{
      const ui=el.shadowRoot,d=ui.querySelector('details');
      for(const btn of ui.querySelectorAll('.variants button')){btn.click();if(!ui.querySelector('.hit')||d.scrollWidth>d.clientWidth+1)return false}
-     for(const btn of ui.querySelectorAll('.answers button')){btn.click();if(ui.querySelector('.answer').textContent.startsWith('✓'))return true}
+     for(const btn of ui.querySelectorAll('.answers button:not([data-repeat])')){btn.click();if(ui.querySelector('.answer').textContent.startsWith('✓'))return true}
      return false
     }),id);
    }
@@ -53,12 +72,21 @@ const assert=require('node:assert/strict');
     let total=0;
     for(const [id,u] of vdDecisions.units)for(const [i,o] of u.options.entries()){
      const score=vdDecisions.build(id,i,o.bpm,0,0);
+     if(o.guide){
+      const transposed=vdDecisions.build(id,i,o.bpm,7,0);
+      score.tracks.forEach((track,k)=>track.notes.forEach((note,j)=>{
+       const out=transposed.tracks[k].notes[j];
+       if(out.p!==note.p+(track.kind==='drum'?0:7)||out.s!==note.s||out.d!==note.d)throw Error('Transposition '+score.title)
+      }));
+      if(o.guide[0][0]!==0||o.guide.some(([t],j)=>t>=score.bars*16||(j&&t<=o.guide[j-1][0])))throw Error('Guide '+score.title)
+     }
      const pcm=await vdAcademyTools.previewTheory(score);
      if(pcm.some(c=>!c.every(Number.isFinite)||!c.some(Boolean)))throw Error(score.title);
      total++
     }
     return total
    });
+   assert.equal(count,68);
    console.log(count,'stereo renders');
    await jump.selectOption('83');
    const panel=host.locator('#compositionDecisions');
@@ -67,6 +95,15 @@ const assert=require('node:assert/strict');
    const after=await p.evaluate(()=>VigilioDAW.getProject());
    assert.equal(after.clips.length,JSON.parse(before).clips.length+4);
    assert.equal(after.clips.at(-1).scaleRoot,2);
+   if(await host.locator('#mini').innerText()==='+')await host.locator('#mini').click();
+   await host.locator('#arr').click();
+   await jump.locator('option[value="18"]').waitFor({state:'attached'});
+   await jump.selectOption('18');
+   await panel.locator('.variants button').last().click();
+   await panel.locator('.transport button').nth(2).click();await settle(p);
+   const inserted=await p.evaluate(()=>VigilioDAW.getProject());
+   assert.equal(inserted.clips.length,after.clips.length+4);
+   assert.equal(inserted.bpm,after.bpm);
    if(await host.locator('#mini').innerText()==='+')await host.locator('#mini').click();
    await host.locator('#one').click();
    await jump.locator('option[value=compuesto]').waitFor({state:'attached'});

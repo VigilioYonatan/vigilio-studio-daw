@@ -1,4 +1,4 @@
-/* Academy v300 */
+/* Academy v301 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -1104,7 +1104,7 @@ function levelReviews(){
   entries.push({id:codes[course]+'.'+l,title:'Resumen integral · '+levels[i]+' · '+part.length+' clases',
    project:finalTasks[course]+' '+['Describe un cambio audible.','Compara dos variantes y explica cuál eliges.','Resuelve un problema y comprueba el resultado en contexto.','Entrega una versión final y documenta los compromisos.'][i],
    items:part.map(({r,j})=>{
-    const u=course===1&&window.vdDecisions?.units.get(j+1);
+    const u=window.vdDecisions?.units.get(studyKey(course,j+1));
     return {title:r.title,goal:r.goal,example:r.listen||r.why,task:u?[r.task||r.challenge,'Taller · '+u.title,u.task].join(' '):r.task||r.challenge,quiz:r.quiz?.[0]}
    }),
    open:k=>choose(part[k].j),stop,
@@ -1115,12 +1115,15 @@ function levelReviews(){
  }
  window.vdReviewAccess($('reviews'),entries,stop)
 }
-function compositionStudy(i){
- const id=i+1;
+function studyKey(c,num){
+ return c===1?num:c===2?'arr:'+num:null
+}
+function mountStudy(i){
+ const owner=course,id=studyKey(owner,i+1);
  if(!window.vdDecisions?.units.has(id))return;
  const panel=document.createElement('div');
  panel.id='compositionDecisions';$('theory').prepend(panel);
- const active=()=>panel.isConnected&&!host.hidden&&course===1&&index===i;
+ const active=()=>panel.isConnected&&!host.hidden&&course===owner&&index===i;
  const finish=()=>{if(active()&&!host.classList.contains('small')&&!prefs.pin)$('mini').click()};
  const place=(score,bar=0)=>{if(active()){tools.insertTheory(score,bar);finish()}};
  decisionLab=window.vdDecisions.mount(panel,id,{
@@ -1178,7 +1181,7 @@ function choose(i,preview=false){
    review:()=>{$('mode').selectedIndex=3;$('mode').onchange()}});
  }
  decisionLab=null;
- if(course===1)compositionStudy(i);
+ if(course===1||course===2)mountStudy(i);
  if(course>=4&&course<=9&&theory){
   text('practiceText',row.steps.join('\n\n'));text('task',row.task);text('challenge',row.challenge);text('listen',row.listen);
   text('detail',course>=6?[row.prep?.note,row.listen,row.steps[2]].filter(Boolean).join('\n\n'):row.listen+'\n\nMaterial original para ampliar en tu propia sesión. Los valores y nombres de panel pueden variar.\n'+row.detail);
@@ -1196,14 +1199,22 @@ function choose(i,preview=false){
 function studies(items=[]){
  const menu=$('studyJump');
  menu.hidden=!items.length;
- menu.replaceChildren(new Option('Talleres prácticos · '+items.length,''),...items.map(([id,t])=>new Option(t,id)))
+ menu.replaceChildren(new Option('Talleres prácticos · '+items.length,''));
+ const groups=new Map();
+ for(const [id,title,group] of items){
+  if(group&&!groups.has(group)){
+   const section=document.createElement('optgroup');
+   section.label=group;groups.set(group,section);menu.append(section)
+  }
+  (groups.get(group)||menu).append(new Option(title,id))
+ }
 }
 $('studyJump').onchange=()=>{
  const value=$('studyJump').value;
  $('studyJump').value='';
  if(!value)return;
  if(routeFrame)return routeCommand('study',value);
- if(course!==1||!window.vdDecisions?.units.has(+value))return;
+ if(!window.vdDecisions?.units.has(studyKey(course,+value)))return;
  $('lesson').value=+value-1;
  choose(+value-1);
  const panel=$('compositionDecisions');
@@ -1218,7 +1229,14 @@ function list(preferred){
   if(mode===3?!prefs.stars[course+'-'+i]:$('level').value&&$('level').value!==r.level)return;
   menu.add(new Option((i+1)+' · '+r.title,i))
  });
- if(course===1&&window.vdDecisions)studies([...menu.options].map(o=>+o.value+1).filter(id=>vdDecisions.units.has(id)).map(id=>[id,id+' · '+vdDecisions.units.get(id).title]));
+ if((course===1||course===2)&&window.vdDecisions){
+  const rows=[];
+  for(const option of menu.options){
+   const num=+option.value+1,u=vdDecisions.units.get(studyKey(course,num));
+   if(u)rows.push([num,num+' · '+u.title,u.group||'Diseño de melodías y emociones'])
+  }
+  studies(rows)
+ }
  $('content').hidden=!menu.length;root.querySelector('footer').hidden=!menu.length;
  $('level').disabled=mode===3;
  if(!menu.length){score();decoded=[];clip=null;clearMark();$('video').open=false;menu.add(new Option('Usa ☆ Repasar para guardar una clase',''));stop();return}
@@ -1407,14 +1425,14 @@ function switchCourse(n,legacy=false,entry=''){
 }
 let decisionsReady;
 function requestCourse(n){
- if(n===1&&!window.vdDecisions){
+ if((n===1||n===2)&&!window.vdDecisions){
   decisionsReady??=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
    script.src='./academy-decisions.js';
    script.onload=script.onerror=()=>{
     script.remove();
     if(window.vdDecisions)resolve();
-    else{decisionsReady=null;reject(Error('No se pudieron abrir los talleres de composición.'))}
+    else{decisionsReady=null;reject(Error('No se pudieron abrir los talleres prácticos.'))}
    };
    document.head.append(script)
   });

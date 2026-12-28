@@ -13,7 +13,8 @@ description: Diseña, implementa y revisa clases interactivas de Vigilio Academy
 
 ## Talleres integrados y navegación
 
-- Conserva los identificadores, el progreso y la numeración. En teoría y composición usa `academy-decisions.js` para una práctica breve dentro de una clase afín. Comprueba el acceso desde Talleres prácticos y el repaso del nivel.
+- Conserva los identificadores, el progreso y la numeración. En teoría, composición y arreglo usa `academy-decisions.js` para una práctica breve dentro de una clase afín. Comprueba el acceso desde Talleres prácticos y el repaso del nivel.
+- En Composición usa el número estable de catálogo y en Arrangement la clave `arr:N`. Verifica que los dos cursos puedan compartir número sin mezclar respuestas. Mantén oculto el Piano Roll en el dictado hasta el intento y sincroniza las pistas de escucha con los compases del MIDI.
 - Compara una decisión por vez con ejemplos originales. Explica qué escuchar y por qué, permite experimentar y comprueba la respuesta. Al transportar, distingue los nombres de la guía del sonido actual. Valida el registro de todas las pistas y conserva Drums.
 - Mantén el catálogo por grupos, con iconos SVG locales, nombre accesible y botones de igual altura por fila. Prueba el panel compacto táctil y ampliado en `tools/test-academy-decisions.cjs` junto con audio, inserción y creación confirmada en 6/8.
 

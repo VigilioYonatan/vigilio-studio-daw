@@ -1,4 +1,4 @@
-/* Academy v300 */
+/* Academy v301 */
 // All positions in the workshop are zero-based bars of 4/4. Display starts at 1.
 window.vdArrange=function({box,row,index,prefs,key,tools,save,stop,context,finish,markStar}){
 
@@ -22,6 +22,8 @@ window.vdArrange=function({box,row,index,prefs,key,tools,save,stop,context,finis
     [10,12,16],[0,3,10,12,17],[0,1,3,6,genre===0?10:7,18],
     bars===32?[0,1,3,6,7,13]:[11,12,16],[1,3,11,17],[0,1,3,6,genre===0?10:8,9,18],[0,3,16,19]
    ][i];
+   // Buildup starts with Snare so the first guided removal is audible.
+   if(id===6&&i===1)ks.push(1);
    for(const k of ks){
     if(id===2&&k===10&&i>0)continue;
     if(id===7&&i===2&&k===6){add(6,s+.25,d-.25);continue}
