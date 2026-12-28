@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v318">
+<meta name="vigilio-release" content="v319">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -7166,10 +7166,14 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
        </select></label>
        <label class="vd-resource-profile"><span data-i18n="perf.cacheSize">Caché de sintes</span>
         <select id="vdRehearsalSize" aria-describedby="vdRehearsalHint">
+         <option value="auto">Auto · 64–256 MiB</option>
          <option value="64">64 MiB</option><option value="128">128 MiB</option>
          <option value="256">256 MiB</option><option value="512">512 MiB</option>
         </select>
        </label>
+       <label class="vd-resource-profile"><input id="vdAutoBacking" type="checkbox" checked aria-describedby="vdBackingHint">Protección automática de sintetizadores</label>
+       <p class="vd-resource-note" id="vdBackingHint">En arreglos densos, prepara acompañamientos compatibles antes de Play. La pista seleccionada y las armadas siguen en vivo. Puede tardar unos segundos.</p>
+       <output class="vd-resource-note" id="vdBackingStatus" aria-live="polite"></output>
        <label class="vd-resource-profile"><input id="vdCacheOnPlay" type="checkbox"><span data-i18n="perf.onPlay">Preparar antes de Play</span></label>
        <label class="vd-resource-profile" title="Prepara los clips desde el cursor si se solapan 48 o más voces de oscilador. En bucle se repite la misma toma, incluidas sus decisiones aleatorias.">
         <input id="vdDenseCache" type="checkbox">Alta carga · anticipo de sintes y loops (48 voces)
@@ -10907,7 +10911,8 @@ function scheduleVoiceAutomation(c,v,basePatch,routes,t0,dur,evalAtFn,flags={},p
  };
  // Resolve fixed transport destinations once per voice. Keep the exact
  // original modulation grid and use the general scheduler for complex filters.
- const batch=curves&&!v.bMod&&oscillatorJobs.every(j=>j.bank.block)&&
+ const batch=curves&&!v.bMod&&oscillatorJobs.every(j=>j.bank.block||
+  (v.p[j.o+'mode']===0&&j.bank.length&&j.bank.every(b=>b.gain?.gain&&!b.isGrainBus&&!b.isSample)))&&
   ['F1','F2'].every(f=>!targets.has(f+'cut')||!v.filt?.[f]||v.filt[f].filter.cutParam);
  if(batch){
   const lanes=[];
@@ -10917,7 +10922,19 @@ function scheduleVoiceAutomation(c,v,basePatch,routes,t0,dur,evalAtFn,flags={},p
    lanes.push({param,key,filter,lane,routes:routesByTarget.get(key)||noRoutes});
   }
   for(const f of ['F1','F2'])if(targets.has(f+'cut')&&v.filt?.[f])add(v.filt[f].filter.cutParam,f+'cut',true);
-  for(const j of oscillatorJobs)if(j.level)add(j.bank.block.gain,j.o+'level',false);
+  for(const {bank,o,level} of oscillatorJobs){
+   if(!level)continue;
+   if(bank.block){add(bank.block.gain,o+'level',false);continue;}
+   // All carriers use one modulated level. Keep the original gain formula and
+   // a separate Float32 curve for each pan spread, with no change in rate.
+   const outputs=bank.map(b=>{
+    const param=b.gain.gain,lane=acquireCurve(times.length);
+    curves.set(param,lane);
+    return {param,lane,spread:b.spread};
+   });
+   const key=o+'level',blendKey=o+'blend';
+   lanes.push({key,outputs,blend:modValue(blendKey,v.p,noRoutes,0,v.vel,v.n),routes:routesByTarget.get(key)||noRoutes});
+  }
   for(let i=0;i<times.length;i++){
    const elapsed=Math.max(0,times[i]-v.t);
    let lastLfo,raw;
@@ -10933,6 +10950,14 @@ function scheduleVoiceAutomation(c,v,basePatch,routes,t0,dur,evalAtFn,flags={},p
      const z=applyRouteRemap(lastLfo,raw,r[3]);
      value=clamp(v.p[key]+z*r[2]/100*(D[key].max-D[key].min),D[key].min,D[key].max);
     }else value=modValue(key,v.p,routes,elapsed,v.vel,v.n);
+    const outputs=lanes[j].outputs;
+    if(outputs){
+     for(let k=0;k<outputs.length;k++){
+      const out=outputs[k],gain=oscillatorVoiceGain(value,outputs.length,out.spread,lanes[j].blend);
+      out.lane[i]=Number.isFinite(gain)?gain:i?out.lane[i-1]:out.param.value;
+     }
+     continue;
+    }
     const sample=filter?clamp(cutoff(value),20,20000):value/100;
     lane[i]=Number.isFinite(sample)?sample:i?lane[i-1]:param.value;
    }
@@ -41698,12 +41723,16 @@ function freezeArrangementSignature(proj,tr,clips,rackPrint=false){
 // Optional listening cache, before the track mixer. No project assets, undo entries
 // or export data. Exact range match: seeking into a clip must re-trigger its notes.
 const rehearsalBuffers=new Map();
+let automaticBudget=64;
 function rehearsalBudget(){
  const value=Number($('vdRehearsalSize')?.value);
- return ([128,256,512].includes(value)?value:64)*1024*1024;
+ return ([64,128,256,512].includes(value)?value:automaticBudget)*1024*1024;
 }
 let rehearsalJob=null;
 function clearRehearsal(){
+ automaticBudget=64;
+ const status=$('vdBackingStatus');
+ if(status)status.textContent='';
  resetPhraseCache();
  cancelAhead();
  if(rehearsalJob)rehearsalJob.cancelled=true;
@@ -41719,6 +41748,7 @@ function rehearsalSignature(project,tr,c){
 function rehearsalFor(ctx,project,tr,c,lo,hi){
  const entry=rehearsalBuffers.get(c);
  if(UI.autoOff||!entry||entry.lo!==lo||entry.hi!==hi||entry.buffer.sampleRate!==ctx.sampleRate)return null;
+ if(entry.automatic&&(!$('vdAutoBacking').checked||liveSynthTrack(project,tr)||lowLatency))return null;
  if(entry.signature!==rehearsalSignature(project,tr,c)){
   rehearsalBuffers.delete(c);
   return null;
@@ -41866,28 +41896,66 @@ async function renderStemBatch(project,batch,rate,valid,live=false){
 }
 // Conservative preflight estimate, never steals a voice or changes a patch.
 // The count describes simultaneous MIDI notes × enabled oscillator copies.
-function denseSynthPass(project,start){
- const end=arrangementPassEnd(project,start),events=[];
+// Automatic backing is deliberately narrower than manual preparation. Do not
+// pin evolving takes, keyboard input, random phases or external control sources.
+function liveSynthTrack(project,tr){
+ return tr.arm||tr===project.tracks[UI.selTrack]||tr.id===window._vdGetLoadedSerumTrackId?.();
+}
+function stableBacking(project,tr,c){
+ if(liveSynthTrack(project,tr)||tr.instrumentRack||tr.midiRack||c.playMidiExpression||
+    c[layerRoute]||_midiFxSig(tr,c)!=='0'||c.notes.some(n=>n.prob!=null&&n.prob!==100))return false;
+ const state=project.serumStates[tr.id],p=state?.patch;
+ if(!p||!Array.isArray(state.fxChain)||state.fxChain.length||p.noiseOn||p.subOn||p.lab?.ops?.on||p.lab?.bus||p.modPatch?.on||
+    p.glide||p.matrixDetail===2||p.bModAMode||p._forceFm)return false;
+ for(const o of ['A','B','C'])if(p[o+'on']&&(p[o+'mode']||p[o+'wave']===5||
+   p[o+'rand']&&!p.engineSeed&&!renderSeed(project)||p.lab?.[o]?.free?.on))return false;
+ const routes=state.routes||[];
+ if(routes.some(r=>r&&!r[4]&&r[2]&&!/^(LFO[1-6]?|ENV[234]|VEL|NOTE)$/.test(r[0])))return false;
+ return !collectSerumClipAuto(tr,c.start,c.len,p,routes,project,tr.id).hasAny;
+}
+function backingPlan(project,start,end){
+ if(lowLatency||playbackPressure()||project.tempoMap?.length||
+    project.tracks.filter(t=>t.kind==='serum'&&!t.mute&&!t.frozen).length<8)return null;
+ const audible=computeAllTrackAudibility(project,{isSession:false});
+ if(!denseSynthPass(project,start,96,audible))return null;
+ const candidates=rehearsalCandidates(project,start,end).filter(({track,clip})=>{
+  const route=audible[clip.track];
+  return (route?.dryAudible||route?.returnsAudible)&&stableBacking(project,track,clip);
+ });
+ if(!candidates.length)return null;
+ return candidates;
+}
+function denseSynthPass(project,start,threshold=48,audible=null){
+ const end=arrangementPassEnd(project,start),events=new Map(),costs=new Map();
  for(const c of project.clips){
   if(c.start>=end||c.start+c.len<=start||c.muted||c.arrMuted||c.sessionOnly||c.kind!=='midi')continue;
+  if(audible&&!audible[c.track]?.dryAudible&&!audible[c.track]?.returnsAudible)continue;
   const tr=project.tracks[c.track];
   if(tr?.kind!=='serum'||tr.frozen||tr.mute)continue;
   const p=project.serumStates[tr.id]?.patch;
   if(!p)continue;
-  const linked=VigilioDesign.effective(p);
-  const cost=['A','B','C'].reduce((n,o)=>n+(p[o+'on']?linked[o+'uni']||1:0),0);
+  let cost=costs.get(p);
+  if(cost===undefined){
+   const linked=VigilioDesign.effective(p);
+   cost=['A','B','C'].reduce((n,o)=>n+(p[o+'on']?linked[o+'uni']||1:0),0);
+   costs.set(p,cost);
+  }
   if(!cost)continue;
   const steps=(c.tsNum>0&&c.tsDen>0?getClipTimeSigMetrics(c,project):getTimeSigMetrics(project)).stepsPerBar;
   for(const note of c.notes||[]){
    if(note.muted)continue;
    const t=c.start+note.s/steps,lo=Math.max(start,t),hi=Math.min(end,c.start+c.len,t+note.d/steps);
    if(hi<=lo)continue;
-   events.push([lo,cost],[hi,-cost]);
+   // Combine simultaneous starts and ends. Half-open notes never overlap
+   // their immediate successors, independent of the order of the clips.
+   events.set(lo,(events.get(lo)||0)+cost);
+   events.set(hi,(events.get(hi)||0)-cost);
+   if(events.get(lo)>=threshold)return true;
   }
  }
- events.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+
  let total=0;
- return events.some(e=>(total+=e[1])>=48);
+ return Array.from(events.keys()).sort((a,b)=>a-b).some(t=>(total+=events.get(t))>=threshold);
 }
 // Render bounded batches of future pre-insert stems. Never wait for
 // this work in the scheduler. A missed deadline uses the normal synth path.
@@ -41895,14 +41963,15 @@ let aheadJob=null;
 function cancelAhead(){
  if(aheadJob){clearTimeout(aheadJob.timer);aheadJob=null;}
 }
-function warmAhead(project,ctx,start,end,gen){
+function warmAhead(project,ctx,start,end,gen,automatic=false){
  cancelAhead();
  if(navigator.hardwareConcurrency<4||diskListening||playbackState.recording||recStarting)return;
  const job=aheadJob={timer:0},rate=ctx.sampleRate,stats=window.__vdPerfStats;
  const epoch=_vdEditEpoch,loop=project.loopOn?[project.loopStart,project.loopEnd]:null;
  const protectedUntil=loop?barToSec(loop[0],project)+8:0;
- const valid=()=>aheadJob===job&&epoch===_vdEditEpoch&&!!loop===!!project.loopOn&&(!loop||loop[0]===project.loopStart&&loop[1]===project.loopEnd)&&gen===_playGen&&P===project&&playbackState.playing&&!playbackState.sessionMode&&!playbackState.recording&&!recStarting&&!UI.autoOff&&!diskListening&&$('vdDenseCache').checked;
+ const valid=()=>aheadJob===job&&epoch===_vdEditEpoch&&!!loop===!!project.loopOn&&(!loop||loop[0]===project.loopStart&&loop[1]===project.loopEnd)&&gen===_playGen&&P===project&&playbackState.playing&&!playbackState.sessionMode&&!playbackState.recording&&!recStarting&&!UI.autoOff&&!diskListening&&(automatic?$('vdAutoBacking').checked:$('vdDenseCache').checked);
  const todo=rehearsalCandidates(project,start,end).filter(x=>!rehearsalFor(ctx,project,x.track,x.clip,x.lo,x.hi));
+ const audible=automatic?computeAllTrackAudibility(project,{isSession:false}):null;
  let renderRatio=.4;
  let pos=0,miss=ctx.playbackStats?.underrunDuration||0;
  let clock=observeAudioClock(null,ctx,gen,performance.now());
@@ -41932,6 +42001,10 @@ function warmAhead(project,ctx,start,end,gen){
   const batch=[],limit=renderRatio>.8?1:renderLanes(true)*(blockProject(project)?2:1);
   while(pos<todo.length&&batch.length<limit&&rehearsalBuffers.size+batch.length<512){
    const item=todo[pos],bytes=Math.ceil(rate*(item.duration+4))*8;
+   if(automatic){
+    const a=audible[item.clip.track];
+    if(!(a?.dryAudible||a?.returnsAudible)||!stableBacking(project,item.track,item.clip)){pos++;continue;}
+   }
    if(bytes>left||barToSec(item.lo,project)>now+horizon)break;
    pos++;
    const sig=rehearsalSignature(project,item.track,item.clip);
@@ -41947,7 +42020,7 @@ function warmAhead(project,ctx,start,end,gen){
    for(const [i,buffer] of buffers.entries()){
     const {item:{clip,track,lo,hi},sig}=batch[i];
     if(!buffer||project.tracks[clip.track]!==track||!project.clips.includes(clip)||sig!==rehearsalSignature(project,track,clip)||barToSec(lo,project)<=deadline)continue;
-    rehearsalBuffers.set(clip,{lo,hi,signature:sig,buffer,rolling:true});
+    rehearsalBuffers.set(clip,{lo,hi,signature:sig,buffer,rolling:true,automatic});
     stats.aheadReady=(stats.aheadReady||0)+1;checkPlaybackCache();
    }
   }
@@ -41956,14 +42029,19 @@ function warmAhead(project,ctx,start,end,gen){
  const run=()=>runOne().catch(()=>{stats.aheadErrors=(stats.aheadErrors||0)+1;if(aheadJob===job)cancelAhead();});
  again(450);
 }
-async function prepareRehearsal(refresh,from=playbackState.posBar,onPlay=false,rolling=false){
+async function prepareRehearsal(refresh,from=playbackState.posBar,onPlay=false,rolling=false,backing=null){
  if(rehearsalJob||playbackState.playing||(playbackState.preparing&&!onPlay)||playbackState.recording||recStarting||diskListening)return;
  syncCurrentTrackSerum();
  const project=P,gen=_playGen;
  const start=from,end=arrangementPassEnd(project,start);
- const candidates=rehearsalCandidates(project,start,end);
+ const candidates=backing||rehearsalCandidates(project,start,end);
  if(!candidates.length)return onPlay?undefined:toast(window.vdT('perf.noCache'));
  const rate=window.vdGetMasterCtx().sampleRate;
+ if($('vdRehearsalSize').value==='auto'){
+  const estimate=estimateRehearsal(project,start,rate,false,candidates);
+  const max=navigator.deviceMemory&&navigator.deviceMemory<=4?128:256;
+  automaticBudget=Math.min(max,estimate.size||256);
+ }
  const byId=new Map();
  for(const [c,e] of rehearsalBuffers)if(c.id)byId.set(c.id,e);
  const budget=rehearsalBudget();
@@ -42020,7 +42098,7 @@ async function prepareRehearsal(refresh,from=playbackState.posBar,onPlay=false,r
    for(const [i,buffer] of buffers.entries()){
     const {clip,track,lo,hi,signature}=batch[i];
     if(!buffer||project.tracks[clip.track]!==track||!project.clips.includes(clip)||signature!==rehearsalSignature(project,track,clip))continue;
-    rehearsalBuffers.set(clip,{lo,hi,signature,buffer,rolling});
+    rehearsalBuffers.set(clip,{lo,hi,signature,buffer,rolling,automatic:!!backing});
     remaining-=audioBufferBytes(buffer);checkPlaybackCache();
    }
    token.done=cursor+reuse.size;
@@ -42431,7 +42509,11 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
       const local=whole?api.graphFor(ctx,patch,[],{transport:true,destination:input}):null;
       if(local)local.out.gain.value=api.serumOutputGain(patch,true);
       const v=api.voice(ctx,local??(input?{transport:true,input}:liveSg),patch,routes,n.p,n.v,t0,dur,n.p,false,plan.targets,proj.voiceEngine!=='legacy'&&!offline&&!expr&&!plan.pitchBend&&!plan.external);
-      if(plan.hasAny&&v)api.scheduleVoiceAutomation(ctx,v,v.p,routes,t0,dur,tSec=>evalAt(tToBar(tSec)),flags,plan);
+      if(plan.hasAny&&v){
+       const begin=offline?0:performance.now();
+       api.scheduleVoiceAutomation(ctx,v,v.p,routes,t0,dur,tSec=>evalAt(tToBar(tSec)),flags,plan);
+       if(!offline)VigilioRuntime.cost('Preparación de modulación',performance.now()-begin);
+      }
       if(local){
        // Keep the output path alive for its final latency and tail.
        v.endTime+=local.tailSeconds;
@@ -44551,16 +44633,25 @@ async function startPlayback(fromBar=null,opts={}){
  playbackState.preparing=true;
  updateTransportButtons();
  const ctx=window.vdGetMasterCtx();
- // Explicitly opt in: a cached take can pin random choices. Never delay
- // a seek, preview, recording or Session launch with offline work.
- const dense=!diskListening&&!preview&&!opts.seek&&!recStarting&&!playbackState.recording&&!UI.autoOff&&$('vdDenseCache').checked&&denseSynthPass(P,stBar);
- const rolling=dense&&rollingAllowed(P,stBar,endBar);
+ // Keep random takes opt-in. Never delay a seek, preview, recording or Session launch.
+ const manual=$('vdCacheOnPlay').checked||$('vdDenseCache').checked;
+ const eligible=!diskListening&&!preview&&!opts.seek&&!recStarting&&!playbackState.recording&&!UI.autoOff;
+ const dense=eligible&&$('vdDenseCache').checked&&denseSynthPass(P,stBar);
+ let backing=null;
+ if(eligible&&!manual&&$('vdAutoBacking').checked&&!Array.from(rehearsalBuffers.values()).some(e=>!e.automatic)){
+  try{backing=backingPlan(P,stBar,endBar);}
+  catch(error){console.warn('Automatic preparation skipped',error);}
+ }
+ const rolling=!!(dense||backing)&&rollingAllowed(P,stBar,endBar);
+ const status=$('vdBackingStatus');
+ status.textContent=backing?'Preparando acompañamiento · '+backing.length+' clips compatibles…':'';
  const afterSeek=opts.seek&&!preview&&$('vdDenseCache').checked&&rollingAllowed(P,stBar,endBar)&&!UI.autoOff;
- if(dense||!diskListening&&!preview&&!opts.seek&&!recStarting&&!playbackState.recording&&!UI.autoOff&&$('vdCacheOnPlay').checked){
-  try{await prepareRehearsal(()=>updatePlaybackResourceStatus?.(),stBar,true,rolling);}
+ if(backing||dense||eligible&&$('vdCacheOnPlay').checked){
+  try{await prepareRehearsal(()=>updatePlaybackResourceStatus?.(),stBar,true,rolling,backing);}
   catch(error){if(myGen===_playGen)toast(window.vdT('perf.noCache')+' · '+error.message);}
   if(myGen!==_playGen)return;
  }
+ if(backing)status.textContent='Inicio · '+rehearsalBuffers.size+' de '+backing.length+' clips compatibles preparados. Los demás se calculan en vivo.';
  if(blockProject(P)||P.voiceEngine!=='legacy'&&$('vdPolyWorklet').checked){await VigilioVoices.prepare(ctx);if(myGen!==_playGen)return;}
  const prep=await prepareTransportStart(ctx,preview?.isolated?clipPreviewProject(preview):P,stBar,prepEndBar,myGen,{isSession:false,audibleOnly:true,passStartBar:stBar,passEndBar:endBar});
  if(!prep||myGen!==_playGen)return;
@@ -44635,7 +44726,7 @@ async function startPlayback(fromBar=null,opts={}){
    cancelAhead();
    const pending=aheadJob={timer:0};
    pending.timer=setTimeout(()=>{
-    if(aheadJob===pending&&myGen===_playGen&&playbackState.playing)warmAhead(project,ctx,sB,eB,myGen);
+    if(aheadJob===pending&&myGen===_playGen&&playbackState.playing)warmAhead(project,ctx,sB,eB,myGen,!!backing);
    },Math.max(0,(when-ctx.currentTime)*1000));
   }
   if(!loopPass&&prep.metrics){
@@ -44673,7 +44764,7 @@ async function startPlayback(fromBar=null,opts={}){
  schedulePass(stBar,endBar,firstWhen);
  if(myGen!==_playGen)return;
  updateTransportButtons();
- if(rolling||afterSeek)warmAhead(P,ctx,stBar,endBar,myGen);
+ if(rolling||afterSeek)warmAhead(P,ctx,stBar,endBar,myGen,!!backing);
  startSynthAutomationClock(ctx);
  tickPlayhead();
 }
@@ -67296,6 +67387,16 @@ function wirePlaybackResources(){
  const dot=$('vdResourceDot'), uiDetail=$('vdResourceUiDetail'), ramDetail=$('vdResourceRamDetail');
  const pcm=$('vdResourcePcm'), buffersValue=$('vdResourceBuffer'), audio=$('vdResourceAudio'), profile=$('vdPlaybackProfile'), hint=$('vdResourceProfileHint');
  const rehearsal=$('vdRehearsal');
+ const backingSwitch=$('vdAutoBacking');
+ try{backingSwitch.checked=localStorage.getItem('vdAutoBacking')!=='off'}catch{}
+ backingSwitch.onchange=()=>{
+  try{localStorage.setItem('vdAutoBacking',backingSwitch.checked?'on':'off')}catch{}
+  if(!backingSwitch.checked){
+   for(const [key,item] of rehearsalBuffers)if(item.automatic)rehearsalBuffers.delete(key);
+   $('vdBackingStatus').textContent='';
+  }
+  updatePlaybackResourceStatus?.();
+ };
  for(const [id,other] of [['vdDenseCache','vdCacheOnPlay'],['vdCacheOnPlay','vdDenseCache']]){
   $(id).addEventListener('change',()=>{if($(id).checked)$(other).checked=false;});
  }
@@ -67556,6 +67657,7 @@ function wirePlaybackResources(){
   if(usage.pressure)checkPlaybackCache();
   let preparedBytes=0;
   for(const {buffer} of rehearsalBuffers.values())preparedBytes+=audioBufferBytes(buffer);
+  backingSwitch.disabled=!!(playbackState.preparing||playbackState.playing||recStarting||playbackState.recording||rehearsalJob||diskListening);
   $('vdRehearsalSize').disabled=!!rehearsalJob||rehearsalBuffers.size>0;
   $('vdMixListenOpen').disabled=!!(playbackState.recording||recStarting||playbackState.preparing||rehearsalJob||diskListening);
   const stats=window.__vdPerfStats;

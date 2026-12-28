@@ -25,7 +25,7 @@ const fs=require('node:fs');
   await p.reload();
   await p.waitForFunction(()=>window.__vdIdbRestored&&window.measureDAW);
   await p.waitForTimeout(400);
-  const stats=await p.evaluate(async ({processOverride,live,seconds,active,raw,profile,flat,dense,monitorMix,controlSeconds,independent,inserts,backend})=>{
+  const stats=await p.evaluate(async ({processOverride,live,seconds,active,raw,automatic,profile,flat,dense,monitorMix,controlSeconds,independent,inserts,backend})=>{
    const a=measureDAW,P=a.P;
    const check=(v,m)=>{if(!v)throw Error(m);};
    if(dense)check(!raw&&active>=16,'VD_DENSE needs at least 16 active tracks with preparation enabled');
@@ -103,7 +103,9 @@ const fs=require('node:fs');
      mode.dispatchEvent(new Event('change'));
     }
     const ctx=vdGetMasterCtx(),size=document.querySelector('#vdRehearsalSize');
-    if(size)size.value='256';
+    if(size&&!automatic)size.value='256';
+    const protection=document.querySelector('#vdAutoBacking');
+    if(protection)protection.checked=automatic;
     const before=window.__vdPerfStats.rehearsalHits||0;
     if(controlSeconds){
      // Same context and buffer size, no project audio. Check clock drift and
@@ -157,12 +159,13 @@ const fs=require('node:fs');
     if(dense){
      document.querySelector('#vdDenseCache').checked=true;
      await app.startPlayback(0);
-    }else if(!raw)await a.prepareRehearsal(()=>{});
+    }else if(automatic)await app.startPlayback(0);
+    else if(!raw)await a.prepareRehearsal(()=>{});
     stats.prepared=a.rehearsalBuffers.size;
     stats.prepareMs=Math.round(performance.now()-t);
     stats.pcmMiB=+[...a.rehearsalBuffers.values()].reduce((sum,e)=>sum+e.buffer.length*8/1048576,0).toFixed(2);
     check(stats.pcmMiB<=256,'cache budget');
-    if(!dense)await app.startPlayback(0);
+    if(!dense&&!automatic)await app.startPlayback(0);
     await new Promise(done=>setTimeout(done,400));
     const cpuBefore=await window.vdTestCpu?.();
     const old=ctx.playbackStats?.underrunDuration,wall=performance.now(),at=ctx.currentTime;
@@ -250,13 +253,13 @@ const fs=require('node:fs');
     app.stopPlayback();a.clearRehearsal();
     if((backend==='accelerated'||backend==='zdf')&&raw&&!processOverride)check(stats.tonal>0,'accelerated path never reached');
     if(!processOverride){
-     check(raw?stats.hits===0:stats.prepared===active&&stats.hits>=active,'cache mismatch '+JSON.stringify(stats));
+     check(automatic?stats.prepared>=active-2&&stats.hits>=stats.prepared:raw?stats.hits===0:stats.prepared===active&&stats.hits>=active,'cache mismatch '+JSON.stringify(stats));
      check(stats.maxMixers===1,'unexpected mixer overlap '+JSON.stringify(stats));
      check(stats.maxParked===128-active,'idle strip count '+JSON.stringify(stats));
      if(!raw){
       check(stats.maxFinishedSources<=2,'finished sources grew across loops');
       // The last pass may still be scheduling at the measurement boundary.
-      check(stats.hits>=active*started&&stats.hits<=active*(stats.reused+1),'unexpected number of scheduled clips '+JSON.stringify(stats));
+      check(stats.hits>=stats.prepared*started&&stats.hits<=stats.prepared*(stats.reused+1),'unexpected number of scheduled clips '+JSON.stringify(stats));
      }
      if(stats.audioMs>4500)check(stats.reused>0,'loop mixer not reused');
     }
@@ -266,7 +269,7 @@ const fs=require('node:fs');
    monitorMix:process.env.VD_MONITOR_MIX==='1',backend:process.env.VD_ENGINE||'auto',independent:process.env.VD_UNIQUE==='1',inserts:process.env.VD_CHAIN?process.env.VD_CHAIN.split(','):process.env.VD_INSERTS==='1',
    controlSeconds:Math.max(0,Number(process.env.VD_CONTROL_SECONDS)||0),
    seconds:Math.max(1,Number(process.env.VD_SECONDS)||2.5),active:Math.min(128,Math.max(1,Number(process.env.VD_ACTIVE)||128)),
-   flat:process.env.VD_FLAT_EQ==='1',profile:process.env.VD_PROFILE||'',dense:process.env.VD_DENSE==='1',raw:process.env.VD_LIVE_SYNTH==='1'});
+   flat:process.env.VD_FLAT_EQ==='1',profile:process.env.VD_PROFILE||'',dense:process.env.VD_DENSE==='1',automatic:process.env.VD_AUTO_BACKING==='1',raw:process.env.VD_LIVE_SYNTH==='1'});
   console.log(stats);
   if(process.env.VD_SECONDS>=900&&process.env.VD_LARGE==='1'){
    const requested=Number(process.env.VD_SECONDS);

@@ -105,6 +105,7 @@ function clockInRange(point){
    }
    document.querySelector('#vdRehearsalSize').value=n>160?'512':'256';
    document.querySelector('#vdCacheOnPlay').checked=false;
+   if(live&&document.querySelector('#vdAutoBacking'))document.querySelector('#vdAutoBacking').checked=false;
    document.querySelector('#vdDenseCache').checked=!live;
    const ctx=vdGetMasterCtx(),start=performance.now();
    await d.startPlayback(0);
