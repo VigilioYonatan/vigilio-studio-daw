@@ -1,4 +1,4 @@
-/* Academy v298 */
+/* Academy v299 */
 // Shared level recap. The lessons, goals and checks come from the active catalogue.
 window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop}){
  const key='vigilio.review.1.'+id;
