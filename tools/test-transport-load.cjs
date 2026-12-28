@@ -50,7 +50,7 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
    });
   }
   const baseline=process.env.VD_BASELINE_HTML?await load(fs.readFileSync(process.env.VD_BASELINE_HTML,'utf8'),''):null;
-  const actual=await load(current,'connectStripEq,readWavBlocks,prepareRehearsal,rehearsalBuffers,clearRehearsal,liveMixerPasses,loopMixerKey,playbackCacheUsage,setupCosts,renderMixer,stopArrangementTrackSources,scheduleTrackLiveReentry,vdLibrarySyncPlayback,_stretchCache,TransportEventQueue,pumpTransportEvents,get gen(){return _playGen}');
+  const actual=await load(current,'connectStripEq,readWavBlocks,prepareRehearsal,rehearsalBuffers,clearRehearsal,liveMixerPasses,loopMixerKey,playbackCacheUsage,setupCosts,renderMixer,stopArrangementTrackSources,scheduleTrackLiveReentry,vdLibrarySyncPlayback,_stretchCache,TransportEventQueue,pumpTransportEvents,resumeDiskJob,clearArrangementPassJobs,recordGraphicCost,newTransportMetrics,get metrics(){return transportMetrics},get gen(){return _playGen}');
   if(baseline){
    assert.equal(actual.length,baseline.length);
    for(const [ch,data] of actual.entries()){
@@ -142,6 +142,30 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
    clock.currentTime=5;
    qa.pumpTransportEvents(clock,queue,qa.gen);
    if(state.stableArrangementBudget>=.33)throw Error('did not relax');
+   state.lastPressureAt=state.lastRelaxAt=-Infinity;
+   const metrics=qa.newTransportMetrics();
+   for(let i=0;i<30;i++)qa.recordGraphicCost(metrics,22,i*100);
+   if(metrics.interval!==96)throw Error('graphic pressure');
+   for(let i=0;i<70;i++)qa.recordGraphicCost(metrics,1,4000+i*150);
+   if(metrics.interval!==32)throw Error('graphic recovery');
+   const pass={pending:queue,nextWhen:20},received=[];
+   const wakes=qa.metrics.wakes;
+   function job(i){
+    return {events:{next(block){if(block!==true)throw Error("lost disk block");received.push(i);return {done:true}},return(){received.push(-i)}}};
+   }
+   for(let i=1;i<=8;i++)qa.resumeDiskJob(clock,pass,job(i),{at:5.1,ready:Promise.resolve(true)},qa.gen);
+   await Promise.resolve();await Promise.resolve();
+   if(qa.metrics.wakes-wakes!==1||received.join()!=='1,2,3,4,5,6,7,8')throw Error('concurrent disk events');
+   qa.resumeDiskJob(clock,pass,job(9),{at:5.1,ready:Promise.resolve(true)},qa.gen);
+   qa.resumeDiskJob(clock,pass,job(10),{at:5.1,ready:Promise.reject(Error('retired read'))},qa.gen);
+   qa.clearArrangementPassJobs(pass);
+   await Promise.resolve();await Promise.resolve();
+   if(received.slice(8).join()!=='-9,-10'||pass.reading.size||queue.length||!state.playing)throw Error('retired disk events');
+   state.lastNearAt=-Infinity;
+   const budget=state.stableArrangementBudget;
+   queue.push({time:5.02,awaitingAudioTime:true,events:[].values()});
+   qa.pumpTransportEvents(clock,queue,qa.gen);
+   if(state.stableArrangementBudget<=budget||!qa.metrics.near)throw Error('near deadline');
    state.lastPressureAt=state.lastRelaxAt=-Infinity;
    if(!strips[3].parked)throw Error('inactive leaf connected');
    const inN=strips[3].inN;

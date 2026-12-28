@@ -10,7 +10,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('n
   const p=await openStudio(browser,1480,880,false);
   p.on('console',m=>{if(m.text().startsWith('health '))console.log(m.text())});
   const src=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8').replace('window.VigilioDAW={',
-   'window.probe={currentPrints,stopPlayback,timedAcousticVoices,freezeJobs,barToSec,playbackState,liveMixerPasses,liveSerumClips,_vdLiveVoiceCtxMap,active:()=>activePlaybackProfile};window.VigilioDAW={');
+   'window.probe={get metrics(){return transportMetrics},currentPrints,stopPlayback,timedAcousticVoices,freezeJobs,barToSec,playbackState,liveMixerPasses,liveSerumClips,_vdLiveVoiceCtxMap,active:()=>activePlaybackProfile};window.VigilioDAW={');
   await p.route('http://127.0.0.1/',r=>r.fulfill({contentType:'text/html;charset=utf-8',body:src}));
   await p.reload();
   await p.waitForFunction(()=>window.probe&&window.__vdIdbRestored);
@@ -77,7 +77,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('n
     }while(performance.now()-start<seconds*1000);
    }finally{q.stopPlayback()}
    await new Promise(resolve=>setTimeout(resolve,1400));
-   return {profile:q.active(),sr:ctx.sampleRate,baseMs:ctx.baseLatency*1000,startup,maxSlip,stereo,maxVoices,last,after:counts()};
+   return {metrics:q.metrics,profile:q.active(),sr:ctx.sampleRate,baseMs:ctx.baseLatency*1000,startup,maxSlip,stereo,maxVoices,last,after:counts()};
   },seconds);
   const endHeap=await retained();
   console.log(JSON.stringify({report,startHeap,endHeap}));

@@ -1,4 +1,4 @@
-/* Vigilio Session v309 */
+/* Vigilio Session v318 */
 'use strict';
 window.VigilioSession=(()=>{
  // JSON-compatible immutable pages. Never trust identity: legacy tools mutate notes in place.

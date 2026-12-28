@@ -2,7 +2,7 @@ const path=require('node:path'),fs=require('node:fs'),{chromium,openStudio,error
 (async()=>{const b=await chromium.launch({args:['--mute-audio','--autoplay-policy=no-user-gesture-required']});
 try{
 const p=await openStudio(b,1440,900,false);p.on('pageerror',e=>console.log(e.stack));
-const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8').replace('window.VigilioDAW={','window.qa={get P(){return P},rehearsalBuffers,startOfflineRender,renderRehearsalClip,rehearsalCandidates,renderStemBatch,connectDeviceChain,makeDefaultDevice,mountSatFilters};window.VigilioDAW={');
+const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8').replace('window.VigilioDAW={','window.qa={get P(){return P},clearRehearsal,rehearsalBuffers,startOfflineRender,renderRehearsalClip,rehearsalCandidates,renderStemBatch,connectDeviceChain,makeDefaultDevice,mountSatFilters};window.VigilioDAW={');
 await p.route('http://127.0.0.1/',r=>r.fulfill({contentType:'text/html;charset=utf-8',body:html}));await p.reload();await p.waitForFunction(()=>window.__vdIdbRestored&&window.qa);await settle(p);await p.locator('dialog[open]').evaluateAll(ds=>ds.forEach(d=>d.close()));
 
 console.log(await p.evaluate(async()=>{
@@ -76,14 +76,17 @@ console.log(await p.evaluate(async()=>{
   P.tracks[0].devices.push(qa.makeDefaultDevice('sat'));
   document.querySelector('#vdEstimateCache').click();
   check(document.querySelector('#vdCacheAdvice').textContent.includes('1 Saturator'),'insert forecast');
-  await VigilioDAW.startPlayback(0);
-  try{
-   check(!qa.rehearsalBuffers.size,'rendered outside initial horizon');
-   const start=performance.now();
-   while(!qa.rehearsalBuffers.size&&performance.now()-start<7500)await new Promise(done=>setTimeout(done,100));
-   ahead=qa.rehearsalBuffers.size;
-   check(ahead>0&&[...qa.rehearsalBuffers.values()].every(e=>e.rolling),'missing lookahead');
-  }finally{VigilioDAW.stopPlayback();}
+  for(const loop of [false,true]){
+   P.loopOn=loop;P.loopStart=0;P.loopEnd=8;qa.clearRehearsal();
+   await VigilioDAW.startPlayback(0);
+   try{
+    check(!qa.rehearsalBuffers.size,'rendered outside initial horizon');
+    const start=performance.now();
+    while(!qa.rehearsalBuffers.size&&performance.now()-start<7500)await new Promise(done=>setTimeout(done,100));
+    ahead=qa.rehearsalBuffers.size;
+    check(ahead>0&&[...qa.rehearsalBuffers.values()].every(e=>e.rolling),'missing lookahead');
+   }finally{VigilioDAW.stopPlayback();}
+  }
  }
  return {max,satError,ahead};
 }));

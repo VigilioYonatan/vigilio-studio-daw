@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v309">
+<meta name="vigilio-release" content="v318">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -7118,6 +7118,9 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
         <dt data-i18n="perf.buffer">Caché de audio</dt><dd id="vdResourceBuffer">—</dd>
         <dt data-i18n="perf.schedule">Programación de audio</dt><dd id="vdResourceAudio">—</dd>
         <dt>Fuentes activas / eventos tarde</dt><dd id="vdResourceEvents">—</dd>
+        <dt title="Eventos con 30 ms o menos de margen / mayor atraso superior a 20 ms">Margen justo / atraso máximo</dt><dd id="vdEventLead">—</dd>
+        <dt title="Tiempo medio de dibujo y separación entre actualizaciones de dispositivos">Gráficos · coste / intervalo</dt><dd id="vdGraphCost">—</dd>
+        <dt title="Bloques listos / reanudaciones del programador">Disco · lecturas / tandas</dt><dd id="vdDiskWakes">—</dd>
         <dt>Latencia base / salida · PDC máx.</dt><dd id="vdResourceLatency">—</dd>
         <dt data-i18n="perf.cuts">Cortes · últimos 5 s / total</dt><dd id="vdResourceCuts">—</dd>
         <dt title="Tiempo del contexto menos tiempo transcurrido. Incluye variación del búfer y posibles suspensiones.">Reloj de audio · diferencia</dt><dd id="vdClockDelta">—</dd>
@@ -7148,7 +7151,9 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
        <details id="vdAudioLoad">
         <summary data-i18n="perf.load">Carga de instrumentos</summary>
         <p id="vdLoadReason" class="vd-resource-note"></p>
-        <div id="vdLoadRows"></div>
+        <div id="vdLoadRows" style="max-height:235px;overflow:auto"></div>
+        <p id="vdLoadStats" class="vd-resource-note"></p>
+        <details><summary>Historial · 30 s</summary><div id="vdLoadHistory" style="white-space:pre-line;max-height:120px;overflow:auto"></div></details>
         <div id="vdBatch" hidden>
          <p id="vdBatchInfo" class="vd-resource-note" aria-live="polite"></p>
          <button type="button" id="vdSmartFreeze" aria-describedby="vdBatchInfo">Smart Freeze</button>
@@ -7167,7 +7172,7 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
        </label>
        <label class="vd-resource-profile"><input id="vdCacheOnPlay" type="checkbox"><span data-i18n="perf.onPlay">Preparar antes de Play</span></label>
        <label class="vd-resource-profile" title="Prepara los clips desde el cursor si se solapan 48 o más voces de oscilador. En bucle se repite la misma toma, incluidas sus decisiones aleatorias.">
-        <input id="vdDenseCache" type="checkbox">Alta carga · anticipo de sintes (48 voces)
+        <input id="vdDenseCache" type="checkbox">Alta carga · anticipo de sintes y loops (48 voces)
        </label>
        <label class="vd-resource-profile">Motor Synth · proyecto
         <select id="vdSynthBackend" aria-describedby="vdSynthBackendHint">
@@ -22900,11 +22905,11 @@ function neutralEqStage(b){
 }
 // Preserve the position of a silent band even when the first edit is an
 // automation binding. Never disconnect a previously sounding filter tail.
-function staticEqStages(ctx,input,output,bands){
- const nodes=bands.map((b,bi)=>({bi,bf:null,dyn:null}));
+function staticEqStages(ctx,input,output,bands,offset=0){
+ const nodes=bands.map((b,i)=>({bi:i+offset,bf:null,dyn:null}));
  let last=input;
  for(const entry of nodes){
-  const b=bands[entry.bi];
+  const b=bands[entry.bi-offset];
   if(neutralEqStage(b))continue;
   const bf=entry.bf=ctx.createBiquadFilter();
   setEqBandFilter(bf,b);last.connect(bf);last=bf;
@@ -22913,8 +22918,8 @@ function staticEqStages(ctx,input,output,bands){
  for(const entry of nodes)if(!entry.bf)entry.mount=b=>{
   if(entry.bf)return entry.bf;
   let prev=input,next=output;
-  for(let i=entry.bi-1;i>=0;i--)if(nodes[i].bf){prev=nodes[i].bf;break}
-  for(let i=entry.bi+1;i<nodes.length;i++)if(nodes[i].bf){next=nodes[i].bf;break}
+  for(let i=entry.bi-offset-1;i>=0;i--)if(nodes[i].bf){prev=nodes[i].bf;break}
+  for(let i=entry.bi-offset+1;i<nodes.length;i++)if(nodes[i].bf){next=nodes[i].bf;break}
   const bf=ctx.createBiquadFilter();
   setEqBandFilter(bf,{...b,g:0});
   prev.disconnect(next);prev.connect(bf).connect(next);
@@ -23237,15 +23242,18 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,stageStart=0,au
     }else if(devMap)tracked.push([d.id,{type:'eq8',nodes:fMap,agG}]);
    }else{
     const agG=ctx.createGain(); agG.gain.value=calcEqAutoGainLin(p,ctx.sampleRate);
-    const lazy=!allBands.some(b=>b.dynOn);
-    const nodes=lazy?staticEqStages(ctx,cur,agG,allBands):[];
-    if(!lazy)allBands.forEach((b,bi)=>{
-     const bf=ctx.createBiquadFilter();
+    // Keep the detector and every upstream tap in order. Only the static suffix
+    // can mount on first use without moving a detector's input.
+    const nodes=[];
+    let split=allBands.length;
+    while(split&&!allBands[split-1].dynOn)split--;
+    for(let bi=0;bi<split;bi++){
+     const b=allBands[bi],bf=ctx.createBiquadFilter();
      setEqBandFilter(bf,b);
      const dyn=attachDynEqBand(ctx,cur,bf,b,autoStopSec,d.dspVersion,sidechainInput);
-     cur.connect(bf); cur=bf; nodes.push({bf,bi,dyn});
-    });
-    if(!lazy)cur.connect(agG);
+     cur.connect(bf);cur=bf;nodes.push({bf,bi,dyn});
+    }
+    nodes.push(...staticEqStages(ctx,cur,agG,allBands.slice(split),split));
     cur=agG;
     if(!offline&&!embedded){
      tracked.push([d.id,lazyEqMeters({type:'eq8',nodes,agG},p,eqInput,cur)]);
@@ -34767,13 +34775,14 @@ function playbackLoad(proj){
  const previous=playbackPlans.get(proj),tracks=proj.tracks,clips=proj.clips;
  if(previous&&previous.epoch===_vdEditEpoch&&previous.tracks===tracks&&previous.clips===clips&&
     previous.trackCount===tracks.length&&previous.clipCount===clips.length)return previous;
- const rows=new Map(),audible=computeAllTrackAudibility(proj,{isSession:false}),seconds=playbackLoadClock(proj);
+ const baseSteps=getTimeSigMetrics(proj).stepsPerBar;
+ const peaks=new Map(),rows=new Map(),audible=computeAllTrackAudibility(proj,{isSession:false}),seconds=playbackLoadClock(proj);
  let remaining=32768,partial=false;
  for(let ci=0;ci<clips.length;ci++){
   if(ci>=16384||remaining<=0){partial=true;break;}
   const c=clips[ci],t=tracks[c.track];
   if(!t||t.frozen||!audible[c.track].userAudible||c.muted||c.arrMuted||c.sessionOnly||
-     c.kind!=='midi'||!c.notes?.length||!['serum','vinst'].includes(t.kind))continue;
+     c.kind!=='midi'||!c.notes?.length||!['serum','vinst','drum'].includes(t.kind))continue;
   let notes=0;
   for(const note of c.notes){
    if(!remaining){partial=true;break;}
@@ -34790,16 +34799,44 @@ function playbackLoad(proj){
   }
   const from=seconds(c.start),to=seconds(c.start+c.len);
   row.notes+=notes;
+  // Peak simultaneous written notes, bounded independently of clip duration.
+  if(c.notes.length<=512&&!partial){
+   const edges=[];
+   for(const n of c.notes)if(!n.muted&&n.prob!==0&&n.v!==0){
+    const start=Number(n.s)||0;
+    edges.push([start,1],[start+Math.max(.001,Number(n.d)||.5),-1]);
+   }
+   edges.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+   let active=0;
+   for(const edge of edges)row.poly=Math.max(row.poly||0,active+=edge[1]);
+  }else row.approx=true;
   row.from=Math.min(from,row.from);row.to=Math.max(to,row.to);
-  row.peak=Math.max(row.peak,notes/Math.max(1,to-from));
+  const rate=notes/Math.max(1,to-from);
+  // The busiest bar is a MIDI onset count, never a CPU percentage.
+  const spb=c.tsNum||c.tsDen?getClipTimeSigMetrics(c,proj).stepsPerBar:baseSteps;
+  if(!partial)for(const n of c.notes){
+   if(n.muted||n.prob===0||n.v===0)continue;
+   const bar=Math.floor(c.start+(Number(n.s)||0)/spb-(Number(c.offset)||0));
+   if(bar<Math.floor(c.start)||bar>=c.start+c.len)continue;
+   peaks.set(bar,(peaks.get(bar)||0)+1);
+  }
+  if(rate>row.peak){row.peak=rate;row.peakBar=c.start;}
  }
  // A heuristic in attacks per second, averaged over each clip, with a
  // one-second floor. Give priority to nonlinear bow models in the shortlist.
- const list=[...rows.values()].sort((a,b)=>Number(b.bow)-Number(a.bow)||b.peak-a.peak);
+ const list=[...rows.values()];
+ for(const row of list){
+  const patch=proj.serumStates?.[row.track.id]?.patch;
+  const lanes=patch?['A','B','C'].reduce((sum,k)=>sum+(patch[k+'on']?Number(patch[k+'uni'])||1:0),0):1;
+  row.weight=row.peak*Math.max(1,lanes)*(row.bow?4:1);
+ }
+ list.sort((a,b)=>Number(b.bow)-Number(a.bow)||b.weight-a.weight);
  const busyBows=list.filter(r=>r.bow&&r.peak>=2&&r.notes>=16);
  const heavy=busyBows.length>=2||busyBows.some(r=>r.peak>=8)||list.length>=32;
  const profile=heavy?'heavy':busyBows.length||list.length>=10?'studio':null;
- const plan={epoch:_vdEditEpoch,tracks,clips,trackCount:tracks.length,clipCount:clips.length,list,profile,partial};
+ let busiest=null;
+ for(const [bar,count] of peaks)if(!busiest||count>busiest.count)busiest={bar,count};
+ const plan={epoch:_vdEditEpoch,tracks,clips,trackCount:tracks.length,clipCount:clips.length,list,profile,partial,busiest};
  playbackPlans.set(proj,plan);
  return plan;
 }
@@ -35573,19 +35610,31 @@ function playbackCacheUsage(ctx,trim=false){
   [ContextRevBufCache.get(ctx),audioBufferBytes],[rehearsalBuffers,e=>audioBufferBytes(e.buffer)]
  ];
  const limit=REV_BUFFER_BUDGET_BYTES+rehearsalBudget()+64*1024*1024;
- let bytes=diskListening?.ring?.bytes||0;
+ let bytes=(diskListening?.ring?.bytes||0)+phraseBytes;
+ if(trim){
+  const target=playbackPressure()?0:Math.max(0,phraseBudget-Math.max(0,bytes-limit));
+  if(phraseBytes>target){
+   const before=phraseBytes;
+   trimPhrases(target);bytes-=before-phraseBytes;
+  }
+ }
  for(const [map,measure] of parts)if(map)for(const v of map.values())bytes+=measure(v);
  // A running graph holds its own references. Never evict a promised
  // disk block, an explicit rehearsal clip or editable pool data.
- if(trim&&bytes>limit)for(const [map,measure] of parts.slice(0,5)){
+ const target=playbackPressure()?Math.floor(limit*.75):limit;
+ if(trim&&bytes>target&&phraseBytes){
+  const before=phraseBytes;
+  trimPhrases(Math.max(0,phraseBytes-(bytes-target)));bytes-=before-phraseBytes;
+ }
+ if(trim&&bytes>target)for(const [map,measure] of parts.slice(0,5)){
   if(!map)continue;
   for(const [k,v] of map){
-   if(bytes<=limit)break;
+   if(bytes<=target)break;
    const cost=measure(v);bytes-=cost;map.delete(k);
    if(map===regional?.plucks)regional.pluckBytes-=cost;
   }
  }
- return {bytes,limit};
+ return {bytes,limit,pressure:bytes>target||playbackPressure(),phrases:phraseBytes,ring:diskListening?.ring?.bytes||0};
 }
 let cacheCheckPending=false;
 function checkPlaybackCache(){
@@ -39497,6 +39546,13 @@ function invalidateTrackSerumCache(tr){
 }
 // Static routing can outlive a loop. Time-dependent inserts and complex
 // modulation retain the separate-pass path so their tails remain intact.
+// Only time-invariant processors with no side input can start cold.
+function idleInsert(d){
+ if(!d.on||d.type==='midifx')return true;
+ if(d.params?.scMode==='audio'||useBandFollower(d))return false;
+ if(d.type==='eq8')return !linearEq(d)&&!d.params?.bands?.some(b=>b.dynOn&&b.scMode==='audio');
+ return ['comp','sat','convolver','trackfx','util','phasealign'].includes(d.type);
+}
 function loopMixerKey(project){
  if(!project.loopOn||project!==P||playbackState.recording||recStarting||diskListening)return null;
  if(project.clips.some(c=>c.clipLanes&&Object.keys(c.clipLanes).length))return null;
@@ -39532,7 +39588,9 @@ function rememberMixerPass(ctx,built){
  return pass;
 }
 function liveMixerTail(project){
- let longest=0;
+ // Tails along one signal path add up. Parallel leaves decay concurrently.
+ const tails=new Map();
+ let serial=0;
  for(const track of project.tracks){
   let tail=0;
   for(const device of track.devices||[]){
@@ -39552,9 +39610,25 @@ function liveMixerTail(project){
     tail+=clamp(p.springDecay??1.45,.3,3.2)+t*(1+(fb?Math.ceil(Math.log(1e-6)/Math.log(fb)):0));
    }else if(device.type==='shaper')tail+=1;
   }
-  longest+=tail;
+  tails.set(track.id,tail);serial+=tail;
  }
- return 3+longest;
+ if(!serial)return 3;
+ if(tails.size!==project.tracks.length||project.tracks.some(t=>t.devices?.some(d=>d.on&&d.type==='rack')||
+    t.kind==='drum'&&project.drumRacks?.[t.id]?.some(p=>p.outTarget?.startsWith('bus:'))))return 3+serial;
+ try{
+  const {edges}=VigilioMix.routes(project),memo=new Map();
+  function path(id){
+   if(memo.has(id))return memo.get(id);
+   let next=0;
+   for(const target of edges.get(id)||[])next=Math.max(next,path(target));
+   const total=tails.get(id)+next;
+   memo.set(id,total);
+   return total;
+  }
+  let longest=0;
+  for(const id of tails.keys())longest=Math.max(longest,path(id));
+  return 3+longest;
+ }catch{return 3+serial}
 }
 function sweepLiveMixerPasses(){
  for(const pass of liveMixerPasses){
@@ -40805,16 +40879,17 @@ function readDiskWindow(ctx,asset,index,isCurrent){
  return ring.get(source,index,bytes).then(parts=>{
   ring.consume(source,index);
   if(!isCurrent()||source!==diskPcmSource(asset))return null;
-  ring.get(source,index+1,bytes,true)?.catch(()=>{});
+  const depth=playbackPressure()?0:source.opfs&&ring.bytes<4194304?2:1;
+  for(let n=1;n<=depth;n++)ring.get(source,index+n,bytes,true)?.catch(()=>{});
   return getCachedRevisionBuffer(ctx,key)||bufferForCtx(ctx,parts.map(part=>new Float32Array(part)),asset.sr,key);
  });
 }
 function* diskPlaybackBuffer(ctx,asset,index,at,gen){
  let buffer=getCachedRevisionBuffer(ctx,diskWindowKey(asset,index));
  if(!buffer){
-  yield {at,ready:readDiskWindow(ctx,asset,index,()=>gen===_playGen&&playbackState.playing)};
+  buffer=yield {at,ready:readDiskWindow(ctx,asset,index,()=>gen===_playGen&&playbackState.playing)};
   if(gen!==_playGen)return null;
-  buffer=getCachedRevisionBuffer(ctx,diskWindowKey(asset,index));
+  buffer??=getCachedRevisionBuffer(ctx,diskWindowKey(asset,index));
   if(!buffer)throw Error('El bloque solicitado salió de la caché de audio.');
  }
  if(ctx.currentTime>at+.01)throw Error('La lectura desde almacenamiento llegó tarde. Puedes reanudar o volver a edición.');
@@ -40961,11 +41036,17 @@ async function openDiskListening(){
  const sidechainSources=new Set(project.tracks.map(t=>sidechainSource(project,t)));
  const tracks=new Map(project.tracks.map((track,index)=>[track.id,{track,index}]));
  const clips=new Map(project.clips.map(clip=>[clip.id,clip]));
+ const prints=currentPrints(project);
  const eligible=inventory.presentItems.filter(({poolAsset:asset,usages})=>{
   if(asset.duration<12||asset.sr!==context.sampleRate||
      asset.channels?.length!==2||asset.channels[0].length!==asset.channels[1].length)return false;
   return usages.every(({kind,trackId,clipId})=>{
    const clip=clips.get(clipId);
+   if(kind==='frozenTrack'&&!clip){
+    const ti=tracks.get(trackId)?.index,entry=prints.get(ti);
+    return !!entry&&entry.assetId===asset.id&&!sidechainSources.has(ti)&&
+     getWindowedClipAsset(context,project,{assetId:asset.id,timelinePcm:true})===asset;
+   }
    if(!clip||sidechainSources.has(clip.track))return false;
    if(kind==='clip')return getWindowedClipAsset(context,project,clip)===asset;
    const owner=tracks.get(trackId);
@@ -41012,6 +41093,10 @@ async function openDiskListening(){
  dialog.showModal();
  try{
   // Confirm that a reload can recover the normal session before releasing any source arrays.
+  const required=eligible.reduce((n,v)=>n+v.poolAsset.channels[0].byteLength*2,0);
+  const quota=await navigator.storage?.estimate?.().catch(()=>null);
+  if(quota?.quota&&quota.quota-quota.usage<required+16*1048576)
+   throw Error('Espacio insuficiente para la copia temporal. El audio sigue en memoria.');
   const saved=await flushAutosaveNow();
   if(!saved?.committed||saved.superseded||P!==project)throw Error('No se pudo confirmar el guardado de la sesión.');
   db=await openIDB();
@@ -41078,7 +41163,7 @@ async function openDiskListening(){
   try{
    for(const [asset,source] of state.sources){
     if(asset.channels)continue;
-    const channels=await Promise.all(source.channels.map(ch=>ch.arrayBuffer()));
+    const channels=await io.read(source.channels,0,source.frames*4);
     if(channels.some(ch=>ch.byteLength!==source.frames*4))throw Error('El PCM temporal quedó incompleto.');
     asset.channels=channels.map(buffer=>new Float32Array(buffer));
    }
@@ -41579,9 +41664,19 @@ function instrumentMediaRevisions(proj,tr){
  for(const zone of tr.pluginParams?.zones||[])if(zone.assetId)mediaIds.push(zone.assetId);
  return mediaIds.map(id=>[id,projectMedia(proj).has(id)?getAssetRev(projectMedia(proj).get(id)):null]);
 }
+function printEngineStamp(proj,tr){
+ return JSON.stringify([proj.voiceEngine,proj.musicalSeed,proj.renderSeed,tr.id,printRack(proj,tr)]);
+}
 function freezeArrangementSignature(proj,tr,clips,rackPrint=false){
  const state=proj.serumStates?.[tr.id],revs=instrumentMediaRevisions(proj,tr);
  const synthAuto=Object.fromEntries(Object.entries(tr.automation||{}).filter(([key])=>/^macro[1-8]$|^modWheel$|^(serum|inst|pad|macro):/.test(key)));
+ if(tr.kind==='drum'){
+  synthAuto.pads=proj.drumRacks?.[tr.id];
+  for(const pad of synthAuto.pads||[])if(pad.wavAssetId){
+   const a=projectMedia(proj).get(pad.wavAssetId);
+   revs.push([pad.wavAssetId,a?getAssetRev(a):null]);
+  }
+ }
  if(rackPrint){
   const sources=new Set([tr]);
   for(const clip of clips)for(const {host} of clip[layerRoute]?.steps||[])sources.add(host);
@@ -41609,6 +41704,7 @@ function rehearsalBudget(){
 }
 let rehearsalJob=null;
 function clearRehearsal(){
+ resetPhraseCache();
  cancelAhead();
  if(rehearsalJob)rehearsalJob.cancelled=true;
  rehearsalBuffers.clear();
@@ -41618,7 +41714,7 @@ function rehearsalSignature(project,tr,c){
  const automation=SERUM_AUTO_FIELDS.map(([key])=>tr.automation?.[key]);
  automation.push(tr.autoSettings,...macroAutomation(tr),midiModSignature(project,tr),tr.automation?.['select:midiRack'],tr.automation?.['select:instrumentRack']);
  return JSON.stringify([tr.id,project.bpm,project.tsNum,project.tsDen,project.tempoMap,
-  project.voiceEngine,project.musicalSeed,UI.prSwing,patch,automation,tr.modulators,_midiFxSig(tr),instrumentMediaRevisions(project,tr),c]);
+  project.voiceEngine,project.musicalSeed,project.renderSeed,UI.prSwing,patch,automation,tr.modulators,_midiFxSig(tr),instrumentMediaRevisions(project,tr),c]);
 }
 function rehearsalFor(ctx,project,tr,c,lo,hi){
  const entry=rehearsalBuffers.get(c);
@@ -41664,7 +41760,18 @@ function estimateRehearsal(project,start,rate,rolling,items=rehearsalCandidates(
 }
 // Each offline renderer owns a discrete pair per clip. Only the context,
 // voice banks and read-only wavetables are shared. Inserts stay live.
+function playbackPressure(){
+ const m=performance.memory;
+ return !!(m?.jsHeapSizeLimit&&m.usedJSHeapSize/m.jsHeapSizeLimit>.78);
+}
+function rollingAllowed(project,start,end){
+ // Short loops fit in the initial preparation. On longer loops protect
+ // the first window and refresh the horizon on each pass.
+ return navigator.hardwareConcurrency>=4&&(!project.loopOn||
+  barToSec(end,project)-barToSec(start,project)>12);
+}
 function renderLanes(live){
+ if(playbackPressure()||live&&(recStarting||playbackState.recording))return 1;
  const cores=navigator.hardwareConcurrency||2;
  const low=navigator.deviceMemory&&navigator.deviceMemory<=4;
  return live?(cores>=10&&!low?2:1):Math.min(low?2:4,Math.max(1,Math.floor(cores/3)));
@@ -41790,20 +41897,22 @@ function cancelAhead(){
 }
 function warmAhead(project,ctx,start,end,gen){
  cancelAhead();
- if(project.loopOn||navigator.hardwareConcurrency<4)return;
+ if(navigator.hardwareConcurrency<4||diskListening||playbackState.recording||recStarting)return;
  const job=aheadJob={timer:0},rate=ctx.sampleRate,stats=window.__vdPerfStats;
- const valid=()=>aheadJob===job&&gen===_playGen&&P===project&&playbackState.playing&&!playbackState.sessionMode&&!playbackState.recording&&!recStarting&&!UI.autoOff&&!diskListening&&$('vdDenseCache').checked;
+ const epoch=_vdEditEpoch,loop=project.loopOn?[project.loopStart,project.loopEnd]:null;
+ const protectedUntil=loop?barToSec(loop[0],project)+8:0;
+ const valid=()=>aheadJob===job&&epoch===_vdEditEpoch&&!!loop===!!project.loopOn&&(!loop||loop[0]===project.loopStart&&loop[1]===project.loopEnd)&&gen===_playGen&&P===project&&playbackState.playing&&!playbackState.sessionMode&&!playbackState.recording&&!recStarting&&!UI.autoOff&&!diskListening&&$('vdDenseCache').checked;
  const todo=rehearsalCandidates(project,start,end).filter(x=>!rehearsalFor(ctx,project,x.track,x.clip,x.lo,x.hi));
  let renderRatio=.4;
  let pos=0,miss=ctx.playbackStats?.underrunDuration||0;
  let clock=observeAudioClock(null,ctx,gen,performance.now());
  const again=delay=>{if(valid()&&pos<todo.length)job.timer=setTimeout(run,delay);else if(aheadJob===job)aheadJob=null;};
  async function runOne(){
-  if(!valid())return;
+  if(!valid()){if(aheadJob===job)cancelAhead();return;}
   const cuts=ctx.playbackStats?.underrunDuration||0;
   clock=observeAudioClock(clock,ctx,gen,performance.now());
-  if(!clock||clock.pressure||cuts>miss||lastPlaybackDelay?.gen===gen&&performance.now()-lastPlaybackDelay.at<2000){
-   miss=cuts;again(2500);return;
+  if(playbackPressure()||!clock||clock.pressure||cuts>miss||lastPlaybackDelay?.gen===gen&&performance.now()-lastPlaybackDelay.at<2000){
+   miss=cuts;stats.aheadPauses=(stats.aheadPauses||0)+1;again(2500);return;
   }
   const now=barToSec(getCurrentPlaybackBar(ctx),project);
   while(pos<todo.length&&barToSec(todo[pos].lo,project)<now+2)pos++;
@@ -41814,13 +41923,13 @@ function warmAhead(project,ctx,start,end,gen){
   if(barToSec(lo,project)>now+horizon){again(850);return;}
   let left=rehearsalBudget();
   for(const [key,entry] of rehearsalBuffers){
-   if(entry.rolling&&barToSec(entry.lo,project)+entry.buffer.duration+1<now)rehearsalBuffers.delete(key);
+   if(entry.rolling&&(!loop||barToSec(entry.lo,project)<protectedUntil-8||barToSec(entry.lo,project)>protectedUntil)&&barToSec(entry.lo,project)+entry.buffer.duration+1<now)rehearsalBuffers.delete(key);
    else left-=audioBufferBytes(entry.buffer);
   }
   const reserve=Math.ceil(rate*(duration+4))*8;
   if(reserve>rehearsalBudget()){pos++;again(80);return;}
   if(left<reserve||rehearsalBuffers.size>=512){again(600);return;}
-  const batch=[],limit=renderLanes(true)*(blockProject(project)?2:1);
+  const batch=[],limit=renderRatio>.8?1:renderLanes(true)*(blockProject(project)?2:1);
   while(pos<todo.length&&batch.length<limit&&rehearsalBuffers.size+batch.length<512){
    const item=todo[pos],bytes=Math.ceil(rate*(item.duration+4))*8;
    if(bytes>left||barToSec(item.lo,project)>now+horizon)break;
@@ -41832,7 +41941,7 @@ function warmAhead(project,ctx,start,end,gen){
   if(batch.length){
    const began=performance.now();
    const buffers=await VigilioRuntime.enqueue(batch,()=>valid()?renderStemBatch(project,batch,rate,valid,true):null,{priority:3,pause:false,kind:'Síntesis anticipada'});
-   if(!valid()||!buffers)return;
+   if(!valid()||!buffers){if(aheadJob===job)cancelAhead();return;}
    renderRatio=.65*renderRatio+.35*(performance.now()-began)/(1000*duration);
    const deadline=barToSec(getCurrentPlaybackBar(ctx),project)+.5;
    for(const [i,buffer] of buffers.entries()){
@@ -41931,9 +42040,14 @@ function currentPrints(proj,offline=false){
  let layers;
  for(let ti=0;ti<proj.tracks.length;ti++){
   const tr=proj.tracks[ti],entry=tr.frozen&&tr.frozenAssetIds?.find(f=>f.continuous);
-  if(!entry||!projectMedia(proj).get(entry.assetId)?.channels?.[0]?.length)continue;
+  if(!entry)continue;
+  const printed=projectMedia(proj).get(entry.assetId);
+  if(!printed?.channels?.[0]?.length&&(!printed||!diskPcmSource(printed)))continue;
+  if(entry.engineStamp&&entry.engineStamp!==printEngineStamp(proj,tr))continue;
+  if(tr.kind==='drum'&&!drumPrintSafe(proj,tr))continue;
   if(entry.smart&&(entry.seed!==(proj.musicalSeed??null)||(!offline&&proj===P&&UI.autoOff)))continue;
   if(entry.through){
+   if(entry.fxStamp&&entry.fxStamp!==fxPrintStamp(proj,tr,ti,entry.through))continue;
    if(entry.signature===vdPrintSignature(proj,tr,ti,entry.through))continuous.set(ti,entry);
    continue;
   }
@@ -42102,7 +42216,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
   const padMap=new Map();
   if(Array.isArray(rack))for(const pd of rack)if(pd&&pd.note!==undefined)padMap.set(pd.note|0,pd);
   // Ordered arrangement events share the same mono, choke and poly state across clip boundaries.
-  const drumVoices=deferred?(strip._drumVoices??=new Map()):new Map();
+  const drumVoices=opts.printDrumVoices??(deferred?(strip._drumVoices??=new Map()):new Map());
   const nextTake=clipTakes(ctx,proj,tr,c);
   const hitAt=offline||!UI.autoOff?padMovement(tr,modProject,rack):null;
   for(let i=0;i<sortedNotes.length;i++){
@@ -42804,7 +42918,7 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
   // Park only static, input-driven inserts. Never defer a key, modulated device or generator.
   const canWait=()=>!offline&&!session&&!manualLanes.size&&!sessionFields.has(i)&&
    !Object.keys(t.automation||{}).some(k=>k.startsWith('dev:')&&t.automation[k]?.length)&&
-   t.devices.every(d=>!d.on||(['eq8','comp','sat'].includes(d.type)&&d.params?.scMode!=='audio'&&!useBandFollower(d)&&!(d.type==='eq8'&&linearEq(d))));
+   t.devices.every(idleInsert);
   const parked=sounding&&!slot?.bus&&!sounding.has(i)&&!fedBuses.has(t.id)&&!detectorInputs.has(i)&&
    (t.kind==='serum'||t.kind==='audio'||t.kind==='vinst'&&t.pluginId!=='vguitarpro'&&!t.instrumentRack)&&(!t.devices?.some(d=>d.on)||canWait())&&!t.modulators?.some(m=>m.on)&&!t.arm?[]:null;
   const wireOutput=(node,target)=>{if(parked)parked.push([node,target]);else node.connect(target);};
@@ -42840,6 +42954,7 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
     return VigilioMix.route(ctx,input,params.mixKey,slot.input+frames-start,ownedNodes);
    }});
   const lazyInserts=parked&&!bypassDevices&&t.devices?.some(d=>d.on);
+  if(lazyInserts)window.__vdPerfStats.deferredChains=(window.__vdPerfStats.deferredChains||0)+1;
   if(bypassDevices)lpf.connect(scG);
   else if(!lazyInserts)mountInserts();
   if(slot){ownedNodes.push(fxOut);VigilioMix.delay(ctx,fxOut,slot.pad,ownedNodes).connect(scG);}
@@ -42973,7 +43088,10 @@ function buildGraph(ctx,proj,startBar,endBar,when,destNode,{metro=false,onlyTrac
     if(!bypassDevices)for(const [field,key] of [['eqLow','eqL'],['eqMid','eqM'],['eqHigh','eqH']]){
      if(t[field]&&!strip[key]){strip.activateEq?.(field);if(strip[key])strip[key].gain.value=t[field]}
     }
-    if(lazyInserts)mountInserts();
+    if(lazyInserts){
+     mountInserts();
+     window.__vdPerfStats.wokenChains=(window.__vdPerfStats.wokenChains||0)+1;
+    }
     for(const [node,target] of parked)node.connect(target);
     parked.length=0;strip.parked=null;
     Object.defineProperty(strip,'inN',{value:inN,enumerable:true,configurable:true,writable:true});
@@ -43679,6 +43797,11 @@ function cancelTransportJob(job){
  try{job.events.return?.();}catch(error){console.warn('Audio job cleanup:',error);}
 }
 function clearArrangementPassJobs(pass){
+ pass.closed=true;
+ if(pass.reading){
+  for(const job of pass.reading)cancelTransportJob(job);
+  pass.reading.clear();
+ }
  clearTimeout(pass.clipTimer);
  for(const job of pass.pending)cancelTransportJob(job);
  pass.pending.clear();
@@ -44231,6 +44354,7 @@ async function startSessionPlayback(opts={}){
  const stNow=ctx.currentTime;
  if(revRet)try{revRet.gain.setValueAtTime(P.master?.revMix??0.22,stNow);}catch{}
  if(dlRet)try{dlRet.gain.setValueAtTime(P.master?.dlMix??0.18,stNow);}catch{}
+ transportMetrics=newTransportMetrics();
  playbackState.playing=true; playbackState.paused=false; playbackState.sessionMode=true;
  const t0=stNow+0.08;
  playbackState.startBar=stBar; playbackState.startBarSec=barToSec(stBar,P); playbackState.startCtxTime=t0;
@@ -44271,7 +44395,40 @@ async function startSessionPlayback(opts={}){
 const ARRANGEMENT_LOOKAHEAD_SEC=0.55;
 const ARRANGEMENT_START_LEAD_SEC=0.26;
 const ARRANGEMENT_LOOP_LEAD_SEC=0.26;
+function newTransportMetrics(){
+ return {reads:0,wakes:0,near:0,late:0,worstMs:0,visualMs:0,interval:32,slowFrames:0,recoverAt:0};
+}
+let transportMetrics=newTransportMetrics();
+// Coalesce concurrent disk completions without adding a timer tick to the audio deadline.
+function resumeDiskJob(ctx,pass,job,yielded,gen){
+ const reading=pass.reading??=new Set();
+ reading.add(job);
+ const current=()=>!pass.closed&&gen===_playGen&&playbackState.playing&&ctx.currentTime<pass.nextWhen;
+ yielded.ready.then(buffer=>{
+  if(!reading.delete(job))return;
+  if(!buffer||!current()){cancelTransportJob(job);return;}
+  // Keep a reference until the generator resumes, even if the cache evicts it.
+  job.diskBuffer=buffer;
+  job.time=yielded.at;job.awaitingAudioTime=true;
+  pass.pending.push(job);
+  transportMetrics.reads++;
+  if(pass.waking)return;
+  pass.waking=true;
+  queueMicrotask(()=>{
+   pass.waking=false;
+   if(!current()){clearArrangementPassJobs(pass);return;}
+   transportMetrics.wakes++;
+   clearTimeout(pass.clipTimer);
+   pumpTransportEvents(ctx,pass.pending,gen,false,pass);
+  });
+ },err=>{
+  if(!reading.delete(job))return;
+  cancelTransportJob(job);
+  if(current())diskPlaybackError(err);
+ });
+}
 function pumpTransportEvents(ctx,pending,gen,session=false,pass=null){
+ if(pass?.closed)return;
  if(!playbackState.playing||playbackState.sessionMode!==session||gen!==_playGen)return;
  if(pass&&ctx.currentTime>=pass.nextWhen){clearArrangementPassJobs(pass);return;}
  pruneEndedSources(playbackState.activeSources);
@@ -44304,7 +44461,18 @@ function pumpTransportEvents(ctx,pending,gen,session=false,pass=null){
   pending.pop();
   if(job.awaitingAudioTime){
    const lateMs=(ctx.currentTime-job.time)*1000;
+   // Build a little more lead before an actual miss, at most once per second.
+   if(lateMs>=-30&&lateMs<=20){
+    transportMetrics.near++;
+    const state=playbackState;
+    if(!session&&state.minLookahead&&ctx.currentTime-state.lastPressureAt>1&&ctx.currentTime-(state.lastNearAt??-Infinity)>1){
+     state.lastNearAt=ctx.currentTime;
+     state.stableArrangementBudget=Math.min(.75,state.stableArrangementBudget+.025);
+    }
+   }
    if(lateMs>20){
+    transportMetrics.late++;
+    transportMetrics.worstMs=Math.max(transportMetrics.worstMs,Math.round(lateMs));
     lastPlaybackDelay={gen,ms:Math.round(lateMs),at:performance.now()};
     window.__vdPerfStats.lateAudioEvents=(window.__vdPerfStats.lateAudioEvents||0)+1;
     if(!session&&playbackState.minLookahead&&ctx.currentTime-playbackState.lastPressureAt>.1){
@@ -44314,7 +44482,9 @@ function pumpTransportEvents(ctx,pending,gen,session=false,pass=null){
    }
   }
   let event;
-  try{event=job.events.next();}
+  const diskBuffer=job.diskBuffer;
+  if(diskBuffer)job.diskBuffer=null;
+  try{event=job.events.next(diskBuffer);}
   catch(err){
    if(diskListening?.compact){diskPlaybackError(err);return;}
    const first=lastPlaybackScheduleError?.gen!==gen;
@@ -44325,15 +44495,7 @@ function pumpTransportEvents(ctx,pending,gen,session=false,pass=null){
   if(!event.done){
    const yielded=event.value;
    if(yielded?.ready){
-    yielded.ready.then(buffer=>{
-     if(!buffer||gen!==_playGen||!playbackState.playing||ctx.currentTime>=pass.nextWhen){cancelTransportJob(job);return;}
-     job.time=yielded.at;job.awaitingAudioTime=true;pending.push(job);
-     clearTimeout(pass.clipTimer);
-     pumpTransportEvents(ctx,pending,gen,false,pass);
-    }).catch(err=>{
-     cancelTransportJob(job);
-     if(gen===_playGen)diskPlaybackError(err);
-    });
+    resumeDiskJob(ctx,pass,job,yielded,gen);
    }else{job.time=yielded;job.awaitingAudioTime=true;pending.push(job);}
   }
  }
@@ -44391,9 +44553,10 @@ async function startPlayback(fromBar=null,opts={}){
  const ctx=window.vdGetMasterCtx();
  // Explicitly opt in: a cached take can pin random choices. Never delay
  // a seek, preview, recording or Session launch with offline work.
- const dense=!preview&&!opts.seek&&!recStarting&&!playbackState.recording&&!UI.autoOff&&$('vdDenseCache').checked&&denseSynthPass(P,stBar);
- const rolling=dense&&!P.loopOn&&navigator.hardwareConcurrency>=4;
- if(dense||!preview&&!opts.seek&&!recStarting&&!playbackState.recording&&!UI.autoOff&&$('vdCacheOnPlay').checked){
+ const dense=!diskListening&&!preview&&!opts.seek&&!recStarting&&!playbackState.recording&&!UI.autoOff&&$('vdDenseCache').checked&&denseSynthPass(P,stBar);
+ const rolling=dense&&rollingAllowed(P,stBar,endBar);
+ const afterSeek=opts.seek&&!preview&&$('vdDenseCache').checked&&rollingAllowed(P,stBar,endBar)&&!UI.autoOff;
+ if(dense||!diskListening&&!preview&&!opts.seek&&!recStarting&&!playbackState.recording&&!UI.autoOff&&$('vdCacheOnPlay').checked){
   try{await prepareRehearsal(()=>updatePlaybackResourceStatus?.(),stBar,true,rolling);}
   catch(error){if(myGen===_playGen)toast(window.vdT('perf.noCache')+' · '+error.message);}
   if(myGen!==_playGen)return;
@@ -44405,11 +44568,12 @@ async function startPlayback(fromBar=null,opts={}){
  const stNow=ctx.currentTime;
  if(revRet)try{revRet.gain.setValueAtTime(P.master?.revMix??0.22,stNow);}catch{}
  if(dlRet)try{dlRet.gain.setValueAtTime(P.master?.dlMix??0.18,stNow);}catch{}
+ transportMetrics=newTransportMetrics();
  playbackState.playing=true; playbackState.paused=false;
  // Reserve at least four base-latency intervals when the output uses a large buffer.
  playbackState.stableArrangementBudget=stableTransport()?clamp((ctx.baseLatency||0)*4,.24,.48):0;
  playbackState.minLookahead=playbackState.stableArrangementBudget;
- playbackState.lastPressureAt=playbackState.lastRelaxAt=-Infinity;
+ playbackState.lastNearAt=playbackState.lastPressureAt=playbackState.lastRelaxAt=-Infinity;
  playbackState.startBar=stBar;
  playbackState.startBarSec=barToSec(stBar,P);
  playbackState.startCtxTime=stNow;
@@ -44456,9 +44620,10 @@ async function startPlayback(fromBar=null,opts={}){
   const mixer=loopMixer||rememberMixerPass(ctx,preview?.isolated?{trackStripNodes:built.trackStripNodes.filter(Boolean)}:built);
   mixer.key=key;
   if(loopMixer)window.__vdPerfStats.mixerReuses++;
+  else if(!preview&&project.loopOn)mixer.releaseBudget=liveMixerTail(project);
   if(previous&&previous!==mixer){
    previous.end=when;
-   previous.tail=liveMixerTail(project);
+   previous.tail=Math.max(previous.releaseBudget||0,liveMixerTail(project));
    if(!liveAudioCleanupTimer)liveAudioCleanupTimer=setTimeout(sweepLiveAudioGraphs,100);
   }
   const passMeta={preview,startBar:sB,endBar:eB,when,nextWhen,gen:myGen,pending:built.deferredEvents,scheduledClips:built.scheduledClips,trackStripNodes:built.trackStripNodes,mBus:built.mBus,rIn:built.rIn,dL:built.dL,mixer,latencyMs:built.latencyMs};
@@ -44466,6 +44631,13 @@ async function startPlayback(fromBar=null,opts={}){
   if(playbackState.arrangementActivePasses.length>2)clearArrangementPassJobs(playbackState.arrangementActivePasses.shift());
   pumpTransportEvents(ctx,built.deferredEvents,myGen,false,passMeta);
   scheduleNextWindowLookaheadPrep(ctx,project,loopPass?sB:prepEndBar,passMeta);
+  if(loopPass&&(rolling||afterSeek)){
+   cancelAhead();
+   const pending=aheadJob={timer:0};
+   pending.timer=setTimeout(()=>{
+    if(aheadJob===pending&&myGen===_playGen&&playbackState.playing)warmAhead(project,ctx,sB,eB,myGen);
+   },Math.max(0,(when-ctx.currentTime)*1000));
+  }
   if(!loopPass&&prep.metrics){
    prep.metrics.schedMs=performance.now()-schedStart;
    prep.metrics.firstWhen=when;
@@ -44501,7 +44673,7 @@ async function startPlayback(fromBar=null,opts={}){
  schedulePass(stBar,endBar,firstWhen);
  if(myGen!==_playGen)return;
  updateTransportButtons();
- if(rolling)warmAhead(P,ctx,stBar,endBar,myGen);
+ if(rolling||afterSeek)warmAhead(P,ctx,stBar,endBar,myGen);
  startSynthAutomationClock(ctx);
  tickPlayhead();
 }
@@ -44786,7 +44958,24 @@ function updateTransportButtons(){
  if(typeof syncPrPlayBtn==='function')syncPrPlayBtn();
 }
 
-let _lastUiMeterTickMs=0;
+let _lastUiMeterTickMs=0,_lastGraphicTickMs=0;
+function recordGraphicCost(metrics,ms,now){
+ metrics.visualMs=metrics.visualMs*.8+ms*.2;
+ if(ms>10||metrics.visualMs>7){
+  metrics.slowFrames++;
+  if(metrics.slowFrames>=3){
+   metrics.interval=Math.min(96,metrics.interval+16);
+   metrics.recoverAt=now+2000;
+   metrics.slowFrames=0;
+  }
+ }else{
+  metrics.slowFrames=0;
+  if(now>=metrics.recoverAt&&metrics.visualMs<5&&metrics.interval>32){
+   metrics.interval-=16;
+   metrics.recoverAt=now+1000;
+  }
+ }
+}
 let synthAutomationTimer=0;
 function startSynthAutomationClock(ctx){
  clearInterval(synthAutomationTimer);
@@ -44809,7 +44998,16 @@ function tickPlayhead(){
   if(UI.autoWrite&&writeArms.size)beginWrite(playbackState.startBar??cur);
   if(autoWrites.size)advanceLatch(cur);
   _lastUiMeterTickMs=nowMs;
-  // tickTopMasterScope updates the same correlation and LUFS badges once below.
+  tickTopMasterScope(false);
+  vdLiveText($('vdMemBadge'),playbackState.clipPreview?.isolated?'SOLO · CLIP':`PLAY · ${P.tracks.length} trk`);
+  if(typeof window.vdSyncCurrentLocatorHighlight==='function')window.vdSyncCurrentLocatorHighlight(cur);
+  if(wsVisible('mix')||UI.splitMix||_scPopTrackIdx>=0)updateMixerMeters();else stereoMeters.clear();
+  if(typeof drawMiniMapCursorOnly==='function')drawMiniMapCursorOnly(); else drawMiniMap();
+ }
+ // Only device graphics can slow down. Transport, meters and write automation stay independent.
+ if(nowMs-_lastGraphicTickMs>=transportMetrics.interval){
+  _lastGraphicTickMs=nowMs;
+  const drawStart=performance.now();
   if(UI.dockMode==='chain'){
    const tr=P.tracks[UI.selTrack];
    tr?.devices?.forEach(d=>{
@@ -44830,11 +45028,7 @@ function tickPlayhead(){
   if(typeof window.vdTickMirrorSerums==='function')window.vdTickMirrorSerums(ctx.currentTime,cur,tm);
   if(typeof window.vdTickDrumVisuals==='function')window.vdTickDrumVisuals(cur,tm,ctx.currentTime);
   if(typeof window.vdTickInstPlayVisuals==='function')window.vdTickInstPlayVisuals(cur,tm);
-  tickTopMasterScope(false);
-  vdLiveText($('vdMemBadge'),playbackState.clipPreview?.isolated?'SOLO · CLIP':`PLAY · ${P.tracks.length} trk`);
-  if(typeof window.vdSyncCurrentLocatorHighlight==='function')window.vdSyncCurrentLocatorHighlight(cur);
-  if(wsVisible('mix')||UI.splitMix||_scPopTrackIdx>=0)updateMixerMeters();else stereoMeters.clear();
-  if(typeof drawMiniMapCursorOnly==='function')drawMiniMapCursorOnly(); else drawMiniMap();
+  recordGraphicCost(transportMetrics,performance.now()-drawStart,nowMs);
  }
  if(PREFS.followPlay&&getTimelinePreviewBar()===null)followArrangementPlayhead(cur);
  if(typeof drawArrPlayheadOnly==='function')drawArrPlayheadOnly(); else drawArr();
@@ -45887,12 +46081,12 @@ function instrumentClipSwing(project,clip){
  const swing=amount==null||amount===''?(_projectRenderState.get(project)?.swing??UI.prSwing):amount;
  return clamp(Number(swing)||0,0,100)/100*.45;
 }
-function renderInstrumentClipInto(ctx,project,clip,tr,start,end,destination,when=0,pianoPedals=null){
+function renderInstrumentClipInto(ctx,project,clip,tr,start,end,destination,when=0,pianoPedals=null,printDrumVoices=null){
  const tm=getTimeSigMetrics(project);
  const spb=getClipTimeSigMetrics(clip,project).stepsPerBar;
  const swing=instrumentClipSwing(project,clip);
  for(const _ of iterateClipAudio(ctx,project,clip,tr,{inN:destination},start,end,when,tm.secPerBar,spb,swing,true,[],
-  {freezeSynth:tr.kind==='serum',onlyTrackIdx:null,onlyBusId:null,pianoPedals})){void _;}
+  {freezeSynth:tr.kind==='serum',onlyTrackIdx:null,onlyBusId:null,pianoPedals,printDrumVoices})){void _;}
 }
 
  function triggerSamplerBounceSlice(ctx,destination,asset,zone,midi,vel,when,gate,params,gain,zoneIdx,elapsed=0,voiceFilter=null){
@@ -48941,7 +49135,7 @@ function renderTrackHeads(viewReady=false){
     ${tr.padSlot==null?`<button type="button" class="vd-mini-btn ${tr.arm?'r-on':''}" data-ta="${i}" data-help="arm">●</button>`:''}
     <button type="button" class="vd-mini-btn ${tr.autoOpen?'a-on':''}" data-tauto="${i}" ${Object.values(tr.automation||{}).some(a=>a?.length)?"data-written":""} data-help="automation">A</button>
     <button type="button" class="vd-mini-btn ${isExpanded?'a-on':''}" data-texpand="${i}" title="Expandir / Restaurar altura solo de esta pista"><svg class="vd-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><polyline points="8 7 12 3 16 7"/><polyline points="8 17 12 21 16 17"/></svg></button>
-    ${(tr.kind==='serum'||tr.kind==='vinst')?`<button type="button" class="vd-mini-btn ${tr.frozen?'a-on':''}" data-tfrz="${i}" data-help="freeze" title="Congelar / Descongelar pista (Freeze)"><svg class="vd-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18"/></svg></button>`:''}
+    ${(tr.frozen||tr.kind==='serum'||tr.kind==='vinst')?`<button type="button" class="vd-mini-btn ${tr.frozen?'a-on':''}" data-tfrz="${i}" data-help="freeze" title="Congelar / Descongelar pista (Freeze)"><svg class="vd-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18"/></svg></button>`:''}
     ${tr.padSlot!=null?`<button type="button" class="vd-mini-btn" data-openpad="${i}" title="Editar pad en el Drum Rack">↰</button>`:`<button type="button" class="vd-mini-btn" data-tdup="${i}" title="Duplicar pista">⧉</button>`}
     <button type="button" class="vd-mini-btn" data-tdel="${i}" title="Eliminar pista">✕</button>
    </div>
@@ -50662,7 +50856,7 @@ function wireArrEvents(){
   }
   selectTrack(ti);
   const tr=P.tracks[ti]; if(!tr)return;
-  const canFreeze=(tr.kind==='serum'||tr.kind==='vinst');
+  const canFreeze=tr.frozen||['serum','vinst'].includes(tr.kind)||tr.kind==='drum'&&drumPrintSafe(P,tr);
   const hasClips=P.clips.some(c=>c.track===ti);
   const hasMidi=P.clips.some(c=>c.track===ti&&c.kind==='midi');
   const byId=new Map(P.tracks.map(t=>[t.id,t]));
@@ -59878,6 +60072,63 @@ async function renderStringFreeze(oc,project,tr,clips,origin,checkCurrent){
  }
  return renderOfflineExport(oc,{output,deferredEvents,sources:[],...offlineWindow},{checkCurrent});
 }
+// Session only. Independent phrases must start on the same sample grid and
+// decay completely before the next phrase. Stateful routes stay continuous.
+const phraseCache=new Map(),phraseBudget=32*1048576;
+let phraseBytes=0;
+function resetPhraseCache(){phraseCache.clear();phraseBytes=0;if(window.__vdPerfStats)window.__vdPerfStats.phrasesReused=0;}
+function trimPhrases(limit,max=128){
+ while(phraseCache.size&&(phraseBytes>limit||phraseCache.size>max)){
+  const first=phraseCache.keys().next().value;
+  phraseBytes-=phraseCache.get(first).size;
+  phraseCache.delete(first);
+ }
+}
+function rememberPhrase(key,channels){
+ const size=channels[0].byteLength*2+key.length*2;
+ if(size>phraseBudget||phraseCache.has(key))return;
+ if(playbackPressure())return;
+ trimPhrases(phraseBudget-size,127);
+ phraseCache.set(key,{size,channels});phraseBytes+=size;checkPlaybackCache();
+}
+async function isolatedPhrases(project,index,tr,clips,origin,frames,opts){
+ if(!renderSeed(project)||clips.length<2||tr.kind!=='vinst'||
+    !['vguitar','vwoodwinds','vbrass','vwinds','vstrings','vkeys','vbass','vperc','vsampler'].includes(tr.pluginId)||
+    tr.pluginParams?.zones?.length||MR.enabled(tr.midiRack)||tr.modulators?.length||
+    Object.values(tr.automation||{}).some(a=>a?.length)||clips.some(c=>c.playMidiExpression))return null;
+ const groups=[];
+ for(const c of clips){
+  const start=(barToSec(c.start,project)-origin)*48000,last=groups.at(-1);
+  const end=barToSec(c.start+c.len,project);
+  if(!last||(start/48000+origin-last.end>2.1&&Math.abs(start-Math.round(start))<1e-6))
+   groups.push({offset:Math.round(start),clips:[c],end});
+  else{last.clips.push(c);last.end=Math.max(last.end,end);}
+ }
+ if(groups.length<2||groups.length>64)return null;
+ const out=[new Float32Array(frames),new Float32Array(frames)];
+ let hits=0;
+ for(const group of groups){
+  opts.checkCurrent();
+  const signature=()=>JSON.stringify([printEngineStamp(project,tr),freezeArrangementSignature(project,tr,group.clips),
+   group.clips,tr.pluginParams,tr.midiFx,tr.autoSettings,project.tempoMap,project.bpm,project.tsNum,project.tsDen,UI.prSwing]);
+  const key=signature();
+  const saved=phraseCache.get(key);
+  let channels=saved?.channels;
+  if(saved){
+   phraseCache.delete(key);phraseCache.set(key,saved);hits++;
+  }else{
+   const piece=await prepareContinuousPrint(project,index,tr,group.clips,false,{...opts,isolated:true});
+   channels=piece.asset.channels;
+   // No splice if there is still a release in the final 100 ms.
+   if(piece.tail!==2||channels.some(ch=>ch.subarray(-4800).some(v=>v!==0)))return null;
+   opts.checkCurrent();
+   if(key===signature())rememberPhrase(key,channels);
+  }
+  for(let i=0;i<2;i++)out[i].set(channels[i].subarray(0,frames-group.offset),group.offset);
+ }
+ window.__vdPerfStats.phrasesReused=(window.__vdPerfStats.phrasesReused||0)+hits;
+ return out;
+}
 const freezeJobs=new Set();
 async function prepareContinuousPrint(project,trackIdx,tr,clips,rackPrint,opts){
  const sr=48000,start=clips.reduce((v,c)=>Math.min(v,c.start),Infinity);
@@ -59886,42 +60137,59 @@ async function prepareContinuousPrint(project,trackIdx,tr,clips,rackPrint,opts){
  const tail=clamp(Number(opts.tailSec??2)||0,0,4);
  if(opts.smart&&(!(length>0)||Math.ceil((length+tail)*sr)*8>opts.remainingBytes))throw Error(window.vdT('perf.changed'));
  if(length+tail>180)throw Error(rackPrint?'Freeze de capa admite hasta 180 s con la cola.':'Freeze continuo admite hasta 180 s. Usa Freeze por clips para esta pista.');
- const signature=freezeArrangementSignature(project,tr,clips,rackPrint);
+ if(tr.kind==='drum'&&(rackPrint||!drumPrintSafe(project,tr)))throw Error('Drum Rack requiere rutas independientes');
+ const stamp=printEngineStamp(project,tr),signature=freezeArrangementSignature(project,tr,clips,rackPrint);
  const offset=tr.kind==='serum'?synthLatencyFrames(project.serumStates[tr.id],sr):0;
- const oc=new OfflineAudioContext(2,Math.max(1,Math.ceil((length+tail)*sr))+offset,sr);
- // Routed clips are virtual. A single pedal timeline must cover the whole print.
- const pedals=tr.pluginId==='vpiano'?VigilioPiano.trackTimeline(clips,pianoExpressionFor(tr)):null;
- if(blockProject(project))await VigilioVoices.prepare(oc);
- let audio;
- // Old projects may rely on clip iteration order for overlapping voices.
- const windowed=tr.pluginId==='vorchestra'&&!rackPrint&&typeof oc.suspend==='function'&&
-  clips.every((c,i)=>!i||clips[i-1].start+clips[i-1].len<=c.start+1e-10);
- if(windowed){
-  const epoch=_vdEditEpoch;
-  audio=await renderStringFreeze(oc,project,tr,clips,origin,()=>{
-   opts.checkCurrent?.();
-   if(P!==project||project.tracks[trackIdx]!==tr||epoch!==_vdEditEpoch)
-    throw Error('El proyecto cambió durante la preparación. Vuelve a congelar la pista.');
-  });
- }else{
-  for(const clip of clips)renderInstrumentClipInto(oc,project,clip,tr,clip.start,clip.start+clip.len,oc.destination,barToSec(clip.start,project)-origin,pedals);
-  audio=await startOfflineRender(oc);
+ const frames=Math.max(1,Math.ceil((length+tail)*sr));
+ let channels=opts.smart&&!opts.isolated&&!rackPrint&&tail===2?
+  await isolatedPhrases(project,trackIdx,tr,clips,origin,frames,opts):null;
+ if(!channels){
+  const oc=new OfflineAudioContext(2,frames+offset,sr);
+  // Routed clips are virtual. A single pedal timeline must cover the whole print.
+  const pedals=tr.pluginId==='vpiano'?VigilioPiano.trackTimeline(clips,pianoExpressionFor(tr)):null;
+  if(blockProject(project))await VigilioVoices.prepare(oc);
+  let audio;
+  // Old projects may rely on clip iteration order for overlapping voices.
+  const windowed=tr.pluginId==='vorchestra'&&!rackPrint&&typeof oc.suspend==='function'&&
+   clips.every((c,i)=>!i||clips[i-1].start+clips[i-1].len<=c.start+1e-10);
+  if(windowed){
+   const epoch=_vdEditEpoch;
+   audio=await renderStringFreeze(oc,project,tr,clips,origin,()=>{
+    opts.checkCurrent?.();
+    if(P!==project||project.tracks[trackIdx]!==tr||epoch!==_vdEditEpoch)
+     throw Error('El proyecto cambió durante la preparación. Vuelve a congelar la pista.');
+   });
+  }else{
+   const voices=tr.kind==='drum'?new Map():null;
+   for(const clip of clips)renderInstrumentClipInto(oc,project,clip,tr,clip.start,clip.start+clip.len,oc.destination,barToSec(clip.start,project)-origin,pedals,voices);
+   audio=await startOfflineRender(oc);
+  }
+  channels=[audio.getChannelData(0).slice(offset),audio.getChannelData(1).slice(offset)];
  }
- if(P!==project||project.tracks[trackIdx]!==tr||signature!==freezeArrangementSignature(project,tr,freezeArrangementClips(project,trackIdx,rackPrint),rackPrint))throw Error('Cambió la pista durante Freeze continuo.');
- const channels=[audio.getChannelData(0).slice(offset),audio.getChannelData(1).slice(offset)],duration=channels[0].length/sr;
+ if(P!==project||project.tracks[trackIdx]!==tr||stamp!==printEngineStamp(project,tr)||signature!==freezeArrangementSignature(project,tr,opts.isolated?clips:freezeArrangementClips(project,trackIdx,rackPrint),rackPrint))throw Error('Cambió la pista durante Freeze continuo.');
+ const duration=channels[0].length/sr;
+ if(opts.smart||tr.kind==='drum'){
+  const scan=await VigilioStream.inspect(channels);
+  opts.checkCurrent?.();
+  if(scan.peak<=1e-9)throw Error(tr.name+' · señal ausente');
+  if(scan.tail>1e-6){
+   if(tail<4)return prepareContinuousPrint(project,trackIdx,tr,clips,rackPrint,{...opts,tailSec:4});
+   throw Error(tr.name+' · cola activa, conserva la pista en vivo');
+  }
+ }
  // Fade only the end of the rendered tail, smoothing the boundary if the effect has not decayed yet.
- const fadeFrames=Math.min(Math.round(tail*sr),Math.round(.025*sr));
+ const fadeFrames=opts.smart||tr.kind==='drum'?0:Math.min(Math.round(tail*sr),Math.round(.025*sr));
  for(const channel of channels)for(let i=0;i<fadeFrames;i++)channel[channel.length-fadeFrames+i]*=1-(i+1)/fadeFrames;
  const id='aud_frz_'+uid(),len=secToBar(origin+duration,project)-start;
  return {tr,trackIdx,tail,rackPrint,
   asset:{id,name:tr.name+' [Freeze continuo]',sr,bits:32,generated:true,channels,duration,peaks:computePeaks(channels,512)},
-  entry:{continuous:true,assetId:id,start,len,signature,...(opts.smart?{smart:true,seed:project.musicalSeed??null}:{}),...(rackPrint?{rackPrint:true}:{})}};
+  entry:{continuous:true,assetId:id,start,len,signature,engineStamp:stamp,...(opts.smart?{smart:true,seed:project.musicalSeed??null}:{}),...(rackPrint?{rackPrint:true}:{})}};
 }
 function applyContinuousPrints(project,items){
  // Nothing reaches the pool or history until the entire batch is ready.
  for(const {tr,trackIdx,rackPrint,entry} of items){
   if(P!==project||project.tracks[trackIdx]!==tr||tr.frozen||
-     entry.signature!==freezeArrangementSignature(project,tr,freezeArrangementClips(project,trackIdx,rackPrint),rackPrint))
+     entry.engineStamp!==printEngineStamp(project,tr)||entry.signature!==freezeArrangementSignature(project,tr,freezeArrangementClips(project,trackIdx,rackPrint),rackPrint))
    throw Error(window.vdT('perf.changed'));
  }
  pushHistory();
@@ -59932,12 +60200,23 @@ function applyContinuousPrints(project,items){
  }
  playbackPlans.delete(project);
 }
+function drumPrintSafe(project,t){
+ const pads=project.drumRacks?.[t.id];
+ return !!pads?.length&&!project.tracks.some(x=>x.padSlot!=null&&x.busId===t.id)&&
+  !Object.keys(t.automation||{}).some(k=>k.startsWith('pad:')&&/send/i.test(k))&&
+  pads.every(p=>p&&(!p.outTarget||p.outTarget==='track')&&!p.sendA&&!p.sendB&&
+   !p.layers?.length);
+}
+function printRack(project,t){
+ return !!(MR.enabled(t.instrumentRack)||project.tracks.some(x=>x.instrumentRack?.chains?.some(c=>c.target===t.id)));
+}
 const smartFreezeLimit=128*1048576;
 let smartFreezeJob=null;
 function smartFreezePlan(project,plan){
  const rows=[];
  let bytes=0;
- if(plan.partial||plan.list.filter(r=>r.bow).length<2||!window.OfflineAudioContext?.prototype.suspend)return null;
+ if(plan.partial||plan.list.length<2||!window.OfflineAudioContext)return null;
+ let layers;
  const routed=new Set(),ranges=new Map(),overlapping=new Set(),seconds=playbackLoadClock(project);
  for(const t of project.tracks)for(const chain of t.instrumentRack?.chains||[])routed.add(chain.target);
  // One pass, even for many overlapping or unsorted tracks.
@@ -59950,15 +60229,23 @@ function smartFreezePlan(project,plan){
  }
  for(const row of plan.list){
   const t=row.track;
-  if(!row.bow||row.notes<16||row.peak<2||t.arm||t.mute||t.frozen||
-     routed.has(t.id)||MR.enabled(t.instrumentRack)||MR.enabled(t.midiRack))continue;
+  if(t.arm||t.mute||t.frozen||row.notes<4||row.weight<.5)continue;
+  if(row.bow&&(row.notes<16||row.peak<2||!window.OfflineAudioContext.prototype.suspend))continue;
+  const rack=routed.has(t.id)||MR.enabled(t.instrumentRack);
+  if(t.kind==='drum'&&(rack||!drumPrintSafe(project,t)))continue;
   // Include empty or silent clips. The print covers their timeline too.
-  const range=ranges.get(row.index);
+  let range=ranges.get(row.index);
+  if(rack){
+   layers??=arrangementMidiLayers(project);
+   const clips=freezeArrangementClips(project,row.index,true,layers);
+   if(!clips.length||clips.some((c,i)=>i&&c.start<clips[i-1].start+clips[i-1].len-1e-10))continue;
+   range={start:clips[0].start,end:clips.at(-1).start+clips.at(-1).len};
+  }
   if(!range||overlapping.has(row.index))continue;
   const span=seconds(range.end)-seconds(range.start)+2,cost=Math.ceil(span*48000)*8;
   if(!(span>2&&span<=180)||bytes+cost>smartFreezeLimit)continue;
   bytes+=cost;rows.push(row);
-  if(rows.length===3)break;
+  if(rows.length===Math.min(12,Math.max(3,Math.ceil(plan.list.length/2))))break;
  }
  return rows.length>1?{rows,mib:Math.ceil(bytes/1048576)}:null;
 }
@@ -59967,6 +60254,7 @@ async function smartFreeze(project,selection){
  syncCurrentTrackSerum();
  const {rows}=selection,epoch=_vdEditEpoch,seed=project.musicalSeed;
  const job={selection,step:0,cancelled:false};
+ window.__vdPerfStats.phrasesReused=0;
  const prepared=[];
  function checkCurrent(){
   if(job.cancelled)throw Error(window.vdT('perf.cancelled'));
@@ -59980,8 +60268,8 @@ async function smartFreeze(project,selection){
   let remainingBytes=smartFreezeLimit;
   for(const {track,index} of rows){
    checkCurrent();job.step++;
-   const clips=freezeArrangementClips(project,index);
-   const item=await prepareContinuousPrint(project,index,track,clips,false,{smart:true,checkCurrent,remainingBytes});
+   const rack=printRack(project,track),clips=freezeArrangementClips(project,index,rack);
+   const item=await prepareContinuousPrint(project,index,track,clips,rack,{smart:true,checkCurrent,remainingBytes});
    prepared.push(item);
    for(const channel of item.asset.channels)remainingBytes-=channel.byteLength;
   }
@@ -59996,7 +60284,11 @@ async function smartFreeze(project,selection){
 }
 async function toggleFreezeTrack(trackIdx=UI.selTrack,opts={}){
  const project=P, tr=project.tracks[trackIdx];
- if(!tr||(!tr.frozen&&tr.kind!=='serum'&&tr.kind!=='vinst'))return toast('Freeze aplica a pistas Synth o Instrumentos Nativos');
+ if(!tr||(!tr.frozen&&!['serum','vinst','drum'].includes(tr.kind)))return toast('Freeze requiere una pista de instrumento');
+ if(!tr.frozen&&tr.kind==='drum'){
+  if(!drumPrintSafe(project,tr)||printRack(project,tr))return toast('Drum Rack con rutas o capas independientes. Conserva la pista en vivo.');
+  opts={...opts,continuous:true};
+ }
  const rackPrint=!!(MR.enabled(tr.instrumentRack)||project.tracks.some(t=>t.instrumentRack?.chains?.some(c=>c.target===tr.id)));
  if(rackPrint)opts={...opts,continuous:true};
  if(freezeJobs.has(tr))return;
@@ -67022,7 +67314,7 @@ function wirePlaybackResources(){
  estimate.onclick=()=>{
   const start=playbackState.posBar||0;
   const dense=$('vdDenseCache').checked;
-  const rolling=dense&&!P.loopOn&&navigator.hardwareConcurrency>=4;
+  const rolling=dense&&rollingAllowed(P,start,arrangementPassEnd(P,start));
   const rate=window.__vdCtx?.sampleRate||48000;
   const candidates=rehearsalCandidates(P,start,arrangementPassEnd(P,start));
   const plan=estimateRehearsal(P,start,rate,rolling,candidates);
@@ -67065,7 +67357,8 @@ function wirePlaybackResources(){
   }finally{audioSwitching=false;refresh();}
  };
  const loadPanel=$('vdAudioLoad'),loadRows=$('vdLoadRows');
- let shownPlan,shownLanguage,batch;
+ let shownPlan,shownLanguage,batch,historyAt=0,historyGen;
+ const loadHistory=[];
  const batchBtn=$('vdSmartFreeze');
  batchBtn.onclick=async()=>{
   if(smartFreezeJob){smartFreezeJob.cancelled=true;refresh();return;}
@@ -67083,10 +67376,11 @@ function wirePlaybackResources(){
   const plan=playbackLoad(P);
   if(shownPlan!==plan||shownLanguage!==PREFS.lang){
    shownPlan=plan;shownLanguage=PREFS.lang;
+   vdLiveText($('vdLoadHistory'),loadHistory.join('\n'));
    vdLiveText($('vdLoadReason'),(plan.partial?tr('perf.partial')+' · ':'')+
     (plan.profile?tr('perf.suggest',{profile:profileName(plan.profile)}):tr('perf.normal')));
    const fragment=document.createDocumentFragment();
-   for(const row of plan.list.slice(0,4)){
+   for(const row of plan.list){
     const line=document.createElement('div'),info=document.createElement('div');
     const title=document.createElement('strong'),detail=document.createElement('small');
     line.className='vd-load-track';
@@ -67094,7 +67388,7 @@ function wirePlaybackResources(){
     info.append(title,detail);line.append(info);
     // Only offer full-length prints. Never silently truncate a release or
     // substitute a per-clip freeze on a long arrangement.
-    if(!plan.partial&&row.to-row.from+2<=180){
+    if(!plan.partial&&row.to-row.from+2<=180&&(row.track.kind!=='drum'||drumPrintSafe(P,row.track)&&!printRack(P,row.track))){
      const action=document.createElement('button');
      action.type='button';action.textContent='Freeze';
      action.setAttribute('aria-label','Freeze · '+row.track.name);
@@ -67122,15 +67416,30 @@ function wirePlaybackResources(){
   }
   const now=ctx?.currentTime,counts=new Map();
   for(const voice of _vdLiveVoiceCtxMap.get(ctx)||[]){
-   if(voice.expression?.pid==='vorchestra'&&voice.startAt<=now&&voice.stopAt>now)
+   if(voice.startAt<=now&&voice.stopAt>now)
     counts.set(voice.trackId,(counts.get(voice.trackId)||0)+1);
   }
+  const costs=new Map();
+  for(const [key,v] of setupCosts){
+   const id=key.split('|')[0];
+   costs.set(id,(costs.get(id)||0)+v.ms);
+  }
+  const peak=plan.busiest;
+  const advice=peak&&!plan.partial?' · Mayor actividad MIDI en compás '+(peak.bar+1)+' ('+peak.count+' ataques)':'';
+  vdLiveText($('vdLoadStats'),plan.list.length+' pistas'+advice+' · Caché de frases '+(phraseBytes/1048576).toFixed(1)+' MiB · Reutilizadas '+(window.__vdPerfStats.phrasesReused||0));
   for(const [i,line] of Array.from(loadRows.children).entries()){
    const row=plan.list[i],t=row.track,action=line.querySelector('button');
+   if(action)action.disabled=blocked||audioSwitching||playbackState.playing||!!t.arm||!!t.frozen;
    const label=tr('perf.noteRate',{n:row.notes,rate:row.peak.toFixed(1)});
-   vdLiveText(line.querySelector('small'),label+(row.strings?' · '+tr('perf.bowing',{n:counts.get(t.id)||0}):''));
+   const fx=(t.devices||[]).filter(d=>d.on&&!d.bypass);
+   const cost=costs.get(t.id);
+   const instrument=t.kind==='drum'?'Drum Rack':t.kind==='serum'?'Vigilio Synth':VINST_CATALOG.find(v=>v.id===t.pluginId)?.name||t.pluginId;
+   const detail=label+(row.poly?' · Polifonía MIDI '+(row.approx?'≥':'')+row.poly:'')+(instrument&&instrument!==t.name?' · '+instrument:'')+' · compás '+(Math.floor(row.peakBar)+1)+
+    (row.strings?' · '+tr('perf.bowing',{n:counts.get(t.id)||0}):counts.has(t.id)?' · '+counts.get(t.id)+' voces':'')+
+    (cost!=null?' · preparación '+cost.toFixed(1)+' ms':'')+
+    (fx.length?' · FX '+fx.map(d=>d.name||(d.type==='midifx'?'MIDI FX':d.type)).join(', '):'');
+   vdLiveText(line.querySelector('small'),detail);
    if(action){
-    action.disabled=blocked||audioSwitching||playbackState.playing||!!t.arm||!!t.frozen;
     vdLiveText(action,freezeJobs.has(t)?'…':'Freeze');
    }
   }
@@ -67197,6 +67506,14 @@ function wirePlaybackResources(){
    }
   }
   const underrunMs=outputAudio?.recentMs||0;
+  if(playbackState.playing&&now-historyAt>=1000){
+   if(historyGen!==_playGen){historyGen=_playGen;loadHistory.length=0;}
+   historyAt=now;
+   const cuts=outputAudio?.recentMs;
+   loadHistory.unshift('C. '+(1+Math.floor(playbackState.posBar))+' · UI '+(uiReading?.share??'—')+'% · cortes 5 s '+(cuts??'—')+' ms · reloj '+(clockOrigin?Math.round(clockOrigin.delta):'—')+' ms');
+   if(loadHistory.length>30)loadHistory.pop();
+   if(loadPanel.open)vdLiveText($('vdLoadHistory'),loadHistory.join('\n'));
+  }
   const outputWarning=playbackState.playing&&underrunMs>0;
   const clockWarning=playbackState.playing&&clockOrigin?.pressure;
   const audioLevel=audioFailed||delay>=80||outputWarning?2:delay||clockWarning?1:0;
@@ -67236,14 +67553,16 @@ function wirePlaybackResources(){
   }
   vdLiveText(pcm,unit(pcmBytes));
   const usage=playbackCacheUsage(ctx);
+  if(usage.pressure)checkPlaybackCache();
   let preparedBytes=0;
   for(const {buffer} of rehearsalBuffers.values())preparedBytes+=audioBufferBytes(buffer);
   $('vdRehearsalSize').disabled=!!rehearsalJob||rehearsalBuffers.size>0;
   $('vdMixListenOpen').disabled=!!(playbackState.recording||recStarting||playbackState.preparing||rehearsalJob||diskListening);
   const stats=window.__vdPerfStats;
-  const stemLabel=stats.stemFrames?'Render previo · '+Math.round(stats.stemRenderMs)+' ms acumulados · '+(stats.aheadReady||0)+' anticipados · '+(stats.rehearsalReused||0)+' reutilizados':'';
+  const waiting=playbackState.activeTrackNodes?.filter(s=>s?.parked).length||0;
+  const stemLabel=stats.stemFrames?'Render previo · '+Math.round(stats.stemRenderMs)+' ms acumulados · '+(stats.aheadReady||0)+' anticipados · '+(stats.aheadPauses||0)+' pausas por carga · '+(stats.rehearsalReused||0)+' reutilizados':'';
   const block=window.__s3uMeters?.blockMs;
-  vdLiveText($('vdStemPerf'),stemLabel+(stats.stemFrames?' · ':'')+'DSP máster por bloque '+(Number.isFinite(block)?block.toFixed(3)+' ms':'sin reloj disponible'));
+  vdLiveText($('vdStemPerf'),(waiting?'En espera · '+waiting+' canales · ':'')+stemLabel+(stats.stemFrames?' · ':'')+'DSP máster por bloque '+(Number.isFinite(block)?block.toFixed(3)+' ms':'sin reloj disponible'));
   backend.value=P.voiceEngine||'auto';
   backend.disabled=!!(playbackState.playing||playbackState.preparing||playbackState.recording||recStarting||diskListening);
   const voice=VigilioVoices.stats,pool=VigilioDSP.usage;
@@ -67261,10 +67580,15 @@ function wirePlaybackResources(){
   vdLiveText(rehearsal,rehearsalJob?tr('perf.cancelCache')+' · '+rehearsalJob.done+'/'+rehearsalJob.total:
    preparedBytes?tr('perf.clearCache')+' · '+rehearsalBuffers.size+' clips · '+unit(preparedBytes):tr('perf.makeCache'));
   vdLiveText(buffersValue,unit(usage.bytes)+' / '+unit(usage.limit));
-  buffersValue.title='Caché de reproducción · incluye formas de onda y lectura anticipada. El PCM editable y las voces activas se cuentan aparte.';
+  buffersValue.title='Lectura anticipada '+unit(usage.ring)+' · Frases '+unit(usage.phrases)+' · Sintes '+unit(preparedBytes)+
+   (usage.pressure?' · Presión de memoria':'')+'. El PCM editable y las voces activas se cuentan aparte.';
   renderSetupCosts();
   const src=window.VigilioDAW.getPlaybackState().activeSourceCount;
   vdLiveText($('vdResourceEvents'),src+' / '+lateTotal);
+  const metrics=transportMetrics;
+  vdLiveText($('vdEventLead'),metrics.near+' / '+metrics.worstMs+' ms');
+  vdLiveText($('vdGraphCost'),metrics.visualMs.toFixed(1)+' / '+metrics.interval+' ms');
+  vdLiveText($('vdDiskWakes'),metrics.reads+' / '+metrics.wakes);
   const format=sec=>Number.isFinite(sec)?Math.round(sec*1000)+' ms':'—';
   const meterPrints=P.tracks.some(MR.isPrinted)?currentPrints(P):undefined;
   const pdcRate=ctx?.sampleRate||48000;
@@ -75958,6 +76282,24 @@ function vdPrintedStrip(track,entry){
  return {...track,devices:track.devices.slice(entry.through),eqLow:0,eqMid:0,eqHigh:0,cutoff:20000,
   printedInput:true,automation:{...track.automation,cutoff:[]}};
 }
+function externalPrintKey(track,count){
+ return track.devices.slice(0,count).some(d=>{
+  if(!d.on)return false;
+  const inserts=d.type==='rack'?(d.params?.chains||[]).flatMap(rackBranchDevices):[d];
+  return inserts.some(f=>f.on&&(['vocalalign','vocoder'].includes(f.type)||f.params?.scMode==='audio'||
+   f.params?.bands?.some(b=>b.on&&b.dynOn&&b.scMode==='audio')));
+ });
+}
+function fxPrintStamp(project,tr,index,count){
+ const ids=new Set();
+ for(const c of project.clips)if(c.track===index&&c.kind==='audio'){
+  if(c.assetId)ids.add(c.assetId);
+  for(const take of c.takes||[])if(take.assetId)ids.add(take.assetId);
+ }
+ eachStripIR({devices:tr.devices.slice(0,count)},id=>ids.add(id));
+ const media=projectMedia(project);
+ return JSON.stringify([printEngineStamp(project,tr),[...ids].map(id=>[id,media.has(id)?getAssetRev(media.get(id)):null])]);
+}
 function vdPrintSignature(project,tr,index,count){
  const clips=project.clips.filter(c=>c.track===index&&!c.muted&&!c.arrMuted&&!c.sessionOnly).map(c=>{
   if(c.kind!=='audio')return c;
@@ -76007,6 +76349,7 @@ async function vdPrint(ti,options,guard,signal){
  const freeze=mode==='freeze',device=freeze||mode==='device';
  if(!tr||device&&(tr.frozen||!['audio','serum','vinst'].includes(tr.kind)||tr.instrumentRack||
    project.tracks.some(t=>t.instrumentRack?.chains?.some(c=>c.target===tr.id))))throw Error('Usa una pista individual de audio o instrumento sin congelar.');
+ if(freeze&&externalPrintKey(tr,through))throw Error('El efecto recibe otra pista. Congela antes del sidechain o usa Resampling.');
  if(freeze&&(!through||tr.modulators?.length||P.clips.some(c=>c.track===ti&&c.clipLanes?.cutoff)))
   throw Error('Elige un insert. Para modulación externa o Cutoff de clip usa Resampling.');
  if(device){
@@ -76028,12 +76371,18 @@ async function vdPrint(ti,options,guard,signal){
   ...(['master','premaster'].includes(mode)?{}:tr.kind==='bus'?{onlyBusId:tr.id}:{onlyTrackIdx:ti}),
   includeReturns:!device&&returns,tailSec:tail,checkCurrent:guard,signal,alignPrint:true});
  guard();
+ if(freeze){
+  const scan=await VigilioStream.inspect(chans);
+  guard();
+  if(scan.tail>1e-6&&tr.devices.some(d=>d.on&&['trackfx','convolver'].includes(d.type)))
+   throw Error('La cola de espacio sigue activa. Aumenta la duración de cola o usa Resampling.');
+ }
  const label=(mode==='master'?'Master':mode==='premaster'?'Premaster':tr.name)+' · '+(device?(tr.devices[through-1]?.type||'Input'):'Print');
  pushHistory();
  if(freeze){
   const original=P.tracks[ti],assetId=vdAsset(label,chans,sr);
   original.frozenAssetIds=[{continuous:true,through,assetId,start:a,len:secToBar(barToSec(a,P)+report.frames/sr,P)-a,
-    signature:vdPrintSignature(P,original,ti,through)}];
+    signature:vdPrintSignature(P,original,ti,through),fxStamp:fxPrintStamp(P,original,ti,through)}];
   original.frozen=true;
  }else{
   const clip=vdNewPrint(label,chans,sr,a);
@@ -76477,7 +76826,8 @@ function vdProduction(tab='groove',focus=getPrimarySelectedClip()){
     choice('range','Extensión',[['all','Arreglo'],['selection','Selección'],['loop','Loop']],UI.arrRange?'selection':'all');
     bool('returns','Incluir retornos',false);
    }
-   const devices=(tr.devices||[]).map((d,i)=>[i+1,(i+1)+' · '+(d.name||d.type)+(d.on===false?' (off)':'')]).filter(([i])=>tr.devices[i-1].type!=='midifx');
+   const devices=(tr.devices||[]).map((d,i)=>[i+1,(i+1)+' · '+(d.name||d.type)+(d.on===false?' (off)':'')+(freeze&&externalPrintKey(tr,i+1)?' · sidechain externo':'')]).filter(([i])=>tr.devices[i-1].type!=='midifx');
+   if(freeze&&devices.length)text('Los efectos posteriores siguen en vivo. Para delay o reverb, deja tiempo para que termine la cola.');
    if(!devices.length&&freeze)return text('Añade un efecto de audio para congelar hasta ese punto. Freeze de instrumento sigue en el menú de pista.');
    choice('through','Fin de cadena',freeze?devices:[[0,'Entrada de inserts'],...devices]);
    choice('rate','Frecuencia (Hz)',[[44100,44100],[48000,48000],[96000,96000]],48000);

@@ -1,4 +1,4 @@
-/* Vigilio Stream v309 */
+/* Vigilio Stream v318 */
 'use strict';
 window.VigilioStream=(()=>{
  const folder='vigilio-pcm-temp-v1';
@@ -92,23 +92,37 @@ window.VigilioStream=(()=>{
  // Eviction drops only the ring reference. A reader already using the slot owns its data.
  function ring(io,limit=16*1024*1024){
   const slots=new Array(64);
-  let cursor=0,used=0;
+  let serial=0,used=0;
   function remove(i){const old=slots[i];if(old){used-=old.bytes;slots[i]=null}}
   function get(source,index,size,optional=false){
    const start=index*size,end=Math.min(source.frames*4,start+size);
    if(start>=end)return null;
    const found=slots.find(s=>s&&s.source===source&&s.index===index);
-   if(found)return found.read;
+   if(found){found.age=++serial;return found.read;}
    const bytes=(end-start)*2;
    if(optional&&used+bytes>limit)return null;
-   while(used+bytes>limit&&used>0){remove(cursor);cursor=(cursor+1)%slots.length}
-   const i=cursor;
-   remove(i);cursor=(i+1)%slots.length;
-   const slot={index,source,bytes};
-   slots[i]=slot;used+=bytes;
-   slot.read=io.read(source.channels,start,end).then(parts=>{
+   async function readBlock(){
+    const parts=await io.read(source.channels,start,end);
     if(parts.length!==2||parts.some(x=>x.byteLength!==end-start))throw Error('Lectura PCM incompleta');
     return parts;
+   }
+   if(bytes>limit)return readBlock();
+   let i=slots.findIndex(s=>!s);
+   while(used+bytes>limit||i<0){
+    // Prefer completed blocks. Pending readers still own their promise.
+    let oldest=-1;
+    for(let j=0;j<slots.length;j++){
+     const s=slots[j],best=slots[oldest];
+     if(!s)continue;
+     if(!best||s.done&&!best.done||s.done===best.done&&s.age<best.age)oldest=j;
+    }
+    if(oldest<0||optional)return null;
+    remove(oldest);i=oldest;
+   }
+   const slot={index,source,bytes,age:++serial,done:false};
+   slots[i]=slot;used+=bytes;
+   slot.read=readBlock().then(parts=>{
+    slot.done=true;return parts;
    }).catch(err=>{if(slots[i]===slot)remove(i);throw err});
    return slot.read;
   }
@@ -167,5 +181,52 @@ window.VigilioStream=(()=>{
   return {push,finish,async abort(){ended=true;await queue.catch(()=>{});await io.close()},
    get stored(){return batches.filter(b=>b.saved).length}};
  }
- return {session,recorder,ring};
+ // A scan owns only a transferable copy. Never detach the audio graph's PCM.
+ function inspectChannel(samples){
+  let peak=0,tail=0;
+  for(let i=0;i<samples.length;i++){
+   const v=Math.abs(samples[i]);
+   if(!Number.isFinite(v))return null;
+   if(v>peak)peak=v;
+   if(i>=samples.length-1200&&v>tail)tail=v;
+  }
+  return {peak,tail};
+ }
+ const scanners=new Set();
+ function scan(samples){
+  if(samples.length<262144||typeof Worker==='undefined'||navigator.hardwareConcurrency<4)return inspectChannel(samples);
+  let slot=[...scanners].find(s=>!s.busy);
+  if(!slot){
+   if(scanners.size>=2)return inspectChannel(samples);
+   let url;
+   try{
+    url=URL.createObjectURL(new Blob(['self.onmessage=e=>postMessage(('+inspectChannel.toString()+')(e.data))'],{type:'text/javascript'}));
+    slot={worker:new Worker(url)};
+    scanners.add(slot);
+   }catch{return inspectChannel(samples)}
+   finally{if(url)URL.revokeObjectURL(url)}
+  }
+  clearTimeout(slot.timer);slot.busy=true;
+  return new Promise(resolve=>{
+   const w=slot.worker;
+   const retire=()=>{w.terminate();scanners.delete(slot)};
+   const finish=(ok,result)=>{
+    clearTimeout(slot.timer);
+    w.onmessage=w.onerror=w.onmessageerror=null;
+    slot.busy=false;
+    if(ok)slot.timer=setTimeout(retire,5000);else retire();
+    resolve(ok?result:inspectChannel(samples));
+   };
+   w.onmessage=e=>finish(true,e.data);
+   w.onerror=w.onmessageerror=()=>finish(false);
+   slot.timer=setTimeout(()=>finish(false),8000);
+   try{const copy=samples.slice();w.postMessage(copy,[copy.buffer])}catch{finish(false)}
+  });
+ }
+ async function inspect(channels){
+  const results=await Promise.all(channels.map(scan));
+  if(results.some(r=>!r))throw Error('PCM inválido');
+  return {peak:Math.max(...results.map(r=>r.peak)),tail:Math.max(...results.map(r=>r.tail))};
+ }
+ return {session,recorder,ring,inspect};
 })();
