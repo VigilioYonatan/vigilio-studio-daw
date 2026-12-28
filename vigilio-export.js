@@ -1,4 +1,4 @@
-/* Vigilio export v297 */
+/* Vigilio export v298 */
 window.vdWavExport=async function(chans,sr,bits,opts,progress,{_detRand,encodeWavChannels,_vdBuildWavHeader,vdYieldSlice}){
  // A single PRNG for the whole file, never restart a noise pattern at block boundaries.
  if(bits!==32&&opts.dither!==false&&opts.renderSeed)opts={...opts,random:_detRand(opts.renderSeed)};

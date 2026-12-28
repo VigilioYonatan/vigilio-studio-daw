@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v297">
+<meta name="vigilio-release" content="v298">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -65625,8 +65625,14 @@ function wireSoundLibrary(){
 })();
 // 14. EXPOSE CLEAN API FOR VERIFICATION & CONSOLE SCRIPTING
 // Academy uses the same native voices and MIDI for audition, drop and a fresh set.
+function academyScale(score){
+ const {scaleRoot=0,scaleMode='all'}=score;
+ if(!Number.isInteger(scaleRoot)||scaleRoot<0||scaleRoot>11||typeof scaleMode!=='string'||!Object.hasOwn(SCALES,scaleMode))
+  throw Error('Tónica o escala de práctica incorrecta.');
+ return {scaleRoot,scaleMode}
+}
 function academyMeter(score){
- const tsNum=score.exercise?score.tsNum??4:4,tsDen=score.exercise?score.tsDen??4:4;
+ const tsNum=score.tsNum??4,tsDen=score.tsDen??4;
  if(!Number.isInteger(tsNum)||tsNum<2||tsNum>16||![4,8].includes(tsDen))throw Error('Compás de práctica incorrecto.');
  return {tsNum,tsDen}
 }
@@ -65647,7 +65653,7 @@ function academyStopped(){
  if(playbackState.playing||playbackState.recording||playbackState.preparing)throw Error('Detén el transporte antes de continuar.');
 }
 function academySet(score,parts=academyParts(score)){
- const {title,bars,bpm}=score,meter=academyMeter(score);
+ const {title,bars,bpm}=score,meter=academyMeter(score),scale=academyScale(score);
  const roles=parts.map(t=>VigilioPerformance.lessonRole(t.name)),volumes={drum:.46,sub:.42,pad:.18,lead:.28};
  if((score.exercise!==true&&(score.production!==true||bars!==8))||!Number.isInteger(bpm)||bpm<40||bpm>220||
     new Set(roles).size!==parts.length||
@@ -65670,7 +65676,7 @@ function academySet(score,parts=academyParts(score)){
    delete tr.parameterPresetId;tr.serumLabel='Academy · '+name;
   }
   set.tracks.push(tr);
-  set.clips.push({id:uid(),name:title+' · '+name,kind:'midi',track,start:0,len:bars,grooveAmt:0,notes:notes.map(({p,s,d,v})=>({id:uid(),p,s,d,v}))})
+  set.clips.push({id:uid(),name:title+' · '+name,kind:'midi',track,start:0,len:bars,...meter,...(drum?{}:scale),grooveAmt:0,notes:notes.map(({p,s,d,v})=>({id:uid(),p,s,d,v}))})
  });
  return set
 }
@@ -65706,10 +65712,13 @@ window.vdAcademyTools={
  async newTheory(score,ready,done){
   academyStopped();
   const set=academySet(score),current=P,epoch=_vdEditEpoch;
+  const pitched=set.clips.find(c=>c.scaleMode);
+  const guide=!pitched?'Drum Rack':pitched.scaleMode==='all'?'Cromática':
+   $('vdPrRoot').options[pitched.scaleRoot].text+' · '+STUDIO_SCALES.find(s=>s.id===pitched.scaleMode).name;
   // Local autosave can clear the dirty flag without a portable copy.
   const choice=await window.vdDialog.custom({
    title:'¿Crear un proyecto nuevo?',confirmText:'Crear proyecto',icon:'warn',
-   subtitle:set.name+' · '+set.bpm+' BPM · '+set.tsNum+'/'+set.tsDen+' · '+set.bars+(set.bars===1?' compás · ':' compases · ')+set.tracks.map(t=>t.name).join(', '),
+   subtitle:set.name+' · '+set.bpm+' BPM · '+set.tsNum+'/'+set.tsDen+' · '+set.bars+(set.bars===1?' compás · ':' compases · ')+guide+' · '+set.tracks.map(t=>t.name).join(', '),
    message:'Se cerrará «'+current.name+'» y se sustituirán la sesión local y su historial. Este cambio no se puede deshacer.',
    fields:[{key:'backup',type:'checkbox',label:'Descargar una copia del proyecto actual (.vdaw.json) antes de continuar',value:!!(current.tracks.length||current.clips.length||isProjectDirty())}]
   });
@@ -65737,7 +65746,7 @@ window.vdAcademyTools={
    stopPerformanceInputs();pushHistory();
    P.tracks.push(...set.tracks);
    Object.assign(P.serumStates,set.serumStates);Object.assign(P.drumRacks,set.drumRacks);
-   for(const clip of set.clips){clip.track+=offset;clip.start=start;clip.tsNum=meter.tsNum;clip.tsDen=meter.tsDen;P.clips.push(clip);c=clip}
+   for(const clip of set.clips){clip.track+=offset;clip.start=start;P.clips.push(clip);c=clip}
   }else{
    parts.forEach(({name,kind,notes},i)=>{
     addTrack(kind,{batch:true,skipClip:true,skipHistory:i>0});
@@ -65903,8 +65912,10 @@ window.vdAcademyTools={
  },
  insert(name,notes,bars,target,kind='serum',state=null,sample=null,lane=null){
   if(playbackState.playing||playbackState.recording||playbackState.preparing)throw Error('Detén el transporte antes de insertar.');
-  const meter=getTimeSigMetrics(P,0);
-  if(meter.tsNum!==4||meter.tsDen!==4)throw Error('Para insertar este ejemplo usa un proyecto en 4/4.');
+  for(let bar=0;bar<bars;bar++){
+   const meter=getTimeSigMetrics(P,bar);
+   if(meter.tsNum!==4||meter.tsDen!==4)throw Error('Para insertar este ejemplo usa una sección completa en 4/4.');
+  }
   addTrack(kind==='drum'?'drum':'serum');
   const track=P.tracks.length-1;
   P.tracks[track].arm=false;
@@ -65919,7 +65930,9 @@ window.vdAcademyTools={
    window.s3SerumApi.loadState(st,{label:name,preset:'academy'});
    if(lane)setTrackAutomationPoints(track,'serum:'+lane,[{bar:0,v:.2},{bar:.5,v:.85},{bar:1,v:.2}]);
   }
-  const c={id:uid(),kind:'midi',track,start:0,len:bars,name,notes:notes.map(n=>({...n,id:uid()}))};
+  // Legacy workshops supply raw notes without an authored key.
+  const c={id:uid(),kind:'midi',track,start:0,len:bars,name,tsNum:4,tsDen:4,
+   ...(kind==='drum'?{}:academyScale({})),notes:notes.map(n=>({...n,id:uid()}))};
   P.clips.push(c);openClipInDetailView(c);UI.selNotes=new Set([target]);renderPianoRoll();syncProjectQuickLocal();return c.id
  }
 };

@@ -43,6 +43,12 @@ Abre con una frase que explique para qué sirve el resumen. En «Qué vas a apre
 6. **Clases aplicadas.** En cada proyecto muestra el número y título real de la clase, pista o módulo y compás o instante. En una frase explica qué ocurre, por qué se eligió y qué escuchar o cambiar para comprobarlo. Filtra las pistas al aislarlas. Evita rangos genéricos. Ejemplo en Teoría básica, clase 27, Melodía, compases 3–4 de Motivo DnB. El Si natural queda a un semitono del Do en Do menor armónica. Canta Si4–Do5 para anticipar la llegada.
 7. **Coherencia.** Comparte los mismos eventos, instrumentos y valores entre gráfico, escucha e inserción. Explica diferencias de mezcla o tempo. Al arrastrar o insertar conserva el proyecto y permite deshacer en un paso. Para abrir una práctica independiente ofrece «Crear proyecto nuevo» con confirmación, pistas seleccionadas, BPM efectivo, compás y longitud. Avisa de la sustitución de la sesión y ofrece guardar copia antes de cambiar. Cancelar debe conservar el proyecto. El autoguardado local puede sobrescribirse.
 
+## Tonalidad, tempo y compás
+
+- Declara la tónica y la escala del ejemplo completo. La primera nota y la selección anterior del Piano Roll no determinan la tonalidad. Conserva la guía al aislar una pista. En ejercicios sin centro único usa la vista cromática. Drum Rack conserva su mapa de pads.
+- Contrasta A/B, guía interactiva, ejemplos, resumen, MIDI y proyecto. Al transportar comprueba tónica y notas. Los cambios de modo deben actualizar el selector. Explica las alteraciones de paso. Comprueba Do mayor en «Del teclado a la canción» y Do menor armónica en «Motivo DnB».
+- Prueba con una sesión de tonalidad y BPM distintos. Verifica el selector real al abrir cada clip, los silencios, la duración de los compases y el loop. Al crear usa el BPM elegido y el compás del ejemplo también en el mapa de tempo. Al insertar conserva la sesión y rechaza tramos de compás incompatible. Nunca cambies las notas para que coincidan con el resaltado.
+
 ## Entrega
 
 Indica la ruta para encontrar la clase, qué puede practicar el alumno y qué verificaste. Señala límites reales, por ejemplo una simulación, una medición pendiente o una prueba exclusivamente automatizada. Conserva el alcance solicitado al editar o publicar.

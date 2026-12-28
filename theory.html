@@ -1,4 +1,4 @@
-<!-- Academy v297 -->
+<!-- Academy v298 -->
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
@@ -3348,6 +3348,33 @@ function clearSim(){
  $('beatRoll').querySelector('.lit')?.classList.remove('lit');$('miniRoll').querySelector('.lit')?.classList.remove('lit')}
 let cancelAudition;
 // Isolated device host. Read the selection at gesture time, never on pointer movement.
+// A teaching key describes the exercise, not the first note or the currently soloed track.
+// For rhythm, mixed tonal centres and interval drills use an unrestricted chromatic grid.
+const teachingKeys=new WeakMap();
+function keyContext(scaleRoot=0,scaleMode='all'){
+ return {scaleRoot:(scaleRoot%12+12)%12,scaleMode}
+}
+const lessonKeys={
+ 'base-12':['major','all'],sol:['all','major'],fa:['all','major'],
+ 'base-17':['mixolydian','major'],armadura:['7:mixolydian','7:major'],
+ 'base-18':['major','minor'],'base-19':['minor','harmMinor'],'base-20':['harmMinor','melMinor'],
+ 'base-21':['pentMajor','pentMinor'],'base-22':['major','major'],relativas:['major','9:minor'],
+ 'base-23':['major','5:major'],transponer:['major','2:major'],'base-24':['major','minor'],
+ 'base-25':['minor','minor'],'base-26':['minor','minor'],'base-27':['major','major'],
+ 'base-28':['minor','minor'],'resumen-base':['all','harmMinor'],
+ 'inter-1':['major','major'],'inter-2':['major','minor'],romanos:['major','7:major'],
+ 'inter-12':['minor','dorian'],'inter-13':['minor','phrygian'],'inter-14':['major','lydian'],
+ 'inter-15':['major','mixolydian'],'inter-16':['phrygian','locrian']
+};
+function readKey(code='all'){
+ const [mode,root]=code.split(':').reverse();
+ return keyContext(Number(root||0),mode)
+}
+function scoreKey(rows){
+ if(teachingKeys.has(rows))return teachingKeys.get(rows);
+ const side=rows===item.a?0:rows===item.b||rows===work?1:-1;
+ return readKey(lessonKeys[item.id]?.[side])
+}
 function lessonScore(rows,bpm,title,meter=[4,4],only=-1){
  const [tsNum,tsDen]=meter,beats=duration(rows),bars=Math.ceil((beats-1e-7)*tsDen/(4*tsNum));
  const kit=[],parts=[];
@@ -3363,7 +3390,7 @@ function lessonScore(rows,bpm,title,meter=[4,4],only=-1){
  }
  if(kit.length)parts.unshift({kind:'drum',name:'Drums',notes:kit.sort((a,b)=>a.s-b.s||a.p-b.p)});
  if(!parts.length||new Set(parts.map(t=>t.name)).size!==parts.length||bars>16||parts.some(t=>!t.name||t.notes.length>128||t.notes.some(n=>n.p<24||n.p>96||n.d<.25)))return null;
- return {title,bars,bpm:Math.round(bpm),tracks:parts,exercise:true,beats,tsNum,tsDen}
+ return {title,bars,bpm:Math.round(bpm),tracks:parts,exercise:true,beats,tsNum,tsDen,...scoreKey(rows)}
 }
 function beginLessonDrag(e,score){
  if(!score){e.preventDefault();return}
@@ -3413,7 +3440,7 @@ function stop(){
  $('head')?.setAttribute('hidden','');$('listen').textContent='';
  if(rollResize)fitPracticeRoll();
 }
-function speed(){return Math.min(220,Math.max(40,Number($('tempo').value)||item.bpm))}
+function speed(){return Math.round(Math.min(220,Math.max(40,Number($('tempo').value)||item.bpm)))}
 function solo(){return Number($('solo').value||-1)}
 function invalidate(){
  stop();seen=new Set();revealed=false;answer=Math.random()<.5?'a':'b';
@@ -3833,6 +3860,13 @@ function makeMidi(tracks,bpm){
  const [nBeats,unit]=meterFor(tracks);
  const events=[[0,-2,255,88,4,nBeats,Math.log2(unit),nBeats===6&&unit===8?36:24,8],
   [0,-1,255,81,3,tempo>>16,(tempo>>8)&255,tempo&255]];
+ // SMF represents major/minor signatures only. Avoid inventing one for modal drills.
+ const {scaleRoot,scaleMode}=scoreKey(tracks);
+ const minor=['minor','harmMinor','melMinor'].includes(scaleMode);
+ if((minor||scaleMode==='major')&&tracks.some(row=>row.some(e=>e.p!=='r'&&!drums[e.p]))){
+  const fifths=[0,-5,2,-3,4,-1,6,1,-4,3,-2,5][(scaleRoot+(minor?3:0))%12];
+  events.push([0,-1,255,89,2,fifths&255,Number(minor)])
+ }
  eachNote(tracks,(e,t,i)=>{
   const ch=drums[e.p]?9:i;
   for(const key of keys(e.p)){
@@ -5350,7 +5384,52 @@ const visualCourse=(()=>{
    '<div class="tvNotes">'+pitches.map(lane).join('')+'<div class="tvGrid"></div>'+blocks+
    '<i class="tvHead" data-length="'+beats+'" hidden></i></div></div>'
  }
- function actions(score,title){
+ // Ordered like the seven examples of each lesson. A missing entry is intentionally chromatic.
+ const exampleKeys={
+  'base-13':'all all all all all 2:major 1:major',
+  'base-12':'all all major all all all all',
+  'base-15':'all all all all all major wholeTone',
+  'base-17':'major mixolydian major 7:major 1:major all all',
+  armadura:'5:major 7:major 5:major 2:major 3:major 7:major 7:major',
+  'base-18':'all minor 9:minor all all 2:minor 9:minor',
+  'base-19':'all harmMinor harmMinor harmMinor 9:harmMinor harmMinor 9:harmMinor',
+  'base-20':'9:minor 9:harmMinor 9:melMinor 9:melMinor 9:melMinor 9:melMinor all',
+  'base-21':'pentMajor pentMinor pentMinor pentMinor pentMinor pentMinor pentMajor',
+  'base-22':'major major major major 9:minor major major',
+  relativas:'major 9:minor minor major harmMinor all all',
+  quintas:'all all all all 6:major major major',
+  'base-23':'major 5:major 7:major major major major 7:major',
+  transponer:'major 2:major 2:major 10:major all all all',
+  'base-24':'major minor all all all major major',triadas:'major minor all all all major major',
+  'base-25':'major major major major major major major',
+  'base-26':'major major major major major major major',
+  'base-28':'all all minor minor minor minor minor',
+  'resumen-base':'all all minor major harmMinor harmMinor harmMinor',
+  'resumen-inter':'minor major major major major major major',
+  'resumen-avanzado':'major major major major major major major',
+  'resumen-senior':'minor minor minor minor minor minor major',
+  'resumen-trucos':'major major all minor all major major'
+ };
+ function exampleKey(i){return readKey(exampleKeys[item.id]?.split(' ')[i])}
+ function visualKey(){
+  if(tab===1||tab===4)return exampleKey(isRecap()?excerpt:example);
+  const n=item.num;
+  if(index<7)return keyContext();
+  if(step===1&&n===28)return keyContext(9,['minor','harmMinor','melMinor','all'][view.section]);
+  if(step===1&&![21,25,33].includes(n)&&n<36)return exampleKey(view.compare);
+  if([24,25,26,27,28,32,33].includes(n)||n===21&&step===1){
+   const root=keys(major(view.f)[0])[0]%12;
+   return keyContext(root,[25,32,33].includes(n)?'major':['major','minor','harmMinor','melMinor','wholeTone','all'][view.mode])
+  }
+  if(n===29)return keyContext(0,'pentMinor');
+  if(n===30||n===31)return exampleKey(view.ending);
+  if(n===34)return keyContext(view.shift,'major');
+  if(n===35||n===36)return readKey(['major','minor'][view.type]);
+  if(n===37||n===38)return keyContext(0,'major');
+  return keyContext()
+ }
+ function actions(score,title,context=visualKey()){
+  teachingKeys.set(score,context);
   playingScore=score;active=title;
   const available=!!flatNotes(score).length;
   const disabled=available?'':'disabled';
@@ -5364,12 +5443,12 @@ const visualCourse=(()=>{
   state().study={span,mix,form,resolve,section,majorMode,transpose};save()
  }
  function payload(){
-  if(arrangementId()&&studyLabels)return {...(isRecap()&&tab===1?{production:true,bpm}:{exercise:true,bpm}),title:active,bars:Math.ceil(duration(playingScore)/4),tracks:playingScore.map((r,i)=>({
+  if(arrangementId()&&studyLabels)return {...scoreKey(playingScore),tsNum:4,tsDen:4,...(isRecap()&&tab===1?{production:true,bpm}:{exercise:true,bpm}),title:active,bars:Math.ceil(duration(playingScore)/4),tracks:playingScore.map((r,i)=>({
    name:studyLabels?.[i]||(isKit(r)?'Drums':'Voz '+(i+1)),kind:isKit(r)?'drum':'serum',notes:flatNotes([r])
   }))};
   const title='Clase '+item.num+' · '+active;
   if(playingScore.some(isKit)||arrangementId())return lessonScore(playingScore,bpm,title);
-  return {title,notes:flatNotes(playingScore),bars:Math.ceil(duration(playingScore)/4),beats:duration(playingScore),bpm,exercise:true}
+  return {...scoreKey(playingScore),tsNum:4,tsDen:4,title,notes:flatNotes(playingScore),bars:Math.ceil(duration(playingScore)/4),beats:duration(playingScore),bpm,exercise:true}
  }
 
  root.ondragstart=e=>{
@@ -5502,7 +5581,7 @@ const visualCourse=(()=>{
   const title=item.id==='base-28'?'Motivo DnB':'Resumen '+item.group.title;
   studyLabels=labels;
   return controls+mapStudy(score,labels)+'<small>Cada celda representa un compás. Aísla una pista para llevarla por separado. Al insertar se conservan el tempo del proyecto y los compases vacíos de entrada.</small>'+
-   actions(score,title)+'<details><summary>Ver notas del arreglo</summary>'+preview(score)+'</details>'
+   actions(score,title,keyContext(view.transpose,view.majorMode?'major':'harmMinor'))+'<details><summary>Ver notas del arreglo</summary>'+preview(score)+'</details>'
  }
  // Compact reading aids. Keep the text accessible even when a diagram is hidden.
  const reviewArt=new Map();
@@ -5628,36 +5707,36 @@ const visualCourse=(()=>{
  // Each row describes four bars. The second pass changes the ending.
  const productionPlans={
   base:[
-   ['Primera frase',92,'Cuenta cuatro pulsos por compás. La melodía entra en la última «y» del primer compás. Elige Melody y cuenta el silencio inicial. Después pulsa Todo y comprueba tu entrada con la pista Drums.','C3 F2 G2 C3','C4+E4+G4 F3+A3+C4 G3+B3+D4 C4+E4+G4','r:3.5 G4:.5|C5 A4 C5:2|B4 D5 G5 r|E5:2 r:2','E5 D5 C5:2'],
-   ['Del teclado a la canción',108,'Busca Do3 en el Bass y Do4 en el Pad. Canta el motivo que usa las cinco alturas de Do mayor pentatónica. En la segunda vuelta la última nota cambia de Sol a Do. Escucha el reposo.','C3 A2 F2 C3','C4+E4+G4 A3+C4+E4 F3+A3+C4 C4+E4+G4','C5 D5 E5 G5|A5:2 E5:2|A4 C5 E5 D5|D5:2 G5:2','D5:2 C5:2'],
-   ['Motivo DnB',174,'En Drums, cuenta la Snare en 2 y 4. Escucha Do–Mi♭–Sol sobre Do menor. Localiza el Si natural en el tercer compás. Tararea la respuesta y cambia solo el último compás en el Piano Roll.','C3 F2 G2 C3','C4+Eb4+G4 F3+Ab3+C4 G3+B3+D4 C4+Eb4+G4','C5:.5 Eb5:.5 G5 r:2|Ab5 G5 F5 r|D5 F5 D5 B4|C5:2 r:1.5 G4:.5','G5 Eb5 C5 r']
+   ['major','Primera frase',92,'Cuenta cuatro pulsos por compás. La melodía entra en la última «y» del primer compás. Elige Melody y cuenta el silencio inicial. Después pulsa Todo y comprueba tu entrada con la pista Drums.','C3 F2 G2 C3','C4+E4+G4 F3+A3+C4 G3+B3+D4 C4+E4+G4','r:3.5 G4:.5|C5 A4 C5:2|B4 D5 G5 r|E5:2 r:2','E5 D5 C5:2'],
+   ['major','Del teclado a la canción',108,'En Do mayor, Bass toca Do3 y Pad toca Do4 al mismo tiempo en el primer compás. Canta el motivo que usa las cinco alturas de Do mayor pentatónica. En la segunda vuelta la última nota cambia de Sol a Do. Escucha el reposo.','C3 A2 F2 C3','C4+E4+G4 A3+C4+E4 F3+A3+C4 C4+E4+G4','C5 D5 E5 G5|A5:2 E5:2|A4 C5 E5 D5|D5:2 G5:2','D5:2 C5:2'],
+   ['harmMinor','Motivo DnB',174,'En Drums, cuenta la Snare en 2 y 4. Escucha Do–Mi♭–Sol sobre Do menor. Localiza el Si natural en el tercer compás. Tararea la respuesta y cambia solo el último compás en el Piano Roll.','C3 F2 G2 C3','C4+Eb4+G4 F3+Ab3+C4 G3+B3+D4 C4+Eb4+G4','C5:.5 Eb5:.5 G5 r:2|Ab5 G5 F5 r|D5 F5 D5 B4|C5:2 r:1.5 G4:.5','G5 Eb5 C5 r']
   ],
   inter:[
-   ['Una voz común',96,'Sigue el Do del Pad al pasar de Do mayor a Fa mayor. Escucha el Bass solo y vuelve a Todo para reconocer el cambio de acorde.','C3 F2 G2 C3','E3+G3+C4 F3+A3+C4 F3+G3+B3+D4 E3+G3+C4','E5 G5 r:2|F5 A5 G5 F5|D5:2 B4:2|E5:3 r','G5 E5 C5:2'],
-   ['Pregunta a contratiempo',118,'La melodía entra media pulsación tarde y se sostiene sobre el segundo pulso. Compara las entradas de la melodía con las del Bass.','A2 F2 G2 C3','A3+C4+E4 F3+A3+C4 G3+B3+D4 C4+E4+G4','r:.5 E5:1.5 C5 r|A4 C5 r:2|r:.5 B4:1.5 D5 r|G5 r:3','E5 D5 C5 r'],
-   ['Dos llegadas',132,'Sigue Fa♯ hacia Sol sobre Re7 y después Si hacia Do sobre Sol7. Aísla el Pad y canta el Bass antes de activarlo.','C3 D3 G2 C3','C4+E4+G4 D4+F#4+A4+C5 G3+B3+D4+F4 C4+E4+G4','G5 E5 D5 C5|A5:2 F#5:2|G5 D5 F5 B4|C5:3 r','C5 E5 G5 C5']
+   ['major','Una voz común',96,'Sigue el Do del Pad al pasar de Do mayor a Fa mayor. Escucha el Bass solo y vuelve a Todo para reconocer el cambio de acorde.','C3 F2 G2 C3','E3+G3+C4 F3+A3+C4 F3+G3+B3+D4 E3+G3+C4','E5 G5 r:2|F5 A5 G5 F5|D5:2 B4:2|E5:3 r','G5 E5 C5:2'],
+   ['major','Pregunta a contratiempo',118,'La melodía entra media pulsación tarde y se sostiene sobre el segundo pulso. Compara las entradas de la melodía con las del Bass.','A2 F2 G2 C3','A3+C4+E4 F3+A3+C4 G3+B3+D4 C4+E4+G4','r:.5 E5:1.5 C5 r|A4 C5 r:2|r:.5 B4:1.5 D5 r|G5 r:3','E5 D5 C5 r'],
+   ['major','Dos llegadas',132,'Sigue Fa♯ hacia Sol sobre Re7 y después Si hacia Do sobre Sol7. Aísla el Pad y canta el Bass antes de activarlo.','C3 D3 G2 C3','C4+E4+G4 D4+F#4+A4+C5 G3+B3+D4+F4 C4+E4+G4','G5 E5 D5 C5|A5:2 F#5:2|G5 D5 F5 B4|C5:3 r','C5 E5 G5 C5']
   ],
   avanzado:[
-   ['Color sobre Fa',102,'Compara el Sol sobre Fa con el Sol sobre Do. Elige Melody y vuelve a cantar la nota superior.','F2 D3 G2 C3','F3+A3+C4+G4 D3+F3+A3+C4 G3+B3+D4+F4 C4+E4+G4','G5:2 A5 G5|F5 E5 D5 r|B4 D5 F5 G5|G5:4','G5 E5 D5 C5'],
-   ['Bass cromático',116,'El Bass enlaza Do, Do♯ y Re. Identifica Mi y Sol comunes a los dos primeros acordes y cambia la duración de la última respuesta.','C3 C#3 D3 C3','C4+E4+G4 C#4+E4+G4 D4+F4+A4 C4+E4+G4','G5 E5 G5 r|G5:2 E5:2|F5 A5 D5 F5|E5:4','E5 D5 C5:2'],
-   ['Descenso al centro',172,'Escucha cómo Re♭7 conduce a Do. Aísla el Bass para oír el semitono y luego compara el movimiento de las voces superiores.','F2 D3 Db3 C3','F3+A3+C4 D3+F3+A3+C4 Db3+F3+Ab3+Cb4 C3+E3+G3','A4 C5 F5 r|A5 F5 E5 D5|F5:2 Db5:2|C5:4','E5 D5 C5 r']
+   ['major','Color sobre Fa',102,'Compara el Sol sobre Fa con el Sol sobre Do. Elige Melody y vuelve a cantar la nota superior.','F2 D3 G2 C3','F3+A3+C4+G4 D3+F3+A3+C4 G3+B3+D4+F4 C4+E4+G4','G5:2 A5 G5|F5 E5 D5 r|B4 D5 F5 G5|G5:4','G5 E5 D5 C5'],
+   ['major','Bass cromático',116,'El Bass enlaza Do, Do♯ y Re. Identifica Mi y Sol comunes a los dos primeros acordes y cambia la duración de la última respuesta.','C3 C#3 D3 C3','C4+E4+G4 C#4+E4+G4 D4+F4+A4 C4+E4+G4','G5 E5 G5 r|G5:2 E5:2|F5 A5 D5 F5|E5:4','E5 D5 C5:2'],
+   ['major','Descenso al centro',172,'Escucha cómo Re♭7 conduce a Do. Aísla el Bass para oír el semitono y luego compara el movimiento de las voces superiores.','F2 D3 Db3 C3','F3+A3+C4 D3+F3+A3+C4 Db3+F3+Ab3+Cb4 C3+E3+G3','A4 C5 F5 r|A5 F5 E5 D5|F5:2 Db5:2|C5:4','E5 D5 C5 r']
   ],
   senior:[
-   ['Firma de tres notas',104,'Canta la célula de tres notas. Reconoce su orden inverso en el segundo compás y sus duraciones duplicadas en el tercero.','C3 Eb3 C3 C3','C4+Eb4+G4 Eb4+G4+Bb4 C4+Eb4+G4 C4+Eb4+G4','C5:.5 Eb5:.5 G5 r:2|G5:.5 Eb5:.5 C5 r:2|C5 Eb5 G5:2|G5:2 r:2','G5 Eb5 C5 r'],
-   ['Sol como ancla',128,'Escucha Sol sobre cuatro bajos distintos. Mantén la altura al cantar y modifica el último ataque sin perder la referencia.','C3 Eb3 A2 G2','C4+E4+G4 Eb4+G4+Bb4 A3+C4+E4 G3+B3+D4','G5:4|G5:2 r G5|G5 r G5:2|G5:4','G5:2 D5 G5'],
-   ['Llegada tardía',174,'El Bass regresa a Do antes que la melodía. Compara cuánto se sostiene Si en los compases 4 y 8.','C3 F2 G2 C3','C4+Eb4+G4 F3+Ab3+C4 G3+B3+D4 C4+Eb4+G4','C5 r:.5 Eb5:.5 G5:2|Ab5:2 F5:2|D5 G5 D5 B4|B4 C5:3','B4:3 C5']
+   ['minor','Firma de tres notas',104,'Canta la célula de tres notas. Reconoce su orden inverso en el segundo compás y sus duraciones duplicadas en el tercero.','C3 Eb3 C3 C3','C4+Eb4+G4 Eb4+G4+Bb4 C4+Eb4+G4 C4+Eb4+G4','C5:.5 Eb5:.5 G5 r:2|G5:.5 Eb5:.5 C5 r:2|C5 Eb5 G5:2|G5:2 r:2','G5 Eb5 C5 r'],
+   ['all','Sol como ancla',128,'Escucha Sol sobre cuatro bajos distintos. Mantén la altura al cantar y modifica el último ataque sin perder la referencia.','C3 Eb3 A2 G2','C4+E4+G4 Eb4+G4+Bb4 A3+C4+E4 G3+B3+D4','G5:4|G5:2 r G5|G5 r G5:2|G5:4','G5:2 D5 G5'],
+   ['harmMinor','Llegada tardía',174,'El Bass regresa a Do antes que la melodía. Compara cuánto se sostiene Si en los compases 4 y 8.','C3 F2 G2 C3','C4+Eb4+G4 F3+Ab3+C4 G3+B3+D4 C4+Eb4+G4','C5 r:.5 Eb5:.5 G5:2|Ab5:2 F5:2|D5 G5 D5 B4|B4 C5:3','B4:3 C5']
   ],
   trucos:[
-   ['Antes del uno',120,'El Sol anticipa el primer tiempo. Compara el espacio al final de cada vuelta.','C3 A2 F2 C3','C4+E4+G4 A3+C4+E4 F3+A3+C4 C4+E4+G4','r:3.5 G4:.5|C5 E5 A5 r|A5 F5 E5 D5|C5 r:3','C5:2 r:2'],
-   ['Eco y respuesta',146,'El segundo Sol responde más suave. Sigue la entrada del Bass después del Kick.','C3 G2 F2 C3','C4+E4+G4 G3+B3+D4 F3+A3+C4 C4+E4+G4','G5!100 G5!42 E5 r|D5:2 B4 r|A4 C5 F5 r|E5 r:3','C5!96 C5!45 r:2'],
-   ['Última vuelta',172,'Aísla la pista Drums y localiza la Snare suave antes del cuarto pulso. Escucha el hueco del Bass en el último compás.','C3 F2 G2 C3','C4+G4+Eb5 F3+C4+Ab4 G3+D4+B4 C4+G4+Eb5','C5 Eb5 G5 r|Ab5 F5 C5 r|G5 D5 B4 r|C5:4','G5 Eb5 C5 r']
+   ['major','Antes del uno',120,'El Sol anticipa el primer tiempo. Compara el espacio al final de cada vuelta.','C3 A2 F2 C3','C4+E4+G4 A3+C4+E4 F3+A3+C4 C4+E4+G4','r:3.5 G4:.5|C5 E5 A5 r|A5 F5 E5 D5|C5 r:3','C5:2 r:2'],
+   ['major','Eco y respuesta',146,'El segundo Sol responde más suave. Sigue la entrada del Bass después del Kick.','C3 G2 F2 C3','C4+E4+G4 G3+B3+D4 F3+A3+C4 C4+E4+G4','G5!100 G5!42 E5 r|D5:2 B4 r|A4 C5 F5 r|E5 r:3','C5!96 C5!45 r:2'],
+   ['harmMinor','Última vuelta',172,'Aísla la pista Drums y localiza la Snare suave antes del cuarto pulso. Escucha el hueco del Bass en el último compás.','C3 F2 G2 C3','C4+G4+Eb5 F3+C4+Ab4 G3+D4+B4 C4+G4+Eb5','C5 Eb5 G5 r|Ab5 F5 C5 r|G5 D5 B4 r|C5:4','G5 Eb5 C5 r']
   ]
  };
  // Lesson number in this level, layer, bars, listening cue and its purpose.
  const applications={
   base:[
    [[5,0,'1','Cuenta cuatro golpes. Vuelve a decir «uno» al cambiar de compás para situar la entrada.'],[14,3,'1–2','El Sol entra en la última «y» del cuatro. Canta Do al caer el uno para sentir el impulso.'],[37,1,'1–2','Do grave pasa a Fa mientras entra la voz aguda. Sigue el Bass para reconocer dónde cambia el apoyo.'],[35,2,'1','Do, Mi y Sol duran juntos cuatro pulsos. Escucha cómo sostienen el silencio inicial.']],
-   [[6,0,'1 y 5','En la segunda vuelta, dos golpes cortos ocupan el tercer pulso. Cuenta «tres y» sin acelerar.'],[20,1,'1','Do3 suena una octava bajo el Do4 del Pad. Compara ambos para distinguir registro y nombre.'],[31,2,'1–2','Do mayor y La menor comparten Do y Mi. Sigue el cambio de Sol a La para oír otro color.'],[29,3,'1–2','Canta Do, Re, Mi, Sol y La. Con solo cinco alturas ya puedes construir una frase.'],[30,3,'4 y 8','La primera vuelta termina en Sol y la segunda en Do. Canta los finales para distinguir el reposo.']],
+   [[6,0,'1 y 5','En la segunda vuelta, dos golpes cortos ocupan el tercer pulso. Cuenta «tres y» sin acelerar.'],[20,1,'1','Compara las dos pistas en el primer pulso. Bass toca Do3 y Pad toca Do4 a la vez. Es el mismo nombre, pero Do4 suena una octava más agudo.'],[31,2,'1–2','Do mayor y La menor comparten Do y Mi. Sigue el cambio de Sol a La para oír otro color.'],[29,3,'1–2','Canta Do, Re, Mi, Sol y La. Con solo cinco alturas ya puedes construir una frase.'],[30,3,'4 y 8','La primera vuelta termina en Sol y la segunda en Do. Canta los finales para distinguir el reposo.']],
    [[9,0,'1','En Drums, cuenta la Snare en 2 y 4. Te ayuda a mantener el pulso cuando el Kick entra entre tiempos.'],[33,1,'1–4','Sigue Do, Fa, Sol y Do. Los grados 1, 4, 5 y 1 te permiten anticipar la vuelta al inicio.'],[36,2,'1','Busca Do, Mi♭ y Sol juntos. El Mi♭ queda tres semitonos sobre Do y da el color menor.'],[27,3,'3–4','En Do menor armónica, Si natural queda a un semitono de Do. Canta el paso de Si4 a Do5 para oír la llegada.'],[14,3,'4–5','El Sol de la última «y» prepara el Do del compás 5. Entra con él sin acelerar.'],[40,3,'4 y 8','El segundo cierre baja Sol–Mi♭–Do. Cambia solo ese final para variar el motivo sin perder su identidad.']]
   ],
   inter:[
@@ -5686,7 +5765,7 @@ const visualCourse=(()=>{
    '<div class="tvUse">'+button('showReview'+num,'Clase '+num+' · '+item.group.rows[num-1].title+' ↗','aria-controls="tvClass'+num+'" title="Ir al resumen de esta clase"')+'<small>'+trackNames[layer]+' · '+(/^[0-9]+$/.test(bars)?'Compás ':'Compases ')+bars+'</small>'+cue+'</div>').join('')
  }
  function production(){
-  const plans=productionPlans[item.group.id], [title,tempo,task,roots,chords,phrase,end]=plans[example];
+  const plans=productionPlans[item.group.id], [key,title,tempo,task,roots,chords,phrase,end]=plans[example];
   const tracks=[[],[],[],[]],fast=tempo>=160,trick=item.group.id==='trucos';
   const melody=phrase.split('|'),bass=roots.split(' '),pad=chords.split(' ');
   for(let i=0;i<8;i++){
@@ -5699,10 +5778,10 @@ const visualCourse=(()=>{
   const all=tracks.map(line=>parse(line.join(' '))[0]);
   const pick=view.partOnly??-1,score=pick<0?all:[all[pick]];
   studyLabels=pick<0?trackNames:[trackNames[pick]];
-  return '<div class="tvChips">'+plans.map(([name],i)=>button('project'+i,name,selected(example===i))).join('')+'</div>'+
-   panel(title+' · 8 compases · '+tempo+' BPM sugeridos','<p>'+task+'</p>'+
+  return '<div class="tvChips">'+plans.map(([,name],i)=>button('project'+i,name,selected(example===i))).join('')+'</div>'+
+   panel(title+' · 8 compases · 4/4 · '+({major:'Do mayor',minor:'Do menor natural',harmMinor:'Do menor armónica',all:'Armonía mixta · cromática'}[key])+' · '+tempo+' BPM sugeridos','<p>'+task+'</p>'+
     row(['Todo',...trackNames].map((name,i)=>button('isolate'+i,name,selected(pick===i-1))).join(''))+
-    mapStudy(score,studyLabels)+'<small>Drums · batería. Bass · línea grave. Pad · acordes sostenidos. Melody · melodía. Cada columna es un compás. Elige una pista para ver sus clases.</small>'+actions(score,title)+
+    mapStudy(score,studyLabels)+'<small>Drums · batería. Bass · línea grave. Pad · acordes sostenidos. Melody · melodía. Cada columna es un compás. Elige una pista para ver sus clases.</small>'+actions(score,title,readKey(key))+
     '<h4>¿Dónde se aplica cada clase?</h4>'+usedLessons(pick)+
     '<details><summary>Ver las notas en el Piano Roll</summary>'+preview(score)+'</details>')
  }
@@ -6202,7 +6281,7 @@ const visualCourse=(()=>{
   stop();
   if(to>=chapter.steps.length){
    tab=1;
-   if(isRecap())bpm=productionPlans[item.group.id][example][1]
+   if(isRecap())bpm=productionPlans[item.group.id][example][2]
   }
   else step=Math.max(0,to);
   state().step=step;save();loadStep();draw();stage.scrollIntoView({block:'start'})
@@ -6325,9 +6404,9 @@ const visualCourse=(()=>{
   }
   if(cmd==='tab'){
    tab=n;loadStep();
-   if(isRecap())bpm=n===1?productionPlans[item.group.id][example][1]:item.bpm
+   if(isRecap())bpm=n===1?productionPlans[item.group.id][example][2]:item.bpm
   }
-  if(cmd==='project'){example=n;view.partOnly=-1;bpm=productionPlans[item.group.id][n][1]}
+  if(cmd==='project'){example=n;view.partOnly=-1;bpm=productionPlans[item.group.id][n][2]}
   if(cmd==='isolate')view.partOnly=n-1;
   if(cmd==='excerpt')excerpt=n;
   if(cmd==='level')example=[0,3,5][n];
