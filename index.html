@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v301">
+<meta name="vigilio-release" content="v302">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -65653,6 +65653,18 @@ function academyParts(score,start=0){
 function academyStopped(){
  if(playbackState.playing||playbackState.recording||playbackState.preparing)throw Error('Detén el transporte antes de continuar.');
 }
+// Only named, bounded Academy recipes can cross the lesson message bridge.
+const academyTones={
+ warm:[{Apos:33,F1cut:52}],ice:[{Apos:100,F1cut:78,F1res:47}],
+ dark:[{F1cut:27}],shine:[{F1cut:90}],edge:[{F1cut:90,F1drive:72}],
+ cloud:[{Auni:3,Adet:17,attack:170,release:440,sustain:86,F1cut:62}],
+ pluck:[{sustain:2,decay:155,release:64,F1cut:40,e2d:155},[['ENV2','F1cut',46]]],
+ keys:[{Apos:33,sustain:34,decay:350,release:120,F1cut:69}],
+ pure:[{Apos:0,F1cut:52}],reese:[{Auni:2,Adet:25,F1cut:45,F1res:19}],
+ still:[{}],detuned:[{Afine:35}],
+ wave:[{},[['LFO','F1cut',32]]],
+ signature:[{e2d:200},[['LFO','F1cut',32],['ENV2','F1cut',24]]]
+};
 function academySet(score,parts=academyParts(score)){
  const {title,bars,bpm}=score,meter=academyMeter(score),scale=academyScale(score);
  const roles=parts.map(t=>VigilioPerformance.lessonRole(t.name)),volumes={drum:.46,sub:.42,pad:.18,lead:.28};
@@ -65662,8 +65674,8 @@ function academySet(score,parts=academyParts(score)){
  const set=buildTemplate('empty_master'),templates=buildTemplate('empty').tracks;
  Object.assign(set,{...meter,name:title,bars,bpm,allowEmptyTracks:false,loopStart:0,loopEnd:bars,loopOn:true});
  Object.assign(set.tempoMap[0],meter,{bpm});
- parts.forEach(({name,kind,notes},track)=>{
-  const voice=roles[track],vol=volumes[voice],id='tr_'+uid(),drum=kind==='drum';
+ parts.forEach(({name,kind,notes,tone,level},track)=>{
+  const voice=roles[track],vol=Number.isFinite(level)?clamp(level,.05,.46):volumes[voice],id='tr_'+uid(),drum=kind==='drum';
   const tr={...structuredClone(templates[drum?1:0]),id,name,vol,arm:false,devices:[],sendA:0,sendB:0,color:apNewTrackColor(track)};
   if(drum)set.drumRacks[id]=makeDefaultDrumRack();
   else{
@@ -65673,6 +65685,12 @@ function academySet(score,parts=academyParts(score)){
    for(const k of keys)state.patch[k]=preset.patch[k];
    Object.assign(state.patch,{Auni:voice==='pad'?3:1,Adet:12,Arand:0,phaseAlign:1});
    state.routes=[];state.fxChain=[];
+   if(typeof tone==='string'&&Object.hasOwn(academyTones,tone)){
+    const [params,routes=[]]=academyTones[tone];
+    Object.assign(state.patch,{Awave:0,Apos:67,Aroute:1,Afine:0,Alevel:64,F1on:1,F1cut:40,F1res:12,F1drive:0,
+     attack:5,decay:220,sustain:74,release:90,lfoSync:1,lfoRate:4},params);
+    state.routes=structuredClone(routes)
+   }
    set.serumStates[id]=state;
    delete tr.parameterPresetId;tr.serumLabel='Academy · '+name;
   }

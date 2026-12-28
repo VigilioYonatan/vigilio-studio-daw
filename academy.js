@@ -1,4 +1,4 @@
-/* Academy v301 */
+/* Academy v302 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -1105,7 +1105,7 @@ function levelReviews(){
    project:finalTasks[course]+' '+['Describe un cambio audible.','Compara dos variantes y explica cuál eliges.','Resuelve un problema y comprueba el resultado en contexto.','Entrega una versión final y documenta los compromisos.'][i],
    items:part.map(({r,j})=>{
     const u=window.vdDecisions?.units.get(studyKey(course,j+1));
-    return {title:r.title,goal:r.goal,example:r.listen||r.why,task:u?[r.task||r.challenge,'Taller · '+u.title,u.task].join(' '):r.task||r.challenge,quiz:r.quiz?.[0]}
+    return {title:r.title,goal:r.goal,example:r.listen||r.why,task:u?[r.task||r.challenge,'Taller · '+u.title,u.idea,u.task].join(' '):r.task||r.challenge,quiz:r.quiz?.[0]}
    }),
    open:k=>choose(part[k].j),stop,
    play:(k,b)=>{
@@ -1116,7 +1116,7 @@ function levelReviews(){
  window.vdReviewAccess($('reviews'),entries,stop)
 }
 function studyKey(c,num){
- return c===1?num:c===2?'arr:'+num:null
+ return c===1?num:c>=2&&c<=6?['','','arr:','sound:','prod:','mix:','master:'][c]+num:null
 }
 function mountStudy(i){
  const owner=course,id=studyKey(owner,i+1);
@@ -1181,7 +1181,7 @@ function choose(i,preview=false){
    review:()=>{$('mode').selectedIndex=3;$('mode').onchange()}});
  }
  decisionLab=null;
- if(course===1||course===2)mountStudy(i);
+ if(course>=1&&course<=6)mountStudy(i);
  if(course>=4&&course<=9&&theory){
   text('practiceText',row.steps.join('\n\n'));text('task',row.task);text('challenge',row.challenge);text('listen',row.listen);
   text('detail',course>=6?[row.prep?.note,row.listen,row.steps[2]].filter(Boolean).join('\n\n'):row.listen+'\n\nMaterial original para ampliar en tu propia sesión. Los valores y nombres de panel pueden variar.\n'+row.detail);
@@ -1229,7 +1229,7 @@ function list(preferred){
   if(mode===3?!prefs.stars[course+'-'+i]:$('level').value&&$('level').value!==r.level)return;
   menu.add(new Option((i+1)+' · '+r.title,i))
  });
- if((course===1||course===2)&&window.vdDecisions){
+ if((course>=1&&course<=6)&&window.vdDecisions){
   const rows=[];
   for(const option of menu.options){
    const num=+option.value+1,u=vdDecisions.units.get(studyKey(course,num));
@@ -1425,7 +1425,7 @@ function switchCourse(n,legacy=false,entry=''){
 }
 let decisionsReady;
 function requestCourse(n){
- if((n===1||n===2)&&!window.vdDecisions){
+ if((n>=1&&n<=6)&&!window.vdDecisions){
   decisionsReady??=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
    script.src='./academy-decisions.js';

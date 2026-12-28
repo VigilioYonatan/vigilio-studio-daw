@@ -1,4 +1,4 @@
-/* Academy v301 */
+/* Academy v302 */
 // Small original studies. The view, audition and Studio all consume the same MIDI events.
 window.vdDecisions=(()=>{
 'use strict';
@@ -126,7 +126,7 @@ add(81,'Diagnóstico melódico',
  [[60,60,60,60],[60,79,53,71],[60,64,67,71],[60,64,67,72]].map((a,i)=>melody(['Repetición','Dispersa','Pregunta','Cierre'][i],line(...a))));
 
 // Short 4/4 studies. A cue is attached to its onset in sixteenths.
-const barsOf=(count,fn)=>repeat(count,i=>fn(i).map(e=>({...e,s:e.s+16*i})));
+const barsOf=(count,fn,steps=16)=>repeat(count,i=>fn(i).map(e=>({...e,s:e.s+steps*i})));
 const chords={C:[60,64,67],Am:[57,60,64],F:[53,57,60],G:[55,59,62],Em:[52,55,59],Dm:[50,53,57]};
 const bed=(symbols,span=16)=>symbols.flatMap((c,i)=>chords[c].map(p=>note(p,span*i,span,57)));
 const low=ps=>ps.map((p,i)=>note(p,16*i,14,79));
@@ -246,6 +246,215 @@ add('arr:46','Desarrollo completo',
 group(['arr:13','arr:11','arr:18','arr:46'],'Arrangement');
 
 
+// Timbre and style labs. Patch identifiers select fixed native recipes in academySet.
+const phraseLab=(label,tone,tip,notes=line(60,64,67,72))=>({
+ ...study(label,1,{notes},[[0,tip]]),tones:{Melody:tone},compare:true
+});
+add('sound:13','Psicología del timbre',
+ 'Escucha la misma frase a volumen compensado. El filtro quita agudos, la forma de onda cambia los armónicos y Drive añade aspereza. Las asociaciones emocionales dependen del contexto.',
+ 'Compara Cálido y Oscuro. Ahora pasa de Brillante a Agresivo. Inserta tu favorito y cambia F1 Cutoff en Vigilio Synth.',
+ '¿Qué control reduce los agudos de un filtro paso bajo?', 'Bajar Cutoff','Subir el tempo',
+ 'Un corte más bajo deja pasar menos agudos. La melodía y sus pulsos siguen iguales.',
+ [phraseLab('Cálido','warm','Triángulo · corte medio'),phraseLab('Frío','ice','Pulso · resonancia alta'),phraseLab('Oscuro','dark','Filtro cerrado'),phraseLab('Brillante','shine','Saw · filtro abierto'),phraseLab('Agresivo','edge','Saw · Drive alto')]);
+add('sound:50','Sonidos melódicos emocionales',
+ 'Attack define la entrada. Decay y Sustain deciden cuánto queda después del ataque. Release une o separa los finales.',
+ 'Alterna Pad y Pluck. Compara cómo se sostiene Lead frente a Keys. Copia el motivo y ajusta Attack sin editar el MIDI.',
+ '¿Qué versión se desvanece pronto aunque mantengas la tecla?', 'Pluck','Pad',
+ 'Pluck tiene caída corta y poco Sustain. Pad entra despacio y mantiene el cuerpo.',
+ [phraseLab('Pad','cloud','Entrada gradual · cola larga'),phraseLab('Lead','shine','Ataque rápido · cuerpo sostenido'),phraseLab('Pluck','pluck','Caída corta · poco Sustain'),phraseLab('Keys','keys','Ataque definido · caída intermedia')]);
+add('sound:46','Bass y texturas',
+ 'Compara el centro del grave con el movimiento de dos voces ligeramente desafinadas. Una capa alta sostenida puede dar sensación de profundidad.',
+ 'Compara Sub y Reese. En Ambiente, alterna Bass y Todo. Decide cuánto espacio necesita la capa alta para dejar reconocible el grave.',
+ '¿Qué añade Ambiente frente a Reese?', 'Un Pad sostenido','Otra fundamental de Bass',
+ 'El Bass mantiene las mismas notas y el mismo patch. Pad crea una segunda distancia de escucha.',
+ ['Sub','Reese','Ambiente'].map((t,i)=>({...study(t,2,{bass:low([36,41]),pad:i===2?bed(['C','F']):null},cues(['Do grave','Fa grave'])),tones:{Bass:i?'reese':'pure',Pad:'cloud'},compare:true})));
+add('sound:57','Evolución e identidad sonora',
+ 'La modulación repite un gesto con un LFO. Una envolvente lo inicia con cada nota. Una automatización dibujada en el arreglo puede recorrer toda la frase una sola vez.',
+ 'Compara el filtro fijo, el ciclo y el ataque más ciclo. Inserta el último. En Arrangement automatiza F1 Cutoff de 35 a 65 durante dos compases. Guarda una variación con otro ritmo de LFO.',
+ '¿Cómo abrirías el filtro una sola vez a lo largo de varias notas?', 'Con una curva en Arrangement','Reiniciando el LFO en cada nota',
+ 'El LFO aporta la pulsación y ENV 2 el acento. Dibuja la apertura global sobre ambos para diseñar tu firma.',
+ ['Fijo','Ciclo','Ataque y ciclo'].map((t,i)=>({...study(t,2,{notes:low([60,67])},cues(['Do · mantén','Sol · nuevo ataque'])),tones:{Melody:['still','wave','signature'][i]},compare:true})));
+group(['sound:13','sound:50','sound:46','sound:57'],'Sound Design');
+
+// Two bars, sixteenth offsets. These are listening exercises, not genre definitions.
+const even=(n,gap,start=0)=>Array.from({length:n},(_,i)=>start+gap*i);
+const four=[0,4,8,12],off=[2,6,10,14],eighth=even(8,2);
+function groove(k,s,h=eighth){
+ return [[36,k,106],[38,s,95],[42,h,60]].flatMap(([p,hits,v])=>hits.map((t,i)=>note(p,t,.75,v-(i%2)*9)))
+}
+function style(label,bpm,tip,k,s,h,starts,top,voice='keys',bass='pure',extra={}){
+ const kit=barsOf(2,()=>groove(k,s,h));
+ const bottom=barsOf(2,j=>starts.map((t,i)=>note(j?41:36,t,Math.min(3,(starts[i+1]??16)-t),88)));
+ const notes=barsOf(2,j=>top.map(([t,p,d=1.5])=>note(p+5*j,t,d)));
+ return {...study(label,2,{kit,bass:bottom,notes,...extra},[[0,tip]],bpm),tones:{Bass:bass,Melody:voice,Pad:'cloud'}}
+}
+const hook=[[0,60,3],[4,64,2],[7,67,3],[12,72,3]],stabs=off.map(t=>[t,67,1]);
+const dnb=style('Dancefloor',174,'Kick en 1 y tras el 3',[0,10],[4,12],eighth,[0,6,10],hook,'shine','reese');
+const liquid=style('Liquid',174,'Acordes largos y ataques suaves',[0,10],[4,12],eighth,[0,10],[[2,64,4],[8,67,6]],'keys','pure',{pad:bed(['C','F'])});
+const half=style('Halftime',170,'Snare en el tercer pulso',[0,10],[8],off,[0,10],[[0,60,6],[10,67,4]],'dark','reese');
+add('prod:31','Drum & Bass',
+ 'A 174 BPM escucha la misma caja en 2 y 4. El movimiento del Bass y el espacio de Melody pueden cambiar el carácter del break.',
+ 'Aísla Drums y cuenta la caja. Compara el Pad de Liquid, el Lead de Dancefloor, el Bass móvil de Neurofunk y las respuestas cortas de Jump Up.',
+ '¿Qué se mantiene en las cuatro pruebas?', 'La caja en 2 y 4','La duración de cada Bass',
+ 'Mantener la caja permite escuchar cómo cambia el diálogo entre grave y melodía.',
+ [dnb,liquid,style('Neurofunk',174,'Filtro móvil y cortes',[0,10],[4,12],even(16,1),[0,3,6,9,11,14],[[5,67],[13,64]],'edge','signature'),
+ style('Jump Up',174,'Frases cortas y respuesta',[0,10],[4,12],off,[0,2,8,10],[[4,72],[12,67]],'ice','wave')]);
+add('prod:32','Bass Music',
+ 'El golpe en 3 deja sitio para respuestas de Bass. Escucha el ciclo de Dubstep, la repetición de Riddim, el ataque de Brostep y el espacio de Halftime.',
+ 'Cuenta cuatro pulsos por compás. Canta los huecos entre ataques. Mantén los BPM al comparar y luego prueba el tempo sugerido de cada variante.',
+ '¿Qué sostiene la sensación a medio tiempo aquí?', 'Una caja principal en 3','Una caja en cada pulso',
+ 'El patrón deja dos pulsos antes de la caja. Halftime puede sentirse lento incluso a 170 BPM.',
+ [style('Dubstep',140,'Oscilación de filtro',[0,11],[8],eighth,[0,5,11],[[6,67],[13,64]],'pluck','wave'),
+ style('Riddim',140,'Célula repetida',[0,8],[8],off,four,stabs,'edge','reese'),
+ style('Brostep',140,'Ataques y respuestas',[0,6,11],[8],even(16,1),[0,6,10,13],[[3,72],[9,67],[14,64]],'edge','signature'),half]);
+add('prod:23','Música electrónica bailable',
+ 'Un Kick por pulso da continuidad. El contratiempo cae entre dos golpes. Elige cuánto movimiento dejar entre Kick y Bass.',
+ 'Aísla Drums. Compara el contratiempo de House con la síncopa de Tech House y la subdivisión continua de Techno. Escucha Bass aparte.',
+ '¿Qué permanece fijo en estas versiones?', 'Cuatro Kicks por compás','Los ataques de Bass',
+ 'Kick cae en cada negra. El resto de las capas puede empujar el ritmo desde los huecos.',
+ [style('House',124,'Hi-Hat entre pulsos',four,[4,12],off,off,stabs),
+ style('Tech House',128,'Bass sincopado',four,[4,12],[2,5,6,10,13,14],[2,5,9,14],[[3,67],[11,64]],'pluck'),
+ style('Techno',136,'Pulso y subdivisión',four,[],even(16,1),eighth,[[0,60,6],[8,60,6]],'still','reese')]);
+add('prod:19','Electrónica melódica',
+ 'Un arpegio separa las notas de un acorde. Una capa sostenida deja crecer la armonía y los acordes cortados dibujan su propio ritmo.',
+ 'Compara el arpegio de Trance, la apertura de Progressive y los cortes de Future Bass. Observa en Pad cuánto dura cada bloque.',
+ '¿Qué ejemplo corta el Pad en varios ataques por compás?', 'Future Bass','Progressive',
+ 'Los huecos del Pad son parte del ritmo. El contraste se mantiene al aislar esa pista.',
+ [style('Trance',138,'Arpegio de corcheas',four,[4,12],off,off,eighth.map((t,i)=>[t,[60,64,67,72][i%4]]),'pluck'),
+ style('Progressive',126,'Pad largo y filtro móvil',four,[4,12],off,[0,8],[[0,60,14]],'wave','pure',{pad:bed(['C','F'])}),
+ style('Future Bass',150,'Acordes recortados',[0,6,11],[8],eighth,[0,6,11],hook,'shine','pure',{pad:barsOf(2,j=>[0,6,11].flatMap(t=>chords[j?'F':'C'].map(p=>note(p,t,3,70))))})]);
+const dembow=[3,6,11,14];
+add('prod:34','Música urbana',
+ 'Escucha el contraste entre la caja espaciada de Trap y los golpes desplazados del dembow. Los hats rápidos pueden conectar ambos gestos.',
+ 'Cuenta 1 e y a. En Reguetón localiza la caja justo antes de 2 y en la segunda mitad de 2. Compara Fusión al mismo tempo.',
+ '¿Qué toma Fusión del Trap de este ejercicio?', 'La ráfaga final de Hi-Hat','El tempo obligatorio de 140',
+ 'En la última pulsación caben cuatro hats. Fusión conserva los golpes desplazados del dembow.',
+ [style('Trap',140,'Caja en 3 y cierre rápido',[0,7,10],[8],[0,2,4,6,8,10,12,13,14,15],[0,7,10],hook,'pluck'),
+ style('Reguetón',94,'Dembow simplificado',four,dembow,off,[0,6,8,14],stabs),
+ style('Fusión',98,'Dembow y hats rápidos',four,dembow,[2,6,10,12,13,14,15],[0,6,8,14],stabs,'pluck')]);
+const ballad=style('Balada',74,'Sostén y silencios',[0],[8],[0,8],[0],[[0,64,6],[8,67,6]],'keys','pure',{pad:bed(['C','F'])});
+add('prod:4','Música popular',
+ 'Mantén dos acordes y cambia el acompañamiento. Compara un Hook claro de Pop, los ataques de Rock y el espacio de Balada.',
+ 'Canta el primer motivo. En Rock sigue las corcheas de Bass y en Balada respira con la frase larga. Prueba la misma velocidad.',
+ '¿Qué Bass toca corcheas seguidas?', 'Rock','Balada',
+ 'En Rock hay ocho ataques por compás. Balada deja sitio a la voz con uno solo.',
+ [style('Pop',110,'Hook con espacio',[0,8],[4,12],eighth,[0,8],hook),style('Rock',132,'Bass continuo',[0,6,8,10],[4,12],eighth,eighth,hook,'edge','reese'),ballad]);
+add('prod:25','Música peruana',
+ 'Bocetos de ritmo y fraseo en 2/4. Prueba el contratiempo de cumbia peruana, una respuesta eléctrica de chicha y una célula larga–corta–corta de huayno.',
+ 'Cuenta dos negras por compás. Canta la respuesta de Chicha y después palmea el Huayno. Son guías MIDI con Synth para probar luego con V-Chicha Guitar o V-Andes Winds.',
+ '¿Qué figura abre el Huayno aquí?', 'Corchea y dos semicorcheas','Tres negras',
+ 'La primera célula ocupa un pulso con proporción 2 + 1 + 1. Hay muchas variantes regionales.',
+ ['Cumbia peruana','Chicha','Huayno'].map((t,i)=>({...study(t,2,{
+  kit:barsOf(2,()=>groove([0],[4],i===2?[0,2,3,4,6,7]:[2,6]),8),
+  bass:barsOf(2,()=>[note(48,0,3),note(43,4,3)],8),
+  notes:barsOf(2,j=>(i===2?[[0,67,2],[2,64,1],[3,62,1],[4,60,4]]:i?[[0,67,2],[3,69,1],[5,j?60:72,3]]:[[2,64,2],[6,67,2]]).map(a=>note(a[1],a[0],a[2])),8)
+ },cues(['Llamada','Respuesta'],8),i===2?104:98),n:2,tones:{Melody:['keys','edge','pluck'][i]}})));
+add('prod:10','Música tropical',
+ 'Escucha una clave de son 3–2 durante dos compases y compara cuatro pasos de bachata. El Drum Rack representa las funciones rítmicas con sonidos de práctica.',
+ 'Aísla Drums en Salsa. Cuenta tres golpes de Snare y después dos. En Bachata escucha el cuarto pulso. En el patrón latino sigue el 3 + 3 + 2 en corcheas.',
+ '¿Cuántos golpes tiene la clave completa?', 'Cinco','Tres',
+ 'En el primer compás toca 1, la segunda mitad de 2 y 4. En el segundo toca 2 y 3.',
+ [style('Salsa',164,'Sigue Snare · clave de son',[],[],[],[6,12],stabs,'keys','pure',{kit:[0,6,12,20,24].map(t=>note(38,t,1))}),
+ style('Bachata',124,'Apoyo en el cuarto pulso',[0,8],[12],eighth,[0,4,8],hook,'pluck'),
+ style('Patrón latino',108,'Tresillo · 3 + 3 + 2',[0,6,12],[4,12],eighth,[0,6,12],stabs)]);
+add('prod:26','Música cinematográfica',
+ 'Orquestar es repartir funciones y registros. Aquí Pad sostiene, Bass da peso y Melody ocupa el registro alto. Son maquetas de Synth para decidir qué tocaría cada sección.',
+ 'Sigue la entrada de cada capa. Compara el arco con y sin Drums. En el arreglo asigna el Pad a cuerdas y la respuesta a metales.',
+ '¿Qué añade la fusión al clímax?', 'Percusión','Una tonalidad nueva',
+ 'La armonía se mantiene. El golpe de entrada cambia la escala percibida del clímax.',
+ [false,true].map(x=>form(x?'Fusión':'Arco',[['Cuerdas','P'],['Grave','PB'],['Clímax',x?full:'BPM'],['Eco','P']])));
+group(['prod:31','prod:32','prod:23','prod:19','prod:34','prod:4','prod:25','prod:10','prod:26'],'Producción por géneros');
+
+
+const mixScene=(label,tones,tip,levels={})=>({...liquid,label,tones,levels,compare:true,guide:[[0,tip]]});
+add('mix:11','Mixing emocional',
+ 'La calidez puede venir de menos agudos. El brillo acerca los ataques. La saturación puede añadir aspereza. Compara a sonoridad igualada antes de elegir.',
+ 'Aísla Melody para identificar el color de la fuente y vuelve a Todo. En el taller de saturación de esta clase compara el efecto de procesar la pista.',
+ '¿Por qué comparar a sonoridad similar?', 'Para separar color y volumen','Para igualar todas las frecuencias',
+ 'El ajuste compensa el nivel global. Aún puedes oír diferencias de espectro y ataque.',
+ ['Cálida','Brillante','Agresiva'].map((label,i)=>mixScene(label,{Melody:['warm','shine','edge'][i]},['Filtro suave','Más agudos','Drive de filtro'][i])));
+add('mix:22','Espacio y protagonismo',
+ 'Para crear profundidad, contrasta el ataque y el nivel del primer plano con el fondo. Prueba el balance antes de añadir una reverb.',
+ 'Alterna las versiones y sigue Melody. Aísla Pad y vuelve a Todo. En el taller de reverb compara después cuánto se aleja el fondo al aumentar el envío.',
+ '¿Qué abre espacio en Frente?', 'Reducir Pad y destacar Melody','Subir todo por igual',
+ 'En Frente el fondo suena más bajo. La compensación global permite juzgar la relación entre capas.',
+ [mixScene('Fondo',{Pad:'cloud'},'Pad cerca',{Pad:.29,Melody:.11}),mixScene('Frente',{Pad:'cloud'},'Melody cerca',{Pad:.09,Melody:.32})]);
+group(['mix:11','mix:22'],'Mezcla y perspectiva');
+const masterScene=(base,label,drive,tip)=>({...base,label,drive,compare:true,guide:[[0,tip]]});
+add('master:11','Mastering musical',
+ 'LUFS-I estima sonoridad integrada. El factor de cresta mide la separación entre pico y RMS. Al limitar más puedes perder contraste aunque aumente la sonoridad.',
+ 'Escucha el ataque de Snare. Compara los LUFS antes de compensar y la reducción máxima del limitador. Decide si el golpe sigue definido.',
+ '¿Qué indica una reducción mayor?', 'Se atenúan más los picos','Hay más rango dinámico por definición',
+ 'La reducción indica cuánto ha intervenido el limitador. Contrasta el ataque a igual nivel antes de decidir.',
+ [masterScene(dnb,'Original',0,'Sin limitador'),masterScene(dnb,'Moderado',4,'Elevación de 4 dB sobre el pico de referencia'),masterScene(dnb,'Intenso',12,'Elevación de 12 dB sobre el pico de referencia')]);
+add('master:5','Mastering por género',
+ 'Elige una referencia con instrumentación y sección parecidas. Un pasaje de Balada y un drop de DnB tienen prioridades distintas. Estos fragmentos son referencias internas.',
+ 'Compara cada original con su máster al mismo BPM. En DnB sigue Kick y en Balada la caída de Keys. Escribe qué conservarías antes de usar una referencia propia en la clase.',
+ '¿Cómo juzgarías el máster de Balada?', 'Con su original a igual sonoridad','Por alcanzar los LUFS del drop',
+ 'Una etiqueta de género no fija una meta de volumen. Usa el mismo pasaje y escucha primero la intención.',
+ [masterScene(dnb,'DnB · A',0,'Ataque original'),masterScene(dnb,'DnB · B',8,'Busca el golpe'),masterScene(ballad,'Balada · A',0,'Caída original'),masterScene(ballad,'Balada · B',4,'Sigue la cola')]);
+group(['master:11','master:5'],'Mastering y escucha crítica');
+
+add(15,'Diagnóstico tonal',
+ 'Separa la afinación de una voz, la compatibilidad del acorde y la nota de Bass. Deja dos capas fijas y cambia solo una.',
+ 'Parte de Control y alterna cada caso. Compara el Do con Pad, revisa Mi frente a Mi♭ y luego aísla Bass. Corrige en Synth o en Piano Roll según el origen.',
+ 'Si el MIDI de Melody coincide pero la voz está desviada, ¿qué revisas?', 'Fine del oscilador','BPM',
+ 'El segundo caso sube 35 cents. En los otros dos hay que revisar el acorde o la nota de Bass contra el Do mayor elegido.',
+ ['Control','Afinación','Acorde','Bass'].map((label,i)=>({...study(label,1,{
+  notes:line(60,64,67,60),pad:bed(['C']).map(e=>i===2&&e.p===64?{...e,p:63}:e),bass:low([i===3?49:48])
+ },[[0,['Do mayor','Melody +35 cents','Terceras distintas','Do♯ grave'][i]]]),tones:{Melody:i===1?'detuned':'still'}})));
+add(36,'Diagnóstico rítmico',
+ 'Un Groove puede desplazar subdivisiones sin perder el pulso. Si una capa completa llega tarde, escucha su relación con Kick antes de cuantizar.',
+ 'Sigue Kick. En Swing escucha solo los hats entre pulsos. En Desfase el Bass entero llega tarde. Inserta y mueve Bass una semicorchea a la izquierda.',
+ '¿Qué corregirías primero en Desfase?', 'El inicio de Bass','La intensidad de los hats',
+ 'Cada ataque de Bass llega una semicorchea después de Kick. Swing solo retrasa los hats débiles.',
+ ['Recto','Swing','Desfase'].map((label,i)=>study(label,1,{kit:groove(four,[4,12],eighth.map((t,j)=>i===1&&j%2?t+.6:t)),bass:four.map(t=>note(48,t+(i===2?1:0),2))},[[0,['Alineados','Hats desplazados','Bass tarde'][i]]],112)));
+add(25,'Diagnóstico compositivo',
+ 'Repetir puede fijar una idea o estancarla. Quitar una capa abre espacio. Muchas voces simultáneas pueden ocultar el gesto emocional.',
+ 'Canta Melody en cada versión. Compara Vacío con Denso. En Respuesta escucha cómo la pausa y la variación preparan el cierre. Cambia el final para otra emoción.',
+ '¿Qué conserva la identidad en Respuesta?', 'El motivo del primer compás','La misma densidad todo el tiempo',
+ 'Prueba una sola reparación por vez. Recupera el motivo antes de añadir otra capa.',
+ [form('Monótono',flat.map(()=>['Bucle','BM'])),form('Vacío',[['Idea','M'],['Espera','B'],['Espera','B'],['Espera','B']]),form('Denso',flat),form('Respuesta',[['Idea','BM'],['Aire','B'],['Variación','BM'],['Cierre',full]],{change:true,end:true})]);
+add('prod:36','Diagnóstico de producción',
+ 'Si el drop parece débil, compara lo que ocurre antes de subir el máster. El contraste depende de la preparación, la transición y la llegada.',
+ 'Compara el compás 3 en las tres versiones. Inserta Reparación y escucha en loop los compases 2 y 3. Ajusta el hueco sin cambiar el nivel del drop.',
+ '¿Qué cambia justo antes del drop en Reparación?', 'Se libera el cuarto pulso','Se duplica el volumen del máster',
+ 'Las notas del drop son idénticas. Se reducen las capas previas y se deja un pulso de silencio para preparar el regreso.',
+ [form('Sin contraste',flat),...['Menos capas','Reparación'].map((label,i)=>form(label,[['Base','BP'],['Subida','DBP'],['Drop',full],['Continúa',full]],{pause:i===1}))]);
+group([15,36,25,'prod:36'],'Diagnóstico musical');
+
+function processStudy(pcm,drive){
+ const sr=44100,scale=db=>{
+  const gain=10**(db/20);
+  for(const ch of pcm)for(let i=0;i<ch.length;i++)ch[i]*=gain
+ };
+ let stats=analyzePcm(pcm,sr),gr=0;
+ if(drive>0){
+  scale(drive-stats.truePeakDb);
+  const result=limitMasterPcm(pcm,sr,{limMode:'transparent',ceilDb:-1,releaseMs:90});
+  pcm=result.chans;gr=result.maxGrDb;stats=analyzePcm(pcm,sr)
+ }
+ const trim=Math.min(-23-stats.lufsI,-1-stats.truePeakDb);
+ scale(trim);
+ return {pcm,lufs:stats.lufsI,crest:stats.samplePeakDb-stats.rmsDb,gr,monitor:stats.lufsI+trim}
+}
+function compareAudio(pcm,drive,signal){
+ return new Promise((resolve,reject)=>{
+  const code=window.__vdPcmAnalyzerSource()+'\n'+vdAcademyTools.masterSource()+'\n'+processStudy.toString()+
+   '\nonmessage=e=>{const out=processStudy(e.data.pcm,e.data.drive);postMessage(out,out.pcm.map(c=>c.buffer))}';
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+  let worker;
+  try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+  function clean(){signal.removeEventListener('abort',cancel);worker.terminate()}
+  function cancel(){clean();reject(new DOMException('Cancelado','AbortError'))}
+  signal.addEventListener('abort',cancel,{once:true});
+  worker.onmessage=e=>{clean();resolve(e.data)};
+  worker.onerror=e=>{clean();reject(Error(e.message))};
+  try{worker.postMessage({pcm,drive},pcm.map(channel=>channel.buffer))}catch(error){clean();reject(error)}
+ })
+}
+
+
 const names='C C♯ D E♭ E F F♯ G A♭ A B♭ B'.split(' ');
 const modes={major:'mayor',minor:'menor natural',harmMinor:'menor armónica',phrygian:'frigio',all:'ritmo'};
 const labels=VigilioPerformance.lessonTracks;
@@ -254,9 +463,10 @@ function build(id,choice,bpm,root,oct,solo){
  const tracks=[];
  [o.kit,o.bass,o.pad,o.notes].forEach((notes,i)=>{
   if(!notes||solo&&solo!==labels[i])return;
-  tracks.push({name:labels[i],kind:i?'serum':'drum',notes:notes.map(e=>({...e,p:e.p+(i?root+12*oct:0)}))})
+  const name=labels[i],tone=o.tones?.[name],level=o.levels?.[name];
+  tracks.push({name,kind:i?'serum':'drum',...(tone?{tone}:{}),...(level?{level}:{}),notes:notes.map(e=>({...e,p:e.p+(i?root+12*oct:0)}))})
  });
- return {exercise:true,title:u.title+' · '+o.label,tracks,bpm,tsNum:n,tsDen:d,bars:o.bars||1,scaleRoot:root,scaleMode:o.mode||'all'}
+ return {exercise:true,title:u.title.replace('Drum & Bass','DnB')+' · '+o.label,tracks,bpm,tsNum:n,tsDen:d,bars:o.bars||1,scaleRoot:root,scaleMode:o.mode||'all'}
 }
 function mount(host,id,api){
  const u=units.get(id);
@@ -266,7 +476,7 @@ function mount(host,id,api){
  ui.replaceChildren();
  if(!u)return;
  const state=api.state;
- let source,token=0,frame,score;
+ let source,token=0,frame,score,analysis;
  ui.innerHTML=`<style>
  :host{display:block;margin:10px 0;min-width:0;line-height:1.45;overflow-wrap:anywhere}
  :host([hidden]),[hidden]{display:none!important}
@@ -293,7 +503,7 @@ function mount(host,id,api){
  output{display:block}small{display:block;margin:5px 0}
  </style><details><summary></summary><p></p><div class="row variants"></div>
  <div class="row settings"></div><b class="meta"></b><div class="guide"></div><div class="map"></div><output class="cue"></output>
- <div class="row transport"></div><output role="status"></output><small></small>
+ <div class="row transport"></div><output role="status"></output><output class="metrics"></output><small></small>
  <p class="task"></p><div class="dictation" hidden></div><b class="question"></b><div class="row answers"></div><output class="answer" aria-live="polite"></output></details>`;
  const q=s=>ui.querySelector(s),info=q('output'),map=q('.map');
  q('summary').textContent='Taller · '+u.title;
@@ -317,7 +527,17 @@ function mount(host,id,api){
  if(root){root.value=state.root||0;oct.value=state.oct||0}
  const solo=field('Pista','solo',[['','Todo']]);
  let choice=u.options[state.choice]?state.choice:0;
- const variants=u.options.map((v,i)=>button('.variants',v.label,()=>{choice=i;draw()}));
+ const followTempo=new Set(u.options.map(v=>v.bpm)).size>1;
+ const variants=u.options.map((v,i)=>button('.variants',v.label,()=>{
+  if(followTempo&&!state.keepTempo&&v.bpm!==u.options[choice].bpm)tempo.value=v.bpm;
+  choice=i;draw()
+ }));
+ if(followTempo){
+  const lock=field('Al cambiar','tempoMode',[[0,'BPM sugeridos'],[1,'Fijar BPM']]);
+  lock.value=state.keepTempo?1:0;
+  lock.onchange=()=>{state.keepTempo=+lock.value;if(!state.keepTempo)tempo.value=u.options[choice].bpm;draw()}
+ }
+ const barSteps=()=>score.tsNum*16/score.tsDen;
  let activeCue=-1;
  function showCue(step){
   const guide=u.options[choice].guide;
@@ -329,15 +549,15 @@ function mount(host,id,api){
   activeCue=i;
   cells[i]?.classList.add('now');
   const chordGuide=state.root&&[14,16,32,39].includes(id);
-  q('.cue').textContent=i<0?'':('Compás '+(1+Math.floor(guide[i][0]/16))+' · '+(chordGuide?'En C, '+guide[i][1]:guide[i][1]))
+  q('.cue').textContent=i<0?'':('Compás '+(1+Math.floor(guide[i][0]/barSteps()))+' · '+(chordGuide?'En C, '+guide[i][1]:guide[i][1]))
  }
  function stop(){
-  token++;cancelAnimationFrame(frame);
+  token++;analysis?.abort();analysis=null;cancelAnimationFrame(frame);
   if(source){source.onended=null;source.stop();source.disconnect();source=null}
   map.querySelector('.head')?.remove();info.textContent='';showCue(-1)
  }
  function draw(){
-  stop();
+  stop();q('.metrics').textContent='';
   const bpm=Math.min(220,Math.max(40,Math.round(+tempo.value||u.options[choice].bpm)));
   tempo.value=bpm;
   if(oct){
@@ -366,7 +586,7 @@ function mount(host,id,api){
    guide.forEach(([start,text],i)=>{
     const end=guide[i+1]?.[0]??len;
     const seek=u.group==='Arrangement';
-    const cell=add(strip,seek?'button':'span',id===7?text:id===5?'♪':id===39&&!state.root?text:String(Math.floor(start/16)+1));
+    const cell=add(strip,seek?'button':'span',id===7?text:id===5?'♪':id===39&&!state.root?text:String(Math.floor(start/bar)+1));
     cell.style.flex=String(end-start);cell.title=text;
     if(seek){
      cell.type='button';cell.title='Escuchar desde el compás '+(i+1)+' · '+text;
@@ -405,18 +625,28 @@ function mount(host,id,api){
   info.textContent='Preparando…';
   try{
    const ctx=api.context();await ctx.resume();if(rev!==token)return;
-   const channels=await api.audio(score);if(rev!==token||!channels||!host.isConnected)return;
+   let channels=await api.audio(score);
+   if(rev!==token||!channels||!host.isConnected)return;
+   const variant=u.options[choice];
+   if(variant.compare){
+    analysis=new AbortController();
+    const stats=await compareAudio(channels,variant.drive,analysis.signal);
+    if(rev!==token||!host.isConnected)return;
+    channels=stats.pcm;
+    q('.metrics').textContent='Antes de igualar · '+stats.lufs.toFixed(1)+' LUFS-I · Cresta '+stats.crest.toFixed(1)+' dB'+
+     (variant.drive!=null?' · Reducción máx. '+stats.gr.toFixed(1)+' dB':'')+' · Escucha '+stats.monitor.toFixed(1)+' LUFS-I'
+   }
    const buffer=ctx.createBuffer(channels.length,channels[0].length,44100);
    channels.forEach((data,i)=>buffer.copyToChannel(data,i));
    source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);
    const head=add(map,'i');head.className='head';const cursor=add(head,'i');
-   const start=ctx.currentTime,offset=buffer.duration*from/(score.bars*16);
+   const start=ctx.currentTime,offset=buffer.duration*from/(score.bars*barSteps());
    source.onended=()=>{stop();info.textContent='Fin de la escucha'};
    source.start(start,offset);info.textContent=score.title;
    function update(){
     const progress=Math.min(1,(offset+ctx.currentTime-start)/buffer.duration);
     cursor.style.left=100*progress+'%';
-    showCue(progress*score.bars*16);
+    showCue(progress*score.bars*barSteps());
     frame=requestAnimationFrame(update)
    }
    update()
@@ -428,7 +658,8 @@ function mount(host,id,api){
   button('.transport','Insertar y ver',run(api.place));button('.transport','Crear proyecto nuevo',run(api.create));
   const drag=button('.transport','⠿ Arrastrar al arreglo',()=>{info.textContent='Arrastra al compás deseado o pulsa Insertar y ver.'});
   drag.draggable=true;drag.ondragstart=e=>{api.stop();api.drag(e,score)};drag.ondragend=api.endDrag;
-  q('small').textContent='Insertar conserva el tempo de tu sesión y requiere el mismo compás. Proyecto nuevo usa los BPM del taller.'
+  q('small').textContent='Insertar conserva el tempo de tu sesión y requiere el mismo compás. Proyecto nuevo usa los BPM del taller.'+
+   (u.options[0].compare?' La compensación de escucha y el limitador de prueba no se insertan en tu proyecto.':'')
  }
  // Let the learner enter the pitches before the roll is revealed.
  function dictation(){
@@ -471,5 +702,5 @@ function mount(host,id,api){
  q('details').ontoggle=()=>{if(!q('details').open)stop();else if(!score)draw()};
  return {stop,feedback:text=>{info.textContent=text}}
 }
-return {units,mount,build}
+return {units,mount,build,compareAudio}
 })();

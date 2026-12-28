@@ -1,4 +1,4 @@
-/* Vigilio Synth Design v301 */
+/* Vigilio Synth Design v302 */
 window.VigilioDesign=(()=>{
 'use strict';
 const osc=['A','B','C'],clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
