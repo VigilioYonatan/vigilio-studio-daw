@@ -1,4 +1,4 @@
-/* Vigilio Instrument Art v302 */
+/* Vigilio Instrument Art v303 */
 Object.defineProperty(window,'VigilioInstrumentArt',{configurable:true,get(){
  const api=(()=>{
 'use strict';

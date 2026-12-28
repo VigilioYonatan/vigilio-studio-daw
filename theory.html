@@ -1,4 +1,4 @@
-<!-- Academy v302 -->
+<!-- Academy v303 -->
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
@@ -339,7 +339,7 @@ textarea{width:100%;margin-top:10px;resize:vertical}#feedback,#listen,#editState
 <div class="row" id="stage"><button id="prev" aria-label="Clase anterior">←</button><select id="lesson" aria-label="Clase"></select><button id="next" aria-label="Siguiente clase">→</button></div>
 <div class="layout">
 <article>
-<section><div class="tag" id="topic"></div><h1 id="title"></h1><h2>¿Qué es?</h2><p id="intro"></p><h2>Qué vas a aprender</h2><p id="focus"></p><div id="decisions" hidden></div></section>
+<section><div class="tag" id="topic"></div><button hidden id="backReview">← Volver al resumen</button><h1 id="title"></h1><h2>¿Qué es?</h2><p id="intro"></p><h2>Qué vas a aprender</h2><p id="focus"></p><div id="decisions" hidden></div></section>
 <section id="visualCourse" aria-label="Teoría interactiva" hidden></section>
 <section id="downbeat" hidden>
 <h2>1 · ¿Dónde cae el UNO?</h2>
@@ -3430,6 +3430,28 @@ function audition(project){
  })
 }
 let decisionLab;
+function jumpStudy(id){
+ const l=lessons.find(r=>r.id===id);
+ if(!l||!window.vdDecisions?.units.has(id))return;
+ if(!inStudio)history.replaceState(null,'','#'+id);
+ openLesson(id);decisionLab.reveal();
+ requestAnimationFrame(()=>{if(item.id===id)showAcademyTarget($('decisions'))})
+}
+function showAcademyTarget(target){
+ if(!inStudio)return target.scrollIntoView({block:'start'});
+ notifyStudio({height:Math.ceil(document.querySelector('main').getBoundingClientRect().height),
+  reviewLesson:item.id,reviewTop:target.getBoundingClientRect().top+window.scrollY})
+}
+function jumpSummary(l){
+ const recap=l.group.rows.at(-1);
+ if(!inStudio)history.replaceState(null,'','#'+recap.id);
+ openLesson(recap.id);
+ const card=$('tvClass'+l.num);
+ if(!card)return;
+ card.closest('.tvRecall').open=card.open=true;
+ card.querySelector('summary').focus({preventScroll:true});
+ requestAnimationFrame(()=>{if(item===recap)showAcademyTarget(card)})
+}
 function stop(){
  decisionLab?.stop();
  cancelAudition?.();
@@ -3942,7 +3964,7 @@ function refresh(){
  $('earTag').textContent='01 · Oído'+(record().ear?' ✓':'');
  $('fixTag').textContent='02 · Edición'+(record().edit?' ✓':'');
  $('lesson').replaceChildren(...group.rows.map(l=>new Option((passed(l)?'✓ ':'')+l.num+' · '+l.title,l.id,false,l===item)));
- if(inStudio)notifyStudio({id:item.id,level:group.id,
+ if(inStudio)notifyStudio({id:item.id,level:group.id,lessonCount:lessons.length,
   studies:group.rows.filter(l=>window.vdDecisions?.units.has(l.id)).map(l=>[l.id,l.num+" · "+vdDecisions.units.get(l.id).title]),
   levels:levels.map(g=>[g.id,g.title+' · '+g.rows.length]),
   options:Array.from($('lesson').options,o=>[o.value,o.text]),count,max:group.rows.length,
@@ -5673,7 +5695,7 @@ const visualCourse=(()=>{
  }
  function studyHint(id){
   const u=window.vdDecisions?.units.get(id);
-  return u?'<p><b>Taller · '+u.title+'</b><br>'+u.idea+' '+u.task+'</p>':''
+  return u?'<p><b>Taller · '+u.title+'</b><br>'+u.idea+' '+u.task+'</p>'+button('backStudy'+item.group.rows.findIndex(l=>l.id===id),'← Volver al taller'):''
  }
  function reviewList(){
   const lessons=item.group.rows.slice(0,-1),count=lessons.filter(passed).length;
@@ -6351,8 +6373,16 @@ const visualCourse=(()=>{
    revealReview(heading);
    return
   }
+  if(cmd==='backStudy')return jumpStudy(item.group.rows[n].id);
   if(cmd==='recall'){const l=item.group.rows[n];return hear(l.b,l.title,l.bpm)}
-  if(cmd==='returnLesson')return go(item.group.rows[n]);
+  if(cmd==='returnLesson'){
+   const target=item.group.rows[n];
+   if(!inStudio)history.replaceState(null,'','#'+target.id);
+   openLesson(target.id);
+   const back=$('backReview');back.hidden=false;back.onclick=()=>jumpSummary(target);
+   requestAnimationFrame(()=>{if(item===target)showAcademyTarget(back)});
+   return
+  }
   if(cmd==='play')return hear(parse(el.dataset.score),el.textContent.replace('▶ ',''));
   if(cmd==='hear'){
    // Count in through the empty first bar, without writing clicks into the MIDI clip.
@@ -6475,9 +6505,11 @@ function localStudyAudio(score){
  return [render(rows,score.bpm,1)]
 }
 function openLesson(id){
+ $('backReview').hidden=true;$('backReview').onclick=null;
  lastAudition=null;
  stop();item=lessons.find(l=>l.id===(typeof id==='string'?id:location.hash.slice(1)))||lessons[0];
  decisionLab=window.vdDecisions?.mount($('decisions'),item.id,{
+  number:item.num,title:item.title,pads:kitNames,review:()=>jumpSummary(item),lesson:()=>{stop();showAcademyTarget($('title'))},
   stop,save,get state(){return record().decision??={}},context:()=>ctx??=new AudioContext(),
   audio:inStudio?audition:localStudyAudio,
   place:inStudio?insertScore=>notifyStudio({insertScore}):null,
@@ -6526,17 +6558,12 @@ if(inStudio){
   const {action,value}=e.data;
   if(action==='stop'){lastAudition=null;stop()}
   if(action==='rollStyle'){
+   decisionLab?.palette(value.colors);
    for(const [key,color] of Object.entries(value.colors))if(typeof color==='string'&&CSS.supports('color',color))document.documentElement.style.setProperty('--'+key,color);
    for(const [p,name] of value.pads)if(kitNames.has(p)&&/^[\w -]+$/.test(name))kitNames.set(p,name)
   }
   if(action==='feedback'){decisionLab?.feedback(value);visualCourse.message(value);$('listen').textContent=value;if(!$('kitLesson').hidden)$('kitStatus').textContent=value}
-  if(action==='study'&&window.vdDecisions?.units.has(value)){
-   go(lessons.find(l=>l.id===value));
-   const panel=$('decisions');
-   panel.shadowRoot.querySelector('details').open=true;
-   requestAnimationFrame(()=>{if(item.id===value)notifyStudio({height:Math.ceil(main.getBoundingClientRect().height),
-    reviewLesson:value,reviewTop:panel.getBoundingClientRect().top+window.scrollY})})
-  }
+  if(action==='study')jumpStudy(value);
   if(action==='lesson')go(lessons.find(l=>l.id===value));
   if(action==='move'&&Math.abs(value)===1)go(lessons[lessons.indexOf(item)+value]);
   if(action==='level'){

@@ -1,6 +1,6 @@
-/* Academy v302 */
+/* Academy v303 */
 // Shared level recap. The lessons, goals and checks come from the active catalogue.
-window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop}){
+window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop,workshop}){
  const key='vigilio.review.1.'+id;
  let state={};
  try{state=JSON.parse(localStorage.getItem(key))||{}}catch{}
@@ -36,24 +36,44 @@ window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop}){
   status.textContent=progress.value+' / '+items.length+' revisadas · '+(left.length?'Repasa '+left[0].title:'Repaso completo')
  };
  tally();
+ const cards=[];
+ const focusCard=i=>{
+  review.open=true;cards[i].open=true;
+  const heading=cards[i].querySelector('summary');
+  heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'})
+ };
  const phases=['Prepara','Construye','Compara','Termina'];
  node('h3','Guía',page);
  node('p','Elige un proyecto y sigue estos cuatro pasos. Pulsa Practicar para abrir la clase de cada paso. Al final, anota qué cambio escuchaste y por qué lo conservarías.',page);
  phases.forEach((name,k)=>{
   const i=Math.floor(k*(items.length-1)/3),r=items[i];
   node('small',name+' · '+r.title,page);node('p',r.task||r.goal,page);
-  btn(page,'Practicar '+(i+1),()=>open(i));
+  btn(page,'Practicar '+(r.number??i+1),()=>open(i));
   if(play)for(const b of [false,true])btn(page,b?'▶ B':'▶ A',()=>play(i,b))
  });
  if(play)btn(page,'Parar',stop);
+ const applied=items.map((r,i)=>({r,i})).filter(x=>x.r.study);
+ if(applied.length&&workshop){
+  node('h3','Aplicar en el DAW',page);
+  for(const {r,i} of applied){
+   const link=btn(page,'Clase '+r.number+' · '+r.study.title,()=>focusCard(i));
+   link.dataset.study=r.number;
+   btn(page,'Abrir taller',()=>workshop(i))
+  }
+ }
  const memo=node('textarea','',page);memo.placeholder='Anota qué cambiaste, qué oíste y por qué conservas esa versión.';memo.rows=3;memo.maxLength=2400;memo.setAttribute('aria-label','Bitácora del resumen');
  memo.value=state.memo||'';memo.oninput=()=>{state.memo=memo.value;save()};
 
  items.forEach((r,i)=>{
   const d=node('details','',review),summary=node('summary','',d);
+  cards.push(d);d.dataset.number=r.number??i+1;
   const heading=node('span','',summary);
   node('span',r.goal,summary).className='memory';
-  const label=()=>heading.textContent=(state['ok'+i]?'✓ ':'')+(i+1)+' · '+r.title;label();
+  const label=()=>heading.textContent=(state['ok'+i]?'✓ ':'')+(r.number??i+1)+' · '+r.title;label();
+  if(r.study&&workshop){
+   const back=btn(d,'← Volver al taller · '+r.study.title,()=>workshop(i));
+   back.dataset.backStudy=r.number
+  }
   if(r.example)node('p',r.example,d);
   if(r.task&&r.task!==r.goal)node('small',r.task,d);
   const [question,choices,reason]=r.quiz||['¿Qué idea corresponde a esta clase?',Array.from({length:Math.min(3,items.length)},(_,j)=>items[(i+j)%items.length].goal),r.example||r.goal];
@@ -67,4 +87,5 @@ window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop}){
   });
   d.append(feedback);btn(d,'Volver a la clase',()=>open(i))
  });
+ return {focusCard};
 };

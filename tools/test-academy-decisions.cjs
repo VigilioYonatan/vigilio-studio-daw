@@ -20,7 +20,7 @@ const assert=require('node:assert/strict');
   assert.equal(await catalog.locator('#paths').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),w===1366?3:2);
   const f=p.frames().find(x=>x.name()==='vdTheoryInline');
   const before=await p.evaluate(()=>JSON.stringify(VigilioDAW.getProject()));
-  for(const [tab,n] of [['one',7],['arr',4],['sound',4],['production',10],['mixing',2],['mastering',2],['two',22]]){
+  for(const [tab,n] of [['one',7],['arr',5],['sound',5],['production',10],['mixing',4],['mastering',5],['two',22]]){
    if(!['one','arr','two'].includes(tab)){
     await host.locator('#'+tab).click();
     await jump.waitFor()
@@ -98,7 +98,7 @@ const assert=require('node:assert/strict');
     }
     return total
    });
-   assert.equal(count,137);
+   assert.equal(count,154);
    console.log(count,'stereo renders');
    await jump.selectOption('83');
    const panel=host.locator('#compositionDecisions');

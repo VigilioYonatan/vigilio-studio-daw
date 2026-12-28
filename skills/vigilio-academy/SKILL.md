@@ -19,6 +19,12 @@ description: Diseña, implementa y revisa clases interactivas de Vigilio Academy
 - Compara una decisión por vez con ejemplos originales. Explica qué escuchar y por qué, permite experimentar y comprueba la respuesta. Al transportar, distingue los nombres de la guía del sonido actual. Valida el registro de todas las pistas y conserva Drums.
 - Mantén el catálogo por grupos, con iconos SVG locales, nombre accesible y botones de igual altura por fila. Prueba el panel compacto táctil y ampliado en `tools/test-academy-decisions.cjs` junto con audio, inserción y creación confirmada en 6/8.
 
+## Auditoría de integración
+
+- Ejecuta `node tools/test-academy-audit.cjs` para revisar cobertura por nivel, referencias huérfanas y variantes iguales. Si una base aparece en varios talleres, explica la decisión que cambia entre ellos. Distingue variantes y configuraciones únicas.
+- Ejecuta `node tools/test-academy-integration.cjs` para probar el recorrido taller → resumen → clase → regreso. Muestra el número del menú del curso también en niveles filtrados. Conserva las claves anteriores de evaluación, favoritos y bitácora. Verifica al recargar que la pista aislada, el tempo y la respuesta siguen asociados al taller.
+- Mantén los colores y divisiones del Piano Roll, las etiquetas de Drum Rack y la escala de medición del Mixer. Dibuja la forma de onda de la escucha real. Vuelve a ejecutar las pruebas de audio, proyectos y arrastre al cambiar el material.
+
 ## Clase individual
 
 - **Empieza por una pregunta audible o una decisión.** Da un punto de partida reproducible, por ejemplo una nota, un sonido o un fragmento concreto. Explica el término al introducirlo. Usa español claro y conserva el nombre que el alumno verá en el control.

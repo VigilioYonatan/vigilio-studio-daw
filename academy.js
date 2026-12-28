@@ -1,4 +1,4 @@
-/* Academy v302 */
+/* Academy v303 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -85,7 +85,7 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <div id="reviews"></div><div id="routeHost"></div>
 <div id="routeStatus" role="status" hidden>No se pudo cargar el curso. Comprueba la conexión o actualiza la aplicación.<button id="routeRetry">Reintentar</button></div>
 <section id="content">
-<small id="duration" hidden></small><h2 id="title"></h2>
+<button id="backReview" hidden>← Volver al resumen</button><small id="duration" hidden></small><h2 id="title"></h2>
 <section id="opening" aria-labelledby="title">
 <h3 id="meaning" hidden>¿De qué trata?</h3><p id="why"></p>
 <div id="illustration" class="case" hidden><h3>Ejemplo</h3><p id="scene"></p></div>
@@ -1066,9 +1066,11 @@ window.vdReviewAccess=(container,entries,stopAudio)=>{
  for(const entry of entries){
   const b=document.createElement('button');
   b.textContent=entry.title;b.className='reviewLesson';b.type='button';
-  b.onclick=async()=>{
+  b.dataset.reviewId=entry.id;
+  b.onclick=async event=>{
+   const target=event?.card;
    stopAudio();
-   if(box.dataset.open===entry.id){box.replaceChildren();delete box.dataset.open;return}
+   if(target==null&&box.dataset.open===entry.id){box.replaceChildren();delete box.dataset.open;return}
    box.dataset.open=entry.id;box.textContent='Abriendo resumen…';
    try{
     if(!window.vdLevelReview)await (reviewLoad??=new Promise((resolve,reject)=>{
@@ -1076,7 +1078,9 @@ window.vdReviewAccess=(container,entries,stopAudio)=>{
      script.onload=resolve;script.onerror=reject;document.head.append(script)
     }));
     if(!box.isConnected||box.dataset.open!==entry.id)return;
-    window.vdLevelReview(box,entry);box.scrollIntoView({block:'nearest'})
+    const view=window.vdLevelReview(box,entry);
+    if(target!=null)view.focusCard(target);
+    else box.scrollIntoView({block:'nearest'})
    }catch{reviewLoad=null;delete box.dataset.open;box.textContent='No se pudo abrir el resumen. Vuelve a intentarlo.'}
   };
   container.append(b)
@@ -1105,9 +1109,15 @@ function levelReviews(){
    project:finalTasks[course]+' '+['Describe un cambio audible.','Compara dos variantes y explica cuál eliges.','Resuelve un problema y comprueba el resultado en contexto.','Entrega una versión final y documenta los compromisos.'][i],
    items:part.map(({r,j})=>{
     const u=window.vdDecisions?.units.get(studyKey(course,j+1));
-    return {title:r.title,goal:r.goal,example:r.listen||r.why,task:u?[r.task||r.challenge,'Taller · '+u.title,u.idea,u.task].join(' '):r.task||r.challenge,quiz:r.quiz?.[0]}
+    return {number:j+1,study:u,title:r.title,goal:r.goal,example:r.listen||r.why,task:u?[r.task||r.challenge,'Taller · '+u.title,u.idea,u.task].join(' '):r.task||r.challenge,quiz:r.quiz?.[0]}
    }),
-   open:k=>choose(part[k].j),stop,
+   open:k=>{
+    const n=part[k].j;
+    choose(n);
+    const back=$('backReview');back.hidden=false;back.onclick=()=>showReview(n);
+    revealLesson(back)
+   },stop,
+   workshop:k=>openStudy(part[k].j),
    play:(k,b)=>{
     if(index!==part[k].j)choose(part[k].j,true);
     return play(Number(b))
@@ -1118,6 +1128,21 @@ function levelReviews(){
 function studyKey(c,num){
  return c===1?num:c>=2&&c<=6?['','','arr:','sound:','prod:','mix:','master:'][c]+num:null
 }
+function openStudy(i){
+ if(i!==index||!decisionLab)choose(i);
+ decisionLab?.reveal();
+ const panel=$('compositionDecisions');
+ if(panel)revealLesson(panel)
+}
+function showReview(i){
+ if(mode===3){
+  mode=0;$('mode').selectedIndex=0;$('level').value=row.level;list(i)
+ }
+ const catalog=courses[course],level=catalog[i].level;
+ const card=catalog.slice(0,i).filter(r=>r.level===level).length;
+ const summary=$('reviews').querySelector('[data-review-id="'+codes[course]+'.'+level+'"]');
+ summary?.onclick({card})
+}
 function mountStudy(i){
  const owner=course,id=studyKey(owner,i+1);
  if(!window.vdDecisions?.units.has(id))return;
@@ -1127,6 +1152,9 @@ function mountStudy(i){
  const finish=()=>{if(active()&&!host.classList.contains('small')&&!prefs.pin)$('mini').click()};
  const place=(score,bar=0)=>{if(active()){tools.insertTheory(score,bar);finish()}};
  decisionLab=window.vdDecisions.mount(panel,id,{
+  number:i+1,title:row.title,meter:tools,pads:new Map(tools.kitNames()),
+  lesson:()=>{stop();revealLesson($('title'))},
+  review:()=>showReview(i),
   state:(prefs.decisions??={})[id]??={},save,stop,context:()=>ctx??=new AudioContext(),
   audio:score=>tools.previewTheory(score),place,create:score=>tools.newTheory(score,active,finish),
   drag:(e,score)=>{
@@ -1138,6 +1166,7 @@ function mountStudy(i){
  })
 }
 function choose(i,preview=false){
+ $('backReview').hidden=true;$('backReview').onclick=null;
  if(!preview)levelReviews();
  specialRefs=null;$('video').hidden=false;
  $('classPath').hidden=false;$('why').hidden=false;root.querySelector('footer').hidden=false;
@@ -1216,10 +1245,7 @@ $('studyJump').onchange=()=>{
  if(routeFrame)return routeCommand('study',value);
  if(!window.vdDecisions?.units.has(studyKey(course,+value)))return;
  $('lesson').value=+value-1;
- choose(+value-1);
- const panel=$('compositionDecisions');
- panel.shadowRoot.querySelector('details').open=true;
- revealLesson(panel)
+ openStudy(+value-1)
 };
 function list(preferred){
  $('reviews').replaceChildren();
@@ -1270,9 +1296,10 @@ function routeCommand(action,value){
 // Only accept a drag initiated by the active course frame. No project edits during preview.
 let courseDrag=null;
 function sendRollPalette(palette){
+ decisionLab?.palette(palette);
  if(!routeFrame)return;
  const colors={};
- for(const key of ['prBlack','prWhite','ruler','textHi','accent','pianoBarLine','pianoBeatLine','pianoSubLine','note'])colors[key]=palette[key];
+ for(const key of ['prBlack','prWhite','ruler','textHi','accent','pianoBarLine','pianoBeatLine','pianoSubLine','note','playhead'])colors[key]=palette[key];
  routeCommand('rollStyle',{colors,pads:tools.kitNames()})
 }
 window.addEventListener('vd:roll-palette',e=>sendRollPalette(e.detail));
@@ -1369,6 +1396,7 @@ window.addEventListener('message',e=>{
  if(!data.id)return;
  const initial=!routeFrame.dataset.current;
  if(initial)sendRollPalette(window.vdThemePalette());
+ if(Number.isInteger(data.lessonCount))$('routeCourse').textContent='Curso · '+data.lessonCount;
  const changed=routeFrame.dataset.current!==data.id;
  routeFrame.dataset.current=data.id;
  $('routeStatus').hidden=true;
@@ -1460,6 +1488,7 @@ window.vdCourse=data=>{
   const path='BBBIIIIAAIIAIBBIBIIAIASS';
   data.forEach((r,i)=>r.level=path[i])
  }
+ if(n===0)$('routeWorkshops').textContent='Talleres · '+data.length;
  courses[n]=data;if(n===course&&!host.hidden&&!routeFrame)list(prefs.last[n])
 };
 tabs.forEach((id,i)=>$(id).onclick=()=>{detours.length=0;switchCourse(i)});

@@ -1,9 +1,10 @@
-/* Academy v302 */
+/* Academy v303 */
 // Small original studies. The view, audition and Studio all consume the same MIDI events.
 window.vdDecisions=(()=>{
 'use strict';
 const units=new Map();
 function add(id,title,idea,task,question,correct,other,reason,options){
+ if(units.has(id))throw Error("Taller duplicado "+id);
  units.set(id,{title,idea,task,question,correct,other,reason,options})
 }
 const note=(p,s,d=3,v=85)=>({p,s,d,v});
@@ -309,7 +310,7 @@ add('prod:32','Bass Music',
  style('Brostep',140,'Ataques y respuestas',[0,6,11],[8],even(16,1),[0,6,10,13],[[3,72],[9,67],[14,64]],'edge','signature'),half]);
 add('prod:23','Música electrónica bailable',
  'Un Kick por pulso da continuidad. El contratiempo cae entre dos golpes. Elige cuánto movimiento dejar entre Kick y Bass.',
- 'Aísla Drums. Compara el contratiempo de House con la síncopa de Tech House y la subdivisión continua de Techno. Escucha Bass aparte.',
+ 'En el taller nativo baja Bass en cada Kick y compara el rebote. Aísla Drums. Compara el contratiempo de House con la síncopa de Tech House y la subdivisión continua de Techno. Escucha Bass aparte.',
  '¿Qué permanece fijo en estas versiones?', 'Cuatro Kicks por compás','Los ataques de Bass',
  'Kick cae en cada negra. El resto de las capas puede empujar el ritmo desde los huecos.',
  [style('House',124,'Hi-Hat entre pulsos',four,[4,12],off,off,stabs),
@@ -317,7 +318,7 @@ add('prod:23','Música electrónica bailable',
  style('Techno',136,'Pulso y subdivisión',four,[],even(16,1),eighth,[[0,60,6],[8,60,6]],'still','reese')]);
 add('prod:19','Electrónica melódica',
  'Un arpegio separa las notas de un acorde. Una capa sostenida deja crecer la armonía y los acordes cortados dibujan su propio ritmo.',
- 'Compara el arpegio de Trance, la apertura de Progressive y los cortes de Future Bass. Observa en Pad cuánto dura cada bloque.',
+ 'Prueba Chorus solo en Pad y comprueba en mono si mantiene el centro. Compara el arpegio de Trance, la apertura de Progressive y los cortes de Future Bass. Observa en Pad cuánto dura cada bloque.',
  '¿Qué ejemplo corta el Pad en varios ataques por compás?', 'Future Bass','Progressive',
  'Los huecos del Pad son parte del ritmo. El contraste se mantiene al aislar esa pista.',
  [style('Trance',138,'Arpegio de corcheas',four,[4,12],off,off,eighth.map((t,i)=>[t,[60,64,67,72][i%4]]),'pluck'),
@@ -326,7 +327,7 @@ add('prod:19','Electrónica melódica',
 const dembow=[3,6,11,14];
 add('prod:34','Música urbana',
  'Escucha el contraste entre la caja espaciada de Trap y los golpes desplazados del dembow. Los hats rápidos pueden conectar ambos gestos.',
- 'Cuenta 1 e y a. En Reguetón localiza la caja justo antes de 2 y en la segunda mitad de 2. Compara Fusión al mismo tempo.',
+ 'Prueba la compresión paralela de Drums sin perder el ataque. Cuenta 1 e y a. En Reguetón localiza la caja justo antes de 2 y en la segunda mitad de 2. Compara Fusión al mismo tempo.',
  '¿Qué toma Fusión del Trap de este ejercicio?', 'La ráfaga final de Hi-Hat','El tempo obligatorio de 140',
  'En la última pulsación caben cuatro hats. Fusión conserva los golpes desplazados del dembow.',
  [style('Trap',140,'Caja en 3 y cierre rápido',[0,7,10],[8],[0,2,4,6,8,10,12,13,14,15],[0,7,10],hook,'pluck'),
@@ -341,7 +342,7 @@ add('prod:4','Música popular',
  [style('Pop',110,'Hook con espacio',[0,8],[4,12],eighth,[0,8],hook),style('Rock',132,'Bass continuo',[0,6,8,10],[4,12],eighth,eighth,hook,'edge','reese'),ballad]);
 add('prod:25','Música peruana',
  'Bocetos de ritmo y fraseo en 2/4. Prueba el contratiempo de cumbia peruana, una respuesta eléctrica de chicha y una célula larga–corta–corta de huayno.',
- 'Cuenta dos negras por compás. Canta la respuesta de Chicha y después palmea el Huayno. Son guías MIDI con Synth para probar luego con V-Chicha Guitar o V-Andes Winds.',
+ 'Prueba Delay de una corchea sobre Melody y escucha si invade la respuesta. Cuenta dos negras por compás. Canta la respuesta de Chicha y después palmea el Huayno. Son guías MIDI con Synth para probar luego con V-Chicha Guitar o V-Andes Winds.',
  '¿Qué figura abre el Huayno aquí?', 'Corchea y dos semicorcheas','Tres negras',
  'La primera célula ocupa un pulso con proporción 2 + 1 + 1. Hay muchas variantes regionales.',
  ['Cumbia peruana','Chicha','Huayno'].map((t,i)=>({...study(t,2,{
@@ -351,7 +352,7 @@ add('prod:25','Música peruana',
  },cues(['Llamada','Respuesta'],8),i===2?104:98),n:2,tones:{Melody:['keys','edge','pluck'][i]}})));
 add('prod:10','Música tropical',
  'Escucha una clave de son 3–2 durante dos compases y compara cuatro pasos de bachata. El Drum Rack representa las funciones rítmicas con sonidos de práctica.',
- 'Aísla Drums en Salsa. Cuenta tres golpes de Snare y después dos. En Bachata escucha el cuarto pulso. En el patrón latino sigue el 3 + 3 + 2 en corcheas.',
+ 'En Slicing corta al inicio del compás 2 y compara el orden 3–2 con 2–3. Aísla Drums en Salsa. Cuenta tres golpes de Snare y después dos. En Bachata escucha el cuarto pulso. En el patrón latino sigue el 3 + 3 + 2 en corcheas.',
  '¿Cuántos golpes tiene la clave completa?', 'Cinco','Tres',
  'En el primer compás toca 1, la segunda mitad de 2 y 4. En el segundo toca 2 y 3.',
  [style('Salsa',164,'Sigue Snare · clave de son',[],[],[],[6,12],stabs,'keys','pure',{kit:[0,6,12,20,24].map(t=>note(38,t,1))}),
@@ -359,7 +360,7 @@ add('prod:10','Música tropical',
  style('Patrón latino',108,'Tresillo · 3 + 3 + 2',[0,6,12],[4,12],eighth,[0,6,12],stabs)]);
 add('prod:26','Música cinematográfica',
  'Orquestar es repartir funciones y registros. Aquí Pad sostiene, Bass da peso y Melody ocupa el registro alto. Son maquetas de Synth para decidir qué tocaría cada sección.',
- 'Sigue la entrada de cada capa. Compara el arco con y sin Drums. En el arreglo asigna el Pad a cuerdas y la respuesta a metales.',
+ 'Prueba reverb sobre Pad y deja el grave seco. Sigue la entrada de cada capa. Compara el arco con y sin Drums. En el arreglo asigna el Pad a cuerdas y la respuesta a metales.',
  '¿Qué añade la fusión al clímax?', 'Percusión','Una tonalidad nueva',
  'La armonía se mantiene. El golpe de entrada cambia la escala percibida del clímax.',
  [false,true].map(x=>form(x?'Fusión':'Arco',[['Cuerdas','P'],['Grave','PB'],['Clímax',x?full:'BPM'],['Eco','P']])));
@@ -423,6 +424,64 @@ add('prod:36','Diagnóstico de producción',
  [form('Sin contraste',flat),...['Menos capas','Reparación'].map((label,i)=>form(label,[['Base','BP'],['Subida','DBP'],['Drop',full],['Continúa',full]],{pause:i===1}))]);
 group([15,36,25,'prod:36'],'Diagnóstico musical');
 
+// Level applications extend existing lessons. Never change the IDs used by saved answers.
+add('arr:36','Contraste por octava',
+ 'Cambia el registro sin sumar pistas. Compara el mismo motivo en dos alturas con Bass y Pad fijos.',
+ 'Escucha la vuelta en el compás 3. Aísla Melody y canta el salto. Después comprueba si se distingue mejor del Pad en Todo.',
+ '¿Qué cambia en la segunda mitad?', 'Melody sube doce semitonos','Entra otra pista',
+ 'La segunda vuelta conserva las entradas y la armonía. Solo sube Melody una octava.',
+ [0,12].map(shift=>{
+  const o=form(shift?'Sube en 3':'Mismo registro',flat);
+  o.notes=o.notes.map(e=>({...e,p:e.p-12+(e.s>=32?shift:0)}));
+  o.guide=cues(['Motivo','Repite',shift?'Octava alta':'Repite','Cierre']);
+  return o
+ }));
+group(['arr:36'],'Arrangement');
+add('sound:93','Firma compartida entre presets',
+ 'Dos sonidos pueden compartir un gesto de filtro aunque cambien de registro. Elige qué rasgo define tu familia.',
+ 'Compara Fijo con Firma. Después escucha Firma grave. Inserta ambas firmas y revisa sus rutas de modulación en Vigilio Synth.',
+ '¿Qué comparten las dos firmas?', 'LFO y ENV 2 hacia F1 Cutoff','El registro',
+ 'Mantén las dos rutas y cambia una envolvente para producir una tercera variación.',
+ [phraseLab('Fijo','still','Filtro fijo'),phraseLab('Firma','signature','LFO y ENV 2'),phraseLab('Firma grave','signature','Mismo gesto una octava abajo',line(48,52,55,60))]);
+group(['sound:93'],'Sound Design');
+add('mix:38','Preparar espacio para un retorno',
+ 'La cola de Pad puede invadir los huecos de Melody. Decide cuánto debe durar la fuente antes de enviarla a la reverb.',
+ 'Compara el final de cada acorde. Inserta Corto, abre el envío de reverb del DAW y busca la profundidad de Largo sin tapar el siguiente ataque.',
+ '¿Qué abre espacio en Corto?', 'Acortar las notas del Pad','Acelerar el proyecto',
+ 'El retorno se ajusta en el DAW. Aquí se comparan las duraciones de la señal que lo alimentará.',
+ [16,6].map(d=>({...mixScene(d===16?'Largo':'Corto',{Pad:'cloud'},'Duración de Pad · '+d+' semicorcheas'),pad:liquid.pad.map(e=>({...e,d}))})));
+add('mix:45','Diagnóstico con referencia nivelada',
+ 'La referencia es una mezcla interna del mismo pasaje. Compara la proporción de Bass y Melody sin perseguir el volumen global.',
+ 'Compara Referencia con Exceso. En Corrección comprueba si recuperas la lectura de Melody sin eliminar el grave. Justifica tu balance.',
+ '¿Qué conviene revisar antes de ecualizar?', 'El balance de Bass','El BPM de la referencia',
+ 'En Exceso se eleva Bass. El ajuste de sonoridad conserva ese desequilibrio entre pistas.',
+ [.30,.46,.34].map((Bass,i)=>mixScene(['Referencia','Exceso','Corrección'][i],{},'Balance de Bass',{Bass})));
+group(['mix:38','mix:45'],'Mezcla y perspectiva');
+add('master:22','Contraste entre secciones',
+ 'La evolución de la intensidad es parte del arreglo. Comprueba si el limitador conserva la diferencia entre las dos mitades.',
+ 'Compara los dos compases. Sigue la llegada de la caja del segundo. En el taller nativo prueba automatizar el nivel antes del limitador.',
+ '¿Qué debes evaluar además de los LUFS integrados?', 'El salto de intensidad entre secciones','El nombre del archivo',
+ 'La primera mitad tiene menor velocidad MIDI. Al presionar el limitador el contraste puede disminuir.',
+ [0,9].map(d=>{
+  const o=masterScene(dnb,d?'Limitado':'Original',d,'Escucha la entrada del segundo compás');
+  for(const k of ['kit','bass','notes'])o[k]=o[k].map(e=>e.s<16?{...e,v:Math.round(e.v*.6)}:e);
+  return o
+ }));
+add('master:33','Densidad y fatiga',
+ 'En una textura sostenida, más densidad puede disimular los ataques. La fatiga se evalúa también en escuchas largas.',
+ 'Contrasta los dos ajustes y anota el factor de cresta. Haz una pausa y repite sin mirar los números. Después valida en una sección larga.',
+ '¿Basta una muestra breve para certificar fatiga?', 'No, hay que ampliar la escucha','Sí, basta el pico máximo',
+ 'Aquí puedes detectar pérdida de contraste. La comodidad prolongada exige escuchar más tiempo.',
+ [2,11].map(d=>masterScene(liquid,d===2?'Ligero':'Denso',d,'Sigue Pad detrás de Snare')));
+add('master:41','Conservar la pegada del drop',
+ 'Compara la misma entrada de drop a tres niveles de limitación. El objetivo es conservar el golpe y la apertura de Melody.',
+ 'Escucha el primer Kick y el regreso del Lead. Contrasta la reducción máxima con tu impresión y escribe qué entrega elegirías.',
+ '¿Qué comparación permite juzgar la pegada?', 'Mismo pasaje y escucha nivelada','Distinto drop a más volumen',
+ 'La reducción máxima describe un instante. Decide también por la articulación y el contraste del regreso.',
+ [0,5,10].map((d,i)=>masterScene({...form('Drop',[['Antes','BP'],['Drop',full]],{}),bpm:174},['Premáster','Entrega A','Entrega B'][i],d,'Entrada en el compás 2')));
+group(['master:22','master:33','master:41'],'Mastering y escucha crítica');
+
+
 function processStudy(pcm,drive){
  const sr=44100,scale=db=>{
   const gain=10**(db/20);
@@ -436,7 +495,7 @@ function processStudy(pcm,drive){
  }
  const trim=Math.min(-23-stats.lufsI,-1-stats.truePeakDb);
  scale(trim);
- return {pcm,lufs:stats.lufsI,crest:stats.samplePeakDb-stats.rmsDb,gr,monitor:stats.lufsI+trim}
+ return {pcm,peak:stats.samplePeakDb,lufs:stats.lufsI,crest:stats.samplePeakDb-stats.rmsDb,gr,monitor:stats.lufsI+trim}
 }
 function compareAudio(pcm,drive,signal){
  return new Promise((resolve,reject)=>{
@@ -480,11 +539,28 @@ function mount(host,id,api){
  ui.innerHTML=`<style>
  :host{display:block;margin:10px 0;min-width:0;line-height:1.45;overflow-wrap:anywhere}
  :host([hidden]),[hidden]{display:none!important}
- details{border:1px solid var(--line,#395169);border-radius:9px;padding:10px}
- summary,b{color:var(--mint,#80ebcc);font-weight:700}summary{cursor:pointer}
+ details{border:1px solid var(--line,#395169);border-radius:9px;padding:10px;background:var(--study-ruler,#142131);color:var(--study-textHi,#eaf4ff)}
+ .links button{background:transparent;border:none;color:inherit;text-decoration:underline;text-underline-offset:3px;text-align:left}
+ button,select,input{overflow-wrap:anywhere}
+ .lane span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .lane.key span{background:#e6ebf1;color:#111824;border-bottom:1px solid #8892a2}
+ .lane.key.black span{background:#131a24;color:#f2f7ff}
+ .lane.pad span{border-left:3px solid var(--study-accent,#7cded2)}
+ .readout{display:flex;align-items:center;gap:10px;margin:8px 0}
+ .metrics{flex:1;font-variant-numeric:tabular-nums}
+ .vd-mx-meter-bank{display:flex;gap:5px;font:10px monospace}
+ .vd-mx-scale{display:flex;flex-direction:column;justify-content:space-between;text-align:right}
+ .vd-strip-meter{position:relative;height:82px;background:#070f19;width:14px;border-radius:2px}
+ .vd-strip-meter i{left:0;top:auto;width:100%;height:0;background:var(--vd-mint,#71e8cb)}
+ .vd-strip-meter span{display:none}
+ .readout:has(.metrics:empty){display:none}
+ .scope{width:100%;height:44px;background:var(--study-prBlack,#101925);margin-top:6px;display:block}
+ .variants button[aria-pressed=true]{box-shadow:inset 0 -3px var(--study-accent,#5bf)}
+
+ summary,b{color:color-mix(in srgb,var(--study-textHi,#eaf4ff) 72%,var(--study-accent,#80ebcc));font-weight:700}summary{cursor:pointer}
  .row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0}
  label{display:grid;gap:3px;font-size:12px}
- p{margin:7px 0}button,select,input{font:inherit;font-size:13px;color:inherit;background:var(--panel,#172638);padding:7px;border-radius:6px;border:1px solid var(--line,#456480);max-width:100%;box-sizing:border-box}
+ p{margin:7px 0}button,select,input{font:inherit;font-size:13px;color:var(--study-textHi,#edf5ff);background:var(--study-prWhite,#172638);padding:7px;border-radius:6px;border:1px solid var(--line,#456480);max-width:100%;box-sizing:border-box}
  button{cursor:pointer}button[aria-pressed=true]{background:var(--mint,#80ebcc);color:#0b1823}
  button:hover,:focus-visible{outline:2px solid var(--blue,#79bfff)}input{width:80px}
  @media(pointer:coarse){button,select,input{min-height:42px}}
@@ -493,19 +569,41 @@ function mount(host,id,api){
  .guide span,.guide button{min-width:0;box-sizing:border-box;border-radius:3px;background:#24384b;color:#dbefff;text-align:center;font:600 11px/20px system-ui}
  @media(pointer:coarse){.guide button{min-height:44px}}
  .guide .now{color:#071720;background:var(--mint,#80ebcc)}
- .cue{min-height:1.5em;color:var(--blue,#94cbff)}
- .map{position:relative;overflow:hidden;border-radius:6px;background:var(--prBlack,#0a1420);color:var(--ink,#eff7ff)}
+ .cue{min-height:1.5em;color:inherit}
+ .map{position:relative;overflow:hidden;border-radius:6px;background:var(--study-prBlack,#0a1420);color:var(--study-textHi,#eff7ff)}
  .lane{display:flex;height:24px;align-items:center;font:600 11px system-ui}
  .lane span{width:58px;padding-left:5px;box-sizing:border-box}
  .lane div{height:100%;position:relative;flex:1}
  i{position:absolute;top:0;bottom:0}i.hit{top:5px;bottom:5px;border-radius:2px;box-sizing:border-box;border-right:1px solid #123}
- .head{left:58px;right:0;pointer-events:none}.head i{background:var(--ink,#eef6ff);width:2px}
+ .head{left:58px;right:0;pointer-events:none}.head i{background:var(--study-playhead,#eef6ff);width:2px}
  output{display:block}small{display:block;margin:5px 0}
  </style><details><summary></summary><p></p><div class="row variants"></div>
- <div class="row settings"></div><b class="meta"></b><div class="guide"></div><div class="map"></div><output class="cue"></output>
- <div class="row transport"></div><output role="status"></output><output class="metrics"></output><small></small>
+ <div class="row links"></div><div class="row settings"></div><b class="meta"></b><div class="guide"></div><div class="map"></div><output class="cue"></output>
+ <div class="row transport"></div><output role="status"></output><canvas class="scope" width="640" height="88" hidden aria-label="Forma de onda de la escucha"></canvas><div class="readout"><output class="metrics"></output></div><small></small>
  <p class="task"></p><div class="dictation" hidden></div><b class="question"></b><div class="row answers"></div><output class="answer" aria-live="polite"></output></details>`;
- const q=s=>ui.querySelector(s),info=q('output'),map=q('.map');
+ const q=s=>ui.querySelector(s),info=q('output[role=status]'),map=q('.map');
+ function palette(p){
+  if(!p)return;
+  for(const k of ['prBlack','prWhite','textHi','accent','ruler','playhead','pianoBarLine','pianoSubLine','pianoBeatLine','note']){
+   if(CSS.supports('color',p[k]))host.style.setProperty('--study-'+k,p[k]);
+   else host.style.removeProperty('--study-'+k)
+  }
+ }
+ palette(window.vdThemePalette?.()||Object.fromEntries(['prBlack','prWhite','textHi','accent','ruler','pianoBarLine','pianoSubLine','pianoBeatLine','note'].map(k=>[k,getComputedStyle(host).getPropertyValue('--'+k)])));
+ if(api.meter&&u.options.some(v=>v.compare))q('.readout').insertAdjacentHTML('afterbegin',api.meter.meterBank());
+ function waveform(pcm){
+  const canvas=q('.scope'),g=canvas.getContext('2d');
+  canvas.hidden=false;g.clearRect(0,0,640,88);
+  g.fillStyle=getComputedStyle(host).getPropertyValue('--study-textHi').trim()||'#a3e5fd';
+  const stride=pcm.length/640;
+  for(let x=0;x<640;x++){
+   let min=1,max=-1;
+   for(let i=Math.floor(x*stride),end=Math.floor((x+1)*stride);i<end;i++){
+    min=Math.min(min,pcm[i]);max=Math.max(max,pcm[i])
+   }
+   g.fillRect(x,44-max*44,1,Math.max(1,44*(max-min)))
+  }
+ }
  q('summary').textContent='Taller · '+u.title;
  q('p').textContent=u.idea;q('.question').textContent=u.question;
  function add(parent,tag,text=''){
@@ -514,6 +612,8 @@ function mount(host,id,api){
  function button(group,label,fn){
   const b=add(q(group),'button',label);b.type='button';b.onclick=fn;return b
  }
+ if(api.review)button('.links','Clase '+api.number+' · '+api.title+' ↗ Resumen',api.review);
+ if(api.lesson)button('.links','Ver clase',api.lesson);
  function field(label,key,items){
   const l=add(q('.settings'),'label',label),el=add(l,items?'select':'input');
   el.dataset.field=key;
@@ -528,7 +628,7 @@ function mount(host,id,api){
  const solo=field('Pista','solo',[['','Todo']]);
  let choice=u.options[state.choice]?state.choice:0;
  const followTempo=new Set(u.options.map(v=>v.bpm)).size>1;
- const variants=u.options.map((v,i)=>button('.variants',v.label,()=>{
+ const variants=u.options.map((v,i)=>button('.variants',String.fromCharCode(65+i)+' · '+v.label,()=>{
   if(followTempo&&!state.keepTempo&&v.bpm!==u.options[choice].bpm)tempo.value=v.bpm;
   choice=i;draw()
  }));
@@ -557,7 +657,7 @@ function mount(host,id,api){
   map.querySelector('.head')?.remove();info.textContent='';showCue(-1)
  }
  function draw(){
-  stop();q('.metrics').textContent='';
+  stop();q('.metrics').textContent='';q('.scope').hidden=true;
   const bpm=Math.min(220,Math.max(40,Math.round(+tempo.value||u.options[choice].bpm)));
   tempo.value=bpm;
   if(oct){
@@ -567,11 +667,12 @@ function mount(host,id,api){
   }
   Object.assign(state,{choice,bpm,root:root?+root.value:0,oct:oct?+oct.value:0});
   const full=build(id,choice,bpm,state.root,state.oct);
-  const current=solo.value;
+  const current=score?solo.value:state.solo;
   solo.replaceChildren(new Option('Todo',''),...full.tracks.map(t=>new Option(t.name,t.name)));
   solo.parentElement.hidden=full.tracks.length===1;
   if(full.tracks.some(t=>t.name===current))solo.value=current;
   score=solo.value?{...full,tracks:full.tracks.filter(t=>t.name===solo.value)}:full;
+  state.solo=solo.value;
   variants.forEach((b,i)=>b.setAttribute('aria-pressed',i===choice));
   api.save();
   const {bars,tsNum:n,tsDen:d,tracks}=score,bar=16*n/d,len=bars*bar;
@@ -597,7 +698,7 @@ function mount(host,id,api){
   }
   if(id===5)dictation();
   map.hidden=id===5&&!replies[state.answer];
-  const palette={pianoSubLine:'#48607938',pianoBeatLine:'#546f8a88',pianoBarLine:'#7e9cb7'};
+  const palette={pianoSubLine:'var(--study-pianoSubLine,#48607938)',pianoBeatLine:'var(--study-pianoBeatLine,#546f8a88)',pianoBarLine:'var(--study-pianoBarLine,#7e9cb7)'};
   const grid=[];
   VigilioPerformance.rollDivisions(Math.max(1,(map.clientWidth-58)/len),{stepsPerBar:bar,stepPerBeat:16/d},{steps:1},palette,(gap,color,w,skip)=>{for(let t=0;t<len;t+=gap)if(!skip?.(t))grid.push([t,color,w])});
   const colored=['#75dec0','#bd9bff','#f2b95d','#75befd'];
@@ -606,13 +707,15 @@ function mount(host,id,api){
    const pitches=split?[...new Set(track.notes.map(e=>e.p))].sort((a,b)=>b-a):[null];
    for(const pitch of pitches){
     const lane=add(map,'div');lane.className='lane';
-    add(lane,'span',!split?track.name:kit?({36:'Kick',38:'Snare',42:'Hi-Hat'})[pitch]:names[pitch%12]+(Math.floor(pitch/12)-1));
+    if(split)lane.className+=kit?' pad':(' key'+([1,3,6,8,10].includes(pitch%12)?' black':''));
+    const title=!split?track.name:kit?({36:'Kick',38:'Snare',42:'Hi-Hat'})[pitch]:names[pitch%12]+(Math.floor(pitch/12)-1);
+    add(lane,'span',title).title=kit&&split?api.pads?.get(pitch)||title:title;
     const body=add(lane,'div');
     for(const [t,color,w] of grid)Object.assign(add(body,'i').style,{left:100*t/len+'%',width:w+'px',background:color});
     for(const e of track.notes){
      if(split&&pitch!==e.p)continue;
      const hit=add(body,'i');hit.className='hit';
-     Object.assign(hit.style,{left:100*e.s/len+'%',width:100*e.d/len+'%',background:colored[labels.indexOf(track.name)],opacity:.35+.65*e.v/127});
+     Object.assign(hit.style,{left:100*e.s/len+'%',width:100*e.d/len+'%',background:split&&!kit?'var(--study-note,var(--study-accent,#79caff))':colored[labels.indexOf(track.name)],opacity:.35+.65*e.v/127});
      if(!split){const y=kit?({36:17,38:10,42:3})[e.p]:18-(e.p-state.root-state.oct*12-(track.name==='Bass'?36:track.name==='Pad'?51:66))*.95;
       Object.assign(hit.style,{top:Math.min(19,Math.max(1,y))+'px',height:'4px'})}
     }
@@ -633,6 +736,12 @@ function mount(host,id,api){
     const stats=await compareAudio(channels,variant.drive,analysis.signal);
     if(rev!==token||!host.isConnected)return;
     channels=stats.pcm;
+    waveform(channels[0]);
+    if(api.meter){
+     const peak=q('#studyPeak');
+     peak.style.height=100*api.meter.meterLevel(stats.peak)+'%';
+     peak.closest('.vd-mx-meter-bank').title='Pico de muestra antes de igualar · '+stats.peak.toFixed(1)+' dBFS'
+    }
     q('.metrics').textContent='Antes de igualar · '+stats.lufs.toFixed(1)+' LUFS-I · Cresta '+stats.crest.toFixed(1)+' dB'+
      (variant.drive!=null?' · Reducción máx. '+stats.gr.toFixed(1)+' dB':'')+' · Escucha '+stats.monitor.toFixed(1)+' LUFS-I'
    }
@@ -692,15 +801,17 @@ function mount(host,id,api){
   q('summary').textContent='Taller · '+u.title;dictation();listen()
  }).dataset.repeat='1';
  const replies=u.title.length%2?[u.correct,u.other]:[u.other,u.correct];
- function answer(i){
-  state.answer=i;api.save();map.hidden=false;
+ function answer(i,persist=true){
+  if(persist){state.answer=i;api.save()}map.hidden=false;
   q('.answer').textContent=(replies[i]===u.correct?'✓ Correcto. ':'Vuelve a escuchar. ')+u.reason;
   q('summary').textContent='Taller · '+u.title+(replies[i]===u.correct?' ✓':'')
  }
  replies.forEach((t,i)=>button('.answers',t,()=>answer(i)));
- if(replies[state.answer])answer(state.answer);
+ if(replies[state.answer])answer(state.answer,false);
  q('details').ontoggle=()=>{if(!q('details').open)stop();else if(!score)draw()};
- return {stop,feedback:text=>{info.textContent=text}}
+ return {stop,palette,feedback:text=>{info.textContent=text},reveal(){
+  q('details').open=true;q('summary').focus({preventScroll:true})
+ }}
 }
 return {units,mount,build,compareAudio}
 })();
