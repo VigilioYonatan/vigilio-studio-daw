@@ -1,4 +1,4 @@
-/* Vigilio Brass v304 */
+/* Vigilio Brass v305 */
 window.VigilioBrass=(()=>{
 'use strict';
 // Sounding MIDI ranges are guidance, never pitch clamps. Resonances are design

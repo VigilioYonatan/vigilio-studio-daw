@@ -1,4 +1,4 @@
-/* Academy v304 */
+/* Academy v305 */
 // Small original studies. The view, audition and Studio all consume the same MIDI events.
 window.vdDecisions=(()=>{
 'use strict';
@@ -24,7 +24,7 @@ add('elige-ritmo','Decisiones rítmicas',
  'Cuenta cuatro pulsos con Drums. Canta el primer sonido de Melody. Compara dónde cae respecto al segundo compás y cuál recibe el acento.',
  '¿Dónde entra la anacrusa de este ejemplo?', 'En la última «y» del cuatro','En el segundo uno',
  'La nota suave ocupa la última corchea del primer compás. El acento llega en el siguiente uno.',
- [[16],[14,16],[18]].map((times,i)=>({...melody(['En el uno','Anticipada','Retrasada'][i],times.map(t=>t===14?note(67,t,2,58):note(72,t,6,106)),'major',80),bars:2,kit:ticks})));
+ [[16],[14,16],[18]].map((times,i)=>({...melody(['Do en el uno','Sol antes de Do','Do retrasado'][i],times.map(t=>t===14?note(67,t,2,58):note(72,t,6,106)),'major',80),bars:2,kit:ticks})));
 add('elige-tono','Elegir tonalidad y registro',
  'La tónica es el centro. Mayor y menor cambian las distancias. Una octava cambia el registro sin cambiar los nombres de las notas.',
  'Compara Do mayor con Do menor. Luego mueve la tónica de Do a Sol. Canta la frase y prueba otra octava si te queda incómoda.',
@@ -53,9 +53,9 @@ function piece(label,minor=false,bpm=104){
 }
 add('elige-capas','Relación entre instrumentos',
  'Drums marca el pulso. Bass sostiene la nota grave. Pad toca los acordes (Chords) y Melody lleva la frase que puedes cantar.',
- 'Escucha Todo. Aísla Bass y Pad en el primer compás. Luego canta Melody sobre la versión sin ella.',
- '¿Qué pista toca varias notas a la vez aquí?', 'Pad','Bass',
- 'El Pad toca Do, Mi y Sol a la vez. Bass sostiene un Do grave. Juntos dan contexto a Melody.',
+ 'Compara Drums + Bass con Base + Melody. En los ejemplos de cuatro compases, aísla Pad y canta sobre la versión sin Melody.',
+ 'En el arreglo de cuatro compases, ¿qué pista toca varias notas a la vez?', 'Pad','Bass',
+ 'En el primer compás en C, Pad toca Do, Mi y Sol a la vez. Bass sostiene un Do grave. Juntos dan contexto a Melody.',
  [piece('Con Melody'),{...piece('Sin Melody'),notes:null}]);
 add('elige-idea','Composición con intención',
  'Elige si buscas una llegada luminosa o con más tensión. Las cuatro pistas comparten ritmo y forma para que distingas el color.',
@@ -63,6 +63,84 @@ add('elige-idea','Composición con intención',
  'En Do menor armónica, ¿qué nota empuja hacia Do en el compás 3?', 'Si natural','Si bemol',
  'Si natural queda a un semitono de Do. Escucha el paso del tercer al cuarto compás y justifica tu elección.',
  [piece('Mayor',false,174),piece('Menor armónica',true,174)]);
+// Keep saved option indices intact. Each guide specifies its own presentation order.
+const guides={
+ 'elige-metro':{
+  order:[1,2,0,3,4],
+  extra:[pulse('2/4',2,4,2,4,2),pulse('12/8',12,8,2,12,3)],
+  title:'¿Tres pasos o dos balanceos?',
+  intro:'El tempo indica velocidad. El compás agrupa el tiempo. Arriba lees cuántas unidades caben y abajo qué figura se cuenta. Un 4 indica negras y un 8, corcheas.',
+  steps:['Cuenta 1 y 2 y 3 y en 3/4. El Kick (bombo) cae en las corcheas 1, 3 y 5. En 6/8 cae en 1 y 4. Balancea el cuerpo dos veces mientras cuentas seis.',
+   'Usa 60 BPM y luego 120. La negra pasa de un segundo a medio segundo. A igual tempo, escucha dos pasos en 2/4, cuatro en 4/4 y cuatro grupos de tres en 12/8.',
+   'La métrica simple divide cada pulso en dos y la compuesta en tres. En 6/8 solemos sentir dos negras con puntillo. Aquí el reloj del DAW siempre mide negras.'],
+  terms:'Pulso es el latido regular. El acento da más peso a un golpe. Una corchea dura media negra. En 4/4 se llama backbeat al énfasis típico en 2 y 4. Contar seis sonidos por sí solo no identifica el compás.',
+  check:['¿Qué se mantiene al pasar de 3/4 a 6/8 a igual tempo de negra?',['El número de apoyos','La duración del compás','La posición de cada Kick'],1,'En ambos caben seis corcheas. Cambias 2 + 2 + 2 por 3 + 3.']
+ },
+ 'elige-ritmo':{
+  order:[3,4,5,0,1,2],
+  extra:[14,16,18].map((t,i)=>({...melody(['Antes · anacrúsico','En el uno · tético','Después · acéfalo'][i],[note(67,t,2,58),note(72,t+2,6,106)],'major',60),kit:ticks,bars:2})),
+  title:'¿Dónde entra Sol respecto al segundo uno?',
+  intro:'Cuenta «1 y 2 y 3 y 4 y». Cada «y» divide una negra por la mitad. La última todavía pertenece al primer compás. Marca con el pie el primer pulso de cada compás.',
+  steps:['A 60 BPM canta Sol suave en la última «y» y Do al pisar el uno siguiente. La primera nota prepara la llegada. Esa entrada es anacrúsica.',
+   'En la entrada tética, canta Sol al pisar el uno y Do en la «y» siguiente. En la acéfala, deja pasar el uno en silencio, canta Sol en su «y» y Do en el dos.',
+   'En Do mayor, Sol y Do son los grados 5 y 1. La melodía elige las alturas, el ritmo sitúa los ataques y la dinámica decide su intensidad. Prueba las tres entradas con las mismas dos notas.'],
+  terms:'En 4/4 el uno suele tener más peso y el tres un apoyo secundario. Una síncopa destaca una posición débil, por ejemplo prolongándola sobre un apoyo. En contratiempo tocas en la parte débil y callas en la fuerte. Un motivo rítmico es una idea breve. Un ostinato repite un patrón.',
+  check:['A 60 BPM, ¿cuánto separa la última «y» del siguiente uno?',['Medio segundo','Un segundo','Dos segundos'],0,'Una corchea dura media negra. El compás sigue a la misma velocidad.']
+ },
+ 'elige-tono':{
+  extra:[{...melody('Escala mayor',line(60,62,64,65,67,69,71,72)),bars:2}],
+  title:'¿Dónde descansa la frase y dónde la cantas mejor?',
+  intro:'La tónica es el centro de la música. El registro indica si cantas grave o agudo. Puedes cambiar de octava sin cambiar de tonalidad.',
+  steps:['Elige Mayor y C. Canta Do–Mi–Sol–Do. En Menor cambia Mi por Mi♭. El centro sigue siendo Do.',
+   'Vuelve a Mayor y cambia Tónica a G. Obtienes Sol–Si–Re–Sol. Has transportado la frase siete semitonos. En Escala mayor comprueba el Fa♯ de Sol mayor.',
+   'Compara Octava −1, Original y +1. Cada salto equivale a doce semitonos. Busca una zona donde alcances ambos extremos sin forzar.'],
+  terms:'En Do mayor, I–ii–iii–IV–V–vi–vii° da C–Dm–Em–F–G–Am–B°. En Sol mayor da G–Am–Bm–C–D–Em–F♯°. La función de V pasa de G a D. Voz de pecho, voz de cabeza y falsete describen formas de usar la voz, no octavas fijas.',
+  check:['Si subes Do–Mi–Sol una octava, ¿qué cambia?',['La tónica','La calidad del acorde','El registro'],2,'Sigue siendo Do mayor. Las tres alturas suben doce semitonos.']
+ },
+ 'elige-color':{
+  title:'¿Puedes reconocer un acorde cambiando una sola tecla?',
+  intro:'Mantén Do y Sol. Escucha primero Mi, a cuatro semitonos de Do. Luego baja a Mi♭, a tres. La fundamental y la quinta siguen en su sitio.',
+  steps:['Compara Alegre y Triste con la misma octava. Do–Mi–Sol suma 4 + 3 semitonos. Do–Mi♭–Sol suma 3 + 4. La tercera decide si esta tríada es mayor o menor.',
+   'Repite ambas en Octava −1 y luego en +1. Escucha si el grave parece más denso o el agudo más ligero. Oscura y Luminosa ya desplazan el registro de partida.',
+   'Describe la sensación antes de mirar el nombre. La velocidad, el timbre y la articulación también influyen. Las etiquetas expresan posibilidades.'],
+  terms:'Mayor usa 1–3–5, menor 1–♭3–5, disminuida 1–♭3–♭5 y aumentada 1–3–♯5. Para reconocer otros colores más adelante, sus2 y sus4 sustituyen la tercera por 2 o 4. Cmaj7 añade 7 a C, Cm7 añade ♭7 a Cm y C7 añade ♭7 a C.',
+  check:['Do–Mi–Sol pasa a Do–Mi♭–Sol. ¿Qué ocurrió?',['Cambió la quinta','Pasó de mayor a menor','Cambió la raíz'],1,'Mi baja un semitono. Do y Sol permanecen iguales.']
+ },
+ 'elige-capas':{
+  order:[2,3,0,1],
+  extra:[false,true].map(withVoice=>({label:withVoice?'Base + Melody':'Drums + Bass',mode:'major',bpm:100,
+   kit:repeat(4,i=>note(i%2?38:36,i*4,1)),bass:[48,48,43,43].map((p,i)=>note(p,i*4,4)),
+   notes:withVoice?[64,67,67,64].map((p,i)=>note(p,i*4,4)):null})),
+  title:'¿Qué se añade sin cambiar la base?',
+  intro:'En Do mayor y 4/4, marca cuatro pulsos con el pie. Cada nota de Bass ocupa una negra. La voz superior puede moverse aunque la nota grave se repita.',
+  steps:['Escucha Drums + Bass y canta Do–Do–Sol–Sol. Kick y Snare sostienen la cuenta. Aísla Bass para seguir la línea grave.',
+   'Vuelve a Todo y elige Base + Melody. Tararea Mi–Sol–Sol–Mi. En el tercer pulso coinciden dos Sol en distintas octavas. Intenta seguir los dos recorridos.',
+   'Prueba el arreglo de cuatro compases con y sin Melody. Aísla Pad. Un piano o una guitarra podrían tocar esos acordes mientras la voz principal lleva la frase. Una flauta podría contestarle con una contramelodía.'],
+  terms:'La melodía es la línea que reconoces y el acompañamiento la sostiene. La armonía relaciona notas simultáneas y acordes. Unísono significa la misma altura. A distancia de octava se repite el nombre en otro registro. La textura surge al combinar capas. Para dejar espacio, decide el registro, las frecuencias, el momento de entrada, la intensidad, el timbre y la función de cada instrumento.',
+  check:['¿Qué hace Bass en Base + Melody?',['Sostiene la base con notas graves','Sustituye a Drums','Lleva la melodía principal'],0,'Do–Do–Sol–Sol sigue igual al añadir la línea superior.']
+ },
+ 'elige-frase':{
+  order:[2,3,0,1],
+  extra:[59,60].map((p,i)=>({...melody(i?'Final en Do':'Final en Si',[note(64,0,4),note(64,4,4),note(62,8,4),note(p,16,8)]),bars:2})),
+  title:'¿Pregunta o llegada?',
+  intro:'En Do mayor, Mi es el grado 3, Re el 2, Si el 7 y Do el 1. Una frase puede comenzar en Mi y encontrar su reposo en otra nota.',
+  steps:['Elige Final en Si. Canta Mi en el uno, Mi en el dos y Re en el tres. Deja vacío el cuatro. Sostén Si durante dos pulsos del compás siguiente.',
+   'Prueba Final en Do sin mover los ataques. Repite Mi–Mi–Re y canta Do en lugar de Si. Compara qué final te invita a continuar.',
+   'Si3 queda un semitono debajo de Do4. Canta Si–Do para resolver la sensible hacia la tónica. Son notas individuales. En las versiones cortas, los dos Mi caben en un pulso.'],
+  terms:'El motivo es una idea breve y la frase le da sentido. Repetir fija una identidad y variar el final crea contraste. El contorno dibuja ascensos, descensos y repeticiones. Una nota de paso enlaza dos alturas. Una nota de reposo ofrece estabilidad en su contexto.',
+  check:['¿Qué final suele dar más reposo en Do mayor?',['Mi–Mi–Re–Si','Mi–Mi–Re–Do'],1,'Do es la tónica. El Si deja abierta la posibilidad de subir a Do.']
+ },
+ 'elige-idea':{
+  title:'¿Cómo cambias el carácter sin mover las raíces?',
+  intro:'La raíz da nombre al acorde. C y Cm comparten Do. Mantén el recorrido Do–Fa–Sol–Do y decide qué terceras quieres oír.',
+  steps:['Aísla Pad. Compara C–F–G–C con Cm–Fm–G–Cm. Mi baja a Mi♭ y La baja a La♭. Bass mantiene las cuatro raíces.',
+   'En el tercer compás, G contiene Sol–Si–Re en ambos recorridos. En Do menor natural sería Gm, con Si♭. La escala de Do menor armónica eleva esa séptima y crea la sensible Si natural.',
+   'Aísla Melody. Canta Si4 al final del compás 3 y Do5 al empezar el 4. Vuelve a Todo y escucha V–I en mayor o V–i en menor. En una copia cambia solo el último final y explica qué sensación buscabas.'],
+  terms:'Usa silencios para preparar la entrada y dinámica para darle peso. Más adelante podrás variar la nota grave con inversiones, tomar un acorde de otro modo, suspender la tercera, añadir séptimas o cambiar de centro mediante una modulación.',
+  check:['¿Qué significa conservar las raíces?',['Mantener todas las notas','Mantener únicamente los BPM','Mantener las fundamentales y variar el color'],2,'Fa–La–Do y Fa–La♭–Do comparten Fa. Cambia la tercera del acorde.']
+ }
+};
+for(const [id,g] of Object.entries(guides))if(g.extra)units.get(id).options.push(...g.extra);
 // Composition IDs are stable 1-based catalogue positions.
 const phrase=(ps,d=3,v=85)=>line(...ps).map(e=>({...e,d,v}));
 add(21,'Alegría y euforia',
@@ -534,12 +612,19 @@ function mount(host,id,api){
  const ui=host.shadowRoot||host.attachShadow({mode:'open'});
  ui.replaceChildren();
  if(!u)return;
- const state=api.state;
+ const state=api.state,lesson=api.standalone?guides[id]:null;
  let source,token=0,frame,score,analysis;
  ui.innerHTML=`<style>
  :host{display:block;margin:10px 0;min-width:0;line-height:1.45;overflow-wrap:anywhere}
  :host([hidden]),[hidden]{display:none!important}
  details{border:1px solid var(--line,#395169);border-radius:9px;padding:10px;background:var(--study-ruler,#142131);color:var(--study-textHi,#eaf4ff)}
+ .help{margin:8px 0;padding:7px}.help summary{cursor:pointer;color:var(--study-accent,#79caff)}
+ .help ol{padding-left:22px}.help li{margin:6px 0}
+ .road,.mini{margin:10px 0;padding:8px;border-left:2px solid var(--study-accent,#79caff);background:rgba(0,0,0,.09)}
+ .count{display:grid;gap:3px;margin:4px 0 8px}
+ .count span{padding:5px 1px;text-align:center;background:var(--study-pianoBeatLine,#324862);border-radius:4px;font-variant-numeric:tabular-nums}
+ .count .accent{background:var(--study-accent,#79caff);color:var(--study-ruler,#111824);font-weight:700}
+ .mini output{display:block;margin:6px 0}
  .links button{background:transparent;border:none;color:inherit;text-decoration:underline;text-underline-offset:3px;text-align:left}
  button,select,input{overflow-wrap:anywhere}
  .lane span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
@@ -626,12 +711,14 @@ function mount(host,id,api){
  const root=pitched&&field('Tónica','root',names.map((n,i)=>[i,n])),oct=pitched&&field('Octava','oct',[[-1,'−1'],[0,'Original'],[1,'+1']]);
  if(root){root.value=state.root||0;oct.value=state.oct||0}
  const solo=field('Pista','solo',[['','Todo']]);
- let choice=u.options[state.choice]?state.choice:0;
- const followTempo=new Set(u.options.map(v=>v.bpm)).size>1;
- const variants=u.options.map((v,i)=>button('.variants',String.fromCharCode(65+i)+' · '+v.label,()=>{
+ let choice=u.options[state.choice]?state.choice:lesson?.order?.[0]??0;
+ if(lesson&&!state.bpm)tempo.value=u.options[choice].bpm;
+ const followTempo=id!=='elige-ritmo'&&new Set(u.options.map(v=>v.bpm)).size>1;
+ const variants=u.options.map((v,i)=>button('.variants',lesson?v.label:String.fromCharCode(65+i)+' · '+v.label,()=>{
   if(followTempo&&!state.keepTempo&&v.bpm!==u.options[choice].bpm)tempo.value=v.bpm;
   choice=i;draw()
  }));
+ if(lesson?.order)q('.variants').replaceChildren(...lesson.order.map(i=>variants[i]));
  if(followTempo){
   const lock=field('Al cambiar','tempoMode',[[0,'BPM sugeridos'],[1,'Fijar BPM']]);
   lock.value=state.keepTempo?1:0;
@@ -678,6 +765,7 @@ function mount(host,id,api){
   const {bars,tsNum:n,tsDen:d,tracks}=score,bar=16*n/d,len=bars*bar;
   q('.task').textContent=(state.root?'Los nombres de la guía corresponden a C. Vuelve a C para seguirlos. ':'')+u.task;
   q('.meta').textContent=[n+'/'+d,bpm+' BPM',bars+(bars===1?' compás':' compases'),pitched?names[state.root]+' '+modes[score.scaleMode]:'Drums'].join(' · ');
+  if(lesson)showExample(full);
   map.replaceChildren();
   const guide=u.options[choice].guide,strip=q('.guide');
   strip.replaceChildren();activeCue=-1;
@@ -808,8 +896,83 @@ function mount(host,id,api){
  }
  replies.forEach((t,i)=>button('.answers',t,()=>answer(i)));
  if(replies[state.answer])answer(state.answer,false);
+ function showExample(full){
+  const box=q('.road'),{tsNum:n,tsDen:d,bpm,tracks}=full;
+  box.replaceChildren();
+  if(state.root)add(box,'div','La explicación parte de Do. Este esquema sigue la tónica que elegiste.');
+  const syllables='Do Do♯ Re Mi♭ Mi Fa Fa♯ Sol La♭ La Si♭ Si'.split(' ');
+  const pitch=p=>syllables[p%12]+(Math.floor(p/12)-1);
+  const part=name=>tracks.find(t=>t.name===name)?.notes;
+  const cells=(label,values,accent=[])=>{
+   add(box,'b',label);
+   const strip=add(box,'div');strip.className='count';
+   const columns=values.length===12?6:values.length===8?4:values.length;
+   strip.style.gridTemplateColumns='repeat('+columns+',minmax(0,1fr))';
+   values.forEach((v,i)=>{const cell=add(strip,'span',v);if(accent.includes(i))cell.className='accent'})
+  };
+  if(id==='elige-metro'){
+   const group=d===8?3:2,steps=part('Drums');
+   cells(n+'/'+d+' · '+(d===8?'grupos de tres':'pares'),steps.map((e,i)=>d===8?i+1:i%2?'y':1+i/2),steps.flatMap((e,i)=>e.p===36?[i]:[]));
+   add(box,'div','Kick en color · '+steps.length/group+' apoyos · '+(60/bpm).toFixed(2)+' s por negra · '+(240*n/d/bpm).toFixed(2)+' s por compás');
+  }else if(id==='elige-ritmo'){
+   const hits=part('Melody');
+   cells('Compás 1 → compás 2',['4','y','1','y','2','y'],[2]);
+   cells('Ataques',Array.from({length:6},(_,i)=>{const e=hits.find(e=>e.s===12+2*i);return e?pitch(e.p):'·'}),[2]);
+   add(box,'div','Una corchea dura '+Math.round(30000/bpm)+' ms. El punto indica que no empieza otra nota.');
+  }else if(id==='elige-capas'&&full.bars===1){
+   cells('Pulso',[1,2,3,4],[0]);
+   for(const name of ['Bass','Melody'])if(part(name))cells(name,part(name).map(e=>pitch(e.p)),[2]);
+  }else if(id==='elige-frase'&&full.bars===2){
+   const hits=part('Melody');
+   cells('Compás 1 · pulsos 1 a 4',[...hits.slice(0,3).map(e=>pitch(e.p)),'Silencio']);
+   cells('Compás 2 · pulsos 1 a 4',[pitch(hits[3].p),'Sigue','·','·'],[0]);
+  }else if(id==='elige-color'){
+   const pad=part('Pad');
+   cells('Raíz · tercera · quinta',pad.map(e=>pitch(e.p)),[1]);
+   add(box,'div',(pad[1].p-pad[0].p)+' + '+(pad[2].p-pad[1].p)+' semitonos');
+  }else if(part('Pad')){
+   const pad=part('Pad');
+   cells('Pad · un acorde por compás',Array.from({length:4},(_,i)=>pad.filter(e=>e.s===16*i).map(e=>pitch(e.p)).join(' ')),[2,3]);
+   if(part('Melody'))add(box,'div','Melody · del compás 3 al 4 · '+part('Melody').filter(e=>e.s===44||e.s===48).map(e=>pitch(e.p)).join(' → '));
+  }else cells('Melody',part('Melody').map(e=>pitch(e.p)));
+  if(state.solo)add(box,'div','El esquema muestra el conjunto. La escucha y el envío al arreglo usan solo '+state.solo+'.');
+ }
+ function guideLesson(){
+  const intro=q('p');
+  intro.replaceChildren();add(intro,'b',lesson.title);add(intro,'span',' '+lesson.intro);
+  const help=document.createElement('details');help.className='help';intro.after(help);help.open=true;
+  add(help,'summary','Cómo practicar · 3 pasos');
+  const steps=add(help,'ol');
+  lesson.steps.forEach(step=>add(steps,'li',step));
+  const glossary=add(help,'details');add(glossary,'summary','Conceptos clave');add(glossary,'p',lesson.terms);
+  const road=document.createElement('div');road.className='road';q('.meta').after(road);
+  const quiz=add(q('details'),'div');quiz.className='mini';
+  const [question,options,correct,reason]=lesson.check;
+  add(quiz,'b',question);
+  const answers=add(quiz,'div');answers.className='row extraAnswers';
+  const feedback=add(quiz,'output');feedback.setAttribute('aria-live','polite');
+  function mark(i){
+   Array.from(answers.children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+   feedback.textContent=(i===correct?'✓ Correcto. ':'Prueba de nuevo. ')+reason;
+  }
+  options.forEach((text,i)=>button('.extraAnswers',text,()=>{state.quick=i;mark(i);api.save()}));
+  if(options[state.quick])mark(state.quick);
+  if(id==='elige-tono'){
+   const prompts=['Cómoda y natural','Demasiado grave','Demasiado aguda','Me cuesta afinar'];
+   const advice=['Canta ahora toda la frase y comprueba ambos extremos.','Prueba Octava +1 o sube un poco la tónica.','Prueba Octava −1 o baja la tonalidad.','Baja los BPM y canta solo la primera nota. Añade una nota cada vez.'];
+   add(quiz,'b','¿Cómo te resultó cantarla?');
+   const choices=add(quiz,'div');choices.className='row comfort';
+   const out=add(quiz,'output');out.setAttribute('aria-live','polite');
+   prompts.forEach((text,i)=>button('.comfort',text,()=>{out.textContent=advice[i]}))
+  }
+  add(quiz,'p',({
+   'elige-capas':'La comparación A/B de abajo es otra práctica. Allí suenan Pad y un Do grave sostenido antes de añadir Melody.',
+   'elige-frase':'En la comparación A/B de abajo, los dos Mi son corcheas. La versión breve conserva los dos finales.',
+   'elige-ritmo':'En la comparación A/B de abajo, Do siempre cae en el uno. Solo B añade Sol como impulso.'
+  })[id]||'Después encontrarás otra comparación A/B para practicar el oído y editar tu propia versión.');
+ }
  if(api.standalone){
-  q('summary').hidden=true;q('details').open=true;
+  q('summary').hidden=true;q('details').open=true;guideLesson();
   q('details').setAttribute('aria-label',u.title);draw()
  }else q('details').ontoggle=()=>{if(!q('details').open)stop();else if(!score)draw()};
  return {stop,palette,feedback:text=>{info.textContent=text},reveal(){

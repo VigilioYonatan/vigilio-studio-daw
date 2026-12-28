@@ -4,7 +4,7 @@ Localiza la raíz que contiene index.html, academy.js y tools. Confirma el mapa 
 
 | Superficie | Dónde empezar |
 | --- | --- |
-| Teoría 01 | theory.html, catálogo scores, openLesson, visualCourse, reviewList, memoryGraphic y productionPlans. Comprueba también la ruta de talleres de academy-01.js. |
+| Teoría 01 | theory.html, catálogo scores, openLesson, visualCourse, reviewList, memoryGraphic y productionPlans. Distingue las clases independientes de la ruta de talleres de academy-01.js. Consulta también academy-decisions.js y degreeLab. |
 | Cursos 02 a 09 | academy.js y el módulo del curso, por ejemplo academy-03.5.js para diseño sonoro, academy-05.js para mezcla y academy-06.js para mastering. |
 | Dominio musical 10 y sus rutas | academy10/course.html y academy10/practice.js |
 | Talleres especializados | academy-lab.js y el dispositivo nativo correspondiente |
@@ -19,6 +19,13 @@ Localiza la raíz que contiene index.html, academy.js y tools. Confirma el mapa 
 - Mantén la práctica aislada y reversible. Para insertar, valida todas las pistas antes de escribir, conserva las pistas previas y comprueba el destino, tempo, compás y deshacer. Explica si se crean pistas nuevas al soltar sobre un clip.
 - Carga gráficos y sonido cuando corresponda. Detén audio, temporizadores y animaciones al cambiar de clase, minimizar o cerrar. Respeta el tema, el teclado, la lectura táctil y el texto alternativo. Si un gráfico decorativo se oculta al lector de pantalla, conserva toda la información en texto.
 - Si cambian activos de la aplicación, revisa el control de versión de sw.js y las pruebas de caché. Editar únicamente documentación o una skill no requiere cambiar el motor ni la versión del DAW.
+
+## Comprobaciones para Teoría básica
+
+- Si una práctica se convierte en clase, crea una entrada en `scores` antes de `resumen-base`. En `previousPractice` enlaza el ID nuevo con el anterior para recuperar una copia de la práctica guardada. Conserva en origen las notas personales, el borrador y la evaluación. Prueba la recarga y la navegación en ambos sentidos. Evita volver a ofrecer la misma práctica en el selector secundario.
+- Contrasta `applications` con `productionPlans` y el orden real del nivel. Si cambia un número comprueba que el título, la ficha y la consigna siguen remitiendo al mismo ID. Revisa `usedLessons` en Todo y por pista. Comprueba `projectWheel` con los acordes escritos, incluido el modo de llegada.
+- Usa `sliceBars` y los mismos eventos de la pista para `listenBars`. «1 y 5» selecciona solo dos compases. «1–5» incluye los cinco. Comprueba los silencios, el inicio relativo, la duración, las alturas, las velocidades y el instrumento. En la ruta actual una escucha breve se envía como ejercicio y el proyecto completo conserva sus ocho compases. Mantén intacta la selección que se arrastra.
+- Comprueba por separado la cobertura de enlaces, la coherencia de los datos MIDI, el render con señal y la escucha humana. Informa de qué comprobaste en cada caso.
 
 ## Verificación según el cambio
 

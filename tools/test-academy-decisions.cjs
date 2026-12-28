@@ -36,6 +36,15 @@ const assert=require('node:assert/strict');
     await (n===7?menu:jump).selectOption(id);
     if(n===7)await f.waitForFunction(id=>item.id===id,id);
     await panel.locator('details[open] .hit').first().waitFor({state:'attached'});
+    if(n===7)assert(await panel.evaluate(el=>{
+     const ui=el.shadowRoot;
+     if(ui.querySelectorAll('.help li').length!==3||!ui.querySelector('.road .count'))return false;
+     for(const b of ui.querySelectorAll('.extraAnswers button')){
+      b.click();
+      if(ui.querySelector('.mini output').textContent.startsWith('✓'))return true
+     }
+     return false
+    }),id+' guía y evaluación');
     if(process.env.CAPTURE&&((tab==='arr'&&id==='13')||(n===22&&id==='7')))await panel.screenshot({path:process.env.CAPTURE+'/'+w+'-'+n+'.png',scale:'css'});
     if(n===22&&id==='5'){
      assert(await panel.locator('.map').isHidden());
@@ -100,7 +109,7 @@ const assert=require('node:assert/strict');
     }
     return total
    });
-   assert.equal(count,154);
+   assert.equal(count,164);
    console.log(count,'stereo renders');
    await jump.selectOption('83');
    const panel=host.locator('#compositionDecisions');
@@ -124,7 +133,7 @@ const assert=require('node:assert/strict');
    await menu.selectOption('elige-metro');
    const route=p.frames().find(x=>x.name()==='vdTheoryInline');
    const meter=route.locator('#decisions');
-   await meter.locator('.variants button').last().click();
+   await meter.locator('.variants button').filter({hasText:'6/8'}).click();
    await meter.locator('.transport button').nth(3).click();
    await p.click('#vdDlgConfirmBtn');await settle(p);
    const set=await p.evaluate(()=>VigilioDAW.getProject());
