@@ -22,7 +22,7 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
    assert.equal(await q('caseLevel').locator('option').count(),5);
    for(const [i,l] of [...'BIAS'].entries()){
     await q('caseLevel').selectOption(String(i));
-    assert.equal(await q('level').inputValue(),l);
+    assert.equal(await q('noteTitle').getAttribute('data-level'),l);
     assert.equal(await q('scoreBar').evaluate(el=>el.value),i);
     assert.ok(await q('caseWork').isVisible());
     const windows=[];

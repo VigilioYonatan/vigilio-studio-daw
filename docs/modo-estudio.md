@@ -9,15 +9,16 @@ Abre Academy → Modo Estudio · Producciones. También puedes hacer clic derech
 5. Selecciona una práctica guiada o busca por curso, nivel y clase. Abre la clase o su resumen cuando esté disponible y pulsa «Volver al estudio». Las notas y los resultados se guardan localmente por proyecto, pista, clip, dispositivo y clase, separados de las evaluaciones del curso.
 6. Arrastra «Pulso y contratiempo» al Arrangement o al Piano Roll. También puedes pulsar Insertar. La inserción añade este ejercicio a la sesión. Requiere 4/4 y admite Deshacer. Cerrar el panel descarta la copia de escucha.
 
-## Aprender de la selección · v322
+## Aprender de la selección · v323
 
 Haz clic derecho en una pista, clip, rango de Arrangement, nota del Piano Roll o tarjeta de dispositivo. Abre la opción de estudio. Para probarlo, selecciona un golpe de Drum Rack y después dos notas melódicas. Cambian los datos y las sugerencias.
 
-- **Descubrir** ordena las clases por evidencia, herramienta y visitas previas. Filtra por nivel, curso y herramienta. El texto indica la pista, los compases y el dato observado. Una coincidencia entre clips describe su posición en el arreglo, no demuestra que las dos pistas sean audibles.
+- **Recomendado** ordena las clases por evidencia, herramienta y visitas previas. Filtra por nivel, curso y herramienta. El texto indica la pista, los compases y el dato observado. Una coincidencia entre clips describe su posición en el arreglo, no demuestra que las dos pistas sean audibles.
 - **Aprender** abre la clase. Si hay un requisito previo, puedes abrirlo primero. Usa «Volver al estudio» para regresar al fragmento. Visitar una clase no la aprueba.
 - **Experimentar** lleva a los controles A/B del inspector. Los ataques analizados pueden limitarse a las notas seleccionadas o abarcar un rango largo. La escucha cubre los compases completos que indica el inspector, hasta cuatro y sin cruzar cambios de tempo o compás.
 - **Practicar** plantea una pregunta sobre el concepto y explica la respuesta. Las evaluaciones oficiales conservan su propio progreso.
-- **Explorar todo** incluye las clases sin detector y las que no tienen evidencia en esta selección. Para buscar en todo el catálogo quita los filtros. La lectura MIDI no determina la tonalidad, la intención ni la calidad de una mezcla.
+- **Mis apuntes** muestra la clase activa, el acceso al resumen cuando existe y las notas de ese clip. Si el filtro no devuelve clases, cambia el filtro antes de escribir. Los proyectos anteriores mantienen sus claves de progreso.
+- **Explorar todo** contiene las cuatro prácticas generales opcionales e incluye las clases sin detector y las que no tienen evidencia en esta selección. Para buscar en todo el catálogo quita los filtros. La lectura MIDI no determina la tonalidad, la intención ni la calidad de una mezcla.
 
 El módulo se carga con Modo Estudio. En la consola del navegador, `vdStudy.audit()` devuelve el catálogo por ID, el inventario de herramientas, enlaces inexistentes y clases exclusivas de exploración. En v322 hay 182 destinos con reglas directas entre 1.265 entradas. El resto sigue disponible para estudio independiente. El análisis utiliza una copia por revisión, índice de clips por pista y hasta 32 consultas en memoria. Cerrar libera la copia y detiene el seguimiento.
 
@@ -25,7 +26,7 @@ Comprueba los enlaces, los filtros, las selecciones y la conservación del proye
 
 ## Ejercicios musicales de la selección
 
-En «Descubrir» elige un ejercicio y pulsa «Abrir práctica». Los ejercicios disponibles dependen del fragmento. Cierra la práctica antes de cambiar de selección si quieres conservar la referencia durante la escucha.
+En «Recomendado» elige un ejercicio y pulsa «Abrir práctica». Los ejercicios disponibles dependen del fragmento. Cierra la práctica antes de cambiar de selección si quieres conservar la referencia durante la escucha.
 
 - **Ritmo.** En Drum Rack o V-Percussion selecciona un compás con ataques en la rejilla de semicorcheas. Reconstruye la primera fila con golpes. El clic de práctica distingue el golpe de la subdivisión vacía. Puedes comparar tu patrón y corregir el primer error. Los tresillos y el microtiming se analizan por separado. Una fila fuera de rejilla no se redondea para el ejercicio.
 - **Melodía.** Elige una línea con una sola altura por ataque. Dictado oculta el inspector y utiliza hasta seis notas a ritmo uniforme. Escucha, introduce las alturas en el orden que oigas, y comprueba la secuencia. Para transportar la pista utiliza el selector de semitonos. La copia conserva los intervalos y rechaza los desplazamientos fuera del rango MIDI.

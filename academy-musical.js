@@ -1,4 +1,4 @@
-/* Academy v322 */
+/* Academy v323 */
 'use strict';
 (function(scope){
 const theory=i=>'-1//'+i,comp=i=>'1//'+i,synth=i=>'12/synth/'+i;

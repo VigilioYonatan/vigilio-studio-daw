@@ -28,6 +28,7 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
  await q('track').waitFor();
  const prior=await snap();
  assert.equal(await study.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+ await q('notebook').click();
  await q('notes').fill('Escucha el pulso');
  await q('a').click();
  const waitAudio=async()=>{await p.waitForFunction(()=>!document.querySelector('#vdStudy').shadowRoot.getElementById('status').textContent.includes('Preparando'),null,{timeout:45000});
@@ -44,10 +45,10 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
  assert.equal(await q('notes').inputValue(),'Escucha el pulso');
  assert.match(await q('progress').textContent(),/✓ Ritmo/);
  for(const [i,level] of [...'BIAS'].entries()){
-  await q('route').selectOption(String(i));assert.equal(await q('level').inputValue(),level);
+  await q('explore').click();await q('route').selectOption(String(i));assert.equal(await q('noteTitle').getAttribute('data-level'),level);
   assert.ok((await q('task').textContent()).length>50);
  }
- await q('course').selectOption('1');await q('level').selectOption('I');
+ await q('explore').click();await q('focusCourse').selectOption('1');await q('focusLevel').selectOption('I');await q('notebook').click();
  await q('jump').click();await p.locator('#vdLearn').waitFor();
  await q('back').click();await q('review').click();await p.locator('#vdLearn #reviews [data-open]').waitFor();await q('back').click();
  await q('locate').click();assert.equal(await q('a').isVisible(),false);await q('fold').click();
@@ -73,7 +74,7 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
     }else if(i===0)await q('nextCase').click();
     else await q('caseLevel').selectOption(String(i));
     assert.equal(await q('caseLevel').inputValue(),String(i));
-    assert.equal(await q('level').inputValue(),l);
+    assert.equal(await q('noteTitle').getAttribute('data-level'),l);
     const start=await q('bar').inputValue();
     await q('part1').click();assert.notEqual(await q('bar').inputValue(),start);
     if(!inspectOnly){await q('casePlay').click();await waitAudio();assert.match(await q('status').textContent(),/^A ·/)}
