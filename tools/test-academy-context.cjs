@@ -1,0 +1,80 @@
+const assert=require('node:assert/strict');
+const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
+global.self=global;
+require('../academy-search-data.js');
+require('../academy-musical.js');
+require('../academy-production-study.js');
+require('../academy-context.js');
+const rows=vdSearchRows.filter(r=>r.example==null);
+const engine=vdStudyContext.create(rows,[],()=>({stepsPerBar:16,tsNum:4,tsDen:4,bpm:110}));
+const audit=engine.audit();
+assert.deepEqual(audit.missing,[]);
+assert.equal(audit.unique,audit.total);
+assert.equal(audit.total,1265);
+console.log('Direct',audit.total-audit.manual.length,'Explore only',audit.manual.length);
+const p={tracks:[{id:'kit',kind:'drum',name:'Keys',devices:[{type:'midifx',on:true,id:'none',params:{scale:'off',chord:'off',arp:'off'}}]},{id:'keys',kind:'vinst',pluginId:'vpiano',name:'Drums',devices:[{type:'eq8',on:false,id:'a'},{type:'comp',on:true,id:'b',params:{ratio:4}}]}],
+ clips:[0,1].map(track=>({id:'c'+track,track,start:0,len:2,notes:[{p:60,s:0,d:1},{p:64,s:0,d:2},{p:67,s:0,d:2},{p:61,s:0,d:2,muted:true},{p:72,s:16,d:2}]}))};
+const part={start:0,end:1,ti:0},dr=engine.analyze(p,part);
+assert.equal(dr.count,3);assert.ok(!dr.matches.has('4//0'));
+assert.equal(engine.analyze(p,part),dr);
+assert.equal(engine.search(dr)[0].r.i,'base-9');
+assert.equal(engine.search(dr,{query:'triadas'}).length,0);
+assert.ok(engine.search(dr,{query:'triadas',all:true}).length);
+for(const level of 'BIAS')assert.ok(engine.search(dr,{level}).some(m=>m.r.level===level));
+const keys=engine.analyze(p,{...part,ti:1});
+assert.ok(keys.matches.has('-1//triadas'));
+assert.ok(!keys.matches.has('5//5'));
+assert.deepEqual(keys.peers,['Keys']);
+assert.equal(engine.search(keys,{tool:'comp'})[0].r.i,8);
+assert.ok(engine.search(keys,{tool:'comp'})[0].why.includes('Ratio 4'));
+assert.equal(engine.search(keys,{tool:'vpiano',level:'lab',course:12}).some(x=>x.r.i==='studio-83'),true);
+const frag=engine.analyze(p,{...part,ti:1,clipId:'c1',end:2,selected:[0,4],group:[1]});
+assert.equal(frag.count,2);assert.equal(frag.peers.length,0);
+assert.ok(frag.matches.has('-1//base-14'));assert.ok(!frag.matches.has('-1//triadas'));
+assert.equal(engine.search(engine.analyze(p,{...part,start:2,end:3}),{course:-1}).length,0);
+assert.ok(engine.search(dr,{visited:r=>r.i==='base-9'})[0].r.i!=='base-9');
+(async()=>{
+ const b=await chromium.launch();
+ try{
+ const page=await openStudio(b,375,812,true);
+ const q=id=>page.locator('#vdStudy #'+id);
+ const wait=word=>page.waitForFunction(word=>document.querySelector('#vdStudy').shadowRoot.getElementById('scope').textContent.includes(word),word);
+ await page.evaluate(()=>VigilioDAW.loadTemplate('empty_master'));
+ assert.equal(await page.evaluate(()=>!!window.vdStudyContext),false);
+ await page.evaluate(()=>vdOpenStudy());
+ const inventory=await page.evaluate(()=>vdStudy.audit().inventory);
+ assert.ok(inventory.length>40);assert.ok(inventory.find(i=>i.type==='comp').params.includes('ratio'));
+ console.log('Inventory',inventory.length,'without params',inventory.filter(i=>!i.params.length).map(i=>i.type));
+ assert.equal(await q('picks').locator('option').count(),rows.length);
+ await q('findTopic').fill('tríadas');
+ assert.match(await q('certainty').textContent(),/Sin evidencia/);
+ await page.locator('#vdStudy summary').last().click();
+ for(const i of [1,3,5,7])await q('steps').locator('button').nth(i).click();
+ await q('checkSteps').click();await q('insert').click();await q('current').click();
+ await q('suggest').click();
+ assert.equal(await q('picks').inputValue(),'-1//base-9');
+ const snapshot=()=>page.evaluate(()=>JSON.stringify(VigilioDAW.getProject()));
+ const before=await snapshot();
+ await q('doHere').click();await q('answers').locator('button').first().click();
+ assert.ok(await q('outcome').textContent());
+ await q('learnHere').click();await page.locator('#vdLearn').waitFor();await q('back').click();
+ await q('focusLevel').selectOption('S');assert.ok(await q('picks').locator('option').count());
+ await q('focusLevel').selectOption('');
+ await page.evaluate(()=>{VigilioDAW.getUIState().selNotes=new Set([0])});
+ await wait('Selección MIDI');assert.match(await q('scope').textContent(),/1 ataques?/);
+ await page.evaluate(()=>{const ui=VigilioDAW.getUIState();ui.selNotes.clear();ui.arrRange={startBar:0,endBar:1,tracks:new Set([0])}});
+ await wait('Rango');
+ assert.equal(await snapshot(),before);
+ await q('testHere').click();
+ assert.ok(await q('change').isVisible());
+ assert.ok(await page.locator('#vdStudy main').evaluate(el=>el.scrollWidth<=el.clientWidth));
+ await page.evaluate(()=>{VigilioDAW.getUIState().arrRange=null;VigilioDAW.getUIState().selNotes=new Set([0]);VigilioDAW.toggleMuteSelectedNotes()});
+ await wait('0 ataques');
+ for(const theme of ['light','ableton','fl','dark','vercel']){
+  await page.evaluate(t=>VigilioDAW.setTheme(t),theme);
+  assert.ok(await page.locator('#vdStudy main').evaluate(el=>el.scrollWidth<=el.clientWidth),theme);
+ }
+ await q('exit').click();
+ assert.deepEqual(errors,[]);console.log('Study context OK')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

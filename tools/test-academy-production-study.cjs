@@ -1,0 +1,85 @@
+const assert=require('node:assert/strict');
+const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
+require('../academy-production-study.js');
+const lab=vdStudioLessons;
+const p={tracks:[{kind:'drum',name:'Drums',automation:{vol:[{bar:.5,v:1}]}}],clips:[{track:0,start:0,len:2,notes:[{s:0,d:1,p:36,v:105},{s:20,d:3,p:38,v:70}]}]};
+const meter=()=>({stepsPerBar:16,bpm:110,tsNum:4,tsDen:4});
+assert.deepEqual(lab.timeline(p,0,2,meter).map(r=>[r.hits,r.lanes]),[[1,1],[1,0]]);
+assert.deepEqual(lab.score(p,{start:0,end:2,track:0},meter,true).tracks[0].notes.map(n=>n.s),[4,16]);
+const edge={tracks:p.tracks,clips:[{...p.clips[0],notes:[.8,15.9,16.9].map(s=>({s,d:.1,p:36,v:90}))}]};
+lab.edit(edge,0,'straight',meter,0,1);
+assert.deepEqual(edge.clips[0].notes.map(n=>n.s),[1,15.9,16.9]);
+assert.equal(lab.score({...p,tempoMap:[{bar:1,bpm:121,tsNum:4,tsDen:4}]},{start:0,end:2,track:0},meter),null);
+edge.clips[0].notes[2].d=1;
+assert.equal(lab.score(edge,{start:1,end:2,track:0},meter).tracks[0].notes.length,1);
+edge.clips[0].notes[1].d=1;
+assert.equal(lab.score(edge,{start:1,end:2,track:0},meter),null);
+const center={tracks:[{pan:.4,automation:{pan:[{v:.9}]}}]};
+lab.edit(center,0,'center');
+assert.equal(center.tracks[0].pan,0);assert.equal(center.tracks[0].automation.pan[0].v,.5);
+const test=[-15,-24,-30].map(lufsI=>({buffer:{duration:3},report:{lufsI,rmsDb:lufsI,samplePeakDb:-1,truePeakDb:.2}}));
+assert.equal(lab.match(test),'LUFS-I');
+assert.ok(test.every(r=>Math.abs(r.report.lufsI+20*Math.log10(r.gain)+31.2)<.001));
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+ const page=await openStudio(browser,390,844,true);
+ page.setDefaultTimeout(7500);
+ const q=id=>page.locator('#vdStudy #'+id);
+ await page.evaluate(()=>vdOpenStudy());
+ const snapshot=()=>page.evaluate(()=>JSON.stringify(VigilioDAW.getProject()));
+ const before=await snapshot();
+ await q('openProduction').click();
+ async function prepare(mode){
+  await q('labMode').selectOption(mode);
+  await q('measureLab').click();
+  await page.waitForFunction(()=>!document.querySelector('#vdStudy').shadowRoot.getElementById('measureLab').disabled,null,{timeout:60000});
+  console.log(mode,await q('labStatus').textContent());
+  assert.match(await q('labStatus').textContent(),/igualada/);
+  assert.equal(await q('readings').locator('.labBands').count(),3);
+  assert.ok(await page.locator('#vdStudy main').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  assert.equal(await snapshot()===before,true);
+ }
+ await prepare('mix');
+ await q('listenA').click();await q('listenC').click();await q('listenX').click();
+ assert.ok(await q('readings').isHidden());await q('pickA').click();await q('stop').click();
+ await q('labCompare').selectOption('overlap');await prepare('mix');
+ assert.match(await q('readings').textContent(),/coincidencia|compartidos/);
+ await prepare('master');
+ assert.match(await q('readings').textContent(),/True Peak/);
+ const [download]=await Promise.all([page.waitForEvent('download'),q('printLab').click()]);
+ const bytes=require('fs').readFileSync(await download.path());
+ assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.readUInt32LE(24),48000);assert.equal(bytes.readUInt16LE(34),32);
+ await q('labReference').setInputFiles({name:'reference.wav',mimeType:'audio/wav',buffer:bytes});
+ await prepare('master');assert.match(await q('readings').textContent(),/Referencia/);
+ await prepare('arrange');
+ await prepare('practice');
+ await q('labMode').selectOption('master');await q('measureLab').click();await q('exit').click();
+ assert.equal(await snapshot()===before,true);
+ const desk=await openStudio(browser,1750,980,false);
+ await desk.evaluate(async()=>{
+  VigilioDAW.loadTemplate('empty_master');await vdOpenStudy();
+ });
+ const d=id=>desk.locator('#vdStudy #'+id);
+ await desk.locator('#vdStudy summary').last().click();
+ await d('insert').click();await d('current').click();await d('openProduction').click();
+ await d('labMode').selectOption('practice');
+ const original=await desk.evaluate(()=>VigilioDAW.getProject());
+ await d('labNew').click();await desk.locator('#vdDlgCancelBtn').click();
+ assert.deepEqual(await desk.evaluate(()=>VigilioDAW.getProject()),original);
+ const drag=d('labInsert');
+ await drag.scrollIntoViewIfNeeded();
+ const a=await drag.boundingBox(),dst=await desk.locator('#vdTimelineScroll').boundingBox();
+ await desk.mouse.move(a.x+20,a.y+15);await desk.mouse.down();await desk.mouse.move(a.x+5,a.y+10,{steps:6});
+ await desk.mouse.move(dst.x+170,dst.y+80,{steps:20});await desk.mouse.up();
+ await desk.waitForFunction(()=>VigilioDAW.getProject().clips.length===2);
+ await desk.click('#vdUndoBtn');await desk.waitForFunction(()=>VigilioDAW.getProject().clips.length===1);
+ await d('current').click();await d('openProduction').click();await d('labMode').selectOption('practice');
+ await d('labNew').click();await desk.locator('#vdDlgConfirmBtn').click();
+ await desk.waitForFunction(()=>VigilioDAW.getProject().name.includes('Fragmento MIDI'));
+ const created=await desk.evaluate(()=>VigilioDAW.getProject());
+ assert.equal(created.bpm,original.bpm);
+ assert.deepEqual(created.clips[0].notes.map(n=>n.p).sort(),original.clips[0].notes.map(n=>n.p).sort());
+ assert.deepEqual(errors,[]);console.log('Production study OK')
+ }finally{console.log(errors);await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,4 +1,4 @@
-/* Academy v321 */
+/* Academy v322 */
 (()=>{
 'use strict';
 // Public metadata only. Audio, MIDI and project files stay on the user's machine.
@@ -43,6 +43,45 @@ svg{background:#0c1724;border-radius:8px;margin-top:8px;touch-action:pan-y}svg r
 #steps button{padding:0;font:600 13px system-ui}
 #steps [aria-pressed=true]{background:color-mix(in srgb,var(--a),white 42%);color:#07141b}
 #steps button:nth-child(odd){border-top:3px solid var(--a)}
+
+#discover{padding:10px;border-radius:10px;background:color-mix(in srgb,var(--a) 5%,var(--bg));border:1px solid var(--line);margin-top:10px}
+#discover h3{margin-top:0}#discover nav{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}
+#discover nav>*{flex:1 1 104px}
+#discover #focusTool{flex-basis:155px}
+#discover #testHere{flex-basis:125px}
+#discover #findTopic::placeholder{color:inherit;opacity:.74}
+#discover #answers{flex-direction:column;align-items:stretch}
+#discover #answers button{flex:auto;text-align:left}
+#discover [aria-pressed=true]{border-color:var(--a);background:color-mix(in srgb,var(--a) 16%,var(--bg))}
+#discover #prior{text-align:left;width:100%;border:0;background:transparent;text-decoration:underline}
+#discover #picks{margin:6px 0}#discover #scope{opacity:.88;font-size:12px}
+#discover button{overflow-wrap:anywhere}
+#discover button svg{display:inline-block;width:15px;height:15px;vertical-align:-3px;margin:0 4px 0 0;background:none}
+#challenge{border-top:1px solid var(--line)}
+#workshop{border-block:1px solid var(--line);margin:8px 0;padding-bottom:6px}
+#discover #practiceMode{flex:3 1 175px}
+#discover .stepsGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}
+#discover .stepsGrid button{padding:0;font-size:12px}
+#discover .stepsGrid button:nth-child(4n+1){border-left:3px solid var(--a)}
+#discover .keysGrid{grid-template-columns:1fr;max-height:250px;overflow:auto;background:repeating-linear-gradient(90deg,transparent 0 calc(16.667% - 1px),var(--line) calc(16.667% - 1px) 16.667%)}
+#discover .keysGrid button{border:0;border-radius:0;background:transparent;text-align:left;position:relative;padding-left:6px}
+#discover .keysGrid [data-black=true]{background:#0002}
+#discover .keysGrid [aria-pressed=true]::after{content:'';position:absolute;left:calc(var(--col)*14% + 3%);top:20%;height:60%;width:13%;background:var(--a);border-radius:3px}
+#discover.dictating>:not(#workshop),article.dictating{display:none}
+#work output{display:block;margin:6px 0;font-weight:bold}
+@media(max-width:420px){#discover .stepsGrid:not(.keysGrid){grid-template-columns:repeat(4,minmax(0,1fr))}}
+#openProduction,#measureLab{width:100%;margin-top:10px}
+#productionPanel{padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+#productionPanel select,#productionPanel input{margin-block:5px}
+#productionPanel input[type=file]{max-width:100%;width:100%}
+#barMap{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+#barMap button{padding:0;background:linear-gradient(to top,color-mix(in srgb,var(--a) 30%,transparent) var(--height),transparent var(--height))}
+#readings table{font-size:12px;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#readings th{text-align:left;overflow-wrap:anywhere;max-width:95px}
+#readings td{text-align:right}#readings tr{border-bottom:1px solid var(--line)}
+#readings .labBands{height:42px;align-items:flex-end;gap:2px}
+.labBands span{background:var(--a);border-radius:2px}
+#tests button{margin-right:4px}
 </style>
 <button id="back" hidden>← Volver al estudio</button>
 <section>
@@ -65,6 +104,28 @@ svg{background:#0c1724;border-radius:8px;margin-top:8px;touch-action:pan-y}svg r
 <aside id="pendingRow" hidden><b id="pendingLabel"></b>
 <div><select id="pending" aria-label="Producción pendiente"></select><button id="openPending">Abrir pendiente</button></div>
 </aside></aside>
+<aside id="discover" hidden>
+<h3>¿Qué puedo aprender aquí?</h3>
+<p id="scope"></p><small id="excluded" hidden></small>
+<nav aria-label="Estudiar la selección">
+<button id="suggest" aria-pressed="true">Descubrir</button><button id="explore" aria-pressed="false">Explorar todo</button>
+</nav>
+<input id="findTopic" type="search" aria-label="Buscar clases en esta vista" placeholder="Buscar tema o herramienta…">
+<nav><select id="focusLevel" aria-label="Filtrar nivel"></select><select id="focusCourse" aria-label="Filtrar curso"></select><select id="focusTool" aria-label="Filtrar instrumento o efecto"></select></nav>
+<small id="found" role="status"></small>
+<select id="picks" aria-label="Clases relacionadas"></select>
+<aside id="workshop" hidden>
+<nav><select id="practiceMode" aria-label="Ejercicio de la selección"></select><button id="startPractice">Abrir práctica</button></nav>
+<aside id="work"></aside>
+</aside>
+<aside id="reason">
+<strong id="certainty"></strong><p id="why"></p>
+<button id="prior"></button>
+<p id="try"></p>
+<nav><button id="learnHere" class="hot">Aprender</button><button id="testHere">Experimentar</button><button id="doHere">Practicar</button></nav>
+<aside id="challenge" hidden><p id="prompt"></p><nav id="answers"></nav><p id="outcome" role="status"></p></aside>
+</aside>
+</aside>
 <article hidden>
 <aside id="caseBox" hidden>
 <h3>Estudio de producción</h3>
@@ -92,6 +153,38 @@ svg{background:#0c1724;border-radius:8px;margin-top:8px;touch-action:pan-y}svg r
 <div id="zoom" hidden><button id="prev">← Compás</button><button id="fit">Ampliar</button><button id="next">Compás →</button></div>
 <p id="guide"></p>
 <div><select id="layer" aria-label="Escucha"><option value="solo">Solo</option><option value="mix">Mezcla</option><option value="mute">Mute de pista</option></select><select id="device" aria-label="Dispositivo"></select></div>
+<button id="openProduction" aria-expanded="false" aria-controls="productionPanel">Laboratorio · Mixing, Mastering y Arrangement</button>
+<aside id="productionPanel" hidden>
+<select id="labMode" aria-label="Área de producción"><option value="mix">09 · Mixing</option><option value="master">10 · Mastering</option><option value="arrange">11 · Arrangement</option><option value="practice">12 · Práctica MIDI</option></select>
+<p id="labScope"></p>
+<aside id="lab_mix">
+<select id="labCompare" aria-label="Objetivo de mezcla"><option value="chain">Comparar en mezcla</option><option value="overlap">Comparar bandas entre pistas</option></select>
+<select id="labVariant" aria-label="Cambio en B"></select>
+<select id="labPartner" aria-label="Segunda pista"></select>
+</aside>
+<aside id="lab_master" hidden>
+<label>Referencia opcional para C · usa un fragmento breve<input id="labReference" type="file" accept="audio/*"></label>
+<label>Inicio de referencia en segundos<input type="number" id="refOffset" value="0" min="0" step=".1"></label>
+<button id="printLab" disabled>Descargar tramo B · WAV 32 float</button>
+</aside>
+<aside id="lab_arrange" hidden>
+<select id="labSection" aria-label="Comparar con sección"></select>
+<label>Primer compás de B<input type="number" id="labBar" min="1" step="1"></label>
+<nav id="barMap" aria-label="Pistas con clips por compás"></nav><p id="labMapInfo"></p>
+</aside>
+<aside id="lab_practice" hidden>
+<label><input type="checkbox" id="labFlip"> Invertir orden de compases al transferir</label>
+<p id="labTransfer"></p>
+<div id="labMidi"><button id="labInsert" draggable="true">⠿ Insertar o arrastrar</button><button id="labNew">Crear proyecto nuevo…</button></div>
+</aside>
+<button id="labEvidence" aria-expanded="false" aria-controls="labFacts">Señal, dispositivos y secciones</button><aside id="labFacts" hidden></aside>
+<button id="measureLab" class="hot">Preparar y medir A / B / C</button>
+<p id="labStatus" role="status"></p>
+<div id="labListen" hidden><button id="listenA">▶ A</button><button id="listenB">▶ B</button><button id="listenC">▶ C</button><button id="listenX">▶ X</button></div>
+<div id="labQuiz" hidden><button id="pickA">Es A</button><button id="pickB">Es B</button><button id="pickC">Es C</button></div>
+<p id="labFeedback" role="status"></p>
+<aside id="readings"></aside><aside id="tests"></aside>
+</aside>
 <h3>02　¿Qué pasa si…?</h3>
 <select id="change" aria-label="Experimento"></select>
 <label id="dial" hidden><output id="readout"></output><input id="amount" type="range" aria-label="Cantidad del cambio B"></label>
@@ -106,7 +199,7 @@ svg{background:#0c1724;border-radius:8px;margin-top:8px;touch-action:pan-y}svg r
 B retrasa la pista una semicorchea. Ajusta la compensación hasta alinear los ataques con A.
 <div><select id="offset" aria-label="Compensación"><option value="0">Sin corregir</option><option value="-2">−2 pasos</option><option value="-1">−1 paso</option><option value="1">+1 paso</option></select><button id="check">Comprobar</button></div></fieldset>
 </details>
-<h3>03　¿Qué puedo aprender aquí?</h3>
+<h3>03　Mis prácticas y apuntes</h3>
 <div><select id="route" aria-label="Práctica recomendada"><option value="">Elige una práctica guiada…</option><option value="0">Básico · Distinguir capas</option><option value="1">Intermedio · Contrastar secciones</option><option value="2">Avanzado · Seguir un motivo</option><option value="3">Senior · Diagnosticar la mezcla</option></select></div>
 <p id="task"></p>
 <div><select id="course" aria-label="Curso"></select><select id="level" aria-label="Nivel"></select></div>
@@ -141,7 +234,353 @@ options('course',names.map((v,i)=>[i-1,v]));
 options('catalog',[['','Sesión actual · Estudiar'],...catalog.map(([name],i)=>[i,name]),['other','Otro proyecto local']]);
 let project,file,track,clips,range,lesson,record,key,go,token,reading=0,initialFocus;
 let ctx,source,job,frame,pair,dry,answer,heard=new Set();
+const engine=window.vdStudyContext.create(rows,tools.inventory(),tools.meter);
+const {id:lessonId}=engine;
+let live,focus,data,items=[],chosen,all=false,watcher,refresh,returnTo,history=new Set();
+
+for(const [name,path] of Object.entries({suggest:'M12 2a10 10 0 1 0 .01 0M16 8l-3 6-5 2 3-6z',explore:'M10 3a7 7 0 1 0 .01 0M15 15l6 6',learnHere:'M2 5h6l4 3 4-3h6v14h-6l-4 2-4-2H2zM12 8v13',testHere:'M8 3h8M10 3v7L4 21h16l-6-11V3M8 15h8',doHere:'M3 12l6 6L21 5'})){
+ $(name).insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="'+path+'"/></svg>');
+}
+options('focusCourse',[['','Todo curso'],...names.map((n,i)=>[i-1,n])]);
+options('focusLevel',[['','Todo nivel'],...Object.entries(levels).filter(([k])=>k),['lab','Sin nivel']]);
+let completedLesson=()=>false;
+function priorVisits(){
+ completedLesson=window.vdStudy.progressReader();
+ try{history=new Set(JSON.parse(localStorage.getItem('vd.study.visits.1')||'[]'))}catch{history=new Set()}
+}
+function resetContext(){
+ production.reset();
+ hideWorkshop();
+ clearInterval(watcher);clearTimeout(refresh);engine.reset();
+ $('excluded').hidden=true;live=focus=data=chosen=returnTo=null;items=[];$('discover').hidden=true;
+ $('picks').replaceChildren();$('challenge').hidden=true;
+}
+function follow(){
+ clearInterval(watcher);
+ if(file||!live)return;
+ let signature=JSON.stringify(live);
+ watcher=setInterval(()=>{
+  if(host.hidden||panel.hidden||main.hidden||document.hidden||file||!live)return;
+  const next=tools.selection(),stamp=JSON.stringify(next);
+  if(signature===stamp)return;
+  clearTimeout(refresh);
+  refresh=setTimeout(()=>{
+   if(host.hidden||panel.hidden||main.hidden||file||!live)return;
+   if(stamp!==JSON.stringify(tools.selection()))return;
+   signature=stamp;
+   const same=next.session===live.session&&next.epoch===live.epoch&&next.bpm===live.bpm;
+   if(same&&project&&$('track').options.length){
+    live=next;leaveCase();applySelection({});return
+   }
+   load(null,{},true)
+  },150)
+ },320)
+}
+function applySelection(target){
+ const p=project;
+ const primary=live?.clipIds[0],clipId=target.clipId??(!target.trackId?primary:null);
+ const c=p.clips.find(v=>clipId===v.id&&!v.sessionOnly);
+ const area=live&&(target.area||!target.trackId&&!live.notes.length)?live.area:null;
+ const ti=area?.tracks?.[0]??c?.track;
+ const trackId=target.trackId??p.tracks[ti]?.id??live?.trackId;
+ if([...$('track').options].some(o=>o.value===String(trackId)))$('track').value=trackId;
+ else if(trackId!=null){
+  production.reset();hideWorkshop();clear();article.hidden=true;$('excluded').hidden=true;data=null;$('discover').hidden=false;
+  $('scope').textContent='La pista seleccionada no contiene clips en Arrangement. Selecciona una pista con material o explora una clase.';
+  options('focusTool',[['','Toda herramienta']]);mode(true);return
+ }
+ article.hidden=false;
+ const selected=c&&primary===c.id&&live?.notes.length&&!area&&(!target.trackId||target.notes)?live.notes:null;
+ const parts=!area&&!selected&&!target.trackId&&live?.clipIds.length>1?new Set(live.clipIds):null;
+ const group=area?.tracks|| (parts?[...new Set(p.clips.filter(v=>parts.has(v.id)).map(v=>v.track))]:[]);
+ focus={clipId:c?.id,selected,area,group,onlyClip:!!c&&!area&&!parts};
+ let anchor=area?.start;
+ if(selected){
+  const steps=tools.meter(p,c.start).stepsPerBar;
+  anchor=selected.reduce((a,i)=>Math.min(a,c.notes?.[i]?.s??Infinity),Infinity);
+  anchor=Number.isFinite(anchor)?c.start+anchor/steps:c.start;
+ }
+ if(area)$('length').value=area.end-area.start<=1?'1':area.end-area.start<=2?'2':'4';
+ selectTrack(area?undefined:c?.id,anchor);
+ if(target.deviceId&&[...$('device').options].some(o=>o.value===target.deviceId)){$('device').value=target.deviceId;update()}
+}
+function discover(){
+ const c=clips[$('clip').selectedIndex];
+ const area=focus?.area,selected=focus?.clipId===c.id?focus.selected:null;
+ let {start,end}=area||range;
+ if(selected){
+  const steps=tools.meter(project,c.start).stepsPerBar;
+  start=Infinity;end=-Infinity;
+  for(const i of selected){
+   const n=c.notes?.[i];if(!n)continue;
+   start=Math.min(start,c.start+n.s/steps);end=Math.max(end,c.start+(n.s+Math.max(.001,n.d))/steps);
+  }
+  if(!Number.isFinite(start)){start=range.start;end=range.end}
+ }
+ const onlyClip=focus?.onlyClip&&focus.clipId===c.id;
+ if(onlyClip&&!selected){start=Math.max(c.start,start);end=Math.min(c.start+c.len,end)}
+ const ti=range.track;
+ data=engine.analyze(project,{ti,start,end,device:$('device').value,clipId:c.id,selected,onlyClip,group:focus?.group});
+ const info=[track.name,(area?'Rango · ':selected?'Selección MIDI · ':onlyClip?'Clip · ':'')+'C. '+(1+Math.floor(start))+'–'+Math.ceil(end),data.count+(data.count===1?' ataque':' ataques'),data.muted?'Pista silenciada':'',data.peers.length?'Coincide con '+data.peers.slice(0,2).join(', '):''];
+ $('scope').textContent=info.filter(Boolean).join(' · ')+(area||selected||onlyClip?' · A/B reproduce los compases del inspector.':'');
+ $('excluded').textContent=data.bypassed.length?'En bypass · '+data.bypassed.join(', '):'';
+ $('excluded').hidden=!data.bypassed.length;
+ options('focusTool',[['','Toda herramienta'],...data.tools.map(k=>[k,engine.meta.get(k)?.name||k])],$('focusTool').value);
+ $('discover').hidden=false;offerPractice();findTopics();
+}
+let editB=null;
+function hideWorkshop(){
+ $('workshop').hidden=true;$('work').replaceChildren();$('challenge').hidden=true;
+ $('discover').classList.remove('dictating');article.classList.remove('dictating');
+ if(editB){
+  if($('change').value==='studyEdit'){clear();$('change').selectedIndex=0;experiment()}
+  $('change').querySelector('[value="studyEdit"]')?.remove()
+ }
+ editB=null
+}
+function offerPractice(){
+ hideWorkshop();
+ const p=data?.practice;
+ if(!p)return;
+ const modes=[];
+ if(p.beat)modes.push(['beat','Drum Rack · Reconstruir golpes']);
+ if(p.line?.length)modes.push(['ear','Dictado · Piano Roll']);
+ if(p.chord)modes.push(['chord','Armonía · Construir acorde']);
+ if(!p.drums&&data.count)modes.push(['transpose','Transportar la pista']);
+ if(data.matches.has('-1//inter-32'))modes.push(['third','Cambiar tercera mayor / menor']);
+ if(p.controls.length)modes.push(['patch','Recrear el timbre por pasos']);
+ options('practiceMode',modes);
+ $('workshop').hidden=!modes.length
+}
+function makeButton(parent,label,fn){
+ const b=document.createElement('button');b.textContent=label;b.onclick=fn;parent.append(b);return b
+}
+async function playPrompt(notes,percussion=false){
+ stop();
+ const task=job=new AbortController();
+ try{
+  ctx??=new AudioContext();await ctx.resume();task.signal.throwIfAborted();
+  const sr=ctx.sampleRate,step=Math.round(sr*(percussion ? .19:.44)),buf=ctx.createBuffer(1,step*notes.length,sr);
+  const samples=buf.getChannelData(0);
+  notes.forEach((n,i)=>{
+   const f=percussion?(n?710:300):440*2**((n-69)/12);
+   const duration=percussion ? .09:.36;
+   for(let j=0;j<duration*sr;j++){
+    const t=j/sr;
+    samples[i*step+j]=Math.sin(2*Math.PI*f*t)*Math.min(1,t*150)*Math.exp(-t*(percussion?45:6))*Math.min(1,(duration-t)*80)*(percussion&&!n ? .033:.19)
+   }
+  });
+  const src=source=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);
+  src.onended=()=>{if(source===src)stop()};src.start()
+ }catch(e){if(!task.signal.aborted)say(e.message)}
+}
+function workshop(){
+ leaveCase();clear();hideWorkshop();$('workshop').hidden=false;
+ const p=data.practice,mode=$('practiceMode').value,work=$('work');
+ const text=(label,tag='p')=>{const el=document.createElement(tag);el.textContent=label;work.append(el);return el};
+ const nav=()=>text('','nav');
+ const feedback=text('');feedback.setAttribute('role','status');
+ const report=message=>{feedback.textContent=message};
+ if(mode==='beat'){
+  const {slots,positions,label,bar}=p.beat;
+  text(label+' · C. '+(bar+1)+' · Marca los ataques del fragmento. Cada paso es una semicorchea. El clic agudo marca un golpe.');
+  const grid=nav();grid.className='stepsGrid';
+  const selected=new Set();
+  for(let i=0;i<slots;i++){
+   const b=makeButton(grid,i+1,()=>{
+    if(selected.has(i))selected.delete(i);else selected.add(i);
+    b.setAttribute('aria-pressed',String(selected.has(i)));report('')
+   });b.setAttribute('aria-pressed','false')
+  }
+  const buttons=nav(),listen=v=>playPrompt(Array.from({length:slots},(_,i)=>v.includes(i)),true);
+  makeButton(buttons,'Escuchar patrón',()=>listen(positions));
+  makeButton(buttons,'Mi patrón',()=>listen([...selected]));
+  makeButton(buttons,'Comprobar',()=>{
+   const i=Array.from({length:slots},(_,i)=>i).find(i=>selected.has(i)!==positions.includes(i));
+   report(i==null?'Correcto. Coinciden todos los ataques.':'Revisa el paso '+(i+1)+'.')
+  })
+ }else if(mode==='ear'||mode==='chord'){
+  const ear=mode==='ear',target=ear?p.line:p.chord.classes;
+  if(ear){$('discover').classList.add('dictating');article.classList.add('dictating')}
+  text(ear?'Escucha '+target.length+' notas a ritmo uniforme. Reconstruye las alturas en orden. La primera es '+pitch(target[0])+'.':'Construye '+p.chord.label+' sin duplicar notas. El orden es libre.');
+  const answer=[],readout=text('—'),grid=nav();grid.className='stepsGrid keysGrid';
+  const low=ear?Math.max(0,Math.min(...target)-2):60,high=ear?Math.min(127,Math.max(...target)+2):71;
+  for(let i=high;i>=low;i--){
+   const key=makeButton(grid,ear?pitch(i):pitch(i).slice(0,-1),()=>{
+    if(answer.length>=target.length)return;
+    answer.push(ear?i:i%12);playPrompt([i]);render()
+   });
+   key.dataset.black=String([1,3,6,8,10].includes(i%12))
+  }
+  const render=()=>{
+   report('');readout.textContent=answer.map(v=>ear?pitch(v):pitch(v+60).slice(0,-1)).join(' · ')||'—';
+   for(const b of grid.children)b.setAttribute('aria-pressed','false');
+   answer.forEach((v,i)=>{
+    const row=grid.children[high-(ear?v:v+60)];row.setAttribute('aria-pressed','true');
+    row.style.setProperty('--col',String(i+1))
+   })
+  };
+  const buttons=nav();
+  makeButton(buttons,'Escuchar',()=>playPrompt(ear?target:p.chord.notes));
+  makeButton(buttons,'Deshacer',()=>{answer.pop();render()});
+  makeButton(buttons,'Comprobar',()=>{
+   if(answer.length!==target.length)return report('Completa las '+target.length+' notas.');
+   const i=target.findIndex((v,i)=>ear?v!==answer[i]:!answer.includes(v));
+   report(i===-1?'Correcto. Las alturas coinciden.':ear?'Nota '+(i+1)+' · Prueba más '+(answer[i]<target[i]?'agudo.':'grave.'):'Revisa las distancias desde la raíz.')
+  })
+ }else{
+  if(range.layer==='mute'){$('layer').value='solo';update();$('practiceMode').value=mode;return workshop()}
+  const values=Object.create(null);
+  editB={type:mode,start:range.start,end:range.end,values,delta:2};
+  text('Solo en la copia B · '+track.name+' · C. '+(range.start+1)+'–'+range.end+'. A conserva el original. Los cambios afectan al tramo completo del inspector.');
+  const log=text('');
+  if(mode==='third')text('B alterna la tercera de cada tríada mayor o menor con ataque conjunto. Conserva la fundamental y la quinta.');
+  else{
+   const controls=mode==='patch'?p.controls:[{key:'delta',title:'Semitonos',lo:-12,hi:12,step:1,value:2}];
+   const select=text('','select');select.setAttribute('aria-label','Parámetro de la copia');
+   controls.forEach(c=>select.add(new Option(c.title)));
+   const label=text('','label'),output=document.createElement('output'),slider=document.createElement('input');
+   label.append(output,slider);slider.type='range';
+   const sync=()=>{
+    const c=controls[select.selectedIndex];
+    slider.min=c.lo;slider.max=c.hi;slider.step=c.step;
+    slider.value=mode==='patch'?values[c.key]??c.value:editB.delta;
+    output.textContent=c.title+' · A '+(mode==='patch'?c.value:0)+' → B '+slider.value;
+    log.textContent=Object.entries(values).map(([k,v])=>controls.find(c=>c.key===k).title+' '+v).join(' · ');
+   };
+   select.onchange=sync;
+   slider.oninput=()=>{
+    clear();const c=controls[select.selectedIndex];
+    if(mode==='patch')values[c.key]=Number(slider.value);else editB.delta=Number(slider.value);
+    sync()
+   };
+   sync();
+   if(mode==='patch'){
+    const actions=nav();
+    if(!file)makeButton(actions,'Ver instrumento',()=>{
+     try{
+      tools.reveal(track.id,clips[$('clip').selectedIndex].id,range.start,'inst_'+track.id,controls[select.selectedIndex].key);
+      $('fold').click()
+     }catch(e){say(e.message)}
+    });
+    makeButton(actions,'Reto de timbre',()=>{
+     clear();
+     for(const k of Object.keys(values))delete values[k];
+     for(const c of controls.slice(0,3))values[c.key]=c.value>(c.lo+c.hi)/2?c.lo:Math.min(c.hi,c.lo+Math.max(1,Math.round((c.hi-c.lo)*.15)));
+     select.selectedIndex=0;sync();
+     report('Reconstruye los primeros '+Math.min(3,controls.length)+' controles. Compara A y B después de cada paso.')
+    });
+    makeButton(actions,'Validar copia',()=>{
+     const diff=controls.filter(c=>Math.abs((values[c.key]??c.value)-c.value)>.0001);
+     report(diff.length?'Quedan '+diff.length+' ajustes. Revisa '+diff[0].title+'.':'Los controles de práctica coinciden con A.')
+    });
+    text('Cambia un control cada vez. Mantén los cambios anteriores para reconstruir el sonido y vuelve a A cuando quieras.');
+    makeButton(work,'Restablecer copia',()=>{clear();for(const k of Object.keys(values))delete values[k];sync()});
+   }
+  }
+  const buttons=nav();
+  for(const which of ['a','b'])makeButton(buttons,'▶ '+which.toUpperCase(),()=>{
+   if(!$('change').querySelector('[value="studyEdit"]'))$('change').add(new Option('Copia del laboratorio','studyEdit'));
+   if($('change').value!=='studyEdit'){$('change').value='studyEdit';experiment()}
+   play(which)
+  })
+ }
+ makeButton(work,'Cerrar práctica',()=>{stop();hideWorkshop();offerPractice()});
+ work.scrollIntoView({block:'nearest'})
+}
+$('practiceMode').onchange=workshop;$('startPractice').onclick=workshop;
+
+function findTopics(){
+ const value=$('focusLevel').value;
+ items=engine.search(data,{all,query:$('findTopic').value,level:value,course:$('focusCourse').value,tool:$('focusTool').value,visited:r=>history.has(lessonId(r))||completedLesson(r)});
+ $('found').textContent=items.length?items.length+(all?' clases · primero las relacionadas':' sugerencias para este tramo'):'Sin evidencia con estos filtros. Explora el catálogo o cambia de tramo.';
+ $('picks').hidden=!items.length;
+ options('picks',items.map(({r,seen})=>[lessonId(r),(seen?'↺ ':'')+(levels[r.level]&&r.level?levels[r.level]:r.family==='synth'?'Vigilio Synth':names[r.c+1])+' · '+r.title]));
+ describe();
+}
+function describe(){
+ chosen=items[$('picks').selectedIndex];$('reason').hidden=!chosen;$('challenge').hidden=true;
+ if(!chosen)return;
+ const {r,status,why,task,before,seen}=chosen;
+ $('certainty').textContent=({fact:'Confirmado',possible:'Interpretación posible'})[status]||'Sin evidencia en este tramo';
+ $('why').textContent=(why||'Clase independiente. El fragmento analizado no demuestra este concepto.')+(seen?' · Ya visitada':'');
+ $('prior').hidden=!before;$('prior').textContent=before?'Antes · '+before.title:'';
+ $('try').textContent='Experimento · '+(task||r.text.split(/(?<=\.)\s/)[0]);
+ $('testHere').hidden=!status;$('doHere').hidden=!status;
+}
+function mode(showAll){
+ all=showAll;
+ $('suggest').setAttribute('aria-pressed',String(!all));$('explore').setAttribute('aria-pressed',String(all));
+ if(all)$('focusTool').value='';
+ findTopics();
+}
+$('suggest').onclick=()=>mode(false);$('explore').onclick=()=>mode(true);
+for(const el of ['focusCourse','focusTool','focusLevel'])$(el).onchange=findTopics;
+$('findTopic').oninput=findTopics;$('picks').onchange=()=>{
+ describe();
+ if(chosen&&!currentCase&&!article.hidden)bindLesson(chosen.r)
+};
+async function visit(r,button){
+ if(!r)return;
+ returnTo=button;stop();panel.hidden=true;host.classList.add('away');$('back').hidden=false;
+ try{
+  await go(r,false);history.add(lessonId(r));
+  try{localStorage.setItem('vd.study.visits.1',JSON.stringify([...history]))}catch{}
+ }catch(e){resume();say(e.message)}
+}
+$('learnHere').onclick=()=>visit(chosen.r,$('learnHere'));
+$('prior').onclick=()=>visit(chosen.before,$('prior'));
+function productionMode(){
+ const c=chosen?.r.c;
+ return c===5?'mix':c===6?'master':c===2?'arrange':null
+}
+$('testHere').onclick=()=>{
+ if(productionMode()){production.open(productionMode(),chosen);return}
+ leaveCase();
+ if(!chosen.deviceId&&data.practice.controls.length&&(chosen.r.family==='synth'||['human','instrument','articulation','synth'].includes(chosen.concept))){
+  $('practiceMode').value='patch';workshop();return
+ }
+ if(chosen.concept==='reharm'||chosen.concept==='transpose'){
+  $('practiceMode').value=chosen.concept==='reharm'?'third':'transpose';workshop();return
+ }
+ if(chosen.deviceId){$('device').value=chosen.deviceId;$('layer').value='solo';update()}
+ else if(['pulse','subdivision','accent','drums','triple','compound'].includes(chosen.concept)&&$('change').querySelector('[value="shift"]')){$('change').value='shift';experiment()}
+ else if($('change').querySelector('[value="layer"]')){$('change').value='layer';experiment()}
+ $('change').focus();$('change').scrollIntoView({block:'center'});
+ say('Escucha A y luego B. El proyecto queda intacto.')
+};
+$('doHere').onclick=()=>{
+ if(productionMode()&&!chosen.question){production.open(productionMode(),chosen);return}
+ const el=$('challenge');el.hidden=false;
+ if(!chosen.question){
+  const concept=chosen.concept;
+  const mode=chosen.r.family==='synth'||['articulation','human'].includes(concept)?'patch':concept==='transpose'?'transpose':concept==='reharm'?'third':data.practice.drums?'beat':data.practice.chord?'chord':'ear';
+  if([...$('practiceMode').options].some(o=>o.value===mode)){
+   $('practiceMode').value=mode;workshop();return
+  }
+ }
+ const [question,answer,other]=chosen.question||['¿Cómo comprobarías esta observación?',chosen.task,'Cambiaría todos los parámetros simultáneamente.'];
+ $('prompt').textContent=question;
+ $('answers').replaceChildren();$('outcome').textContent='';
+ for(const text of Math.random()<.5?[answer,other]:[other,answer]){
+  const button=document.createElement('button');button.textContent=text;
+  button.onclick=()=>{$('outcome').textContent=text===answer?'Correcto. '+chosen.task:'Revisa el inspector. '+chosen.why};
+  $('answers').append(button)
+ }
+ el.scrollIntoView({block:'nearest'})
+};
+const production=window.vdStudioLessons.mount({$,tools,academy,get:()=>({project,file,range,track,data}),say,stop:()=>stop(),
+ async listen(buffer,gain){
+  stop();const task=job=new AbortController();
+  try{
+   ctx??=new AudioContext();await ctx.resume();task.signal.throwIfAborted();
+   const src=source=ctx.createBufferSource(),level=ctx.createGain();
+   src.buffer=buffer;level.gain.value=gain;src.connect(level).connect(ctx.destination);
+   src.onended=()=>{if(source===src)stop()};src.start()
+  }catch(e){if(!task.signal.aborted)say(e.message)}
+ }});
 const stop=()=>{
+ production.cancel();
  job?.abort();job=null;source?.stop();source?.disconnect();source=null;cancelAnimationFrame(frame);
  $('roll').style.visibility='';$('cursor')?.remove();
  for(const el of $('roll').querySelectorAll('.active'))el.classList.remove('active');
@@ -176,6 +615,7 @@ function audition(params,signal){
  return pending
 }
 function release(){
+ resetContext();
  renders.clear();
  clear();$('roll').onclick=null;ctx?.close().catch(()=>{});ctx=null;project=file=track=clips=range=token=null;
  guided=[];currentCase=null;article.hidden=true;$('file').value='';$('loop').checked=false;$('roll').replaceChildren();$('notes').value='';
@@ -189,7 +629,8 @@ $('fold').onclick=()=>{$('fold').textContent=(main.hidden=!main.hidden)?'+':'−
 $('stop').onclick=()=>{stop();say('En pausa · Vuelve a elegir una versión.')};
 root.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});
 function resume(){
- window.vdPracticePause();host.hidden=false;host.classList.remove('away');$('back').hidden=true;panel.hidden=main.hidden=false;$('fold').textContent='−'
+ window.vdPracticePause();host.hidden=false;host.classList.remove('away');$('back').hidden=true;panel.hidden=main.hidden=false;$('fold').textContent='−';
+ if(returnTo){completedLesson=window.vdStudy.progressReader();returnTo.focus({preventScroll:true});returnTo=null}
 }
 $('back').onclick=resume;
 let pendingCase=null;
@@ -252,24 +693,33 @@ $('catalog').onchange=()=>{$('catalog').value===''?load():catalogChange()};
 $('browse').onclick=()=>$('file').click();
 $('file').onchange=()=>{const f=$('file').files[0];if(f)load(f)};
 $('current').onclick=()=>load();
-async function load(input,target={}){
+async function load(input,target={},sync=false){
  const requestedCase=input?pendingCase:null;pendingCase=null;showOverview(false);
  const id=++reading;release();say('Leyendo la estructura…');
  try{
+  const selection=input?null:tools.selection();
   const p=await tools.snapshot(input);
   if(id!==reading)return;
-  project=p;file=input;
+  project=p;file=input;live=selection;priorVisits();follow();
+  if(!sync){
+   for(const field of ['focusLevel','focusCourse','findTopic','focusTool'])$(field).value='';
+   mode(false)
+  }
   const index=catalog.findIndex(r=>r[8]===p.name);
   $('catalog').value=input?(index<0?'other':String(index)):'';
   $('meta').textContent=(input?'Archivo · ':'Sesión · ')+p.name+' · '+p.tracks.length+' pistas · '+p.clips.length+' clips';
   exercise();
   const active=new Set(p.clips.filter(c=>!c.sessionOnly).map(c=>c.track));
   const list=p.tracks.flatMap((t,i)=>active.has(i)?[[t.id,(i+1)+' · '+t.name]]:[]);
-  if(!list.length){say('Sin clips en Arrangement. Abre una producción o prueba el ejercicio.');return}
+  if(!list.length){
+   $('discover').hidden=false;$('scope').textContent='Sin clips en Arrangement. Explora una clase o prueba el ejercicio independiente.';
+   options('focusTool',[['','Toda herramienta']]);mode(true);say('Sin clips en Arrangement. Abre una producción o prueba el ejercicio.');return}
   const drum=p.tracks.find(t=>t.kind==='drum');
   options('track',list,target.trackId??drum?.id);
   $('length').value='2';prepareCases(index);article.hidden=false;
-  selectTrack(target.clipId,index===1&&!target.trackId?11:null);
+  if(input)selectTrack(target.clipId,index===1&&!target.trackId?11:null);
+  else applySelection(target);
+  if(article.hidden){say('Sin clips en esta pista.');return}
   say(target.trackId&&!list.some(([v])=>v===target.trackId)?'Esta pista no contiene clips. Selecciona otra.':'Copia temporal lista · A y B usan el motor del DAW.');
   if(requestedCase){
    if(requestedCase.index===index)selectCase(requestedCase.level);
@@ -533,7 +983,7 @@ function leaveCase(){
 function openPart(part){
  const item=guided[$('caseLevel').value];
  if(!item)return leaveCase();
- currentCase=null;const c=item.parts[part],row=item.row;
+ focus=null;currentCase=null;const c=item.parts[part],row=item.row;
  const start=item.starts?.[part]??c.start;
  $('track').value=project.tracks[c.track].id;$('length').value=String(item.size||2);
  selectTrack(c.id,start);
@@ -607,7 +1057,9 @@ function selectTrack(clipId,anchor){
  $('zoom').hidden=false;
  $('layer').value='solo';
  selectClip(anchor);
- $('course').value='-1';selectCourse(track.kind==='drum'?'base-3':'elige-capas')
+ const pick=items[0]?.r;
+ if(pick)bindLesson(pick);
+ else{$('course').value='-1';selectCourse(track.kind==='drum'?'base-3':'elige-capas')}
 }
 function selectClip(anchor){
  const c=clips[$('clip').selectedIndex];
@@ -615,6 +1067,7 @@ function selectClip(anchor){
  $('bar').value=1+Math.floor(anchor??c.start);
  update()
 }
+for(const field of ['track','clip','bar','length','prev','next','fit'])$(field).addEventListener(['prev','next','fit'].includes(field)?'click':'change',()=>{focus=null},true);
 $('track').onchange=()=>selectTrack();
 $('clip').onchange=()=>selectClip();
 $('prev').onclick=()=>{leaveCase();$('bar').stepDown();update()};
@@ -694,7 +1147,7 @@ function update(){
  'Don’t Fight It · En estos dos compases hay 69 ataques repartidos entre pads. Marca ocho pulsos y compara con los compases 3 y 4. ¿Qué patrón se repite?':
  track.kind==='drum'?'Marca el primer pulso. Alterna Solo y Mezcla para distinguir la subdivisión de los acentos.':
  'Escucha la pista sola. Pasa a Mezcla y compara con Mute. ¿Qué deja de sostener al resto cuando la quitas?';
- progress()
+ progress();discover();production.refresh()
 }
 const dials={
  lowpass:[120,10000,10,1200,'Corte','Hz'],drive:[1,24,1,12,'Drive','dB'],
@@ -736,6 +1189,9 @@ $('route').onchange=()=>{
  $('course').value=String(course);selectCourse(id);$('level').value=r.level;selectLevel(id);
  $('route').value=selected;$('task').textContent=task;
 };
+function bindLesson(r){
+ $('course').value=String(r.c);selectCourse(r.i);$('level').value=r.level;selectLevel(r.i);
+}
 function selectCourse(prefer){
  const list=rows.filter(r=>r.c===+$('course').value);
  options('level',[...new Set(list.map(r=>r.level))].map(l=>[l,levels[l]]),'B');
@@ -835,6 +1291,7 @@ async function compare(signal){
  const corrected=info==='shift'&&Number($('offset').value)===-1;
  if($('change').value==='shift')b.shift=1+Number($('offset').value);
  else if($('change').value==='fx')b.device=$('device').value;
+ else if(info==='studyEdit'&&editB)b.studyEdit=structuredClone(editB);
  else if(info==='trim')b.trim=true;
  else if(info==='master')b.master=true;
  else if(info==='layer')b.layer=range.layer==='mix'?'mute':'mix';
@@ -886,7 +1343,7 @@ async function play(which){
   src.start();say(which==='exercise'?'Ejercicio original':which.toUpperCase()+' · '+buf.duration.toFixed(2)+' s');
   if(which==='a'||which==='b'){
    $('roll').insertAdjacentHTML('beforeend','<path id="cursor" stroke="white" stroke-width="2" d="M0 0v118"/>');
-   const muted=which==='b'&&$('change').value==='layer'?range.layer==='mix':range.layer==='mute';
+   const muted=which==='b'&&$('change').value==='studyEdit'||($('change').value==='layer'&&which==='b'?range.layer==='mix':range.layer==='mute');
    const notes=(muted?[]:[...$('roll').querySelectorAll('[data-n]')]).map(el=>[el,+el.getAttribute('x'),+el.getAttribute('width')]);
    const delay=which==='b'&&$('change').value==='shift'?(1+Number($('offset').value))*356/((range.end-range.start)*tools.meter(project,range.start).stepsPerBar):0;
    const tick=()=>{
@@ -956,10 +1413,11 @@ $('insert').ondragstart=e=>{
 };
 $('insert').ondragend=()=>{token=null;academy.endTheoryDrag()};
 window.vdStudy={
+ audit:engine.audit,
  async open(target,navigate){
   initialFocus=document.activeElement;go=navigate;resume();main.scrollTop=0;await load(null,target)
  },
  resume,close,
- drop(id,bar){if(!token||token!==id||host.hidden||panel.hidden)return false;token=null;insert(bar);return true}
+ drop(id,bar){if(!host.hidden&&!panel.hidden&&production.drop(id,bar))return true;if(!token||token!==id||host.hidden||panel.hidden)return false;token=null;insert(bar);return true}
 };
 })();

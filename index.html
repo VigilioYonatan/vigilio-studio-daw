@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v321">
+<meta name="vigilio-release" content="v322">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -23296,6 +23296,11 @@ function connectDeviceChain(ctx,tr,inNode,outNode,{offline=false,stageStart=0,au
   }else if(d.type==='comp'){
    const p=d.params||{};
    const comp=makeGlueProcessor(ctx,p,sidechainInput?.(p),cur);
+   if(ctx.studyGR?.id===d.id){
+    const probe=ctx.studyGR;
+    probe.read=()=>{if(Number.isFinite(comp.reduction))probe.max=Math.max(probe.max??0,Math.abs(comp.reduction))};
+    comp.port?.addEventListener('message',probe.read);
+   }
    comp.threshold.value=clamp(p.threshold??-18,-50,0);
    comp.ratio.value=clamp(p.ratio??4,1.2,20);
    comp.attack.value=clamp((p.attack??10)/1000,0.0005,0.25);
@@ -45640,6 +45645,7 @@ async function renderOfflineExport(oc,graph,opts,onProgress){
    try{
     opts.checkCurrent?.();
     if(alarm===frame){
+     oc.studyGR?.read?.();
      pump(frame===finalFrame?Infinity:(nextCheckpoint(frame)+128)/oc.sampleRate);
      onProgress?.(oc.currentTime*oc.sampleRate/oc.length,oc.currentTime,oc.length/oc.sampleRate);
     }
@@ -45663,6 +45669,7 @@ async function renderOfflineExport(oc,graph,opts,onProgress){
  try{
   if(window.VigilioVoices?.pending?.(oc))await VigilioVoices.flush(oc);
   const buffer=await oc.startRendering();
+  oc.studyGR?.read?.();
   if(fault)throw fault;
   opts.checkCurrent?.();
   return buffer;
@@ -45712,6 +45719,7 @@ async function renderMasterAudioBuffer(bits=24,targetSr=SR,opts={}){
  const frames=mainFrames+Math.round(tailSec*targetSr);
  const offsetFrames=((!premaster&&mode==='master')?getMasterRackLatencyFrames(project.master,targetSr):0)+addedRenderLatencyFrames(project,targetSr,opts.alignPrint);
  const oc=new OfflineAudioContext(2,frames+offsetFrames,targetSr);
+ if(opts.studyGR)oc.studyGR=opts.studyGR;
  const graph=await buildOfflineExportGraph(oc,project,sBar,eBar,{
   premaster:premaster||mode==='track'||mode==='bus',onlyTrackIdx,onlyBusId,includeReturns,onlyPadNote:opts.onlyPadNote??null,signal:opts.signal
  });
@@ -51111,6 +51119,7 @@ function wireArrEvents(){
    items.push({label:'Bucle de selección (Loop)',key:'Ctrl+L',run:()=>toggleOrFitLoopAbleton()});
    items.push({sep:1});
    if(hasRng){
+    items.push({label:'Estudiar este rango',icon:'library',run:()=>window.vdOpenStudy({trackId:P.tracks[ti].id,area:true})});
     items.push({label:'Copiar áreas…',icon:'copy',run:()=>vdAreaDialog()});
     items.push({label:'Guardar área',icon:'plus',run:()=>vdAreaDialog(true)});
    }
@@ -55425,6 +55434,7 @@ function wireExtraContextMenus(){
   const tm=getClipTimeSigMetrics(c,P),grid=pianoRollGrid(tm).steps;
   const start=Math.floor(Math.max(0,hit.stepRaw)/grid)*grid;
   const navigation=[
+   {label:'¿Qué puedo aprender aquí?',icon:'library',run:()=>window.vdOpenStudy({trackId:P.tracks[c.track].id,clipId:c.id,notes:true})},
    {label:'Seleccionar todas',key:'Ctrl+A',run:()=>select(()=>true)},
    {label:'Deseleccionar notas',run:()=>select(()=>false)},
    {label:'Ajustar Piano Roll',run:()=>$('vdPrZoomFitBtn').click()},
@@ -55458,6 +55468,7 @@ function wireExtraContextMenus(){
   const selected=[...UI.selNotes],notes=selected.map(i=>c.notes[i]),hasSel=notes.length>0;
   show(e,[
    {label:pitchName+' · Velocity '+(hit.n.v??100)+' · '+notes.length+' seleccionada(s)',disabled:true},
+   ...navigation.slice(0,1),
    {label:'Editar Velocity…',run:()=>editVelocity(notes)},
    ...(!getPianoRollDrums(c)?[12,-12,1,-1].map(delta=>({
     label:(delta>0?'Subir ':'Bajar ')+(Math.abs(delta)===12?'una octava':'un semitono'),
@@ -55554,6 +55565,7 @@ function wireExtraContextMenus(){
   const dev=di>=0?devs[di]:null;
   const learn=card?.querySelector('[data-vd-learn]');
   show(e,[
+   {label:'Estudiar esta pista y sus dispositivos',icon:'library',run:()=>window.vdOpenStudy({trackId:tr.id,deviceId:dev?.id})},
    ...(learn?[{label:'Aprender a usar este dispositivo',icon:'library',run:()=>learn.click()}]:[]),
    {label:(typeof isPluginFloating==='function'&&isPluginFloating(tr.id,did))?'Re-anclar ventana flotante':'Abrir en Ventana Flotante (VST)',key:'Ctrl+Alt+P',run:()=>{if(typeof openFloatingPlugin==='function')openFloatingPlugin(UI.selTrack,did,{toggle:true});}},
    {label:isInst?(tr.mute?'Activar pista':'Silenciar pista (M)'):(dev?.on?'Desactivar / Bypass':'Activar dispositivo'),key:'0',run:()=>{
@@ -66889,13 +66901,38 @@ function revealAcademyClip(c,start){
   if(x<ts.scrollLeft||x>ts.scrollLeft+ts.clientWidth-32)ts.scrollLeft=Math.max(0,x-32);
 }
 // Study only reads snapshots. Package auditions must never enter the session loader's commit path.
+let studySessionId=0;
+const studySessions=new WeakMap();
 window.vdStudyTools={
+ inventory(){
+  const fields=params=>Object.keys(params||{});
+  return [
+   {type:'drum',name:'Drum Rack',params:fields(DEFAULT_PAD_DEF[0])},
+   {type:'serum',name:'Vigilio Synth',params:fields(makeSerumPreset('init').patch)},
+   ...VINST_CATALOG.map(({id:type,name,sub})=>({type,name,sub,params:fields(makeDefaultVInstParams(type))})),
+   ...Array.from(INTERNAL_DEVICE_REGISTRY.values(),({type,name,sub,cat})=>({type,name,sub,cat:cat||'Rack',params:fields(makeDefaultDevice(type)?.params),automation:fields(DEVICE_AUTOMATION[type])}))
+  ];
+ },
+ selection(){
+  if(!studySessions.has(P))studySessions.set(P,++studySessionId);
+  const r=UI.arrRange;
+  return {session:studySessions.get(P),epoch:_vdEditEpoch,trackId:P.tracks[UI.selTrack]?.id,
+   clipIds:[...UI.selClips],notes:[...UI.selNotes],bpm:P.bpm,
+   area:r&&r.endBar>r.startBar?{start:r.startBar,end:r.endBar,tracks:[...r.tracks||[]]}:null};
+ },
  async snapshot(file){
   if(file)return (await inspectProjectPackage(file)).project;
   return structuredClone(P)
  },
  meter:getTimeSigMetrics,
- reveal(trackId,clipId,bar,deviceId){
+ studyWav(buffer){
+  return encodeExportWav([buffer.getChannelData(0).slice(),buffer.getChannelData(1).slice()],buffer.sampleRate,32,{dither:false});
+ },
+ async inspectBuffer(buffer,signal){
+  const {history,finalRep}=await measureOfflineExport(buffer,buffer.sampleRate,{inspect:true,normalize:false,limit:null,measureInput:false},signal);
+  return {buffer,report:{...finalRep,correlation:history.correlation,firstClip:history.firstClip}}
+ },
+ reveal(trackId,clipId,bar,deviceId,control){
   const ti=P.tracks.findIndex(t=>t.id===trackId),c=P.clips.find(c=>c.id===clipId&&c.track===ti);
   if(ti<0||!c)throw Error('Actualiza la sesión para localizar este clip.');
   revealAcademyClip(c,bar);
@@ -66908,6 +66945,15 @@ window.vdStudyTools={
    const card=document.querySelector('.vd-devcard[data-devid="'+CSS.escape(deviceId)+'"]');
    if(!card)return;
    card.scrollIntoView({block:'nearest',inline:'center'});
+   if(control){
+    const selector=['data-knob','data-param','data-s2m-param','data-vip'].map(attr=>'['+attr+'="'+CSS.escape(control)+'"]').join(',');
+    const knob=[...card.querySelectorAll(selector)].find(el=>el.getClientRects().length);
+    if(knob){
+     knob.scrollIntoView({block:'center',inline:'center'});
+     knob.animate([{outline:'3px solid #59e7ba'},{outline:'3px solid transparent'}],{duration:950,iterations:3})
+    }else toast('Busca '+control+' en el instrumento. El control no está visible en esta vista.');
+    return
+   }
    for(const el of [card,card.querySelector('button'),card.querySelector('[role=slider],.vd-knob,.knob,input[type=range]')]){
     el?.animate([{outline:'3px solid #59e7ba'},{outline:'3px solid transparent'}],{duration:950,iterations:3})
    }
@@ -66927,6 +66973,8 @@ window.vdStudyTools={
     if(!d)throw Error('Dispositivo no disponible.');
     d.on=false
    }
+   if(params.productionEdit)window.vdStudioLessons.edit(p,track,params.productionEdit,getTimeSigMetrics,start,end);
+   if(params.studyEdit)window.vdMusicalStudy.change(p,track,params.studyEdit,getTimeSigMetrics);
    if(params.trim){
     const scale=Math.pow(10,-6/20);
     tr.vol=(tr.vol??1)*scale;
@@ -66943,6 +66991,19 @@ window.vdStudyTools={
   if(!p)throw Error('No se pudieron preparar los medios del fragmento.');
   const seconds=barToSec(end,p)-barToSec(start,p);
   if(!(seconds>0&&seconds<=24))throw Error('Reduce la duración del fragmento a 24 segundos o menos.');
+  if(params.measure||params.master){
+   const renderState={project:p,media:result.pool,swing:file?0:UI.prSwing||0,selectedTrack:track,selection:{startBar:start,endBar:end}};
+   const studyGR=params.grId?{id:params.grId}:null;
+   _projectRenderState.set(p,renderState);
+   try{
+    const sr=params.measure?48000:44100;
+    const {chans,history,report}=await renderMasterAudioBuffer(32,sr,{renderState,range:'selection',premaster:!params.master,normalize:false,inspect:!!params.measure,signal,studyGR,checkCurrent:()=>signal.throwIfAborted()});
+    const buffer=new AudioBuffer({numberOfChannels:2,length:chans[0].length,sampleRate:sr});
+    chans.forEach((ch,i)=>buffer.copyToChannel(ch,i));
+    if(!params.measure)return buffer;
+    return {buffer,report:{...report,correlation:history?.correlation,compressorGR:studyGR?.max,firstClip:history?.firstClip}}
+   }finally{_projectRenderState.delete(p)}
+  }
   const ctx=new OfflineAudioContext(2,Math.round(seconds*44100),44100);
   _projectRenderState.set(p,{project:p,media:result.pool,swing:file?0:UI.prSwing||0});
   try{

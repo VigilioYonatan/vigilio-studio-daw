@@ -1,4 +1,4 @@
-/* Academy v321 */
+/* Academy v322 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -1692,6 +1692,14 @@ $('save').onclick=()=>{
 };
 window.vdSoundContext=()=>!host.hidden&&(course===3||course>=4&&course<=9)?theory?.agent?.():undefined;
 // Search is isolated from course state. Load the index only on first use.
+function academyProgressReader(){
+ const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}};
+  const route=read('vigilio.theory.route.1'),master=read('vigilio.mastery.1'),completed=read('vd.academy.lab.1').done;
+  const lab=new Set(Array.isArray(completed)?completed:[]);
+  return r=>{
+   const {c,i}=r;return c===13||r.example!=null?null:c===12?lab.has(i):c===11?master.route?.[i]:c===10?master.done?.[i]:c===-1?route[i]?.ear&&route[i]?.edit&&(!r.requiresProject||route[i]?.project):prefs.done[c+'-'+i];
+  };
+}
 function wireSearch(){
  const input=$('findTopic'),panel=$('findResults'),list=$('findList'),summary=$('findCount');
  const names={'01':'Teoría musical','02':'Composición','03':'Arreglo','03.5':'Diseño sonoro','04':'Producción','05':'Mixing','06':'Mastering','07':'Remix','08':'Identidad','09':'Workflow','10':'Dominio musical','11':'Instrumentos','12':'Automatización','13':'Producción y remix','14':'Ingeniería y voz',tools:'Herramientas'};
@@ -1768,12 +1776,11 @@ function wireSearch(){
  function render({seq:id,items,total}){
   if(id!==seq||panel.hidden)return;
   history();
-  const route=read('vigilio.theory.route.1'),master=read('vigilio.mastery.1'),completed=read('vd.academy.lab.1').done;
-  const lab=new Set(Array.isArray(completed)?completed:[]);
+  const completedLesson=academyProgressReader();
   summary.textContent=total?items.length+' de '+total+' resultados':'Sin coincidencias. Prueba otra palabra o quita los filtros.';
   const frag=document.createDocumentFragment();
   for(const r of items){
-   const {c,i}=r,done=c===13||r.example!=null?null:c===12?lab.has(i):c===11?master.route?.[i]:c===10?master.done?.[i]:c===-1?route[i]?.ear&&route[i]?.edit&&(!r.requiresProject||route[i]?.project):prefs.done[c+'-'+i];
+   const {c,i}=r,done=completedLesson(r);
    const card=document.createElement('div'),go=button('',()=>open(r)),star=button('',()=>{
     if(stars.has(r.key))stars.delete(r.key);else stars.add(r.key);
     store();refresh();
@@ -1930,9 +1937,11 @@ window.vdStudyLaunch=async target=>{
   el.onerror=()=>{el.remove();fail(Error('Conéctate para cargar el modo Estudio.'))};
   document.head.append(el)
  });
- studyReady??=Promise.resolve(window.vdSearchRows||load('search-data')).then(()=>window.vdStudy||load('study'))
+ studyReady??=Promise.resolve(window.vdSearchRows||load('search-data')).then(()=>Promise.all([window.vdStudyContext||load('context'),window.vdMusicalStudy||load('musical'),window.vdStudioLessons||load('production-study')]))
+  .then(()=>window.vdStudy||load('study'))
   .catch(e=>{studyReady=null;throw e});
  await studyReady;
+ window.vdStudy.progressReader=academyProgressReader;
  await window.vdStudy.open(target,async (r,review)=>{
   if(r.c===12)return window.vdOpenPractice(r.family,r.i,()=>window.vdStudy.resume());
   window.vdPracticeJump(r.c,r.i);
