@@ -1,4 +1,4 @@
-/* Academy v320 */
+/* Academy v321 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -124,6 +124,7 @@ footer{padding-right:20px}input{min-width:0;accent-color:#53dabb}a{color:inherit
 <nav><button id="pin">Fijar</button><button id="pass">Tocar a través</button><button id="reset">Centrar</button></nav>
 </section>
 <div id="catalog">
+<button id="studyMode" style="width:100%;margin-bottom:10px;color:var(--tone)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9v6m5-10v14M12 2v20m5-16v12m5-9v6"/></svg> Modo Estudio · Producciones</button>
 <div class="navTitle">Ruta de aprendizaje</div>
 <nav id="paths" aria-label="Cursos"></nav>
 <div class="navTitle">Talleres por especialidad</div>
@@ -1511,6 +1512,7 @@ function insertTheory(score,start){
  }catch(err){routeCommand('feedback',err.message)}
 }
 window.vdDropLesson=(token,bar)=>{
+ if(window.vdStudy?.drop(token,bar))return;
  const pending=courseDrag;courseDrag=null;
  if(!pending||pending.token!==token||host.hidden)return;
  if(pending.place){
@@ -1920,6 +1922,27 @@ $('remixWorkshop').onclick=()=>window.vdOpenPractice('remixing');
 $('mixWorkshop').onclick=()=>window.vdOpenPractice('mixing');
 $('masterWorkshop').onclick=()=>window.vdOpenPractice('mastering');
 $('openLab').onclick=()=>window.vdOpenPractice('synth');
+let studyReady;
+window.vdStudyLaunch=async target=>{
+ const load=name=>new Promise((ok,fail)=>{
+  const el=document.createElement('script');el.src='./academy-'+name+'.js';
+  el.onload=()=>{el.remove();ok()};
+  el.onerror=()=>{el.remove();fail(Error('Conéctate para cargar el modo Estudio.'))};
+  document.head.append(el)
+ });
+ studyReady??=Promise.resolve(window.vdSearchRows||load('search-data')).then(()=>window.vdStudy||load('study'))
+  .catch(e=>{studyReady=null;throw e});
+ await studyReady;
+ await window.vdStudy.open(target,async (r,review)=>{
+  if(r.c===12)return window.vdOpenPractice(r.family,r.i,()=>window.vdStudy.resume());
+  window.vdPracticeJump(r.c,r.i);
+  if(review&&r.c>0&&r.c<10){
+   await requestCourse(r.c);
+   if(course===r.c&&!host.hidden)showReview(r.i)
+  }
+ })
+};
+$('studyMode').onclick=()=>window.vdOpenStudy();
 window.vdPracticePause=()=>{if(!host.hidden)toggle()};
 window.vdPracticeJump=(n,i)=>{
  if(host.hidden){host.hidden=false;launch.setAttribute('aria-expanded','true');size()}
