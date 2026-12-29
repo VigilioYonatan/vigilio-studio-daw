@@ -622,9 +622,9 @@ function mountCompositionMedia(api){
   {duration:'2:10',factory:'vdPulse',module:'pulse',videoFile:'02-02-pulso',title:'Pulso, rejilla y frase musical',
    heading:'De un pulso a dieciséis compases',intro:'¿El ritmo se acelera o hay más golpes entre pulsos? Marca el Kick con el pie y prueba a mover el piano.',
    hint:'Video con texto y ejemplos instrumentales a 120 BPM. La práctica A/B original de abajo usa 100 BPM.'},
-  {duration:'2:08',factory:'vdOneNote',module:'onenote',videoFile:'02-03-nota',title:'Comenzar con una nota',
+  {duration:'2:57',factory:'vdOneNote',module:'onenote',videoFile:'02-03-nota',title:'Comenzar con una nota',
    heading:'Una tecla, cuatro gestos',intro:'Toca Do5 tres veces. Acerca los dos primeros golpes, deja sonar el tercero y repite el ritmo con las manos. ¿Qué patrón recuerdas mejor?',
-   hint:'Video con texto y ejemplos instrumentales. Compara a 120 BPM y crea tu motivo a 110 BPM. Do5 corresponde a C5, MIDI 72, con Do central en C4.'}
+   hint:'Video narrado en español con subtítulos y ejemplos instrumentales. Compara a 120 BPM y crea tu motivo a 110 BPM. Do5 corresponde a C5, MIDI 72, con Do central en C4.'}
  ][api.id-1];
  const {box,stop}=api, panel=document.createElement('section');
  panel.id='c-briefLesson';

@@ -14,7 +14,7 @@ const {chromium,openStudio,errors,settle}=require('./studio-test-page.cjs');
  assert.deepEqual(requests,[]);
  await q('briefVideo').click();
  await p.waitForFunction(()=>document.querySelector('#vdLearn').shadowRoot.querySelector('video')?.currentTime>0);
- assert.equal(await ui.locator('video').evaluate(v=>v.duration),128);
+ assert.equal(await ui.locator('video').evaluate(v=>v.duration),177);
  await q('briefPlayer').locator('button').first().click();await p.keyboard.press('Escape');
  await q('briefPlayer').locator('button').last().click();assert.equal(requests.length,1);
  const before=await snap();
