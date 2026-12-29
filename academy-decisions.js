@@ -1,4 +1,4 @@
-/* Academy v319 */
+/* Academy v320 */
 // Small original studies. The view, audition and Studio all consume the same MIDI events.
 window.vdDecisions=(()=>{
 'use strict';
@@ -689,7 +689,7 @@ function mount(host,id,api){
    g.fillRect(x,44-max*44,1,Math.max(1,44*(max-min)))
   }
  }
- q('summary').textContent=(api.standalone?'':'Taller · ')+u.title;
+ q('summary').textContent=(api.standalone||api.courseLesson?'':'Taller · ')+u.title;
  q('p').textContent=u.idea;q('.question').textContent=u.question;
  function add(parent,tag,text=''){
   const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
@@ -886,13 +886,13 @@ function mount(host,id,api){
  }
  if(id===5)button('.answers','Repetir a ciegas',()=>{
   delete state.answer;api.save();map.hidden=true;q('.answer').textContent='';
-  q('summary').textContent=(api.standalone?'':'Taller · ')+u.title;dictation();listen()
+  q('summary').textContent=(api.standalone||api.courseLesson?'':'Taller · ')+u.title;dictation();listen()
  }).dataset.repeat='1';
  const replies=u.title.length%2?[u.correct,u.other]:[u.other,u.correct];
  function answer(i,persist=true){
-  if(persist){state.answer=i;api.save()}map.hidden=false;
+  if(persist){state.answer=i;api.answered?.(replies[i]===u.correct);api.save()}map.hidden=false;
   q('.answer').textContent=(replies[i]===u.correct?'✓ Correcto. ':'Vuelve a escuchar. ')+u.reason;
-  q('summary').textContent=(api.standalone?'':'Taller · ')+u.title+(replies[i]===u.correct?' ✓':'')
+  q('summary').textContent=(api.standalone||api.courseLesson?'':'Taller · ')+u.title+(replies[i]===u.correct?' ✓':'')
  }
  replies.forEach((t,i)=>button('.answers',t,()=>answer(i)));
  if(replies[state.answer])answer(state.answer,false);
@@ -974,10 +974,24 @@ function mount(host,id,api){
  if(api.standalone){
   q('summary').hidden=true;q('details').open=true;guideLesson();
   q('details').setAttribute('aria-label',u.title);draw()
- }else q('details').ontoggle=()=>{if(!q('details').open)stop();else if(!score)draw()};
- return {stop,palette,feedback:text=>{info.textContent=text},reveal(){
+ }else if(api.courseLesson){q('summary').hidden=true;q('details').open=true;q('details').setAttribute('aria-label',u.title);draw()}
+ else q('details').ontoggle=()=>{if(!q('details').open)stop();else if(!score)draw()};
+ return {stop,palette,playVariant(i){variants[i]?.click();return listen()},feedback:text=>{info.textContent=text},reveal(){
   q('details').open=true;q('summary').focus({preventScroll:true})
  }}
 }
-return {units,mount,build,compareAudio}
+// Append-only legacy IDs. Display order can change without renaming stored lessons.
+function composition(rows){
+ const ids=[5,7,11,14,15,16,19,21,23,25,29,32,33,34,36,38,39,54,60,79,81,83];
+ const all=rows.concat(ids.map(study=>{
+  const u=units.get(study);
+  return {study,level:rows[study-1].level,title:u.title,goal:u.idea,why:u.idea,listen:u.task,task:u.task,detail:u.reason,challenge:u.question,
+   quiz:[[u.question,[u.correct,u.other],u.reason]]}
+ }));
+ // Append within each level so existing recap answers retain their offsets.
+ let number=0;
+ for(const level of 'BIAS')for(const r of all)if(r.level===level)r.number=++number;
+ return all
+}
+return {units,mount,build,compareAudio,composition}
 })();

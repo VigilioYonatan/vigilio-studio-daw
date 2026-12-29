@@ -1,11 +1,13 @@
 // Run --sync to refresh the lazy search index and review report.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const read=file=>fs.readFileSync(path.resolve(__dirname,'..',file),'utf8').replace(/\r\n/g,'\n');
+const w={};
+require('node:vm').runInNewContext(read('academy-decisions.js'),{window:w,VigilioPerformance:{}});
 const rows=[],issues=[],titles=new Map(),bodies=new Map(),counts=[];
 function collect(course,name,data){
  counts.push([name,data.length]);
  data.forEach((item,i)=>{
-  const {title,goal}=item,id=item.slug??i,ref=name+' · '+(i+1);
+  const {title,goal}=item,id=item.slug??i,ref=name+' · '+(item.number||i+1);
   if(!title?.trim()||!goal?.trim())issues.push(ref);
   rows.push([course,id,title]);
   for(const [map,text] of [[titles,title],[bodies,JSON.stringify([goal,item.task,item.method,item.listen,item.quiz])]]){
@@ -21,7 +23,8 @@ collect(-1,'01 teoría',theory.trim().split('\n').filter(x=>x&&!x.startsWith('@'
 }));
 for(const [i,name] of ['01','02','03','03.5','04','05','06','07','08','09'].entries()){
  const data=read('academy-'+name+'.js').split('window.vdCourse(')[1];
- collect(i,name,JSON.parse(data.slice(0,data.lastIndexOf(']);')+1)));
+ const lessons=JSON.parse(data.slice(0,data.lastIndexOf(']);')+1));
+ collect(i,name,i===1?w.vdDecisions.composition(lessons):lessons);
 }
 const mastery=read('academy10/course.html');
 const array=name=>JSON.parse(mastery.split('const '+name+'=')[1].split('\n')[0].trim().replace(/;$/,''));

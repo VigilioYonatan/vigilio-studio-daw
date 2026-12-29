@@ -1,4 +1,4 @@
-/* Academy v319 */
+/* Academy v320 */
 // Shared level recap. The lessons, goals and checks come from the active catalogue.
 window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop,workshop}){
  const key='vigilio.review.1.'+id;
@@ -71,7 +71,7 @@ window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop,works
   node('span',r.goal,summary).className='memory';
   const label=()=>heading.textContent=(state['ok'+i]?'✓ ':'')+(r.number??i+1)+' · '+r.title;label();
   if(r.study&&workshop){
-   const back=btn(d,'← Volver al taller · '+r.study.title,()=>workshop(i));
+   const back=btn(d,(r.independent?'← Volver a la clase · ':'← Volver al taller · ')+r.study.title,()=>workshop(i));
    back.dataset.backStudy=r.number
   }
   if(r.example)node('p',r.example,d);
@@ -85,7 +85,7 @@ window.vdLevelReview=function(mount,{id,title,items,project,open,play,stop,works
     state['ok'+i]=a===0;feedback.textContent=(a===0?'Correcto. ':'Revisa esta decisión. ')+(reason||choices[0]);label();tally();save()
    })
   });
-  d.append(feedback);btn(d,'Volver a la clase',()=>open(i))
+  d.append(feedback);if(!r.independent)btn(d,'Volver a la clase',()=>open(i))
  });
  return {focusCard};
 };

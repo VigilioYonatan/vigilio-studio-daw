@@ -29,11 +29,12 @@ const assert=require('node:assert/strict');
    }
    if(tab==='arr'){await host.locator('#arr').click();await host.locator('#ar-play').waitFor({state:'attached'})}
    if(n===22){await host.locator('#two').click();await host.locator('#c-go').waitFor({state:'attached'})}
-   const ids=n===7?await f.evaluate(()=>levels[0].rows.filter(l=>vdDecisions.units.has(l.id)).map(l=>l.id)):await jump.evaluate(el=>[...el.options].slice(1).map(o=>o.value));
+   const ids=n===7?await f.evaluate(()=>levels[0].rows.filter(l=>vdDecisions.units.has(l.id)).map(l=>l.id)):n===22?await menu.evaluate(el=>[...el.options].map(o=>o.dataset.study).filter(Boolean)):await jump.evaluate(el=>[...el.options].slice(1).map(o=>o.value));
    assert.equal(ids.length,n);
    const panel=n===7?f.locator('#decisions'):host.locator('#compositionDecisions');
    for(const id of ids){
-    await (n===7?menu:jump).selectOption(id);
+    if(n===22)await menu.selectOption(await menu.locator('option[data-study="'+id+'"]').getAttribute('value'));
+    else await (n===7?menu:jump).selectOption(id);
     if(n===7)await f.waitForFunction(id=>item.id===id,id);
     await panel.locator('details[open] .hit').first().waitFor({state:'attached'});
     if(n===7)assert(await panel.evaluate(el=>{
@@ -76,7 +77,9 @@ const assert=require('node:assert/strict');
     await f.waitForFunction(()=>item.id==='elige-color');
     await panel.locator('.variants button').last().click();
     await panel.locator('[data-field=root]').selectOption('11');
-    assert(await panel.locator('[data-field=oct] option').last().isDisabled());
+    // A label-wrapped option can be retargeted to its enabled select by isDisabled().
+    assert(await panel.locator('[data-field=oct] option[value="1"]').evaluate(o=>
+     o.disabled && o.matches(':disabled') && !o.selected));
    }
    await panel.locator('.transport button').first().click();
    await panel.locator('.head').waitFor({state:'attached'});
@@ -111,7 +114,7 @@ const assert=require('node:assert/strict');
    });
    assert.equal(count,164);
    console.log(count,'stereo renders');
-   await jump.selectOption('83');
+   await menu.selectOption(await menu.locator('option[data-study="83"]').getAttribute('value'));
    const panel=host.locator('#compositionDecisions');
    await panel.locator('[data-field=root]').selectOption('2');
    await panel.locator('.transport button').nth(2).click();await settle(p);

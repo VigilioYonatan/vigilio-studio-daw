@@ -37,21 +37,24 @@ const assert=require('node:assert/strict');
   const audit=await f.evaluate(()=>levels[0].rows.filter(l=>vdDecisions.units.has(l.id)).map(l=>l.title));
   assert.equal(audit.length,7);
   const rows=[];
-  for(const [tab,code,n] of [['two','02',100],['sound','03.5',100],['production','04',40],['mixing','05',50],['mastering','06',50],['arr','03',50]]){
+  for(const [tab,code,n] of [['two','02',122],['sound','03.5',100],['production','04',40],['mixing','05',50],['mastering','06',50],['arr','03',50]]){
    await host.locator('#'+tab).click();
-   await jump.waitFor();
+   if(tab==='two'){
+    await host.locator('#composeGuide').waitFor();assert(await jump.isHidden())
+   }else await jump.waitFor();
    const titles=await host.locator('#lesson').evaluate(el=>Array.from(el.options,o=>o.textContent.replace(/^\d+ · /,'')));
    assert.equal(titles.length,n);
    assert.equal(new Set(titles).size,n);
    for(const level of 'BIAS'){
     await host.locator('#level').selectOption(level);
-    const options=await jump.evaluate(el=>[...el.options].slice(1).map(o=>[o.value,o.text]));
+    const independent=tab==='two';
+    const options=independent?await host.locator('#lesson').evaluate(el=>[...el.options].filter(o=>o.dataset.study).map(o=>[o.text.split(' ')[0],o.text,o.value])):await jump.evaluate(el=>[...el.options].slice(1).map(o=>[o.value,o.text]));
     assert(options.length,code+level);
     for(const [num,title] of options){
      assert(title.startsWith(num+' · '));rows.push([code,level,+num,titles[num-1],title.slice(title.indexOf(' · ')+3)])
     }
     const num=options[0][0];
-    await jump.selectOption(num);
+    if(independent)await host.locator('#lesson').selectOption(options[0][2]);else await jump.selectOption(num);
     const button=panel.locator('.links button').first();
     assert((await button.innerText()).includes(titles[num-1]));
     await button.click();
@@ -60,7 +63,7 @@ const assert=require('node:assert/strict');
     assert.equal(await card.getAttribute('data-number'),num);
     assert((await card.locator('summary').innerText()).includes(titles[num-1]));
     await card.locator('[data-back-study]').click();
-    assert.equal(await host.locator('#lesson').inputValue(),String(num-1));
+    assert.equal(await host.locator('#lesson').inputValue(),independent?options[0][2]:String(num-1));
     assert(await panel.locator('details[open]').isVisible());
    }
   }
@@ -96,6 +99,6 @@ const assert=require('node:assert/strict');
   assert(saved[1].ok0&&saved[1].memo==='Mi comparación');
   assert(saved[2]['base-11'].ear&&saved[2]['base-11'].edit&&saved[2]['base-11'].notes==='Prueba individual');
   assert.deepEqual(errors,[]);
-  console.log('168 theory + 390 course entries, 24 level round trips, theory links and persisted progress OK')
+  console.log('168 theory + 412 course entries, 24 level round trips, theory links and persisted progress OK')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

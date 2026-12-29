@@ -37,7 +37,7 @@ const assert=require('node:assert/strict');
   check(before===JSON.stringify(VigilioDAW.getProject()),'project mutated');
   $('c-go').click();return $('lesson').length
  });
- assert.equal(stats,100);
+ assert.equal(stats,122);
  await p.waitForFunction(()=>document.querySelector('#vdLearn').shadowRoot.getElementById('c-mission').textContent.includes('1/2'));
  await p.evaluate(()=>{
   const create=URL.createObjectURL.bind(URL);

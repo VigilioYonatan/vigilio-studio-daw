@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v319">
+<meta name="vigilio-release" content="v320">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -58667,7 +58667,7 @@ function wireAllUI(){
   $(btn.dataset.minwin)?.querySelector('.vd-modal')?.classList.toggle('minimized');
  }));
  document.addEventListener('keydown',e=>{
-  if($("vdProductionSkill")?.open||psDialogsOpen||e.target.closest?.("#vdPersonalMenu"))return;
+  if($("vdProductionSkill")?.open||psDialogsOpen||e.target.closest?.("#vdPersonalMenu,#vdLearn"))return;
   if(window.vdDialog?.isOpen?.()){if(e.key==='Escape'){e.preventDefault();window.vdDialog.cancel();}return;}
   const activeEl=document.activeElement;
   const tag=(activeEl?.tagName||'').toUpperCase();
@@ -66805,11 +66805,14 @@ function academyMeter(score){
 function academyParts(score,start=0){
   const {tsNum,tsDen}=academyMeter(score),limit=score.bars*tsNum*16/tsDen;
   const {bars,title}=score;
+  // Extended arrangements are transferred as MIDI. Offline auditions stay short.
+  const arrangement=score.arrangement===true&&score.exercise===true&&tsNum===4&&tsDen===4;
   const parts=score.tracks??[{kind:'serum',name:score.exercise?'Melody':title,notes:score.notes}];
   const validName=x=>typeof x==='string'&&x.length>0&&x.length<=96&&!/[<>&"']/.test(x);
-  if(!Number.isFinite(start)||start<0||!Number.isInteger(bars)||bars<1||bars>16||!validName(title)||
+  if(!Number.isFinite(start)||start<0||!Number.isInteger(bars)||bars<1||bars>(arrangement?48:16)||!validName(title)||
      !Array.isArray(parts)||!parts.length||parts.length>4||parts.some(({kind,name,notes})=>
-      !['serum','drum'].includes(kind)||!validName(name)||!Array.isArray(notes)||!notes.length||notes.length>128||
+      !['serum','drum'].includes(kind)||!validName(name)||!Array.isArray(notes)||!notes.length||
+      notes.length>(arrangement?bars*(kind==='drum'?64:16):128)||
       notes.some(({p,s,d,v})=>!Number.isInteger(p)||!Number.isInteger(v)||![s,d].every(Number.isFinite)||
        p<24||p>96||s<0||d<.25||s+d>limit+1e-6||v<1||v>127)))
    throw Error('Revisa las notas y el registro antes de insertar.');
@@ -66843,6 +66846,11 @@ function academySet(score,parts=academyParts(score)){
   const voice=roles[track],vol=Number.isFinite(level)?clamp(level,.05,.46):volumes[voice],id='tr_'+uid(),drum=kind==='drum';
   const tr={...structuredClone(templates[drum?1:0]),id,name,vol,arm:false,devices:[],sendA:0,sendB:0,color:apNewTrackColor(track)};
   if(drum)set.drumRacks[id]=makeDefaultDrumRack();
+  else if(voice==='lead'&&(tone==='vpiano'||tone==='vguitarpro')){
+   Object.assign(tr,{kind:'vinst',pluginId:tone,pluginParams:makeDefaultVInstParams(tone)});
+   if(tone==='vpiano')tr.pluginParams.model='concert';
+   delete tr.parameterPresetId;delete tr.serumLabel;
+  }
   else{
    const state=makeSerumPreset('init'),preset=makeSerumPreset(voice);
    // Only copy the teaching patch controls. Never inherit the current editor's oscillators or modulation.
@@ -66883,6 +66891,7 @@ window.vdAcademyTools={
  kitNames:()=>DEFAULT_PAD_DEF.filter(p=>[36,38,42].includes(p.note)).map(p=>[p.note,p.name]),
  endTheoryDrag(){cancelLessonHint();hideDropHintPill();},
  async previewTheory(score){
+  if(score.bars>16||score.arrangement===true&&score.bars>4)throw Error('Escucha el arreglo por fragmentos.');
   const set=academySet(score);
   const length=set.bars*4*set.tsNum/set.tsDen;
   const beats=score.exercise&&Number.isFinite(score.beats)?clamp(score.beats,.0625,length):length;

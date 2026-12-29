@@ -1,4 +1,4 @@
-/* Academy v319 */
+/* Academy v320 */
 (()=>{
 'use strict';
 const launch=document.getElementById('vdAcademy'), tools=window.vdAcademyTools;
@@ -7,6 +7,7 @@ host.id='vdLearn';host.hidden=true;host.setAttribute('aria-label','Vigilio Acade
 document.body.append(host);
 function lessonMenu(event,frame){
  if(!window.__vdShowContextMenu||event.defaultPrevented||event.shiftKey||event.target.isContentEditable||event.target.closest('input,textarea,select,a[href]'))return;
+ if(event.target.ownerDocument.getSelection()?.toString().trim())return;
  event.preventDefault();event.stopPropagation();
  const rect=frame?.getBoundingClientRect();
  const pointer=frame?{target:host,clientX:rect.left+event.clientX,clientY:rect.top+event.clientY,preventDefault(){}}:event;
@@ -27,11 +28,12 @@ root.innerHTML=`<style>
 :host(.through) header{pointer-events:auto}
 *{box-sizing:border-box}header,footer,.row,nav{display:flex;align-items:center;gap:6px}
 header,footer{padding:9px 10px;background:#172431;color:#ecf6ff}
+main :is(button,select,[draggable="true"],canvas){-webkit-user-select:none;user-select:none}
 header{cursor:move;touch-action:none;user-select:none}header strong{color:#84ecd7}
 button,select{font:600 12px system-ui;min-width:0;max-width:100%;padding:7px;border:1px solid #536477;border-radius:7px;background:#202c3c;color:#f4f9ff;cursor:pointer}
 button:hover,select:hover,button:focus-visible{border-color:#57caff}button:disabled{opacity:.5;cursor:default}
 button[aria-pressed=true],.go{background:#135749;color:#d2fff5;border-color:#45c8a8}
-main{padding:12px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+main{-webkit-user-select:text;user-select:text;padding:12px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .row,nav,p,details{margin:0 0 10px}nav>* , .fill{flex:1}select{width:100%;text-overflow:ellipsis}
 #title{margin:7px 0 4px;font-size:16px;line-height:1.3}small{font-size:11px}#pitch{white-space:nowrap;min-width:36px;text-align:center}#layer{flex:1}#confirm{width:100%}progress{width:100%;height:6px;accent-color:#42dcb7}
 #opening{overflow-wrap:anywhere;line-height:1.55}
@@ -681,10 +683,28 @@ function earTest(prefix){
  }
 }
 function score(){
+ if(course===1){
+  const all=courses[1],level=$('level').value;
+  const done=all.filter((_,i)=>prefs.done['1-'+i]);
+  const match=r=>level==='saved'?prefs.stars['1-'+all.indexOf(r)]:!level||r.level===level;
+  const n=done.filter(match).length,total=all.filter(match).length;
+  $('progress').max=total;$('progress').value=n;
+  text('score',(level?n+' / '+total+(level==='saved'?' guardadas · ':' del nivel · '):'')+done.length+' / '+all.length+' en total');return
+ }
  const total=courses[course].length,count=courses[course].filter((_,i)=>prefs.done[course+'-'+i]).length;
  $('progress').max=total;$('progress').value=count;text('score',count+' / '+total+(course===9?' cuestionarios · '+Object.values(prefs.workflow?.progress||{}).filter(v=>v.free).length+' talleres':course===8?' cuestionarios · '+Object.values(prefs.identity||{}).filter(v=>v.free).length+' talleres':course===7?' cuestionarios · '+Object.values(prefs.remixing||{}).filter(v=>v.free).length+' talleres':course===6?' cuestionarios · '+Object.values(prefs.mastering||{}).filter(v=>v.free).length+' talleres':course===4?' cuestionarios · '+Object.values(prefs.production||{}).filter(v=>v.free).length+' talleres':course===5?' cuestionarios · '+Object.values(prefs.mix||{}).filter(v=>v.free).length+' talleres':course===3?' cuestionarios · '+Object.values(prefs.sound||{}).filter(w=>w.ear&&w.built&&w.free).length+' talleres':course===2?' rutas · '+Object.values(prefs.arrange||{}).filter(w=>w.free).length+' talleres':course===1?' cuestionarios · '+Object.values(prefs.compose||{}).filter(w=>w.ear&&w.wins?.every(Boolean)).length+' talleres':course?' clases':' cuestionarios · '+Object.values(prefs.workshop||{}).filter(w=>w.ear&&w.wins?.every(Boolean)).length+' talleres'))
 }
+function compositionStars(){
+ if(course!==1)return;
+ const level=$('level'),count=courses[1].filter((_,i)=>prefs.stars['1-'+i]).length;
+ let saved=level.querySelector('option[value="saved"]');
+ if(count){
+  if(!saved){saved=new Option('','saved');level.add(saved)}
+  saved.textContent='★ Guardadas · '+count
+ }else saved?.remove()
+}
 function markStar(){
+ compositionStars();
  pressed('save',!!prefs.stars[key]);text('save',prefs.stars[key]?'★ Guardada':'☆ Repasar')
 }
 function advance(){
@@ -1038,7 +1058,8 @@ function foundation(active){
 }
 function primer(label='',tip='',target='',styleLesson){
  const panel=$('primer');
- const [intro,example,scene,outcome,glossaryOverride]=primers.get(codes[course])?.[index]||[row.why];
+ const u=row.study&&vdDecisions.units.get(row.study);
+ const [intro,example,scene,outcome,glossaryOverride]=u?[u.idea,u.task,u.task,'Identificar de oído el cambio entre '+u.options.map(o=>o.label).join(' y ')+'.']:primers.get(codes[course])?.[index]||[row.why];
  const style=label&&Number.isInteger(styleLesson)?primers.get(codes[course])?.[styleLesson-1]:null;
  const lesson=style?[style[0],style[2],style[3]]:Array.isArray(styleLesson)?styleLesson:!label&&scene?[intro,scene,outcome]:null;
  const opening=$('opening');
@@ -1082,6 +1103,7 @@ function primer(label='',tip='',target='',styleLesson){
  'Cambia a 1/8 sin tocar la cantidad. Luego vuelve a 1/4 y reduce solo la cantidad. ¿Qué cambia en cada caso?']:
  demo?row.steps.slice(0,2):
  course>=6&&course<=9?row.steps:
+ u?[u.task,...u.options.map(o=>o.label+' · '+o.bpm+' BPM'),u.question]:
  course<=2?[example,...row.pair.map((x,i)=>'Escucha '+(i?'B':'A')+' · '+x.label.replace(/^[AB] · /,'')),row.listen]:
  [...row.pair.map((x,i)=>'Escucha '+(i?'B':'A')+' · '+x.label.split(' · '+row.listen)[0].replace(/^[AB] · /,'')),...(course===4||course===9?['Describe el resultado con tus palabras y elige la versión que sirve mejor al objetivo.']:[row.steps[1]])];
  $('firstSteps').replaceChildren(...[...new Set(steps.filter(Boolean))].map(s=>make('li',s)));
@@ -1149,6 +1171,88 @@ const finalTasks=[
  'Crea dos versiones de una idea con timbres distintos. Señala qué rasgo permite reconocer tu firma.',
  'Termina una pieza breve. Guarda versiones, compara la mezcla, revisa el final y vuelve a abrir la entrega.'
 ];
+// Navigation reuses the active editor and its audio instead of rendering another copy.
+function compositionGuide(){
+ const unit=row.study&&vdDecisions.units.get(row.study),media=!unit&&index<3;
+ const items=courses[1].filter(r=>r.level===row.level),pos=items.indexOf(row)+1;
+ const wrapper=document.createElement('section');
+ wrapper.id='composeGuide';
+ wrapper.innerHTML=`<style>
+ #composeGuide{padding:10px;border:1px solid #547187;border-top:2px solid var(--vd-mint,#71eaca);border-radius:9px;margin-bottom:10px;overflow-wrap:anywhere}
+ #composeGuide nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(85px,100%),1fr));gap:4px;margin:7px 0}
+ #composeGuide button{min-height:35px;padding:4px}
+ #composeGuide button[aria-pressed=true]{background:var(--vd-mint,#71eaca);color:#0a2230}
+ #composeGuide .steps{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:4px}
+ #composeGuide p{margin:8px 0}#composeGuide small{color:inherit}
+ </style><small>SENIOR VISUAL · ${pos} / ${items.length} · ${levels['BIAS'.indexOf(row.level)]}</small>
+ <nav aria-label="Secciones de composición"></nav>
+ <div class="steps"><button aria-label="Anterior en la guía">←</button><select aria-label="Paso de la guía"></select><button aria-label="Siguiente en la guía">→</button></div>
+ <p aria-live="polite"></p><div class="actions"></div>`;
+ $('theory').prepend(wrapper);
+ const q=s=>wrapper.querySelector(s),nav=q('nav'),actions=q('.actions'),select=q('select');
+ const options=unit?unit.options:row.pair,labels=options.map(o=>o.label);
+ const steps=[['Comprende el concepto',$('why').textContent],['Reconoce el ejemplo',$('scene').textContent],['Escucha y compara',labels.join(' · ')],['Pruébalo tú',row.task],['Comprueba el resultado',row.listen]];
+ if(unit)steps[4]=['Pon a prueba tu oído',unit.question];
+ if(media)steps.splice(1,3,...(index===2?[
+  ['Explora Do5','Fija la altura y cambia la manera de tocar.',0],
+  ['Compara cuatro gestos','Escucha los mismos tres ataques con ritmos distintos.',1],
+  ['Crea una llamada','Repite el patrón con las manos y escucha su identidad.',2],
+  ['Mide la duración','Compara cinco figuras y sus tiempos al cambiar de BPM.',3],
+  ['Introduce una pausa','Escucha el espacio que dejan tres corcheas.',4],
+  ['Cambia la velocity','Compara cuatro intensidades uniformes con dos acentos.',5],
+  ['Pregunta y respuesta','Repite el inicio y alarga la última nota.',6],
+  ['Prueba cuatro géneros','Aísla Melody y compárala con Drums y Bass.',7],
+  ['Compón tu motivo','Coloca notas, ajusta duraciones y crea tu propia vuelta.',8],
+  ['Desarrolla el motivo','Conserva el ritmo al cambiar dos alturas.',9],
+  ['Reto a 110 BPM','Repite el motivo y modifica el final.',10]
+ ]:index===0?[
+  ['Define tu intención','Combina emoción, tempo y protagonista en una frase. Prueba otra elección y compara.',0],
+  ['Escucha los timbres','Conserva las notas y el tempo mientras cambia el instrumento.',1],
+  ['Organiza el arreglo','Sigue las entradas de las capas durante 48 compases.',2]
+ ]:[
+  ['Siente el pulso','Marca cada golpe con el pie y cambia los BPM.',0],
+  ['Cuenta en 4/4','Escucha el acento y conserva el pulso durante el silencio.',1],
+  ['Divide el tiempo','Compara negras, corcheas, semicorcheas y fusas con el mismo Kick.',2],
+  ['Piano Roll y Snap','Mueve el segundo ataque en pasos de 1/16.',3],
+  ['Contratiempo y síncopa','Escucha dónde empieza el piano y cuánto dura.',4],
+  ['Pregunta y respuesta','Canta el motivo. Identifica el final en Sol y el regreso a Do.',5],
+  ['Desarrolla 16 compases','Compara qué capas entran y salen en cada vuelta.',6],
+  ['Crea un patrón','Prueba Simple, House y Trap sin cambiar el tempo.',7]
+ ]));
+ const button=(parent,t,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;parent.append(b);return b};
+ const jump=target=>{if(target){const d=target.closest('details');if(d)d.open=true;target.scrollIntoView({block:'nearest'})}};
+ const action=(t,fn)=>button(actions,t,fn);
+ const target=s=>unit?$('compositionDecisions').shadowRoot.querySelector(s):$(s);
+ steps.forEach(([title],j)=>select.add(new Option((j+1)+' · '+title,j)));
+ function render(tab){
+  actions.replaceChildren();
+  [...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',tab===j));
+  q('.steps').hidden=tab!==0;
+  const i=select.selectedIndex,[,desc,section]=steps[i];
+  q('p').textContent=[desc,row.listen,unit?unit.question:'Escucha antes de responder. Comprueba qué cambió y por qué.',unit?unit.task:row.challenge][tab];
+  if(!tab){
+   q('.steps button').disabled=!i;q('.steps button:last-child').disabled=i===steps.length-1;
+   if(section!=null)action('Practicar este paso ↓',()=>theory.section(section));
+  }else if(tab===1){
+   if(media)action(['Abrir los 7 ejemplos','Abrir las subdivisiones','Comparar cuatro gestos'][index],()=>theory.section([1,2,1][index]));
+   labels.forEach((label,j)=>action('▶ '+label,()=>unit?decisionLab.playVariant(j):$('c-'+(j?'b':'a')).click()));
+   action('■ Parar',stop);
+  }else if(tab===2){
+   if(media)action('Prueba de la guía',()=>theory.section([3,8,11][index]));
+   action(unit?'Responder ↓':'Prueba de oído ↓',()=>jump(target(unit?'.answers':'c-blind')));
+   if(!unit)action('Evaluación ↓',()=>jump($('classPath')))
+  }else{
+   if(media)action(['Definir mi proyecto','Crear mi ritmo','Crear mi motivo'][index],()=>theory.section([4,7,10][index]));
+   action(unit?'Aplicar en el DAW ↓':'Editar mi versión ↓',()=>jump(target(unit?'.transport':'c-edit')));
+   action('Ver resumen ↗',()=>showReview(index))
+  }
+ }
+ ;['Guía',media?'Ejemplos':options.length+' ejemplos','Prueba','Reto'].forEach((t,i)=>button(nav,t,()=>{stop();render(i)}));
+ select.onchange=()=>render(0);
+ q('.steps button').onclick=()=>{select.selectedIndex--;render(0)};
+ q('.steps button:last-child').onclick=()=>{select.selectedIndex++;render(0)};
+ render(0)
+}
 function levelReviews(){
  const rows=courses[course],entries=[];
  if(mode!==3)for(const [i,l] of [...'BIAS'].entries()){
@@ -1159,6 +1263,7 @@ function levelReviews(){
    project:finalTasks[course]+' '+['Describe un cambio audible.','Compara dos variantes y explica cuál eliges.','Resuelve un problema y comprueba el resultado en contexto.','Entrega una versión final y documenta los compromisos.'][i],
    items:part.map(({r,j})=>{
     const u=window.vdDecisions?.units.get(studyKey(course,j+1));
+    if(course===1)return {number:r.number,independent:true,study:u,title:r.title,goal:r.goal,example:r.listen,task:r.task,quiz:r.quiz[0]};
     return {number:j+1,study:u,title:r.title,goal:r.goal,example:r.listen||r.why,task:u?[r.task||r.challenge,'Taller · '+u.title,u.idea,u.task].join(' '):r.task||r.challenge,quiz:r.quiz?.[0]}
    }),
    open:k=>{
@@ -1170,13 +1275,14 @@ function levelReviews(){
    workshop:k=>openStudy(part[k].j),
    play:(k,b)=>{
     if(index!==part[k].j)choose(part[k].j,true);
+    if(part[k].r.study)return decisionLab.playVariant(Number(b));
     return play(Number(b))
    }})
  }
  window.vdReviewAccess($('reviews'),entries,stop)
 }
 function studyKey(c,num){
- return c===1?num:c>=2&&c<=6?['','','arr:','sound:','prod:','mix:','master:'][c]+num:null
+ return c===1?courses[1]?.[num-1]?.study:c>=2&&c<=6?['','','arr:','sound:','prod:','mix:','master:'][c]+num:null
 }
 function openStudy(i){
  if(i!==index||!decisionLab)choose(i);
@@ -1185,7 +1291,7 @@ function openStudy(i){
  if(panel)revealLesson(panel)
 }
 function showReview(i){
- if(mode===3){
+ if(mode===3||course===1&&$('level').value==='saved'){
   mode=0;$('mode').selectedIndex=0;$('level').value=row.level;list(i)
  }
  const catalog=courses[course],level=catalog[i].level;
@@ -1193,26 +1299,32 @@ function showReview(i){
  const summary=$('reviews').querySelector('[data-review-id="'+codes[course]+'.'+level+'"]');
  summary?.onclick({card})
 }
+function lessonTransfer(panel,i,feedback){
+ const owner=course;
+ const active=()=>panel.isConnected&&!host.hidden&&course===owner&&index===i;
+ const finish=()=>{if(active()&&!host.classList.contains('small')&&!prefs.pin)$('mini').click()};
+ const place=(score,bar=0)=>{if(active()){tools.insertTheory(score,bar);finish()}};
+ return {place,create:score=>tools.newTheory(score,active,finish),
+  drag:(e,score)=>{
+   const token=crypto.randomUUID?.()||String(Date.now()+Math.random());
+   e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('application/x-vigilio-lesson',token);
+   courseDrag={token,score,place,feedback}
+  },
+  endDrag:()=>{courseDrag=null;tools.endTheoryDrag?.()}
+ }
+}
 function mountStudy(i){
  const owner=course,id=studyKey(owner,i+1);
  if(!window.vdDecisions?.units.has(id))return;
  const panel=document.createElement('div');
  panel.id='compositionDecisions';$('theory').prepend(panel);
- const active=()=>panel.isConnected&&!host.hidden&&course===owner&&index===i;
- const finish=()=>{if(active()&&!host.classList.contains('small')&&!prefs.pin)$('mini').click()};
- const place=(score,bar=0)=>{if(active()){tools.insertTheory(score,bar);finish()}};
  decisionLab=window.vdDecisions.mount(panel,id,{
-  number:i+1,title:row.title,meter:tools,pads:new Map(tools.kitNames()),
-  lesson:()=>{stop();revealLesson($('title'))},
+  number:row.number||i+1,title:row.title,courseLesson:!!row.study,
+  answered:correct=>{if(correct&&owner===course&&i===index){prefs.done[key]=true;score()}},meter:tools,pads:new Map(tools.kitNames()),
+  lesson:row.study?null:()=>{stop();revealLesson($('title'))},
   review:()=>showReview(i),
   state:(prefs.decisions??={})[id]??={},save,stop,context:()=>ctx??=new AudioContext(),
-  audio:score=>tools.previewTheory(score),place,create:score=>tools.newTheory(score,active,finish),
-  drag:(e,score)=>{
-   const token=crypto.randomUUID?.()||String(Date.now()+Math.random());
-   e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('application/x-vigilio-lesson',token);
-   courseDrag={token,score,place}
-  },
-  endDrag:()=>{courseDrag=null;tools.endTheoryDrag?.()}
+  audio:score=>tools.previewTheory(score),...lessonTransfer(panel,i,message=>decisionLab?.feedback(message))
  })
 }
 function choose(i,preview=false){
@@ -1229,6 +1341,13 @@ function choose(i,preview=false){
  for(const d of root.querySelectorAll('details'))d.open=false;
  if(!preview)root.querySelector('main').scrollTop=0;clearMark();text('check','');
  setupLab();
+ text('toWorkshop',course===1?'Ir a la práctica ↓':'Ir al taller ↓');
+ $('theory').setAttribute('aria-label',course===1?'Práctica de composición':'Taller de la clase');
+ if(row.study){
+  $('stage').replaceChildren();$('foundation').hidden=true;$('theory').hidden=false;$('stage').hidden=true;$('classPath').hidden=true;$('video').hidden=true;
+  $('duration').hidden=true;primer();mountStudy(i);compositionGuide();score();markStar();save();
+  if(!preview)revealLesson($('lesson'));return
+ }
  if(course<2){
  const [a,b]=row.pair;
  const diff=[];
@@ -1251,13 +1370,14 @@ function choose(i,preview=false){
   // Give each workshop its own subtree so a delayed callback cannot update the next lesson.
   const box=document.createElement('div');$('theory').append(box);
   theory=workshop({box,row,special,index,prefs,key,tools,save,stop,markStar,verifyPractice,
+   transfer:feedback=>lessonTransfer(box,i,feedback),
    context:()=>ctx??=new AudioContext(),find:()=>{$('project').open=true;$('find').click()},
    finish:()=>{
     if(host.hidden||!box.isConnected)return;
     score();
     if(theory&&!$('classPath').hidden&&prefs.done[key]&&mode===0)guide()
    },
-   review:()=>{$('mode').selectedIndex=3;$('mode').onchange()}});
+   review:()=>{if(course===1){showReview(i);return}$('mode').selectedIndex=3;$('mode').onchange()}});
  }
  decisionLab=null;
  if(course>=1&&course<=6)mountStudy(i);
@@ -1269,6 +1389,7 @@ function choose(i,preview=false){
  text('videoTitle',row.refs?'YouTube · '+row.refs.length+' referencias':'YouTube · Refuerzo en español · '+guideVideo()[2]);
  primer();$('explain').open=false;
  if(course<2)select(step?1:0);guide();score();markStar();save();
+ if(course===1)compositionGuide();
  if(course<=9){
   const main=root.querySelector('main');
   if(main.scrollTop||$('outcome').getBoundingClientRect().bottom>main.getBoundingClientRect().bottom)
@@ -1301,11 +1422,17 @@ function list(preferred){
  $('reviews').replaceChildren();
  theory?.dispose?.();stop();theory=null;decisionLab=null;$('theory').hidden=true;$('theory').replaceChildren();
  const menu=$('lesson');menu.replaceChildren();
- courses[course].forEach((r,i)=>{
-  if(mode===3?!prefs.stars[course+'-'+i]:$('level').value&&$('level').value!==r.level)return;
-  menu.add(new Option((i+1)+' · '+r.title,i))
+ const ordered=courses[course].map((r,i)=>({r,i}));
+ if(course===1){
+  compositionStars();
+  ordered.sort((a,b)=>a.r.number-b.r.number);
+  for(const o of $('level').options)if(o.value&&o.value!=='saved')o.textContent=levels['BIAS'.indexOf(o.value)]+' · '+ordered.filter(x=>x.r.level===o.value).length
+ }
+ ordered.forEach(({r,i})=>{
+  if((mode===3||course===1&&$('level').value==='saved')?!prefs.stars[course+'-'+i]:$('level').value&&$('level').value!==r.level)return;
+  const o=new Option((r.number||i+1)+' · '+r.title,i);if(r.study)o.dataset.study=r.study;menu.add(o)
  });
- if((course>=1&&course<=6)&&window.vdDecisions){
+ if((course>=2&&course<=6)&&window.vdDecisions){
   const rows=[];
   for(const option of menu.options){
    const num=+option.value+1,u=vdDecisions.units.get(studyKey(course,num));
@@ -1387,7 +1514,7 @@ window.vdDropLesson=(token,bar)=>{
  const pending=courseDrag;courseDrag=null;
  if(!pending||pending.token!==token||host.hidden)return;
  if(pending.place){
-  try{pending.place(pending.score,bar)}catch(e){decisionLab?.feedback(e.message)}
+  try{pending.place(pending.score,bar)}catch(e){pending.feedback?.(e.message)}
  }else if(pending.frame===routeFrame)insertTheory(pending.score,bar)
 };
 function closeRoute(){
@@ -1480,7 +1607,8 @@ function switchCourse(n,legacy=false,entry=''){
  const route=n===0&&!workshops;
  $('theoryTabs').hidden=n!==0;
  pressed('routeCourse',route);pressed('routeWorkshops',workshops);
- $('mode').hidden=route;$('again').hidden=route;$('save').hidden=route;$('routeLabel').hidden=!route;
+ if(n===1){mode=0;$('mode').selectedIndex=0}
+ $('mode').hidden=route||n===1;$('again').hidden=route;$('save').hidden=route;$('routeLabel').hidden=!route;
  $('standardCourse').classList.toggle('route',route);
  if(n!==course||n===10||n===0){theory?.dispose?.();stop();theory=null;decisionLab=null;$('theory').replaceChildren();pack=null;decoded=[];clip=null;clearMark()}course=n;prefs.course=n;save();stop();$('video').open=false;
  tabs.forEach((id,i)=>pressed(id,n===i));
@@ -1544,6 +1672,7 @@ window.vdCourse=data=>{
   data.forEach((r,i)=>r.level=path[i])
  }
  if(n===0)$('routeWorkshops').textContent='Talleres · '+data.length;
+ if(n===1)data=vdDecisions.composition(data);
  courses[n]=data;if(n===course&&!host.hidden&&!routeFrame)list(prefs.last[n])
 };
 tabs.forEach((id,i)=>$(id).onclick=()=>{detours.length=0;switchCourse(i)});
@@ -1553,8 +1682,12 @@ $('lesson').onchange=()=>{if(routeFrame)return routeCommand('lesson',$('lesson')
 $('prev').onclick=()=>routeFrame?routeCommand('move',-1):choose(+$('lesson').options[$('lesson').selectedIndex-1].value);
 $('next').onclick=()=>routeFrame?routeCommand('move',1):choose(+$('lesson').options[$('lesson').selectedIndex+1].value);
 $('again').title='Reiniciar solo el cuestionario. Conserva tu taller y tus versiones.';
-$('again').onclick=()=>{delete prefs.steps[key];delete prefs.done[key];choose(index)};
-$('save').onclick=()=>{prefs.stars[key]=!prefs.stars[key];save();markStar();if(mode===3)list(index)};
+$('again').onclick=()=>{if(row.study)delete prefs.decisions[row.study].answer;delete prefs.steps[key];delete prefs.done[key];choose(index)};
+$('save').onclick=()=>{
+ const filtered=course===1&&$('level').value==='saved';
+ prefs.stars[key]=!prefs.stars[key];save();markStar();
+ if(mode===3||filtered)list(index)
+};
 window.vdSoundContext=()=>!host.hidden&&(course===3||course>=4&&course<=9)?theory?.agent?.():undefined;
 // Search is isolated from course state. Load the index only on first use.
 function wireSearch(){

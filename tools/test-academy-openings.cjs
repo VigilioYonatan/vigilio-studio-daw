@@ -9,7 +9,7 @@ const assert=require('node:assert/strict');
   await p.click('#routeWorkshops');await p.waitForSelector('#t-go',{state:'attached'});
   const ui=p.locator('#vdLearn');
   let count=0;
-  for(const [id,total] of [['one',24],['two',100],['arr',50],['sound',100],['production',40],['mixing',50],['mastering',50],['remixing',50],['identity',50],['workflow',50]]){
+  for(const [id,total] of [['one',24],['two',122],['arr',50],['sound',100],['production',40],['mixing',50],['mastering',50],['remixing',50],['identity',50],['workflow',50]]){
    if(id!=='one')await ui.locator('#'+id).evaluate(el=>el.click());
    await p.waitForFunction(([id,total])=>{
     const root=document.getElementById('vdLearn').shadowRoot;
@@ -76,7 +76,7 @@ const assert=require('node:assert/strict');
    await ui.locator('#toWorkshop').click();
    assert.ok(await ui.locator('#theory').evaluate(el=>el.getRootNode().activeElement===el));
   }
-  assert.equal(count,656);
+  assert.equal(count,678);
   await ui.locator('#sound').evaluate(el=>el.click());
   await p.waitForSelector('#sd-style',{state:'attached'});
   await ui.locator('#lesson').selectOption('21');

@@ -1,10 +1,10 @@
 # Auditoría de Vigilio Academy · v280
 
-932 clases del catálogo base. Los talleres nuevos del laboratorio se validan por separado.
+954 clases del catálogo base. Los talleres nuevos del laboratorio se validan por separado.
 
 - 01 teoría · 168
 - 01 · 24
-- 02 · 100
+- 02 · 122
 - 03 · 50
 - 03.5 · 100
 - 04 · 40
@@ -45,14 +45,14 @@ Además hay 15 itinerarios instrumentales con 150 temas auxiliares en Dominio mu
 - intercambio modal — 01 teoría · 68, 01 · 12, 10 · 108
 - notas de paso y cromatismo — 01 teoría · 69, 01 · 13
 - pregunta y respuesta — 01 teoría · 72, 01 · 15, 02 · 19
-- contramelodia y pedal — 01 teoría · 73, 01 · 16, 02 · 34
+- contramelodia y pedal — 01 teoría · 73, 01 · 16, 02 · 43
 - sincopa — 01 teoría · 74, 10 · 64
 - swing y acentos — 01 teoría · 76, 01 · 19
 - microtiming — 01 teoría · 77, 10 · 66
 - ghost notes — 01 teoría · 78, 10 · 67
 - fraseo de 4 8 16 y 32 compases — 01 teoría · 87, 01 · 23
-- aumentacion y disminucion — 01 teoría · 128, 02 · 28
-- desplazamiento metrico — 01 teoría · 135, 02 · 65, 10 · 117
+- aumentacion y disminucion — 01 teoría · 128, 02 · 37
+- desplazamiento metrico — 01 teoría · 135, 02 · 82, 10 · 117
 - compresion — 03.5 · 45, 10 · 142
 - saturacion y armonicos — 05 · 11, 06 · 14
 - compresion multibanda — 05 · 20, 06 · 19

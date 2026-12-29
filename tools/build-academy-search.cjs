@@ -23,9 +23,10 @@ for(const [levelId,examples] of Object.entries(plans)){
 }
 for(const [c,code] of ['01','02','03','03.5','04','05','06','07','08','09'].entries()){
  const src=read('academy-'+code+'.js').split('window.vdCourse(')[1];
- JSON.parse(src.slice(0,src.lastIndexOf(']);')+1)).forEach((l,i)=>{
+ const data=JSON.parse(src.slice(0,src.lastIndexOf(']);')+1));
+ (c===1?w.vdDecisions.composition(data):data).forEach((l,i)=>{
   const prefix=['','','arr:','sound:','prod:','mix:','master:'][c];
-  add(c,i,l.title,c?l.level:'BBBIIIIAAIIAIBBIBIIAIASS'[i],i+1,[l.goal,l.why,l.detail,l.listen,l.task,l.challenge],c===1?i+1:prefix&&prefix+(i+1));
+  add(c,i,l.title,c?l.level:'BBBIIIIAAIIAIBBIBIIAIASS'[i],l.number||i+1,[l.goal,l.why,l.detail,l.listen,l.task,l.challenge],c===1?l.study:prefix&&prefix+(i+1));
  });
 }
 const mastery=read('academy10/course.html');

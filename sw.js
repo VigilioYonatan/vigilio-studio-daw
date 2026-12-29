@@ -1,6 +1,6 @@
 /* Offline assets and user-approved updates for Vigilio DAW */
 const CACHE_PREFIX = 'vigilio-studio-';
-const VERSION = 319;
+const VERSION = 320;
 const CACHE_NAME = CACHE_PREFIX + 'v' + VERSION;
 const STATE_CACHE = CACHE_PREFIX + 'installation';
 const STATE_URL = new URL('./.vigilio-installation', self.registration.scope).href;
@@ -31,7 +31,7 @@ const WOODWINDS_URL = new URL('./vigilio-woodwinds.js', APP_URL).href;
 const BRASS_URL = new URL('./vigilio-brass.js', APP_URL).href;
 const NATIVE_BANK_URL = new URL("./vigilio-native-bank.js", self.registration.scope).href;
 // Optional lessons join this release only after the user opens them.
-const LESSONS = new Set(['theory.html','academy-decisions.js','academy-lab.js','academy-01.js','academy-02.js','academy-03.js','academy-03.5.js','academy-04.js','academy-05.js','academy-06.js','academy-07.js','academy-08.js','academy-09.js','academy10/course.html','academy10/recap.js','academy10/practice.js','academy10/practice.css'].map(file=>new URL(file,APP_URL).href));
+const LESSONS = new Set(['theory.html','academy-decisions.js','academy-brief.js','academy-pulse.js','academy-loop.js','academy-onenote.js','academy-lab.js','academy-01.js','academy-02.js','academy-03.js','academy-03.5.js','academy-04.js','academy-05.js','academy-06.js','academy-07.js','academy-08.js','academy-09.js','academy10/course.html','academy10/recap.js','academy10/practice.js','academy10/practice.css'].map(file=>new URL(file,APP_URL).href));
 const EXTRA = new Map(['Runtime','guide','export','record'].map(k=>[new URL('vigilio-'+k.toLowerCase()+'.js',APP_URL).href,k]));
 const CODECS=new Map(Object.entries({
   "assets/codecs/lame-1.2.7.js": "0be202ec162aa3042d5c5c4e6288ad326cff8cec7312c2894a0a91ad2f9aeda1",
@@ -67,7 +67,7 @@ async function verifyAsset(url, response, version) {
     const digest=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer());
     return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')===CODECS.get(url);
   }
-  if (/\/academy(?:-lab|-decisions|-search(?:-data)?|-0(?:[1-9]|3\.5))?\.js$/.test(url)) return (await response.clone().text()).startsWith('/* Academy v'+version+' */');
+  if (/\/academy(?:-lab|-decisions|-brief|-pulse|-loop|-onenote|-search(?:-data)?|-0(?:[1-9]|3\.5))?\.js$/.test(url)) return (await response.clone().text()).startsWith('/* Academy v'+version+' */');
   if (url.endsWith('/theory.html') || url.includes('/academy10/')) return (await response.clone().text()).startsWith((url.endsWith('.html')?'<!--':'/*')+' Academy v'+version+' ');
   if (url === APP_URL) return matchesRelease(response, version);
   if (EXTRA.has(url)) return (await response.clone().text()).startsWith('/* Vigilio '+EXTRA.get(url)+' v'+version+' */');

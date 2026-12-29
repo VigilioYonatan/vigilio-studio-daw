@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vigilio Academy · Videos educativos"
+  short_description: "Clases de 2 a 3 minutos con voz y ejemplos A/B"
+  default_prompt: "Usa $vigilio-academy-video para crear una clase de 2 a 3 minutos con voz dinámica en español, ejemplos de Vigilio y una práctica resuelta, sin promoción."

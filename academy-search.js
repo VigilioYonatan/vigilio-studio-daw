@@ -1,4 +1,4 @@
-/* Academy v319 */
+/* Academy v320 */
 (()=>{
 'use strict';
 const worker=typeof document==='undefined';
