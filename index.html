@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v323">
+<meta name="vigilio-release" content="v324">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -10163,7 +10163,7 @@ function lfoPhaseAt(idx,p,t){
  let ph=rawPh%1; if(ph<0)ph+=1;
  return {td,ph,done:false,inactive:false};
 }
-function lfoSample(idx,p,t){
+function lfoSample(idx,p,t,depth){
  const pfx=idx===1?'lfo':'lfo'+idx, st=lfoPhaseAt(idx,p,t);
  if(st.inactive||st.done)return 0;
  const ph=st.ph, shape=p[pfx+'Shape']??0;
@@ -10176,7 +10176,7 @@ function lfoSample(idx,p,t){
  const sm=(p[pfx+'Smooth']||0)/100;
  if(sm>0)z=z*(1-sm*0.65)+Math.sin(ph*2*Math.PI)*(sm*0.65);
  const rise=(p[pfx+'Rise']||0)/1000, envR=rise>0.001?clamp(st.td/rise,0,1):1;
- return z*envR*((p[pfx+'Depth']??50)/100);
+ return z*envR*((depth??p[pfx+'Depth']??50)/100);
 }/* S2PAR_LFO_END */
 const s2ClipIrCaches=new WeakMap();
 function serumReverbImpulse(ctx,patch,reuse){
@@ -10500,7 +10500,7 @@ function graphFor(c,p,chainOverride=null,clipOptions=null){
   cd=c.createDelay(.06), cw=c.createGain(), cl=c.createOscillator(), cg=c.createGain();
   cd.delayTime.value=.018; cl.frequency.value=.7; cg.gain.value=.005; cl.connect(cg).connect(cd.delayTime);
   cw.gain.value=(p.fxChorusOn??1)?(p.chorus||0)/100*.5:0;
-  chorusWet=wetPath('CHORUS',cw.gain.value), chorusStarted=chorusWet&&(!clipOptions||cw.gain.value>0);
+  chorusWet=wetPath('CHORUS',cw.gain.value,clipOptions?.automatesChorus), chorusStarted=chorusWet&&(!clipOptions||cw.gain.value>0||clipOptions.automatesChorus);
   if(chorusStarted)startFxOsc(cl);
   chIn.connect(chOut);
   if(chorusWet)chIn.connect(cd).connect(cw).connect(chOut);
@@ -10562,6 +10562,7 @@ function graphFor(c,p,chainOverride=null,clipOptions=null){
   };
   result.detachMeters=meter?.dispose;
   result.dispose=()=>{
+   result.off=true;
    meter?.dispose();parallel?.dispose();
    if(bodeStarted)try{bOsc.stop();bodeQuadrature?.sin.stop();}catch{}
    if(chorusStarted)try{cl.stop();}catch{}
@@ -10592,6 +10593,7 @@ function evalRouteSourceRaw(src,p,t,velocity,noteMidi=60){
  }
  if(src==='LFO'||src==='LFO1')return lfoSample(1,p,t);
  if(/^LFO[2-6]$/.test(src))return lfoSample(+src[3],p,t);
+ if(p.lab?.mseg?.[src]?.on)return lab.msegAt(p.lab.mseg[src],t);
  if(src==='ENV2')return envVal(t,p.e2a,p.e2d,p.e2s,p.e2r,Infinity,p.e2hold||0);
  if(src==='ENV3')return envVal(t,p.e3a??10,p.e3d??450,p.e3s??35,p.e3r??180,Infinity,p.e3hold??0);
  if(src==='ENV4')return envVal(t,p.e4a??15,p.e4d??600,p.e4s??50,p.e4r??240,Infinity,p.e4hold??0);
@@ -10617,7 +10619,10 @@ function modValue(k,p,rt,t,velocity,noteMidi=60){
  for(const r of rt){
   if(!r||r[1]!==k||r[4])continue;
   const src=r[0], amount=r[2]||0, remapPts=r[3];
-  let z=evalRouteSourceRaw(src,p,t,velocity,noteMidi);
+  // Depth is evaluated once from the unmodulated sources, including self routes.
+  let z=k!=='lfoDepth'&&(src==='LFO'||src==='LFO1')&&rt.some(x=>x?.[1]==='lfoDepth'&&!x[4]&&x[2])
+   ?lfoSample(1,p,t,modValue('lfoDepth',p,rt,t,velocity,noteMidi))
+   :evalRouteSourceRaw(src,p,t,velocity,noteMidi);
   z=applyRouteRemap(src,z,remapPts);
   v+=z*amount/100*(D[k].max-D[k].min);
  }
@@ -10680,6 +10685,10 @@ function compileVoiceAutomation(routes,flags={}){
   if(!routesByTarget.has(r[1]))routesByTarget.set(r[1],[]);
   routesByTarget.get(r[1]).push(r);
  }
+ const depths=routes.filter(r=>r?.[1]==='lfoDepth'&&!r[4]&&r[2]);
+ if(depths.length)for(const list of routesByTarget.values()){
+  if(list.some(r=>r[0]==='LFO'||r[0]==='LFO1'))list.push(...depths);
+ }
  return {targets,routesByTarget,pitchBend,external,dynamic,hasAny:targets.size>0||pitchBend};
 }
 // Audio-rate modulation uses native, voice-local control signals (independent of UI timers).
@@ -10726,7 +10735,10 @@ function nativeMatrix(c,v,p,rt){
   }else{
    const k='e'+id[3],peak=t+Math.max(.001,p[k+'a']/1000);
    const hold=peak+(p[k+'hold']||0)/1000;
-   src=constant(0);src.offset.setValueAtTime(0,t);
+   src=constant(0);
+   const multi=p.lab?.mseg?.[id];
+   if(multi?.on){lab.scheduleMseg(src.offset,multi,t);osc.set(id,src);return src;}
+   src.offset.setValueAtTime(0,t);
    src.offset.linearRampToValueAtTime(1,peak);
    if(hold>peak)src.offset.setValueAtTime(1,hold);
    src.offset.linearRampToValueAtTime(p[k+'s']/100,hold+Math.max(.001,p[k+'d']/1000));
@@ -10871,7 +10883,7 @@ function releaseCurve(x){
 function scheduleVoiceAutomation(c,v,basePatch,routes,t0,dur,evalAtFn,flags={},plan=compileVoiceAutomation(routes,flags)){
  if(!v||!evalAtFn||!plan.hasAny||!Number.isFinite(dur)||dur<=0.01)return;
  const {targets,routesByTarget,pitchBend,external,dynamic}=plan;
- if(basePatch.matrixDetail===2&&dynamic&&!plan.held&&!external&&!basePatch._tempoBeats&&!v.cv){
+ if(basePatch.matrixDetail===2&&dynamic&&!plan.held&&!external&&!basePatch._tempoBeats&&!v.cv&&!routes.some(r=>r?.[1]==='lfoDepth'&&r[2]&&!r[4])){
   v.cv=nativeMatrix(c,v,v.p,routes);
  }
  const noRoutes=[];
@@ -10886,6 +10898,7 @@ function scheduleVoiceAutomation(c,v,basePatch,routes,t0,dur,evalAtFn,flags={},p
   grid=clamp(1/(fastest*(fine?16:8)),fine?.0025:.005,.025);
   for(const r of routes){
    if(r[4]||!targets.has(r[1])||!/^ENV[234]$/.test(r[0]))continue;
+   if(basePatch.lab?.mseg?.[r[0]]?.on){grid=Math.min(grid,.0025);continue;}
    const k='e'+r[0][3];
    grid=Math.min(grid,clamp(Math.min(basePatch[k+'a']||1,basePatch[k+'d']||10)/3000,.003,.025));
   }
@@ -11120,12 +11133,26 @@ function scheduleVoiceAutomation(c,v,basePatch,routes,t0,dur,evalAtFn,flags={},p
 function scheduleGraphAutomation(c,sg,basePatch,routes,t0,dur,evalAtFn,flags={}){
  if(!sg||!evalAtFn||dur<=0.01)return;
  const rts=Array.isArray(routes)?routes:[];
- const mHit=dst=>flags[dst]||[1,2,3,4,5,6,7,8].some(mi=>flags['macro'+mi]&&rts.some(r=>!r[4]&&r[0]==='M'+mi&&r[1]===dst))||(!!flags.modWheel&&rts.some(r=>!r[4]&&r[0]==='MW'&&r[1]===dst));
+ const mHit=dst=>flags[dst]||rts.some(r=>r&&!r[4]&&r[2]&&r[1]===dst);
+ const nDrive=mHit('dist'),nFreq=mHit('distFreq'),nChorus=mHit('chorus'),nFeedback=mHit('feedback'),nComp=mHit('comp');
+ let shapeStamp;
  const nRev=mHit('reverb'), nDel=mHit('delay'), nTime=mHit('delayTime'), nEq=mHit('eq'), nDist=mHit('distMix');
- const nBode=key=>mHit(key)||rts.some(r=>!r[4]&&r[1]===key&&r[2]);
- const nMix=nBode('bodeMix'),nShift=nBode('bodeShift');
- if(!nRev&&!nDel&&!nTime&&!nEq&&!nDist&&!nMix&&!nShift)return;
- const ts=__s2StepGrid(t0,dur,32768,flags.modHz?clamp(1/(16*flags.modHz),.003,.02):.025);
+ const nMix=mHit('bodeMix'),nShift=mHit('bodeShift');
+ if(!nRev&&!nDel&&!nTime&&!nEq&&!nDist&&!nMix&&!nShift&&!nChorus&&!nFeedback&&!nDrive&&!nFreq&&!nComp)return;
+ let step=flags.modHz?clamp(1/(16*flags.modHz),.003,.02):.025;
+ for(const r of rts){
+  if(!r||r[4]||!r[2]||VOICE_AUTO_TARGET_SET.has(r[1]))continue;
+  if(/^LFO/.test(r[0]))step=Math.min(step,1/(16*lfoEffHz(+r[0].slice(3)||1,basePatch)));
+  if(/^ENV/.test(r[0])||lab.rhythmic(r[0]))step=Math.min(step,.005);
+ }
+ const ts=__s2StepGrid(t0,dur,32768,Math.max(.003,step));
+ // Only WaveShaper curves and the multiband circuit need discrete updates.
+ const discrete=(fn,ti,idx)=>{
+  if(!idx){fn();return;}
+  if(c.startRendering){
+   if(ti<c.length/c.sampleRate-128/c.sampleRate)(c.__s2AutoQueue??=[]).push({t:ti,fn});
+  }else (c.__s2LiveAutoQueue??=[]).push({at:ti,fn,voice:sg});
+ };
  ts.forEach((ti,idx)=>{
   const res=evalAtFn(ti)||{}, ep={...basePatch,...(res.patch||{})}, el=Math.max(0,ti-t0);
   const sr=(pm,val)=>{if(!pm)return;try{if(idx===0)pm.setValueAtTime(val,ti);else pm.linearRampToValueAtTime(val,ti);}catch{}};
@@ -11151,7 +11178,33 @@ function scheduleGraphAutomation(c,sg,basePatch,routes,t0,dur,evalAtFn,flags={})
   }
   if(nDel&&sg.wet&&ep.fxDelayOn!==0)sr(sg.wet.gain,clamp(modValue('delay',ep,rts,el,100,60)/100*0.6,0,1));
   if(nEq&&sg.eq&&ep.fxEqOn!==0)sr(sg.eq.gain,modValue('eq',ep,rts,el,100,60));
-  if(nDist&&sg.dWet&&ep.fxDistOn!==0){const dm=clamp(modValue('distMix',ep,rts,el,100,60)/100,0,1);sr(sg.dWet.gain,dm);sr(sg.dDry.gain,1-dm);}
+  const val=key=>modValue(key,ep,rts,el,100,60);
+  if(nChorus&&sg.cw&&ep.fxChorusOn!==0)sr(sg.cw.gain,val('chorus')*.005);
+  if(nFeedback&&sg.fb&&ep.fxDelayOn!==0){
+   const gain=clamp(val('feedback')*.01,0,.85);
+   sr(sg.fb.gain,gain);sr(sg.fbR.gain,gain);
+  }
+  if(nComp&&sg.comp&&ep.fxCompOn){
+   const amount=val('comp');
+   if(sg.comp3b)discrete(()=>sg.comp3b.setAmount(amount),ti,idx);
+   else{sr(sg.comp.threshold,-amount*(ep.compMB?.52:.4));sr(sg.comp.ratio,1+amount*(ep.compMB?.14:.09));}
+  }
+  if(nFreq&&sg.dPre&&ep.fxDistOn!==0){
+   const hz=clamp(val('distFreq'),40,16000);
+   sr(sg.dPre.frequency,hz);sr(sg.dPost.frequency,hz);
+  }
+  if((nDrive||nDist)&&sg.dWet&&ep.fxDistOn!==0){
+   const amt=val('dist'),dm=amt>.1?clamp(val('distMix')/100,0,1):0;
+   sr(sg.dWet.gain,dm);sr(sg.dDry.gain,1-dm);
+   if(nDrive&&amt!==shapeStamp){
+    shapeStamp=amt;
+    const type=ep.distType||0,stack=ep.distStack||1;
+    discrete(()=>{
+     const shape=curve(amt>.1?amt/100:0,type,stack);
+     if(sg.appliedDistCurve!==shape)sg.dist.curve=sg.appliedDistCurve=shape;
+    },ti,idx);
+   }
+  }
  });
 }
 function voiceCost(){
@@ -11263,7 +11316,19 @@ const patchModules={
 const patchCvTarget=type=>['lowpass','highpass','bandpass','notch','allpass'].includes(type)?'Corte':
  ['sine','triangle','sawtooth','square','fm','pm'].includes(type)?'Frecuencia':type==='pan'?'Pan':type==='delay'?'Tiempo':'Amplitud';
 const patchKeys=s=>[...(['sine','triangle','sawtooth','square'].includes(s.type)?[]:['fm','pm'].includes(s.type)?['b']:['ring','mix'].includes(s.type)?['a','b']:['a']),...(s.cv?['cv']:[])];
-const patchPorts=['IN','A','B','C','SUB','NOISE','F1','F2'];
+const patchPorts=['IN','A','B','C','SUB','NOISE','F1','F2','OP1','OP2','OP3','OP4','OP5','OP6'];
+function operatorTaps(rack){
+ const seen=new Set(),taps=[];
+ function visit(port){
+  if(seen.has(port))return;
+  seen.add(port);
+  if(/^OP[1-6]$/.test(port)){taps.push(Number(port[2])-1);return}
+  const slot=rack.slots[Number(port)-1];
+  if(slot)for(const key of patchKeys(slot))if(key!=='cv'||slot.depth)visit(slot[key]);
+ }
+ visit(String(rack.slots.length));
+ return taps;
+}
 function readModPatch(raw){
  if(!raw||!Array.isArray(raw.slots)||!raw.slots.length||raw.slots.length>maxPatchSlots)return null;
  const ports=patchPorts.slice(),slots=[];
@@ -11290,7 +11355,7 @@ function connectModPatch(c,rack,inputs,t,n,bend,amp,os,nodes,filterFrames=0,prec
   const s=rack.slots[Number(port)-1];
   if(need.has(port))return;
   if(!s){
-   if(rawLag&&inputs[port]&&['A','B','C','SUB','NOISE'].includes(port)){
+   if(rawLag&&inputs[port]&&(['A','B','C','SUB','NOISE'].includes(port)||/^OP[1-6]$/.test(port))){
     inputs[port]=vdPhase.align(c,inputs[port],rawLag,nodes);need.add(port);
    }
    return;
@@ -11738,7 +11803,9 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
   os.push(src);nodes.push(gn);sub={src,gn,direct,directAmp};
  }
  if(p.noiseOn&&oscMapInRange(p,'noise',n,vel))noise=startNoise(c,g,p,n,t,dest,os,nodes,autoTargets);
- const operators=p.lab?.ops?.on?lab.runOps(c,p,n,t,pb0,dest,os,nodes,phasePair):null;
+ const taps=rack&&p.lab?.ops?.on?operatorTaps(rack):[];
+ const operators=p.lab?.ops?.on?lab.runOps(c,p,n,t,pb0,dest,os,nodes,phasePair,taps):null;
+ for(const i of taps)ports['OP'+(i+1)]=operators.ops[i].amp;
  let patchOsc=operators?operators.ops.filter(Boolean).map(op=>op.src):[];
  if(modal?.on&&modal.level){
   const target=dest(modal.route);
@@ -11764,7 +11831,9 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
  let sends=g.parallel?.connect(sums,gates),unlisten=g.listen?.(banks);
  if(sub?.directAmp)voiceEnvelope.push(sub.directAmp.gain);
  if(noise?.directAmp)voiceEnvelope.push(noise.directAmp.gain);
+ const multiAmp=!legatoSkip&&p.lab?.mseg?.ENV1;
  for(const gain of voiceEnvelope){
+  if(multiAmp?.on){lab.scheduleMseg(gain,multiAmp,t,strength);continue;}
   gain.setValueAtTime(legatoSkip?su*strength:0,t);
   if(!legatoSkip){
    gain.linearRampToValueAtTime(strength,t+A);
@@ -11898,7 +11967,7 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
   }
   // Interpolate fast held-note modulation on AudioParams between UI ticks.
   if(!Number.isFinite(dur)&&rroutes.some(r=>!r[4]&&(lab.rhythmic(r[0])||/^LFO/.test(r[0])&&lfoEffHz(+r[0].slice(3)||1,pp)>=5))){
-   const fast=rroutes.filter(r=>/^(?:[ABC](?:level|blend|pan|width)|F[12](?:cut|res|pan|level|mix)|noise(?:Pitch|Pan|Level|Width|Color)|subLevel|bModADepth)$/.test(r[1]));
+   const fast=rroutes.filter(r=>/^(?:lfoDepth|[ABC](?:level|blend|pan|width)|F[12](?:cut|res|pan|level|mix)|noise(?:Pitch|Pan|Level|Width|Color)|subLevel|bModADepth)$/.test(r[1]));
    const plan=compileVoiceAutomation(fast);
    if(plan.dynamic){
     v.heldParams??=new Set();
@@ -11931,6 +12000,7 @@ function voice(c,g,p,rt,n,vel,t,dur=Infinity,prev=n,legatoSkip=false,autoTargets
   // Match the scheduled minimum attack/decay even for a very short gate.
   const level=strength*(legatoSkip?su:envVal(Math.max(0,at-t),A*1000,de*1000,su*100,rr*1000,Infinity,H*1000));
   for(const gain of voiceEnvelope){
+   if(multiAmp?.on){lab.releaseMseg(gain,multiAmp,t,at,strength,rr);continue;}
    gain.cancelScheduledValues(at);
    gain.linearRampToValueAtTime(level,at);
    gain.linearRampToValueAtTime(0,at+rr);
@@ -12036,7 +12106,8 @@ function noteOn(n,vel=100,key=n){
    let victim,lowest=Infinity;
    for(const [k,v] of voices){
     const p=v.p,elapsed=Math.max(0,ctx.currentTime-v.t);
-    const strength=v.vel*envVal(elapsed,p.attack,p.decay,p.sustain,p.release,Infinity,p.hold);
+    const env=v.p.lab?.mseg?.ENV1;
+    const strength=v.vel*(env?.on?lab.msegAt(env,elapsed):envVal(elapsed,p.attack,p.decay,p.sustain,p.release,Infinity,p.hold));
     const score=elapsed<.015?128+v.vel:strength;
     if(score<lowest){victim=k;lowest=score;}
    }
@@ -12462,6 +12533,11 @@ function _s2EnvGeom(ec,w,h,ea,eh,ed,es,er){
   R:{x:xR,y:yBot,lbl:'R'}
  }};
 }
+function activeMseg(ei){
+ const env=patch.lab?.mseg?.['ENV'+ei];
+ return env?.on?env:null;
+}
+const msegSpan=env=>Math.max(.1,env.points.at(-1)[0]*.00115);
 function _s2EnsureEnvBg(ec){
  if(!ec)return null;
  const ei=s2State.envTab, pfx=ei===1?'':('e'+ei);
@@ -12471,7 +12547,8 @@ function _s2EnsureEnvBg(ec){
  if(!_s2BgCache.envCv)_s2BgCache.envCv=document.createElement('canvas');
  const bg=_s2BgCache.envCv;
  const geom=_s2EnvGeom(ec,w,h,ea,eh,ed,es,er);
- if(_s2BgCache.envSig!==sig||bg.width!==ec.width||bg.height!==ec.height){
+ const env=activeMseg(ei),span=env?msegSpan(env):3.2;
+ if(_s2BgCache.envMulti!==env||_s2BgCache.envSig!==sig||bg.width!==ec.width||bg.height!==ec.height){
   bg.width=ec.width; bg.height=ec.height;
   const g=_eh.g; g.lineJoin='round'; g.lineCap='round';
   g.fillStyle=__sv('input-bg'); g.fillRect(0,0,w,h);
@@ -12484,23 +12561,25 @@ function _s2EnsureEnvBg(ec){
   }
   g.strokeStyle=__sv('hl2'); g.lineWidth=2.1; g.beginPath();
   for(let x=0;x<w;x++){
-   const ev=envVal((x/Math.max(1,w-1))*3.2,ea,ed,es,er,2.2,eh);
+   const ev=env?lab.msegAt(env,x*span/Math.max(1,w-1)):envVal((x/Math.max(1,w-1))*3.2,ea,ed,es,er,2.2,eh);
    const py=(h-6)-clamp(ev,0,1)*(h-12);
    x?g.lineTo(x,py):g.moveTo(x,py);
   }
   g.stroke();
-  for(const [k,pt] of Object.entries(geom.pts)){
+  for(const pt of env?env.points.map(([t,v])=>({x:w*t*.001/span,y:h-6-v*(h-12)})):Object.values(geom.pts)){
    g.fillStyle=__sv('app'); g.beginPath(); g.arc(pt.x,pt.y,4.4,0,Math.PI*2); g.fill();
    g.strokeStyle=__sv('hl'); g.lineWidth=1.6; g.stroke();
   }
   g.fillStyle=__sv('muted'); g.font='700 8px ui-monospace,monospace';
-  g.fillText('0.5s',(0.5/3.2)*w+2,h-3); g.fillText('1.5s',(1.5/3.2)*w+2,h-3); g.fillText('2.5s',(2.5/3.2)*w+2,h-3);
+  if(env)g.fillText(Math.round(span*1000)+' ms',w-55,h-3);
+  else {g.fillText('0.5s',(0.5/3.2)*w+2,h-3); g.fillText('1.5s',(1.5/3.2)*w+2,h-3); g.fillText('2.5s',(2.5/3.2)*w+2,h-3);}
+  _s2BgCache.envMulti=env;
   const bCtx=bg.getContext('2d'); bCtx.setTransform(1,0,0,1,0,0); bCtx.clearRect(0,0,bg.width,bg.height); bCtx.drawImage(ec,0,0);
   _s2BgCache.envSig=sig;
  }else{
   const g=_eh.g; g.save(); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,ec.width,ec.height); g.drawImage(bg,0,0); g.restore();
  }
- return {g:_eh.g,w,h,ea,eh,ed,es,er,geom};
+ return {g:_eh.g,w,h,ea,eh,ed,es,er,geom,env,span};
 }
 function _s2RenderLfoCanvasWithOverlay(lc,stv){
  if(!lc)return;
@@ -12606,8 +12685,8 @@ function updateLiveModVisuals(snapOverride=null){
  if(ec&&ec.offsetParent!==null){
   const info=_s2EnsureEnvBg(ec);
   if(info&&stv.firstV){
-   const ep=clamp(stv.el/3.2,0,0.99);
-   const ev=envVal(stv.el,info.ea,info.ed,info.es,info.er,2.2,info.eh);
+   const ep=clamp(stv.el/info.span,0,0.99);
+   const ev=info.env?lab.msegAt(info.env,stv.el):envVal(stv.el,info.ea,info.ed,info.es,info.er,2.2,info.eh);
    const py=(info.h-6)-clamp(ev,0,1)*(info.h-12);
    info.g.strokeStyle=__sv('amber'); info.g.lineWidth=1.2; info.g.beginPath(); info.g.moveTo(ep*info.w,2); info.g.lineTo(ep*info.w,info.h-2); info.g.stroke();
    info.g.fillStyle=__sv('amber'); info.g.beginPath(); info.g.arc(ep*info.w,py,3.8,0,Math.PI*2); info.g.fill();
@@ -12658,7 +12737,7 @@ if(!window.__s2FltUiBound){window.__s2FltUiBound=1;
  }
  function target(e){
   const kn=document.elementFromPoint(e.clientX,e.clientY)?.closest('#vdSerumHost .knob[data-mod-dest="1"]');
-  return kn&&kn.dataset.knob!=='lfoDepth'&&modDest.includes(kn.dataset.knob)?kn:null;
+  return kn&&modDest.includes(kn.dataset.knob)?kn:null;
  }
  function cancel(){
   if(!drag)return;
@@ -12733,6 +12812,7 @@ function buildModBottom(){
   </div>
   <div class="darkmodule">
    <div class="s2-mtabs">${[1,2,3,4].map(n=>`<button type="button" class="s2-mtab ${ei===n?'active':''}" data-envtab="${n}" ${n===1?'title="ENV 1 controla el volumen. Arrastra ENV 2–4 para modular otras perillas."':''} ${n>=2?`data-modsrc="ENV${n}" title="Clic para ver ENV ${n} · Arrastra hacia una perilla"`:''}>ENV ${n}</button>`).join('')}${ei>=2?`<span class="s2-moddrag" data-modsrc="ENV${ei}" style="margin-left:auto" title="Arrastra a una perilla">⠿ ENV ${ei}</span>`:''}</div>
+   <button type="button" class="s2-actbtn" data-openlab="mseg" data-multienv="ENV${ei}">${patch.lab?.mseg?.['ENV'+ei]?.on?'MSEG activo · editar curva':'MSEG · editar puntos'}</button>
    ${disp('envActiveDisplay')}
    <div class="s2-envread" id="s3s_s2EnvRead">—</div>
    <div class="s2-knobs5">${knobs(ek)}</div>
@@ -12803,6 +12883,7 @@ function buildModBottom(){
   ec.__envDragWired=true;
   let dragH=null;
   ec.addEventListener('pointerdown',e=>{
+   if(activeMseg(s2State.envTab)){ma.querySelector('[data-openlab="mseg"]').click();return;}
    const curEi=s2State.envTab, curPfx=curEi===1?'':('e'+curEi);
    const [ea,eh,ed,es,er]=curEi===1?[patch.attack,patch.hold||0,patch.decay,patch.sustain,patch.release]:[patch[curPfx+'a'],patch[curPfx+'hold']||0,patch[curPfx+'d'],patch[curPfx+'s'],patch[curPfx+'r']];
    const rect=ec.getBoundingClientRect(); if(!rect.width||!rect.height)return;
@@ -13300,7 +13381,7 @@ function mountPatchBay(mp){
   };return el;
  };
  const path=rack.slots.map((s,i)=>'#'+(i+1)+' '+patchModules[s.type][0]).join(' · ');
- ui.innerHTML='<summary>Modular · '+rack.slots.length+'/'+maxPatchSlots+' · '+(rack.on?'ON':'OFF')+(path?' · '+path:'')+'</summary><p>IN recibe la mezcla de la voz. Elige una fuente o un módulo anterior. El último módulo sale a ENV 1. CV usa audio de la misma voz a frecuencia de muestreo. Las rutas verdes indican modulación. Toca otra nota tras editar.</p>';
+ ui.innerHTML='<summary>Modular · '+rack.slots.length+'/'+maxPatchSlots+' · '+(rack.on?'ON':'OFF')+(path?' · '+path:'')+'</summary><p>IN recibe la mezcla de la voz. OP1–6 toman cada operador después de su envolvente, antes de Out. Activa el motor en Lab → Operadores. Elige una fuente o un módulo anterior. El último módulo sale a ENV 1. CV usa audio de la misma voz a frecuencia de muestreo. Las rutas verdes indican modulación. Toca otra nota tras editar.</p>';
  const field=(text,el)=>{
   const label=document.createElement('label');label.append(text,el);return label;
  };
@@ -13309,6 +13390,11 @@ function mountPatchBay(mp){
  const enable=btn(rack.on?'ON':'OFF',()=>{rack.on=!rack.on;commit()},!rack.slots.length);
  enable.setAttribute('aria-pressed',String(rack.on));enable.setAttribute('aria-label','Activar modular');
  top.append(enable,field('Mezcla %',number('Mezcla modular',0,100,rack.mix,x=>rack.mix=x)));
+ const opEditor=btn('Matriz FM · OP1–6',()=>lab.open(synthLabBridge,'ops'));
+ top.append(opEditor);
+ if(rack.on&&!patch.lab?.ops?.on&&operatorTaps(rack).length){
+  const warning=document.createElement('p');warning.textContent='El motor de operadores está apagado. Abre Matriz FM y activa el motor para escuchar estas conexiones.';ui.append(warning);
+ }
  const storage='vd.synth.modular.v1';
  const saved=()=>{try{return readModPatch(JSON.parse(localStorage.getItem(storage)))}catch{return null}};
  const remember=btn('Guardar red',()=>{
@@ -13617,7 +13703,9 @@ function refresh(){
  if(er){
   const pfx=ei===1?'':('e'+ei);
   const [a,h,d,s,r]=ei===1?[patch.attack,patch.hold||0,patch.decay,patch.sustain,patch.release]:[patch[pfx+'a'],patch[pfx+'hold']||0,patch[pfx+'d'],patch[pfx+'s'],patch[pfx+'r']];
-  er.textContent=`ATK ${a} ms · HOLD ${h} ms · DEC ${d} ms · SUS ${s} % · REL ${r} ms`;
+  const env=activeMseg(ei),btn=$('modArea')?.querySelector('[data-openlab="mseg"]');
+  if(btn)btn.textContent=env?'MSEG activo · editar curva':'MSEG · editar puntos';
+  er.textContent=env?`MSEG · ${env.points.length} puntos · ${env.points.at(-1)[0]} ms · ADSR en pausa${ei===1?' · REL '+r+' ms':''}`:`ATK ${a} ms · HOLD ${h} ms · DEC ${d} ms · SUS ${s} % · REL ${r} ms`;
  }
  const meta=$('presetMeta');
  if(meta&&rows[lesson])meta.textContent=`${rows[lesson].title} · Vigilio Synth`;
@@ -13966,11 +14054,12 @@ function drawDisplays(){
 
  const ei=s2State.envTab, pfx=ei===1?'':('e'+ei);
  const [ea,eh,ed,es,er]=ei===1?[patch.attack,patch.hold||0,patch.decay,patch.sustain,patch.release]:[patch[pfx+'a'],patch[pfx+'hold']||0,patch[pfx+'d'],patch[pfx+'s'],patch[pfx+'r']];
- plot('envActiveDisplay',t=>envVal(t*3.2,ea,ed,es,er,2.2,eh)*1.75-.88,__sv('hl2'));
+ const multi=activeMseg(ei),span=multi?msegSpan(multi):3.2;
+ plot('envActiveDisplay',t=>(multi?lab.msegAt(multi,t*span):envVal(t*3.2,ea,ed,es,er,2.2,eh))*1.75-.88,__sv('hl2'));
  const ec=$('envActiveDisplay');
  if(ec&&stv.firstV){
-  const _eh=window.vdSyncCanvasHD(ec);if(_eh){const eg=_eh.g, ew=_eh.w, ehc=_eh.h, ep=clamp(stv.el/3.2,0,0.99);
-  const ev=envVal(stv.el,ea,ed,es,er,2.2,eh)*1.75-.88;
+  const _eh=window.vdSyncCanvasHD(ec);if(_eh){const eg=_eh.g, ew=_eh.w, ehc=_eh.h, ep=clamp(stv.el/span,0,0.99);
+  const ev=(multi?lab.msegAt(multi,stv.el):envVal(stv.el,ea,ed,es,er,2.2,eh))*1.75-.88;
   eg.fillStyle=__sv('amber'); eg.beginPath(); eg.arc(ep*ew,ehc/2-clamp(ev,-1.15,1.15)*(ehc/2-6),3.6,0,Math.PI*2); eg.fill();
  }}
 
@@ -14410,7 +14499,7 @@ document.querySelector('#s3s_lab').addEventListener('click',e=>{
  if(!b)return;
  const o=b.dataset.labosc||b.dataset.designosc||'A';
  if(b.dataset.designosc)closeOscDetail();
- lab.open(synthLabBridge,b.dataset.labosc?(patch[o+'mode']===5?'multi':'tone'):b.dataset.openlab,o,b.dataset.designosc?1:0);
+ lab.open(synthLabBridge,b.dataset.labosc?(patch[o+'mode']===5?'multi':'tone'):b.dataset.openlab,o,b.dataset.designosc?1:0,b.dataset.multienv);
 });
 build();keyboard();showLesson(0);
 window.s3SerumApi={
@@ -39763,9 +39852,10 @@ function collectSerumClipAuto(tr,cStart,cLen,patch,routes,project=P,trackId=tr?.
    if(move)flags.modHz=Math.min(60,mod.fastest);
   }
  }
- const bodeRoute=patch.fxBodeOn&&routes?.some(r=>r&&!r[4]&&r[2]&&['bodeMix','bodeShift'].includes(r[1]));
+ const graphRoute=routes?.some(r=>r&&!r[4]&&r[2]&&
+  /^(?:bodeMix|bodeShift|delay|delayTime|feedback|dist|distFreq|distMix|eq|chorus|comp|reverb)$/.test(r[1]));
  if(!activeFields.length){
-  return {hasAny:!!bodeRoute,flags,basePatch:{...patch},fingerprint:'',evalAtBar:()=>({patch:{},bendCents:0})};
+  return {hasAny:!!graphRoute,flags,basePatch:{...patch},fingerprint:'',evalAtBar:()=>({patch:{},bendCents:0})};
  }
  const evalAtBar=bar=>{
   const ov={}; let bendCents=0;
@@ -42405,12 +42495,11 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
    if(api&&api.voice&&api.graphFor){
     const routes=st.routes||[];
     const sAuto=collectSerumClipAuto(!offline&&UI.autoOff?null:tr,c.start,c.len,st.patch,routes,modProject,tr.id);
-    const graphAuto=dest=>!!sAuto.flags[dest]||sAuto.hasAny&&routes.some(([src,param,,,disabled])=>!disabled&&param===dest&&
-     ((/^M[1-8]$/.test(src)&&sAuto.flags['macro'+src[1]])||(src==='MW'&&sAuto.flags.modWheel)));
+    const graphAuto=dest=>!!sAuto.flags[dest]||routes.some(r=>r&&!r[4]&&r[2]&&r[1]===dest);
     const fxBodeAuto=sAuto.basePatch.fxBodeOn&&(graphAuto('bodeMix')||routes.some(r=>!r[4]&&r[1]==='bodeMix'&&r[2]));
     const clipOptions=(!offline||opts.offlineWindow||opts.freezeSynth)?{
      transport:true,meterTrack:tr.id,offlineWindow:!!opts.offlineWindow,destination:strip.inN,automatesReverb:graphAuto('reverb'),
-     automatesDelay:graphAuto('delay'),automatesDistortion:graphAuto('distMix'),automatesBode:!!fxBodeAuto
+     automatesDelay:graphAuto('delay'),automatesChorus:graphAuto('chorus'),automatesDistortion:graphAuto('distMix')||graphAuto('dist'),automatesBode:!!fxBodeAuto
     }:null;
     let sg=null, clipState=null;
     const ensureSerumGraph=()=>{

@@ -1,4 +1,4 @@
-/* Vigilio Synth Lab v323 */
+/* Vigilio Synth Lab v324 */
 (() => {
 'use strict';
 const max=(x,min,top,def=0)=>Number.isFinite(x)?Math.min(top,Math.max(min,x)):def;
@@ -19,6 +19,52 @@ function lane(x={}){
   }))};
 }
 const opWaves=['sine','triangle','sawtooth','square'];
+// Each point stores [time in ms, normalized level, curvature into this point].
+// Hold the last point until note-off. Release uses the existing tail budget.
+function readMseg(raw){
+ if(!Array.isArray(raw?.points)||raw.points.length<2||raw.points.length>32)return null;
+ const points=[];
+ for(const point of raw.points){
+  if(!Array.isArray(point)||point.length!==3||!point.every(Number.isFinite))return null;
+  const [t,y,k]=point;
+  if(!Number.isInteger(t)||t>16000||(points.length?t<=points.at(-1)[0]:t!==0||y!==0)||y<0||y>1||Math.abs(k)>1)return null;
+  points.push([t,y,k]);
+ }
+ return {on:!!raw.on,points,tail:max(raw.tail,-1,1)};
+}
+function bend(u,k){
+ return k===0?u:k>0?u**(1+4*k):1-(1-u)**(1-4*k);
+}
+function msegAt(env,seconds){
+ const x=Math.max(0,seconds*1000),pts=env.points;
+ for(let i=1;i<pts.length;i++){
+  const [end,y,k]=pts[i];
+  if(x>end)continue;
+  const [start,v]=pts[i-1];
+  return v+(y-v)*bend((x-start)/(end-start),k);
+ }
+ return pts.at(-1)[1];
+}
+// Piecewise ramps allow a note-off inside any segment without a discontinuity.
+function segment(param,t,a,end,b,k){
+ const steps=k?Math.min(48,Math.ceil((end-t)*8000),12+Math.ceil(36*Math.abs(k))):1;
+ for(let j=1;j<steps;j++)param.linearRampToValueAtTime(a+(b-a)*bend(j/steps,k),t+(end-t)*j/steps);
+ param.linearRampToValueAtTime(b,end);
+}
+function scheduleMseg(param,env,start,scale=1){
+ param.setValueAtTime(0,start);
+ let time=start,value=0;
+ for(let i=1;i<env.points.length;i++){
+  const [ms,y,k]=env.points[i],next=start+ms*.001;
+  segment(param,time,value,next,y*scale,k);time=next;value=y*scale;
+ }
+}
+function releaseMseg(param,env,start,at,scale,seconds){
+ const value=msegAt(env,at-start)*scale;
+ param.cancelScheduledValues(at);
+ param.linearRampToValueAtTime(value,at);
+ segment(param,at,value,at+seconds,0,env.tail);
+}
 function operators(x={}){
  return {on:!!x.on,gain:int(x.gain,0,100,55),route:int(x.route,0,2),
   voices:arr(6,i=>{
@@ -273,6 +319,10 @@ function clean(x){
  if(x.studio)y.studio=VigilioDesign.clean(x.studio);
  if(x.design)y.design=design(x.design);
  if(x.ops)y.ops=operators(x.ops);
+ if(x.mseg)for(const key of ['ENV1','ENV2','ENV3','ENV4','OP1','OP2','OP3','OP4','OP5','OP6']){
+  const env=readMseg(x.mseg[key]);
+  if(env)(y.mseg??={})[key]=env;
+ }
  for(const o of osc){
   if(x[o])y[o]=tone(x[o]);
   if(x[o+'zones'])y[o+'zones']=zones(x[o+'zones']);
@@ -360,14 +410,21 @@ function carrier(c,v,f,os,t){
  }
  return src;
 }
-function runOps(c,p,n,t,bend,dest,os,nodes,phasePair){
+function runOps(c,p,n,t,bend,dest,os,nodes,phasePair,taps=[]){
  const cfg=operators(p.lab.ops),used=new Set();
+ const active=[],incoming=arr(6,()=>[]),pmCount=new Uint8Array(6),ringCount=new Uint8Array(6);
+ cfg.links.forEach((link,j)=>{
+  if(!link.depth)return;
+  active.push(j);incoming[j%6].push(Math.floor(j/6));
+  if(link.mode===1)pmCount[j%6]++;
+  if(link.mode===2)ringCount[j%6]++;
+ });
  const visit=i=>{
   if(used.has(i))return;
   used.add(i);
-  for(let j=0;j<6;j++)if(cfg.links[j*6+i].depth)visit(j);
+  for(const j of incoming[i])visit(j);
  };
- cfg.voices.forEach((v,i)=>{if(v.out)visit(i)});
+ cfg.voices.forEach((v,i)=>{if(v.out||taps.includes(i))visit(i)});
  const add=x=>(nodes.push(x),x);
  const gain=value=>{const g=add(c.createGain());g.gain.value=value;return g};
  const out=gain(cfg.gain*.006),ops=[];
@@ -375,15 +432,19 @@ function runOps(c,p,n,t,bend,dest,os,nodes,phasePair){
  const input=arr(6,()=>[]);
  for(const i of used){
   const v=cfg.voices[i],f=440*2**((n-69+v.fine/100)/12)*v.ratio;
-  const amp=gain(0),ring=gain(1),pm=cfg.links.some((m,k)=>k%6===i&&m.mode===1&&m.depth)?gain(1):null;
+  const amp=gain(0),ring=ringCount[i]?gain(1):null,pm=pmCount[i]?gain(1):null;
   let src=carrier(c,v,f,os,t);
   if(pm)src=phasePair(c,src,v.phase,pm,t,os,nodes);
-  src.frequency.value=f;src.detune.value=bend;src.connect(ring).connect(amp);
+  src.frequency.value=f;src.detune.value=bend;if(ring)src.connect(ring).connect(amp);else src.connect(amp);
   const peak=t+Math.max(.0005,v.attack*.001),end=peak+v.decay*.001;
+  const env=p.lab.mseg?.['OP'+(i+1)];
+  if(env?.on)scheduleMseg(amp.gain,env,t,v.level*.01);
+  else{
   amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(v.level*.01,peak);
   amp.gain.linearRampToValueAtTime(v.level*v.sustain*.0001,end);
+  }
   if(v.out)amp.connect(gain(v.out*.01)).connect(out);
-  ops[i]={v,f,amp,ring,pm,src,peak,end};src.start(t);os.push(src);
+  ops[i]={v,f,amp,ring,pm,src,peak,end,env};src.start(t);os.push(src);
  }
  // Route only true cycles through a damped, bounded delay. Forward paths stay direct.
  function path(start,to,seen=new Set()){
@@ -391,7 +452,8 @@ function runOps(c,p,n,t,bend,dest,os,nodes,phasePair){
   if(seen.has(start))return false;
   seen.add(start);return input[start].some(prev=>path(prev,to,seen));
  }
- for(const [j,m] of cfg.links.entries()){
+ for(const j of active){
+  const m=cfg.links[j];
   const i=Math.floor(j/6),k=j%6,a=ops[i],b=ops[k];
   if(!m.depth||!a||!b)continue;
   let from=a.amp;
@@ -407,11 +469,12 @@ function runOps(c,p,n,t,bend,dest,os,nodes,phasePair){
   else{
    const amount=Math.abs(depth);
    b.ring.gain.value*=1-amount;
-   from.connect(gain(depth/Math.max(1,cfg.links.filter((r,j)=>j%6===k&&r.mode===2&&r.depth).length))).connect(b.ring.gain);
+   from.connect(gain(depth/ringCount[k])).connect(b.ring.gain);
   }
  }
  return {ops,release(at){
-  ops.forEach(({v,amp,peak,end})=>{
+  ops.forEach(({v,amp,peak,end,env})=>{
+   if(env?.on)return releaseMseg(amp.gain,env,t,at,v.level*.01,v.release*.001);
    const a=v.level*.01,s=v.sustain*.01;
    const level=at<=peak?a*max((at-t)/(peak-t),0,1):a*(1-(1-s)*max((at-peak)/(end-peak),0,1));
    amp.gain.cancelScheduledValues(at);amp.gain.linearRampToValueAtTime(level,at);
@@ -465,7 +528,7 @@ function partials(R,I,limit,raw,levels,phases,pos=0){
 
 let active;
 function close(){active?.dispose();active=null}
-function open(bridge,tab='STEP',o='A',pane=0){
+function open(bridge,tab='STEP',o='A',pane=0,envId){
  close();
  const el=(tag,text,cls)=>{const d=document.createElement(tag);if(cls)d.className=cls;if(text!=null)d.textContent=text;return d};
  const box=el('section',null,'vlab'),header=el('div',null,'vl-top'),body=el('div',null,'vl-body'),status=el('div','Los cambios se aplican a la siguiente nota.','vl-status');
@@ -539,7 +602,7 @@ function open(bridge,tab='STEP',o='A',pane=0){
   cv.onpointerup=()=>save();cv.onpointercancel=draw;
   body.append(cv);plot();
  }
- const local={page:0};
+ const local={page:0,env:envId};
  let state,filter="F1",example=0;
  function save(fields={},route){
   bridge.commit(state,fields,route);draw();
@@ -549,7 +612,7 @@ function open(bridge,tab='STEP',o='A',pane=0){
   const p=bridge.get();state=clean(p.lab)||{};
   const focused=box.querySelector('label:focus-within')?.firstChild?.textContent;
   body.replaceChildren();
-  const tabs={STEP:'Stepper',PERF:'Performer',ops:'Operadores',tone:'Parciales',multi:'Multi',design:'Timbre',studio:'Diseño'};
+  const tabs={STEP:'Stepper',PERF:'Performer',ops:'Operadores',mseg:'MSEG',tone:'Parciales',multi:'Multi',design:'Timbre',studio:'Diseño'};
   row(...Object.entries(tabs).map(([id,t])=>button(t,()=>{tab=id;draw()},tab===id)));
   const fields=(r,x,defs)=>{for(const [k,name,lo,hi,inc] of defs)field(r,name,x[k],lo,hi,v=>{x[k]=v;save()},inc)};
   const choose=(r,x,k,name,items)=>select(r,name,x[k],items,i=>{x[k]=i;save()});
@@ -695,6 +758,75 @@ function open(bridge,tab='STEP',o='A',pane=0){
    const routes=bridge.routes().filter(r=>r[0]===tab);
    if(routes.length)info(routes.map(r=>r[1]+' '+r[2]+'%'+(r[4]?' (bypass)':'')).join('  ·  '));
   }
+  if(tab==='mseg'){
+   const id=local.env||'ENV1',operator=id.startsWith('OP');
+   const groups=state.mseg??={};
+   const env=groups[id]??={on:false,points:[[0,0,0],[45,1,-.25],[240,.5,.25],[460,.75,0]],tail:0};
+   const pts=env.points;
+   row(...[...arr(4,i=>'ENV'+(i+1)),...arr(6,i=>'OP'+(i+1))].map(name=>button(name,()=>{local.env=name;local.pt=1;draw()},name===id)));
+   const selected=local.pt= Math.min(local.pt??1,pts.length-1);
+   const end=pts.at(-1)[0],span=Math.min(16000,Math.max(100,Math.ceil(end*1.18)));
+   const setPreset=points=>{groups[id]={on:true,points,tail:-.25};local.pt=1;save()};
+   row(toggle(env,'on',env.on?'MSEG activo':'Usar MSEG'),
+    button('Pulso',()=>setPreset([[0,0,0],[5,1,-.35],[150,.12,-.5],[230,.74,.6],[440,.2,-.5]])),
+    button('Arco',()=>setPreset([[0,0,0],[480,.8,.4],[900,.45,-.3],[1600,1,.35]])),
+    button('Escalones',()=>setPreset([[0,0,0],[5,1,0],[120,1,0],[125,.35,0],[240,.35,0],[245,.7,0]])));
+   info(id+' · '+(operator?'Sustituye el ADS del operador activo. ENV 1 limita la cola.':id==='ENV1'?'Controla la amplitud de la voz. Release conserva su duración.':'Asigna esta fuente en MATRIX. Se sostiene el último valor.')+' El primer punto parte de cero. Arrastra para editar. Toca un espacio libre para añadir.');
+   const cv=el('canvas');cv.width=1200;cv.height=340;cv.style.height='170px';cv.setAttribute('aria-label','Envolvente multipunto de '+id);body.append(cv);
+   const ctx=cv.getContext('2d'),X=t=>24+t*1152/span,Y=v=>299-270*v;
+   function paint(){
+    ctx.clearRect(0,0,1200,340);
+    ctx.fillStyle='#27394a';
+    for(let i=0;i<=8;i++)ctx.fillRect(X(i*span/8),22,2,280);
+    for(let i=0;i<=4;i++)ctx.fillRect(24,Y(i/4),1152,2);
+    ctx.beginPath();ctx.moveTo(X(0),Y(0));
+    for(let i=1;i<pts.length;i++){
+     const [a,v]=pts[i-1],[b,y,k]=pts[i];
+     for(let j=1;j<=48;j++)ctx.lineTo(X(a+(b-a)*j/48),Y(v+(y-v)*bend(j/48,k)));
+    }
+    ctx.lineTo(X(span),Y(pts.at(-1)[1]));ctx.strokeStyle=env.on?'#47e2bd':'#91a5bd';ctx.lineWidth=5;ctx.stroke();
+    pts.forEach(([ms,v],i)=>{ctx.fillStyle=local.pt===i?'#ffb454':'#def0fa';ctx.beginPath();ctx.arc(X(ms),Y(v),i===local.pt?12:8,0,Math.PI*2);ctx.fill()});
+    ctx.font='22px monospace';ctx.fillStyle='#c9e5fe';ctx.fillText('0',20,331);ctx.fillText(span+' ms',1040,331);
+   }
+   paint();
+   let dirty=false;
+   function pointer(e,down){
+    const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1200,y=(e.clientY-r.top)/r.height*340;
+    const t=int((x-24)/1152*span,1,16000),level=int((299-y)/2.7,0,100)/100;
+    if(down){
+     cv.setPointerCapture(e.pointerId);
+     let best=16,hit=-1;
+     pts.forEach(([s,v],i)=>{const d=Math.hypot((X(s)-x)*r.width/1200,(Y(v)-y)*r.height/340);if(d<best){best=d;hit=i}});
+     if(hit>=0){local.pt=hit;paint();return}
+     if(pts.length===32||pts.some(p=>p[0]===t)){local.pt=0;return}
+     pts.push([t,level,0]);pts.sort((a,b)=>a[0]-b[0]);local.pt=pts.findIndex(p=>p[0]===t);
+    }
+    const i=local.pt;if(!i)return;
+    pts[i][0]=max(t,pts[i-1][0]+1,(pts[i+1]?.[0]??16001)-1);pts[i][1]=level;
+    dirty=true;env.on=true;paint()
+   }
+   cv.onpointerdown=e=>pointer(e,true);
+   cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId))pointer(e,false)};
+   cv.onpointercancel=draw;cv.onpointerup=()=>dirty?save():draw();
+   const point=pts[selected],r=row();
+   select(r,'Punto',selected,pts.map(([t])=>t+' ms'),i=>{local.pt=i;draw()});
+   const adjust=(i,v)=>{point[i]=v;env.on=true;save()};
+   if(selected){
+    field(r,'Tiempo ms',point[0],pts[selected-1][0]+1,(pts[selected+1]?.[0]??16001)-1,v=>adjust(0,Math.round(v)));
+    field(r,'Nivel %',point[1]*100,0,100,v=>adjust(1,v/100));
+    field(r,'Curva ±',point[2],-1,1,v=>adjust(2,v),.05)
+   }
+   const gap=pts.findIndex(([t],i)=>i&&t-pts[i-1][0]>1);
+   const plus=button('Añadir punto',()=>{
+    const i=end<16000?pts.length:gap;
+    const t=i===pts.length?Math.min(16000,end+100):Math.floor((pts[i-1][0]+pts[i][0])/2);
+    pts.splice(i,0,[t,msegAt(env,t/1000),0]);local.pt=i;env.on=true;save()
+   });plus.disabled=pts.length>=32||end===16000&&gap<0;
+   const remove=button('Eliminar punto',()=>{pts.splice(selected,1);local.pt--;save()});remove.disabled=!selected||pts.length===2;
+   const edit=row(plus,remove);
+   if(operator||id==='ENV1')field(edit,'Curva Release',env.tail,-1,1,v=>{env.tail=v;save()},.05);
+   info('Curva negativa acelera el inicio del tramo. Cero da una recta. Positiva retrasa el cambio. El interruptor recupera el ADSR conservando el dibujo.');
+  }
   if(tab==='ops'){
    const x=state.ops??=operators(),v=x.voices[op],m=x.links[link];
    const top=row(toggle(x,'on',x.on?'Motor ON':'Motor OFF'));
@@ -706,12 +838,18 @@ function open(bridge,tab='STEP',o='A',pane=0){
     grid.append(button('Op '+(i+1),()=>{op=i;draw()},op===i));
     for(let j=0;j<6;j++){
      const k=6*i+j,a=x.links[k],b=button(a.depth?modes[a.mode]+' '+a.depth:i===j?'↻':'·',()=>{link=k;op=i;draw()},k===link,'Op '+(i+1)+' → '+(j+1));
-     if(a.depth&&k!==link)b.className='vl-hit';grid.append(b);
+     b.setAttribute('aria-label',b.title+' · '+modes[a.mode]+' '+a.depth+' %');
+     if(a.depth&&k!==link)b.className='vl-hit';
+     if(a.depth)b.style.boxShadow='inset 0 -'+(2+Math.abs(a.depth)*.05)+'px '+['#32c7ae','#a490ff','#ffa34a'][a.mode];
+     grid.append(b);
     }
    }
    const r=row(el('b','Op '+(1+Math.floor(link/6))+' → '+(link%6+1)));
    choose(r,m,'mode','Modo',modes);fields(r,m,[['depth','Cantidad ±%',-100,100]]);
-   r.append(button('Quitar ruta',()=>{m.depth=0;save()}));
+   r.append(button('Quitar ruta',()=>{m.depth=0;save()}),button('Envolvente Op '+(op+1),()=>{local.env='OP'+(op+1);local.pt=1;tab='mseg';draw()}));
+   const connected=new Set(x.voices.flatMap((v,i)=>v.out?[i]:[]));
+   connected.forEach(i=>x.links.forEach((a,k)=>{if(k%6===i&&a.depth)connected.add(Math.floor(k/6))}));
+   info(!x.on?'Activa el motor para escuchar los operadores.':!connected.has(link%6)?'El destino no llega a la salida directa. Revisa su nivel de salida o la conexión en Modular.':'Rutas activas · '+x.links.filter(a=>a.depth).length+' · Operadores hacia la salida directa · '+[...connected].map(i=>i+1).join(', '));
    const voice=row(el('b','Op '+(op+1)));
    if(x.links.some((l,i)=>i%6===op&&l.mode===1&&l.depth))voice.append('Seno PM');
    else choose(voice,v,'wave','Forma',['Seno','Triángulo','Sierra','Pulso']);
@@ -927,5 +1065,5 @@ function open(bridge,tab='STEP',o='A',pane=0){
  }
  draw();play.focus({preventScroll:true});
 }
-window.VigilioSynthLab={design,formants,driveCount,drivePair,evolve,open,close,estimateRoot,clean,refs,rhythmic,control,motion,mRate,zone,tone,secondary,partials,runOps,operators,lane,zones};
+window.VigilioSynthLab={readMseg,msegAt,scheduleMseg,releaseMseg,design,formants,driveCount,drivePair,evolve,open,close,estimateRoot,clean,refs,rhythmic,control,motion,mRate,zone,tone,secondary,partials,runOps,operators,lane,zones};
 })();

@@ -1,4 +1,4 @@
-/* Academy v323 */
+/* Academy v324 */
 window.vdProduction=function({box,row,index,prefs,tools,stop,context,save,finish,special}){
  const titles=['Reese multigeneración','Articulated Bass','Dancefloor · lead','Liquid · atmósfera','Halftime · groove','Dubstep · growl','Riddim · movimiento','Colour Bass · resonancia','Colour Bass · vocoder','Reguetón · dembow','Chicha · guitarra','Fusión andina'];
  // Source, primary transformation, secondary stage, target %, listening objective.

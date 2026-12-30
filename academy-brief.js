@@ -1,4 +1,4 @@
-/* Academy v323 */
+/* Academy v324 */
 // Loaded only on demand from Composition 01. Semiquavers, C4 = MIDI 60.
 'use strict';
 window.vdBrief=function(panel,{box,tools,context,stop:stopAll,transfer,progress,save}){

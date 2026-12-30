@@ -1,4 +1,4 @@
-/* Academy v323 */
+/* Academy v324 */
 // One render in flight and at most one queued loop. AudioContext owns the timing.
 window.vdLessonLoop=function({panel,tools,context,stopAll,say,paint,position,clear}){
  let active,pending,latest,frame,version=0,busy=false,enabled=false;

@@ -2,6 +2,8 @@
 
 Ejecuta desde el directorio del DAW con Node, Playwright y Chromium instalados. Cada prueba abre una sesión local independiente. Para medir carga usa un solo proceso de prueba a la vez. Conserva los resultados de todas las corridas, incluidos los fallos.
 
+Para probar las envolventes multipunto, las rutas entre operadores, los efectos en Arrangement y la respuesta a distintas frecuencias consulta [las pruebas de v324](../docs/synth-v324.md).
+
 ## Audio e interfaz
 
 ```powershell

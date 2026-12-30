@@ -1,4 +1,4 @@
-/* Academy v323 */
+/* Academy v324 */
 // All offsets and lengths are sixteenth notes, including fractional 1/32 steps.
 window.vdPulse=function(panel,{tools,context,stop:stopAll,transfer,progress,save}){
  const lessons=[

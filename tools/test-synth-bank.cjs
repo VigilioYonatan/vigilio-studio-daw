@@ -52,8 +52,8 @@ const {chromium,openStudio,errors}=require('./studio-test-page.cjs');
   const stats={patches:patches.size,phrases:phrases.size};
   if(process.argv.includes('--levels'))console.log(JSON.stringify(rows.map(x=>[x.id,x.master,x.peak,x.rms])));
   console.log({count:rows.length,patches:stats.patches,phrases:stats.phrases,hashes:new Set(rows.map(x=>x.hash)).size,peak:Math.max(...rows.map(x=>x.peak)),rms:[Math.min(...rows.map(x=>x.rms)),Math.max(...rows.map(x=>x.rms))],ms:rows.reduce((n,x)=>n+x.ms,0)});
-  assert.equal(rows.length,174);assert.equal(stats.patches,174);assert.equal(stats.phrases,174);
-  assert.equal(new Set(rows.map(x=>x.hash)).size,174);
+  assert.equal(rows.length,180);assert.equal(stats.patches,180);assert.equal(stats.phrases,180);
+  assert.equal(new Set(rows.map(x=>x.hash)).size,180);
   assert.deepEqual(rows.filter(x=>x.peak>=0||x.rms< -45),[]);
   assert.deepEqual(errors,[]);
  }finally{await browser.close();}

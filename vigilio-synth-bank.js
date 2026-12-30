@@ -1,4 +1,4 @@
-/* Vigilio Synth · Factory Collection 1 · v323
+/* Vigilio Synth · Factory Collection 1 · v324
  * No dependencies or audio files. Only decode the catalogue on first access.
  * Each line: slug / name / voice / WT / position / cutoff / sweep / clock
  * / character / drive / articulation / search tags. Stable IDs, independent of order.
@@ -195,6 +195,15 @@ night Dark_Atmosphere drone 2 26 42 22 1 32 6 swell oscuro
 sol Sol_de_Noche chord 1 44 52 14 2 18 7 keys cálido
 chicle Chicle_Bass roller 0 53 38 23 4 23 16 roll flexible
 palm Palma_Corta pluck 3 52 47 37 8 35 11 chop tropical
+#liquid
+tideglass Tide_Glass pluck 3 34 58 35 4 29 8 chop mseg cristal doble
+drift Drift_Canopy chord 1 40 57 13 2 18 4 big mseg aire arco
+#dnb
+dash Dash_Roller roller 1 50 45 22 8 23 15 roll mseg doble percusión
+wake Night_Wake reese 0 62 49 21 2 34 14 leg mseg ola ancho
+#neuro
+axis Axis_FM fm 3 20 53 27 4 31 18 hit mseg metálico rebote
+gasket Gasket_Pluck pluck 2 61 48 36 8 42 15 chop mseg síncopa
 `;
 
 const art={
@@ -359,6 +368,14 @@ const trims={
  'latin.romance.01':28,'latin.caribe.01':37,'latin.saw.01':57,'latin.neo.01':46,'latin.space.01':49,
  'latin.flute.01':46,'latin.summer.01':43,'latin.arp.01':54,'latin.night.01':76,
 };
+const gestures={
+ 'liquid.tideglass.01':[[0,0,0],[4,.92,-.5],[95,.23,-.6],[157,.52,.35],[455,.06,-.4]],
+ 'liquid.drift.01':[[0,0,0],[70,.78,-.3],[230,.62,.4],[630,.95,.3],[1080,.7,-.5]],
+ 'dnb.dash.01':[[0,0,0],[6,.94,-.5],[74,.3,-.1],[91,.85,.2],[217,.55,-.45]],
+ 'dnb.wake.01':[[0,0,0],[18,.75,-.6],[180,.48,.45],[380,.92,-.3],[700,.62,.3]],
+ 'neuro.axis.01':[[0,0,0],[3,.96,-.3],[41,.26,-.5],[66,.71,.4],[170,.15,-.35]],
+ 'neuro.gasket.01':[[0,0,0],[7,.87,-.45],[57,.19,-.3],[123,.24,0],[135,.72,.55],[270,.09,-.3]]
+};
 function state(e,input){
  if(!e)throw Error('Preset desconocido');
  const o=options(input),s=window.s3SerumApi.initialSynthState(),p=s.patch,r=s.routes;
@@ -425,6 +442,8 @@ function state(e,input){
  const amt=[e.cut>67?-29:28,pos>=66?-36:32,23,20,22,-35,17,bass?-25:26];
  targets.forEach((target,i)=>r.push(['M'+(i+1),target,target==='F1level'?-20:amt[i]]));
  vary(p,e,o);
+ const points=gestures[e.id];
+ if(points)p.lab={...p.lab,mseg:{ENV1:{on:true,points:points.map(pt=>pt.slice()),tail:-.25}}};
  for(const [k,v] of Object.entries(o.macros))p['macro'+k[1]]=v;
  return s;
 }

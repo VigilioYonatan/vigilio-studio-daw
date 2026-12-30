@@ -1,4 +1,4 @@
-/* Academy v323 */
+/* Academy v324 */
 self.vdSearchRows=[
 {"c":-1,"i":"base-1","title":"Vibración y altura","level":"B","num":1,"text":"Cuando algo vibra más veces por segundo, percibes un sonido más agudo. Compara dos sonidos de igual duración. Moverte hacia arriba en el dibujo sube la altura. Canta la segunda altura antes de repetirla. Evita subir el volumen para buscar una nota más aguda. Una vibración por segundo equivale a un hercio (Hz). Toca Do3 y luego Do4. El segundo suena más agudo porque vibra el doble de rápido.","requiresProject":false},
 {"c":-1,"i":"base-2","title":"Cuatro propiedades del sonido","level":"B","num":2,"text":"La altura indica si es grave o agudo, la duración cuánto se sostiene, la intensidad con qué fuerza suena y el timbre qué carácter tiene. En B mantenemos la altura y alternamos ataques cortos y largos. Cambia el timbre en el selector y repite B. Distingue el color del tiempo que dura cada sonido. Toca Do suave y después fuerte para cambiar la intensidad. Sostenlo para cambiar la duración, sube a Re para cambiar la altura y pasa del piano a la guitarra para cambiar el timbre.","requiresProject":false},

@@ -1,4 +1,4 @@
-/* Academy v323 */
+/* Academy v324 */
 window.vdWorkflow=function({box,row,index,prefs,tools,stop,context,save,finish,special,verifyPractice}){
  const base=index+1,clone=structuredClone;
  const styles=['Dancefloor','Neurofunk','Halftime','Liquid','Dubstep','Colour Bass','Complextro','Dembow','Cumbia'];
