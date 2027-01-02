@@ -1,4 +1,4 @@
-/* Academy v324 */
+/* Academy v325 */
 'use strict';
 // IDs come from the search catalogue. Never bind by display number or title.
 (function(scope){

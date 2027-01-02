@@ -1,4 +1,4 @@
-/* Vigilio Runtime v324 */
+/* Vigilio Runtime v325 */
 'use strict';
 window.VigilioRuntime=(()=>{
  const imports=new Map(),queued=new Map(),costs=new Map();

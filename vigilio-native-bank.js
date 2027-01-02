@@ -1,4 +1,4 @@
-/* Vigilio · Bancos nativos v324. No PCM or project data in catalogue entries. */
+/* Vigilio · Bancos nativos v325. No PCM or project data in catalogue entries. */
 window.VigilioNativeBank=(()=>{
 'use strict';
 const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -6,7 +6,7 @@ const names={dyneq:'Dynamic EQ Pro',transient:'V-Transient · Pro',multidyn:'V-M
 const styles={
  score:['Cinemático',78],pulse:['Pulso orquestal',118],jazz:['Jazz',112],chamber:['Música de cámara',82],
  ch:['Chicha peruana',100],sel:['Cumbia amazónica',108],nor:['Cumbia norteña',98],hu:['Huayno',98],aya:['Huayno ayacuchano',92],cus:['Carnaval cusqueño',112],pun:['Sikuri · Puno',104],yar:['Yaraví',72],and:['Fusión andina',96],car:['Carnaval andino',115],rom:['Cumbia romántica',94],bac:['Bachata',128],bol:['Bolero',84],fun:['Funk latino',106],vil:['Cumbia villera',92],sal:['Salsa',103],mer:['Merengue',132],reg:['Reggaetón',94],pop:['Pop latino',105],cumb:['Cumbia peruana',102],
- dnb:['DnB',174],dance:['Dancefloor DnB',174],neuro:['Neurofunk',174],liquid:['Liquid DnB',172],half:['Halftime',86],jump:['Jump Up',175],jungle:['Jungle',166],dub:['Dubstep',140],rid:['Riddim',145],col:['Colour Bass',150],house:['House',128],tech:['Techno',134]};
+ dnb:['DnB',174],dance:['Dancefloor DnB',174],neuro:['Neurofunk',174],liquid:['Liquid DnB',172],half:['DnB · Half-time',174],jump:['Jump Up',175],jungle:['Jungle',166],dub:['Dubstep',140],rid:['Riddim',145],col:['Colour Bass',150],house:['House',128],tech:['Techno',134]};
 const brassNames=Object.fromEntries(Object.entries(window.VigilioBrass?.models||{}).map(([id,m])=>[id,m.name]));
 const stringIds=Object.keys(window.VigilioOrchestralStrings?.models||{});
 const woodIds=Object.keys(window.VigilioWoodwinds?.models||{});
@@ -38,6 +38,8 @@ const rhythm={
 const lines=[[0,3,5,7,10,7,5,3],[7,10,12,10,7,5,3,0],[3,5,7,3,0,3,5,7],[12,10,7,5,7,5,3,0],[0,7,10,12,7,5,3,5],[5,3,0,3,7,10,5,3]];
 const steps=str=>[...str].map(x=>parseInt(x,16));
 function phrase(e,take=0){
+ if(e.params?.designerKit)return window.VigilioDrumPatterns.generate({style:e.style,bars:1,variant:take+1,energy:87,ghost:56,human:19}).notes.map(({p,s,d,v})=>({p,s,d,v}));
+ if(e.design&&e.family==='drum')return window.VigilioDrumPatterns.demo(e,take);
  const {family:f,style:g,model:m,index:i,part:k}=e,notes=[];
  function add(s,p,d,v,art){
   const hit=notes.find(n=>n.s===s&&n.p===p);
@@ -196,6 +198,11 @@ function list(){
    }
   }
  }
+ if(window.VigilioDrumPatterns)entries.push(...window.VigilioDrumPatterns.kits);
+ if(window.VigilioDrumDesigner)for(const [style,[name]] of Object.entries(window.VigilioDrumDesigner.families)){
+  const [genre,bpm]=styles[style];
+  entries.push({id:'drum.stack.'+style,title:'Stack · '+name,genre,bpm,style,family:'drum',params:{designerKit:style},design:true})
+ }
  if(window.VigilioGuitar)entries.push(...window.VigilioGuitar.catalogue());
  if(window.VigilioPiano)entries.push(...window.VigilioPiano.catalogue());
  for(const [family,[labels,fn]] of Object.entries(recipes))labels.split('|').forEach((title,i)=>{
@@ -210,10 +217,18 @@ function list(){
  }
  return entries
 }
+const drumBassStyles=new Set(['dnb','dance','neuro','liquid','jump','jungle','roller','minimal','half']);
 function search({family,query='',genre}={}){
- const words=norm(query).split(' ');
- return list().filter(e=>(!family||family===e.family)&&(!genre||e.style===genre||norm(genre)===norm(e.genre))&&
- words.every(w=>norm([e.title,e.genre,names[e.family],e.style,e.family==='vorchestra'?'cuerdas arco '+window.VigilioOrchestralStrings.get(e.model).alias:'',e.family==='vwoodwinds'?'maderas vientos '+window.VigilioWoodwinds.get(e.model).alias:e.family==='vbrass'?'metales '+window.VigilioBrass.get(e.model).alias:'',e.family==='vwinds'?'flauta peruana vientos andinos':'',e.family==='drum'?'batería drums':''].join(' ')).includes(w)))
+ const words=norm(query).replace(/\bhalf time\b/g,'halftime').replace(/\bdrum (and )?bass\b/g,'dnb').split(' ');
+ function drumTags(e){
+  if(e.family!=='drum')return '';
+  const dnb=drumBassStyles.has(e.style);
+  return 'batería drums '+(dnb?'dnb ':'')+(e.style==='half'?'halftime half time':'')
+ }
+ const oldHalf=/^half ?time$/.test(norm(genre||''));
+ return list().filter(e=>(!family||family===e.family)&&(!genre||e.style===genre||norm(genre)===norm(e.genre)||
+  e.family==='drum'&&(oldHalf&&e.style==='half'||genre==='all-dnb'&&drumBassStyles.has(e.style)))&&
+ words.every(w=>norm([e.title,e.genre,names[e.family],e.style,e.family==='vorchestra'?'cuerdas arco '+window.VigilioOrchestralStrings.get(e.model).alias:'',e.family==='vwoodwinds'?'maderas vientos '+window.VigilioWoodwinds.get(e.model).alias:e.family==='vbrass'?'metales '+window.VigilioBrass.get(e.model).alias:'',e.family==='vwinds'?'flauta peruana vientos andinos':'',drumTags(e)].join(' ')).includes(w)))
 }
 function find(id){const e=list().find(x=>x.id===id);if(!e)throw Error('Preset de banco desconocido');return e}
 function detail(e,take=0){return {...e,notes:e.fx?[]:phrase(e,take)}}
@@ -267,7 +282,7 @@ button.vd-library-launch{display:inline-flex;align-items:center;gap:5px;width:ma
 @media(max-height:455px){#nb #nbSearch,#nb #nbMsg{flex-basis:100px}#nb .bar{padding:3px 7px}}
 `;
 const markup=`
-<div class="bar"><strong class="grow" id="nbHeading"></strong><button id="nbStar" title="Favorito" aria-label="Favorito">☆</button><button id="nbClose" aria-label="Cerrar">✕</button></div>
+<div class="bar"><strong class="grow" id="nbHeading"></strong><button id="nbSounds" hidden>Sonidos</button><button id="nbKits" hidden>Kits</button><button id="nbPatterns" hidden>▥ Patrones</button><button id="nbStar" title="Favorito" aria-label="Favorito">☆</button><button id="nbClose" aria-label="Cerrar">✕</button></div>
 <div class="bar" style="padding-top:0"><input type="search" id="nbSearch" aria-label="Buscar en banco" placeholder="Buscar sonido o estilo…"><select id="nbGenre" aria-label="Género"></select><select id="nbShelf" aria-label="Colección"><option value="all">Todos</option><option value="fav">Favoritos</option><option value="recent">Recientes</option><option value="saved">Mis variantes</option></select></div>
 <div class="panes">
 <div class="list" id="nbList" aria-label="Sonidos"></div>
@@ -278,7 +293,7 @@ const markup=`
 <div class="bar"><select aria-label="Señal de prueba" id="nbMonitor"><option value="wet">Procesada</option><option value="dry">Original</option><option value="delta">Δ Diferencia</option></select>
 <label><input type="checkbox" id="nbKeepMix"> Conservar mezcla</label></div>
 <p>Δ resta la entrada a la salida en la misma frase de prueba. Incluye cambios de fase y nivel. Se compensa la latencia declarada. La escucha ajusta el volumen y no modifica tu pista.</p></details>
-<div class="bar actions"><button id="nbPlay" class="main">▶ Escuchar</button><button id="nbCompare">A/B · Pista</button><button id="nbMine">Mi MIDI</button><button id="nbTake">Groove A</button></div>
+<div class="bar actions"><button id="nbPlay" class="main">▶ Escuchar</button><button id="nbCompare">A/B · Pista</button><button id="nbMine">Mi MIDI</button><button id="nbTake">Groove A</button><button id="nbUseKit" hidden>Probar en Patrones →</button></div>
 <p id="nbTip" class="muted"></p>
 <details id="nbVar"><summary>Variar y guardar</summary>
 <div class="bar actions"><select id="nbAmount" aria-label="Intensidad de variación"><option>0</option><option>10</option><option>25</option><option>50</option><option>80</option></select>% <input type="number" aria-label="Semilla" min="0" max="4294967295" id="nbSeed" value="1"><button id="nbDice">Otra</button><button id="nbSave">Guardar variante</button></div>
@@ -316,7 +331,7 @@ function attach(host){
  const style=document.createElement('style');style.textContent=css;document.head.append(style);
  let show;
  document.addEventListener('click',ev=>{
-  const button=ev.target.closest('[data-nb]');if(!button)return;
+  const button=ev.target.closest('[data-nb],#vdPrPatterns');if(!button)return;
   try{const snap=io.open(button);show??=browser();show(snap)}
   catch(err){io.error(err.message)}
  },true)
@@ -329,8 +344,23 @@ function browser(){
  let prefs={fav:[],recent:[],saved:{}};
  try{const p=JSON.parse(localStorage.getItem(dataKey));if(Array.isArray(p?.fav)&&Array.isArray(p.recent)&&p.saved)prefs=p}catch{}
  const save=()=>{try{localStorage.setItem(dataKey,JSON.stringify(prefs))}catch{msg('Sin espacio para guardar preferencias.')}};
- let snap,rows,e,token=0,playing=null,busy=false,mine=false,take=0,pending=false,queue=Promise.resolve();
+ let snap,rows,e,token=0,playing=null,busy=false,mine=false,take=0,pending=false,queue=Promise.resolve(),patterns;
+ function tab(active,useKit=false){
+  stop();
+  d.classList.toggle('patterns',active);
+  el('Kits').setAttribute('aria-pressed',!active);
+  el('Patterns').setAttribute('aria-pressed',active);
+  if(active){
+   patterns??=window.VigilioDrumPatterns.mount(d,io,search({family:'drum'}));
+   patterns.open(snap,e,useKit)
+  }
+ }
+ el('Patterns').onclick=()=>{if(!pending&&!d.classList.contains('patterns'))tab(true)};
+ el('UseKit').onclick=()=>{if(!pending&&e)tab(true,true)};
+ el('Kits').onclick=()=>tab(false);
+ el('Sounds').onclick=()=>{if(!pending){stop();d.close();document.getElementById('vdDrumLab')?.click()}};
  stop=()=>{
+  patterns?.stop();
   token++;busy=false;
   if(playing){const {src,amp}=playing,t=src.context.currentTime;playing=null;
    amp.gain.cancelScheduledValues(t);amp.gain.setTargetAtTime(0,t,.004);src.stop(t+.025)}
@@ -394,6 +424,7 @@ function browser(){
   el('Star').textContent=prefs.fav.includes(e.id)?'★':'☆';
   el('Mine').hidden=!!e.fx;el('Mine').disabled=!snap.mine.length;
   el('Take').hidden=e.family!=='drum';el('Mode').hidden=!!e.fx;
+  el('UseKit').hidden=e.family!=='drum'||!window.VigilioDrumPatterns;
   el('Tip').textContent=hints[e.family]||'A/B usa la misma frase de prueba en ambas versiones. El ajuste cambia esta instancia, conserva el ruteo y puede necesitar otro nivel en tu mezcla.';
   const opt=el('Shelf').value==='saved'?prefs.saved[e.id]:null;
   el('Amount').value=opt?.variation||0;el('Seed').value=opt?.seed??1;
@@ -408,6 +439,7 @@ function browser(){
  function refresh(){
   const shelf=el('Shelf').value;
   rows=search({family:snap.family,genre:el('Genre').value,query:el('Search').value}).filter(r=>shelf==='all'||(shelf==='saved'?prefs.saved[r.id]:prefs[shelf].includes(r.id)));
+  if(snap.family==='drum')rows.sort((a,b)=>Number(!!b.design)-Number(!!a.design));
   if(shelf==='recent')rows.sort((a,b)=>prefs.recent.indexOf(a.id)-prefs.recent.indexOf(b.id));
   const list=el('List');list.replaceChildren();
   for(const r of rows){
@@ -441,24 +473,33 @@ function browser(){
  el('Var').onchange=()=>{el('Seed').value=Math.min(4294967295,Math.max(0,Math.floor(+el('Seed').value)));stop();sync()};
  el('Dice').onclick=()=>{el('Seed').value=crypto.getRandomValues(new Uint32Array(1))[0];if(!+el('Amount').value)el('Amount').value=25;sync();preview()};
  el('Apply').onclick=()=>load();el('Add').onclick=()=>load(el('Set').value);
- el('Close').onclick=()=>d.close();d.onclose=()=>{stop();snap=e=null};
+ el('Close').onclick=()=>d.close();d.onclose=()=>{if(!d.open){stop();patterns?.close();snap=e=null}};
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&d.open)stop()});
  window.addEventListener('keydown',ev=>{
   if(!d.open)return;
   ev.stopImmediatePropagation();
+  if(d.classList.contains('patterns')){patterns.keydown(ev);return}
   if(ev.target.matches('input,select,summary')||!e)return;
   if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){
    ev.preventDefault();const i=Math.max(0,Math.min(rows.length-1,rows.indexOf(e)+(ev.key==='ArrowDown'?1:-1)));select(rows[i]);el('List').children[i].focus()
   }else if(ev.key===' '&&el('List').contains(ev.target)){ev.preventDefault();if(!ev.repeat)el('Play').click()}
  },true);
  return session=>{
+  el('Patterns').hidden=el('Kits').hidden=session.family!=='drum'||!window.VigilioDrumPatterns;
+  el('Sounds').hidden=el('Kits').hidden||session.fromRoll||!window.VigilioDrumDesigner;
+  if(!el('Sounds').hidden)el('Sounds').textContent='Sonidos · '+window.VigilioDrumDesigner.sounds.length;
+  if(!el('Kits').hidden)el('Kits').textContent='Kits · '+search({family:'drum'}).length;
+  tab(false);
   snap=session;el('MonitorBox').hidden=!session.dev;el('MonitorBox').open=false;
   el('Monitor').value='wet';el('KeepMix').checked=false;el('Heading').textContent=names[snap.family]+' · Banco';
   el('Search').value='';el('Mode').value='sound';el('Shelf').value='all';
   el('Genre').replaceChildren(new Option('Todos los estilos',''));
+  if(snap.family==='drum')el('Genre').add(new Option('DnB · Todos','all-dnb'));
   for(const genre of new Set(search({family:snap.family}).map(x=>x.genre)))el('Genre').add(new Option(genre,genre));
   el('Genre').hidden=el('Genre').length<3;
-  refresh();d.showModal();el('List').firstChild?.focus()
+  refresh();d.showModal();
+  if(session.fromRoll){tab(true);d.querySelector('#dpstyle').focus()}
+  else el('List').firstChild?.focus()
  }
 }
 

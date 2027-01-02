@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v324">
+<meta name="vigilio-release" content="v325">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -1249,6 +1249,7 @@ input.vd-fader::-moz-range-thumb{width:11px;height:15px;border-radius:3px;backgr
 #vdDevDrum .vd-drum-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #vdDevRoll{--vd-roll-rail:57px}
 #vdDevRoll.is-drum-roll{--vd-roll-rail:124px}
+#vdDevRoll:not(.is-drum-roll) #vdPrPatterns{display:none!important}
 #vdDevRoll :is(.vd-pr-rulerstub,#vdRollKeys,.vd-pr-lane-rail){width:var(--vd-roll-rail)}
 .vd-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .vd-pad{position:relative;padding:6px 6px;flex-direction:column;align-items:flex-start;gap:2px;background:var(--vd-panel);border:1px solid var(--vd-border);border-radius:7px;text-align:left;min-height:50px}
@@ -4590,7 +4591,7 @@ function vdBindDeviceButton(button,onPress) {
 #vdBottomDock:has(#vdChainHost:not(.hidden) > .vd-devcard[data-insttype]) #vdMainInstrument{display:inline-flex}
 body[data-vd-basic] #vdMorePiano{display:inline-flex}
 #vdQuickView,#vdMainInstrument[aria-pressed=true]{color:var(--vd-hl);border-color:var(--vd-hl)}
-body[data-vd-basic] #vdDevRoll:not(.vd-full-tools) .vd-pr-toolbar>:not(:is(#vdMorePiano,#vdPrViewBtn,#vdPrCheck,#vdPrCreateBtn,#vdPrPlayBtn,#vdPrPreviewBtn,#vdPrDrawBtn,#vdPrGrid,#vdPrRoot,#vdPrScale,#vdPrQuantBtn,#vdPrFoldBtn,#vdPrChordPill,#vdPrHighlightBtn)){display:none!important}
+body[data-vd-basic] #vdDevRoll:not(.vd-full-tools) .vd-pr-toolbar>:not(:is(#vdMorePiano,#vdPrViewBtn,#vdPrCheck,#vdPrCreateBtn,#vdPrPatterns,#vdPrPlayBtn,#vdPrPreviewBtn,#vdPrDrawBtn,#vdPrGrid,#vdPrRoot,#vdPrScale,#vdPrQuantBtn,#vdPrFoldBtn,#vdPrChordPill,#vdPrHighlightBtn)){display:none!important}
 body[data-vd-basic] #vdDevRoll .vd-pr-toolbar{min-height:30px}
 body[data-vd-basic] #vdDevRoll>.vd-pr-main+.row{overflow:auto;flex-wrap:nowrap}
 body[data-vd-basic] #vdDevRoll>.vd-pr-main+.row>*{flex:none}
@@ -5243,7 +5244,7 @@ body[data-studio][data-ap-motion] :is(.va-reed .vd-vw-hole,.va-breath i i,.va-ar
 #vdPrCheck::before{content:"!";font-weight:900;color:var(--vd-amber)}
 #vdPrViewBtn svg{width:14px;height:14px}
 body[data-studio] #vdMorePiano{display:inline-flex}
-body[data-studio] #vdDevRoll:not(.vd-full-tools) .vd-pr-toolbar>:not(:is(#vdMorePiano,#vdPrViewBtn,#vdPrCheck,#vdPrCreateBtn,#vdPrPlayBtn,#vdPrPlayBtnLoop,#vdPrPreviewBtn,#vdPrNotationBtn,#vdPrDrawBtn,#vdPrGrid,#vdPrRoot,#vdPrScale,#vdPrQuantBtn,#vdPrFoldBtn,#vdPrChordPill,#vdPrHighlightBtn,#vdPrHlColorBtn,[data-help=prZoom])){display:none!important}
+body[data-studio] #vdDevRoll:not(.vd-full-tools) .vd-pr-toolbar>:not(:is(#vdMorePiano,#vdPrViewBtn,#vdPrCheck,#vdPrCreateBtn,#vdPrPatterns,#vdPrPlayBtn,#vdPrPlayBtnLoop,#vdPrPreviewBtn,#vdPrNotationBtn,#vdPrDrawBtn,#vdPrGrid,#vdPrRoot,#vdPrScale,#vdPrQuantBtn,#vdPrFoldBtn,#vdPrChordPill,#vdPrHighlightBtn,#vdPrHlColorBtn,[data-help=prZoom])){display:none!important}
 body[data-studio] #vdDevRoll .vd-pr-toolbar{min-height:30px;gap:4px;padding:3px 6px;overflow:auto;scrollbar-width:thin;flex-wrap:nowrap}
 body[data-studio] #vdDevRoll .vd-pr-toolbar>*{flex:none;white-space:nowrap}
 body[data-studio] #vdDevRoll .vd-pr-toolbar :is(button,select),body[data-studio] #vdDevRoll>.vd-pr-main+.row :is(button,select,input){
@@ -7776,6 +7777,7 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
         <button id="vdPrCheck" type="button" hidden></button>
         <button type="button" id="vdMorePiano" aria-expanded="false" title="Alternar herramientas avanzadas">Más ▾</button>
         <button id="vdPrCreateBtn" type="button" class="cyan hidden" data-help="newClip" title="Crea hasta dos compases libres en el cursor. También puedes dibujar la primera nota.">+ Clip MIDI</button>
+        <button id="vdPrPatterns" type="button" class="cyan" title="Editar patrones y arrastrarlos al Piano Roll de Drums">▥ Patrones</button>
         <button id="vdPrPlayBtn" type="button" class="mint" data-help="prPlay" title="Reproducir / Detener solo este clip en bucle (Alt+P)"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 19 12 6 20 6 4" fill="currentColor" stroke="none"/><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/></svg> <span>Play Clip</span></button>
         <button id="vdPrPreviewBtn" type="button" class="cyan active" data-help="prPreview" title="Preescucha auditiva al pulsar o mover notas en Piano Roll"><svg class="vd-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></button>
         <button id="vdPrNotationBtn" type="button" aria-expanded="false" aria-controls="vdLiveNotation" title="Live Notation · notas, pentagrama, acordes e intervalos">♫ Live Notation</button>
@@ -8004,10 +8006,14 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
        <div class="vd-step-head" data-help="drumSteps">
         <div class="row">
          <button type="button" class="vd-library-launch" data-nb="drum" title="Banco de kits y grooves">♫ Banco</button>
+         <button type="button" class="vd-library-launch" id="vdDrumLab" title="Diseña el pad seleccionado con ocho capas de síntesis">Drum Designer</button>
          <button id="vdDrumModePads" type="button" title="Tocar y editar los sonidos del kit" class="active">16 Pads</button>
          <button id="vdDrumModeSteps" type="button" title="Programar el ritmo del clip MIDI">16 Steps</button>
          <button id="vdDrumModeSplit" type="button" title="Ver Pads a la izquierda, Muestra a la derecha y Pasos abajo a todo lo ancho">Pads + Pasos</button>
-         <select id="vdDrumBankSel" title="Banco de 16 notas MIDI (0..127)">
+         <select id="vdDrumPage" aria-label="Página de pads"></select>
+         <button id="vdDrumExpand" title="Añadir 16 pads en notas MIDI libres, hasta 96">+16</button>
+         <select id="vdDrumBankSel" title="Reasignar las 16 notas MIDI de esta página">
+          <option value="6">100–115</option>
           <option value="2" selected>Banco C1–D#2 (36–51)</option>
           <option value="3">Banco E2–G3 (52–67)</option>
           <option value="4">Banco G#3–B4 (68–83)</option>
@@ -8073,6 +8079,7 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
           <div class="row" style="font-size:9.5px">
            <label>Síntesis <select id="vdPadDesigner">
             <option value="">Original del kit</option><option value="kick">Kick</option><option value="snare">Snare</option><option value="hat">Hi-Hat</option><option value="tom">Tom / Perc</option>
+            <option value="lab" disabled>Drum Designer</option>
            </select></label>
            <div class="row" id="vdPadDesignerParams"></div>
           </div>
@@ -15748,6 +15755,8 @@ drawIdle(); syncUi();
 <script src="./vigilio-performance.js"></script>
 <script src="./vigilio-guitar-pro.js"></script>
 <script src="./vigilio-piano.js"></script>
+<script src="./vigilio-drum-designer.js"></script>
+<script src="./vigilio-drum-patterns.js"></script>
 <script src="./vigilio-native-bank.js"></script>
 <script id="vigilio-daw-core-js">
 /* ==================== VIGILIO DAW CORE ==================== */
@@ -27115,9 +27124,9 @@ function renderDeviceChain(){
   }
   host.appendChild(card);
  }else if(tr.kind==='drum'){
-  const f=!!tr.instFolded, card=makeCardShell('inst_'+tr.id,'Drum Rack · 16 Pads','',!tr.mute,f,{isInst:true,instType:'drum'});
+  const f=!!tr.instFolded, card=makeCardShell('inst_'+tr.id,drumRackTitle(tr),'',!tr.mute,f,{isInst:true,instType:'drum'});
   if(!f){
-   if(instFl)card.querySelector('.vd-dev-body').innerHTML=makeVstStubHtml('inst_'+tr.id,'Drum Rack · 16 Pads');
+   if(instFl)card.querySelector('.vd-dev-body').innerHTML=makeVstStubHtml('inst_'+tr.id,drumRackTitle(tr));
    else if(floatChk('vdDevDrum')){
     const id=esc('inst_'+tr.id);
     card.querySelector('.vd-dev-body').innerHTML=`<div class="vd-vst-wrap"><div class="vd-vst-desc">Hay otro kit abierto en la ventana flotante.</div>
@@ -36532,6 +36541,7 @@ function enableEditableDrum(pad){
 }
 function applyDrumKitDefinition(rack,definition){
  for(const pad of rack){
+  clearDrumDesign(pad);
   pad.wavAssetId=null;
   enableEditableDrum(pad);
   if(pad.type==='kick'){pad.pitch=definition.kP;pad.decay=definition.kD;}
@@ -36856,7 +36866,7 @@ function validateProjectSchema(obj){
  for(const t of tracks.values()){
   if(t.padSlot==null)continue;
   const owner=tracks.get(t.busId),slot=t.padSlot;
-  if(t.kind!=='bus'||owner?.kind!=='drum'||!Number.isInteger(slot)||slot<0||slot>=16||!obj.drumRacks?.[owner.id]?.[slot])
+  if(t.kind!=='bus'||owner?.kind!=='drum'||!Number.isInteger(slot)||slot<0||slot>=96||!obj.drumRacks?.[owner.id]?.[slot])
    return fail('pad-channel','Canal de pad sin rack o pad válido: '+t.id);
   if(!occupied.has(owner.id))occupied.set(owner.id,new Set());
   if(occupied.get(owner.id).has(slot))return fail('pad-channel','Canal de pad duplicado: '+t.name);
@@ -38250,7 +38260,7 @@ function restoreDrumRouting(project,links){
   if(!Array.isArray(link)||(link.length!==3&&!(link.length===4&&link[3]==='implicit')))invalid();
   const [id,slot,childId]=link,owner=byId.get(id),child=byId.get(childId);
   if(owner?.kind!=='drum'||child?.kind!=='bus'||child.padSlot!=null||
-     !Number.isInteger(slot)||slot<0||slot>=16||child.busId!==owner.busId)invalid();
+     !Number.isInteger(slot)||slot<0||slot>=96||child.busId!==owner.busId)invalid();
   const pad=project.drumRacks?.[id]?.[slot];
   if(pad?.outTarget!=='bus:'+childId)invalid();
   child.padSlot=slot;child.busId=id;
@@ -39946,6 +39956,27 @@ function pruneEndedSources(arr){
  arr.length=w;
  return arr;
 }
+// Articulation belongs to the MIDI event. Never retune or reverse the shared pad.
+function drumEventPad(pad,n){
+ if(!pad||!n.art?.startsWith?.('dr:'))return pad;
+ const [,pitch,bits]=n.art.split(':').map(Number),hit={...pad};
+ if(bits&2)hit.introFilter=true;
+ if((bits&12)&&!pad.wavAssetId&&!pad.layers?.length&&(!pad.drumDesign||pad.drumDesignKit)){
+  const lab=window.VigilioDrumDesigner;
+  hit.drumDesign=lab.patch(bits&4?'snare.8.3':'snare.6.1');
+  hit.decay=lab.duration(hit.drumDesign);hit.pitch=0;
+  hit.level=(pad.level??100)*(bits&4?.56:.78)
+ }
+ if(bits&1)hit.reverse=!pad.reverse;
+ if(bits>=16&&bits<144&&pad.wavAssetId){
+  // The WAV cache reverses the entire source before cropping. Mirror the slice
+  // index as well so reversing one hit keeps the chosen eighth of the loop.
+  const slice=(bits>>4)-1,start=(hit.reverse?7-slice:slice)*12.5;
+  Object.assign(hit,{pitch:0,trimStart:start,trimEnd:start+12.5,attackMs:1,fadeOutMs:4,playMode:'gate'})
+ }
+ if(pitch)hit.pitch=clamp((hit.pitch||0)+pitch,-24,24);
+ return hit
+}
 function resolveDrumPad(rack,midi){
  if(!Array.isArray(rack))return null;
  const m=(midi|0);
@@ -39992,7 +40023,11 @@ function designedDrumPcm(pad,model){
  cache.set(key,pcm);
  return pcm;
 }
-function synthPadPcm(pad){
+function synthPadPcm(pad,velocity=105,turn=0){
+ if(pad.drumDesign){
+  const pcm=window.VigilioDrumDesigner.render(pad.drumDesign,SR,velocity,turn,pad.pitch,!!pad.reverse,pad.decay);
+  if(pcm)return pcm
+ }
  const model=pad.synthModel||(pad.type==='tom'?'tom':null);
  if(Object.hasOwn(DRUM_DESIGN,model)){
   const pcm=designedDrumPcm(pad,model);
@@ -40066,7 +40101,14 @@ function makePadBuffer(ctx,pad,vel=105,rrPad=pad,take=null){
   chans=getAssetChannels(assetObj,!!pad.reverse); sr=assetObj.sr||SR;
  }
  if(!chans){
-  chans=synthPadPcm(pad);
+  let turn=0;
+  if(pad.drumDesign){
+   let state=variations.get(rrPad);
+   if(!state){state={turn:0};variations.set(rrPad,state)}
+   const count=take?.index??state.turn++;
+   turn=drumRoundRobin(pad.rrMode,count,clamp(Math.round(+pad.drumDesign.rr||1),1,6))
+  }
+  chans=synthPadPcm(pad,vel,turn);
  }
  const hasW=!!assetObj;
  return {buffer:padPcmBuffer(ctx,pad,assetObj,chans,sr,hasW),layerGain,pitchOffset,hasWav:hasW};
@@ -40159,6 +40201,10 @@ function connectAndTriggerDrumPad(ctx,tr,rack,pad,vel,durSec,hitT,destNode,{rIn=
  pn.pan.value=clamp((pad.pan||0)/100,-1,1);
  let cur=pn;
  src.connect(g).connect(pn);
+ if(pad.introFilter){
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3100;lp.Q.value=.45;
+  cur.connect(lp);cur=lp;owned?.push(lp)
+ }
  const fx=pad.fx||{};
  // Shape each hit independently of its gate and choke gain. Neutral pads
  // add no nodes. Time is in audible milliseconds, even for pitched WAVs.
@@ -40712,7 +40758,7 @@ function scheduleShaperDevicesForTrack(ctx, proj, tr, trackIdx, strip, trackStri
   if(p.trigMode==='midi'){
    if(p.midiTrack===-2)continue;
    const srcIdx=resolveTrackReference(proj.tracks,tr,p,'midiTrack',trackIdx);
-   const hitBars=collectSidechainTriggerEvents(proj,srcIdx,startBar,endBar,{minVel:p.minVel??40,isSession:!!opts.isSession,sessAnchorBar:opts.sessAnchorBar,lookbackBars:2});
+   const hitBars=collectSidechainTriggerEvents(proj,srcIdx,startBar,endBar,{minVel:p.minVel??40,padNote:p.kickNote??null,isSession:!!opts.isSession,sessAnchorBar:opts.sessAnchorBar,lookbackBars:2});
    hitBars.forEach(bar=>addTrigger(beatAt(bar)));
   }else{
    // Transport Sync locked strictly to song beat/bar grid!
@@ -42332,6 +42378,7 @@ function clipTakes(ctx,project,tr,c){
   return turn;
  }
  if(tr.kind==='drum')return (note,pad)=>{
+  if(pad.drumDesign&&!pad.wavAssetId&&!pad.layers?.length)return {index:next(pad.note+'/design')};
   if(!pad.layers?.length)return null;
   const hits=padLayerHits(pad.layers,media,note.v??105);
   if(!hits.length)return null;
@@ -42434,7 +42481,7 @@ function* iterateClipAudio(ctx,proj,c,tr,strip,startBar,endBar,when,sec,spb,swin
     }
    }else if(opts.onlyTrackIdx!==null&&pt!=='track'&&opts.onlyPadNote==null)continue;
    else if(opts.onlyBusId!==null&&!targetBusMatch)continue;
-   const hit=hitAt?hitAt(pad,nb):pad;
+   const hit=drumEventPad(hitAt?hitAt(pad,nb):pad,n);
    const sent=channel?.strip??strip;
    const rIn=(channel||strip.padInput||opts.incremental||sent.directFrames)&&hit.sendA>0?arrangementPadReturn(ctx,sent,opts.rIn,sent.revFrames):opts.rIn;
    const dL=(channel||strip.padInput||opts.incremental||sent.directFrames)&&hit.sendB>0?arrangementPadReturn(ctx,sent,opts.dL,sent.dlFrames):opts.dL;
@@ -44909,6 +44956,7 @@ function stopPlayback(resetPos=true, opts={}){
  resetAutoWrites(opts.keepManual);
    window.VigilioSynthBank?.stop();
   window.VigilioNativeBank?.stop();
+  window.VigilioDrumDesigner?.stop();
  vdSoundLab.stopPreview();
  pendingArrangementSeek=null;
  lastPlaybackDelay=null;
@@ -46698,7 +46746,7 @@ function getTrackInstrumentSubtitle(tr,knownCount){
   return 'Pad '+(tr.padSlot+1)+' · '+(pad?noteWithMidi(pad.note):'')+((pad?.outTarget||'track')!=='track'?' · Salida directa':'');
  }
  if(tr.kind==='bus'){const cnt=knownCount??P.tracks.filter(x=>x.busId===tr.id).length;return !cnt?'Bus · sin entradas de pista':cnt===1?'1 pista conectada':cnt+' pistas conectadas';}
- if(tr.kind==='drum')return 'Drum Rack · 16 Pads';
+ if(tr.kind==='drum')return drumRackTitle(tr);
  if(tr.kind==='serum')return 'Vigilio Synth'+(tr.serumLabel?' · '+tr.serumLabel:'');
  if(tr.kind==='vinst'){
   const nm=getInstrumentDisplayName(tr);
@@ -54211,7 +54259,7 @@ function createPadChannels(tr,mode='used'){
  const used=new Set();
  if(mode==='used')for(const c of P.clips)if(c.track===ti&&c.kind==='midi')
   for(const n of getCachedClipMidiEvents(tr,c,getClipTimeSigMetrics(c,P).stepsPerBar))used.add(n.p);
- const slots=rack.flatMap((pad,i)=>i<16&&(mode==='all'||mode===i||mode==='used'&&used.has(pad.note))?[i]:[]);
+ const slots=rack.flatMap((pad,i)=>i<96&&(mode==='all'||mode===i||mode==='used'&&used.has(pad.note))?[i]:[]);
  if(!slots.length)return toast('Dibuja notas o elige un pad para crear su canal.');
  const normal=slots.filter(i=>(rack[i].outTarget||'track')==='track');
  if(!normal.length)return toast('Selecciona Out → Pista antes de abrir un canal interno.');
@@ -54366,10 +54414,17 @@ async function mergeGroupRacks(tr){
  toast('Un solo Drum Rack · '+members.length+' canales · '+clips.length+' patrones');
 }
 
+function drumRackTitle(tr){return 'Drum Rack · '+(P.drumRacks?.[tr.id]?.length||16)+' Pads'}
+function drumPageStart(rack,index=UI.activePad){
+ return Math.floor(clamp(index||0,0,Math.max(0,rack.length-1))/16)*16
+}
+function drumPage(rack,index){
+ const start=drumPageStart(rack,index);return rack.slice(start,start+16)
+}
 function getPadBankBase(rack){
  if(!Array.isArray(rack)||!rack.length)return 36;
  const minN=Math.min(...rack.map((p,i)=>p?.note??(36+i)));
- if(minN<36)return 20; if(minN<52)return 36; if(minN<68)return 52; if(minN<84)return 68; return 84;
+ if(minN<36)return 20; if(minN<52)return 36; if(minN<68)return 52; if(minN<84)return 68; return minN<100?84:100;
 }
 const {drumPadFamily}=VigilioPerformance;
 function getDrumEditorTrack(){
@@ -54380,8 +54435,8 @@ function getDrumEditorTrack(){
 function getDrumEditorPad(){
  const tr=getDrumEditorTrack();
  if(!tr)return null;
- const index=UI.activePad;
  const rack=P.drumRacks[tr.id]??=makeDefaultDrumRack();
+ const index=clamp(UI.activePad,0,Math.max(0,rack.length-1));
  const pad=rack[index]??=normalizeDrumPad({},index);
  return {tr,rack,pad,index};
 }
@@ -54391,11 +54446,16 @@ function renderDrumPads(){
  if(!host||!tr||tr.kind!=='drum')return;
  const rack=P.drumRacks[tr.id]??=makeDefaultDrumRack();
  UI.activePad=clamp(UI.activePad,0,Math.max(0,rack.length-1));
- const bankBase=getPadBankBase(rack);
+ const start=drumPageStart(rack),bankBase=getPadBankBase(drumPage(rack));
+ const pages=$('vdDrumPage');
+ pages.replaceChildren();
+ for(let i=0;i<rack.length;i+=16)pages.add(new Option('Pads '+(i+1)+'–'+Math.min(i+16,rack.length),i));
+ pages.value=String(start);pages.hidden=rack.length<=16;
+ $('vdDrumExpand').disabled=rack.length%16!==0||rack.length>=96||tr.frozen;
  const routed=new Set(drumChannels(tr).map(t=>t.padSlot));
  if($('vdDrumChannels'))$('vdDrumChannels').textContent='Canales'+(routed.size?' · '+routed.size:'')+' ▾';
  if($('vdDrumBankSel')){
-  const optMap={20:'1',36:'2',52:'3',68:'4',84:'5'};
+  const optMap={20:'1',36:'2',52:'3',68:'4',84:'5',100:'6'};
   const select=$('vdDrumBankSel');
   for(const [base,key] of Object.entries(optMap)){
    const first=Number(base),option=select.querySelector('[value="'+key+'"]');
@@ -54403,9 +54463,10 @@ function renderDrumPads(){
   }
   select.value=optMap[bankBase]||'2';
  }
- host.innerHTML=rack.map((p,idx)=>{
+ host.innerHTML=drumPage(rack).map((p,i)=>{
+  const idx=i+start;
   const lyrCnt=(p.layers||[]).length;
-  const subParts=[noteName(p.note??(36+idx)), p.wavAssetId?'WAV':'Synth'];
+  const subParts=[noteName(p.note??(36+idx)), p.wavAssetId?'WAV':p.drumDesign?'Design ×'+p.drumDesign.layers?.length:'Synth'];
   if(routed.has(idx)&&(p.outTarget||'track')==='track')subParts.push('CH '+(idx+1));
   if(lyrCnt)subParts.push(lyrCnt+'L');
   if(p.choke)subParts.push('Chk '+p.choke);
@@ -54515,7 +54576,7 @@ function syncDrumInspector(){
  const {tr,pad,index}=target;
  const model=$('vdPadDesigner'),designer=$('vdPadDesignerParams');
  if(model&&designer){
-  model.value=pad.synthModel||'';
+  model.value=pad.drumDesign?'lab':pad.synthModel||'';
   model.disabled=!!pad.wavAssetId||pad.layers.length>0;
   designer.innerHTML=model.disabled?'':(DRUM_DESIGN[model.value]||[]).map(([label,min,max,def,unit],i)=>
    `<label>${label} <input type="number" min="${min}" max="${max}" value="${clamp(pad.synthControls?.[i]??def,min,max)}" data-drum-design="${i}" style="width:55px"> ${unit}</label>`).join('');
@@ -54605,10 +54666,10 @@ function extractPadToNewTrack(){
   automation:{vol:[],pan:[],cutoff:[],sendA:[],sendB:[]}
  };
  P.tracks.push(nTr);
- P.drumRacks[nid]=makeDefaultDrumRack(getPadBankBase(rack));
+ P.drumRacks[nid]=makeDefaultDrumRack(getPadBankBase(drumPage(rack)));
  const clonedPad=JSON.parse(JSON.stringify(pad));
  clonedPad.mute=false; clonedPad.solo=false;
- P.drumRacks[nid][UI.activePad]=clonedPad;
+ P.drumRacks[nid][P.drumRacks[nid].findIndex(x=>x.note===note)]=clonedPad;
  let movedClips=0;
  P.clips.filter(c=>c.track===srcIdx&&c.kind==='midi').forEach(c=>{
   const match=c.notes.filter(n=>n.p===note);
@@ -57826,14 +57887,28 @@ function wireAllUI(){
   if(!tr||tr.kind!=='drum'||!cfg)return;
   pushHistory();
   vdParameterChanges.reset(tr,'pads');
-  applyDrumKitDefinition(P.drumRacks[tr.id]||(P.drumRacks[tr.id]=makeDefaultDrumRack()),cfg);
+  applyDrumKitDefinition(drumPage(P.drumRacks[tr.id]||(P.drumRacks[tr.id]=makeDefaultDrumRack())),cfg);
   renderDrumPads(); scheduleAutosave();
   toast('Kit cargado: '+cfg.tag);
  });
+ $('vdDrumPage').onchange=e=>{
+  UI.activePad=+e.target.value;renderDrumPads();renderStepSequencer()
+ };
+ $('vdDrumExpand').onclick=()=>{
+  const track=getDrumEditorTrack(),rack=P.drumRacks[track?.id];
+  if(!rack||track.frozen||rack.length>=96||rack.length%16)return;
+  const base=[36,52,68,84,100,20].find(b=>!rack.some(p=>p.note>=b&&p.note<b+16));
+  if(!base)return toast('No hay un banco de 16 notas libre.');
+  pushHistory();UI.activePad=rack.length;
+  const pads=makeDefaultDrumRack(base);
+  for(const pad of pads)if(pad.choke)pad.choke='ABCDEF'[rack.length/16];
+  rack.push(...pads);drawAll();renderDrumPads();renderStepSequencer();scheduleAutosave()
+ };
  $('vdDrumBankSel')?.addEventListener('change',e=>{
   const tr=getDrumEditorTrack(); if(!tr)return;
-  const bases={'1':20,'2':36,'3':52,'4':68,'5':84}, base=bases[e.target.value]??36;
-  const rack=P.drumRacks[tr.id]||(P.drumRacks[tr.id]=makeDefaultDrumRack());
+  const bases={'1':20,'2':36,'3':52,'4':68,'5':84,'6':100}, base=bases[e.target.value]??36;
+  const all=P.drumRacks[tr.id]||(P.drumRacks[tr.id]=makeDefaultDrumRack()),rack=drumPage(all);
+  if(all.some(p=>!rack.includes(p)&&p.note>=base&&p.note<base+16)){renderDrumPads();return toast('Banco ocupado por otra página.')}
   const delta=base-getPadBankBase(rack);
   pushHistory();
   rack.forEach((p,i)=>{const cur=(p.note??DEFAULT_PAD_DEF[i]?.note??(36+i));p.note=clamp(cur+delta,0,127);});
@@ -57952,6 +58027,7 @@ function wireAllUI(){
   const target=_curPad();
   if(!target||target.pad.wavAssetId||target.pad.layers.length)return;
   pushHistory();
+  clearDrumDesign(target.pad);
   target.pad.synthModel=e.target.value||undefined;
   target.pad.synthControls=DRUM_DESIGN[e.target.value]?.map(row=>row[3]);
   renderDrumPads();scheduleAutosave();
@@ -58533,7 +58609,7 @@ function wireAllUI(){
   const sApi=window.s3SerumApi;
   if(tr.kind==='drum'){
    const rack=P.drumRacks[tr.id]||(P.drumRacks[tr.id]=makeDefaultDrumRack());
-   const padIdx=offset<rack.length?offset:(offset%rack.length);
+   const from=drumPageStart(rack),padIdx=from+offset%Math.min(16,rack.length-from);
    const pad=rack[padIdx]; if(!pad)return;
    explainSilentMonitor(tr,'QWERTY',pad);
    const ctx=window.vdGetMasterCtx(); ensureMasterRouting(ctx);
@@ -59970,6 +60046,7 @@ function renderStepSequencer(){
  const findCellNotes=(note,sAbs)=>(displayedCells.get(note+':'+Math.round((sAbs-barOff)/cellSpan))||[]).map(i=>clip.notes[i]);
  let html='';
  rack.forEach((pad,padIdx)=>{
+  if(drumPageStart(rack,padIdx)!==drumPageStart(rack))return;
   const note=pad.note??(36+padIdx);
   const pName=pad.name||('Pad '+(padIdx+1));
   const nLbl=typeof noteName==='function'?noteName(note):String(note);
@@ -62050,7 +62127,7 @@ function resolveFloatingMeta(tr, devId){
  if(!tr)return null;
  if(devId==='inst_'+tr.id){
   if(tr.kind==='serum') return {isInst:true, kind:'serum', devType:'serum', singletonId:'vdDevSerum', title:'Vigilio Synth', on:!tr.mute};
-  if(tr.kind==='drum') return {isInst:true, kind:'drum', devType:'drum', singletonId:'vdDevDrum', title:'Drum Rack · 16 Pads', on:!tr.mute};
+  if(tr.kind==='drum') return {isInst:true, kind:'drum', devType:'drum', singletonId:'vdDevDrum', title:drumRackTitle(tr), on:!tr.mute};
   if(tr.kind==='audio') return {isInst:true, kind:'audio', devType:'audio', singletonId:'vdDevAudio', title:'Audio / Slicer', on:!tr.mute};
   if(tr.kind==='vinst'){
    const meta=(typeof VINST_CATALOG!=='undefined'?VINST_CATALOG.find(x=>x.id===tr.pluginId):null)||{name:tr.name};
@@ -62597,12 +62674,53 @@ function nativeBankButton(family,tid='',did=''){
 function instrumentPatch(e,options){
  return nativeShelf.varied(e,options.variation,options.seed,options.lock)
 }
+function clearDrumDesign(pad){
+ // Legacy models use pad tuning directly. Stacks carry their own layer tuning.
+ const base=pad.drumDesignBase;
+ if(base&&pad.drumDesign){
+  if(Number.isFinite(base.pitch))pad.pitch=base.pitch;
+  if(Number.isFinite(base.decay))pad.decay=base.decay;
+  pad.reverse=!!base.reverse;
+ }
+ delete pad.drumDesign;
+ delete pad.drumDesignKit;
+ delete pad.drumDesignBase;
+}
+function setDrumDesign(pad,design,name,factory=false){
+ const lab=window.VigilioDrumDesigner;
+ if(!pad.drumDesign)pad.drumDesignBase={pitch:pad.pitch,decay:pad.decay,reverse:!!pad.reverse};
+ pad.drumDesign=lab.clean(design);
+ pad.drumDesignKit=factory;
+ pad.pitch=0;pad.reverse=false;
+ pad.decay=lab.duration(pad.drumDesign);
+ if(name)pad.name=name.slice(0,32)
+}
 function applyKitPatch(rack,p){
  for(const pad of rack){
-  if(pad.wavAssetId||pad.layers?.length||!['kick','snare','hat'].includes(pad.type))continue;
+  if(pad.wavAssetId||pad.layers?.length||pad.drumDesign&&!pad.drumDesignKit)continue;
+  if(p.designerKit){
+   const design=window.VigilioDrumDesigner.kit(p.designerKit,pad.note-getPadBankBase(rack));
+   if(design)setDrumDesign(pad,design,null,true);
+   continue
+  }
+  if(pad.drumDesignKit)clearDrumDesign(pad);
+  if(!['kick','snare','hat'].includes(pad.type))continue;
   const key=pad.type;
   pad.synthModel=key;pad.synthControls=[...p[key]];pad.dspVersion=2;
   const note=pad.note-getPadBankBase(rack);
+  if(p.snareMs&&p.hatMs){
+   // The factory tom pads historically have type "kick" and a tuned pitch.
+   if(key==='kick'&&[5,9,12].includes(note)){
+    pad.synthModel='tom';pad.synthControls=[Math.round(70+p.kick[0]*.27),38,48];
+    pad.decay=Math.round(1.55*p.snareMs);continue
+   }
+   if(key==='snare'&&note===3){
+    pad.synthControls=[p.snare[0],Math.min(100,p.snare[1]+17),18];
+    pad.decay=Math.round(p.snareMs*1.21);continue
+   }
+   pad.decay=key==='kick'?p.decay:key==='snare'?p.snareMs:note===10?p.hatMs*4:note===13?p.hatMs*9:note===15?p.hatMs*6:p.hatMs;
+   continue
+  }
   pad.decay=key==='kick'?p.decay:key==='snare'?Math.round(90+p.decay*.38):note===10?265:note===13||note===15?420:Math.round(38+p.decay*.12)
  }
 }
@@ -62624,12 +62742,49 @@ function bankEffectValues(e){
  }
  return p
 }
+// Shared by isolated A/B, WAV prints and the editable native inserts.
+const drumProcessors={
+ trans:['trans',{attack:26,sustain:-13,mix:66}],
+ eq:['dyneq',{b1on:1,b1freq:310,b1q:1.25,b1threshold:-27,b1range:-3,b1ratio:2,b1release:97,mix:85}],
+ sat:['sat',{mode:1,drive:4,wet:34,outDb:-1.2}],
+ parallel:['comp',{threshold:-28,ratio:7,attack:8,release:71,mix:27,makeup:4}],
+ glue:['comp',{threshold:-17,ratio:2,attack:18,release:110,mix:88,makeup:1}],
+ room:['trackfx',{room:'room',dlMix:0,revMix:8,hiCut:6700}],
+ clip:['sat',{mode:0,drive:3,wet:100,outDb:-1.6}]
+};
+function drumBusDevices(bus){
+ const out=[];
+ for(const [key,[type,params]] of Object.entries(drumProcessors)){
+  if(!bus[key])continue;
+  const d=makeDefaultDevice(type);
+  Object.assign(d.params,params);
+  if(!deviceDspAvailable(d))throw Error('Efecto no disponible · '+type);
+  out.push(d)
+ }
+ if(bus.trim){const d=makeDefaultDevice('util');Object.assign(d.params,{gainDb:bus.trim,bassMono:false});out.push(d)}
+ return out
+}
+function drumDucker(project,source,bass,note,opts){
+ const d=makeDefaultDevice('shaper');
+ Object.assign(d.params,{band:opts.band,depth:opts.depth,xLow:opts.cross,syncMode:'ms',ms:opts.release,
+  minVel:66,kickNote:note,trigMode:'midi',target:'vol',pts:[{x:0,y:.015,c:0},{x:.15,y:.09,c:-.25},{x:1,y:1,c:0}]});
+ setTrackReference(project.tracks,bass,d.params,'midiTrack',project.tracks.indexOf(source),-1);
+ return d
+}
+function applyKickShape(pad,opt){
+ if(!pad)return;
+ if(opt.invert)pad.fx={...pad.fx,invert:!pad.fx?.invert};
+ if(opt.decay){
+  if(pad.wavAssetId||pad.layers?.length)throw Error('Kick con muestras protegido. Usa duración original.');
+  pad.decay=opt.decay;enableEditableDrum(pad)
+ }
+}
 async function renderNativeBank(e,opts={},current=null){
  const fx=e.fx,drum=e.family==='drum',bpm=opts.bpm||e.bpm;
  const demo=fx?nativeShelf.find(e.family==='amp'?'vguitar.ch.1':e.family==='bassharm'?'vbass.cumb.1':'vkeys.cumb.1'):e;
  const notes=opts.notes||nativeShelf.detail(demo,opts.take).notes;
  const bars=Math.max(1,Math.ceil(Math.max(...notes.map(n=>n.s+n.d))/16));
- const ctx=new OfflineAudioContext(2,Math.ceil((240/bpm*bars+1.1)*48000),48000);
+ const ctx=new OfflineAudioContext(2,Math.ceil(((opts.timeline?.duration??240/bpm*bars)+1.1)*48000),48000);
  const t={id:'bank-preview',kind:drum?'drum':'vinst',pluginId:demo.family,devices:[]};
  const input=ctx.createGain(),devMap=new Map();
  if(drum)input.gain.value=.72;
@@ -62643,6 +62798,7 @@ async function renderNativeBank(e,opts={},current=null){
  }
  if(!drum)t.pluginParams={...makeDefaultVInstParams(demo.family),...(fx?demo.params:current||instrumentPatch(e,opts))};
  const guitarPlan=t.pluginId==='vguitarpro'?VigilioGuitar.plan(t.pluginParams,notes):null;
+ if(drum&&opts.bus)t.devices=drumBusDevices(opts.bus);
  const proj={tracks:[t],bpm,clips:[{kind:'midi',track:0,start:0,len:bars,notes}],tsNum:4,tsDen:4};
  await prepareProductionFx(ctx,proj,true);
  connectDeviceChain(ctx,t,input,ctx.destination,{offline:true,registerLive:false,devMap,project:proj});
@@ -62683,41 +62839,156 @@ async function renderNativeBank(e,opts={},current=null){
  if(e.family==='colour')scheduleColourDevicesForTrack(ctx,proj,t,0,{devMap},0,bars,0,new Map(),0);
  const rack=drum?(current||(opts.rack?structuredClone(opts.rack):makeDefaultDrumRack())):null,chokeMap=new Map();
  if(drum&&!current)applyKitPatch(rack,e.params);
+ if(drum&&opts.kick)applyKickShape(resolveDrumPad(rack,getPadBankBase(rack)),opts.kick);
  let chord=0,last=-1;
  for(const n of notes){
-  const when=n.s*15/bpm,dur=n.d*15/bpm;
+  const when=opts.timeline?opts.timeline.at(n.s):n.s*15/bpm,dur=opts.timeline?opts.timeline.at(n.s+n.d)-when:n.d*15/bpm;
   chord=n.s===last?chord+1:0;last=n.s;
-  if(drum)connectAndTriggerDrumPad(ctx,t,rack,resolveDrumPad(rack,n.p+getPadBankBase(rack)-36),n.v,dur,when,input,{offline:true,chokeMap});
+  if(drum){
+   const pad=resolveDrumPad(rack,n.p+getPadBankBase(rack)-36);
+   connectAndTriggerDrumPad(ctx,t,rack,drumEventPad(pad,n),n.v,dur,when,input,{offline:true,chokeMap,rrPad:pad})
+  }
   else{
    let dest=input;
    if(e.family==='util'){dest=ctx.createStereoPanner();dest.pan.value=[-.65,.15,.7][chord%3];dest.connect(input)}
    triggerVInstNote(ctx,t,n.p,n.v,when,dur,dest,{bpm,chordIdx:chord,offline:true,art:n.art,finger:guitarPlan?.get(n),fixed:!!n.string})
   }
  }
- return ctx.startRendering()
+ const buf=await ctx.startRendering();
+ if(drum&&opts.bus){
+  const frames=Math.round(getTrackLatencyMs(t,proj,ctx.sampleRate,true)*ctx.sampleRate/1000);
+  if(frames)for(let c=0;c<2;c++)buf.getChannelData(c).copyWithin(0,frames).fill(0,buf.length-frames)
+ }
+ return buf
 }
+// Positions stay in sixteenths from preview through MIDI insertion. Never stretch
+// a 4/4 backbeat over another meter or silently overwrite a clip.
+function drumPatternTarget(snap,bars,point){
+ const {track,project}=snap;
+ if(P!==project||!P.tracks.includes(track)||track.frozen||track.kind!=='drum')throw Error('Vuelve a abrir el Drum Rack.');
+ let start=Math.max(0,Math.floor(playbackState.posBar||0)),clip,offset=0;
+ if(point){
+  const {x,y}=point,inside=id=>{
+   const r=$(id)?.getBoundingClientRect();
+   return r&&x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom
+  };
+  if(inside('vdPrScroll')&&inside('vdRollCanvas')){
+   clip=getPrimarySelectedClip();
+   if(clip?.kind!=='midi'||P.tracks[clip.track]!==track||clip.midiLink||clip.grooveSpec||clip.offset||clip.loopClip||clip.sessionOnly||getClipTimeSigMetrics(clip).stepsPerBar!==16)
+    throw Error('Abre un clip MIDI 4/4 independiente de este Drum Rack, sin loop ni Groove.');
+   offset=Math.floor((x-$('vdRollCanvas').getBoundingClientRect().left)/pianoRollPixelsPerBar(clip,clamp(UI.prStepW||22,8,72)));
+   if(offset+bars>clip.len)throw Error('El patrón no cabe en el clip.');
+   start=clip.start+offset
+  }else if(inside('vdTimelineScroll')&&inside('vdArrStage')){
+   const rect=$('vdArrStage').getBoundingClientRect(),row=trackYOffsets().ys[P.tracks.indexOf(track)];
+   if(row.hidden||y-rect.top<row.y||y-rect.top>=row.y+row.baseH)throw Error('Suelta sobre la pista de este Drum Rack.');
+   start=Math.floor(WorkspaceGeometry.barAt(x,rect))
+  }else throw Error('Suelta en Arrangement o en el Piano Roll de esta pista.')
+ }
+ if(!clip){
+  const clips=P.clips.filter(c=>!c.sessionOnly&&P.tracks[c.track]===track).sort((a,b)=>a.start-b.start);
+  for(const c of clips)if(c.start<start+bars&&start<c.start+c.len){
+   if(point)throw Error('Compases ocupados. Elige un espacio libre.');
+   start=Math.ceil(c.start+c.len)
+  }
+ }
+ const first=getTimeSigMetrics(P,start),isFour=m=>m.tsNum===4&&m.tsDen===4;
+ if(!isFour(getTimeSigMetrics(P))||!isFour(first)||P.tempoMap?.some(m=>m.bar>start&&m.bar<start+bars&&!isFour(getTempoEventAtBar(P,m.bar))))
+  throw Error('Patrones en 4/4. Conservamos el compás de tu proyecto.');
+ const origin=barToSec(start),at=s=>barToSec(start+s/16)-origin;
+ return {start,clip,offset,bpm:first.bpm,at,duration:at(bars*16)}
+}
+$('vdDrumLab').onclick=()=>{
+ const target=getDrumEditorPad();if(!target)return toast('Selecciona un pad.');
+ const {pad,tr,rack,index}=target,project=P,original=JSON.stringify(pad);
+ const lab=window.VigilioDrumDesigner;
+ function guard(){
+  if(P!==project||!P.tracks.includes(tr)||P.drumRacks[tr.id]?.[index]!==pad||JSON.stringify(pad)!==original||tr.frozen)throw Error('La pista cambió. Abre el diseñador otra vez.');
+  if(playbackState.recording||recStarting||playbackState.playing||playbackState.preparing||diskListening?.compact)throw Error('Detén el transporte para guardar.');
+ }
+ lab.open({
+  pad:structuredClone(pad),offset:pad.note-getPadBankBase(drumPage(rack,index)),sr:SR,
+  output(){const ctx=window.vdGetMasterCtx();ensureMasterRouting(ctx);return {ctx,target:masterIn}},
+  before(vel){return makePadBuffer(window.vdGetMasterCtx(),pad,vel,{}).buffer},
+  apply(d,name){
+   guard();
+   if(pad.wavAssetId||pad.layers?.length)throw Error('Pad con muestras protegido. Usa otro pad de síntesis.');
+   pushHistory();setDrumDesign(pad,d,name);renderDrumPads();drawAll();scheduleAutosave();
+   toast('Diseño aplicado · '+pad.name)
+  },
+  resample(pcm,name){
+   guard();
+   const id='aud_'+uid(),channels=[pcm.slice(),pcm.slice()];
+   const asset={id,name:name+'.wav',channels,sr:SR,duration:pcm.length/SR,peaks:computePeaks(channels,256),generated:true,bits:32};
+   pushHistory();MediaPool.set(id,asset);renderPoolList();scheduleAutosave();
+  }
+ })
+};
 nativeShelf?.attach({
+ patternTarget:drumPatternTarget,
+ async bassPrint(snap,id,pattern,time,duck){
+  const project=snap.project,idx=project.tracks.findIndex(t=>t.id===id),bass=project.tracks[idx],source=project.tracks.indexOf(snap.track);
+  if(!bass||bass.frozen||bass.mute||idx===source)throw Error('Selecciona un Bass activo sin congelar.');
+  const start=time.start,end=start+pattern.bars,note=getPadBankBase(snap.current),sr=48000;
+  const tracks=project.tracks.slice(),clips=project.clips.filter(c=>c.track!==source);
+  const target=tracks[idx]={...bass,devices:[...(bass.devices||[])]};
+  if(duck?.depth)target.devices.push(drumDucker(project,snap.track,bass,note,duck));
+  clips.push({id:'break-preview',track:source,kind:'midi',start,len:pattern.bars,notes:pattern.notes.filter(n=>n.p===36).map(n=>({...n,p:note}))});
+  const temp={...project,tracks,clips,bars:Math.max(end,project.bars)};
+  const latency=addedRenderLatencyFrames(temp,sr),frames=Math.ceil(time.duration*sr);
+  const ctx=new OfflineAudioContext(2,frames+latency,sr);
+  await prepareProductionFx(ctx,temp,true);
+  buildGraph(ctx,temp,start,end,0,ctx.destination,{onlyTrackIdx:idx,offline:true,premaster:true,includeReturns:false,isolatedPreview:true});
+  const buf=await startOfflineRender(ctx);
+  return [0,1].map(c=>buf.getChannelData(c).subarray(latency,latency+frames))
+ },
+ savePattern(pattern,snap,time,buf){
+  const name=pattern.title.replace(/[\\/:*?"<>|]/g,'-')+' '+time.bpm;
+  if(buf){
+   const frames=Math.round(time.duration*buf.sampleRate),channels=[0,1].map(c=>buf.getChannelData(c).slice(0,frames));
+   let peak=0;for(const ch of channels)for(const x of ch)peak=Math.max(peak,Math.abs(x));
+   if(!Number.isFinite(peak)||!peak)throw Error('Sin señal válida.');
+   const gain=Math.min(1,.97/peak);
+   for(const ch of channels)for(let i=0;i<ch.length;i++)ch[i]*=gain;
+   downloadBlob(encodeWavChannels(channels,buf.sampleRate,24),name+'.wav');
+   return gain<1?'WAV · 24 bits · protección '+(20*Math.log10(gain)).toFixed(1)+' dB':'WAV · 24 bits · nivel original'
+  }
+  const shift=getPadBankBase(snap.current)-36;
+  const tempoMap=[{bar:0,bpm:time.bpm,tsNum:4,tsDen:4}];
+  if(time.start!=null)for(const ev of snap.project.tempoMap||[])if(ev.bar>time.start&&ev.bar<time.start+pattern.bars)tempoMap.push({...ev,bar:ev.bar-time.start});
+  downloadBlob(encodeProjectMidi({bpm:time.bpm,tsNum:4,tsDen:4,bars:pattern.bars,tempoMap,tracks:[{kind:'drum',name:pattern.title}],
+   clips:[{kind:'midi',start:0,track:0,len:pattern.bars,notes:pattern.notes.map(n=>({...n,p:n.p+shift}))}]}),name+'.mid');
+  return 'MIDI · canal 10 · guarda el proyecto para conservar Pitch, Reverse y FX'
+ },
  error:message=>toast(message),render:renderNativeBank,
  output(){const ctx=window.vdGetMasterCtx();ensureMasterRouting(ctx);return {ctx,target:masterIn}},
  open(b){
-  const {nb:family,nbt,nbd}=b.dataset;
-  const track=family==='drum'?getDrumEditorTrack():P.tracks.find(t=>nbt?t.id===nbt:t.devices?.some(d=>d.id===nbd));
+  const fromRoll=b.id==='vdPrPatterns';
+  const {nb:family='drum',nbt,nbd}=b.dataset;
+  const track=fromRoll?P.tracks[getPrimarySelectedClip()?.track??UI.selTrack]:family==='drum'?getDrumEditorTrack():P.tracks.find(t=>nbt?t.id===nbt:t.devices?.some(d=>d.id===nbd));
+  if(fromRoll&&track?.kind!=='drum')throw Error('Elige un Drum Rack.');
   if(!track||track.frozen)throw Error('Elige una pista sin congelar.');
   const ti=P.tracks.indexOf(track),dev=track.devices?.find(d=>d.id===nbd);
-  const state=()=>family==='drum'?P.drumRacks[track.id]:dev?dev.params:track.pluginParams;
+  const page=family==='drum'?drumPageStart(P.drumRacks[track.id]):0;
+  const state=()=>family==='drum'?P.drumRacks[track.id].slice(page,page+16):dev?dev.params:track.pluginParams;
   const c=P.clips.find(c=>c.track===ti&&c.kind==='midi'&&UI.selClips.has(c.id));
   const mine=(c?.notes||[]).filter(n=>!n.muted&&n.s<32).sort((a,b)=>a.s-b.s).slice(0,48).map(n=>({...n,d:Math.min(n.d,32-n.s)}));
   if(family==='drum')for(const n of mine)n.p-=getPadBankBase(state())-36;
-  return {family,track,project:P,dev,current:structuredClone(state()),state,mine,bpm:P.bpm}
+  const loopPad=family==='drum'?resolveDrumPad(state(),getPadBankBase(state())+11):null;
+  const loopAsset=loopPad?.wavAssetId&&!loopPad.layers?.length&&MediaPool.get(loopPad.wavAssetId);
+  const loopInfo=family==='drum'?{label:noteWithMidi(getPadBankBase(state())+11),name:loopAsset&&!loopAsset.missing?loopAsset.name:''}:null;
+  const grooveNotes=()=>c&&getClipTimeSigMetrics(c).stepsPerBar===16?c.notes.filter(n=>!n.muted&&n.s>=0&&n.s<512):[];
+  return {family,track,project:P,dev,current:structuredClone(state()),state,mine,bpm:P.bpm,fromRoll,page,loopInfo,grooveNotes}
  },
  kitChanges(rack,patch){
   const next=structuredClone(rack),changes=[];
   applyKitPatch(next,patch);
   next.forEach((pad,i)=>{
    const old=rack[i],name=pad.name||String(pad.note);
-   if(pad.wavAssetId||pad.layers?.length){changes.push([name,'Muestra o capas protegidas']);return}
+   if(pad.wavAssetId||pad.layers?.length||pad.drumDesign&&!pad.drumDesignKit){changes.push([name,'Muestra o capas protegidas']);return}
+   if(pad.drumDesignKit){changes.push([name,'Drum Designer · '+pad.drumDesign.layers.length+' capas · '+pad.decay+' ms']);return}
    if(!['kick','snare','hat'].includes(pad.type))return;
-   const describe=p=>[(p.synthControls||[]).join(' / ')||'Inicial',p.decay+' ms'].join(' · ');
+   const describe=p=>[p.synthModel||p.type,(p.synthControls||[]).join(' / ')||'Inicial',p.decay+' ms'].join(' · ');
    if(describe(old)!==describe(pad))changes.push([name,describe(old)+' → '+describe(pad)])
   });
   return changes
@@ -62735,7 +63006,28 @@ nativeShelf?.attach({
    add('clip.create',{id:clipId,trackId:id,name:entry.title,start,bars:1});
    add('midi.add',{clipId,notes:notes.map(n=>({...n,p:n.p+shift,s:n.s*steps/16,d:n.d*steps/16}))})
   }
-  if(opts.ensemble){
+  if(opts.pattern){
+   const {bars,parts,notes,title}=opts.pattern,dest=drumPatternTarget(snap,bars,opts.point);
+   start=dest.start;
+   if(!notes.length)throw Error('Activa al menos una fila con golpes.');
+   const shift=getPadBankBase(snap.current)-36;
+   if(notes.some(n=>!resolveDrumPad(snap.current,n.p+shift)))throw Error('Faltan pads para este patrón.');
+   if(opts.kit)add('instrument.preset',{trackId:track.id,preset:e.id,page:snap.page/16});
+   if(opts.finish)add('drum.finish',{trackId:track.id,note:36+shift,...opts.finish});
+   function insertRange(clipId,from,to,offset){
+    const range=notes.filter(n=>n.bar>=from&&n.bar<to).map(({s,p,d,v,art})=>({s:s+(offset-from)*16,p:p+shift,d,v,...(art?{art}:{})}));
+    if(!range.length)return;
+    if(dest.clip?.notes?.some(n=>range.some(r=>n.p===r.p&&n.s<r.s+r.d&&r.s<n.s+n.d)))throw Error('Hay notas en esas posiciones. Se conserva el clip.');
+    if(!dest.clip)add('clip.create',{id:clipId,trackId:track.id,name:from===0&&to===bars?title:window.VigilioDrumPatterns.sections[parts[from]][0],start:start+from,bars:to-from});
+    add('midi.add',{clipId,notes:range})
+   }
+   if(dest.clip)insertRange(dest.clip.id,0,bars,dest.offset);
+   else for(let from=0;from<bars;){
+    let to=from+1;
+    while(to<bars&&parts[to]===parts[from])to++;
+    insertRange(next(),from,to,0);from=to
+   }
+  }else if(opts.ensemble){
    const set=nativeShelf.sets[opts.ensemble];
    if(!Array.isArray(set))throw Error('Conjunto desconocido');
    const bus=next();add('track.create',{id:bus,instrument:'bus',name:opts.ensemble});
@@ -62753,14 +63045,14 @@ nativeShelf?.attach({
    }
   }else if(dev)add('effect.preset',{trackId:track.id,deviceId:dev.id,preset:e.id,...(opts.keepMix?{keepMix:true}:{})});
   else{
-   if(opts.mode!=='midi')add('instrument.preset',{trackId:track.id,preset:e.id,variation:opts.variation,seed:opts.seed,lock:opts.lock});
+   if(opts.mode!=='midi')add('instrument.preset',{trackId:track.id,preset:e.id,page:snap.page/16,variation:opts.variation,seed:opts.seed,lock:opts.lock});
    if(opts.mode!=='sound'){
     for(const c of P.clips.filter(c=>!c.sessionOnly&&P.tracks[c.track]===track).sort((a,b)=>a.start-b.start))if(c.start<start+1&&start<c.start+c.len)start=Math.ceil(c.start+c.len);
     insert(track.id,e,nativeShelf.detail(e,opts.take).notes,e.family==='drum'?getPadBankBase(snap.current)-36:0)
    }
   }
   const plan=vigilioProduction.prepare({version:1,operations});await vigilioProduction.commit(plan.ticket);
-  toast(opts.ensemble||e.title+' · '+(opts.mode==='sound'?'Preset cargado':'MIDI en compás '+(start+1)))
+  toast(opts.ensemble||(opts.pattern?.title||e.title)+' · '+(opts.mode==='sound'?'Preset cargado':'MIDI en compás '+(start+1)))
  }
 });
 window.VigilioSynthBank?.attach({
@@ -65317,9 +65609,9 @@ async function vdLibraryPlaceKit(item,project,target,trackIdx,epoch){
 }
 function vdLibraryKitPads(data){
  const pads=data?.rack??(data?.format==='vigilio-vkit'&&data.version===1?data.pads:null);
- if(!Array.isArray(pads)||!pads.length||pads.length>16||pads.some(pad=>!pad||typeof pad!=='object'||Array.isArray(pad)))
+ if(!Array.isArray(pads)||!pads.length||pads.length>96||pads.some(pad=>!pad||typeof pad!=='object'||Array.isArray(pad)))
   throw Error('Kit Drum Rack inválido.');
- const notes=pads.map((pad,index)=>pad.note??DEFAULT_PAD_DEF[index].note);
+ const notes=pads.map((pad,index)=>pad.note??DEFAULT_PAD_DEF[index]?.note);
  if(new Set(notes).size!==notes.length||notes.some(note=>!Number.isInteger(note)||note<0||note>127))throw Error('El kit contiene notas inválidas o repetidas.');
  return pads;
 }
@@ -69349,12 +69641,16 @@ const vigilioProduction=(()=>{
   return t.name+' · '+source+' → '+target;
  },['trackId','source','target','amount']);
  register('instrument.preset','instruments','Aplicar un sonido de native.bank. Conserva las muestras asignadas de Drum Rack y las zonas del sampler.',{
-  trackId:'Pista de destino',preset:'ID nativo',variation:'0,10,25,50,80',seed:'Semilla entera',lock:'Claves de parámetros protegidas'
+  trackId:'Pista de destino',preset:'ID nativo',page:'Página de Drum Rack (0–5)',variation:'0,10,25,50,80',seed:'Semilla entera',lock:'Claves de parámetros protegidas'
  },(p,a)=>{
   const t=track(p,a.trackId),e=nativeShelf.find(a.preset);
   if(t.frozen||e.fx||e.family!==(t.kind==='drum'?'drum':t.kind==='vinst'?t.pluginId:null))fail('Banco incompatible con la pista.');
   const patch=instrumentPatch(e,a);
-  if(e.family==='drum')applyKitPatch(p.drumRacks[t.id],patch);
+  if(e.family==='drum'){
+   const start=16*num(a.page??0,0,5,true),pads=p.drumRacks[t.id].slice(start,start+16);
+   if(!pads.length)fail('La página de pads no existe.');
+   applyKitPatch(pads,patch)
+  }
   else Object.assign(t.pluginParams??=makeDefaultVInstParams(t.pluginId),patch);
   return t.name+' · '+e.title
  },['trackId','preset']);
@@ -69789,6 +70085,26 @@ const vigilioProduction=(()=>{
   const pad=p.drumRacks?.[t.id]?.find(p=>p.note===num(note,0,127,true));
   if(!pad)fail('Pad inexistente.');return pad;
  }
+ register('drum.finish','effects','Insertar cadena de Drums y ducking del Kick.',{
+  trackId:'Drum Rack',note:'Nota de Kick',bus:'Procesadores',kick:'Duración y polaridad',bassId:'Pista de Bass',duck:'Shaper 3B'
+ },(p,a)=>{
+  const t=track(p,a.trackId),pad=drumPad(p,t.id,a.note),bus={},kick={};
+  if(t.frozen)fail('Pista congelada.');
+  assign(bus,a.bus,{trans:true,eq:true,sat:true,parallel:true,glue:true,room:true,clip:true,trim:[-18,0]});
+  assign(kick,a.kick,{decay:[0,800],invert:true});
+  if(kick.decay&&kick.decay<20)fail('Duración demasiado corta.');
+  applyKickShape(pad,kick);
+  const devices=drumBusDevices(bus);
+  if((t.devices?.length||0)+devices.length>24)fail('Sin espacio para los efectos de Drums.');
+  (t.devices??=[]).push(...devices);
+  if(a.bassId){
+   const bass=track(p,a.bassId),duck={};
+   if(bass===t||bass.frozen||bass.kind==='bus'||bass.kind==='drum'||bass.devices?.length>=24)fail('Pista Bass incompatible.');
+   assign(duck,a.duck,{depth:[0,100],release:[20,600],cross:[50,600],band:['low','full','mid']});
+   if(duck.depth)(bass.devices??=[]).push(drumDucker(p,t,bass,pad.note,duck))
+  }
+  return t.name+' · Drum Bus'
+ });
  register('drum.design','instruments','Editar el modelo nativo de síntesis del pad.',{
   trackId:'ID de Drum Rack',note:'Nota del pad',model:'kick, snare, hat o tom',values:'Valores publicados en drum.models'
  },(p,a)=>{
@@ -69796,6 +70112,7 @@ const vigilioProduction=(()=>{
   if(pad.wavAssetId||pad.layers?.length)fail('Selecciona un pad de síntesis sin muestras.');
   const model=one(a.model,Object.keys(DRUM_DESIGN)),rows=DRUM_DESIGN[model],values=array(a.values,rows.length);
   if(values.length!==rows.length)fail('Indica los tres controles del modelo.');
+  clearDrumDesign(pad);
   pad.synthModel=model;
   pad.synthControls=rows.map(([,min,max],i)=>num(values[i],min,max));
   return pad.name+' · '+model;
