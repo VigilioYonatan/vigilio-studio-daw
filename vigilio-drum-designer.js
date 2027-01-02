@@ -1,4 +1,4 @@
-/* Vigilio drum-designer v325 */
+/* Vigilio drum-designer v326 */
 window.VigilioDrumDesigner=(()=>{
 'use strict';
 // Modal voices, shaped noise and short bursts. IDs and synthesis revision are

@@ -1,4 +1,4 @@
-/* Vigilio record v325 */
+/* Vigilio record v326 */
 'use strict';
 window.VigilioCapture=(()=>{
  const modules=new WeakMap();
@@ -319,6 +319,7 @@ window.vdRecorderFactory=api=>{
   if(!c.audioWorklet)throw Error('Se necesita AudioWorklet para activar la entrada avanzada.');
   if(!navigator.mediaDevices?.getUserMedia)throw Error('Entrada de audio no disponible.');
   opening=(async()=>{
+   if(api.claim&&!await api.claim())throw Error('Entrada ocupada en otra ventana.');
    await c.resume();
    if(generation!==gen)throw Error('Entrada cancelada');
    const media=await navigator.mediaDevices.getUserMedia({audio:{...(deviceId?{deviceId:{exact:deviceId}}:{}),
@@ -409,7 +410,7 @@ window.vdRecorderFactory=api=>{
  window.addEventListener('pagehide',disconnect);
  return {open,sync,mode,activate,disconnect,bounds,split,reset,el,
   window(start=0,end=Infinity){gateStart=start;gateEnd=end;if(ui.recMonitor==='AUTO')mute()},
-  get monitoring(){return !!gain},
+  get opening(){return !!opening},get monitoring(){return !!gain},
   get calibrating(){return calibrating},get stream(){return stream},get busy(){return input?.busy},
   release(){if(!dialog.open&&ui.recMonitor!=='IN')disconnect();sync()}};
 };

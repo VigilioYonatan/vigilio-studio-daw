@@ -1,4 +1,4 @@
-/* Vigilio Reference Lab v325 */
+/* Vigilio Reference Lab v326 */
 Object.defineProperty(window,'VigilioReferenceLab',{configurable:true,get(){
  const api=(()=>{
  'use strict';
@@ -524,9 +524,14 @@ Object.defineProperty(window,'VigilioReferenceLab',{configurable:true,get(){
    if(k>=0)buttons[k].click();
   };
   el('[data-stop]').onclick=stop;el('[data-close]').onclick=()=>ui.close();
-  ui.onclose=()=>{revision++;clear();ref=null;ui.remove();};
+  ui.onclose=()=>{revision++;clear();ref=null;ui.remove();options.onClose?.();};
   ui.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')ui.close();};
   ui.showModal();
+  if(options.paired){
+   el('[data-file]').hidden=true;
+   for(const field of [a,b,d,el('[data-align]')])field.parentElement.hidden=true;
+   el('[data-render]').click();
+  }
  }
  return Object.freeze({open,describe,match,balance,phase,dynamics,spectralSlice});
 })();

@@ -1,4 +1,4 @@
-/* Academy v325 */
+/* Academy v326 */
 (()=>{
 'use strict';
 // Public metadata only. Audio, MIDI and project files stay on the user's machine.

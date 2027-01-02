@@ -1,4 +1,4 @@
-/* Vigilio drum-workshop v325 */
+/* Vigilio drum-workshop v326 */
 window.VigilioDrumWorkshop=(host,api)=>{
  'use strict';
  const {io,status,update,stop}=api,dp=window.VigilioDrumPatterns;

@@ -1,4 +1,4 @@
-/* Vigilio Session v325 */
+/* Vigilio Session v326 */
 'use strict';
 window.VigilioSession=(()=>{
  // JSON-compatible immutable pages. Never trust identity: legacy tools mutate notes in place.
@@ -133,7 +133,8 @@ window.VigilioSession=(()=>{
     const done=new Promise((ok,fail)=>{tx.oncomplete=ok;tx.onabort=()=>fail(tx.error||Error('Transacción cancelada'))});
     done.catch(()=>{});
     const st=tx.objectStore('snapshots'),media=tx.objectStore('media_blobs');
-    const [log,head,keys]=await Promise.all([request(st.get('pages-v4')),request(st.get('head-v4')),
+    const prefix=m.prefix||'';
+    const [log,head,keys]=await Promise.all([request(st.get(prefix+'pages-v4')),request(st.get(prefix+'head-v4')),
      Promise.all(Object.values(m.refs).map(r=>request(media.getKey(r.key))))]);
     if(keys.some(k=>k===undefined))throw Error('Medio pendiente');
     const refs=JSON.stringify(m.refs),ts=Date.now(),epoch=m.expected+1;
@@ -145,11 +146,11 @@ window.VigilioSession=(()=>{
      if(!m.patch.changes.length)seq=m.expected;
      else{
       journal.list.push({...m.patch,ts,epoch,tabId:m.tabId,missing:m.missing});
-      st.put(journal,'pages-v4');
+      st.put(journal,prefix+'pages-v4');
      }
      incremental=true;
     }else{
-     const [stored,prev,legacy]=await Promise.all(['latest-v3','history-v3','latest'].map(k=>request(st.get(k))));
+     const [stored,prev,legacy]=await Promise.all([prefix+'latest-v3',prefix+'history-v3',prefix+'latest'].map(k=>request(st.get(k))));
      const old=api.replay(stored,prev,log);
      if(old.rec?.epoch>m.expected&&old.rec.tabId!==m.tabId)throw Error('Conflicto de revisión');
      seq=Math.max(m.expected,old.rec?.epoch||0,legacy?.epoch||0)+1;
@@ -158,10 +159,11 @@ window.VigilioSession=(()=>{
      if(history[0]?.json!==json||JSON.stringify(history[0]?.mediaRefs)!==refs)
       history.unshift({ts,epoch:seq,tabId:m.tabId,label:project.name||'Sesión',json,mediaRefs:m.refs,missing:m.missing});
      history=history.slice(0,6);
-     st.put({project,mediaRefs:m.refs,missing:m.missing,ts,epoch:seq,tabId:m.tabId,commitState:'committed',atomic:true,version:2},'latest-v3');
-     st.put(history,'history-v3');st.delete('pages-v4');
+     st.put({project,mediaRefs:m.refs,missing:m.missing,ts,epoch:seq,tabId:m.tabId,commitState:'committed',atomic:true,version:2},prefix+'latest-v3');
+     st.put(history,prefix+'history-v3');
+     st.put([m,...history].flatMap(h=>Object.values(h.mediaRefs||h.refs||{}).map(r=>r.key)),'protected-media/'+prefix);st.delete(prefix+'pages-v4');
     }
-    st.put({epoch:seq,tabId:m.tabId,refs},'head-v4');
+    st.put({epoch:seq,tabId:m.tabId,refs},prefix+'head-v4');
     await done;
     mirror=next;revision=seq;
     postMessage({seq,incremental,ts,history:history?.map(({json,...meta})=>meta)});

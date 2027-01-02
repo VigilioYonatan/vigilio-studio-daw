@@ -1,4 +1,4 @@
-/* Vigilio drum-patterns v325 */
+/* Vigilio drum-patterns v326 */
 window.VigilioDrumPatterns=(()=>{
 'use strict';
 // Sixteenth positions in hexadecimal. The backbeat stays anchored when the kick answers.

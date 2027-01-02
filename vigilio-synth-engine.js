@@ -1,4 +1,4 @@
-/* Vigilio Synth Engine v325 */
+/* Vigilio Synth Engine v326 */
 /* Vigilio Synth • parallel lanes and partial tracking. No audio nodes on load. */
 window.VigilioEngine=(()=>{
 'use strict';

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vigilio-release" content="v325">
+<meta name="vigilio-release" content="v326">
 <script src="./vigilio-help.js" defer></script>
 <meta charset="utf-8">
 <link rel="preload" as="script" href="./vigilio-synth-design.js">
@@ -464,6 +464,43 @@ input[type=range]{accent-color:var(--vd-hl);padding:0;border:0;background:transp
 .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 
 /* Ableton Live Single-Window Shell */
+.vd-projects{display:flex;align-items:center;flex:0 0 auto;gap:3px;padding:3px 8px 0;background:var(--vd-bg);border-bottom:1px solid var(--vd-border);min-width:0}
+.vpt-list{display:flex;align-items:stretch;min-width:0;gap:3px;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-inline:contain}
+.vpt-tab{display:flex;align-items:center;background:var(--vd-app);border:1px solid var(--vd-border);border-bottom:0;border-radius:6px 6px 0 0;flex:none;max-width:min(250px,58vw);min-width:90px;position:relative;opacity:.8}
+#vdMenuBar .vd-projects{flex:1 1 auto;min-width:180px;justify-content:flex-end;align-self:stretch;border:0;padding:0 6px;background:none}
+#vdMenuBar .vpt-list{scrollbar-width:none}
+#vdMenuBar .vpt-tab{max-width:200px}
+#vdMenuBar .vd-projects button{min-height:20px;line-height:16px;padding-block:2px}
+#vdMenuBar .vd-projects+#vdMenuSetName{display:none}
+.vpt-tab.selected{opacity:1;background:color-mix(in srgb,var(--tab-color) 13%,var(--vd-app));box-shadow:inset 0 2px var(--tab-color)}
+.vd-projects button,.vpt-menu button{font:inherit;color:inherit;cursor:pointer;box-shadow:none;border:0;background:transparent;min-height:24px}
+.vd-projects .vpt-label{display:flex;align-items:center;min-width:0;font-size:11px;gap:7px;font-weight:600;padding:5px 3px 5px 9px;text-align:left;flex:1}
+.vpt-name,.vpt-heading,.vpt-action{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.vpt-dot{flex:0 0 7px;height:7px;border-radius:50%;background:var(--tab-color)}
+.vpt-status{color:var(--tab-color);min-width:10px;font-size:13px;line-height:16px}
+.vpt-alert .vpt-status{color:#fa675f}
+.vd-projects .vpt-x,.vd-projects .vpt-icon{font-size:15px;padding:0 6px;border-radius:4px}
+.vd-projects button:hover,.vpt-menu button:hover,.vpt-menu button:focus-visible{background:color-mix(in srgb,currentColor 10%,transparent)}
+.vd-projects[aria-busy=true]{cursor:progress}
+.vpt-menu:not([hidden]){display:flex;flex-direction:column;position:fixed;z-index:2147483600;max-height:calc(100dvh - 14px);overflow:auto;width:min(255px,95vw);padding:5px;background:var(--vd-app);border:1px solid var(--vd-border);border-radius:8px;box-shadow:0 14px 36px #0005}
+.vpt-menu .vpt-action{display:block;flex:none;text-align:left;border-radius:4px;padding:6px 10px;font-size:12px}
+.vpt-dialog{margin:auto;max-height:85dvh;overflow:auto;width:min(460px,94vw);color:inherit;background:var(--vd-app);border:1px solid var(--vd-border);border-radius:12px;box-shadow:0 18px 55px #0006;padding:18px;font:13px/1.5 system-ui}
+.vpt-dialog::backdrop{background:#03091499}
+.vpt-dialog h3{margin:0 0 8px;overflow-wrap:anywhere}
+.vpt-dialog p{white-space:pre-line;opacity:.82;overflow-wrap:anywhere}
+.vpt-dialog label[hidden]{display:none}
+.vpt-dialog label,.vpt-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--vd-border)}
+.vpt-dialog input,.vpt-dialog select,.vpt-dialog button{font:inherit;color:inherit;background:var(--vd-app);border:1px solid var(--vd-border);border-radius:6px;padding:5px 9px;max-width:65%}
+.vpt-dialog input[type=checkbox]{width:17px;height:17px;accent-color:#25b68d;flex:none}
+.vpt-dialog input[type=number]{width:88px}
+.vpt-dialog button{cursor:pointer}.vpt-dialog footer{justify-content:flex-end;padding-bottom:0}
+.vpt-dialog button.vpt-go{background:#69e5c1;color:#062522;font-weight:650}
+.vpt-marker{position:fixed;pointer-events:none;z-index:9999999;width:2px;background:#46f6bf}
+.vpt-menu .vpt-action:disabled{opacity:.45}
+.vpt-heading{padding:6px 10px;font-size:11px;font-weight:700;flex:none}
+.vpt-colors{display:flex;gap:10px;padding:4px 10px 8px;border-bottom:1px solid var(--vd-border)}
+.vpt-colors .vpt-swatch{border-radius:50%;color:#141922;width:22px;min-height:22px;padding:0}
+@media(pointer:coarse){.vd-projects button,.vpt-menu .vpt-action{min-height:34px}}
 #vdApp{display:flex;flex-direction:column;height:100vh;min-height:600px;background:var(--vd-bg);overflow:hidden}
 #vdTopBar{display:flex;flex-direction:column;gap:4px;padding:4px 9px;background:var(--vd-app);border-bottom:1px solid var(--vd-border);flex:none;z-index:40;overflow:visible}
 .vd-top-row{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,auto);align-items:center;gap:8px;width:100%;min-width:0;overflow:visible}
@@ -7116,6 +7153,10 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
         <dt data-i18n="perf.ui">Interfaz · tareas ≥50 ms</dt><dd id="vdResourceUiDetail">—</dd>
         <dt data-i18n="perf.ram">Memoria JavaScript estimada</dt><dd id="vdResourceRamDetail">—</dd>
         <dt data-i18n="perf.pcm">Audio PCM del Media Pool</dt><dd id="vdResourcePcm">—</dd>
+        <dt title="Pestañas suspendidas y guardadas en disco">Suspendidas / hibernadas</dt><dd id="vdTabsCount">—</dd>
+        <dt title="Presupuesto de datos inactivos. Los buffers compartidos pueden contarse en varias pestañas.">Pestañas · memoria estimada</dt><dd id="vdTabsMemory">—</dd>
+        <dt title="Medios que mantiene el portapapeles entre proyectos. Puedes vaciarlo en ⇄.">Portapapeles · PCM</dt><dd id="vdTabsClipboard">—</dd>
+        <dt>Último cambio de proyecto</dt><dd id="vdTabsLatency">—</dd>
         <dt data-i18n="perf.buffer">Caché de audio</dt><dd id="vdResourceBuffer">—</dd>
         <dt data-i18n="perf.schedule">Programación de audio</dt><dd id="vdResourceAudio">—</dd>
         <dt>Fuentes activas / eventos tarde</dt><dd id="vdResourceEvents">—</dd>
@@ -8486,7 +8527,7 @@ body dialog#vdModPanel[open] .types button small{color:inherit;opacity:1;min-wid
     <label class="row" style="font-size:11px;gap:6px">BPM inicial <input id="vdNpBpm" type="number" min="40" max="240" value="140" style="width:62px"></label>
     <div class="row" style="gap:6px">
      <button id="vdNpCancelBtn" type="button" data-i18n="ui.cancel">Cancelar</button>
-     <button id="vdNpConfirmBtn" type="button" class="pri">Crear proyecto</button>
+     <button id="vdNpConfirmBtn" type="button" class="pri">Crear en otra pestaña</button>
     </div>
    </div>
   </div>
@@ -15731,7 +15772,7 @@ function masterPreview(config){
   throw Error('Detén el transporte para cambiar perfil, activación del limitador, anticipación o latencia de bandas.');
  ch.processor.port.postMessage(next);
 }
-window.__vdUtilApi={releaseChain,stopTests(){stopRef();stopMon()},masterPreview,getConfig:()=>({...M}),setConfig:(ov)=>{if(ov?.limiterOn!==undefined&&ov.devices){M.limMode='truePeak';M.masterBands=null;}Object.assign(M,ov||{});syncUi();},startMeters,drawIdle,ensureChain,buildMasterCore,applyChainParams,getChain:()=>activeChain,analyzePcm:window.__vdAnalyzePcm};
+window.__vdUtilApi={releaseChain,replaceConfig(next){M={...masterDefaults,devices:[],...structuredClone(next||{})};syncUi()},stopTests(){stopRef();stopMon()},masterPreview,getConfig:()=>({...M}),setConfig:(ov)=>{if(ov?.limiterOn!==undefined&&ov.devices){M.limMode='truePeak';M.masterBands=null;}Object.assign(M,ov||{});syncUi();},startMeters,drawIdle,ensureChain,buildMasterCore,applyChainParams,getChain:()=>activeChain,analyzePcm:window.__vdAnalyzePcm};
 window.__s3uDrawIdle=drawIdle;
 window.__s3uSyncUi=syncUi;
 drawIdle(); syncUi();
@@ -15752,6 +15793,7 @@ drawIdle(); syncUi();
 <script src="./vigilio-inspector.js"></script>
 <script src="./vigilio-stream.js"></script>
 <script src="./vigilio-session.js"></script>
+<script src="./vigilio-workspace.js"></script>
 <script src="./vigilio-performance.js"></script>
 <script src="./vigilio-guitar-pro.js"></script>
 <script src="./vigilio-piano.js"></script>
@@ -22928,7 +22970,7 @@ function irInsert(ctx,source,p){
  return node;
 }
 function eachStripIR(track,fn){
- for(const d of track?.devices||[])if(d.type==='convolver'){
+ for(const d of trackAutomationDevices(track||{}))if(d.type==='convolver'){
   for(const p of [d.params,d._altParams])if(p?.assetId){fn(p.assetId,p);if(p.irRightId)fn(p.irRightId,p);}
  }
 }
@@ -28925,9 +28967,11 @@ async function autoMatchReferenceToMix(silent=false){
 }
 async function loadReferenceAudio(file){
  if(!file)return;
+ const sourceProject=P;
  const ctx=window.vdGetMasterCtx();
  if(ctx.state==='suspended')try{await ctx.resume();}catch{}
  const ab=await ctx.decodeAudioData((await file.arrayBuffer()).slice(0));
+ if(sourceProject!==P)return;
  const L=new Float32Array(ab.getChannelData(0)), R=ab.numberOfChannels>1?new Float32Array(ab.getChannelData(1)):new Float32Array(L);
  const met=window.__vdAnalyzePcm?window.__vdAnalyzePcm([L,R],ab.sampleRate):null;
  const lufsI=met?.lufsI??-14, rmsDb=met?.rmsDb??-14;
@@ -28943,14 +28987,17 @@ async function loadReferenceAudio(file){
   toast(`Referencia cargada: ${file.name} (${lufsI.toFixed(1)} vs Mix ${REF_AB.mixLufs.toFixed(1)} LUFS · Trim ${REF_AB.trimDb>=0?'+':''}${REF_AB.trimDb.toFixed(1)} dB)`);
  });
 }
-function toggleReferenceListen(){
+async function toggleReferenceListen(){
+ if(!REF_AB.active&&REF_AB.asset&&!await tabCanPlay())return;
  if(!REF_AB.asset){$('vdRefFile')?.click();return;}
  REF_AB.active=!REF_AB.active;
  const btn=$('vdRefBtn');
  if(REF_AB.active){
   if(playbackState.playing)stopPlayback(false);
   const ctx=window.vdGetMasterCtx();
+  const reference=REF_AB.asset;
   ctx.resume().then(()=>{
+   if(!REF_AB.active||reference!==REF_AB.asset)return;
    const dest=window.__vdUtilApi?window.__vdUtilApi.ensureChain(ctx).inBus:ctx.destination;
    const s=ctx.createBufferSource();
    s.buffer=bufferForCtx(ctx,REF_AB.asset.channels,REF_AB.asset.sr,REF_AB.asset);
@@ -36632,6 +36679,7 @@ function buildTemplate(kind='dnb'){
  };
 }
 
+let projectTabs=null;
 let P=loadDefaultStartProject();
 const UI={
  selTrack:1, selClips:new Set(), selNotes:new Set(), clipboard:[], noteClipboard:[],
@@ -36646,6 +36694,7 @@ const UI={
  serumAudioCache:new Map()
 };
 
+const projectUiDefaults=structuredClone(UI);
 function selectInitialClip(){
  const c=P.clips.find(x=>x.track===UI.selTrack&&!x.sessionOnly)||P.clips.find(x=>x.track===UI.selTrack);
  UI.selNotes.clear();
@@ -36661,6 +36710,7 @@ const deferredStartupProjects=new WeakMap();
 const isUneditedStartupProject=()=>deferredStartupProjects.get(P)===_vdEditEpoch;
 function updateSessionHeaderUi(stateOverride=null){
  if(stateOverride)_vdSaveState=stateOverride;
+ projectTabs?.refresh();
  const nameBtn=$('vdSessionName');
  if(nameBtn&&typeof P!=='undefined'){
   const nm=(P.name&&P.name.trim())?P.name.trim():(window.vdT?window.vdT('menu.untitled','Sin título').split('—')[0].trim():'Sin título');
@@ -36722,6 +36772,7 @@ function undo(){
  retainHistory(UI.redoStack,historyFrame());
  clearSynthMirrors();
  P=VigilioSession.restore(UI.undoStack.pop(),historyMirror,P);
+ window.__vdUtilApi?.replaceConfig(P.master);
  scheduleAutosave();
  syncAfterStateChange('Deshacer');
 }
@@ -36731,6 +36782,7 @@ function redo(){
  retainHistory(UI.undoStack,historyFrame());
  clearSynthMirrors();
  P=VigilioSession.restore(UI.redoStack.pop(),historyMirror,P);
+ window.__vdUtilApi?.replaceConfig(P.master);
  scheduleAutosave();
  syncAfterStateChange('Rehacer');
 }
@@ -36743,7 +36795,7 @@ try{
  if(typeof BroadcastChannel!=='undefined'){
   _vdAutosaveBc=new BroadcastChannel('vigilio_daw_autosave');
   _vdAutosaveBc.onmessage=ev=>{
-   if(ev?.data&&ev.data.tabId!==_vdTabId){
+   if(ev?.data&&ev.data.tabId!==_vdTabId&&(ev.data.prefix||'')===projectPrefix){
     _vdAutosavePeerEvent=ev.data;
    }
   };
@@ -36751,7 +36803,16 @@ try{
 }catch{}
 const _idbCommittedMediaKeys=new Set();
 const _idbMediaKey=(id,rev)=>`${id}:${Math.max(1,Number(rev||1)|0)}`;
-const ATOMIC_SNAPSHOT_KEY='latest-v3',ATOMIC_HISTORY_KEY='history-v3',ATOMIC_QUICK_KEY='vd_project_quick_v3';
+// The first project keeps the original keys, including the legacy recovery path.
+let projectPrefix='',ATOMIC_SNAPSHOT_KEY,ATOMIC_HISTORY_KEY,ATOMIC_QUICK_KEY;
+function projectScope(id){
+ projectPrefix=VigilioWorkspace.prefix(id);
+ ATOMIC_SNAPSHOT_KEY=projectPrefix+'latest-v3';
+ ATOMIC_HISTORY_KEY=projectPrefix+'history-v3';
+ ATOMIC_QUICK_KEY=projectPrefix+'vd_project_quick_v3';
+ _vdAutosavePeerEvent=null;
+}
+projectScope('main');
 const _autosaveAssetKeys=new WeakMap();
 let _autosaveAssetSeq=0,_lastAutosaveCommitEpoch=0;
 function autosaveAssetKey(asset){
@@ -36956,7 +37017,7 @@ async function renderAutosaveHistory(){
     const db=await openIDB();
     try{
      const st=db.transaction('snapshots').objectStore('snapshots');
-     const [base,history,log]=await Promise.all(['latest-v3','history-v3','pages-v4'].map(k=>_idbReqP(st.get(k))));
+     const [base,history,log]=await Promise.all(['latest-v3','history-v3','pages-v4'].map(k=>_idbReqP(st.get(projectPrefix+k))));
      saved=VigilioSession.replay(base,history,log).history.find(h=>h.epoch===snap.epoch&&h.tabId===snap.tabId);
      if(!saved)throw Error('La revisión ya no está disponible.');
     }finally{db.close()}
@@ -37030,7 +37091,9 @@ async function pruneUnreferencedIdbMedia(db=null){
    let count=0,error=null;
    tx.oncomplete=()=>resolve(count);
    tx.onabort=()=>reject(error||tx.error);
-   Promise.all([_idbReqP(snap.get(ATOMIC_SNAPSHOT_KEY)),_idbReqP(snap.get(ATOMIC_HISTORY_KEY)),_idbReqP(media.getAllKeys())]).then(([latest,history,keys])=>{
+   Promise.all([_idbReqP(snap.get('latest-v3')),_idbReqP(snap.get('history-v3')),_idbReqP(media.getAllKeys()),
+    _idbReqP(snap.getAll(IDBKeyRange.bound('protected-media/','protected-media0')))]).then(([latest,history,keys,records])=>{
+    for(const refs of records)if(Array.isArray(refs))for(const key of refs)if(typeof key==='string')locallyProtected.add(key);
     for(const entry of [latest,...(Array.isArray(history)?history:[])]){
      for(const [id,ref] of Object.entries(entry?.mediaRefs||{}))locallyProtected.add(autosaveRefKey(id,ref));
     }
@@ -37070,7 +37133,7 @@ async function _runSaveToIDBInternal(){
    const frame=VigilioSession.snapshot(clean,historyMirror);
    historyMirror=frame;
    try{
-    const result=await VigilioSession.persist(frame,{refs:digest.refs,missing:[],tabId:_vdTabId,expected:_lastAutosaveCommitEpoch});
+    const result=await VigilioSession.persist(frame,{prefix:projectPrefix,refs:digest.refs,missing:[],tabId:_vdTabId,expected:_lastAutosaveCommitEpoch});
     const changed=_lastAutosaveCommitEpoch!==result.seq;
     _lastAutosaveCommitEpoch=result.seq;
     if(result.history)_autosaveHist=result.history;
@@ -37079,7 +37142,7 @@ async function _runSaveToIDBInternal(){
      missingMedia:0,pages:result.pages,projectBytesWritten:result.bytes,superseded:project!==P||editEpoch!==_vdEditEpoch});
     if(metrics.superseded){_idbQueued=true;_vdDirty=true;updateSessionHeaderUi('dirty')}
     else markProjectClean();
-    _vdAutosaveBc?.postMessage({type:'autosave-committed',tabId:_vdTabId,epoch:result.seq,ts:result.ts});
+    _vdAutosaveBc?.postMessage({type:'autosave-committed',prefix:projectPrefix,tabId:_vdTabId,epoch:result.seq,ts:result.ts});
     renderAutosaveHistory();
     if($('vdAutoSaveTxt'))$('vdAutoSaveTxt').textContent='Auto‑guardado '+new Date().toLocaleTimeString();
     return metrics;
@@ -37107,10 +37170,10 @@ async function _runSaveToIDBInternal(){
    tx.onabort=()=>reject(failure||tx.error||new Error('Guardado cancelado'));
    tx.oncomplete=()=>resolve({batch,history,seq});
    // This read and the subsequent writes are serialized with every tab using these stores.
-   const readJournal=_idbReqP(snap.get('pages-v4'));
+   const readJournal=_idbReqP(snap.get(projectPrefix+'pages-v4'));
    const readLatest=_idbReqP(snap.get(ATOMIC_SNAPSHOT_KEY));
    const readHistory=_idbReqP(snap.get(ATOMIC_HISTORY_KEY));
-   const readLegacy=_idbReqP(snap.get('latest'));
+   const readLegacy=_idbReqP(snap.get(projectPrefix+'latest'));
    const checks=[...records.values()].map(async rec=>[rec,await _idbReqP(media.getKey(rec.key))]);
    Promise.all([readLatest,readHistory,readLegacy,Promise.all(checks),readJournal]).then(([latest,storedHistory,legacy,keys,journal])=>{
     ({rec:latest,history:storedHistory}=VigilioSession.replay(latest,storedHistory,journal));
@@ -37126,7 +37189,8 @@ async function _runSaveToIDBInternal(){
      history.unshift({ts,label:captured.project.name||'Sesión',json:snapJson,mediaRefs,missing,epoch:seq,tabId:_vdTabId});
     }
     history=history.slice(0,6);
-    snap.delete('pages-v4');snap.delete('head-v4');
+    snap.delete(projectPrefix+'pages-v4');snap.put({epoch:seq,tabId:_vdTabId},projectPrefix+'head-v4');
+    snap.put([rec,...history].flatMap(h=>Object.entries(h.mediaRefs||{}).map(([id,ref])=>autosaveRefKey(id,ref))),'protected-media/'+projectPrefix);
     snap.put(rec,ATOMIC_SNAPSHOT_KEY);
     snap.put(history,ATOMIC_HISTORY_KEY);
    }).catch(err=>{
@@ -37163,7 +37227,7 @@ async function _runSaveToIDBInternal(){
   }else{
    markProjectClean();
   }
-  try{_vdAutosaveBc?.postMessage({type:'autosave-committed',tabId:_vdTabId,epoch:saved.seq,ts:Date.now()});}catch{}
+  try{_vdAutosaveBc?.postMessage({type:'autosave-committed',prefix:projectPrefix,tabId:_vdTabId,epoch:saved.seq,ts:Date.now()});}catch{}
   renderAutosaveHistory();
   if($('vdAutoSaveTxt'))$('vdAutoSaveTxt').textContent='Auto‑guardado '+new Date().toLocaleTimeString();
  }catch(err){
@@ -37176,6 +37240,13 @@ async function _runSaveToIDBInternal(){
  }finally{
   if(db)try{db.close();}catch{}
   metrics.ms=Number((performance.now()-t0).toFixed(2));
+  if(metrics.committed&&!metrics.superseded){
+   try{
+    const quick=localStorage.getItem(ATOMIC_QUICK_KEY);
+    if(quick&&JSON.parse(quick).tabId===_vdTabId)localStorage.removeItem(ATOMIC_QUICK_KEY);
+   }catch{}
+   projectTabs?.saved();
+  }
   window.__vdLastAutosaveMetrics=metrics;
  }
  return metrics;
@@ -37197,7 +37268,7 @@ async function saveToIDB(){
    lastRes=await _runSaveToIDBInternal();
   }while(_idbQueued);
  }finally{
-  _idbSaving=false;
+  _idbSaving=false;projectTabs?.refresh();
   const wait=_idbResolvers.splice(0,_idbResolvers.length);
   for(const fn of wait)try{fn(lastRes);}catch{}
  }
@@ -37265,16 +37336,16 @@ function unpackAutosaveAsset(a){
 }
 let psRecoveryRead=false;
 async function inspectDeferredRecovery(){
- const hasQuick=!!(localStorage.getItem(ATOMIC_QUICK_KEY)||localStorage.getItem('vd_project_quick'));
+ const hasQuick=!!(localStorage.getItem(ATOMIC_QUICK_KEY)||(!projectPrefix&&localStorage.getItem('vd_project_quick')));
  const db=await openIDB();
  try{
-  const candidates=[['snapshots',ATOMIC_SNAPSHOT_KEY],['snapshots','latest'],['autosave','latest']]
+  const candidates=[['snapshots',ATOMIC_SNAPSHOT_KEY],['snapshots',projectPrefix+'latest'],['autosave',projectPrefix+'latest']]
    .filter(([store])=>db.objectStoreNames.contains(store));
   if(!candidates.length)return false;
   const tx=db.transaction([...new Set(candidates.map(([store])=>store))],'readonly');
   const counts=await Promise.all(candidates.map(([store,key])=>_idbReqP(tx.objectStore(store).count(key))));
   const store=db.transaction('snapshots','readonly').objectStore('snapshots');
-  const head=await _idbReqP(store.get('head-v4'));
+  const head=await _idbReqP(store.get(projectPrefix+'head-v4'));
   const rec=head||await _idbReqP(db.transaction('snapshots').objectStore('snapshots').get(ATOMIC_SNAPSHOT_KEY));
   _lastAutosaveCommitEpoch=Math.max(_lastAutosaveCommitEpoch,rec?.epoch||0);
   return hasQuick||counts.some(Boolean);
@@ -37301,7 +37372,7 @@ async function tryRestoreIDB({force=false,accept=null}={}){
     const txS=db.transaction('snapshots','readonly');
     const st=txS.objectStore('snapshots');
     let [atomic,atomicHistory,previous,previousHistory,journal]=await Promise.all(
-     [ATOMIC_SNAPSHOT_KEY,ATOMIC_HISTORY_KEY,'latest','history','pages-v4'].map(key=>_idbReqP(st.get(key)))
+     ['latest-v3','history-v3','latest','history','pages-v4'].map(k=>projectPrefix+k).map(key=>_idbReqP(st.get(key)))
     );
     if(journal)try{
      ({rec:atomic,history:atomicHistory}=VigilioSession.replay(atomic,atomicHistory,journal));
@@ -37316,7 +37387,7 @@ async function tryRestoreIDB({force=false,accept=null}={}){
     mediaKeys=new Set(await _idbReqP(txM.objectStore('media_blobs').getAllKeys()).catch(()=>[]));
     for(const k of mediaKeys)_idbCommittedMediaKeys.add(k);
    }
-   if(db.objectStoreNames.contains('autosave')){
+   if(!projectPrefix&&db.objectStoreNames.contains('autosave')){
     const txA=db.transaction('autosave','readonly');
     legacyRec=await _idbReqP(txA.objectStore('autosave').get('latest')).catch(()=>null);
     legacyHist=await _idbReqP(txA.objectStore('autosave').get('history')).catch(()=>null);
@@ -37325,7 +37396,7 @@ async function tryRestoreIDB({force=false,accept=null}={}){
    if(Array.isArray(chosenHist)){_autosaveHist=chosenHist.slice(0,6);renderAutosaveHistory();}
 
    let quickRec=null;
-   try{const raw=localStorage.getItem(ATOMIC_QUICK_KEY)||localStorage.getItem('vd_project_quick');if(raw)quickRec=JSON.parse(raw);}catch{}
+   try{const raw=localStorage.getItem(ATOMIC_QUICK_KEY)||(!projectPrefix&&localStorage.getItem('vd_project_quick'));if(raw)quickRec=JSON.parse(raw);}catch{}
    const useLegacyOnly=(!snapRec?.project || ((legacyRec?.ts||0)>(snapRec?.ts||0)));
    const idbBase=useLegacyOnly?legacyRec:snapRec;
    let quickWins=false;
@@ -38167,9 +38238,11 @@ function _vdWirePackModalUi(){
  });
 }
 
-async function saveProjectFile(){
+async function saveProjectFile(copyName=null){
  const activeProject=P,editEpoch=_vdEditEpoch;
  const {project,pool}=captureProjectSnapshot();
+ const copy=typeof copyName==='string'&&copyName.trim();
+ if(copy)project.name=copy;
  const keepOrig=(typeof PREFS==='undefined'||PREFS.preserveOrigMedia!==false);
  const packedAssets={};
  for(const [id,a] of pool){
@@ -38188,7 +38261,7 @@ async function saveProjectFile(){
  const payload={...project,assetsPacked:packedAssets};
  const blob=new Blob([JSON.stringify(payload,null,1)],{type:'application/json'});
  downloadBlob(blob,(project.name||'vigilio-daw').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.vdaw.json');
- if(P===activeProject&&_vdEditEpoch===editEpoch){
+ if(!copy&&P===activeProject&&_vdEditEpoch===editEpoch){
   markProjectClean();
   psRecentRecord(activeProject,null,true);
  }
@@ -38588,6 +38661,12 @@ function _vdCommitLoadedProject(obj,nextPool,msgText,val){
 }
 
 async function loadProjectPackage(file,opts={}){
+ const existing=!opts.readSelection&&file?.name&&projectTabs?.findFile(file);
+ if(existing&&!opts.openCopy){
+  await projectTabs.activate(existing.id);
+  toast('Este archivo ya está abierto. Para otra versión, duplica la pestaña.',{silent:true});
+  return {ok:true,alreadyOpen:true};
+ }
  if(diskListening?.compact)throw Error('Vuelve a edición para abrir otro proyecto.');
  const t0=performance.now(), heapBefore=performance.memory?.usedJSHeapSize??null;
  const ac=new AbortController(),currentProject=P,openEpoch=_vdEditEpoch;
@@ -38728,7 +38807,7 @@ async function loadProjectPackage(file,opts={}){
   if(opts.readSelection)return {ok:true,project:obj,pool:nextPool};
   if(P!==currentProject||openEpoch!==_vdEditEpoch)throw new DOMException('La apertura fue sustituida','AbortError');
   _vdEnsureMissingPlaceholders(obj,nextPool);
-  _vdCommitLoadedProject(obj,nextPool,'Paquete .vdawpack abierto: '+(file.name||man.name||'.vdawpack'),val);
+  await openProjectTab(obj,nextPool,file);
   psRecentRecord(obj,file);
   if(showUi)_vdHidePackModal();
   const metrics={
@@ -38795,7 +38874,27 @@ async function relinkMediaAsset(assetId,file,validateAudio=null){
  return decoded;
 }
 
+async function openProjectTab(obj,pool,file){
+ delete obj.assetsPacked;
+ migrateProjectSchema(obj);
+ for(const asset of pool.values())if(asset&&!asset._rev)asset._rev=1;
+ const data=tabFresh(obj,pool);
+ const track=P.tracks[UI.selTrack];
+ const matched=track?obj.tracks.findIndex(t=>t.id===track.id&&t.kind===track.kind):-1;
+ if(matched>=0){
+  data.ui.edit.selTrack=matched;data.ui.edit.dockMode=UI.dockMode;
+  if(track.kind==='drum')data.ui.edit.activePad=Math.min(UI.activePad,Math.max(0,(obj.drumRacks[track.id]?.length||1)-1));
+ }
+ await projectTabs.open(data,file,{importing:true});
+ toast('Proyecto abierto en otra pestaña · '+obj.name,{kind:'ok',silent:true});
+}
 async function loadProjectFile(file,opts={}){
+ const existing=!opts.readSelection&&file?.name&&projectTabs?.findFile(file);
+ if(existing&&!opts.openCopy){
+  await projectTabs.activate(existing.id);
+  toast('Este archivo ya está abierto. Para otra versión, duplica la pestaña.',{silent:true});
+  return {ok:true,alreadyOpen:true};
+ }
  if(diskListening?.compact)throw Error('Vuelve a edición para abrir otro proyecto.');
  if(!file)throw new Error('Archivo vacío');
  const currentProject=P,openEpoch=_vdEditEpoch;
@@ -38833,7 +38932,7 @@ async function loadProjectFile(file,opts={}){
  }
  if(P!==currentProject||openEpoch!==_vdEditEpoch)return {ok:false,cancelled:true,reason:'session-changed'};
  _vdEnsureMissingPlaceholders(obj,nextPool);
- _vdCommitLoadedProject(obj,nextPool,'Proyecto abierto: '+(file.name||'.vdaw.json'),val);
+ await openProjectTab(obj,nextPool,file);
  psRecentRecord(obj,file);
  return {ok:true,format:'vigilio-vdaw-2',warnings:val.warnings};
 }
@@ -38850,23 +38949,9 @@ function guardUnsavedChanges(onProceed){
  playStudioAlertSound('warn');
  return false;
 }
-function applyNewProjectObject(proj, msgText='Nuevo proyecto cargado', tplId=null){
- stopPlayback(false);
- _sessActiveClips.clear(); _sessStoppedTracks.clear(); _sessQueuedClips.clear();
- clearRehearsal();UI.serumAudioCache.clear(); _stretchCache.clear(); _liveDevNodes.clear();clearDynamicsMeters();
- if(typeof clearLibPreviewCaches==='function')clearLibPreviewCaches();
- clearSynthMirrors();
- P=proj;
- if(typeof closeAllFloatingPlugins==='function')closeAllFloatingPlugins();
- if(tplId&&$('vdTemplateSel'))$('vdTemplateSel').value=tplId;
- UI.undoStack.length=0; UI.redoStack.length=0;
- UI.selTrack=P.tracks.length?clamp(UI.selTrack,0,P.tracks.length-1):-1;
- renderPoolList();
- selectInitialClip();
- markProjectClean();
- syncAfterStateChange(msgText, {kind:'ok'});
- if(!P.tracks.length&&typeof setDockMode==='function')setDockMode('chain');
- flushAutosaveNow();
+async function applyNewProjectObject(proj,msgText,tplId=null){
+ await projectTabs.open(tabFresh(proj,new Map(),tplId));
+ toast(msgText,{kind:'ok',silent:true});
 }
 function createNewProjectBySpec(mode='empty_master', customBpm=null){
  const run=()=>{
@@ -38877,10 +38962,13 @@ function createNewProjectBySpec(mode='empty_master', customBpm=null){
    if(Array.isArray(nextP.tempoMap)&&nextP.tempoMap[0])nextP.tempoMap[0].bpm=nextP.bpm;
   }
   const tplUi=(mode==='user_default')?((localStorage.getItem('vd_prefs_v1')&&PREFS.defaultTemplate!=='user_default')?PREFS.defaultTemplate:'dnb'):mode;
+  const names=new Set(projectTabs.list().map(t=>t.name));
+  const base=nextP.name||'Sin título';
+  for(let n=2;names.has(nextP.name);n++)nextP.name=base+' · '+n;
   const lbl=mode==='empty_master'?'En blanco (Solo Master)':(mode==='empty'?'Inicio rápido (3 pistas)':(mode==='user_default'?'Mi set predeterminado':mode));
-  applyNewProjectObject(nextP,'Proyecto creado: '+lbl,tplUi);
+  return applyNewProjectObject(nextP,'Proyecto creado: '+lbl,tplUi);
  };
- guardUnsavedChanges(run);
+ return run().catch(error=>toast(error.message,{kind:'warn'}));
 }
 function openNewProjectModal(){
  const modal=$('vdNewProjModal');
@@ -44546,6 +44634,7 @@ async function prepareTransportStart(ctx,proj,startBar,prepEndBar,generation,opt
  }
 }
 async function startSessionPlayback(opts={}){
+ if(tabComparing||projectTabs?.switching)return;
  if($('vdMixListen')?.open)return;
  if(diskListening?.compact)return;
  setupCosts.clear();
@@ -44571,6 +44660,8 @@ async function startSessionPlayback(opts={}){
    if(qc)sessClips.push(qc);
   }
  }
+ if(!projectTabs?.ownsAudio&&!await tabCanPlay()){if(myGen===_playGen)stopPlayback(false);return}
+ if(myGen!==_playGen)return;
  const prep=await prepareTransportStart(ctx,P,0,P.bars,myGen,{sessionClips:sessClips,isSession:true,audibleOnly:true});
  if(!prep||myGen!==_playGen)return;
  playbackState.preparing=false;
@@ -44756,6 +44847,7 @@ async function seekArrangement(target){
  }
 }
 async function startPlayback(fromBar=null,opts={}){
+ if(tabComparing||projectTabs?.switching)return;
  if($('vdMixListen')?.open)return;
  pdStopAudition?.();
  if(typeof REF_AB!=='undefined'&&REF_AB.active)toggleReferenceListen();
@@ -44787,11 +44879,15 @@ async function startPlayback(fromBar=null,opts={}){
  const status=$('vdBackingStatus');
  status.textContent=backing?'Preparando acompañamiento · '+backing.length+' clips compatibles…':'';
  const afterSeek=opts.seek&&!preview&&$('vdDenseCache').checked&&rollingAllowed(P,stBar,endBar)&&!UI.autoOff;
+ // Begin preparation synchronously so Stop and cancel-preparation can invalidate this generation.
+ const ownership=projectTabs?.ownsAudio||tabCanPlay();
  if(backing||dense||eligible&&$('vdCacheOnPlay').checked){
   try{await prepareRehearsal(()=>updatePlaybackResourceStatus?.(),stBar,true,rolling,backing);}
   catch(error){if(myGen===_playGen)toast(window.vdT('perf.noCache')+' · '+error.message);}
   if(myGen!==_playGen)return;
  }
+ if(ownership!==true&&!await ownership){if(myGen===_playGen)stopPlayback(false);return}
+ if(myGen!==_playGen)return;
  if(backing)status.textContent='Inicio · '+rehearsalBuffers.size+' de '+backing.length+' clips compatibles preparados. Los demás se calculan en vivo.';
  if(blockProject(P)||P.voiceEngine!=='legacy'&&$('vdPolyWorklet').checked){await VigilioVoices.prepare(ctx);if(myGen!==_playGen)return;}
  const prep=await prepareTransportStart(ctx,preview?.isolated?clipPreviewProject(preview):P,stBar,prepEndBar,myGen,{isSession:false,audibleOnly:true,passStartBar:stBar,passEndBar:endBar});
@@ -45174,6 +45270,7 @@ function updatePosReadout(){
 
 let ixLastTransportState=null;
 function updateTransportButtons(){
+ projectTabs?.refresh();
  recordPanel?.sync();
  const resume=$('vdSessionReturn');
  if(resume)resume.hidden=!(playbackState.sessionMode&&playbackState.playing);
@@ -45411,7 +45508,7 @@ async function studioInput(){
  if(recordPanel)return recordPanel;
  await VigilioRuntime.load('record');
  return recordPanel??=window.vdRecorderFactory({
-  ctx:()=>window.vdGetMasterCtx(),state:playbackState,ui:UI,toast,bars:()=>P.bars,latencyMode,
+  claim:tabCanPlay,ctx:()=>window.vdGetMasterCtx(),state:playbackState,ui:UI,toast,bars:()=>P.bars,latencyMode,
   mode(mode){
    if(mode!=='OFF')stopTuneMonitor();
    const b=$('vdRecMonBtn');b.textContent='Mon: '+mode;
@@ -45436,7 +45533,7 @@ async function studioInput(){
    return {cleanup(){out.disconnect();releaseMonitorDevices(map)}};
   },
   record:async()=>{
-   if(playbackState.recording||recStarting||playbackState.mediaRec)return;
+   if(playbackState.recording||recStarting||playbackState.mediaRec||!await tabCanPlay())return;
    const i=ensureAudioTargetTrack(UI.selTrack);
    await toggleRecording({mode:'microphone',trackId:P.tracks[i].id,panel:true});
   },
@@ -45538,6 +45635,8 @@ async function captureInputs(project,trackId,mode,latMs,opts){
 }
 let recStarting=false;
 async function toggleRecording(opts={}){
+ if(!playbackState.recording&&!projectTabs?.ownsAudio&&!await tabCanPlay())return;
+ if(projectTabs?.switching&&!playbackState.recording)return;
  if(playbackState.clipPreview)stopPlayback(true);
  pdStopAudition?.();
  if(recStarting)return;
@@ -47002,6 +47101,7 @@ function copySelectedClips(){
  const list=P.clips.filter(c=>UI.selClips.has(c.id));
  if(!list.length)return toast('Selecciona clips para copiar');
  UI.clipboard=JSON.parse(JSON.stringify(list));
+ projectTabs?.copy('clips',true);
  toast(`Copiados ${list.length} clip(s)`);
 }
 function cutSelectedClips(){
@@ -47009,6 +47109,7 @@ function cutSelectedClips(){
  deleteSelectedClips(false);
 }
 function pasteClipsAtPlayhead(){
+ if(projectTabs?.foreign())return projectTabs.paste();
  if(!UI.clipboard.length)return toast('Portapapeles vacío');
  pushHistory();
  const minS=Math.min(...UI.clipboard.map(c=>c.start)), base=snapBar(playbackState.posBar);
@@ -47031,8 +47132,9 @@ function duplicateSelectedClips(){
  }
  drawAll(); toast('Duplicado');
 }
-function splitClipAtBar(c, bar, spb=16, destination=P.clips){
- if(!c||c.sessionOnly||bar<=c.start+0.02||bar>=c.start+c.len-0.02)return null;
+function splitClipAtBar(c, bar, spb=16, destination=P.clips, exact=false){
+ const edge=exact?0:.02;
+ if(!c||c.sessionOnly||bar<=c.start+edge||bar>=c.start+c.len-edge)return null;
  vdDetachMidiClip(c);
  const cutRel=bar-c.start, origLen=c.len;
  const right=JSON.parse(JSON.stringify(c));
@@ -50773,6 +50875,13 @@ function wireArrEvents(){
  window.addEventListener('pointermove',e=>{
   if(!_arrDragState){updateDrag(e);return;}
   if(e.pointerId!==activePointer)return;
+  if(_arrDragState.mode==='move'){
+   const dest=document.elementFromPoint(e.clientX,e.clientY)?.closest('.vpt-tab')?.dataset.project;
+   if(dest&&dest!==projectTabs?.active){
+    stopDragFrame();_arrDragState=null;hideDropHintPill();drawArr();
+    projectTabs.beginDrag(e,dest);return;
+   }
+  }
   dragPointer=e;
   if(!dragFrame)dragFrame=requestAnimationFrame(processDragFrame);
  });
@@ -51252,7 +51361,7 @@ function wireArrEvents(){
    selectTrack(ti);
    const hasRng=!!(UI.arrRange&&(UI.arrRange.endBar-UI.arrRange.startBar)>0.06);
    if(P.tracks[ti].kind!=='audio'&&P.tracks[ti].kind!=='bus')items.push({label:hasRng?'Crear Clip MIDI en Selección':'Crear Clip MIDI aquí',key:'Ctrl+Shift+M',run:()=>createMidiClipFromRangeOrAt(ti,Math.floor(bar),2)});
-   if(UI.clipboard.length)items.push({label:'Pegar aquí',key:'Ctrl+V',run:()=>{playbackState.posBar=snapBar(bar);pasteClipsAtPlayhead();}});
+   if(UI.clipboard.length||projectTabs?.foreign())items.push({label:'Pegar aquí',key:'Ctrl+V',run:()=>{playbackState.posBar=snapBar(bar);pasteClipsAtPlayhead();}});
    items.push({label:'Bucle de selección (Loop)',key:'Ctrl+L',run:()=>toggleOrFitLoopAbleton()});
    items.push({sep:1});
    if(hasRng){
@@ -51350,7 +51459,7 @@ function wireArrEvents(){
   const aid=e.dataTransfer?.getData('application/x-vd-asset')||window.__vdDraggingAsset||'';
   const rawDropFiles=[...(e.dataTransfer?.files||[])];
   const dropProj=rawDropFiles.find(f=>/\.(vdawpack|vdaw\.json|vdaw)$/i.test(f.name||''));
-  if(dropProj){guardUnsavedChanges(()=>loadProjectFile(dropProj).catch(err=>toast('No se pudo abrir el proyecto: '+(err?.message||err),{kind:'err'})));return;}
+  if(dropProj){loadProjectFile(dropProj).catch(err=>toast('No se pudo abrir el proyecto: '+(err?.message||err),{kind:'err'}));return;}
   const files=rawDropFiles.filter(f=>/audio|wav|mp3|ogg|flac|m4a|webm/i.test(f.type)||/\.(wav|mp3|ogg|flac|m4a)$/i.test(f.name));
   if(!libId&&!aid&&!files.length)return;
   const hoverTr=rawTi>=0?P.tracks[rawTi]:null;
@@ -55609,7 +55718,7 @@ function wireExtraContextMenus(){
      label:'Insertar '+pitchName+' aquí',icon:'insert',
      run:()=>insertPianoNotes(c,[{p:pitch,v:100,s:0,d:Math.min(grid,c.len*tm.stepsPerBar-start)}],start,0,tm.stepsPerBar)
     }]:[]),
-    {label:'Pegar notas aquí',disabled:!UI.noteClipboard?.length||start>=c.len*tm.stepsPerBar,run:()=>{UI.prInsertClip=c.id;UI.prInsertStep=start;pasteNotesInClip();}},
+    {label:'Pegar notas aquí',disabled:(!UI.noteClipboard?.length&&!projectTabs?.foreign())||start>=c.len*tm.stepsPerBar,run:()=>{UI.prInsertClip=c.id;UI.prInsertStep=start;pasteNotesInClip();}},
     {label:'Seleccionar compás '+(bar+1),run:()=>select(n=>Math.floor(n.s/tm.stepsPerBar)===bar)},
     ...(canvas==='vdRollCanvas'?byPitch:[]),{sep:true},...navigation
    ],{valid:()=>getPrimarySelectedClip()===c});
@@ -55627,7 +55736,7 @@ function wireExtraContextMenus(){
    })):[]),{sep:true},
    {label:'Cortar notas',key:'Ctrl+X',disabled:!hasClip||!hasSel,run:()=>{if(typeof cutSelectedNotes==='function')cutSelectedNotes();}},
    {label:'Copiar notas',key:'Ctrl+C',disabled:!hasClip,run:()=>{if(typeof copySelectedNotes==='function')copySelectedNotes();}},
-   {label:'Pegar notas',key:'Ctrl+V',disabled:!hasClip||!UI.noteClipboard?.length,run:()=>{if(typeof pasteNotesInClip==='function')pasteNotesInClip();}},
+   {label:'Pegar notas',key:'Ctrl+V',disabled:!hasClip||(!UI.noteClipboard?.length&&!projectTabs?.foreign()),run:()=>{if(typeof pasteNotesInClip==='function')pasteNotesInClip();}},
    {label:'Duplicar notas',key:'Ctrl+D',disabled:!hasClip,run:()=>{if(typeof duplicateSelectedNotes==='function')duplicateSelectedNotes();}},
    {sep:1},
    {label:'Seleccionar todas',key:'Ctrl+A',disabled:!hasClip,run:()=>{if(hasClip){UI.selNotes=new Set(c.notes.map((_,i)=>i));renderPianoRoll();}}},
@@ -57475,7 +57584,7 @@ function wireAllUI(){
  // Top File & Export actions
  $('vdNewBtn').onclick=()=>openNewProjectModal();
  $('vdSaveBtn').onclick=saveProjectFile;
- $('vdOpenBtn').onclick=()=>guardUnsavedChanges(()=>$('vdOpenFile').click());
+ $('vdOpenBtn').onclick=()=>$('vdOpenFile').click();
  $('vdNpCloseBtn')?.addEventListener('click',()=>$('vdNewProjModal')?.classList.add('hidden'));
  $('vdNpCancelBtn')?.addEventListener('click',()=>$('vdNewProjModal')?.classList.add('hidden'));
  $('vdNewProjModal')?.querySelectorAll('[data-npmode],[data-nptpl]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -57591,7 +57700,7 @@ function wireAllUI(){
  $('vdDropZone').onclick=()=>$('vdAudioFile').click();
  $('vdDropZone').ondragover=e=>{e.preventDefault();$('vdDropZone').classList.add('dragover');};
  $('vdDropZone').ondragleave=()=>$('vdDropZone').classList.remove('dragover');
- $('vdDropZone').ondrop=async e=>{e.preventDefault();$('vdDropZone').classList.remove('dragover');const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;const pf=fs.find(f=>/\.(vdawpack|vdaw\.json|vdaw)$/i.test(f.name||''));if(pf){guardUnsavedChanges(()=>loadProjectFile(pf).catch(err=>toast('No se pudo abrir el proyecto: '+(err?.message||err),{kind:'err'})));return;}await importAudioFiles(fs);};
+ $('vdDropZone').ondrop=async e=>{e.preventDefault();$('vdDropZone').classList.remove('dragover');const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;const pf=fs.find(f=>/\.(vdawpack|vdaw\.json|vdaw)$/i.test(f.name||''));if(pf){loadProjectFile(pf).catch(err=>toast('No se pudo abrir el proyecto: '+(err?.message||err),{kind:'err'}));return;}await importAudioFiles(fs);};
 
  $('vdAddMidiBtn')?.addEventListener('click',()=>addTrack('midi'));
  const mkSideInstDrag=(el,spec)=>{
@@ -58245,7 +58354,8 @@ function wireAllUI(){
  $('vdCiSemi')?.addEventListener('change',e=>{const c=getPrimarySelectedClip();if(!c)return;pushHistory();const oldT=c.transpose||0, nt=clamp(+e.target.value||0,-24,24);if(c.kind==='midi')c.notes.forEach(n=>n.p=clamp(n.p+(nt-oldT),0,127));c.transpose=nt;drawAll();});
  $('vdCiGain')?.addEventListener('change',e=>{const c=getPrimarySelectedClip();if(c&&c.kind==='audio'){pushHistory();c.gainDb=clamp(+e.target.value||0,-24,18);drawAll();}});
  $('vdCiMuteBtn')?.addEventListener('click',()=>toggleMuteSelectedClips());
- $('vdSessRecBtn')?.addEventListener('click',()=>{
+ $('vdSessRecBtn')?.addEventListener('click',async()=>{
+  if(!_sessRecActive&&!await tabCanPlay())return;
   _sessRecActive=!_sessRecActive;window.vdInteractionRefresh?.();
   $('vdSessRecBtn').classList.toggle('r-on',_sessRecActive);
   if(!_sessRecActive&&_sessRecEvents.length)commitSessionPerformanceToArr();
@@ -58490,6 +58600,7 @@ function wireAllUI(){
  if(typeof wireTopMenuBar==='function')wireTopMenuBar();
  wireExtraContextMenus();
  const _flushPersist=()=>{
+  tabRememberView();
   PreferenceManager.flush({quiet:true});
   if(_vdDirty&&!_idbSaving)void saveToIDB();
   try{if(typeof syncProjectQuickLocal==='function')syncProjectQuickLocal();}catch{}
@@ -58499,8 +58610,7 @@ function wireAllUI(){
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')_flushPersist();});
  makeFloatingPanelsDraggable();
  document.querySelectorAll('[data-vd-tpl]').forEach(b=>b.onclick=()=>{
-  pushHistory(); clearRehearsal();UI.serumAudioCache.clear(); _stretchCache.clear(); _liveDevNodes.clear();clearDynamicsMeters();
-  if(typeof clearLibPreviewCaches==='function')clearLibPreviewCaches(); P=buildTemplate(b.dataset.vdTpl); if(typeof closeAllFloatingPlugins==='function')closeAllFloatingPlugins(); renderPoolList(); selectInitialClip(); $('vdManualModal').classList.add('hidden'); syncAfterStateChange('Plantilla cargada: '+b.dataset.vdTpl,{kind:'ok'}); flushAutosaveNow();
+  $('vdManualModal').classList.add('hidden');createNewProjectBySpec(b.dataset.vdTpl);
  });
 
  // Global Keyboard Shortcuts + Unified Instrument Focus QWERTY Handler + Per-Key Release Tracking
@@ -58916,7 +59026,7 @@ function wireAllUI(){
   if(mod&&e.shiftKey&&!e.altKey&&k==='s'){e.preventDefault();exportProjectPackage();return;}
   if(matchesKeybind(e,'saveProject')){e.preventDefault();saveProjectFile();return;}
   if(mod&&!e.shiftKey&&k==='n'){e.preventDefault();createNewProjectBySpec('user_default');return;}
-  if(mod&&k==='o'){e.preventDefault();guardUnsavedChanges(()=>$('vdOpenFile').click());return;}
+  if(mod&&k==='o'){e.preventDefault();$('vdOpenFile').click();return;}
   if(mod&&e.shiftKey&&k==='r'){e.preventDefault();openExportDialog();return;}
   if(mod&&e.shiftKey&&k==='i'){e.preventDefault();if(typeof invertNoteSelection==='function')invertNoteSelection();return;}
   if(mod&&!e.shiftKey&&k==='z'){e.preventDefault();undo();return;}
@@ -59049,6 +59159,7 @@ function wireAllUI(){
  });
  const handleIncomingMidi=(ev)=>{
   const [st,d1,d2]=ev.data||[], cmd=(st||0)&0xF0, tr=P.tracks[UI.selTrack];
+  if(ev.currentTarget?.id&&!document.hasFocus()&&!projectTabs?.ownsAudio&&cmd!==0x80&&!(cmd===0x90&&!d2))return;
   const windEngine=andesFlow(tr)?VigilioWoodwinds:expressiveInstrument(tr?.pluginId);
   const windPressure=windEngine&&cmd===0xD0;
   if(d1==null||cmd!==0xD0&&(![0x80,0x90,0xA0,0xB0,0xE0].includes(cmd)||d2==null))return;
@@ -60721,7 +60832,7 @@ function getCommandPaletteItems(){
   {cat:'Proyecto',name:window.vdT('skill.title','Skill de producción'),key:'',run:()=>$('vdProductionSkillBtn')?.click()},
   {cat:'Proyecto',name:'Producción programable',key:'',run:openVigilioProduction},
   {cat:'Proyecto',name:'Exportar Proyecto con Medios (.vdawpack)…',key:'Ctrl+Shift+S',run:exportProjectPackage},
-  {cat:'Proyecto',name:'Abrir Proyecto (.vdaw.json / .vdawpack)…',key:'Ctrl+O',run:()=>guardUnsavedChanges(()=>$('vdOpenFile').click())},
+  {cat:'Proyecto',name:'Abrir Proyecto (.vdaw.json / .vdawpack)…',key:'Ctrl+O',run:()=>$('vdOpenFile').click()},
   {cat:'Audio',name:'Control de calidad · Medir FX',key:'',run:()=>openFxQuality()},
   {cat:'Audio',name:'Vigilio DSP Lab',key:'',run:openFxEngineLab},
   {cat:'Audio',name:'Null Test · comparar renders WAV',key:'',run:openNullTest},
@@ -61660,6 +61771,7 @@ function wireClipPreview(){
  syncPrPlayBtn();
 }
 async function togglePianoRollClipPlay(context=false,clip=getPrimarySelectedClip()){
+ if(tabComparing||projectTabs?.switching)return;
  if(playbackState.clipPreview){stopPlayback(true);return;}
  if(playbackState.recording||recStarting||_sessRecActive||playbackState.mediaRec)return toast('Termina la grabación antes de escuchar el clip');
  const track=P.tracks[clip?.track];
@@ -61687,6 +61799,7 @@ function copySelectedNotes(){
  const arr=UI.selNotes.size?[...UI.selNotes].map(i=>c.notes[i]).filter(Boolean):c.notes;
  if(!arr.length)return toast('No hay notas para copiar');
  UI.noteClipboard=JSON.parse(JSON.stringify(arr));
+ projectTabs?.copy('notes',true);
  toast(`Copiadas ${arr.length} nota(s)`);
 }
 function cutSelectedNotes(){
@@ -61715,8 +61828,9 @@ function insertPianoNotes(c,notes,base,first,spb){
  UI.prInsertStep=end;
  drawAll();
 }
-function pasteNotesInClip(){
- const c=getPrimarySelectedClip(),notes=UI.noteClipboard;
+function pasteNotesInClip(incoming=null){
+ if(!Array.isArray(incoming)&&projectTabs?.foreign())return projectTabs.paste();
+ const c=getPrimarySelectedClip(),notes=Array.isArray(incoming)?incoming:UI.noteClipboard;
  if(!c||c.kind!=='midi'||!notes.length)return toast('Portapapeles de notas vacío');
  const {stepsPerBar:spb,stepPerBeat}=getClipTimeSigMetrics(c,P);
  let base=0,first=Infinity;
@@ -63646,11 +63760,10 @@ function getTopMenuItems(id){
  if(id==='archivo') return [
   {label:T('m.file.newDlg','Nuevo proyecto…'),run:()=>{if(typeof openNewProjectModal==='function')openNewProjectModal();}},
   {label:T('m.file.newDef','Nuevo con mi set predeterminado'),key:'Ctrl+N',run:()=>{
-   const doLoad=()=>{pushHistory();clearRehearsal();UI.serumAudioCache.clear();_stretchCache.clear();_liveDevNodes.clear();clearDynamicsMeters();P=loadDefaultStartProject();if(typeof closeAllFloatingPlugins==='function')closeAllFloatingPlugins();renderPoolList();selectInitialClip();if(typeof markProjectClean==='function')markProjectClean();syncAfterStateChange(T('msg.defLoaded','Set predeterminado cargado'));if(typeof flushAutosaveNow==='function')flushAutosaveNow();};
-   if(typeof guardUnsavedChanges==='function')guardUnsavedChanges(doLoad); else doLoad();
+   createNewProjectBySpec('user_default');
   }},
   {label:T('m.file.newTpl','Nuevo desde Plantilla seleccionada'),run:()=>{const v=$('vdTemplateSel')?.value||'empty';if(typeof createNewProjectBySpec==='function')createNewProjectBySpec(v);}},
-  {label:T('m.file.open','Abrir proyecto (.vdaw.json / .vdawpack)…'),key:'Ctrl+O',run:saveProjectFile===undefined?null:()=>guardUnsavedChanges(()=>$('vdOpenFile').click())},
+  {label:T('m.file.open','Abrir proyecto (.vdaw.json / .vdawpack)…'),key:'Ctrl+O',run:saveProjectFile===undefined?null:()=>$('vdOpenFile').click()},
   {label:T('m.file.save','Guardar proyecto (.vdaw.json)'),key:'Ctrl+S',run:saveProjectFile},
   {label:T('m.file.exportPack','Exportar proyecto con medios (.vdawpack)…'),key:'Ctrl+Shift+S',run:exportProjectPackage},
   {sep:1},
@@ -65231,7 +65344,9 @@ function vdLibrarySelectMaterial(source,choice){
   const track=source.tracks[index];
   if(!track||included.has(index))return;
   included.add(index);
+  if(choice.routing===false){if(track.padSlot!=null)follow(indexById.get(track.busId));return;}
   follow(indexById.get(track.busId));
+  for(const aux of track.mixAux||[])follow(indexById.get(aux.to));
   for(const c of track.instrumentRack?.chains||[])if(c.target)follow(indexById.get(c.target));
   for(const m of track.modulators||[])if(m.source&&(m.midi||m.kind==='follow'))follow(indexById.get(m.source));
   vdLibraryTrackReferences(track,(state,key)=>follow(resolveTrackReference(source.tracks,track,state,key)));
@@ -65240,10 +65355,11 @@ function vdLibrarySelectMaterial(source,choice){
    if(pad.outTarget?.startsWith('bus:'))follow(indexById.get(pad.outTarget.slice(4)));
   }
  };
- follow(choice.track);
+ const roots=choice.tracks||[choice.track];
+ roots.forEach(follow);
  // A group's direct and nested members are part of its material.
- if(root.kind==='bus'){
-  const descendants=new Set([root.id]);
+ if(!choice.sound&&roots.some(i=>source.tracks[i].kind==='bus')&&!choice.clipIds){
+  const descendants=new Set(roots.map(i=>source.tracks[i].id));
   let changed=true;
   while(changed){
    changed=false;
@@ -65255,23 +65371,32 @@ function vdLibrarySelectMaterial(source,choice){
   }
  }
  const indices=[...included].sort((a,b)=>a-b),trackIndex=new Map(indices.map((index,i)=>[index,i]));
+ const selectedTracks=new Set(roots);
  const clips=choice.sound?[]:source.clips.filter(clip=>{
   if(!included.has(clip.track))return false;
+  if(choice.clipIds&&selectedTracks.has(clip.track))return choice.clipIds.has(clip.id);
+  if(choice.range&&(clip.start>=choice.range.end||clip.start+clip.len<=choice.range.start))return false;
   if(clip===chosen)return true;
   if(clip.sessionOnly||clip.arrMuted)return false;
   if(!chosen)return true;
   // Detector/guide clips stay whole, including overlaps before the chosen onset.
   return clip.track!==choice.track&&clip.start<chosen.start+chosen.len&&clip.start+clip.len>chosen.start;
  });
- if(!choice.sound&&!chosen&&!clips.length&&root.kind!=='bus')throw Error('Esta pista no tiene clips en Arrangement. Usa Solo sonido.');
+ if(!choice.transfer&&!choice.sound&&!chosen&&!clips.length&&root.kind!=='bus')throw Error('Esta pista no tiene clips en Arrangement. Usa Solo sonido.');
  const anchor=chosen?.start??(clips.length?Math.min(...clips.map(clip=>clip.start)):0);
- const base=clips.length?Math.min(anchor,...clips.map(clip=>clip.start)):anchor;
- const end=clips.length?Math.max(...clips.map(clip=>clip.start+clip.len)):base+1;
+ const base=choice.range?.start??(clips.length?Math.min(anchor,...clips.map(clip=>clip.start)):anchor);
+ const end=choice.range?.end??(clips.length?Math.max(...clips.map(clip=>clip.start+clip.len)):base+1);
  const copy={
   format:'vigilio-vdaw-2',version:2,name:chosen?.name||root.name,bpm:source.bpm,tsNum:source.tsNum,tsDen:source.tsDen,
   tracks:indices.map(i=>structuredClone(source.tracks[i])),
   clips:clips.map(clip=>{
-   const next={...structuredClone(clip),track:trackIndex.get(clip.track),start:clip.start-base};
+   let next=structuredClone(clip);
+   if(choice.range){
+    const spb=getClipTimeSigMetrics(clip,source).stepsPerBar;
+    if(next.start<base)next=splitClipAtBar(next,base,spb,[],true)||next;
+    if(next.start+next.len>end)splitClipAtBar(next,end,spb,[],true);
+   }
+   next.track=trackIndex.get(clip.track);next.start-=base;
    if(clip.kind==='midi'){
     next.tsNum=clip.tsNum||source.tsNum||4;next.tsDen=clip.tsDen||source.tsDen||4;
    }
@@ -65280,7 +65405,7 @@ function vdLibrarySelectMaterial(source,choice){
    return next;
   }),
   serumStates:{},drumRacks:{},scenes:[],bars:Math.max(1,Math.ceil(end-base)),
-  libraryMaterial:{track:trackIndex.get(choice.track),clipId:chosen?.id??null,anchor:anchor-base,sound:!!choice.sound}
+  libraryMaterial:{track:trackIndex.get(choice.track),clipId:chosen?.id??null,anchor:choice.range?0:anchor-base,sound:!!choice.sound}
  };
  for(const [index,track] of copy.tracks.entries()){
   const original=source.tracks[indices[index]];
@@ -65294,16 +65419,37 @@ function vdLibrarySelectMaterial(source,choice){
   track.arm=false;track.solo=false;
   if(track.kind==='bus')track.busFolded=false;
   if(index===copy.libraryMaterial.track&&chosen)track.mute=false;
+  if(choice.transfer){
+   track.autoRegions=choice.sound?[]:(track.autoRegions||[]).filter(r=>r.end>base&&r.start<end)
+    .map(r=>({...r,start:Math.max(0,r.start-base),end:Math.min(end,r.end)-base}));
+  }
   for(const [key,lane] of Object.entries(track.automation||{})){
    if(!Array.isArray(lane)){delete track.automation[key];continue;}
    const points=lane.filter(point=>Number.isFinite(point?.bar)).sort((a,b)=>a.bar-b.bar);
    const earlier=points.findLast(point=>point.bar<base),later=points.find(point=>point.bar>end);
    const inRange=points.filter(point=>point.bar>=base&&point.bar<=end);
+   if(choice.range&&points.length){
+    for(const bar of [base,end])if(!inRange.some(p=>p.bar===bar))inRange.push({bar,v:valueAtSortedAuto(points,bar,0)});
+    track.automation[key]=inRange.sort((a,b)=>a.bar-b.bar).map(p=>({...p,bar:p.bar-base}));
+    continue;
+   }
    track.automation[key]=choice.sound?[]:[...(earlier?[earlier]:[]),...inRange,...(later?[later]:[])]
     .map(point=>({...point,bar:point.bar-base}));
   }
  }
  return copy;
+}
+function importMediaPool(pool,mediaIds){
+ for(const [old,asset] of pool){
+  const id=mediaIds.get(old);
+  const copy={...asset,id,channels:asset.channels?.slice(),revChannels:null,_rev:1};
+  delete copy._idbKey;delete copy._idbRev;
+  MediaPool.set(id,copy);
+ }
+}
+function importStripMedia(track,ids){
+ for(const d of trackAutomationDevices(track))if(d.type==='convolver')
+  for(const p of [d.params,d._altParams])for(const k of ['assetId','irRightId'])if(ids.has(p?.[k]))p[k]=ids.get(p[k]);
 }
 function vdLibraryCommitMaterial({project:source,pool},bar,destination,chainOnly=false){
  const cursor=source.libraryMaterial;
@@ -65322,6 +65468,11 @@ function vdLibraryCommitMaterial({project:source,pool},bar,destination,chainOnly
  const mediaIds=new Map([...pool.keys()].map(id=>[id,'aud_'+crypto.randomUUID()]));
  const mediaId=(state,key)=>{if(state?.[key])state[key]=mediaIds.get(state[key])??state[key];};
  const drumRacks={},serumStates={};
+ const lanesByTrack=new Map();
+ for(const clip of newClips)if(clip.clipLanes){
+  if(!lanesByTrack.has(clip.track))lanesByTrack.set(clip.track,[]);
+  lanesByTrack.get(clip.track).push(clip);
+ }
  const references=newTracks.map(track=>{
   const result=[];
   vdLibraryTrackReferences(track,(state,key,empty)=>result.push({state,key,empty,index:resolveTrackReference(newTracks,track,state,key)}));
@@ -65329,10 +65480,12 @@ function vdLibraryCommitMaterial({project:source,pool},bar,destination,chainOnly
  });
  for(const [index,track] of newTracks.entries()){
   const oldId=track.id;
+  importStripMedia(track,mediaIds);
   track.id=ids.get(oldId);
   for(const c of track.instrumentRack?.chains||[])if(c.target)c.target=ids.get(c.target)||'missing';
   for(const m of track.modulators||[])if(m.source&&ids.has(m.source))m.source=ids.get(m.source);
   track.busId=ids.get(track.busId)??null;
+  if(track.mixAux)track.mixAux=track.mixAux.filter(a=>ids.has(a.to)).map(a=>({...a,to:ids.get(a.to)}));
   const rack=source.drumRacks[oldId],synth=source.serumStates[oldId];
   if(rack){
    for(const pad of rack){
@@ -65343,7 +65496,7 @@ function vdLibraryCommitMaterial({project:source,pool},bar,destination,chainOnly
    drumRacks[track.id]=rack;
   }
   if(synth){
-   for(const o of ['A','B','C'])for(const zone of synth.patch.lab?.[o+'zones']||[])mediaId(zone,'assetId');
+   for(const o of ['A','B','C','N'])for(const zone of synth.patch.lab?.[o+'zones']||[])mediaId(zone,'assetId');
    for(const osc of ['A','B','C','N'])for(const field of ['wtId','smpId'])mediaId(synth.patch,osc+field);
    serumStates[track.id]=synth;
   }
@@ -65353,6 +65506,8 @@ function vdLibraryCommitMaterial({project:source,pool},bar,destination,chainOnly
    const id='dev_'+crypto.randomUUID();
    deviceIds.set(device.id,id);device.id=id;
   }
+  for(const clip of lanesByTrack.get(index)||[])
+   clip.clipLanes=Object.fromEntries(Object.entries(clip.clipLanes).map(([k,v])=>[vdLibraryDeviceKey(k,deviceIds),v]));
   track.automation=Object.fromEntries(Object.entries(track.automation||{}).map(([key,points])=>
    [vdLibraryDeviceKey(key,deviceIds),points.map(point=>({...point,bar:Math.max(0,point.bar+shift)}))]));
   for(const l of track.modulators||[])for(const r of l.targets)r.field=vdLibraryDeviceKey(r.field,deviceIds);
@@ -65375,14 +65530,22 @@ function vdLibraryCommitMaterial({project:source,pool},bar,destination,chainOnly
   vdLibraryTrackReferences(first,(state,key,empty)=>setTrackReference(P.tracks,target,state,key,null,empty));
   for(const device of trackAutomationDevices(first))device.id='dev_'+crypto.randomUUID();
  }
- const validation=validateProjectSchema({...P,tracks:allTracks,clips:P.clips.concat(newClips)});
+ const validation=validateProjectSchema({...P,tracks:allTracks,drumRacks:{...P.drumRacks,...drumRacks},clips:P.clips.concat(newClips)});
  if(!validation.ok)throw Error(validation.error);
  pushHistory();
  if(chainOnly)target.devices=(target.devices||[]).concat(chain);
  else{
-  for(const [old,asset] of pool)MediaPool.set(mediaIds.get(old),{...asset,id:mediaIds.get(old),_rev:1});
+  importMediaPool(pool,mediaIds);
   Object.assign(P.serumStates??={},serumStates);Object.assign(P.drumRacks??={},drumRacks);
   P.tracks=allTracks;P.clips.push(...newClips);
+  if(source.transferMarkers){
+   for(const marker of source.transferMarkers){
+    const bar=marker.bar+shift;
+    if(!P.locators?.some(l=>Math.abs(l.bar-bar)<.0001))(P.locators??=[]).push({...marker,id:uid(),bar});
+   }
+   P.locators?.sort((a,b)=>a.bar-b.bar);
+   P.bars=Math.max(P.bars,Math.ceil(shift+source.bars));
+  }
   for(const clip of newClips)P.bars=Math.max(P.bars,Math.ceil(clip.start+clip.len));
  }
  const clipId=clipIds.get(cursor.clipId);
@@ -65518,7 +65681,7 @@ async function vdLibraryExplorePack(item,bar,trackIdx){
   panel.signal.addEventListener('abort',stopAudition,{once:true});
   const open=psIconButton('workspace','Abrir como proyecto',()=>{
    panel.close();
-   guardUnsavedChanges(()=>vdLibraryAction(()=>loadProjectFile(item.file)));
+   vdLibraryAction(()=>loadProjectFile(item.file));
   });
   function update(){
    const index=Number(track.value),t=project.tracks[index],choices=[['track','Pista completa']];
@@ -67423,7 +67586,7 @@ window.vdAcademyTools={
   const choice=await window.vdDialog.custom({
    title:'¿Crear un proyecto nuevo?',confirmText:'Crear proyecto',icon:'warn',
    subtitle:set.name+' · '+set.bpm+' BPM · '+set.tsNum+'/'+set.tsDen+' · '+set.bars+(set.bars===1?' compás · ':' compases · ')+guide+' · '+set.tracks.map(t=>t.name).join(', '),
-   message:'Se cerrará «'+current.name+'» y se sustituirán la sesión local y su historial. Este cambio no se puede deshacer.',
+   message:'«'+current.name+'» seguirá abierto. El ejemplo se abrirá en otra pestaña con su propio historial.',
    fields:[{key:'backup',type:'checkbox',label:'Descargar una copia del proyecto actual (.vdaw.json) antes de continuar',value:!!(current.tracks.length||current.clips.length||isProjectDirty())}]
   });
   const valid=()=>ready()&&P===current&&epoch===_vdEditEpoch;
@@ -67432,8 +67595,7 @@ window.vdAcademyTools={
   if(choice.backup)await saveProjectFile();
   if(!valid())return;
   academyStopped();
-  Object.assign(playbackState,{posBar:0,startBar:0,startBarSec:0,paused:false});
-  applyNewProjectObject(set,'Academy · '+set.name+' · '+set.bpm+' BPM','empty_master');
+  await applyNewProjectObject(set,'Academy · '+set.name+' · '+set.bpm+' BPM','empty_master');
   revealAcademyClip(set.clips.at(-1),0);
   done()
  },
@@ -67733,6 +67895,7 @@ window.VigilioDAW={
  assignTrackToBus, createGroupFromSelectionOrTracks, createPadChannels, mergeGroupRacks,
  describeTrackAutomation:trackIndex=>describeTrackAutomation(P.tracks[trackIndex]),
  toggleTrackMute, toggleTrackSolo, applyLiveMuteSoloToGraph, restartActivePlaybackPreservingState, collectUsedMediaAssetIds, armSessionSwapTimer, clearSessionTrackSwapTimer, drawArrPlayheadOnly, renderPianoRollPlayheadOnly,
+ get projects(){return projectTabs},
  saveProjectFile, loadProjectFile, exportProjectPackage, loadProjectPackage, inspectProjectPackage,
  dialog:window.vdDialog, promptRenameTrack, promptEditTrackInfo, promptRenameClip, promptAddLocator, promptRenameScene,
  captureProjectSnapshot, collectProjectMediaInventory, getLastPackMetrics:()=>window.__vdLastPackMetrics||null,
@@ -68171,6 +68334,13 @@ function wirePlaybackResources(){
    }
   }
   vdLiveText(pcm,unit(pcmBytes));
+  const tabs=projectTabs?.resources();
+  if(tabs){
+   vdLiveText($('vdTabsCount'),tabs.suspended+' / '+tabs.hibernated);
+   vdLiveText($('vdTabsMemory'),unit(tabs.parkedBytes)+' / '+unit(tabs.budget));
+   vdLiveText($('vdTabsClipboard'),unit(tabs.clipboardBytes));
+   vdLiveText($('vdTabsLatency'),tabs.switchCount?tabs.lastSwitchMs+' ms':'—');
+  }
   const usage=playbackCacheUsage(ctx);
   if(usage.pressure)checkPlaybackCache();
   let preparedBytes=0;
@@ -72277,7 +72447,7 @@ function psTips(){
  }
  render();return host;
 }
-function psOpenFile(){guardUnsavedChanges(()=>$('vdOpenFile').click());}
+function psOpenFile(){$('vdOpenFile').click();}
 function psFocusLibrary(){
  const sidebar=$('vdSidebar');
  if(sidebar?.classList.contains('collapsed')||innerWidth<=900&&!sidebar?.classList.contains('mob-open'))$('vdToggleSidebar')?.click();
@@ -72285,7 +72455,7 @@ function psFocusLibrary(){
 }
 function psTemplates(){openNewProjectModal();}
 function psNewChoice(kind){
- return guardUnsavedChanges(()=>createNewProjectBySpec(kind==='default'?'user_default':'empty_master'));
+ return createNewProjectBySpec(kind==='default'?'user_default':'empty_master');
 }
 async function psContinueSession(){
  if(psRestored||isProjectDirty()||psRecentKeys.has(P))return;
@@ -74771,7 +74941,7 @@ function pdDefineCommands(){
   ['metro','Alternar metrónomo',click('vdMetroBtn'),{}]
  ])pdRegister('transport.'+id,name,'Transporte',run,options);
  pdRegister('project.save','Guardar proyecto','Proyecto',saveProjectFile,{key:'saveProject',icon:'save',cap:'file'});
- pdRegister('project.open','Abrir proyecto','Proyecto',()=>guardUnsavedChanges(click('vdOpenFile')),{cap:'file'});
+ pdRegister('project.open','Abrir proyecto','Proyecto',click('vdOpenFile'),{cap:'file'});
  pdRegister('project.pack','Exportar proyecto con medios','Exportación',exportProjectPackage,{cap:'file'});
  pdRegister('export.stems','Exportar stems WAV individuales','Exportación',exportStemsWav,{cap:'file'});
  pdRegister('edit.undo','Deshacer','Edición',undo,{icon:'undo'});
@@ -76508,10 +76678,468 @@ $('vdStudioBackupBtn').onclick=()=>{$('vdSettingsClose').click();vsBackupCenter(
 pdMount();
 wsMount();
 wireSafePwaUpdates();
-const restoreAtBoot=localStorage.getItem(VS_PENDING)?vsRecover().then(recovered=>{
+// Project tabs use the existing editor and one real-time audio graph.
+// A parked tab never owns running nodes, timers, DOM trees or waveform caches.
+function tabUi(){
+ const edit={};
+ for(const key of Object.keys(projectUiDefaults)){
+  if(!['serumAudioCache','focusWinKey','playRollTick','prInsertClip','recMonitor'].includes(key))edit[key]=UI[key];
+ }
+ const {asset,offsetSec,lufs,mixLufs,trimDb}=REF_AB;
+ return {edit,reference:asset?{asset,offsetSec,lufs,mixLufs,trimDb}:null,pos:playbackState.posBar,template:$('vdTemplateSel')?.value,
+  scroll:['vdTimelineScroll','vdPrScroll'].map(id=>[$(id)?.scrollLeft||0,$(id)?.scrollTop||0]),
+  stopped:_sessStoppedTracks.size?[..._sessStoppedTracks]:[],activeClips:[..._sessActiveClips]};
+}
+// Keep only lightweight navigation state on reload. Project and audio revisions live in IDB.
+function tabRememberView(){
+ if(!projectTabs?.active||projectTabs.switching||!window.__vdIdbRestored||isUneditedStartupProject())return;
+ try{
+  const {scroll,pos}=tabUi();
+  sessionStorage.setItem('vd-view:'+projectTabs.active,JSON.stringify({scroll,pos,
+   track:P.tracks[UI.selTrack]?.id,clips:[...UI.selClips].slice(0,256),root:UI.prRoot,scale:UI.prScale}));
+ }catch{}
+}
+function tabRestoreView(){
+ let view;
+ try{view=JSON.parse(sessionStorage.getItem('vd-view:'+projectTabs.active))}catch{return}
+ if(!view||!Number.isFinite(view.pos))return;
+ const project=P,idx=P.tracks.findIndex(t=>t.id===view.track);
+ if(idx>=0){
+  UI.selTrack=idx;
+  const ids=new Set(Array.isArray(view.clips)?view.clips:[]);
+  UI.selClips=new Set(P.clips.filter(c=>ids.has(c.id)).map(c=>c.id));UI.selNotes.clear();
+ }
+ if(Number.isInteger(view.root)&&view.root>=0&&view.root<12&&Object.hasOwn(SCALES,view.scale)){
+  UI.prRoot=view.root;UI.prScale=view.scale;
+  $('vdPrScale').value=UI.prScale;$('vdPrRoot').value=String(UI.prRoot);
+ }
+ playbackState.posBar=clamp(view.pos,0,P.bars);
+ playbackState.startBar=playbackState.posBar;playbackState.startBarSec=barToSec(playbackState.posBar);
+ drawAll();
+ requestAnimationFrame(()=>{
+  if(P!==project)return;
+  ['vdTimelineScroll','vdPrScroll'].forEach((id,i)=>{
+   const point=view.scroll?.[i];
+   if(Array.isArray(point)&&point.length===2&&point.every(Number.isFinite))$(id)?.scrollTo(...point);
+  });
+ });
+}
+function tabCapture(){
+ syncCurrentTrackSerum();
+ if(window.__vdUtilApi)P.master={...P.master,...structuredClone(window.__vdUtilApi.getConfig())};
+ const ui=tabUi(),pool=new Map(MediaPool);
+ let bytes=2*((historyMirror?.length||0)+_autosaveHist.reduce((n,h)=>n+(h.json?.length||0),0));
+ for(const a of pool.values())for(const c of a.channels||[])bytes+=c.byteLength;
+ for(const ch of ui.reference?.asset.channels||[])bytes+=ch.byteLength;
+ const seen=new Set();
+ for(const frame of [...ui.edit.undoStack,...ui.edit.redoStack]){
+  if(typeof frame==='string')bytes+=frame.length*2;
+  else for(const p of frame.parts)if(!seen.has(p)){seen.add(p);bytes+=p.json.length*2}
+ }
+ return {project:P,pool,ui,bytes,epoch:_lastAutosaveCommitEpoch,history:_autosaveHist};
+}
+function tabFresh(project,pool=new Map(),template=''){
+ const edit=structuredClone(projectUiDefaults);
+ edit.selTrack=project.tracks.length?0:-1;
+ edit.dockMode=project.tracks.length?'clip':'chain';
+ return {project,pool,ui:{edit,template,pos:0},epoch:0,history:[]};
+}
+function tabCheck({importing=false}={}){
+ if(psBusy()||recordPanel?.opening||recordPanel?.busy||recordPanel?.stream?.active||recordPanel?.calibrating)
+  throw Error('Finaliza la grabación o el monitoreo de entrada antes de cambiar de proyecto.');
+ if(tabComparing||freezeJobs.size||rehearsalJob||$('vdMixListen')?.open)throw Error('Espera a que termine la preparación o escucha de la mezcla.');
+ if(!window.__vdIdbRestored||diskListening||proExportJob||(!importing&&(_vdPackUi.activeAbort||updateCriticalJobs))||$('exportWav')?.disabled)
+  throw Error('Espera a que termine la operación de audio o de archivos.');
+ if(_prDrag||pdMacroHistory)throw Error('Termina la edición antes de cambiar de proyecto.');
+}
+async function tabFlush(fresh=false){
+ if(isUneditedStartupProject())throw Error('Hay una sesión pendiente. Usa Continuar sesión para protegerla antes de cambiar.');
+ if(!fresh&&_lastAutosaveCommitEpoch&&!_vdDirty&&!_idbSaving&&!_saveTimer&&!_quickTimer&&!_vdAutosavePeerEvent)return;
+ const saved=await flushAutosaveNow();
+ if(!saved?.committed||(_vdDirty&&!saved.missingMedia)||_idbSaving)throw Error(_vdSaveError||'No se pudo verificar el guardado. El proyecto sigue abierto.');
+}
+async function tabRead(id,shared){
+ const prefix=VigilioWorkspace.prefix(id),db=await openIDB();
+ try{
+  const st=db.transaction('snapshots').objectStore('snapshots');
+  const [base,history,log,sleep]=await Promise.all(['latest-v3','history-v3','pages-v4','sleep'].map(k=>_idbReqP(st.get(prefix+k))));
+  const saved=VigilioSession.replay(base,history,log);
+  if(!saved.rec?.project)throw Error('No hay una revisión completa de esta pestaña. Conserva tu archivo original.');
+  const {project,epoch,mediaRefs}=saved.rec;
+  const val=validateProjectSchema(project);
+  if(!val.ok)throw Error(val.error);
+  const pool=new Map(),refs=Object.entries(mediaRefs||{});
+  for(let i=0;i<refs.length;i+=6){
+   const store=db.transaction('media_blobs').objectStore('media_blobs');
+   const rows=await Promise.all(refs.slice(i,i+6).map(([key,r])=>{
+    const mediaKey=autosaveRefKey(key,r),reuse=shared.get(mediaKey);
+    if(!reuse)return _idbReqP(store.get(mediaKey)).then(asset=>{if(!asset)throw Error('Falta un medio guardado. Se conserva la pestaña anterior.');return asset});
+    pool.set(key,tabMediaCopy(reuse));return null;
+   }));
+   for(const asset of rows){
+    if(!asset)continue;
+    pool.set(asset.id,unpackAutosaveAsset(asset));_idbCommittedMediaKeys.add(asset.key);
+   }
+  }
+  _vdEnsureMissingPlaceholders(project,pool);
+  const data=tabFresh(project,pool);
+  if(sleep?.epoch===epoch)data.ui=sleep.ui;
+  return {...data,history:saved.history,epoch};
+ }finally{db.close()}
+}
+async function tabFade(){
+ const chain=window.__vdUtilApi.getChain();
+ if(!chain||chain.ac.state!=='running'||(!playbackState.playing&&!playbackState.clipPreview&&!REF_AB.active&&!_vdActiveLive.size))return;
+ const gain=chain.output.gain,now=chain.ac.currentTime;
+ gain.cancelScheduledValues(now);gain.setValueAtTime(gain.value,now);gain.linearRampToValueAtTime(0,now+.012);
+ await new Promise(done=>setTimeout(done,22));
+}
+function tabRetireAudio(){
+ // Keep the hardware context, but discard delay feedback, convolution and compressor state.
+ const ctx=window.__vdCtx,util=window.__vdUtilApi;
+ if(REF_AB.active)toggleReferenceListen();
+ stopPlayback(false);stopLibPreview();stopTuneMonitor();pdStopAudition?.();util.stopTests();
+ clearSynthMirrors();
+ if(!ctx)return;
+ window.s3SerumApi?.releaseAudioContext(ctx);
+ for(const node of [masterIn,revConv,revRet,dlNodeL,dlNodeR,dlFbL,dlFbR,dlRet])node?.disconnect();
+ masterIn=revConv=revRet=dlNodeL=dlNodeR=dlFbL=dlFbR=dlRet=window.__vdSerumBusIn=null;
+ const chain=util.getChain();
+ if(chain?.masterDeviceNodes)releaseMonitorDevices(chain.masterDeviceNodes);
+ util.releaseChain(ctx);
+}
+function tabInstall(id,data){
+ const {project,pool,ui}=data;
+ tabRetireAudio();
+ document.dispatchEvent(new Event('vd-personal-focus'));
+ closeAllFloatingPlugins();
+ purgeAudioCaches(false);resetPhraseCache();
+ _sessActiveClips.clear();_sessStoppedTracks.clear();_sessQueuedClips.clear();
+ for(const [index,clip] of ui.activeClips||[])_sessActiveClips.set(index,clip);
+ for(const index of ui.stopped||[])_sessStoppedTracks.add(index);
+ clearTimeout(_saveTimer);clearTimeout(_quickTimer);_saveTimer=_quickTimer=0;
+ VigilioSession.reset();historyMirror=null;proExportRender=null;
+ projectScope(id);_vdEditEpoch++;_lastAutosaveCommitEpoch=data.epoch;_autosaveHist=data.history;
+ _loadedSerumTrackId=null;
+ MediaPool.clear();for(const [key,item] of pool)MediaPool.set(key,item);
+ P=project;
+ Object.assign(REF_AB,{active:false,asset:null,src:null,gain:null,lufs:-14,mixLufs:-14,trimDb:-3.5,offsetSec:0,fftBins:null},ui.reference);
+ window.__vdRefName=REF_AB.asset?.name||'';
+ $('vdRefBtn').textContent=REF_AB.asset?'REF: '+REF_AB.asset.name.slice(0,11)+' (Mix)':'REF A/B';
+ $('vdRefBtn').classList.toggle('cyan',!!REF_AB.asset);
+ Object.assign(UI,structuredClone(projectUiDefaults),ui.edit);
+ Object.assign(playbackState,{posBar:ui.pos||0,startBar:ui.pos||0,startBarSec:barToSec(ui.pos||0,P),paused:false});
+ window.__vdUtilApi.replaceConfig(P.master);
+ const prev=window.__vdRestoringWs;window.__vdRestoringWs=true;
+ try{
+  if(!UI.selClips.size)selectInitialClip();
+  $('vdMonoMasterBtn')?.classList.toggle('active',!!P.master?.mono);
+  if(ui.template)$('vdTemplateSel').value=ui.template;
+  $('vdPrScale').value=UI.prScale;$('vdPrRoot').value=String(UI.prRoot);
+  $('vdPrFoldBtn')?.classList.toggle('active',UI.prFold);
+  $('vdPrHighlightBtn')?.classList.toggle('active',UI.prHighlightScale);
+  renderPoolList();renderAutosaveHistory();markProjectClean();
+  syncAfterStateChange();
+  setCenterView(UI.activeView,{visualOnly:true});setDockMode(UI.dockMode);
+  updateTransportButtons();
+  const restoreScroll=()=>{
+   if(P!==project)return;
+   ['vdTimelineScroll','vdPrScroll'].forEach((key,i)=>$(key)?.scrollTo(...(ui.scroll?.[i]||[0,0])));
+  };
+  restoreScroll();requestAnimationFrame(restoreScroll);
+ }finally{window.__vdRestoringWs=prev}
+}
+function tabMediaCopy(asset){
+ return {...asset,channels:asset.channels.slice(),revChannels:null,_idbKey:autosaveAssetKey(asset),_idbRev:getAssetRev(asset)};
+}
+function tabDuplicate(){
+ const source=tabCapture();
+ const next=structuredClone(source.project);
+ next.name=(next.name||'Proyecto').slice(0,53)+' · Copia';
+ delete next.projectId;delete next.id;
+ // Samples are immutable in the editor. All destructive edits replace the channels.
+ // Give each tab its own wrapper, revision and channel array; reuse PCM buffers.
+ const pool=new Map();
+ for(const [id,asset] of source.pool)pool.set(id,tabMediaCopy(asset));
+ return tabFresh(next,pool,source.ui.template);
+}
+const tabKinds={clips:'Clips seleccionados',notes:'Notas del Piano Roll',track:'Pista o grupo completo',section:'Sección o rango seleccionado',
+ sound:'Instrumento y preset',pad:'Pad del Drum Rack',fx:'Cadena de efectos',automation:'Automatización de pista'};
+function tabPool(project,pool){
+ const result=new Map();
+ for(const id of collectUsedMediaAssetIds(project,{includeHistory:false,includeWorkspace:false})){
+  const asset=pool.get(id);
+  if(!asset?.channels?.length||asset.missing)throw Error('Falta un medio. Revincula '+(asset?.name||id)+' antes de copiar.');
+  result.set(id,tabMediaCopy(asset));
+ }
+ return result;
+}
+function tabCollect(kind){
+ if(!Object.hasOwn(tabKinds,kind))throw Error('Selecciona el material.');
+ const item={kind,name:P.name,label:tabKinds[kind],...getTimeSigMetrics(P),root:UI.prRoot,scale:UI.prScale};
+ const c=getPrimarySelectedClip();
+ if(kind==='notes'){
+  if(c?.kind!=='midi')throw Error('Selecciona un clip MIDI.');
+  const notes=UI.selNotes.size?c.notes.filter((_,i)=>UI.selNotes.has(i)):c.notes;
+  if(!notes.length)throw Error('No hay notas seleccionadas.');
+  return {...item,notes:structuredClone(notes),drums:P.tracks[c.track].kind==='drum',root:c.scaleRoot??item.root,scale:c.scaleMode??item.scale};
+ }
+ syncCurrentTrackSerum();
+ const tr=P.tracks[UI.selTrack],choice={track:UI.selTrack,transfer:true};
+ if(kind==='clips'){
+  const clips=P.clips.filter(x=>UI.selClips.has(x.id)&&!x.sessionOnly);
+  if(!clips.length)throw Error('Selecciona clips en Arrangement.');
+  choice.tracks=[...new Set(clips.map(x=>x.track))];choice.track=choice.tracks[0];
+  choice.clipIds=new Set(clips.map(x=>x.id));
+  choice.range={start:Math.min(...clips.map(x=>x.start)),end:Math.max(...clips.map(x=>x.start+x.len))};
+  item.primary=choice.tracks.map(i=>P.tracks[i].id);
+  item.root=clips[0].scaleRoot??item.root;item.scale=clips[0].scaleMode??item.scale;
+  item.label=clips.length+' clip(s) · '+clips[0].name;
+ }else if(kind==='section'){
+  const loc=(P.locators||[]).map(l=>l.bar).sort((a,b)=>a-b);
+  const start=UI.arrRange?.startBar??loc.findLast(v=>v<=playbackState.posBar)??0;
+  const end=UI.arrRange?.endBar??loc.find(v=>v>start)??P.bars;
+  if(!(end>start))throw Error('Marca un rango en Arrangement.');
+  choice.range={start,end};
+  choice.tracks=[...new Set(P.clips.filter(x=>!x.sessionOnly&&!x.arrMuted&&x.start<end&&x.start+x.len>start).map(x=>x.track))];
+  if(!choice.tracks.length)throw Error('La sección no tiene clips.');
+  choice.track=choice.tracks[0];item.label='Sección · '+(end-start)+' compases';
+ }else{
+  if(!tr)throw Error('Elige una pista de origen.');
+  if(kind==='sound'&&!['drum','serum','vinst'].includes(tr.kind))throw Error('Selecciona una pista con instrumento o Drum Rack.');
+  item.label+=' · '+tr.name;
+  if(kind==='pad'){
+   const pad=P.drumRacks?.[tr.id]?.[UI.activePad];
+   if(!pad)throw Error('Elige un pad en Drum Rack.');
+   return {...item,pad:structuredClone(pad),pool:tabPool({drumRacks:{rack:[pad]}},MediaPool)};
+  }
+  choice.sound=kind!=='track';choice.routing=kind==='track';
+  if(kind==='track')choice.range={start:0,end:P.clips.reduce((end,c)=>Math.max(end,c.start+c.len),P.bars)};
+ }
+ const project=vdLibrarySelectMaterial(P,choice);
+ if(kind==='section'){
+  const {start,end}=choice.range;
+  project.transferMarkers=(P.locators||[]).filter(l=>l.bar>=start&&l.bar<end).map(l=>({...l,bar:l.bar-start}));
+ }
+ if(kind==='fx'||kind==='automation'){
+  project.tracks[0]=structuredClone(tr);project.drumRacks={};project.serumStates={};
+  if(kind==='fx'&&!tr.devices?.some(d=>d.type!=='midifx'))throw Error('La pista no tiene efectos.');
+  if(kind==='automation'&&!Object.values(tr.automation||{}).some(l=>l.length))throw Error('La pista no tiene automatización.');
+ }
+ item.roots=(choice.tracks||[choice.track]).map(i=>P.tracks[i].id);
+ return {...item,project,pool:kind==='automation'?new Map():tabPool(project,MediaPool)};
+}
+function tabFits(item,ti,bar,clips=P.clips){
+ const target=P.tracks[ti];
+ if(item.primary?.length!==1||!target||target.dragLocked||target.frozen)return false;
+ return item.project.clips.filter(c=>item.project.tracks[c.track].id===item.primary[0]).every(c=>
+  isClipCompatibleWithTrack(c,target)&&!clips.some(x=>x.track===ti&&!x.sessionOnly&&x.start<bar+c.start+c.len-.00001&&x.start+x.len>bar+c.start+.00001));
+}
+function tabOffer(item,drop){
+ const {kind,project}=item,ti=drop?.ti??UI.selTrack;
+ const bar=drop?.bar??snapBar(playbackState.posBar);
+ const fields=[],track=P.tracks[ti],clip=getPrimarySelectedClip();
+ const fmt=(m,root,mode)=>m.bpm+' BPM · '+m.tsNum+'/'+m.tsDen+' · '+($('vdPrRoot').options[root]?.text||'—')+' '+($('vdPrScale').querySelector('option[value="'+CSS.escape(mode)+'"]')?.text||mode);
+ let message=item.name+'  →  '+P.name+'\n'+fmt(item,item.root,item.scale)+'  →  '+fmt(getTimeSigMetrics(P),UI.prRoot,UI.prScale)+'\nTonalidad según el Piano Roll. Se conserva el tempo del destino.';
+ if(['track','clips','section','automation'].includes(kind))fields.push(['bar','Compás de destino',bar+1,{min:1,max:65536,step:'any'}]);
+ if(kind==='clips'){
+  const dest=[['new','Pistas nuevas con instrumentos']];
+  const occupied=new Map();
+  for(const c of P.clips)if(!c.sessionOnly){
+   if(!occupied.has(c.track))occupied.set(c.track,[]);
+   occupied.get(c.track).push(c);
+  }
+  if(item.primary.length===1)P.tracks.forEach((tr,index)=>{
+   if(tabFits(item,index,bar,occupied.get(index)||[]))dest.push([String(index),'Solo clips · '+(index+1)+' · '+tr.name]);
+  });
+  fields.push(['target','Pegar en',drop&&tabFits(item,ti,bar)?String(ti):'new',dest]);
+ }
+ if(['track','section','clips','sound'].includes(kind)){
+  if(kind!=='sound'){
+   fields.push(['routing','Incluir conexiones y pistas auxiliares',true],['automation','Copiar automatización',true]);
+   if(project.clips.some(c=>c.kind==='audio'))fields.push(['warp','Activar Warp al tempo de destino',false]);
+  }
+  fields.push(['fx','Incluir efectos en pistas nuevas',kind!=='sound']);
+ }else{
+  message+='\nDestino · '+(kind==='notes'?clip?.name:track?.name||'Sin pista');
+  if(kind==='pad')message+=' · reemplazar pad '+(UI.activePad+1);
+  if(kind==='automation')message+=' · reemplazar carriles compatibles';
+ }
+ if(kind==='notes'&&!item.drums&&P.tracks[clip?.track]?.kind!=='drum'||project?.clips.some(c=>c.kind==='midi'&&project.tracks[c.track].kind!=='drum')){
+  const delta=((UI.prRoot-item.root+18)%12)-6;
+  fields.push(['pitch','Transponer MIDI · semitonos'+(delta?' (a la tónica del destino '+(delta>0?'+':'')+delta+')':''),0,{min:-48,max:48,step:1}]);
+ }
+ return {fields,message};
+}
+function tabInsert(item,opts,drop){
+ const existing=item.kind==='clips'&&opts.target!=null&&opts.target!=='new';
+ const ti=existing?Number(opts.target):drop?.ti??UI.selTrack,target=P.tracks[ti],bar=(opts.bar||1)-1;
+ const shift=notes=>{
+  for(const note of notes){
+   note.p+=opts.pitch||0;
+   if(!(note.p>=0&&note.p<=127))throw Error('Transposición fuera del rango MIDI.');
+  }
+ };
+ if(!Number.isFinite(bar)||bar<0||bar>65535)throw Error('Compás de destino fuera de rango.');
+ if(item.kind==='notes'){
+  const c=getPrimarySelectedClip();
+  if(c?.kind!=='midi'||P.tracks[c.track].frozen||P.tracks[c.track].dragLocked)throw Error('Selecciona un clip MIDI editable.');
+  const notes=structuredClone(item.notes);
+  if(!item.drums&&P.tracks[c.track].kind!=='drum')shift(notes);
+  pasteNotesInClip(notes);scheduleAutosave();return;
+ }
+ if(item.kind==='pad'){
+  const rack=P.drumRacks?.[target?.id],pad=rack?.[UI.activePad];
+  if(!pad||target.frozen)throw Error('Elige un pad disponible del Drum Rack.');
+  const ids=new Map([...item.pool.keys()].map(id=>[id,'aud_'+uid()]));
+  const next=structuredClone(item.pad);
+  for(const layer of [next,...(next.layers||[])])if(layer.wavAssetId)layer.wavAssetId=ids.get(layer.wavAssetId);
+  next.note=pad.note;next.outTarget=pad.outTarget||'track';
+  const copy=normalizeDrumPad(next,UI.activePad);
+  pushHistory();importMediaPool(item.pool,ids);rack[UI.activePad]=copy;
+  renderPoolList();syncAfterStateChange('Pad copiado');scheduleAutosave();return;
+ }
+ let project=structuredClone(item.project);
+ if(existing||item.kind==='fx'||item.kind==='automation'){
+  if(!target||target.frozen||target.dragLocked)throw Error('Selecciona una pista editable.');
+  if(existing){
+   if(!tabFits(item,ti,bar))throw Error('Destino ocupado o incompatible. Usa pistas nuevas.');
+   project.clips=project.clips.filter(c=>project.tracks[c.track].id===item.primary[0]);
+   for(const c of project.clips)delete c.clipLanes;
+  }
+ }else if(opts.routing===false){
+  const tracks=item.roots.map(id=>project.tracks.findIndex(t=>t.id===id));
+  const subset=vdLibrarySelectMaterial(project,{transfer:true,tracks,track:tracks[0],routing:false,range:{start:0,end:project.bars}});
+  subset.transferMarkers=project.transferMarkers;project=subset;
+  for(const t of project.tracks){
+   if(!project.tracks.some(x=>x.id===t.busId))t.busId=null;
+   t.scDepth=0;
+   for(const m of t.modulators||[])if(m.source&&!project.tracks.some(x=>x.id===m.source))delete m.source;
+  }
+ }
+ for(const c of project.clips){
+  if(c.kind==='midi'&&project.tracks[c.track].kind!=='drum'&&opts.pitch&&!(existing&&target.kind==='drum')){
+   shift(c.notes);if(Number.isFinite(c.scaleRoot))c.scaleRoot=(c.scaleRoot+opts.pitch+60)%12;
+  }
+  if(c.kind==='audio'){
+   if(opts.warp){c.warp=true;c.sourceBpm||=project.bpm}
+   else if(!c.warp){
+    // Preserve offsets and duration of unwarped recordings in seconds across tempos.
+    const factor=getTimeSigMetrics(project).secPerBar/getTimeSigMetrics(P).secPerBar;
+    for(const key of ['offset','len','fadeIn','fadeOut'])if(Number.isFinite(c[key]))c[key]*=factor;
+   }
+  }
+  if(opts.automation===false)delete c.clipLanes;
+ }
+ if(existing&&!tabFits({...item,project},ti,bar))throw Error('El audio se solaparía al cambiar de tempo. Usa pistas nuevas o activa Warp.');
+ if(existing||item.kind==='fx'||item.kind==='automation'){
+  const fx=item.kind==='fx',automation=item.kind==='automation';
+  const pool=fx?tabPool({tracks:[{devices:project.tracks[0].devices}]},item.pool):automation?new Map():tabPool({clips:project.clips},item.pool);
+  vdCommitSessionData(project,pool,project.libraryMaterial.track,target,{fx,automation,clips:!fx&&!automation},bar);
+  if(existing){UI.selTrack=ti;drawAll()}return;
+ }
+ for(const t of project.tracks){
+  if(opts.automation===false){t.automation={};t.autoRegions=[];t.autoLanes=[];t.autoOpen=false}
+  if(opts.fx===false){
+   t.devices=t.devices?.filter(d=>d.type==='midifx')||[];
+   const keep=k=>!k?.startsWith('dev:')||t.devices.some(d=>k.startsWith('dev:'+d.id+':'));
+   for(const k in t.automation)if(!keep(k))delete t.automation[k];
+   t.autoRegions=t.autoRegions?.filter(r=>keep(r.field));t.autoLanes=t.autoLanes?.filter(keep);
+   for(const m of t.modulators||[])m.targets=m.targets.filter(r=>keep(r.field));
+   for(const c of project.clips)if(project.tracks[c.track]===t)for(const k in c.clipLanes)if(!keep(k))delete c.clipLanes[k];
+  }
+ }
+ vdLibraryCommitMaterial({project,pool:tabPool(project,item.pool)},bar,ti);
+}
+function tabDrop(e,item){
+ const stage=$('vdArrStage'),rect=stage.getBoundingClientRect(),scroll=$('vdTimelineScroll').getBoundingClientRect();
+ const x=e.clientX-rect.left,y=e.clientY-rect.top;
+ if(x<0||y<0||e.clientX>scroll.right||e.clientX<scroll.left||e.clientY<scroll.top||e.clientY>scroll.bottom)return null;
+ const ti=trackYOffsets().ys.findIndex(r=>!r.hidden&&y>=r.y&&y<r.y+r.h);
+ const bar=snapBar(x/(P.zoom||72),e.altKey);
+ return {ti,bar,x:rect.left+bar*(P.zoom||72),y:scroll.top,h:scroll.height,
+  label:'Compás '+(bar+1)+' · '+(tabFits(item,ti,bar)?P.tracks[ti].name:'Pistas nuevas')};
+}
+let tabComparing=false;
+async function tabReference(data,start,bars,valid){
+ tabCheck({});
+ if(!valid())throw Error('La selección cambió.');
+ if(playbackState.playing)stopPlayback(false);
+ if(REF_AB.active)toggleReferenceListen();
+ if(!await projectTabs.audio())return;
+ tabComparing=true;
+ const busy=document.createElement('dialog');
+ busy.className='vpt-dialog';busy.textContent='Preparando los dos fragmentos… ';
+ const cancel=document.createElement('button');cancel.textContent='Cancelar';cancel.onclick=()=>busy.close();
+ busy.append(cancel);document.body.append(busy);busy.showModal();
+ let launched=false;
+ try{
+  const sr=window.vdGetMasterCtx().sampleRate;
+  const a={project:structuredClone(data.project),media:data.pool,swing:data.ui.edit.prSwing||0,selectedTrack:data.ui.edit.selTrack};
+  _projectRenderState.set(a.project,a);
+  const b=captureAudioRender();
+  const length=Math.floor(1000*Math.min(120,...[a,b].map(({project:p})=>barToSec(Math.min(p.bars,start+bars),p)-barToSec(start,p))))/1000;
+  if(length<.5)throw Error('Selecciona un compás con al menos medio segundo disponible en ambos proyectos.');
+  const checkCurrent=()=>{if(!valid()||!busy.open)throw Error('Comparación cancelada.')};
+  async function render(state){
+   checkCurrent();
+   const p=state.project;
+   state.selection={startBar:start,endBar:secToBar(barToSec(start,p)+length,p)};
+   const result=await renderMasterAudioBuffer(32,sr,{range:'selection',tailSec:0,renderState:state,checkCurrent,onStage:()=>{}});
+   checkCurrent();return result;
+  }
+  const ref=await render(a),mix=await render(b);
+  const seconds=Math.floor(1000*Math.min(ref.chans[0].length,mix.chans[0].length)/sr)/1000;
+  busy.close();
+  VigilioReferenceLab.open({reference:{name:'A · '+a.project.name+'   /   B · '+b.project.name+'   ·   Desde el compás '+(start+1),channels:ref.chans,sr},
+   offset:0,start:0,length:Math.min(length,seconds),mix:async()=>mix,paired:true,onClose(){tabComparing=false}});
+  launched=true;
+ }finally{busy.remove();if(!launched)tabComparing=false}
+}
+async function tabCanPlay(){
+ if(!projectTabs)return true;
+ const project=P;
+ return !tabComparing&&!projectTabs.switching&&await projectTabs.audio()&&project===P&&!projectTabs.switching&&!tabComparing;
+}
+projectTabs=VigilioWorkspace.create({
+ kinds:tabKinds,collect:tabCollect,offer:tabOffer,insert:tabInsert,drop:tabDrop,
+ arrange:()=>setCenterView('arr'),hint:(p,msg,bad)=>p?showDropHintPill(p.clientX,p.clientY,msg,bad):hideDropHintPill(),
+ info:msg=>toast(msg,{silent:true}),bar:()=>Math.max(0,Math.floor(playbackState.posBar)),reference:tabReference,
+ audible:()=>tabComparing||REF_AB.active||recordPanel?.opening||psBusy()||playbackState.playing||playbackState.preparing||!!playbackState.clipPreview||recordPanel?.stream?.active,
+ fade:tabFade,block:on=>{
+  $('vdApp').inert=on;
+  if(!on){
+   const ch=window.__vdUtilApi.getChain();
+   if(ch?.output.gain.value===0)ch.output.gain.setValueAtTime(1,ch.ac.currentTime);
+  }
+ },
+ openDB:openIDB,scope:projectScope,check:tabCheck,flush:tabFlush,read:tabRead,install:tabInstall,capture:tabCapture,
+ sharedMedia:pools=>{
+  // Match an immutable revision, never just the user-visible file or pad name.
+  const available=new Map();
+  for(const pool of [MediaPool,...pools])for(const a of pool.values()){
+   if(a?.channels&&!a.missing)available.set(autosaveAssetKey(a),a);
+  }
+  return available;
+ },
+ copy:tabDuplicate,blank:()=>tabFresh(buildTemplate('empty_master')),
+ token:()=>[P,_vdEditEpoch],valid:([p,epoch])=>p===P&&epoch===_vdEditEpoch,
+ budget:()=>playbackPressure()?0:(navigator.deviceMemory<=4?32:96)*1048576,
+ status:()=>({name:P.name||'Sin título',dirty:_vdDirty,saving:_idbSaving,error:_vdSaveState==='error',
+  recording:psBusy(),playing:playbackState.playing}),
+ newProject:openNewProjectModal,openFile:()=>$('vdOpenFile').click(),save:saveProjectFile,
+ saveAs:async()=>{
+  const name=await vdDialog.prompt({title:'Guardar una copia .vdaw.json',label:'Nombre de la copia',value:P.name||'Proyecto',maxLength:80,confirmText:'Descargar'});
+  if(name?.trim())await saveProjectFile(name);
+ },
+ exportPack:showProjectPackageOptions,rename:()=>$('vdSessionName').click(),clearCache:()=>purgeAudioCaches(),
+ warn:msg=>toast(msg,{kind:'warn',silent:true})
+});
+
+const restoreAtBoot=projectTabs.boot().then(()=>projectTabs.hasFork?projectTabs.restoreFork():projectTabs.detached?tryRestoreIDB({force:true}):localStorage.getItem(VS_PENDING)?vsRecover().then(recovered=>{
  if(recovered){location.reload();return new Promise(()=>{});}
  return tryRestoreIDB();
-}):tryRestoreIDB();
+}):tryRestoreIDB());
 restoreAtBoot.then(restored=>{
  if(initialPrefVersion===0&&!recoveredPrefs)savePrefs();
  const defaultLayout=PREFS.workspaceDefault&&wsPreset(PREFS.workspaceDefault);
@@ -76522,6 +77150,8 @@ restoreAtBoot.then(restored=>{
  }
  apApplyVisual(false);
  curRefresh();
+ projectTabs.mount();
+ if(restored)tabRestoreView();
  performance.mark("vigilio-ready");
  window.dispatchEvent(new Event('vd-boot-ready'));
  psStartup(restored);
@@ -78133,6 +78763,7 @@ function vdCommitSessionData(source,pool,index,destination,parts,bar){
   if(!count&&!parts.fx&&!parts.clips&&!parts.routing)throw Error('No hay carriles compatibles que importar.');
  }
  const mediaIds=new Map([...pool.keys()].map(id=>[id,'aud_'+uid()]));
+ if(parts.fx)importStripMedia({devices:next.devices.slice(destination.devices?.length||0)},mediaIds);
  const clipIds=new Map(source.clips.map(clip=>[clip.id,uid()]));
  const clips=source.clips.map(clip=>{
   const next={...structuredClone(clip),id:clipIds.get(clip.id),track:ti,start:clip.start+bar};
@@ -78148,7 +78779,7 @@ function vdCommitSessionData(source,pool,index,destination,parts,bar){
  if(!validation.ok)throw Error(validation.error);
  pushHistory();
  Object.assign(destination,next);
- for(const [old,asset] of pool)MediaPool.set(mediaIds.get(old),{...asset,id:mediaIds.get(old),_rev:1});
+ importMediaPool(pool,mediaIds);
  P.clips.push(...clips);
  if(clips.length)UI.selClips=new Set(clips.map(clip=>clip.id));
  P.bars=bars;
